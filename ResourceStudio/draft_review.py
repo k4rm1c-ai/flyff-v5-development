@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import studio_profile as workspace_profile
 HASHED_DRAFT = re.compile(r"^(?P<body>.+)\.(?P<hash>[0-9a-fA-F]{12})\.draft$")
 MAX_FILE = 8_000_000
 MAX_DIFF_LINES = 300
@@ -108,9 +109,10 @@ def main() -> int:
     parser.add_argument("draft", type=Path)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    summary = json.loads((HERE / "catalog" / "summary.json").read_text(encoding="utf-8"))
+    catalog = workspace_profile.CATALOG
+    summary = json.loads((catalog / "summary.json").read_text(encoding="utf-8"))
     try:
-        result = review(args.draft, HERE / "catalog", Path(summary["runtime"]))
+        result = review(args.draft, catalog, Path(summary["runtime"]))
     except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
         if args.json:
             print(json.dumps({"schema_version": 1, "status": "refused", "resource_key": None,

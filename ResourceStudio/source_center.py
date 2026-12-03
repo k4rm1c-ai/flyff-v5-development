@@ -6,8 +6,9 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE.parent
-REPAIR = WORK.parent
+import studio_profile as workspace_profile
+WORK = workspace_profile.WORK
+REPAIR = workspace_profile.REPAIR
 KNOWLEDGE = REPAIR / "CodebaseKnowledge"
 
 # A deliberate allowlist: this is documentation, never arbitrary source browsing.
@@ -73,8 +74,10 @@ def document_catalog() -> list[dict]:
         if not path.is_file():
             continue
         raw = path.read_bytes()
-        key = hashlib.sha256(str(path.relative_to(REPAIR)).replace('\\', '/').encode()).hexdigest()[:20]
-        result.append({"id": key, "title": title, "relative_path": str(path.relative_to(REPAIR)).replace('\\', '/'),
+        scope, anchor = ('repair', REPAIR) if path.is_relative_to(REPAIR) else ('studio', HERE)
+        relative = str(path.relative_to(anchor)).replace('\\', '/')
+        key = hashlib.sha256(f'{scope}:{relative}'.encode()).hexdigest()[:20]
+        result.append({"id": key, "title": title, "scope": scope, "relative_path": relative,
                        "provenance": provenance, "evidence_date": date or "not recorded",
                        "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
                        "index_scope": "selected entry point" if path in _selected_entry_points else "metadata indexed; content not reviewed here",
@@ -86,7 +89,10 @@ def document(key: str) -> dict:
     row = next((row for row in document_catalog() if row['id'] == key), None)
     if row is None:
         raise ValueError("Unknown document ID")
-    path = REPAIR / row['relative_path']
+    anchor = REPAIR if row['scope'] == 'repair' else HERE
+    path = (anchor / row['relative_path']).resolve()
+    if not path.is_relative_to(anchor.resolve()):
+        raise ValueError("Document path escapes selected source")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row['sha256']:
         raise ValueError("Document changed during read")

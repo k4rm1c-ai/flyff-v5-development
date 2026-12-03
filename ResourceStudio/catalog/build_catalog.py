@@ -4,10 +4,13 @@ import collections
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE.parents[1]
+sys.path.insert(0, str(HERE.parent))
+import studio_profile as workspace_profile
+WORK = workspace_profile.WORK
 RUNTIME = WORK / "FullDbClone175" / "RuntimeBase"
 SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
 OUT = HERE

@@ -12,7 +12,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-RUNTIME = ROOT.parent / "FullDbClone175" / "RuntimeBase"
+import studio_profile as workspace_profile
+RUNTIME = workspace_profile.copied_runtime()
 NAMES = ("propItemEtc.inc", "propMoverEx.inc", "propDropEvent.inc",
          "propKarma.txt", "propMotion.txt", "propTroupeSkill.txt")
 TABLES = set(NAMES[-3:])

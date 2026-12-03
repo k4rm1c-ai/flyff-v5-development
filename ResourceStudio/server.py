@@ -13,12 +13,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE.parent
+import studio_profile as workspace_profile
+WORK = workspace_profile.WORK
 AUTHORING = WORK / 'B230BabyPetFamilies' / 'AuthoringBaby'
 PETS = WORK / 'B231PetStudioCatalog' / 'catalog.json'
 DRAFTS = HERE / 'Drafts'
-REGISTRY = HERE / 'catalog'
-sys.path.insert(0, str(WORK / 'Tools'))
+REGISTRY = workspace_profile.CATALOG
+TOOLS = HERE.parent / 'Tools'
+sys.path.insert(0, str(TOOLS if TOOLS.is_dir() else WORK / 'Tools'))
 import legacy_resources as codec
 import legacy_blocks as blocks
 import resource_help as help_docs
@@ -36,7 +38,7 @@ INDEX = {name: [{'id': r['id'], 'line': r['line'], 'name': r['cells'][2].strip('
                 for r in rows.values()] for name, rows in ROWS.items()}
 SOURCE = WORK / 'B230BabyPetFamilies' / 'Source' / 'resource'
 OTHER_FILES = sorted(p.name for p in SOURCE.iterdir() if p.is_file() and p.name not in DOCS and p.name not in blocks.FILES)
-RUNTIME = Path(json.loads((REGISTRY / 'summary.json').read_text(encoding='utf-8'))['runtime'])
+RUNTIME = workspace_profile.copied_runtime()
 FILES = [json.loads(line) for line in (REGISTRY / 'files.jsonl').read_text(encoding='utf-8').splitlines()]
 FILE_KEYS = {(row['side'], row['path']): row for row in FILES}
 REFS = [json.loads(line) for line in (REGISTRY / 'references.jsonl').read_text(encoding='utf-8').splitlines()]
