@@ -74,6 +74,7 @@ public:
 	void	OnRepairItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 #endif	// __J0323
 	void	OnScriptDialogReq( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+	void OnUpgradeNpcOpen(CAr & ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
 	void	OnControl( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long );
 	void	OnReplace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long );
 	void	OnOpenShopWnd( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );

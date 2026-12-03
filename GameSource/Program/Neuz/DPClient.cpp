@@ -11539,6 +11539,13 @@ void CDPClient::SendEnchant( OBJID objid, OBJID objMaterialId )
 }
 
 // 피어싱한 아템에 적용
+void CDPClient::SendUpgradeNpcOpen(OBJID npcId,BYTE mode)
+{
+    BEFORESENDSOLE(ar,PACKETTYPE_UPGRADE_NPC_OPEN_V1,DPID_UNKNOWN);
+    ar << npcId << mode;
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+
 void CDPClient::SendPiercing( OBJID objid1, OBJID objid2 )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_PIERCING, DPID_UNKNOWN );

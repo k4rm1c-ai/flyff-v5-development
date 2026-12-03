@@ -125,6 +125,7 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
 	memset( (void*)m_szBankPass, 0, sizeof(char) * 5 );
 	memset( &m_playAccount, 0, sizeof(PLAY_ACCOUNT) );
 	m_2npc.SetSize( 32, 64, 32 );
+	m_upgradeNpcId=NULL_ID; m_upgradeNpcMode=0; m_upgradeNpcOpenedAt=0;
 
 #ifdef __SCHOOL0701
 	m_bSchool	= FALSE;

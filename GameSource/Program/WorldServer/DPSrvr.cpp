@@ -94,6 +94,7 @@ CDPSrvr::CDPSrvr()
 	ON_MSG( PACKETTYPE_TELEPORTPLAYER, &CDPSrvr::OnTeleportPlayer );
 	ON_MSG( PACKETTYPE_CORR_REQ, &CDPSrvr::OnCorrReq );
 	ON_MSG( PACKETTYPE_SCRIPTDLG, &CDPSrvr::OnScriptDialogReq );
+	ON_MSG( PACKETTYPE_UPGRADE_NPC_OPEN_V1, &CDPSrvr::OnUpgradeNpcOpen );
 	ON_MSG( PACKETTYPE_TRADEPUT, &CDPSrvr::OnTradePut );
 	ON_MSG( PACKETTYPE_TRADEPULL, &CDPSrvr::OnTradePull );
 	ON_MSG( PACKETTYPE_TRADEPUTGOLD, &CDPSrvr::OnTradePutGold );
@@ -1615,6 +1616,37 @@ void CDPSrvr::OnReplace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long
 		if(ar.IsOverrun() || !g_WorldMng.AddObj((CObj*)pMover,dwWorldID,TRUE)) { SAFE_DELETE(pMover); }
 	}
 }
+static BOOL UpgradeNpcEligible(CUser* user,OBJID npcId,BYTE mode)
+{
+    if(!user || !user->GetWorld() || (mode!=1 && mode!=2 && mode!=3)) return FALSE;
+    CMclAutoLock objectLock(prj.m_AddRemoveLock);
+    CMover* npc=prj.GetMover(npcId);
+    if(!IsValidObj(npc) || !npc->IsNPC() || npc->GetWorld()!=user->GetWorld()) return FALSE;
+    LPCHARACTER character=npc->GetCharacter();
+    if(!character || !character->m_abMoverMenu[mode==1 ? MMI_UPGRADE : mode==2 ? MMI_PIERCING : MMI_CHANGEELEM]) return FALSE;
+    D3DXVECTOR3 delta=npc->GetPos()-user->GetPos();
+    return D3DXVec3LengthSq(&delta)<=20.0f*20.0f;
+}
+
+static BOOL UpgradeNpcSessionValid(CUser* user,BYTE mode)
+{
+    if(!user || user->m_upgradeNpcMode!=mode || user->m_upgradeNpcId==NULL_ID ||
+       (DWORD)(GetTickCount()-user->m_upgradeNpcOpenedAt)>10*60*1000) return FALSE;
+    if(!UpgradeNpcEligible(user,user->m_upgradeNpcId,mode)) return FALSE;
+    user->m_upgradeNpcOpenedAt=GetTickCount();
+    return TRUE;
+}
+
+void CDPSrvr::OnUpgradeNpcOpen(CAr & ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
+{
+    OBJID npcId=NULL_ID; BYTE mode=0; ar >> npcId >> mode;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!user) return;
+    user->m_upgradeNpcId=NULL_ID; user->m_upgradeNpcMode=0; user->m_upgradeNpcOpenedAt=0;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !UpgradeNpcEligible(user,npcId,mode)) return;
+    user->m_upgradeNpcId=npcId; user->m_upgradeNpcMode=mode; user->m_upgradeNpcOpenedAt=GetTickCount();
+}
+
 void CDPSrvr::OnScriptDialogReq( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
 	static TCHAR lpKey[256];
@@ -7959,7 +7991,7 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		( dwId3 != NULL_ID && ( dwId3 == dwId1 || dwId3 == dwId2 ) ) ) return;
 	
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() )
+	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() && UpgradeNpcSessionValid(pUser,2) )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -8088,7 +8120,7 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 	ar >> dwId2;
 	
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pUser ) && UpgradeNpcSessionValid(pUser,2) )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -8385,7 +8417,7 @@ void CDPSrvr::OnUpgradeBase( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		return;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() )
+	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() && UpgradeNpcSessionValid(pUser,1) )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -9084,7 +9116,7 @@ void CDPSrvr::OnCommercialElem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
 	ar >> dwItemId0 >> dwItemId1;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pUser ) && UpgradeNpcSessionValid(pUser,3) )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1

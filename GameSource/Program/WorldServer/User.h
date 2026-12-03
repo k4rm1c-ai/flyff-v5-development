@@ -48,6 +48,9 @@ public:
 	DPID			m_dpidUser;
 	CSnapshot		m_Snapshot;
 	C2Ctrl			m_2npc;
+	OBJID m_upgradeNpcId;
+	BYTE m_upgradeNpcMode;
+	DWORD m_upgradeNpcOpenedAt;
 	DWORD			m_dwAuthKey;
     __int64 m_commandSession;
     DWORD m_commandRevision;

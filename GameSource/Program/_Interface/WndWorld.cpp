@@ -2886,6 +2886,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 #ifdef __PIERCING_SM_TIME
 		case MMI_PIERCING:
 			{
+                g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),2);
 				CWndBase* pWndBaseBuf = g_WndMng.GetWndBase( APP_PIERCING );
 				if( pWndBaseBuf )
 					break;
@@ -2957,6 +2958,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 					break;
 #endif // __S1201_NEW_SM_CODE
 
+                g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),1);
 				SAFE_DELETE( g_WndMng.m_pWndUpgradeBase );
 				g_WndMng.m_pWndUpgradeBase = new CWndUpgradeBase;
 				g_WndMng.m_pWndUpgradeBase->Initialize( &g_WndMng, APP_TEST );
@@ -3023,6 +3025,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 				if( pWndBaseBuf )
 					break;
 
+                g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),3);
 				SAFE_DELETE( g_WndMng.m_pWndCommerialElem );
 				g_WndMng.m_pWndCommerialElem = new CWndCommercialElem;
 				g_WndMng.m_pWndCommerialElem->Initialize( &g_WndMng, APP_COMMERCIAL_ELEM );

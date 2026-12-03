@@ -347,6 +347,7 @@ public:
 	void	SendEnchant( OBJID objid, OBJID objMaterialId );
 	void	SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3 );
 	void	SendPiercing( OBJID objid1, OBJID objid2 );
+	void SendUpgradeNpcOpen(OBJID npcId,BYTE mode);
 	
 
 #ifdef __S1201_NEW_SM_CODE
