@@ -26,6 +26,9 @@ CMapStrToObjId	g_MapStrToObjId;
 CCommonCtrl::CCommonCtrl()
 {
 	m_dwType = OT_CTRL;
+#ifdef __WORLDSERVER
+	m_expBoxOwner=0; m_expBoxEvent=0;
+#endif
 
 	/////////////////////////////////////////////////////////////////////////////////////////
 	ZeroMemory( &m_CtrlElem, sizeof( m_CtrlElem ) );

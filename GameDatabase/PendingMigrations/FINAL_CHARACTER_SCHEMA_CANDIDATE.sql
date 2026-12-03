@@ -118,18 +118,24 @@ SELECT CONVERT(int,c.m_idPlayer),c.m_nExp1,0
 COMMIT TRANSACTION;
 GO
 
--- Disposable restored database only. Call both procedures inside one ordered
--- ODBC PLAYER_SAVE_JOB transaction, with CHARACTER_STR U1 between them.
+-- Call both procedures inside one ordered ODBC PLAYER_SAVE_JOB transaction,
+-- with CHARACTER_STR U1 between them.
 CREATE OR ALTER PROCEDURE dbo.EXP_BOX_SAVE_GUARD_V1
- @owner int, @expected_revision bigint, @exp_before bigint
+ @owner int, @expected_revision bigint, @exp_before bigint, @exp_after bigint
 AS
 BEGIN
  SET NOCOUNT ON;
- IF EXISTS(SELECT 1 FROM dbo.EXP_BOX_STATE_V1 WITH (UPDLOCK,HOLDLOCK)
-    WHERE owner_player_id=@owner AND revision=@expected_revision AND exp_value=@exp_before)
-    AND EXISTS(SELECT 1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
-    WHERE m_idPlayer=@owner AND m_nExp1=@exp_before)
+ IF @owner<=0 OR @expected_revision<0 OR @exp_before<0 OR @exp_after<0
+ BEGIN SELECT 3 AS SaveFenceOutcome; RETURN; END;
+ DECLARE @revision bigint,@stored_exp bigint,@character_exp bigint;
+ SELECT @revision=revision,@stored_exp=exp_value FROM dbo.EXP_BOX_STATE_V1 WITH (UPDLOCK,HOLDLOCK)
+  WHERE owner_player_id=@owner;
+ SELECT @character_exp=m_nExp1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
+  WHERE m_idPlayer=@owner;
+ IF @revision=@expected_revision AND @stored_exp=@exp_before AND @character_exp=@exp_before
   SELECT 1 AS SaveFenceOutcome;
+ ELSE IF @revision=@expected_revision+1 AND @stored_exp=@exp_after AND @character_exp=@exp_after
+  SELECT 2 AS SaveFenceOutcome;
  ELSE SELECT 3 AS SaveFenceOutcome;
 END;
 GO
@@ -148,9 +154,8 @@ BEGIN
 END;
 
 GO
--- Disposable restored DB only. This B175 procedure matches U1-before-claim ordering,
--- not installed into the live database. Call within the ordered ODBC save
--- transaction; do not wrap in another transaction or call from WorldServer.
+-- B175 procedure matches U1-before-claim ordering. Call within the ordered
+-- ODBC save transaction; do not call from WorldServer.
 CREATE OR ALTER PROCEDURE dbo.EXP_BOX_APPLY_V2
  @owner int, @event bigint, @kind tinyint, @expected_revision bigint,
  @exp_before bigint, @exp_after bigint, @amount bigint,
@@ -706,6 +711,8 @@ IF @iGu = 'S8' -- The data whole bringing,
 								B.m_Bank,
 								B.m_BankPw,
 								B.m_apIndex_Bank,
+								B.m_dwObjIndex_Bank,
+								B.m_dwGoldBank,
 
 								BE.m_extBank,
 								BE.m_BankPiercing,
@@ -782,6 +789,7 @@ IF @iGu = 'S8' -- The data whole bringing,
 								C.m_nDeathExp,
 								C.m_nDeathLevel,
 								C.m_aJobSkill,
+								C.m_aLicenseSkill,
 								C.m_aJobLv,
 								C.m_lpQuestCntArray,
 								C.m_dwIndex,

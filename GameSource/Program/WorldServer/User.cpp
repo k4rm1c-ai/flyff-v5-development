@@ -3,6 +3,9 @@
 #include <bcrypt.h>
 #pragma comment(lib,"bcrypt.lib")
 #include "defineText.h"
+#include "defineObj.h"
+#include "CreateObj.h"
+#include "CommonCtrl.h"
 #include "User.h"
 #include "PetAibatt122.h"
 #include "RequestValidation.h"
@@ -58,6 +61,8 @@ CUser::CUser( DPID dpidCache, DPID dpidUser )
 
 CUser::~CUser()
 {
+    if(m_expBoxObject && m_expBoxObject->GetWorld()) m_expBoxObject->Delete();
+    m_expBoxObject=NULL; m_expClaimBefore=0; m_expClaimAfter=0;
     CMover* pet=prj.GetMover(m_idLooterPet);
     if(IsOwnedOriginalLooterPet129(pet,GetId())) pet->Delete();
 	RemoveItFromView2();	// npc
@@ -104,6 +109,8 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
 	m_idSetTarget	= NULL_ID;
     m_expRevision=0; m_expBaseline=0; m_expCommittedRevision=0; m_expStateReady=FALSE; m_expStaleDiscard=FALSE;
     m_expActiveBox=ExpBoxJoin173::Empty(0,0);
+    m_expDeathTaggedGeneration=0; m_expDeathTaggedRevision=0;
+    m_expBoxObject=NULL;
     m_expSaveNonce=0; memset(m_expSaveId,0,sizeof(m_expSaveId));
     if(!BCRYPT_SUCCESS(BCryptGenRandom(NULL,(PUCHAR)&m_expSaveNonce,sizeof(m_expSaveNonce),BCRYPT_USE_SYSTEM_PREFERRED_RNG)) || !m_expSaveNonce)
         m_expSaveNonce=0; // fail closed: no v4 save may be sent
@@ -349,9 +356,64 @@ void CUser::AddHdr( OBJID objid, BYTE nHdr )
 }
 
 //this: ��, pCtrl: �� 
+void CUser::SyncExpBoxObject()
+{
+    if(m_expBoxObject)
+    {
+        if(m_expBoxObject->GetWorld() && m_expActiveBox.hasBox &&
+           m_expBoxObject->m_expBoxOwner==m_idPlayer &&
+           m_expBoxObject->m_expBoxEvent==m_expActiveBox.event) return;
+        if(m_expBoxObject->GetWorld()) m_expBoxObject->Delete();
+        m_expBoxObject=NULL;
+    }
+    if(!GetWorld() || !m_expActiveBox.hasBox ||
+       !ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expActiveBox.stateRevision) ||
+       GetWorld()->GetID()!=m_expActiveBox.world) return;
+    CObj* raw=CreateObj(D3DDEVICE,OT_CTRL,CI_EXPBOX);
+    if(!raw) return;
+    CCommonCtrl* box=(CCommonCtrl*)raw;
+    box->m_expBoxOwner=m_idPlayer; box->m_expBoxEvent=m_expActiveBox.event;
+    box->SetPos(D3DXVECTOR3(m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z));
+    GetWorld()->AddObj(box,TRUE);
+    if(box->GetWorld()==GetWorld()) m_expBoxObject=box;
+    else SAFE_DELETE(box);
+}
+
+BOOL CUser::TryClaimExpBox(CCommonCtrl* box)
+{
+    if(!box || box!=m_expBoxObject || box->IsDelete() ||
+       box->m_expBoxOwner!=m_idPlayer || box->m_expBoxEvent!=m_expActiveBox.event ||
+       !GetWorld() || box->GetWorld()!=GetWorld() || IsDie()) return FALSE;
+    const D3DXVECTOR3 distance=GetPos()-box->GetPos();
+    if(D3DXVec3LengthSq(&distance)>9.0f) return FALSE;
+    Lock(theLineFile);
+    if(!m_expStateReady || m_expAwaitingReceipt || m_expPendingClaim.active ||
+       m_expCommittedRevision!=m_expRevision ||
+       !ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expRevision) ||
+       !m_expActiveBox.hasBox || m_expActiveBox.amount>0x7fffffffffffffffULL ||
+       m_nExp1<0 || (uint64_t)m_nExp1!=m_expBaseline ||
+       m_expBaseline>0x7fffffffffffffffULL-m_expActiveBox.amount ||
+       !ExpBoxClaim174::Begin(m_expActiveBox,m_expRevision,m_expSaveNonce,m_expPendingClaim))
+    { Unlock(theLineFile); return FALSE; }
+    const ULONGLONG before=m_expBaseline, after=before+m_expActiveBox.amount;
+    ExpBox125::Tag tag=ExpBox125::Make(ExpBox125::CLAIM,m_idPlayer,m_expActiveBox.event,
+        m_expRevision,m_expActiveBox.world,m_expActiveBox.layer,
+        m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z,m_expActiveBox.amount,before,after);
+    m_expClaimBefore=before; m_expClaimAfter=after;
+    m_nExp1=(EXPINTEGER)after;
+    g_dpDBClient.SavePlayer(this,GetWorld()->GetID(),GetPos(),FALSE,&tag);
+    m_nExp1=(EXPINTEGER)before; // expose credit only after SQL commit and journal retirement
+    const BOOL queued=m_expAwaitingReceipt && m_expPendingRevision==tag.revision;
+    if(!queued) { m_expPendingClaim=ExpBoxClaim174::Pending(); m_expClaimBefore=m_expClaimAfter=0; }
+    Unlock(theLineFile);
+    return queued;
+}
+
 void CUser::AddAddObj( CCtrl * pCtrl )
 {
 	if( IsDelete() )	return;
+	if( pCtrl && pCtrl->GetType()==OT_CTRL && pCtrl->GetIndex()==CI_EXPBOX &&
+	    ((CCommonCtrl*)pCtrl)->m_expBoxOwner!=m_idPlayer ) return;
 
 	m_Snapshot.Lock( theLineFile );
 	m_Snapshot.cb++;
@@ -2594,7 +2656,7 @@ BOOL CUserMng::AddPlayer( CUser *pUser, DWORD dwWorldID )
 {
 	pUser->Open();	// Including set id
     BOOL added=g_WorldMng.AddObj(pUser,dwWorldID,FALSE);
-    if (added) pUser->SendCommandWorldReady();
+    if (added) { pUser->SyncExpBoxObject(); pUser->SendCommandWorldReady(); }
     pUser->CompleteGMCommandMove(added);
     return added;
 }

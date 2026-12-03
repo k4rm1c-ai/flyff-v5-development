@@ -16,6 +16,8 @@ struct SaveCommitId179 { BYTE bytes[16]; };
 #include "GMCommand.h"
 #include "ExpBoxJoin173.h"
 #include "ExpBoxClaim174.h"
+#include "ExpBoxDeath170.h"
+class CCommonCtrl;
 #ifdef __NEWGUILD
 #include "guild.h"
 #endif
@@ -105,7 +107,13 @@ public:
     BYTE m_expSaveId[16]; // one random ID per immutable ordinary-save revision
     std::map<ULONGLONG,SaveCommitId179> m_expCommitIds; // multiple durable saves may await SQL commit
     ExpBoxJoin173::Row m_expActiveBox; // SQL-authoritative row; no spawned object yet
-    ExpBoxClaim174::Pending m_expPendingClaim; // dormant until claim producer is paired
+    ExpBoxClaim174::Pending m_expPendingClaim; // dormant until claim producer is paired
+    ExpBoxDeath170::Pending m_expDeath; // death site and actual revival loss; no published box yet
+    ULONGLONG m_expDeathTaggedGeneration, m_expDeathTaggedRevision; // exact in-flight death event
+    CCommonCtrl* m_expBoxObject; // world object visible only to this owner
+    void SyncExpBoxObject();
+    BOOL TryClaimExpBox(CCommonCtrl* box);
+    ULONGLONG m_expClaimBefore, m_expClaimAfter;
     BOOL m_expAwaitingReceipt, m_expDirty, m_expLogoutPending;
     ULONGLONG m_expPendingRevision, m_expPendingAfter;
     DWORD m_expRetryTick, m_expDirtyWorld;

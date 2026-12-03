@@ -1191,6 +1191,20 @@ BOOL CWndMgr::OpenMenu()
 }
 void CWndMgr::OnSize(UINT nType, int cx, int cy)
 {
+    // Title panels are centered only when created by the legacy UI. Native
+    // window resizing must recenter the existing panels on every root resize,
+    // including maximize followed by restore to the original 800x600 area.
+    if( m_bTitle )
+    {
+        const DWORD titleIds[] = { APP_LOGIN, APP_SELECT_SERVER,
+                                   APP_CREATE_CHAR, APP_SELECT_CHAR };
+        for( size_t i = 0; i < sizeof(titleIds) / sizeof(titleIds[0]); ++i )
+        {
+            CWndBase* pTitle = GetWndBase( titleIds[i] );
+            if( pTitle && pTitle->IsVisible() )
+                pTitle->MoveParentCenter();
+        }
+    }
 	//m_pWndMessageBox->OnSize(nType,cx,cy);
 
 	//if(m_pWndTaskBar)

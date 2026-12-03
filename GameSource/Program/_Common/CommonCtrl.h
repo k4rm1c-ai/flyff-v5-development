@@ -10,6 +10,10 @@
 class CCommonCtrl : public CCtrl
 {
 public:
+#ifdef __WORLDSERVER
+	DWORD m_expBoxOwner;
+	ULONGLONG m_expBoxEvent;
+#endif
 	OBJID		m_nMoverID;
 	CCtrlElem	m_CtrlElem;
 

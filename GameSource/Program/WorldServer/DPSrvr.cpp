@@ -3929,6 +3929,14 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 		pCtrl	= prj.GetCtrl( objid );
 		if( IsValidObj( (CObj*)pCtrl ) )
 		{
+			if( pCtrl->GetType()==OT_CTRL && pCtrl->GetIndex()==CI_EXPBOX )
+			{
+				CCommonCtrl* box=(CCommonCtrl*)pCtrl;
+				if( box->m_expBoxOwner!=pUser->m_idPlayer || pUser->TryClaimExpBox(box) )
+				{ prj.m_AddRemoveLock.Leave(theLineFile); return; }
+				// Outside pickup range: retain the normal click-to-walk behavior.
+			}
+
 #ifdef __BUGFIX_BOT0415
 			D3DXVECTOR3 vOut	= pUser->GetPos() - pCtrl->GetPos();
 			FLOAT d1	= D3DXVec3LengthSq( &vOut );

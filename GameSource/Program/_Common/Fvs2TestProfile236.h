@@ -9,7 +9,12 @@
 
 namespace Fvs2TestProfile236 {
 inline bool AllowedPathAndProfile(std::string path, const char* selected) {
+
+#ifdef __FV5_EXPBOX_QA_PROFILE
+    if (!selected || strcmp(selected, "FV5ORIG_MIGRATION_QA") != 0) return false;
+#else
     if (!selected || strcmp(selected, "FV5ISO187_CHR") != 0) return false;
+#endif
     for (size_t i = 0; i < path.size(); ++i)
         path[i] = static_cast<char>(tolower(static_cast<unsigned char>(path[i])));
     return path.find("\\fulldbclone175\\runtimebase\\server\\resource\\") != std::string::npos;
@@ -17,8 +22,13 @@ inline bool AllowedPathAndProfile(std::string path, const char* selected) {
 
 inline bool CopiedCharacterDsnTargets187() {
     HKEY key = NULL;
+#ifdef __FV5_EXPBOX_QA_PROFILE
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\ODBC\\ODBC.INI\\FV5EXPBOX_QA_CHAR",
+                      0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) return false;
+#else
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\ODBC\\ODBC.INI\\FV5ISO175_CHAR",
                       0, KEY_QUERY_VALUE | KEY_WOW64_32KEY, &key) != ERROR_SUCCESS) return false;
+#endif
     char database[128] = {0};
     char server[128] = {0};
     DWORD databaseSize = sizeof(database), serverSize = sizeof(server);
@@ -32,8 +42,14 @@ inline bool CopiedCharacterDsnTargets187() {
            databaseType == REG_SZ && serverType == REG_SZ &&
            databaseSize > 0 && databaseSize < sizeof(database) &&
            serverSize > 0 && serverSize < sizeof(server) &&
+
+#ifdef __FV5_EXPBOX_QA_PROFILE
+           strcmp(database, "FV5ORIG_MIGRATION_QA") == 0 &&
+           strcmp(server, "lpc:localhost\\CIFRAPORTDEV") == 0;
+#else
            strcmp(database, "FV5ISO187_CHR") == 0 &&
            strcmp(server, "lpc:.\\FLYFFV5DEV") == 0;
+#endif
 }
 
 // The final Original profile has its own build flag and exact runtime target.
@@ -68,7 +84,11 @@ inline bool OriginalCharacterDsnTargetsCharacter01() {
 
 inline const char* ExpectedDatabase() {
 #if defined(__FV5_TEST_FVS2_236) && !defined(__FV5_FINAL_FVS2)
+#ifdef __FV5_EXPBOX_QA_PROFILE
+    return "FV5ORIG_MIGRATION_QA";
+#else
     return "FV5ISO187_CHR";
+#endif
 #elif defined(__FV5_FINAL_FVS2) && !defined(__FV5_TEST_FVS2_236)
     return "CHARACTER_01_DBF";
 #else
@@ -78,7 +98,11 @@ inline const char* ExpectedDatabase() {
 
 inline const char* ExpectedDsn() {
 #if defined(__FV5_TEST_FVS2_236) && !defined(__FV5_FINAL_FVS2)
+#ifdef __FV5_EXPBOX_QA_PROFILE
+    return "FV5EXPBOX_QA_CHAR";
+#else
     return "FV5ISO175_CHAR";
+#endif
 #elif defined(__FV5_FINAL_FVS2) && !defined(__FV5_TEST_FVS2_236)
     return "v5orig_character01";
 #else

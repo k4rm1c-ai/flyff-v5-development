@@ -542,7 +542,7 @@ public:
 
 #ifdef __J0524
 #define	MAX_ITEM_PER_PACK	16
-#define	MAX_PACKITEM	128
+#define	MAX_PACKITEM	512
 typedef	struct	_PACKITEMELEM
 {
 	DWORD dwPackItem;

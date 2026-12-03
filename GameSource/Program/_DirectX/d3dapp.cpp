@@ -242,6 +242,14 @@ HRESULT CD3DApplication::Create( HINSTANCE hInstance )
 	    m_dwWindowStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME |
                           WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
 
+#ifdef __CLIENT
+        // Keep the Neuz window hidden while the startup splash owns the screen.
+        // NeuzMsgProc shows it after resource and D3D initialization finishes.
+        extern bool g_bNeuzDeferMainWindow;
+        if( g_bNeuzDeferMainWindow )
+            m_dwWindowStyle &= ~WS_VISIBLE;
+#endif
+
         // Set the window's initial width
         RECT rc;
         SetRect( &rc, 0, 0, m_dwCreationWidth, m_dwCreationHeight );
@@ -586,6 +594,19 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
                 if( m_bMaximized )
                 {
                     m_bMaximized = false;
+                    // Restore the original configured window size, even if
+                    // the user dragged a corner before maximizing. Windows
+                    // otherwise restores the last arbitrary drag size.
+                    if( m_bWindowed && m_hWnd )
+                    {
+                        RECT rcDefault = { 0, 0, (LONG)m_dwCreationWidth,
+                                           (LONG)m_dwCreationHeight };
+                        AdjustWindowRect( &rcDefault, m_dwWindowStyle, TRUE );
+                        SetWindowPos( m_hWnd, NULL, 0, 0,
+                                      rcDefault.right - rcDefault.left,
+                                      rcDefault.bottom - rcDefault.top,
+                                      SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
+                    }
                     HandlePossibleSizeChange();
                 }
                 else if( m_bMinimized)
@@ -788,6 +809,11 @@ HRESULT CD3DApplication::HandlePossibleSizeChange()
     ::GetWindowRect( m_hWnd, &m_rcWindowBounds );
     ::GetClientRect( m_hWnd, &m_rcWindowClient );
 
+    // A minimized window has no usable backbuffer.
+    if( m_rcWindowClient.right <= m_rcWindowClient.left ||
+        m_rcWindowClient.bottom <= m_rcWindowClient.top )
+        return S_OK;
+
     if( rcClientOld.right - rcClientOld.left !=
         m_rcWindowClient.right - m_rcWindowClient.left ||
         rcClientOld.bottom - rcClientOld.top !=
@@ -805,6 +831,12 @@ HRESULT CD3DApplication::HandlePossibleSizeChange()
             // Reset the 3D environment
             if( FAILED( hr = Reset3DEnvironment() ) )
             {
+                if( hr == D3DERR_DEVICELOST || hr == D3DERR_DEVICENOTRESET )
+                {
+                    m_bDeviceLost = true;
+                    Pause( false );
+                    return S_OK;
+                }
                 if( hr != D3DERR_OUTOFVIDEOMEMORY )
                     hr = D3DAPPERR_RESETFAILED;
                 DisplayErrorMsg( hr, MSGERR_APPMUSTEXIT );
@@ -1507,6 +1539,21 @@ HRESULT CD3DApplication::Render3DEnvironment()
 {
     HRESULT hr;
 
+    // Reconcile native resize with the backbuffer before every frame.
+    if( m_bWindowed && m_hWnd && m_pd3dDevice && !m_bMinimized &&
+        !m_bIgnoreSizeChange )
+    {
+        RECT rcClient;
+        if( ::GetClientRect( m_hWnd, &rcClient ) &&
+            rcClient.right > 0 && rcClient.bottom > 0 &&
+            ( (UINT)rcClient.right != m_d3dpp.BackBufferWidth ||
+              (UINT)rcClient.bottom != m_d3dpp.BackBufferHeight ) )
+        {
+            if( FAILED( hr = HandlePossibleSizeChange() ) )
+                return hr;
+        }
+    }
+
 //	if( ::IsIconic( m_hWnd ) )
 //	{
 //		::ShowWindow( m_hWnd, SW_SHOWMAXIMIZED );
@@ -1565,6 +1612,11 @@ HRESULT CD3DApplication::Render3DEnvironment()
                     return hr;
             }
             return hr;
+        }
+        if( !m_bDeviceObjectsRestored )
+        {
+            if( FAILED( hr = Reset3DEnvironment() ) )
+                return S_OK;
         }
         m_bDeviceLost = false;
     }
@@ -1726,7 +1778,11 @@ void CD3DApplication::Pause( bool bPause )
 {
     static DWORD dwAppPausedCount = 0;
 
-    dwAppPausedCount += ( bPause ? +1 : -1 );
+    // An unmatched exit-size notification must not pause the client forever.
+    if( bPause )
+        ++dwAppPausedCount;
+    else if( dwAppPausedCount != 0 )
+        --dwAppPausedCount;
     m_bActive         = ( dwAppPausedCount ? false : true );
 
     // Handle the first pause request (of many, nestable pause requests)
