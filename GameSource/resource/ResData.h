@@ -895,6 +895,7 @@
 #define WIDC_RADIO12                    1158
 #define WIDC_RADIO13                    1159
 #define WIDC_EVENT                      1160
+
 #define WIDC_MESSENGER_STATUS           1161
 
 #endif
