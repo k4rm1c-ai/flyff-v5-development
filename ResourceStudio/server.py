@@ -32,6 +32,7 @@ import legacy_blocks as blocks
 import resource_help as help_docs
 import server_db_snapshot
 import source_center
+import source_symbol_index
 import client_center
 import semantic_six
 import semantic_four
@@ -390,6 +391,16 @@ class Handler(BaseHTTPRequestHandler):
         elif uri.path == '/api/source-center':
             try:
                 self.respond(source_center.index(q.get('q', [''])[0]))
+            except ValueError as exc:
+                self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/source-symbols':
+            try:
+                self.respond(source_symbol_index.declarations(q.get('q', [''])[0]))
+            except ValueError as exc:
+                self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/source-references':
+            try:
+                self.respond(source_symbol_index.references(q.get('symbol', [''])[0]))
             except ValueError as exc:
                 self.respond({'error': str(exc)}, 400)
         elif uri.path == '/api/grouped-records':
