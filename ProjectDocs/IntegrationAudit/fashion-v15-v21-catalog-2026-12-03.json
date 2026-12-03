@@ -1,0 +1,8040 @@
+{
+  "date": "2026-12-03",
+  "source": "original-v15-v21-definitions",
+  "groups": [
+    {
+      "sex": "F",
+      "family": "ALICE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_ALICE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_ALICE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_ALICE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_ALICE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_ALICE01HAT": 133,
+        "II_ARM_F_CHR_ALICE01SUIT": 133,
+        "II_ARM_F_CHR_ALICE01GLOVES": 133,
+        "II_ARM_F_CHR_ALICE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "ASTRONAUT01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_ASTRONAUT01HAT": 133,
+        "II_ARM_F_CHR_ASTRONAUT01SUIT": 133,
+        "II_ARM_F_CHR_ASTRONAUT01GLOVES": 133,
+        "II_ARM_F_CHR_ASTRONAUT01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BASEBALL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BASEBALL01HAT": 133,
+        "II_ARM_F_CHR_BASEBALL01SUIT": 133,
+        "II_ARM_F_CHR_BASEBALL01GLOVES": 133,
+        "II_ARM_F_CHR_BASEBALL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BDRAGON2",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BDRAGON2HAT": 534,
+        "II_ARM_F_CHR_BDRAGON2SUIT": 531,
+        "II_ARM_F_CHR_BDRAGON2GLOVES": 534,
+        "II_ARM_F_CHR_BDRAGON2SHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BEAR01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BEAR01HAT": 133,
+        "II_ARM_F_CHR_BEAR01SUIT": 133,
+        "II_ARM_F_CHR_BEAR01GLOVES": 133,
+        "II_ARM_F_CHR_BEAR01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BF",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BFHAT": 534,
+        "II_ARM_F_CHR_BFSUIT": 532,
+        "II_ARM_F_CHR_BFGLOVES": 534,
+        "II_ARM_F_CHR_BFSHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BLACKBEAR_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_BLACKBEAR_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKBEAR_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKBEAR_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKBEAR_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BLACKWED01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_BLACKWED01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKWED01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKWED01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLACKWED01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BLUEWED01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_BLUEWED01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLUEWED01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLUEWED01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_BLUEWED01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BOGDAN",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BOGDANHAT": 536,
+        "II_ARM_F_CHR_BOGDANSUIT": 533,
+        "II_ARM_F_CHR_BOGDANGLOVES": 535,
+        "II_ARM_F_CHR_BOGDANSHOES": 535
+      }
+    },
+    {
+      "sex": "F",
+      "family": "BUNNY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_BUNNY01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_BUNNY01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_BUNNY01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_BUNNY01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_BUNNY01HAT": 133,
+        "II_ARM_F_CHR_BUNNY01SUIT": 133,
+        "II_ARM_F_CHR_BUNNY01GLOVES": 133,
+        "II_ARM_F_CHR_BUNNY01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CARD01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_CARD01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CARD01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CARD01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CARD01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CARD01HAT": 133,
+        "II_ARM_F_CHR_CARD01SUIT": 133,
+        "II_ARM_F_CHR_CARD01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CASUAL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CASUAL01HAT": 133,
+        "II_ARM_F_CHR_CASUAL01SUIT": 133,
+        "II_ARM_F_CHR_CASUAL01GLOVES": 133,
+        "II_ARM_F_CHR_CASUAL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CASUAL02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CASUAL02HAT": 133,
+        "II_ARM_F_CHR_CASUAL02SUIT": 133,
+        "II_ARM_F_CHR_CASUAL02GLOVES": 133,
+        "II_ARM_F_CHR_CASUAL02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CAT01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CAT01HAT": 133,
+        "II_ARM_F_CHR_CAT01SUIT": 133,
+        "II_ARM_F_CHR_CAT01GLOVES": 133,
+        "II_ARM_F_CHR_CAT01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CHIHUAHUA_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_CHIHUAHUA_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CHIHUAHUA_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CHIHUAHUA_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CHIHUAHUA_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CHILE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CHILE01HAT": 133,
+        "II_ARM_F_CHR_CHILE01SUIT": 133,
+        "II_ARM_F_CHR_CHILE01GLOVES": 133,
+        "II_ARM_F_CHR_CHILE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CHINA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_CHINA01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CHINA01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CHINA01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CHINA01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CHINA01SUIT": 133,
+        "II_ARM_F_CHR_CHINA01GLOVES": 133,
+        "II_ARM_F_CHR_CHINA01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "COLOSSEUM",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_COLOSSEUMHAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_COLOSSEUMSUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_COLOSSEUMGLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_COLOSSEUMSHOES": [
+          "missing_prop_row"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_COLOSSEUMHAT": 133,
+        "II_ARM_F_CHR_COLOSSEUMSUIT": 133,
+        "II_ARM_F_CHR_COLOSSEUMGLOVES": 133,
+        "II_ARM_F_CHR_COLOSSEUMSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CONT1",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 1
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CONT1HAT": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "COOK01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_COOK01HAT": 133,
+        "II_ARM_F_CHR_COOK01SUIT": 133,
+        "II_ARM_F_CHR_COOK01GLOVES": 133,
+        "II_ARM_F_CHR_COOK01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CORPSE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_CORPSE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CORPSE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CORPSE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_CORPSE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CORPSE01HAT": 133,
+        "II_ARM_F_CHR_CORPSE01SUIT": 133,
+        "II_ARM_F_CHR_CORPSE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "COW01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_COW01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_COW01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_COW01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_COW01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_COW01HAT": 133,
+        "II_ARM_F_CHR_COW01SUIT": 133,
+        "II_ARM_F_CHR_COW01GLOVES": 133,
+        "II_ARM_F_CHR_COW01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "COWBOY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_COWBOY01HAT": 133,
+        "II_ARM_F_CHR_COWBOY01SUIT": 133,
+        "II_ARM_F_CHR_COWBOY01GLOVES": 133,
+        "II_ARM_F_CHR_COWBOY01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CPANDA",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CPANDAHAT": 533,
+        "II_ARM_F_CHR_CPANDASUIT": 530,
+        "II_ARM_F_CHR_CPANDAGLOVES": 533,
+        "II_ARM_F_CHR_CPANDASHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CRUISE",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_CRUISEHAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CRUISESUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CRUISEGLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_CRUISESHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CRUSIN",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CRUSINHAT": 133,
+        "II_ARM_F_CHR_CRUSINSUIT": 133,
+        "II_ARM_F_CHR_CRUSINGLOVES": 133,
+        "II_ARM_F_CHR_CRUSINSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE12",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE12HAT": 526,
+        "II_ARM_F_CHR_CULTURE12SUIT": 523,
+        "II_ARM_F_CHR_CULTURE12GLOVES": 526,
+        "II_ARM_F_CHR_CULTURE12SHOES": 527
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE15",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE15HAT": 527,
+        "II_ARM_F_CHR_CULTURE15SUIT": 524,
+        "II_ARM_F_CHR_CULTURE15GLOVES": 527,
+        "II_ARM_F_CHR_CULTURE15SHOES": 528
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE18",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE18HAT": 527,
+        "II_ARM_F_CHR_CULTURE18SUIT": 524,
+        "II_ARM_F_CHR_CULTURE18GLOVES": 527,
+        "II_ARM_F_CHR_CULTURE18SHOES": 528
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE21",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE21HAT": 526,
+        "II_ARM_F_CHR_CULTURE21SUIT": 523,
+        "II_ARM_F_CHR_CULTURE21GLOVES": 526,
+        "II_ARM_F_CHR_CULTURE21SHOES": 527
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE24",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE24HAT": 526,
+        "II_ARM_F_CHR_CULTURE24SUIT": 523,
+        "II_ARM_F_CHR_CULTURE24GLOVES": 526,
+        "II_ARM_F_CHR_CULTURE24SHOES": 527
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE3",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE3HAT": 526,
+        "II_ARM_F_CHR_CULTURE3SUIT": 523,
+        "II_ARM_F_CHR_CULTURE3GLOVES": 527,
+        "II_ARM_F_CHR_CULTURE3SHOES": 527
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE6",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE6HAT": 527,
+        "II_ARM_F_CHR_CULTURE6SUIT": 524,
+        "II_ARM_F_CHR_CULTURE6GLOVES": 528,
+        "II_ARM_F_CHR_CULTURE6SHOES": 528
+      }
+    },
+    {
+      "sex": "F",
+      "family": "CULTURE9",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_CULTURE9HAT": 527,
+        "II_ARM_F_CHR_CULTURE9SUIT": 524,
+        "II_ARM_F_CHR_CULTURE9GLOVES": 528,
+        "II_ARM_F_CHR_CULTURE9SHOES": 528
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DARKFREY",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DARKFREYHAT": 533,
+        "II_ARM_F_CHR_DARKFREYSUIT": 531,
+        "II_ARM_F_CHR_DARKFREYGLOVES": 534,
+        "II_ARM_F_CHR_DARKFREYSHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DARKVADER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DARKVADER01HAT": 133,
+        "II_ARM_F_CHR_DARKVADER01SUIT": 133,
+        "II_ARM_F_CHR_DARKVADER01GLOVES": 133,
+        "II_ARM_F_CHR_DARKVADER01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DETECTIVE",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DETECTIVEHAT": 133,
+        "II_ARM_F_CHR_DETECTIVESUIT": 133,
+        "II_ARM_F_CHR_DETECTIVEGLOVES": 133,
+        "II_ARM_F_CHR_DETECTIVESHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DEVIL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DEVIL01HAT": 133,
+        "II_ARM_F_CHR_DEVIL01SUIT": 133,
+        "II_ARM_F_CHR_DEVIL01GLOVES": 133,
+        "II_ARM_F_CHR_DEVIL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESS01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESS01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DRESS01HAT": 133,
+        "II_ARM_F_CHR_DRESS01SUIT": 133,
+        "II_ARM_F_CHR_DRESS01GLOVES": 133,
+        "II_ARM_F_CHR_DRESS01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESS03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESS03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DRESS03HAT": 133,
+        "II_ARM_F_CHR_DRESS03SUIT": 133,
+        "II_ARM_F_CHR_DRESS03GLOVES": 133,
+        "II_ARM_F_CHR_DRESS03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESS04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESS04HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS04SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS04GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESS04SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DRESS04HAT": 133,
+        "II_ARM_F_CHR_DRESS04SUIT": 133,
+        "II_ARM_F_CHR_DRESS04GLOVES": 133,
+        "II_ARM_F_CHR_DRESS04SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESSBLUE",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESSBLUEHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSBLUESUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSBLUEGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSBLUESHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESSGIRL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESSGIRL01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSGIRL01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSGIRL01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSGIRL01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DRESSGIRL01HAT": 133,
+        "II_ARM_F_CHR_DRESSGIRL01SUIT": 133,
+        "II_ARM_F_CHR_DRESSGIRL01GLOVES": 133,
+        "II_ARM_F_CHR_DRESSGIRL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESSLAVENDER",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESSLAVENDERHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSLAVENDERSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSLAVENDERGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSLAVENDERSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DRESSYELLOW",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_DRESSYELLOWHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSYELLOWSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSYELLOWGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_DRESSYELLOWSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "DYETTI",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_DYETTIHAT": 534,
+        "II_ARM_F_CHR_DYETTISUIT": 531,
+        "II_ARM_F_CHR_DYETTIGLOVES": 533,
+        "II_ARM_F_CHR_DYETTISHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "FAIRYTALE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_FAIRYTALE01HAT": 133,
+        "II_ARM_F_CHR_FAIRYTALE01SUIT": 133,
+        "II_ARM_F_CHR_FAIRYTALE01GLOVES": 133,
+        "II_ARM_F_CHR_FAIRYTALE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "FOOTBALL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_FOOTBALL01HAT": 133,
+        "II_ARM_F_CHR_FOOTBALL01SUIT": 133,
+        "II_ARM_F_CHR_FOOTBALL01GLOVES": 133,
+        "II_ARM_F_CHR_FOOTBALL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "FROG01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_FROG01HAT": 133,
+        "II_ARM_F_CHR_FROG01SUIT": 133,
+        "II_ARM_F_CHR_FROG01GLOVES": 133,
+        "II_ARM_F_CHR_FROG01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GERMAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GERMAN01HAT": 133,
+        "II_ARM_F_CHR_GERMAN01SUIT": 133,
+        "II_ARM_F_CHR_GERMAN01GLOVES": 133,
+        "II_ARM_F_CHR_GERMAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GIRAFFE01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_GIRAFFE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GIRAFFE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GIRAFFE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GIRAFFE01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GOTH01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GOTH01HAT": 133,
+        "II_ARM_F_CHR_GOTH01SUIT": 133,
+        "II_ARM_F_CHR_GOTH01GLOVES": 133,
+        "II_ARM_F_CHR_GOTH01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GUARDS01HAT": 133,
+        "II_ARM_F_CHR_GUARDS01SUIT": 133,
+        "II_ARM_F_CHR_GUARDS01GLOVES": 133,
+        "II_ARM_F_CHR_GUARDS01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GUARDS02HAT": 133,
+        "II_ARM_F_CHR_GUARDS02SUIT": 133,
+        "II_ARM_F_CHR_GUARDS02GLOVES": 133,
+        "II_ARM_F_CHR_GUARDS02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GUARDS03HAT": 133,
+        "II_ARM_F_CHR_GUARDS03SUIT": 133,
+        "II_ARM_F_CHR_GUARDS03GLOVES": 133,
+        "II_ARM_F_CHR_GUARDS03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GUARDS04HAT": 133,
+        "II_ARM_F_CHR_GUARDS04SUIT": 133,
+        "II_ARM_F_CHR_GUARDS04GLOVES": 133,
+        "II_ARM_F_CHR_GUARDS04SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS05",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_GUARDS05HAT": 133,
+        "II_ARM_F_CHR_GUARDS05SUIT": 133,
+        "II_ARM_F_CHR_GUARDS05GLOVES": 133,
+        "II_ARM_F_CHR_GUARDS05SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS06",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_GUARDS06HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS06SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS06GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS06SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS07",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_GUARDS07HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS07SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS07GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS07SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS08",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_GUARDS08HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS08SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS08GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS08SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "GUARDS09",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_GUARDS09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_GUARDS09SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "HARMIONR01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_HARMIONR01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_HARMIONR01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_HARMIONR01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_HARMIONR01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_HARMIONR01HAT": 133,
+        "II_ARM_F_CHR_HARMIONR01SUIT": 133,
+        "II_ARM_F_CHR_HARMIONR01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "HEIERDUO",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_HEIERDUOHAT": 533,
+        "II_ARM_F_CHR_HEIERDUOSUIT": 530,
+        "II_ARM_F_CHR_HEIERDUOGLOVES": 533,
+        "II_ARM_F_CHR_HEIERDUOSHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "HWERZA",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_HWERZAHAT": 535,
+        "II_ARM_F_CHR_HWERZASUIT": 532,
+        "II_ARM_F_CHR_HWERZAGLOVES": 534,
+        "II_ARM_F_CHR_HWERZASHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "INDIAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_INDIAN01HAT": 133,
+        "II_ARM_F_CHR_INDIAN01SUIT": 133,
+        "II_ARM_F_CHR_INDIAN01GLOVES": 133,
+        "II_ARM_F_CHR_INDIAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "INSANITY_01_",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_INSANITY_01_HAT": 133,
+        "II_ARM_F_CHR_INSANITY_01_SUIT": 133,
+        "II_ARM_F_CHR_INSANITY_01_GLOVES": 133,
+        "II_ARM_F_CHR_INSANITY_01_SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "INSANITY_02_",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_INSANITY_02_HAT": 133,
+        "II_ARM_F_CHR_INSANITY_02_SUIT": 133,
+        "II_ARM_F_CHR_INSANITY_02_GLOVES": 133,
+        "II_ARM_F_CHR_INSANITY_02_SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "IRELAND01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_IRELAND01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_IRELAND01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_IRELAND01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_IRELAND01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_IRELAND01HAT": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "JNXODD",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_JNXODDHAT": 533,
+        "II_ARM_F_CHR_JNXODDSUIT": 531,
+        "II_ARM_F_CHR_JNXODDGLOVES": 533,
+        "II_ARM_F_CHR_JNXODDSHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KOREAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_KOREAN01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_KOREAN01HAT": 133,
+        "II_ARM_F_CHR_KOREAN01SUIT": 133,
+        "II_ARM_F_CHR_KOREAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KOREAN02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_KOREAN02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_KOREAN02HAT": 133,
+        "II_ARM_F_CHR_KOREAN02SUIT": 133,
+        "II_ARM_F_CHR_KOREAN02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KOREAN03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_KOREAN03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_KOREAN03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_KOREAN03HAT": 133,
+        "II_ARM_F_CHR_KOREAN03SUIT": 133,
+        "II_ARM_F_CHR_KOREAN03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KOREAN04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_KOREAN04HAT": 133,
+        "II_ARM_F_CHR_KOREAN04SUIT": 133,
+        "II_ARM_F_CHR_KOREAN04GLOVES": 133,
+        "II_ARM_F_CHR_KOREAN04SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KOREAN05",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_KOREAN05HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_KOREAN05SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_KOREAN05GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_KOREAN05SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "KUNGFU01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_KUNGFU01HAT": 133,
+        "II_ARM_F_CHR_KUNGFU01SUIT": 133,
+        "II_ARM_F_CHR_KUNGFU01GLOVES": 133,
+        "II_ARM_F_CHR_KUNGFU01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "LAMP01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_LAMP01HAT": 133,
+        "II_ARM_F_CHR_LAMP01SUIT": 133,
+        "II_ARM_F_CHR_LAMP01GLOVES": 133,
+        "II_ARM_F_CHR_LAMP01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "LDEVIL",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_LDEVILHAT": 536,
+        "II_ARM_F_CHR_LDEVILSUIT": 534,
+        "II_ARM_F_CHR_LDEVILGLOVES": 536,
+        "II_ARM_F_CHR_LDEVILSHOES": 535
+      }
+    },
+    {
+      "sex": "F",
+      "family": "LEPRECHAUN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_LEPRECHAUN01HAT": 133,
+        "II_ARM_F_CHR_LEPRECHAUN01SUIT": 133,
+        "II_ARM_F_CHR_LEPRECHAUN01GLOVES": 133,
+        "II_ARM_F_CHR_LEPRECHAUN01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "LILDEVIL",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_LILDEVILHAT": 533,
+        "II_ARM_F_CHR_LILDEVILSUIT": 531,
+        "II_ARM_F_CHR_LILDEVILGLOVES": 534,
+        "II_ARM_F_CHR_LILDEVILSHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MAID01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_MAID01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MAID01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MAID01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MAID01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MAID01HAT": 133,
+        "II_ARM_F_CHR_MAID01SUIT": 133,
+        "II_ARM_F_CHR_MAID01GLOVES": 133,
+        "II_ARM_F_CHR_MAID01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MAJESTY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MAJESTY01HAT": 133,
+        "II_ARM_F_CHR_MAJESTY01SUIT": 133,
+        "II_ARM_F_CHR_MAJESTY01GLOVES": 133,
+        "II_ARM_F_CHR_MAJESTY01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MARTIAL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MARTIAL01HAT": 133,
+        "II_ARM_F_CHR_MARTIAL01SUIT": 133,
+        "II_ARM_F_CHR_MARTIAL01GLOVES": 133,
+        "II_ARM_F_CHR_MARTIAL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MARTIALART01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_MARTIALART01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MARTIALART01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MARTIALART01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MARTIALART01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MARTIALART01HAT": 133,
+        "II_ARM_F_CHR_MARTIALART01SUIT": 133,
+        "II_ARM_F_CHR_MARTIALART01GLOVES": 133,
+        "II_ARM_F_CHR_MARTIALART01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MENINBLACK01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_MENINBLACK01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MENINBLACK01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MENINBLACK01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MENINBLACK01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MENINBLACK01SUIT": 133,
+        "II_ARM_F_CHR_MENINBLACK01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MODDANCER",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MODDANCERHAT": 532,
+        "II_ARM_F_CHR_MODDANCERSUIT": 529,
+        "II_ARM_F_CHR_MODDANCERGLOVES": 532,
+        "II_ARM_F_CHR_MODDANCERSHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MOMMY",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_MOMMYHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MOMMYSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MOMMYGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_MOMMYSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MUAYTHAI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MUAYTHAI01HAT": 133,
+        "II_ARM_F_CHR_MUAYTHAI01SUIT": 133,
+        "II_ARM_F_CHR_MUAYTHAI01GLOVES": 133,
+        "II_ARM_F_CHR_MUAYTHAI01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "MUMMY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_MUMMY01HAT": 133,
+        "II_ARM_F_CHR_MUMMY01SUIT": 133,
+        "II_ARM_F_CHR_MUMMY01GLOVES": 133,
+        "II_ARM_F_CHR_MUMMY01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NAGI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NAGI01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NAGI01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NAGI01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NAGI01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 0,
+      "v15_model_rows": 0,
+      "v15_prop_widths": {}
+    },
+    {
+      "sex": "F",
+      "family": "NEOWORKOUT01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NEOWORKOUT01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEOWORKOUT01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEOWORKOUT01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEOWORKOUT01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NEWCAT_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NEWCAT_HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWCAT_SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWCAT_GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWCAT_SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NEWYEARSDRESS_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NEWYEARSDRESS_HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWYEARSDRESS_SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWYEARSDRESS_GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NEWYEARSDRESS_SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NINJA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_NINJA01HAT": 133,
+        "II_ARM_F_CHR_NINJA01SUIT": 133,
+        "II_ARM_F_CHR_NINJA01GLOVES": 133,
+        "II_ARM_F_CHR_NINJA01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NURSE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NURSE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_NURSE01HAT": 133,
+        "II_ARM_F_CHR_NURSE01SUIT": 133,
+        "II_ARM_F_CHR_NURSE01GLOVES": 133,
+        "II_ARM_F_CHR_NURSE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "NURSE02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_NURSE02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_NURSE02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_NURSE02HAT": 133,
+        "II_ARM_F_CHR_NURSE02SUIT": 133,
+        "II_ARM_F_CHR_NURSE02GLOVES": 133,
+        "II_ARM_F_CHR_NURSE02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PANDA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_PANDA01HAT": 133,
+        "II_ARM_F_CHR_PANDA01SUIT": 133,
+        "II_ARM_F_CHR_PANDA01GLOVES": 133,
+        "II_ARM_F_CHR_PANDA01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PANDA02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_PANDA02HAT": 133,
+        "II_ARM_F_CHR_PANDA02SUIT": 133,
+        "II_ARM_F_CHR_PANDA02GLOVES": 133,
+        "II_ARM_F_CHR_PANDA02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PHILIPPINES01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_PHILIPPINES01HAT": 133,
+        "II_ARM_F_CHR_PHILIPPINES01SUIT": 133,
+        "II_ARM_F_CHR_PHILIPPINES01GLOVES": 133,
+        "II_ARM_F_CHR_PHILIPPINES01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PIRATE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PIRATE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_PIRATE01HAT": 133,
+        "II_ARM_F_CHR_PIRATE01SUIT": 133,
+        "II_ARM_F_CHR_PIRATE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PIRATEBLACK",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PIRATEBLACKHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEBLACKSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEBLACKGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEBLACKSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PIRATERED",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PIRATEREDHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEREDSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEREDGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PIRATEREDSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "POLICE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_POLICE01HAT": 133,
+        "II_ARM_F_CHR_POLICE01SUIT": 133,
+        "II_ARM_F_CHR_POLICE01GLOVES": 133,
+        "II_ARM_F_CHR_POLICE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PRIMITIVE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PRIMITIVE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PRIMITIVE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PRIMITIVE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PRIMITIVE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_PRIMITIVE01SUIT": 133,
+        "II_ARM_F_CHR_PRIMITIVE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PURPLECHEER",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PURPLECHEERHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PURPLECHEERSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PURPLECHEERGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_PURPLECHEERSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "PURPLEGOTH01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_PURPLEGOTH01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_PURPLEGOTH01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_PURPLEGOTH01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_PURPLEGOTH01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "RABBIT03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_RABBIT03HAT": 133,
+        "II_ARM_F_CHR_RABBIT03SUIT": 133,
+        "II_ARM_F_CHR_RABBIT03GLOVES": 133,
+        "II_ARM_F_CHR_RABBIT03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "RAINGIRL",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_RAINGIRLHAT": 133,
+        "II_ARM_F_CHR_RAINGIRLSUIT": 133,
+        "II_ARM_F_CHR_RAINGIRLGLOVES": 133,
+        "II_ARM_F_CHR_RAINGIRLSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "REDCASUAL01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_REDCASUAL01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_REDCASUAL01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_REDCASUAL01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_REDCASUAL01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "ROBLOOD",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_ROBLOODHAT": 533,
+        "II_ARM_F_CHR_ROBLOODSUIT": 530,
+        "II_ARM_F_CHR_ROBLOODGLOVES": 533,
+        "II_ARM_F_CHR_ROBLOODSHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "RUDOLF01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_RUDOLF01HAT": 133,
+        "II_ARM_F_CHR_RUDOLF01SUIT": 133,
+        "II_ARM_F_CHR_RUDOLF01GLOVES": 133,
+        "II_ARM_F_CHR_RUDOLF01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAILOR01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SAILOR01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SAILOR01SUIT": 133,
+        "II_ARM_F_CHR_SAILOR01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAILOR02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SAILOR02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SAILOR02SUIT": 133,
+        "II_ARM_F_CHR_SAILOR02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAILOR03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SAILOR03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SAILOR03SUIT": 133,
+        "II_ARM_F_CHR_SAILOR03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAILOR04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SAILOR04HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR04SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR04GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAILOR04SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SAILOR04SUIT": 133,
+        "II_ARM_F_CHR_SAILOR04SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAKURA",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SAKURAHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAKURASUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAKURAGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SAKURASHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SAMURAI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SAMURAI01HAT": 133,
+        "II_ARM_F_CHR_SAMURAI01SUIT": 133,
+        "II_ARM_F_CHR_SAMURAI01GLOVES": 133,
+        "II_ARM_F_CHR_SAMURAI01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SANTA",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SANTAHAT": 133,
+        "II_ARM_F_CHR_SANTASUIT": 133,
+        "II_ARM_F_CHR_SANTAGLOVES": 133,
+        "II_ARM_F_CHR_SANTASHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SANTA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SANTA01HAT": 133,
+        "II_ARM_F_CHR_SANTA01SUIT": 133,
+        "II_ARM_F_CHR_SANTA01GLOVES": 133,
+        "II_ARM_F_CHR_SANTA01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SHARK_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SHARK_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHARK_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHARK_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHARK_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SHINOBI_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SHINOBI_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHINOBI_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHINOBI_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_F_CHR_SHINOBI_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SHOWER",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SHOWERHAT": 133,
+        "II_ARM_F_CHR_SHOWERSUIT": 133,
+        "II_ARM_F_CHR_SHOWERGLOVES": 133,
+        "II_ARM_F_CHR_SHOWERSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SINBAD01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SINBAD01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SINBAD01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SINBAD01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SINBAD01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SINBAD01HAT": 133,
+        "II_ARM_F_CHR_SINBAD01SUIT": 133,
+        "II_ARM_F_CHR_SINBAD01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SKULL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SKULL01HAT": 133,
+        "II_ARM_F_CHR_SKULL01SUIT": 133,
+        "II_ARM_F_CHR_SKULL01GLOVES": 133,
+        "II_ARM_F_CHR_SKULL01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SNOWBOARDER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SNOWBOARDER01HAT": [
+          "missing_Model/Texture/Part_fSnowboarder01Cap.dds"
+        ],
+        "II_ARM_F_CHR_SNOWBOARDER01SUIT": [
+          "missing_Model/Texture/Part_fSnowboarder01Upper.dds"
+        ],
+        "II_ARM_F_CHR_SNOWBOARDER01GLOVES": [
+          "missing_Model/Texture/Part_fSnowboarder01Hand.dds"
+        ],
+        "II_ARM_F_CHR_SNOWBOARDER01SHOES": [
+          "missing_Model/Texture/Part_fSnowboarder01Boots.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SNOWBOARDER01HAT": 133,
+        "II_ARM_F_CHR_SNOWBOARDER01SUIT": 133,
+        "II_ARM_F_CHR_SNOWBOARDER01GLOVES": 133,
+        "II_ARM_F_CHR_SNOWBOARDER01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SNOWMAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SNOWMAN01HAT": 133,
+        "II_ARM_F_CHR_SNOWMAN01SUIT": 133,
+        "II_ARM_F_CHR_SNOWMAN01GLOVES": 133,
+        "II_ARM_F_CHR_SNOWMAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SOCCER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SOCCER01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SOCCER01SUIT": 133,
+        "II_ARM_F_CHR_SOCCER01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SOCCER02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SOCCER02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SOCCER02SUIT": 133,
+        "II_ARM_F_CHR_SOCCER02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SOCCER03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SOCCER03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SOCCER03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SOCCER03SUIT": 133,
+        "II_ARM_F_CHR_SOCCER03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SPY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SPY01HAT": 133,
+        "II_ARM_F_CHR_SPY01SUIT": 133,
+        "II_ARM_F_CHR_SPY01GLOVES": 133,
+        "II_ARM_F_CHR_SPY01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "STEEL",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_STEELHAT": 133,
+        "II_ARM_F_CHR_STEELSUIT": 133,
+        "II_ARM_F_CHR_STEELGLOVES": 133,
+        "II_ARM_F_CHR_STEELSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "STREETSMART",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_STREETSMARTHAT": 133,
+        "II_ARM_F_CHR_STREETSMARTSUIT": 133,
+        "II_ARM_F_CHR_STREETSMARTGLOVES": 133,
+        "II_ARM_F_CHR_STREETSMARTSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SUNGIRL",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SUNGIRLHAT": 133,
+        "II_ARM_F_CHR_SUNGIRLSUIT": 133,
+        "II_ARM_F_CHR_SUNGIRLGLOVES": 133,
+        "II_ARM_F_CHR_SUNGIRLSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SUPER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SUPER01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SUPER01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SUPER01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SUPER01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SUPER01HAT": 133,
+        "II_ARM_F_CHR_SUPER01SUIT": 133,
+        "II_ARM_F_CHR_SUPER01GLOVES": 133,
+        "II_ARM_F_CHR_SUPER01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SWIM09",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SWIM09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM09SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SWIM09GLOVES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SWIM10",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SWIM10HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM10SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM10GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM10SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SWIM10GLOVES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "SWIM11",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_SWIM11HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM11SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM11GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_SWIM11SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_SWIM11GLOVES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "THAILAND01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_THAILAND01HAT": 133,
+        "II_ARM_F_CHR_THAILAND01SUIT": 133,
+        "II_ARM_F_CHR_THAILAND01GLOVES": 133,
+        "II_ARM_F_CHR_THAILAND01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "TURBAN",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_TURBANHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_TURBANSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_TURBANGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_TURBANSHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_TURBANHAT": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "UNIFORM01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_UNIFORM01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_UNIFORM01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_UNIFORM01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_UNIFORM01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_UNIFORM01SUIT": 133,
+        "II_ARM_F_CHR_UNIFORM01GLOVES": 133,
+        "II_ARM_F_CHR_UNIFORM01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "UNIFORM02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_UNIFORM02HAT": 133,
+        "II_ARM_F_CHR_UNIFORM02SUIT": 133,
+        "II_ARM_F_CHR_UNIFORM02GLOVES": 133,
+        "II_ARM_F_CHR_UNIFORM02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "VAMPIRE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_VAMPIRE01HAT": 133,
+        "II_ARM_F_CHR_VAMPIRE01SUIT": 133,
+        "II_ARM_F_CHR_VAMPIRE01GLOVES": 133,
+        "II_ARM_F_CHR_VAMPIRE01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "WARLORD",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_WARLORDHAT": 133,
+        "II_ARM_F_CHR_WARLORDSUIT": 133,
+        "II_ARM_F_CHR_WARLORDGLOVES": 133,
+        "II_ARM_F_CHR_WARLORDSHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "WATFAIRY",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_WATFAIRYHAT": 532,
+        "II_ARM_F_CHR_WATFAIRYSUIT": 530,
+        "II_ARM_F_CHR_WATFAIRYGLOVES": 533,
+        "II_ARM_F_CHR_WATFAIRYSHOES": 533
+      }
+    },
+    {
+      "sex": "F",
+      "family": "WED01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_WED01HAT": 133,
+        "II_ARM_F_CHR_WED01SUIT": 133,
+        "II_ARM_F_CHR_WED01GLOVES": 133,
+        "II_ARM_F_CHR_WED01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "WHITEBEAR",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_WHITEBEARHAT": 534,
+        "II_ARM_F_CHR_WHITEBEARSUIT": 532,
+        "II_ARM_F_CHR_WHITEBEARGLOVES": 534,
+        "II_ARM_F_CHR_WHITEBEARSHOES": 534
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YAMAI",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YAMAIHAT": 536,
+        "II_ARM_F_CHR_YAMAISUIT": 534,
+        "II_ARM_F_CHR_YAMAIGLOVES": 536,
+        "II_ARM_F_CHR_YAMAISHOES": 536
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YELLOWCHEER",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YELLOWCHEERHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YELLOWCHEERSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YELLOWCHEERGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YELLOWCHEERSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YETI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YETI01GLOVES": [
+          "missing_Model/Texture/Part_fCloYeti01Hand.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YETI01HAT": 133,
+        "II_ARM_F_CHR_YETI01SUIT": 133,
+        "II_ARM_F_CHR_YETI01GLOVES": 133,
+        "II_ARM_F_CHR_YETI01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA01SUIT": 133,
+        "II_ARM_F_CHR_YUKATA01SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA02SUIT": 133,
+        "II_ARM_F_CHR_YUKATA02SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA03SUIT": 133,
+        "II_ARM_F_CHR_YUKATA03SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA04HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA04SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA04GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA04SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA04SUIT": 133,
+        "II_ARM_F_CHR_YUKATA04GLOVES": 133,
+        "II_ARM_F_CHR_YUKATA04SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA05",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA05HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA05SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA05GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA05SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA05SUIT": 133,
+        "II_ARM_F_CHR_YUKATA05GLOVES": 133,
+        "II_ARM_F_CHR_YUKATA05SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA06",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA06HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA06SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA06GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA06SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_F_CHR_YUKATA06SUIT": 133,
+        "II_ARM_F_CHR_YUKATA06GLOVES": 133,
+        "II_ARM_F_CHR_YUKATA06SHOES": 133
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA09",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA09SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA10",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA10HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA10SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA10GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA10SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "F",
+      "family": "YUKATA11",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_F_CHR_YUKATA11HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA11SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA11GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_F_CHR_YUKATA11SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "ASTRONAUT01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_ASTRONAUT01HAT": 133,
+        "II_ARM_M_CHR_ASTRONAUT01SUIT": 133,
+        "II_ARM_M_CHR_ASTRONAUT01GLOVES": 133,
+        "II_ARM_M_CHR_ASTRONAUT01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BASEBALL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_BASEBALL01HAT": 133,
+        "II_ARM_M_CHR_BASEBALL01SUIT": 133,
+        "II_ARM_M_CHR_BASEBALL01GLOVES": 133,
+        "II_ARM_M_CHR_BASEBALL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BEAR01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_BEAR01HAT": 133,
+        "II_ARM_M_CHR_BEAR01SUIT": 133,
+        "II_ARM_M_CHR_BEAR01GLOVES": 133,
+        "II_ARM_M_CHR_BEAR01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BF",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_BFHAT": 534,
+        "II_ARM_M_CHR_BFSUIT": 532,
+        "II_ARM_M_CHR_BFGLOVES": 534,
+        "II_ARM_M_CHR_BFSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BLACKBEAR_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_BLACKBEAR_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKBEAR_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKBEAR_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKBEAR_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BLACKWED01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_BLACKWED01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKWED01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKWED01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLACKWED01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BLUECASUAL01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_BLUECASUAL01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BLUECASUAL01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BLUECASUAL01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BLUECASUAL01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BLUEWED01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_BLUEWED01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLUEWED01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLUEWED01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_BLUEWED01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "BULL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_BULL01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BULL01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BULL01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_BULL01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_BULL01HAT": 133,
+        "II_ARM_M_CHR_BULL01SUIT": 133,
+        "II_ARM_M_CHR_BULL01GLOVES": 133,
+        "II_ARM_M_CHR_BULL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CARD01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_CARD01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CARD01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CARD01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CARD01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CARD01HAT": 133,
+        "II_ARM_M_CHR_CARD01SUIT": 133,
+        "II_ARM_M_CHR_CARD01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CASUAL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CASUAL01HAT": 133,
+        "II_ARM_M_CHR_CASUAL01SUIT": 133,
+        "II_ARM_M_CHR_CASUAL01GLOVES": 133,
+        "II_ARM_M_CHR_CASUAL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CASUAL02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CASUAL02HAT": 133,
+        "II_ARM_M_CHR_CASUAL02SUIT": 133,
+        "II_ARM_M_CHR_CASUAL02GLOVES": 133,
+        "II_ARM_M_CHR_CASUAL02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CAT01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CAT01HAT": 133,
+        "II_ARM_M_CHR_CAT01SUIT": 133,
+        "II_ARM_M_CHR_CAT01GLOVES": 133,
+        "II_ARM_M_CHR_CAT01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CHIHUAHUA_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_CHIHUAHUA_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CHIHUAHUA_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CHIHUAHUA_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CHIHUAHUA_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CHILE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CHILE01HAT": 133,
+        "II_ARM_M_CHR_CHILE01SUIT": 133,
+        "II_ARM_M_CHR_CHILE01GLOVES": 133,
+        "II_ARM_M_CHR_CHILE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CHINESE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_CHINESE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CHINESE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CHINESE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CHINESE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CHINESE01HAT": 133,
+        "II_ARM_M_CHR_CHINESE01SUIT": 133,
+        "II_ARM_M_CHR_CHINESE01GLOVES": 133,
+        "II_ARM_M_CHR_CHINESE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "COLOSSEUM",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_COLOSSEUMHAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_COLOSSEUMSUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_COLOSSEUMGLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_COLOSSEUMSHOES": [
+          "missing_prop_row"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_COLOSSEUMHAT": 133,
+        "II_ARM_M_CHR_COLOSSEUMSUIT": 133,
+        "II_ARM_M_CHR_COLOSSEUMGLOVES": 133,
+        "II_ARM_M_CHR_COLOSSEUMSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "COOK01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_COOK01HAT": 133,
+        "II_ARM_M_CHR_COOK01SUIT": 133,
+        "II_ARM_M_CHR_COOK01GLOVES": 133,
+        "II_ARM_M_CHR_COOK01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CORPSE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_CORPSE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CORPSE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CORPSE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_CORPSE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CORPSE01HAT": 133,
+        "II_ARM_M_CHR_CORPSE01SUIT": 133,
+        "II_ARM_M_CHR_CORPSE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "COWBOY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_COWBOY01HAT": 133,
+        "II_ARM_M_CHR_COWBOY01SUIT": 133,
+        "II_ARM_M_CHR_COWBOY01GLOVES": 133,
+        "II_ARM_M_CHR_COWBOY01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CRUISE",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_CRUISEHAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CRUISESUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CRUISEGLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_CRUISESHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CRUSIN",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CRUSINHAT": 133,
+        "II_ARM_M_CHR_CRUSINSUIT": 133,
+        "II_ARM_M_CHR_CRUSINGLOVES": 133,
+        "II_ARM_M_CHR_CRUSINSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CRYSTALCO",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CRYSTALCOHAT": 531,
+        "II_ARM_M_CHR_CRYSTALCOSUIT": 529,
+        "II_ARM_M_CHR_CRYSTALCOGLOVES": 531,
+        "II_ARM_M_CHR_CRYSTALCOSHOES": 532
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE12",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE12HAT": 526,
+        "II_ARM_M_CHR_CULTURE12SUIT": 523,
+        "II_ARM_M_CHR_CULTURE12GLOVES": 526,
+        "II_ARM_M_CHR_CULTURE12SHOES": 527
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE15",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE15HAT": 527,
+        "II_ARM_M_CHR_CULTURE15SUIT": 524,
+        "II_ARM_M_CHR_CULTURE15GLOVES": 527,
+        "II_ARM_M_CHR_CULTURE15SHOES": 528
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE18",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE18HAT": 527,
+        "II_ARM_M_CHR_CULTURE18SUIT": 524,
+        "II_ARM_M_CHR_CULTURE18GLOVES": 527,
+        "II_ARM_M_CHR_CULTURE18SHOES": 528
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE21",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE21HAT": 526,
+        "II_ARM_M_CHR_CULTURE21SUIT": 523,
+        "II_ARM_M_CHR_CULTURE21GLOVES": 526,
+        "II_ARM_M_CHR_CULTURE21SHOES": 527
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE24",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE24HAT": 526,
+        "II_ARM_M_CHR_CULTURE24SUIT": 523,
+        "II_ARM_M_CHR_CULTURE24GLOVES": 526,
+        "II_ARM_M_CHR_CULTURE24SHOES": 527
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE3",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE3HAT": 526,
+        "II_ARM_M_CHR_CULTURE3SUIT": 523,
+        "II_ARM_M_CHR_CULTURE3GLOVES": 527,
+        "II_ARM_M_CHR_CULTURE3SHOES": 527
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE6",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE6HAT": 527,
+        "II_ARM_M_CHR_CULTURE6SUIT": 524,
+        "II_ARM_M_CHR_CULTURE6GLOVES": 528,
+        "II_ARM_M_CHR_CULTURE6SHOES": 528
+      }
+    },
+    {
+      "sex": "M",
+      "family": "CULTURE9",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_CULTURE9HAT": 527,
+        "II_ARM_M_CHR_CULTURE9SUIT": 524,
+        "II_ARM_M_CHR_CULTURE9GLOVES": 528,
+        "II_ARM_M_CHR_CULTURE9SHOES": 528
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DADDYEJ",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_DADDYEJHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_DADDYEJSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_DADDYEJGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_DADDYEJSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DARKVADER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DARKVADER01HAT": 133,
+        "II_ARM_M_CHR_DARKVADER01SUIT": 133,
+        "II_ARM_M_CHR_DARKVADER01GLOVES": 133,
+        "II_ARM_M_CHR_DARKVADER01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DETECTIVE",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DETECTIVEHAT": 133,
+        "II_ARM_M_CHR_DETECTIVESUIT": 133,
+        "II_ARM_M_CHR_DETECTIVEGLOVES": 133,
+        "II_ARM_M_CHR_DETECTIVESHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DEVIL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DEVIL01HAT": 133,
+        "II_ARM_M_CHR_DEVIL01SUIT": 133,
+        "II_ARM_M_CHR_DEVIL01GLOVES": 133,
+        "II_ARM_M_CHR_DEVIL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DMISTOLE",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DMISTOLEHAT": 533,
+        "II_ARM_M_CHR_DMISTOLESUIT": 531,
+        "II_ARM_M_CHR_DMISTOLEGLOVES": 534,
+        "II_ARM_M_CHR_DMISTOLESHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DRBURGER",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DRBURGERHAT": 532,
+        "II_ARM_M_CHR_DRBURGERSUIT": 530,
+        "II_ARM_M_CHR_DRBURGERGLOVES": 533,
+        "II_ARM_M_CHR_DRBURGERSHOES": 533
+      }
+    },
+    {
+      "sex": "M",
+      "family": "DYETTI",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_DYETTIHAT": 534,
+        "II_ARM_M_CHR_DYETTISUIT": 531,
+        "II_ARM_M_CHR_DYETTIGLOVES": 533,
+        "II_ARM_M_CHR_DYETTISHOES": 533
+      }
+    },
+    {
+      "sex": "M",
+      "family": "ELFKING",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_ELFKINGHAT": 535,
+        "II_ARM_M_CHR_ELFKINGSUIT": 532,
+        "II_ARM_M_CHR_ELFKINGGLOVES": 533,
+        "II_ARM_M_CHR_ELFKINGSHOES": 535
+      }
+    },
+    {
+      "sex": "M",
+      "family": "FAIRYTALE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_FAIRYTALE01HAT": 133,
+        "II_ARM_M_CHR_FAIRYTALE01SUIT": 133,
+        "II_ARM_M_CHR_FAIRYTALE01GLOVES": 133,
+        "II_ARM_M_CHR_FAIRYTALE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "FOOTBALL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_FOOTBALL01HAT": 133,
+        "II_ARM_M_CHR_FOOTBALL01SUIT": 133,
+        "II_ARM_M_CHR_FOOTBALL01GLOVES": 133,
+        "II_ARM_M_CHR_FOOTBALL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "FORMAL",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_FORMALHAT": 535,
+        "II_ARM_M_CHR_FORMALSUIT": 532,
+        "II_ARM_M_CHR_FORMALGLOVES": 534,
+        "II_ARM_M_CHR_FORMALSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "FROG01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_FROG01HAT": 133,
+        "II_ARM_M_CHR_FROG01SUIT": 133,
+        "II_ARM_M_CHR_FROG01GLOVES": 133,
+        "II_ARM_M_CHR_FROG01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GERMAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GERMAN01HAT": 133,
+        "II_ARM_M_CHR_GERMAN01SUIT": 133,
+        "II_ARM_M_CHR_GERMAN01GLOVES": 133,
+        "II_ARM_M_CHR_GERMAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GETSUGA",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GETSUGAHAT": 534,
+        "II_ARM_M_CHR_GETSUGASUIT": 531,
+        "II_ARM_M_CHR_GETSUGAGLOVES": 534,
+        "II_ARM_M_CHR_GETSUGASHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GIRAFFE01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GIRAFFE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GIRAFFE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GIRAFFE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GIRAFFE01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GKNG",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GKNGHAT": 533,
+        "II_ARM_M_CHR_GKNGSUIT": 531,
+        "II_ARM_M_CHR_GKNGGLOVES": 534,
+        "II_ARM_M_CHR_GKNGSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GOTH01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GOTH01HAT": 133,
+        "II_ARM_M_CHR_GOTH01SUIT": 133,
+        "II_ARM_M_CHR_GOTH01GLOVES": 133,
+        "II_ARM_M_CHR_GOTH01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS01HAT": [
+          "missing_Model/Texture/Part_mCloGuards01Cap.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS01SUIT": [
+          "missing_Model/Texture/Part_mCloGuards01Upper.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS01GLOVES": [
+          "missing_Model/Texture/Part_mCloGuards01Hand.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS01SHOES": [
+          "missing_Model/Texture/Part_mCloGuards01Foot.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GUARDS01HAT": 133,
+        "II_ARM_M_CHR_GUARDS01SUIT": 133,
+        "II_ARM_M_CHR_GUARDS01GLOVES": 133,
+        "II_ARM_M_CHR_GUARDS01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS02HAT": [
+          "missing_Model/Texture/Part_mCloGuards02Cap.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS02SUIT": [
+          "missing_Model/Texture/Part_mCloGuards02Upper.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS02GLOVES": [
+          "missing_Model/Texture/Part_mCloGuards01Hand.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS02SHOES": [
+          "missing_Model/Texture/Part_mCloGuards01Foot.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GUARDS02HAT": 133,
+        "II_ARM_M_CHR_GUARDS02SUIT": 133,
+        "II_ARM_M_CHR_GUARDS02GLOVES": 133,
+        "II_ARM_M_CHR_GUARDS02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS03HAT": [
+          "missing_Model/Texture/Part_mCloGuards03Cap.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS03SUIT": [
+          "missing_Model/Texture/Part_mCloGuards03Upper.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS03GLOVES": [
+          "missing_Model/Texture/Part_mCloGuards01Hand.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS03SHOES": [
+          "missing_Model/Texture/Part_mCloGuards01Foot.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GUARDS03HAT": 133,
+        "II_ARM_M_CHR_GUARDS03SUIT": 133,
+        "II_ARM_M_CHR_GUARDS03GLOVES": 133,
+        "II_ARM_M_CHR_GUARDS03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS04HAT": [
+          "missing_Model/Texture/Part_mCloGuards04Cap.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS04SUIT": [
+          "missing_Model/Texture/Part_mCloGuards04Upper.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS04GLOVES": [
+          "missing_Model/Texture/Part_mCloGuards01Hand.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS04SHOES": [
+          "missing_Model/Texture/Part_mCloGuards01Foot.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GUARDS04HAT": 133,
+        "II_ARM_M_CHR_GUARDS04SUIT": 133,
+        "II_ARM_M_CHR_GUARDS04GLOVES": 133,
+        "II_ARM_M_CHR_GUARDS04SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS05",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS05HAT": [
+          "missing_Model/Texture/Part_mCloGuards05Cap.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS05SUIT": [
+          "missing_Model/Texture/Part_mCloGuards05Upper.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS05GLOVES": [
+          "missing_Model/Texture/Part_mCloGuards01Hand.dds"
+        ],
+        "II_ARM_M_CHR_GUARDS05SHOES": [
+          "missing_Model/Texture/Part_mCloGuards01Foot.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_GUARDS05HAT": 133,
+        "II_ARM_M_CHR_GUARDS05SUIT": 133,
+        "II_ARM_M_CHR_GUARDS05GLOVES": 133,
+        "II_ARM_M_CHR_GUARDS05SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS06",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS06HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS06SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS06GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS06SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS07",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS07HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS07SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS07GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS07SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS08",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS08HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS08SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS08GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS08SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "GUARDS09",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_GUARDS09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_GUARDS09SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "HATTER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_HATTER01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_HATTER01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_HATTER01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_HATTER01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_HATTER01HAT": 133,
+        "II_ARM_M_CHR_HATTER01SUIT": 133,
+        "II_ARM_M_CHR_HATTER01GLOVES": 133,
+        "II_ARM_M_CHR_HATTER01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "INDIAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_INDIAN01HAT": 133,
+        "II_ARM_M_CHR_INDIAN01SUIT": 133,
+        "II_ARM_M_CHR_INDIAN01GLOVES": 133,
+        "II_ARM_M_CHR_INDIAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "IRELAND01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_IRELAND01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_IRELAND01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_IRELAND01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_IRELAND01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_IRELAND01HAT": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "ISHO01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_ISHO01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_ISHO01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_ISHO01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_ISHO01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_ISHO01SUIT": 133,
+        "II_ARM_M_CHR_ISHO01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KAKURAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_KAKURAN01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KAKURAN01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KAKURAN01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KAKURAN01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KAKURAN01HAT": 133,
+        "II_ARM_M_CHR_KAKURAN01SUIT": 133,
+        "II_ARM_M_CHR_KAKURAN01GLOVES": 133,
+        "II_ARM_M_CHR_KAKURAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KOREAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_KOREAN01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KOREAN01SUIT": 133,
+        "II_ARM_M_CHR_KOREAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KOREAN03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_KOREAN03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_KOREAN03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KOREAN03HAT": 133,
+        "II_ARM_M_CHR_KOREAN03SUIT": 133,
+        "II_ARM_M_CHR_KOREAN03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KOREAN04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KOREAN04HAT": 133,
+        "II_ARM_M_CHR_KOREAN04SUIT": 133,
+        "II_ARM_M_CHR_KOREAN04GLOVES": 133,
+        "II_ARM_M_CHR_KOREAN04SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KOREAN05",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_KOREAN05HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_KOREAN05SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_KOREAN05GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_KOREAN05SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KUNGFU01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KUNGFU01HAT": 133,
+        "II_ARM_M_CHR_KUNGFU01SUIT": 133,
+        "II_ARM_M_CHR_KUNGFU01GLOVES": 133,
+        "II_ARM_M_CHR_KUNGFU01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "KYUBI",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_KYUBIHAT": 532,
+        "II_ARM_M_CHR_KYUBISUIT": 529,
+        "II_ARM_M_CHR_KYUBIGLOVES": 532,
+        "II_ARM_M_CHR_KYUBISHOES": 533
+      }
+    },
+    {
+      "sex": "M",
+      "family": "LAMP01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_LAMP01HAT": 133,
+        "II_ARM_M_CHR_LAMP01SUIT": 133,
+        "II_ARM_M_CHR_LAMP01GLOVES": 133,
+        "II_ARM_M_CHR_LAMP01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "LANCER",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_LANCERHAT": 534,
+        "II_ARM_M_CHR_LANCERSUIT": 532,
+        "II_ARM_M_CHR_LANCERGLOVES": 534,
+        "II_ARM_M_CHR_LANCERSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "LEPRECHAUN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_LEPRECHAUN01HAT": 133,
+        "II_ARM_M_CHR_LEPRECHAUN01SUIT": 133,
+        "II_ARM_M_CHR_LEPRECHAUN01GLOVES": 133,
+        "II_ARM_M_CHR_LEPRECHAUN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "MAJESTY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_MAJESTY01HAT": 133,
+        "II_ARM_M_CHR_MAJESTY01SUIT": 133,
+        "II_ARM_M_CHR_MAJESTY01GLOVES": 133,
+        "II_ARM_M_CHR_MAJESTY01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "MARTIAL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_MARTIAL01HAT": 133,
+        "II_ARM_M_CHR_MARTIAL01SUIT": 133,
+        "II_ARM_M_CHR_MARTIAL01GLOVES": 133,
+        "II_ARM_M_CHR_MARTIAL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "MENINBLACK01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_MENINBLACK01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_MENINBLACK01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_MENINBLACK01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_MENINBLACK01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_MENINBLACK01SUIT": 133,
+        "II_ARM_M_CHR_MENINBLACK01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "MUAYTHAI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_MUAYTHAI01HAT": 133,
+        "II_ARM_M_CHR_MUAYTHAI01SUIT": 133,
+        "II_ARM_M_CHR_MUAYTHAI01GLOVES": 133,
+        "II_ARM_M_CHR_MUAYTHAI01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "MUMMY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_MUMMY01HAT": 133,
+        "II_ARM_M_CHR_MUMMY01SUIT": 133,
+        "II_ARM_M_CHR_MUMMY01GLOVES": 133,
+        "II_ARM_M_CHR_MUMMY01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "NEOHIPHOP01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_NEOHIPHOP01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEOHIPHOP01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEOHIPHOP01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEOHIPHOP01SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "NEWCAT_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_NEWCAT_HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWCAT_SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWCAT_GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWCAT_SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "NEWYEARSDRESS_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_NEWYEARSDRESS_HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWYEARSDRESS_SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWYEARSDRESS_GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_NEWYEARSDRESS_SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "NINJA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_NINJA01HAT": 133,
+        "II_ARM_M_CHR_NINJA01SUIT": 133,
+        "II_ARM_M_CHR_NINJA01GLOVES": 133,
+        "II_ARM_M_CHR_NINJA01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PANDA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PANDA01HAT": 133,
+        "II_ARM_M_CHR_PANDA01SUIT": 133,
+        "II_ARM_M_CHR_PANDA01GLOVES": 133,
+        "II_ARM_M_CHR_PANDA01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PANDA02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PANDA02HAT": 133,
+        "II_ARM_M_CHR_PANDA02SUIT": 133,
+        "II_ARM_M_CHR_PANDA02GLOVES": 133,
+        "II_ARM_M_CHR_PANDA02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PHILIPPINES01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PHILIPPINES01HAT": 133,
+        "II_ARM_M_CHR_PHILIPPINES01SUIT": 133,
+        "II_ARM_M_CHR_PHILIPPINES01GLOVES": 133,
+        "II_ARM_M_CHR_PHILIPPINES01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PIKA",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PIKAHAT": 535,
+        "II_ARM_M_CHR_PIKASUIT": 533,
+        "II_ARM_M_CHR_PIKAGLOVES": 536,
+        "II_ARM_M_CHR_PIKASHOES": 536
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PIRATE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PIRATE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PIRATE01HAT": 133,
+        "II_ARM_M_CHR_PIRATE01SUIT": 133,
+        "II_ARM_M_CHR_PIRATE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PIRATEBLACK",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PIRATEBLACKHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEBLACKSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEBLACKGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEBLACKSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PIRATERED",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PIRATEREDHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEREDSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEREDGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PIRATEREDSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "POLICE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_POLICE01HAT": 133,
+        "II_ARM_M_CHR_POLICE01SUIT": 133,
+        "II_ARM_M_CHR_POLICE01GLOVES": 133,
+        "II_ARM_M_CHR_POLICE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PRIMITIVE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PRIMITIVE01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PRIMITIVE01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PRIMITIVE01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PRIMITIVE01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PRIMITIVE01SUIT": 133,
+        "II_ARM_M_CHR_PRIMITIVE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PROPUNK",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_PROPUNKHAT": 534,
+        "II_ARM_M_CHR_PROPUNKSUIT": 530,
+        "II_ARM_M_CHR_PROPUNKGLOVES": 533,
+        "II_ARM_M_CHR_PROPUNKSHOES": 533
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PURPLEBASKET",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PURPLEBASKETHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PURPLEBASKETSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PURPLEBASKETGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_PURPLEBASKETSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "PURPLEGOTH01",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_PURPLEGOTH01HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_PURPLEGOTH01SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_PURPLEGOTH01GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_PURPLEGOTH01SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "RABBIT03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_RABBIT03HAT": 133,
+        "II_ARM_M_CHR_RABBIT03SUIT": 133,
+        "II_ARM_M_CHR_RABBIT03GLOVES": 133,
+        "II_ARM_M_CHR_RABBIT03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "REDMUN",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_REDMUNHAT": 535,
+        "II_ARM_M_CHR_REDMUNSUIT": 532,
+        "II_ARM_M_CHR_REDMUNGLOVES": 534,
+        "II_ARM_M_CHR_REDMUNSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "RONIN",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_RONINHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_RONINSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_RONINGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_RONINSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "RUDOLF01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_RUDOLF01HAT": 133,
+        "II_ARM_M_CHR_RUDOLF01SUIT": 133,
+        "II_ARM_M_CHR_RUDOLF01GLOVES": 133,
+        "II_ARM_M_CHR_RUDOLF01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SAILOR01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SAILOR01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SAILOR01HAT": 133,
+        "II_ARM_M_CHR_SAILOR01SUIT": 133,
+        "II_ARM_M_CHR_SAILOR01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SAILOR02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SAILOR02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SAILOR02HAT": 133,
+        "II_ARM_M_CHR_SAILOR02SUIT": 133,
+        "II_ARM_M_CHR_SAILOR02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SAILOR03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SAILOR03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SAILOR03HAT": 133,
+        "II_ARM_M_CHR_SAILOR03SUIT": 133,
+        "II_ARM_M_CHR_SAILOR03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SAILOR04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 3,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SAILOR04HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR04SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR04GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SAILOR04SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SAILOR04HAT": 133,
+        "II_ARM_M_CHR_SAILOR04SUIT": 133,
+        "II_ARM_M_CHR_SAILOR04SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SAMURAI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SAMURAI01HAT": 133,
+        "II_ARM_M_CHR_SAMURAI01SUIT": 133,
+        "II_ARM_M_CHR_SAMURAI01GLOVES": 133,
+        "II_ARM_M_CHR_SAMURAI01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SANTA",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SANTAHAT": 133,
+        "II_ARM_M_CHR_SANTASUIT": 133,
+        "II_ARM_M_CHR_SANTAGLOVES": 133,
+        "II_ARM_M_CHR_SANTASHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SANTA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SANTA01HAT": 133,
+        "II_ARM_M_CHR_SANTA01SUIT": 133,
+        "II_ARM_M_CHR_SANTA01GLOVES": 133,
+        "II_ARM_M_CHR_SANTA01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SEPHIROTH",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SEPHIROTHHAT": 534,
+        "II_ARM_M_CHR_SEPHIROTHSUIT": 532,
+        "II_ARM_M_CHR_SEPHIROTHGLOVES": 534,
+        "II_ARM_M_CHR_SEPHIROTHSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SHADE",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SHADEHAT": 536,
+        "II_ARM_M_CHR_SHADESUIT": 534,
+        "II_ARM_M_CHR_SHADEGLOVES": 533,
+        "II_ARM_M_CHR_SHADESHOES": 536
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SHARK_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SHARK_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHARK_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHARK_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHARK_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SHINOBI_",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SHINOBI_HAT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHINOBI_SUIT": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHINOBI_GLOVES": [
+          "missing_prop_row"
+        ],
+        "II_ARM_M_CHR_SHINOBI_SHOES": [
+          "missing_prop_row"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SHOWER",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SHOWERHAT": 133,
+        "II_ARM_M_CHR_SHOWERSUIT": 133,
+        "II_ARM_M_CHR_SHOWERGLOVES": 133,
+        "II_ARM_M_CHR_SHOWERSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SINBAD01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SINBAD01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SINBAD01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SINBAD01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SINBAD01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SINBAD01HAT": 133,
+        "II_ARM_M_CHR_SINBAD01SUIT": 133,
+        "II_ARM_M_CHR_SINBAD01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SKULL01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SKULL01HAT": 133,
+        "II_ARM_M_CHR_SKULL01SUIT": 133,
+        "II_ARM_M_CHR_SKULL01GLOVES": 133,
+        "II_ARM_M_CHR_SKULL01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SNOWBOARDER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SNOWBOARDER01HAT": [
+          "missing_Model/Texture/Part_mSnowboarder01Cap.dds"
+        ],
+        "II_ARM_M_CHR_SNOWBOARDER01SUIT": [
+          "missing_Model/Texture/Part_mSnowboarder01Upper.dds"
+        ],
+        "II_ARM_M_CHR_SNOWBOARDER01GLOVES": [
+          "missing_Model/Texture/Part_mSnowboarder01Hand.dds"
+        ],
+        "II_ARM_M_CHR_SNOWBOARDER01SHOES": [
+          "missing_Model/Texture/Part_mSnowboarder01Boots.dds"
+        ]
+      },
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SNOWBOARDER01HAT": 133,
+        "II_ARM_M_CHR_SNOWBOARDER01SUIT": 133,
+        "II_ARM_M_CHR_SNOWBOARDER01GLOVES": 133,
+        "II_ARM_M_CHR_SNOWBOARDER01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SNOWMAN01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SNOWMAN01HAT": 133,
+        "II_ARM_M_CHR_SNOWMAN01SUIT": 133,
+        "II_ARM_M_CHR_SNOWMAN01GLOVES": 133,
+        "II_ARM_M_CHR_SNOWMAN01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SOCCER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SOCCER01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SOCCER01SUIT": 133,
+        "II_ARM_M_CHR_SOCCER01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SOCCER02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SOCCER02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SOCCER02SUIT": 133,
+        "II_ARM_M_CHR_SOCCER02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SOCCER03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SOCCER03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SOCCER03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SOCCER03SUIT": 133,
+        "II_ARM_M_CHR_SOCCER03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SORA",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SORAHAT": 532,
+        "II_ARM_M_CHR_SORASUIT": 530,
+        "II_ARM_M_CHR_SORAGLOVES": 533,
+        "II_ARM_M_CHR_SORASHOES": 533
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SPY01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SPY01HAT": 133,
+        "II_ARM_M_CHR_SPY01SUIT": 133,
+        "II_ARM_M_CHR_SPY01GLOVES": 133,
+        "II_ARM_M_CHR_SPY01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "STEEL",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_STEELHAT": 133,
+        "II_ARM_M_CHR_STEELSUIT": 133,
+        "II_ARM_M_CHR_STEELGLOVES": 133,
+        "II_ARM_M_CHR_STEELSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "STREETSMART",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_STREETSMARTHAT": 133,
+        "II_ARM_M_CHR_STREETSMARTSUIT": 133,
+        "II_ARM_M_CHR_STREETSMARTGLOVES": 133,
+        "II_ARM_M_CHR_STREETSMARTSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SUPER01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SUPER01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SUPER01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SUPER01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SUPER01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SUPER01SUIT": 133,
+        "II_ARM_M_CHR_SUPER01GLOVES": 133,
+        "II_ARM_M_CHR_SUPER01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SWIM07",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SWIM07HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM07SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM07GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM07SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SWIM07GLOVES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SWIM08",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SWIM08HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM08SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM08GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM08SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SWIM08GLOVES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "SWIM09",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_SWIM09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_SWIM09SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_SWIM09GLOVES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "THAILAND01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_THAILAND01HAT": 133,
+        "II_ARM_M_CHR_THAILAND01SUIT": 133,
+        "II_ARM_M_CHR_THAILAND01GLOVES": 133,
+        "II_ARM_M_CHR_THAILAND01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TURBAN",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 1,
+        "v21": 1
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TURBANHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TURBANSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TURBANGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TURBANSHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 1,
+      "v15_model_rows": 1,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_TURBANHAT": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDO01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDO01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_TUXEDO01SUIT": 133,
+        "II_ARM_M_CHR_TUXEDO01GLOVES": 133,
+        "II_ARM_M_CHR_TUXEDO01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDO02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDO02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_TUXEDO02SUIT": 133,
+        "II_ARM_M_CHR_TUXEDO02GLOVES": 133,
+        "II_ARM_M_CHR_TUXEDO02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDO03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDO03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDO03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_TUXEDO03SUIT": 133,
+        "II_ARM_M_CHR_TUXEDO03GLOVES": 133,
+        "II_ARM_M_CHR_TUXEDO03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDOCYAN",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDOCYANHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOCYANSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOCYANGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOCYANSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDOGREEN",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDOGREENHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOGREENSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOGREENGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOGREENSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "TUXEDOMAROON",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_TUXEDOMAROONHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOMAROONSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOMAROONGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_TUXEDOMAROONSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "UNIFORM01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_UNIFORM01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_UNIFORM01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_UNIFORM01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_UNIFORM01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_UNIFORM01SUIT": 133,
+        "II_ARM_M_CHR_UNIFORM01GLOVES": 133,
+        "II_ARM_M_CHR_UNIFORM01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "UNIFORM02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_UNIFORM02HAT": 133,
+        "II_ARM_M_CHR_UNIFORM02SUIT": 133,
+        "II_ARM_M_CHR_UNIFORM02GLOVES": 133,
+        "II_ARM_M_CHR_UNIFORM02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "VAMPIRE01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_VAMPIRE01HAT": 133,
+        "II_ARM_M_CHR_VAMPIRE01SUIT": 133,
+        "II_ARM_M_CHR_VAMPIRE01GLOVES": 133,
+        "II_ARM_M_CHR_VAMPIRE01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "WARLORD",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_WARLORDHAT": 133,
+        "II_ARM_M_CHR_WARLORDSUIT": 133,
+        "II_ARM_M_CHR_WARLORDGLOVES": 133,
+        "II_ARM_M_CHR_WARLORDSHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "WED01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 4,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_WED01HAT": 133,
+        "II_ARM_M_CHR_WED01SUIT": 133,
+        "II_ARM_M_CHR_WED01GLOVES": 133,
+        "II_ARM_M_CHR_WED01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YELLOWBASKET",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YELLOWBASKETHAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YELLOWBASKETSUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YELLOWBASKETGLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YELLOWBASKETSHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YETI01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 4,
+        "v21": 4
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": true,
+      "v21_blockers": {},
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YETI01HAT": 133,
+        "II_ARM_M_CHR_YETI01SUIT": 133,
+        "II_ARM_M_CHR_YETI01GLOVES": 133,
+        "II_ARM_M_CHR_YETI01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YOUNGSAS",
+      "sources": [
+        "v15"
+      ],
+      "parts_defined": {
+        "v15": 4
+      },
+      "parts_in_original": 0,
+      "v15_prop_rows": 4,
+      "v15_model_rows": 4,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YOUNGSASHAT": 533,
+        "II_ARM_M_CHR_YOUNGSASSUIT": 531,
+        "II_ARM_M_CHR_YOUNGSASGLOVES": 533,
+        "II_ARM_M_CHR_YOUNGSASSHOES": 534
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA01",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 2,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA01HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA01SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA01GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA01SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA01SUIT": 133,
+        "II_ARM_M_CHR_YUKATA01SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA02",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA02HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA02SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA02GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA02SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA02SUIT": 133,
+        "II_ARM_M_CHR_YUKATA02SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA03",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 2,
+        "v21": 2
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA03HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA03SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA03GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA03SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 2,
+      "v15_model_rows": 2,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA03SUIT": 133,
+        "II_ARM_M_CHR_YUKATA03SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA04",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA04HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA04SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA04GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA04SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA04SUIT": 133,
+        "II_ARM_M_CHR_YUKATA04GLOVES": 133,
+        "II_ARM_M_CHR_YUKATA04SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA05",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA05HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA05SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA05GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA05SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA05SUIT": 133,
+        "II_ARM_M_CHR_YUKATA05GLOVES": 133,
+        "II_ARM_M_CHR_YUKATA05SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA06",
+      "sources": [
+        "v15",
+        "v21"
+      ],
+      "parts_defined": {
+        "v15": 3,
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA06HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA06SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA06GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA06SHOES": [
+          "no_asset_audit"
+        ]
+      },
+      "v15_prop_rows": 3,
+      "v15_model_rows": 3,
+      "v15_prop_widths": {
+        "II_ARM_M_CHR_YUKATA06SUIT": 133,
+        "II_ARM_M_CHR_YUKATA06GLOVES": 133,
+        "II_ARM_M_CHR_YUKATA06SHOES": 133
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA09",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA09HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA09SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA09GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA09SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA10",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA10HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA10SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA10GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA10SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    },
+    {
+      "sex": "M",
+      "family": "YUKATA11",
+      "sources": [
+        "v21"
+      ],
+      "parts_defined": {
+        "v21": 3
+      },
+      "parts_in_original": 0,
+      "v21_asset_complete": false,
+      "v21_blockers": {
+        "II_ARM_M_CHR_YUKATA11HAT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA11SUIT": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA11GLOVES": [
+          "no_asset_audit"
+        ],
+        "II_ARM_M_CHR_YUKATA11SHOES": [
+          "no_asset_audit"
+        ]
+      }
+    }
+  ]
+}

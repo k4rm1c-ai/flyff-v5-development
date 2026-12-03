@@ -1,25 +1,25 @@
 {
   "runtime_schema_version": 1,
   "scope": "Isolated typed runtime prototype; full source text remains in lossless authoring JSON. No engine deployment.",
-  "macro_snapshot_sha256": "006a736c9c966f0dd6ac5edf466226dd128931dbc8509c9fbd95e8cbe2259335",
+  "macro_snapshot_sha256": "75d50fb97003f49defe8401336d2eca2d71a6ccdaaaab61a3eded90230ca5e76",
   "schema_sha256": "f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a",
   "tables": {
     "propItem.txt": {
       "file": "propItem.txt.runtime.json",
-      "records": 3115,
+      "records": 3553,
       "numeric_fields": 159,
-      "bytes": 11920384,
-      "sha256": "0610c334a48530f08b6d270656e4d8d719ff86131bcf452b8ff3ceb9db60b955",
+      "bytes": 13649217,
+      "sha256": "c7d6857062103ec82c1be259ce36965e029e921c85cd2f9c83ac07c95bdb751e",
       "schema_summary": {
-        "records": 3115,
-        "mapped_cells": 538895,
+        "records": 3553,
+        "mapped_cells": 614669,
         "extra_whitespace_cells": 24,
         "kinds": {
-          "symbol": 33673,
-          "legacy_string_group": 43610,
-          "integer": 75431,
-          "sentinel": 385507,
-          "decimal_text": 674
+          "symbol": 37289,
+          "legacy_string_group": 49742,
+          "integer": 84017,
+          "sentinel": 442864,
+          "decimal_text": 757
         }
       }
     },
@@ -28,7 +28,7 @@
       "records": 157,
       "numeric_fields": 159,
       "bytes": 625296,
-      "sha256": "de4ea98dad5f50337152a38fd8b9691a56cadf0c529af1b4bce19ea1dfa52341",
+      "sha256": "e2d4af284325de4353b4b2824b71ce3595557b9582d5a8bd17f7c34f11e8053f",
       "schema_summary": {
         "records": 157,
         "mapped_cells": 27161,
@@ -46,7 +46,7 @@
       "records": 2176,
       "numeric_fields": 31,
       "bytes": 1548827,
-      "sha256": "8c2e0dc8433d3d112e9c6610cb10576c7adaa2a2041bef77c530bf90c3bf0a58",
+      "sha256": "b569befa9ccd3e0029ea0f67b5dd860220d65f8b6a84675153fc60c8ebfcabe0",
       "schema_summary": {
         "records": 2176,
         "mapped_cells": 67456,
@@ -64,7 +64,7 @@
       "records": 467,
       "numeric_fields": 81,
       "bytes": 822314,
-      "sha256": "a1aa16e8267d064bb96d246d4b4cb0cfe49008fce482ba2e73d97cfd6b217e50",
+      "sha256": "2d07196ee3af949f3c274340ce42e145275c4fe6ac66aa33fe002b89cba0e691",
       "schema_summary": {
         "records": 467,
         "mapped_cells": 43431,
