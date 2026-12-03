@@ -52,6 +52,7 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
     references = reference_index(catalog)
     sources = []
     records = {}
+    columns = {}
     for side in ('client', 'server'):
         base = runtime / ('Client' if side == 'client' else 'Server/Resource')
         for requested in DOMAINS[domain]:
@@ -64,12 +65,11 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
             if requested in legacy_resources.TABLES:
                 parsed = legacy_resources.parse(requested, raw)
                 named = []
+                columns[f'{side}/{requested}'] = [column['label'] for column in parsed['columns']]
                 for row in parsed['rows']:
                     if row['kind'] != 'record':
                         continue
-                    labels = [column['label'] for column in parsed['columns']]
-                    fields = {f'{label}@{i}': value for i, (label, value) in enumerate(zip(labels, row['cells']))}
-                    named.append({'id': row['id'], 'line': row['line'], 'fields': fields})
+                    named.append({'id': row['id'], 'line': row['line'], 'cells': row['cells']})
                 records[f'{side}/{requested}'] = named
             elif requested in legacy_blocks.FILES:
                 parsed = legacy_blocks.parse(requested, raw)
@@ -89,7 +89,8 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
             })
     group = {'schema': 'flyff-grouped-resource-v1', 'domain': domain,
              'editable_format': 'named records for review; native edits require specialized validation',
-             'source_root': str(runtime), 'sources': sources, 'records': records}
+             'source_root': str(runtime), 'sources': sources,
+             'columns': columns, 'records': records}
     if domain == 'items':
         for side in ('client', 'server'):
             definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineItem.h', [])}
@@ -101,7 +102,7 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
             group.setdefault('linked_items', {})[side] = [
                 {'id': row['id'], 'numeric_id': definitions.get(row['id']),
                  'pack_ids': pack_membership.get(row['id'], []),
-                 'icon_tokens': sorted({value.strip('"') for value in row['fields'].values()
+                 'icon_tokens': sorted({value.strip('"') for value in row['cells']
                                         if re.search(r'\.(?:dds|tga|bmp)$', value.strip('"'), re.I)})}
                 for row in records.get(f'{side}/propItem.txt', [])]
     elif domain == 'movers':
@@ -117,9 +118,11 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
     elif domain == 'skills':
         for side in ('client', 'server'):
             names = {row['id'] for row in records.get(f'{side}/propSkill.txt', [])}
+            labels = columns.get(f'{side}/propSkillAdd.csv', [])
+            name_index = labels.index('dwName') if 'dwName' in labels else -1
             group.setdefault('skill_links', {})[side] = [
-                {'id': row['id'], 'skill': row['fields'].get('dwName@1'),
-                 'resolved': row['fields'].get('dwName@1') in names}
+                {'id': row['id'], 'skill': row['cells'][name_index] if name_index >= 0 else None,
+                 'resolved': name_index >= 0 and row['cells'][name_index] in names}
                 for row in records.get(f'{side}/propSkillAdd.csv', [])]
     return group
 
@@ -146,6 +149,8 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
         if name in legacy_resources.TABLES:
             baseline = legacy_resources.parse(name, raw)
             candidate = legacy_resources.parse(name, raw)
+            if group.get('columns', {}).get(key) != [column['label'] for column in baseline['columns']]:
+                raise ValueError(f'column schema changed: {key}')
             named = group.get('records', {}).get(key)
             baseline_rows = {row['id']: row for row in baseline['rows'] if row['kind'] == 'record'}
             if not isinstance(named, list) or len(named) != len(baseline_rows):
@@ -156,18 +161,15 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                 row = baseline_rows.get(identifier)
                 if row is None or record.get('line') != row['line']:
                     raise ValueError(f'named record identity changed: {key}/{identifier}')
-                expected = {f"{column['label']}@{i}": value
-                            for i, (column, value) in enumerate(zip(columns, row['cells']))}
-                if set(record.get('fields', {})) != set(expected):
-                    raise ValueError(f'named field list changed: {key}/{identifier}')
-                for index, (field, value) in enumerate(record['fields'].items()):
-                    if field not in expected:
-                        raise ValueError(f'unknown field: {field}')
-                    if value == expected[field]:
+                values = record.get('cells')
+                if not isinstance(values, list) or len(values) != len(row['cells']):
+                    raise ValueError(f'named cell count changed: {key}/{identifier}')
+                for index, value in enumerate(values):
+                    if value == row['cells'][index]:
                         continue
-                    label = columns[int(field.rsplit('@', 1)[1])]['label']
+                    label = columns[index]['label']
                     if label not in legacy_resources.EDITABLE[name] or not isinstance(value, str) or not re.fullmatch(r'\d+', value):
-                        raise ValueError(f'unsupported edit: {key}/{identifier}/{field}')
+                        raise ValueError(f'unsupported edit: {key}/{identifier}/{label}@{index}')
                     legacy_resources.staged_edit(candidate, identifier, label, int(value))
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)

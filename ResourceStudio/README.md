@@ -45,6 +45,8 @@ movers, skills, interface) under `RefactoringWorkspace001/ResourceStudioGroupedO
 They include named records, cross-file links, asset reference results, and
 hash-pinned provenance. The exact native baseline bytes live separately in
 `BaselineNative`, preserving comments, encoding and layout for regeneration.
+Shared column names are stored once per table, so record values stay compact
+while the Studio browser displays named fields.
 `verify` regenerates the 22 currently supported native
 client/server files into `GeneratedNative` and compares every byte against
 the current Original files. Unresolved asset references remain visible and

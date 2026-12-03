@@ -364,7 +364,10 @@ class Handler(BaseHTTPRequestHandler):
                 for record in page:
                     source_record = details.get(record['id'])
                     if source_record:
-                        record['fields'] = source_record.get('fields', {})
+                        labels = document.get('columns', {}).get(f'{side}/{table}', [])
+                        record['fields'] = {
+                            f'{label}@{index}': value
+                            for index, (label, value) in enumerate(zip(labels, source_record.get('cells', [])))}
                         record['source_file'] = table
                         record['source_line'] = source_record.get('line')
                 self.respond({'domain': domain, 'side': side, 'total': len(records),
