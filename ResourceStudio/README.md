@@ -31,8 +31,9 @@ Open `/studio` for the Resource, Client, Server, Database, and Source centers.
 Server and Database are separate read-only views of the same safe snapshot API.
 Only supported Resource Studio editors produce isolated drafts; the other
 centers do not start programs or modify a database.
-`/grouped-center` browses the grouped Original item, mover, skill, and
-interface records with their related IDs and source provenance. It remains
+`/grouped-center` browses the grouped Original item, mover, skill,
+interface, NPC, quest, world, and text records with related IDs and source
+provenance. It remains
 read-only until generated native output has been reviewed and accepted.
 
 `export_original_json.py` runs a resumable Original resource snapshot into
@@ -40,14 +41,15 @@ read-only until generated native output has been reviewed and accepted.
 JSON envelopes; binary files use metadata and hashes only. This snapshot is
 provenance, not the editable grouped format.
 
-`grouped_original_json.py export` produces four domain documents (items,
-movers, skills, interface) under `RefactoringWorkspace001/ResourceStudioGroupedOriginal`.
+`grouped_original_json.py export` produces eight domain documents (items,
+movers, skills, interface, NPCs, quests, worlds, and strings) under
+`RefactoringWorkspace001/ResourceStudioGroupedOriginal`.
 They include named records, cross-file links, asset reference results, and
 hash-pinned provenance. The exact native baseline bytes live separately in
 `BaselineNative`, preserving comments, encoding and layout for regeneration.
 Shared column names are stored once per table, so record values stay compact
 while the Studio browser displays named fields.
-`verify` regenerates the 22 currently supported native
+`verify` regenerates the 40 currently supported native
 client/server files into `GeneratedNative` and compares every byte against
 the current Original files. Unresolved asset references remain visible and
 are not counted as valid links. The native generator currently accepts

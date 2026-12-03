@@ -17,13 +17,49 @@ import studio_profile
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'Tools'))
 import legacy_resources
 import legacy_blocks
+import character_tree_json
+import quest_graph_json
+import world_links_json
+import linked_text_codec
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
     'movers': ('defineObj.h', 'propMover.txt', 'mdlDyna.inc'),
     'skills': ('propSkill.txt', 'propSkillAdd.csv'),
     'interface': ('resdata.inc', 'resdata.h', 'WndStyle.h'),
+    'npcs': ('character.inc', 'character-school.inc'),
+    'quests': ('propQuest.inc', 'propQuest-RequestBox.inc', 'PropQuest-DungeonandPK.inc'),
+    'worlds': ('defineWorld.h', 'World.inc'),
+    'strings': ('defineText.h', 'textClient.inc'),
 }
+
+
+def other_records(name: str, raw: bytes, source_root: Path) -> list[dict] | None:
+    if name in character_tree_json.FILES:
+        parsed = character_tree_json.parse(raw, name)
+        return [{'id': npc['label'], 'line': npc['line'], **npc['overview']}
+                for npc in parsed['npcs']]
+    if name in quest_graph_json.FILES:
+        parsed = quest_graph_json.parse(raw, name)
+        return [{'id': quest['key'], 'line': quest['line'],
+                 'state_count': len(quest['children']),
+                 'statement_count': len(quest['statements'])}
+                for quest in parsed['quests']]
+    if name == 'World.inc':
+        ids = world_links_json.definitions((source_root / 'defineWorld.h').read_bytes())
+        return [{'id': row['symbol'], **row}
+                for row in world_links_json.parse_worlds(raw, ids)]
+    if name == 'defineWorld.h':
+        return [{'id': symbol, 'numeric_id': number}
+                for symbol, number in world_links_json.definitions(raw).items()]
+    if name == 'textClient.inc':
+        parsed = linked_text_codec.parse_text(raw)
+        return [{'id': entry['id'], 'line': entry['line'],
+                 'languages': {lang: value['value'] for lang, value in entry['languages'].items()}}
+                for entry in parsed['entries']]
+    if name == 'defineText.h':
+        return linked_text_codec.parse_defines(raw)['entries']
+    return None
 
 
 def sha(raw: bytes) -> str:
@@ -80,6 +116,10 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
                     {'id': match.group(1), 'line': number, 'declaration': line.strip()}
                     for number, line in enumerate(text.splitlines(), 1)
                     if (match := re.search(r'\b(APP_[A-Za-z0-9_]+)\b', line))]
+            else:
+                other = other_records(requested, raw, base)
+                if other is not None:
+                    records[f'{side}/{requested}'] = other
             sources.append({
                 'side': side, 'native_path': meta['path'], 'source_sha256': sha(raw),
                 'catalog_sha256': meta['sha256'],
@@ -183,7 +223,7 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                             for number, line in enumerate(text.splitlines(), 1)
                             if (match := re.search(r'\b(APP_[A-Za-z0-9_]+)\b', line))]
             else:
-                expected = group['records'][key]
+                expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
             if group['records'][key] != expected:
                 raise ValueError(f'unsupported named record edit: {key}')
         target.parent.mkdir(parents=True, exist_ok=True)

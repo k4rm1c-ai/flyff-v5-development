@@ -64,7 +64,7 @@ GROUPED_CACHE = {}
 
 
 def grouped_document(domain):
-    if domain not in ('items', 'movers', 'skills', 'interface'):
+    if domain not in ('items', 'movers', 'skills', 'interface', 'npcs', 'quests', 'worlds', 'strings'):
         raise ValueError('Unknown grouped resource domain')
     path = workspace_profile.WORK / 'ResourceStudioGroupedOriginal' / f'{domain}.json'
     if not path.is_file():
@@ -353,23 +353,32 @@ class Handler(BaseHTTPRequestHandler):
                     records = document.get('linked_movers', {}).get(side, [])
                 elif domain == 'skills':
                     records = document.get('skill_links', {}).get(side, [])
-                else:
+                elif domain == 'interface':
                     records = document.get('records', {}).get(f'{side}/resdata.inc', [])
+                else:
+                    main = {'npcs': ('character.inc', 'character-school.inc'),
+                            'quests': ('propQuest.inc', 'propQuest-RequestBox.inc',
+                                       'PropQuest-DungeonandPK.inc'),
+                            'worlds': ('World.inc',), 'strings': ('textClient.inc',)}[domain]
+                    records = [{**row, 'source_file': name}
+                               for name in main
+                               for row in document.get('records', {}).get(f'{side}/{name}', [])]
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
-                table = {'items': 'propItem.txt', 'movers': 'propMover.txt',
-                         'skills': 'propSkillAdd.csv', 'interface': 'resdata.inc'}[domain]
-                details = {row['id']: row for row in document.get('records', {}).get(f'{side}/{table}', [])}
-                for record in page:
-                    source_record = details.get(record['id'])
-                    if source_record:
-                        labels = document.get('columns', {}).get(f'{side}/{table}', [])
-                        record['fields'] = {
-                            f'{label}@{index}': value
-                            for index, (label, value) in enumerate(zip(labels, source_record.get('cells', [])))}
-                        record['source_file'] = table
-                        record['source_line'] = source_record.get('line')
+                if domain in ('items', 'movers', 'skills', 'interface'):
+                    table = {'items': 'propItem.txt', 'movers': 'propMover.txt',
+                             'skills': 'propSkillAdd.csv', 'interface': 'resdata.inc'}[domain]
+                    details = {row['id']: row for row in document.get('records', {}).get(f'{side}/{table}', [])}
+                    for record in page:
+                        source_record = details.get(record['id'])
+                        if source_record:
+                            labels = document.get('columns', {}).get(f'{side}/{table}', [])
+                            record['fields'] = {
+                                f'{label}@{index}': value
+                                for index, (label, value) in enumerate(zip(labels, source_record.get('cells', [])))}
+                            record['source_file'] = table
+                            record['source_line'] = source_record.get('line')
                 self.respond({'domain': domain, 'side': side, 'total': len(records),
                               'offset': offset, 'records': page,
                               'sources': [{'side': s['side'], 'path': s['native_path'],
