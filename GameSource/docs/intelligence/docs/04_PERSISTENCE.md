@@ -1,0 +1,6 @@
+# Persistence
+WorldServer/DPDatabaseClient.cpp:170 SavePlayer; DatabaseServer/DPDatabaseSrvr.cpp:305 reception/cache; _Database/DbManager.cpp:1551 BuildPlayerSave,3354 ExecutePlayerSave,3416 SPThread; Query.cpp:55-141 transactions.
+SaveJournal.h: independent SQL job, FVS1 version 1, 1 MiB,512 statements,65535 bytes/statement,4096 exp log, FNV1a,64 recovery records. Write-through temporary file, flush, rename .save; FIFO commit then retire .done. Sorted recovery rejects corrupt or wrong-server records. Permanent failure blocks later jobs; commit-before-ack replay requires SQL idempotence. Exactly-once not established.
+Character fields: identity, location, appearance, HP/MP/FP, stats, job/level/EXP/PXP, skills/flight, inventory/equipment, bank, quests/completed quests, social, karma, taskbar and conditional effects. Delimited strings form compatibility boundary.
+SQL interface candidates CHARACTER_STR, MESSENGER_STR, ADD_BANK_STR, GUILD_STR, GUILD_QUEST_STR, GUILD_WAR_STR, GUILD_BANK_STR, PARTY_STR, logs/events. Table tokens CHARACTER_TBL, INVENTORY_TBL, BANK_TBL, GUILD_BANK_TBL, LOG_RESPAWN_TBL, LOG_SKILL_FREQUENCY_TBL. SQL bodies and schema unavailable. No database access.
+Preserve transaction rollback, bounded publication, recovery and taskbar parsing repair (DbManagerFun.cpp:73).

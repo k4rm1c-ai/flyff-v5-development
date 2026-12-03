@@ -1,0 +1,19 @@
+{
+  "goal": "Persistent static codebase intelligence",
+  "project_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "output_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\CodebaseKnowledge",
+  "source_baseline_sha256": "3830e86e5991d93eee39c02ce8541ddc89f5a4c0a0fe7aba35a04cb9ab41aa51",
+  "stage": "consolidated static investigation report",
+  "status": "CODEBASE INTELLIGENCE PARTIALLY COMPLETE",
+  "latest_completed": "NPC shops, private vendors and mail placeholder; FLOW-053/054",
+  "next": "GAP-006: map remaining registered packet and applet families to features; assess unlinked contracts and remaining characterization gaps",
+  "updated_at": "2026-11-30T23:53:07.442Z",
+  "outcome": "CODEBASE INTELLIGENCE PARTIALLY COMPLETE",
+  "gate_counts": {
+    "PASS": 14,
+    "PARTIAL": 14,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_APPLICABLE": 0
+  }
+}

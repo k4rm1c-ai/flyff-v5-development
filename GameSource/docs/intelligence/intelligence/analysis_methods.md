@@ -1,0 +1,3 @@
+# Analysis methods and tools
+
+PowerShell and Node.js: enumeration, hashes, lexical indexing, graph generation and validation. MSVC 14.44.35207 /Zs with /Y-: frontend diagnostics, approximate Release Win32 settings, no binary generation. 537/540 initial passes; 3 ResourceTool entries passed with project directory explicitly included. /EP: 503 candidate macro names, presence probes for 8 entry units; values omitted. /showIncludes: 834 project-local occurrences across 9 entry units. LLVM clang-tidy 19.1.5 call graph check unavailable; AST dump probe yielded no AST. No clang/clangd/clang-query/libclang located. Git available; repository history unavailable. No subagents or installations. Frontend success is not linking or complete semantic understanding.

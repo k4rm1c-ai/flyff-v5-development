@@ -1,0 +1,252 @@
+{
+  "schema": "flyff-phase00-curated-mirror-v1",
+  "source": "Git CodebaseKnowledge",
+  "target": "FlyffOriginalV5/Source/docs/intelligence",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1337,
+      "sha256": "763C458F21A10F1F400C0CBEA69CF07BC8ABB04479DD72BBE719E5598A231414"
+    },
+    {
+      "path": "INDEX.md",
+      "bytes": 5535,
+      "sha256": "11923866209F912B8E17EADE40A7E705B6222D8E476B4D58B3C7B81F5F308FA9"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 31142,
+      "sha256": "05D6BE5DE1A9A1D5559471E74F4408495F93EBB62A2B1C910473AE0001F0BECA"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 17484,
+      "sha256": "A68995CE589C8C4FE3BD86198925B487A1662CBE60F624A8B81A753436152F59"
+    },
+    {
+      "path": "STABILIZATION.md",
+      "bytes": 28030,
+      "sha256": "69AC889A9A749497DAE5FFFF639A061F214927DD67EC8289B40C3C8D97C71860"
+    },
+    {
+      "path": "FINAL_REPORT.md",
+      "bytes": 32396,
+      "sha256": "1EE9082DADEC96DB9120D0D8032A63D00CB5230DF5CEC7BBE77475E1B4B9AAD6"
+    },
+    {
+      "path": "docs/01_ARCHITECTURE.md",
+      "bytes": 1852,
+      "sha256": "3995D97CABB7158F67ABEA768A4831AED8B455E2096446ED49B63B626E9F1069"
+    },
+    {
+      "path": "docs/02_BUILD.md",
+      "bytes": 1081,
+      "sha256": "E024F66A7C25CC641051D45174F65B3336E9CFBFEF874B65FCAD3F978D4A93C3"
+    },
+    {
+      "path": "docs/03_NETWORK.md",
+      "bytes": 1482,
+      "sha256": "2D9EA6172E519AE0438DA2DE40748028ADC0372C877BF64EB361B64B0D4A5490"
+    },
+    {
+      "path": "docs/04_PERSISTENCE.md",
+      "bytes": 1302,
+      "sha256": "11A095EE74E3A4AD104C3CC5A77F687345AF4D36B4DCF17BDC7D97B2E36C6736"
+    },
+    {
+      "path": "docs/05_GAMEPLAY.md",
+      "bytes": 1843,
+      "sha256": "0BBF24F94358C6C324A4672B2C3A9958D0A9E17E3F8348975D100C1B1E87EB68"
+    },
+    {
+      "path": "docs/06_SIMULATION_CLIENT.md",
+      "bytes": 1218,
+      "sha256": "277F6DF9D83ADC39576864077B542A1A56BCA52D0506C2247830C3AEDEFEC649"
+    },
+    {
+      "path": "docs/07_RESOURCES_SCRIPT.md",
+      "bytes": 1329,
+      "sha256": "5E8B5EE5794145D3580A53755F7BC3758EFEC1CDD456B49ED610645C910C0724"
+    },
+    {
+      "path": "docs/08_OWNERSHIP_CONCURRENCY.md",
+      "bytes": 1106,
+      "sha256": "BAEC851E1F7F5B0274E3B5F134A52BF9F62A4E24E85D4274C112DFF80C59F8E6"
+    },
+    {
+      "path": "docs/09_VERIFICATION.md",
+      "bytes": 1296,
+      "sha256": "D9167A7EE357DDFBE30289887E07039CDE50DD66304016D58D17930D8AC08921"
+    },
+    {
+      "path": "docs/10_ROADMAP.md",
+      "bytes": 990,
+      "sha256": "A4F4B57FEF1B934F165DFB5EAEE803A2FD46121BD9759B6F62329204C4EE335B"
+    },
+    {
+      "path": "docs/11_ECONOMY_ADMIN.md",
+      "bytes": 4639,
+      "sha256": "EDD1969D6731D3DC4BBC088AAED88C359687CA050F46F898FDAFEA8318EE2A82"
+    },
+    {
+      "path": "docs/12_PROGRESSION_FORMULAS.md",
+      "bytes": 5064,
+      "sha256": "03545F644AA237BA878A2E74C6CD476609D05778E01225D73F1BDE951DBE2A5C"
+    },
+    {
+      "path": "docs/13_MODIFIERS_JOB_RECOVERY.md",
+      "bytes": 6726,
+      "sha256": "0F8ECA572CE9AAA92D9B544DD37CD1CB8ABAED40467F4D15E9285C7038AB4867"
+    },
+    {
+      "path": "docs/14_VITAL_SKILL_STATE.md",
+      "bytes": 4748,
+      "sha256": "F61DD12495BBBC1E8365840EA6E8F3BF12C79EAD5E34EF6D1927E49D80748097"
+    },
+    {
+      "path": "docs/15_EFFECT_APPLICATION_PERSISTENCE.md",
+      "bytes": 5035,
+      "sha256": "93DD73C1D465E2F3E19367FE4B3223BF6731D67E76F576F0974AA26B9C39435A"
+    },
+    {
+      "path": "docs/16_DATABASE_PARSERS_COMBAT.md",
+      "bytes": 7570,
+      "sha256": "E2F206855ECAE79AC7C5F901283AB284591079BC104E6573A9FDA43A18E0C3A0"
+    },
+    {
+      "path": "docs/17_WEAPON_DAMAGE_RESURRECTION.md",
+      "bytes": 6945,
+      "sha256": "6C79CD8E4DE647670F9621F74B30D0D7CCE3D288AEC5D6B63F0A26A6B338A595"
+    },
+    {
+      "path": "docs/18_SESSION_CHARACTER_LIFECYCLE.md",
+      "bytes": 6498,
+      "sha256": "95AF53226652FEED0B157A66DA6BF0C7C5E073118DE602BDAD4E4260BF2C5EF9"
+    },
+    {
+      "path": "docs/19_QUEST_GUILD_LIFECYCLE.md",
+      "bytes": 5212,
+      "sha256": "F5F5884D29AED30B4529EB923D9F2E3C027F63843D37EEB5635CFF59B1F4EA2D"
+    },
+    {
+      "path": "docs/20_PARTY_GUILD_AUTHORITY.md",
+      "bytes": 5872,
+      "sha256": "322E48A2320BB3A1D55532B4CCF0AD8EF7F3E24182348B9355ABECA7BD075C73"
+    },
+    {
+      "path": "docs/21_DATABASE_RESOURCE_UI.md",
+      "bytes": 4234,
+      "sha256": "EE9045913F8BC5C88DE0BD9BB26750CF950577340BED9EDC39B8B6F4780FFE8B"
+    },
+    {
+      "path": "docs/22_PARSER_DEVICE_LAYOUT.md",
+      "bytes": 7029,
+      "sha256": "4DECACCA1EEB7AD35245547322D0B7E29846801B234437D88435804890AB0967"
+    },
+    {
+      "path": "docs/23_AUDIO_INPUT.md",
+      "bytes": 5446,
+      "sha256": "39B64CC734AAEB4A6E449E7CE793E0660966DE47673FA352C012B5B1BEF15687"
+    },
+    {
+      "path": "docs/24_TASKBAR_SKILL_DISPATCH.md",
+      "bytes": 6328,
+      "sha256": "6495DD49E1B19CC248A9CB8FA9ECC0B7383BB34E3A3046EB66389956CE5217F9"
+    },
+    {
+      "path": "docs/25_EQUIPMENT_SKILL_COMPLETION.md",
+      "bytes": 5946,
+      "sha256": "AC0AC46BF84DF56082511C63FCC12B106A45D299A7A5035BA2E9022C2A875044"
+    },
+    {
+      "path": "docs/26_REGIONAL_CONSUMABLE_SET.md",
+      "bytes": 5151,
+      "sha256": "8C539BC3C366782ABD3E4500F96B65390299810D2983C423BD745302AF8E3055"
+    },
+    {
+      "path": "docs/27_SOCIAL_DIALOG_COOLDOWN.md",
+      "bytes": 5719,
+      "sha256": "491C7C62EF8F1E2F70E5B634EE0AE307F87795BB14F28E051CEB6C80716EFBE7"
+    },
+    {
+      "path": "docs/28_SHOP_VENDOR_MAIL.md",
+      "bytes": 4412,
+      "sha256": "1B5CED60E56F3C521CF38CE6899CC9C0B6CE77A33630C9451431C0B946E5E806"
+    },
+    {
+      "path": "docs/29_CURRENT_INTELLIGENCE_AND_REFACTORING_BOUNDARY.md",
+      "bytes": 2493,
+      "sha256": "D714543AEF24FDDBD9036493E58677C0B3ACB07C0E0BFAE82221926C31116BEE"
+    },
+    {
+      "path": "docs/30_ORIGINAL_CLIENT_COMPARISON.md",
+      "bytes": 2120,
+      "sha256": "7D9D2AC734BD620E812E770184714954B8D03873ECD7EFBCA1C500B2D270E8CE"
+    },
+    {
+      "path": "intelligence/analysis_methods.md",
+      "bytes": 761,
+      "sha256": "49D934BC66C38F9583DB4541D8E6C6D8E6F21EF1869F8593B567BF5516867A19"
+    },
+    {
+      "path": "intelligence/project_identity.md",
+      "bytes": 723,
+      "sha256": "DCD850051350433F70BCF89422F215862AFD4F2B1B561A19923CC37D264968B5"
+    },
+    {
+      "path": "state/blockers.jsonl",
+      "bytes": 1661,
+      "sha256": "1BD277D3046374352DD38A000E40FF91ABFDB1EFBFAB49555AF4887D4964BD53"
+    },
+    {
+      "path": "state/completion_gates.json",
+      "bytes": 16297,
+      "sha256": "6D2CE00BAB3EE73FED2F682C139E7FEE6C25CB558D15526FFF82B0D0AF684D01"
+    },
+    {
+      "path": "state/coverage.json",
+      "bytes": 6075,
+      "sha256": "29AB0E35DA98ECB60267668F77EDA62C9BEAFE0EE590C9D815869E6408BB0C18"
+    },
+    {
+      "path": "state/engineering-lifecycle.before-availability-scope.json",
+      "bytes": 11611,
+      "sha256": "7A277F65CDA756BC7F9D5D8A95AC35260D06E36FBC31CFE5B0DAE97BBF43E40F"
+    },
+    {
+      "path": "state/engineering-lifecycle.before-development-scope.json",
+      "bytes": 9830,
+      "sha256": "34DA01793C99C79B283B14813AE954AFE806DE6CB283CF0B073F4CF16322C2BC"
+    },
+    {
+      "path": "state/engineering-lifecycle.before-final033.json",
+      "bytes": 8384,
+      "sha256": "DE9EA1245F8F91FB1DC7CE5A8736B8E381AFC5A7A5D01401930C6F51A732256C"
+    },
+    {
+      "path": "state/engineering-lifecycle.before-security-scope.json",
+      "bytes": 11239,
+      "sha256": "A6689D039F9393833D5CE0A4C39F51255AA8485799DB2C5ABD72BB58EC89E5BF"
+    },
+    {
+      "path": "state/engineering-lifecycle.json",
+      "bytes": 30526,
+      "sha256": "061E31D9847753C52F95CB3C291038ABD74FEE1B0A1919CF35DFCF37E693FB58"
+    },
+    {
+      "path": "state/investigation.json",
+      "bytes": 920,
+      "sha256": "C988B339712D12055F2C020BEE5FE88BE5A58F88BECC3CDEE3F03F71E2A4CA2C"
+    },
+    {
+      "path": "state/tasks.jsonl",
+      "bytes": 41390,
+      "sha256": "BD38D865F39584E84B189B6A8586CED47601D3CBEDB8669F3C538E611D7C0F81"
+    },
+    {
+      "path": "state/tool_inventory.json",
+      "bytes": 1042,
+      "sha256": "C7DCD65A0A2A012C5A13E7B7D27DA00B8C6A9E9117FB06DD37D8DC19492B9E21"
+    }
+  ]
+}
