@@ -30,6 +30,7 @@ import client_center
 import semantic_six
 import semantic_four
 import asset_preview
+import linked_text_codec
 
 DOCS = {name: json.loads((AUTHORING / (name + '.json')).read_text(encoding='utf-8')) for name in codec.TABLES}
 ROWS = {name: {r['id']: r for r in doc['rows'] if r['kind'] == 'record'} for name, doc in DOCS.items()}
@@ -161,6 +162,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+        elif uri.path == '/studio_field_help.js':
+            data = (HERE / 'studio_field_help.js').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/javascript; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+        elif uri.path == '/linked_text_ui.js':
+            data = (HERE / 'linked_text_ui.js').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/javascript; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
         elif uri.path == '/server-db':
             data = (HERE / 'server-db.html').read_bytes()
             self.send_response(200)
@@ -235,6 +252,38 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond({**info, 'kind': 'text', 'encoding': encoding, 'bom_hex': bom, 'text': value})
             else:
                 self.respond({**info, 'kind': 'asset', 'preview_hex': raw[:128].hex()})
+        elif uri.path == '/api/linked-text':
+            side = q.get('side', [''])[0]
+            needle = q.get('q', [''])[0].casefold().strip()
+            selected = q.get('id', [''])[0]
+            if side not in ('client', 'server') or len(needle) > 120 or len(selected) > 120:
+                return self.respond({'error': 'Invalid linked text request'}, 400)
+            try:
+                for name in (linked_text_codec.TEXT_NAME, linked_text_codec.DEFINE_NAME):
+                    meta = FILE_KEYS.get((side, name))
+                    if meta is None:
+                        raise ValueError(f'{name} is absent from the current catalog')
+                    actual = linked_text_codec.digest(linked_text_codec.source_path(side.capitalize(), name).read_bytes())
+                    if actual.casefold() != meta['sha256'].casefold():
+                        raise ValueError(f'{name} changed since the catalog snapshot')
+                doc = linked_text_codec.inspect(side.capitalize())
+                defines = {entry['id']: entry for entry in doc['defines']['entries']}
+                entries = doc['text']['entries']
+                matches = [entry for entry in entries if needle in entry['id'].casefold()
+                           or needle in entry['languages'].get('ENG', {}).get('value', '').casefold()]
+                detail = next((entry for entry in entries if entry['id'] == selected), None) if selected else None
+                self.respond({'side': side, 'text_sha256': doc['text']['sha256'],
+                              'define_sha256': doc['defines']['sha256'], 'total': len(entries),
+                              'matches': len(matches), 'rows': [{'id': entry['id'], 'line': entry['line'],
+                                                                 'english': entry['languages'].get('ENG', {}).get('value', ''),
+                                                                 'defined': entry['id'] in defines}
+                                                                for entry in matches[:150]],
+                              'detail': ({'id': detail['id'], 'line': detail['line'],
+                                          'languages': {code: field['value'] for code, field in detail['languages'].items()},
+                                          'define': defines.get(detail['id'])} if detail else None),
+                              'linkage': doc['linkage']})
+            except (ValueError, OSError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 409)
         elif uri.path == '/api/current-records':
             side, table = q.get('side', [''])[0], q.get('table', [''])[0]
             try:

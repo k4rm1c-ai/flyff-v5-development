@@ -73,4 +73,4 @@ async function saveFour(){const record=window.fourRecord;const changes=record.fi
   if(changes.length!==1){$('#notice').textContent='Change exactly one enabled field per draft.';return}
   const change=changes[0];try{const result=await sixJson('/api/semantic-four-draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({side:record.side,table:record.table,key:record.key,field:change.field.name,value:change.value,source_sha256:record.source_sha256})});$('#notice').textContent='Draft saved outside the runtime: '+result.saved+' · '+result.validation}catch(error){$('#notice').textContent=error.message}
 }
-</script></body></html>
+</script><script src="/studio_field_help.js"></script><script src="/linked_text_ui.js"></script></body></html>
