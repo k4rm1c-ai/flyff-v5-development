@@ -675,7 +675,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond({'table': name, 'side': side, 'line': line, 'key': rec['key'],
                               'kind': rec['kind'], 'fields': [
                                   {'index': i, 'label': f.get('name') or f'column_{i}',
-                                   'value': f['value'], 'editable': i > 0,
+                                   'value': f['value'],
+                                   'editable': i > 0 and bool(f.get('name')),
                                    'start': f['start'], 'end': f['end']}
                                   for i, f in enumerate(rec['fields'])],
                               'source_sha256': doc['sha256'], 'paired_equal': doc['paired_equal'],
@@ -1109,6 +1110,64 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, KeyError, TypeError, OSError, StopIteration) as exc:
                 self.respond({'error': str(exc)}, 400)
             return
+        if self.path == '/api/grouped-motion-description-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Motion drafts require the Original profile')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 4096:
+                    raise ValueError('Invalid motion draft size')
+                data = json.loads(self.rfile.read(length))
+                symbol, description = data['id'], data['description']
+                if not isinstance(symbol, str) or not isinstance(description, str) or \
+                   not description or len(description) > 120 or any(ord(c) < 32 for c in description):
+                    raise ValueError('Enter one motion description of 1 to 120 characters')
+                original = grouped_document('gameplay')
+                draft = copy.deepcopy(original)
+                changed = 0
+                for source in draft['sources']:
+                    if source['native_path'] != 'propMotion.txt':
+                        continue
+                    side = source['side']
+                    base = workspace_profile.original_runtime() / (
+                        'Client' if side == 'client' else 'Server/Resource')
+                    current = (base / 'propMotion.txt').read_bytes()
+                    if hashlib.sha256(current).hexdigest().upper() != source['source_sha256'].upper():
+                        raise ValueError('Original motion source changed; re-export grouped JSON')
+                    record = next((row for row in draft['records'][f'{side}/propMotion.txt']
+                                   if row['key'] == symbol), None)
+                    if record is None:
+                        raise ValueError('Unknown motion record')
+                    field = next((field for field in record['fields']
+                                  if field['name'] == 'szDesc'), None)
+                    if field is None:
+                        raise ValueError('Motion description field is unavailable')
+                    if field['value'] != description:
+                        field['value'] = description
+                        changed += 1
+                if changed != 2:
+                    raise ValueError('Paired Client/Server motion description change required')
+                digest = hashlib.sha256(json.dumps([symbol, description, original['sources']],
+                                                 sort_keys=True).encode('utf-8')).hexdigest()[:16]
+                destination = profile_drafts() / 'GroupedMotionDescriptions' / digest
+                if destination.exists():
+                    raise ValueError('This motion description draft already exists')
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix='motion-description-', dir=destination.parent) as temporary:
+                    staged = Path(temporary)
+                    result = grouped_original_json.generate(
+                        draft, staged / 'Native', workspace_profile.WORK / 'ResourceStudioGroupedOriginal')
+                    if result['edited_fields'] != 2:
+                        raise ValueError('Motion draft did not change both native copies')
+                    (staged / 'gameplay.json').write_text(json.dumps(draft, ensure_ascii=False,
+                                                                  separators=(',', ':')), encoding='utf-8')
+                    shutil.copytree(staged, destination)
+                self.respond({'saved': str(destination), 'changed_files': 2,
+                              'runtime_modified': False,
+                              'validation': 'source hashes, named description, paired native generation'})
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/semantic-six-draft':
             try:
                 length = int(self.headers.get('Content-Length', '0'))
@@ -1123,6 +1182,13 @@ class Handler(BaseHTTPRequestHandler):
                 rec = next(r for r in doc['records'] if r['line'] == line)
                 if not 0 < field < len(rec['fields']):
                     raise ValueError('Choose a value field; record identifiers are locked')
+                selected = rec['fields'][field]
+                if not selected.get('name'):
+                    raise ValueError('Unnamed field meaning is unverified; use a named field')
+                old = selected['value']
+                if re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+|0x[0-9A-Fa-f]+)', old) and \
+                   not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+|0x[0-9A-Fa-f]+)', value):
+                    raise ValueError('Numeric field requires a number')
                 if value == rec['fields'][field]['value']:
                     raise ValueError('No change to save')
                 path = semantic_six.draft_edit(name, [{'line': line, 'field': field, 'value': value}],

@@ -33,6 +33,7 @@ FILE_FIELDS = {
                       'dialog_file': ('Dialog file', 'Dialog script linked to this NPC; verify that the file exists.')},
     'character-school.inc': {'english_name': ('NPC name', 'Name shown for this NPC; shop and dialog references are separate.')},
     'resdata.inc': {'declaration': ('Window declaration', 'Source declaration for the UI element; inspect its IDs and referenced images together.')},
+    'propMotion.txt': {'szDesc': ('Motion description', 'Visible description for this motion. A draft changes paired Client and Server text while keeping its motion ID and icon.')},
 }
 
 EXAMPLE_FIELDS = {
