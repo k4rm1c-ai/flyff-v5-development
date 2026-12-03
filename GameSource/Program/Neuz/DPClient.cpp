@@ -12352,5 +12352,5 @@ void CDPClient::OnQueryEquip( OBJID objid, CAr& ar )
 	CMover* target = prj.GetMover( objid );
 	if( !IsValidObj( (CObj*)target ) || !target->IsPlayer() ) return;
 	CWndQueryEquip* window = (CWndQueryEquip*)g_WndMng.CreateApplet( APP_QUERYEQUIP );
-	if( window ) window->SetEquipment( target->GetName(), equipment );
+	if( window ) window->SetEquipment( objid, target->GetName(), equipment );
 }

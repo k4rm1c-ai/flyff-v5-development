@@ -155,10 +155,11 @@ class CWndQueryEquip : public CWndNeuz
 	CItemElem m_aEquipInfoAdd[MAX_HUMAN_PARTS];
 	CRect m_InvenRect[MAX_HUMAN_PARTS];
 	CString m_targetName;
+	OBJID m_targetId;
 	CTexture m_texEquipInterior;
 public:
 	CWndQueryEquip();
-	void SetEquipment( LPCTSTR name, CItemElem* items );
+	void SetEquipment( OBJID targetId, LPCTSTR name, CItemElem* items );
 	virtual void OnInitialUpdate();
 	virtual void OnDraw( C2DRender* p2DRender );
 	virtual void OnMouseWndSurface( CPoint point );

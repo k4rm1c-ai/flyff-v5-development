@@ -158,7 +158,8 @@ void CBackCamera::Process( LPDIRECT3DDEVICE9 pd3dDevice ,float fFactor )
 	{
 		CMover* killer = prj.GetMover( m_killCamTarget );
 		if( !pMover || !IsValidObj( killer ) ||
-			killer == pMover || killer->GetWorld() != pMover->GetWorld() )
+			killer == pMover || killer->GetWorld() != pMover->GetWorld() ||
+			!pMover->IsRangeObj( killer->GetPos(), 30 ) )
 			EndKillCam();
 		else
 			pMover = killer;

@@ -15,13 +15,16 @@ float baseExp=1,baseItem=1,baseGold=1,appliedExp=1,appliedItem=1,appliedGold=1;
 unsigned Mix(unsigned n) { n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;return n^(n>>16); }
 int DayKey(const SYSTEMTIME& t) { return t.wYear*10000+t.wMonth*100+t.wDay; }
 BlueMoonEvent::Kind Scheduled(const SYSTEMTIME& t,int& slot,unsigned& left) {
-    slot=t.wHour/6;
+    slot=t.wHour/8;
     int minute=t.wHour*60+t.wMinute;
-    unsigned seed=(unsigned)DayKey(t)^(unsigned)(slot*0x9e3779b9u);
-    int blue=slot*360+(int)(Mix(seed)%171u);
-    int super=slot*360+180+(int)(Mix(seed^0x85ebca6bu)%171u);
-    if(minute>=blue && minute<blue+10) { left=(blue+10-minute)*60-t.wSecond;return BlueMoonEvent::Blue; }
-    if(minute>=super && minute<super+10) { left=(super+10-minute)*60-t.wSecond;return BlueMoonEvent::Super; }
+    unsigned day=(unsigned)DayKey(t);
+    unsigned seed=day^(unsigned)(slot*0x9e3779b9u);
+    int start=slot*480+(int)(Mix(seed)%361u);
+    int duration=60+(int)(Mix(seed^0x85ebca6bu)%61u);
+    if(minute>=start && minute<start+duration) {
+        left=(start+duration-minute)*60-t.wSecond;
+        return slot==(int)(Mix(day^0xc2b2ae35u)%3u)?BlueMoonEvent::Super:BlueMoonEvent::Blue;
+    }
     left=0;return BlueMoonEvent::None;
 }
 float Factor(BlueMoonEvent::Kind kind) { return kind==BlueMoonEvent::Super?3.0f:2.0f; }
@@ -45,7 +48,7 @@ void Change(BlueMoonEvent::Kind next) {
         appliedExp=prj.m_fMonsterExpRate=baseExp*Factor(next);
         appliedItem=prj.m_fItemDropRate=baseItem*Factor(next);
         appliedGold=prj.m_fGoldDropRate=baseGold*Factor(next);
-        g_UserMng.AddWorldMsg(NULL,next==BlueMoonEvent::Blue?"Blue Moon begins! EXP, item drops, and penya are 200% for ten minutes.":"Super Moon begins! EXP, item drops, and penya are 300% for ten minutes.");
+        g_UserMng.AddWorldMsg(NULL,next==BlueMoonEvent::Blue?"Blue Moon begins! EXP, item drops, and penya are 200%. See the event timer below your status.":"Super Moon begins! EXP, item drops, and penya are 300%. See the event timer below your status.");
     }
     BroadcastRates();g_UserMng.AddBlueMoonState((BYTE)active,remainingSeconds);
 }
@@ -65,7 +68,9 @@ void Tick() {
     Kind scheduled=Scheduled(now,slot,left);
     const LONG command=InterlockedExchange(&pendingCommand,0);
     if(command>0 && command<=Super) {
-        manualKind=(Kind)command;manualUntil=GetTickCount()+600000u;
+        manualKind=(Kind)command;
+        const unsigned minutes=60u+Mix((unsigned)DayKey(now)^GetTickCount())%61u;
+        manualUntil=GetTickCount()+minutes*60000u;
     } else if(command<0 && -command==active) {
         manualKind=None;manualUntil=0;
         if(scheduled==active) { suppressedDay=DayKey(now);suppressedSlot=slot;suppressedKind=active; }

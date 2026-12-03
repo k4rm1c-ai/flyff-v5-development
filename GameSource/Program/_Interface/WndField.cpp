@@ -550,6 +550,7 @@ void CWndGold::OnInitialUpdate()
 CWndQueryEquip::CWndQueryEquip()
 {
 	memset( m_InvenRect, 0, sizeof( m_InvenRect ) );
+	m_targetId = NULL_ID;
 }
 BOOL CWndQueryEquip::Initialize( CWndBase* parent, DWORD id )
 {
@@ -578,8 +579,9 @@ void CWndQueryEquip::OnInitialUpdate()
     m_InvenRect[25] = CRect(60,164,84,188);
     MoveParentCenter();
 }
-void CWndQueryEquip::SetEquipment( LPCTSTR name, CItemElem* items )
+void CWndQueryEquip::SetEquipment( OBJID targetId, LPCTSTR name, CItemElem* items )
 {
+    m_targetId = targetId;
     m_targetName = name;
     for( int part = 0; part < MAX_HUMAN_PARTS; ++part )
         m_aEquipInfoAdd[part] = items[part];
@@ -587,6 +589,14 @@ void CWndQueryEquip::SetEquipment( LPCTSTR name, CItemElem* items )
 }
 void CWndQueryEquip::OnDraw( C2DRender* p2DRender )
 {
+    CMover* target = prj.GetMover( m_targetId );
+    if( !g_pPlayer || !IsValidObj( target ) || !target->IsPlayer() ||
+        target->GetWorld() != g_pPlayer->GetWorld() ||
+        !g_pPlayer->IsRangeObj( target->GetPos(), 30 ) )
+    {
+        Destroy();
+        return;
+    }
     // Match CWndInventory item positions on its own full equipment frame.
     const int gapX = 10;
     const int gapY = 38;
