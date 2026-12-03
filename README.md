@@ -4,4 +4,6 @@ This repository is the curated destination for the maintained FlyFF v5 source, r
 
 The original repair workspace and active game runtimes remain separate. No source candidate is treated as final until its build, resource, save, and gameplay gates pass. The current phase and folder inventory are documented in the repair workspace under `RefactoringWorkspace001/ResourceStudioCurrent231`.
 
-The initial repository contains only this setup. Source and Studio files will be staged after the canonical combined candidate and local configuration boundaries are reviewed.
+The `studio/foundation` branch stages a small Resource Studio **code snapshot** and its parser tools. `snapshot-manifest.json` maps every copied file to its isolated authoring source and SHA-256. The app currently expects the separate repair workspace and copied QA runtime; it is not yet a standalone checkout or a promoted game release. Generated catalogs, asset copies, drafts, browser profiles, and local configuration remain outside Git.
+
+The canonical combined game source and database migrations will be added only after the release candidate, configuration boundary, and credential review are settled.

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "module": "semantic_four.py",
+  "source_authority": "original .source sidecar bytes",
+  "draft_policy": "hash-pinned, separate destination, never write copied or live resources",
+  "api": {
+    "inspect": "inspect(name: str, data: bytes) -> document",
+    "export": "export(document, original: bytes, changes?: [{record, field, value}]) -> bytes",
+    "import_file": "import_file(name, source_path, destination_directory) -> (json_path, sidecar_path)",
+    "verify_pair": "verify_pair(client_path, server_path, name) -> pair_result"
+  },
+  "document": {
+    "format_version": "integer",
+    "name": "one supported filename",
+    "source_sha256": "lowercase SHA-256 of original bytes",
+    "source_size": "original byte count",
+    "encoding": "utf-16le or cp949-compatible bytes",
+    "records": "ordered list of key, line, kind, context, fields",
+    "fields": "name, decoded value, original byte start/end, raw_hex"
+  },
+  "formats": {
+    "Constant.inc": {
+      "loader": "Source/Program/_Common/Project.cpp:878",
+      "record_key": "language/mode/setting",
+      "editable": ["multiplier"],
+      "source_field_meaning": "rate multiplier in a lang/formula-or-test block"
+    },
+    "expTable.inc": {
+      "loader": "Source/Program/DatabaseServer/Project.cpp:394",
+      "record_key": "section/zero-based-row-index",
+      "editable_when_characterized": ["experience", "pxp", "gp", "limit_experience", "value"],
+      "uncharacterized": "token_N rows remain visible but typed edits fail closed"
+    },
+    "jobItem.inc": {
+      "loader": "Source/Program/_Common/ProjectCmn.cpp:59",
+      "record_key": "job/sex-or-grant/source-line",
+      "editable": ["item_id", "item_type", "quantity"],
+      "links": ["defineItem.h", "propItem.txt"]
+    },
+    "etc.inc": {
+      "loader": "Source/Program/_Common/Project.cpp:1017",
+      "record_key": "category/symbol",
+      "editable": ["korean", "english", "japanese", "chinese", "thai", "taiwanese"],
+      "encoding": "UTF-16LE with BOM in current copied runtime",
+      "links": ["job symbols", "localized display names"]
+    }
+  },
+  "validation": [
+    "source hash and size must match before export",
+    "every edited field span must still contain raw_hex",
+    "uncharacterized token_N fields cannot be typed-edited",
+    "numeric fields accept only decimal numeric tokens",
+    "localized values must be one quoted string",
+    "line breaks and NUL are rejected in replacement values"
+  ],
+  "pending": [
+    "cross-file item/job symbol resolution at export",
+    "section-specific expTable value names beyond characterized branches",
+    "native loader and gameplay acceptance after any edited export",
+    "UI integration and reviewed multi-file bundle export"
+  ]
+}
