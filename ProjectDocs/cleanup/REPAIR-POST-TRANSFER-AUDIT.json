@@ -1,0 +1,3030 @@
+{
+  "schema": "flyff-repair-cleanup-audit-v1",
+  "repair": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair",
+  "original": "C:\\Users\\jenca\\FlyffOriginalV5",
+  "git": "C:\\Users\\jenca\\Documents\\Codex\\flyff-v5-development",
+  "candidates": [
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Build",
+      "files": 776,
+      "bytes": 891519080,
+      "extensions": {
+        ".obj": 537,
+        ".recipe": 8,
+        ".pch": 8,
+        ".res": 8,
+        ".lastbuildstate": 8,
+        ".tlog": 88,
+        ".json": 3,
+        ".log": 1,
+        ".h": 4,
+        ".cpp": 1,
+        ".exe": 2,
+        ".cod": 107,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": true,
+      "reason": "repair root build output retained pending Original acceptance",
+      "content_count": 8
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B185\\Run",
+      "files": 2,
+      "bytes": 44448256,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B185UI\\Run",
+      "files": 2,
+      "bytes": 65596416,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B187\\Run",
+      "files": 2,
+      "bytes": 44456448,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B191\\Run",
+      "files": 2,
+      "bytes": 44485120,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B192JobScroll\\Run",
+      "files": 2,
+      "bytes": 58718208,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B193\\Run",
+      "files": 9,
+      "bytes": 88586240,
+      "extensions": {
+        ".exe": 8,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B194\\Run",
+      "files": 2,
+      "bytes": 15680000,
+      "extensions": {
+        ".exe": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B195\\Run",
+      "files": 1,
+      "bytes": 8321024,
+      "extensions": {
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B196\\Run",
+      "files": 9,
+      "bytes": 88586240,
+      "extensions": {
+        ".exe": 8,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B197Code\\Run",
+      "files": 1,
+      "bytes": 8323584,
+      "extensions": {
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B198Code\\Run",
+      "files": 1,
+      "bytes": 8325632,
+      "extensions": {
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B199\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B200Save\\Run",
+      "files": 3,
+      "bytes": 45090364,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1,
+        ".dll": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B201Save\\Build",
+      "files": 197,
+      "bytes": 168389509,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B201Save\\Run",
+      "files": 4,
+      "bytes": 103165440,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B202Save\\Build",
+      "files": 197,
+      "bytes": 168393216,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B202Save\\Run",
+      "files": 4,
+      "bytes": 103165440,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B204UI\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B205\\Run",
+      "files": 8,
+      "bytes": 37231616,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B206\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B206Save\\Build",
+      "files": 197,
+      "bytes": 168404698,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B206Save\\Run",
+      "files": 4,
+      "bytes": 103175680,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B207\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B207Save\\Build",
+      "files": 197,
+      "bytes": 168406225,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B207Save\\Run",
+      "files": 4,
+      "bytes": 103192576,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B208\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B208Save\\Run",
+      "files": 4,
+      "bytes": 103233024,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B209ChatMax\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B209Search\\Run",
+      "files": 2,
+      "bytes": 65625088,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B209SearchOn208\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B209VOn208\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B210Search\\Run",
+      "files": 2,
+      "bytes": 66354176,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B211SearchField\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B212VKey\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B213Death\\Run",
+      "files": 8,
+      "bytes": 37232128,
+      "extensions": {
+        ".exe": 8
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B220Reconnect\\Build",
+      "files": 197,
+      "bytes": 168636488,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B220Reconnect\\Run",
+      "files": 4,
+      "bytes": 104054272,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B222PetOn221\\Build",
+      "files": 357,
+      "bytes": 214964191,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B222PetOn221\\BundleTest",
+      "files": 28,
+      "bytes": 12142675,
+      "extensions": {
+        ".log": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B222PetOn221\\Run",
+      "files": 4,
+      "bytes": 124377600,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B223ChatRoutingTyping\\Build",
+      "files": 232,
+      "bytes": 126546484,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B223ChatRoutingTyping\\Run",
+      "files": 4,
+      "bytes": 125368832,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B223PetUse\\Build",
+      "files": 357,
+      "bytes": 214939028,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B223PetUse\\BundleTest",
+      "files": 28,
+      "bytes": 12142675,
+      "extensions": {
+        ".log": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B223PetUse\\Run",
+      "files": 4,
+      "bytes": 124352512,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B224EquipmentInterior\\Build",
+      "files": 232,
+      "bytes": 126550229,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B224EquipmentInterior\\Run",
+      "files": 4,
+      "bytes": 125369856,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B225ChatEquip\\Build",
+      "files": 232,
+      "bytes": 126320690,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B225ChatEquip\\Run",
+      "files": 4,
+      "bytes": 125581824,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226EquipTitle\\Build",
+      "files": 232,
+      "bytes": 126339874,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226EquipTitle\\Run",
+      "files": 4,
+      "bytes": 125778432,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226PetCrash\\Build",
+      "files": 357,
+      "bytes": 215543289,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226PetCrash\\BundleTest",
+      "files": 28,
+      "bytes": 12142675,
+      "extensions": {
+        ".log": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226PetCrash\\Run",
+      "files": 4,
+      "bytes": 125246464,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226Typing\\Build",
+      "files": 232,
+      "bytes": 127000557,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B226Typing\\Run",
+      "files": 4,
+      "bytes": 125770752,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B227EquipFullFrame\\Build",
+      "files": 232,
+      "bytes": 126485960,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B227EquipFullFrame\\Run",
+      "files": 4,
+      "bytes": 125991424,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B227PetCreateTrace\\Build",
+      "files": 357,
+      "bytes": 216182247,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B227PetCreateTrace\\BundleTest",
+      "files": 28,
+      "bytes": 12142675,
+      "extensions": {
+        ".log": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B227PetCreateTrace\\Run",
+      "files": 4,
+      "bytes": 125476352,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B228EquipBottom\\Run",
+      "files": 4,
+      "bytes": 125991424,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B228PetProbe\\Build",
+      "files": 357,
+      "bytes": 216647589,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B228PetProbe\\BundleTest",
+      "files": 28,
+      "bytes": 12142675,
+      "extensions": {
+        ".log": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B228PetProbe\\Run",
+      "files": 4,
+      "bytes": 125600256,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\Run",
+      "files": 4,
+      "bytes": 125991424,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B230BabyPetFamilies\\Build",
+      "files": 357,
+      "bytes": 215093467,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B230BabyPetFamilies\\Run",
+      "files": 4,
+      "bytes": 126483456,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B230TypingOnEquip\\Build",
+      "files": 232,
+      "bytes": 127156225,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B230TypingOnEquip\\Run",
+      "files": 4,
+      "bytes": 126147072,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B231TypingRoute\\Build",
+      "files": 410,
+      "bytes": 286409957,
+      "extensions": {
+        ".obj": 364,
+        ".recipe": 3,
+        ".pch": 3,
+        ".res": 3,
+        ".tlog": 33,
+        ".lastbuildstate": 3,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B231TypingRoute\\Run",
+      "files": 6,
+      "bytes": 169360896,
+      "extensions": {
+        ".exe": 3,
+        ".pdb": 3
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B232CombinedPromotion\\Build",
+      "files": 680,
+      "bytes": 644229632,
+      "extensions": {
+        ".obj": 543,
+        ".recipe": 9,
+        ".pch": 9,
+        ".res": 9,
+        ".lastbuildstate": 9,
+        ".tlog": 99,
+        ".pdb": 2
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B232CombinedPromotion\\Run",
+      "files": 18,
+      "bytes": 406402560,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B233CombinedFashion\\Build",
+      "files": 680,
+      "bytes": 644066861,
+      "extensions": {
+        ".obj": 543,
+        ".recipe": 9,
+        ".pch": 9,
+        ".res": 9,
+        ".lastbuildstate": 9,
+        ".tlog": 99,
+        ".pdb": 2
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B233CombinedFashion\\Run",
+      "files": 18,
+      "bytes": 406402560,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B234TypingCue\\Build",
+      "files": 232,
+      "bytes": 126340076,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B234TypingCue\\Run",
+      "files": 2,
+      "bytes": 66455552,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B235CombinedTyping\\Build",
+      "files": 680,
+      "bytes": 644099278,
+      "extensions": {
+        ".obj": 543,
+        ".recipe": 9,
+        ".pch": 9,
+        ".res": 9,
+        ".lastbuildstate": 9,
+        ".tlog": 99,
+        ".pdb": 2
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B235CombinedTyping\\Run",
+      "files": 18,
+      "bytes": 406413824,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B236Fvs2TestActivation\\Build",
+      "files": 197,
+      "bytes": 168712093,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B236Fvs2TestActivation\\Run",
+      "files": 4,
+      "bytes": 104552960,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B237CoreJsonPins\\Build",
+      "files": 125,
+      "bytes": 88742714,
+      "extensions": {
+        ".obj": 109,
+        ".pdb": 1,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B237CoreJsonPins\\Run",
+      "files": 18,
+      "bytes": 407306752,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B238CoreJsonManifestPin\\Build",
+      "files": 357,
+      "bytes": 215414667,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B238CoreJsonManifestPin\\Run",
+      "files": 18,
+      "bytes": 408510976,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B239Fvs2OnCoreJson\\Build",
+      "files": 197,
+      "bytes": 168653879,
+      "extensions": {
+        ".obj": 166,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B239Fvs2OnCoreJson\\Run",
+      "files": 5,
+      "bytes": 111571456,
+      "extensions": {
+        ".exe": 3,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B240NeuzStartupTrace\\Build",
+      "files": 232,
+      "bytes": 126553863,
+      "extensions": {
+        ".obj": 217,
+        ".recipe": 1,
+        ".pch": 1,
+        ".res": 1,
+        ".tlog": 11,
+        ".lastbuildstate": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B240NeuzStartupTrace\\Run",
+      "files": 2,
+      "bytes": 66398720,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\BossMarkerRed099\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66352640,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\BossMarkerShaded109\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65631744,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\Build",
+      "files": 359,
+      "bytes": 214216501,
+      "extensions": {
+        ".obj": 326,
+        ".log": 2,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\CatcherFix080\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65613824,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\Chatbox108\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66582016,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ClientCorrection111\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65632768,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ClientUi110\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65615360,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\CombinedClient105\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65623552,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\CombinedClient113\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65625088,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\CombinedNeuz092\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65623040,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\CombinedNeuz093\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65623040,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\EquipmentOnly125\\Run",
+      "files": 2,
+      "bytes": 65603072,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ExpBoxDirect141\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44364288,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ExpBoxQueue139\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44934656,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ExpBoxReceipt143\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59363328,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ExpBoxReplay145\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44374528,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ExpBoxShutdown146\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58660352,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\FullDbClone175\\RuntimeBase",
+      "files": 24722,
+      "bytes": 1667402026,
+      "extensions": {
+        ".log": 29,
+        ".inc": 108,
+        ".prenpcmenus-20261204": 2,
+        ".txt": 307,
+        ".h": 32,
+        ".dll": 9,
+        ".prj": 2,
+        ".asi": 1,
+        ".exe": 9,
+        ".preexpboxfix-20261204": 4,
+        ".prelogosplash-20261204": 1,
+        ".pretransparentlogo-20261204": 1,
+        ".preworldresize-20261204": 1,
+        ".pre_pack_capacity": 3,
+        ".pre_resizeqa": 1,
+        ".pre_resizeqa2": 1,
+        ".pre_resizeqa3": 1,
+        ".pre_resizeqa4": 1,
+        ".ini": 14,
+        ".csv": 4,
+        ".dat": 1,
+        "": 1,
+        ".tga": 433,
+        ".json": 10,
+        ".dds": 12187,
+        ".jpg": 20,
+        ".bmp": 166,
+        ".o3d": 4319,
+        ".chr": 242,
+        ".ani": 3468,
+        ".ase": 2,
+        ".mp3": 40,
+        ".bgm": 1,
+        ".sfx": 536,
+        ".wav": 720,
+        ".thm": 1,
+        ".png": 1,
+        ".dyo": 10,
+        ".rgn": 10,
+        ".wld": 10,
+        ".lnd": 2000,
+        ".preexpstatus-20261204": 2,
+        ".pre_expbox_20261203_234722": 4,
+        ".pre_join_diag": 1,
+        ".jsonl": 1,
+        ".pre_diag": 1,
+        ".fvs2": 4
+      },
+      "kind": "runtimebase",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "content_count": 24353
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\GMAroundKill084\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58511872,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\GMAroundKill100\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59404288,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\GMCombined087\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58511360,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\GMSystem089\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65612800,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\HandDropCrash083\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58511360,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\HealingAmp193\\Run",
+      "files": 2,
+      "bytes": 58717696,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\JobScroll148\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59335680,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\JsonSave125\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44947968,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\KillCam097\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66344448,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\KillCamV15Scan094\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65623552,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\Messenger104\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 41503232,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\MessengerAutoStatus107\\ReleaseCandidate\\RefactoringWorkspace001\\MessengerAutoStatus107\\ReleaseCandidate\\Run",
+      "files": 0,
+      "bytes": 0,
+      "extensions": {},
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\MessengerInline127\\Run",
+      "files": 2,
+      "bytes": 66332672,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\MessengerUi102\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66679808,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\NavigatorBoss088\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66350592,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\AibattPet122\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59361280,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\OriginalFourPets129\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58558976,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetFamilyBatch133\\Run",
+      "files": 2,
+      "bytes": 58543104,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration136\\Run",
+      "files": 6,
+      "bytes": 166475776,
+      "extensions": {
+        ".exe": 3,
+        ".pdb": 3
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration138\\BundleTest",
+      "files": 452,
+      "bytes": 213571430,
+      "extensions": {
+        ".log": 4,
+        ".exe": 2,
+        ".obj": 2,
+        ".h": 2,
+        ".macros": 34,
+        ".names": 136,
+        ".text": 136,
+        ".tsv": 136
+      },
+      "kind": "bundletest",
+      "retain": true,
+      "reason": "source/resource bytes absent from current Original and Git; review before deletion",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration138\\BundleTest\\Contract\\BundleContract.h"
+      ],
+      "content_count": 2
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration138\\Run",
+      "files": 6,
+      "bytes": 165763072,
+      "extensions": {
+        ".exe": 3,
+        ".pdb": 3
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration197\\Build",
+      "files": 357,
+      "bytes": 215505648,
+      "extensions": {
+        ".obj": 326,
+        ".recipe": 2,
+        ".pch": 2,
+        ".res": 2,
+        ".tlog": 22,
+        ".lastbuildstate": 2,
+        ".pdb": 1
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration197\\BundleTest",
+      "files": 36,
+      "bytes": 20737225,
+      "extensions": {
+        ".log": 4,
+        ".exe": 2,
+        ".obj": 2,
+        ".h": 2,
+        ".macros": 2,
+        ".names": 8,
+        ".text": 8,
+        ".tsv": 8
+      },
+      "kind": "bundletest",
+      "retain": true,
+      "reason": "source/resource bytes absent from current Original and Git; review before deletion",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration197\\BundleTest\\Contract\\BundleContract.h"
+      ],
+      "content_count": 2
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PetIntegration197\\Run",
+      "files": 4,
+      "bytes": 124380672,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PickupCommit121\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58531840,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PetLoot119\\PickupRights120\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58531840,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PiercingSuit123\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58523136,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PinkBox126\\Run",
+      "files": 2,
+      "bytes": 66397696,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB157\\Run",
+      "files": 2,
+      "bytes": 44869632,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB158\\Run",
+      "files": 2,
+      "bytes": 44288000,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB159\\Run",
+      "files": 2,
+      "bytes": 45005824,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB160\\Run",
+      "files": 2,
+      "bytes": 45016064,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB161\\Run",
+      "files": 2,
+      "bytes": 44956672,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB162\\Run",
+      "files": 2,
+      "bytes": 45071872,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB163\\Run",
+      "files": 2,
+      "bytes": 47233024,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB164\\Run",
+      "files": 2,
+      "bytes": 47297536,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB165\\Run",
+      "files": 2,
+      "bytes": 47307776,
+      "extensions": {
+        ".pdb": 1,
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\PkGroundDB167\\Run",
+      "files": 1,
+      "bytes": 4188160,
+      "extensions": {
+        ".exe": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation014\\EngineCandidate014\\Run",
+      "files": 18,
+      "bytes": 394776576,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation052\\AudioCandidate\\Run",
+      "files": 2,
+      "bytes": 61028864,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation053\\SoundLifecycleCandidate\\Run",
+      "files": 2,
+      "bytes": 61045760,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation054\\BufferCandidate\\Run",
+      "files": 2,
+      "bytes": 61038080,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation055\\StreamingCandidate\\Run",
+      "files": 2,
+      "bytes": 61038592,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ResourceValidation068\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59233280,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\Run",
+      "files": 4,
+      "bytes": 124128256,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\SaveAudit069\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44926976,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\SaveAudit070\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44255744,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\SavePair179\\Run",
+      "files": 4,
+      "bytes": 104544768,
+      "extensions": {
+        ".exe": 2,
+        ".pdb": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\SocketPersistence129\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 44964352,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\StartupTrace071\\B075Trace\\Run",
+      "files": 2,
+      "bytes": 59225600,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\StartupTrace071\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59495936,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\TaskbarRecovery096\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 66352128,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\UiFix126\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65619456,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\UpgradeProtection090\\PiercingSuit090\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 58528768,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ViewEquipment101\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65623040,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ViewEquipmentV15Scan085\\Attack086Candidate\\Run",
+      "files": 2,
+      "bytes": 65637888,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\ViewEquipmentV15Scan085\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65637888,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\VoiceUi137\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 65636864,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\VoiceWorld140\\ReleaseCandidate\\Run",
+      "files": 2,
+      "bytes": 59343360,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\WorldDiagnostics180\\Run",
+      "files": 2,
+      "bytes": 58548736,
+      "extensions": {
+        ".exe": 1,
+        ".pdb": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Run",
+      "files": 25319,
+      "bytes": 1968787703,
+      "extensions": {
+        ".inc": 119,
+        ".txt": 305,
+        ".old-2003": 1,
+        ".h": 32,
+        ".dll": 10,
+        ".log": 5,
+        ".exe": 12,
+        ".ini": 15,
+        ".url": 1,
+        ".prj": 2,
+        ".asi": 1,
+        ".pdb": 9,
+        ".csv": 4,
+        ".symbolic-backup": 2,
+        ".dat": 1,
+        "": 1,
+        ".bat": 1,
+        ".tga": 597,
+        ".dds": 12578,
+        ".jpg": 20,
+        ".bmp": 293,
+        ".o3d": 4309,
+        ".chr": 242,
+        ".ani": 3468,
+        ".ase": 2,
+        ".mp3": 40,
+        ".bgm": 1,
+        ".sfx": 533,
+        ".db": 1,
+        ".wav": 681,
+        ".thm": 2,
+        ".dyo": 10,
+        ".rgn": 10,
+        ".wld": 10,
+        ".lnd": 2000,
+        ".scc": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "copied runtime or candidate; do not remove before final acceptance",
+      "content_count": 24981
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild034Deployment\\Run",
+      "files": 11,
+      "bytes": 40615420,
+      "extensions": {
+        ".exe": 9,
+        ".inc": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild034Deployment\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild034Deployment\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 2
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild040\\Build",
+      "files": 677,
+      "bytes": 632956420,
+      "extensions": {
+        ".obj": 540,
+        ".recipe": 9,
+        ".pch": 9,
+        ".res": 9,
+        ".lastbuildstate": 9,
+        ".tlog": 99,
+        ".pdb": 2
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild040\\Run",
+      "files": 20,
+      "bytes": 395595772,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9,
+        ".inc": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild040\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild040\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 2
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild041\\Build",
+      "files": 677,
+      "bytes": 632961372,
+      "extensions": {
+        ".obj": 540,
+        ".recipe": 9,
+        ".pch": 9,
+        ".res": 9,
+        ".lastbuildstate": 9,
+        ".tlog": 99,
+        ".pdb": 2
+      },
+      "kind": "build",
+      "retain": false,
+      "reason": "generated build output",
+      "unique_content": [],
+      "content_count": 0
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild041\\Run",
+      "files": 20,
+      "bytes": 395595772,
+      "extensions": {
+        ".exe": 9,
+        ".pdb": 9,
+        ".inc": 2
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild041\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild041\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 2
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\Run",
+      "files": 14,
+      "bytes": 509802,
+      "extensions": {
+        ".h": 13,
+        ".inc": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime; source/resource bytes match Original or Git, retain until final acceptance",
+      "unique_content": [],
+      "content_count": 14
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation027\\Acceptance\\Run",
+      "files": 83,
+      "bytes": 125045349,
+      "extensions": {
+        ".h": 17,
+        ".inc": 41,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation027\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 72
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation031\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation031\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation031\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation033\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation033\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation033\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation034\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation034\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation034\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation035\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation035\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation035\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation036\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation036\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation036\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation037\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation037\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation037\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation038\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation038\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation038\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation039\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation039\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation039\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation040\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation040\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation040\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    },
+    {
+      "path": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation041\\Acceptance\\Run",
+      "files": 84,
+      "bytes": 125573473,
+      "extensions": {
+        ".h": 17,
+        ".inc": 42,
+        ".txt": 11,
+        ".exe": 2,
+        ".pdb": 2,
+        ".ini": 2,
+        ".prj": 1,
+        ".dll": 2,
+        ".csv": 2,
+        ".symbolic-backup": 1,
+        ".rgn": 1,
+        ".dyo": 1
+      },
+      "kind": "run",
+      "retain": true,
+      "reason": "candidate runtime with unique historical source/resource bytes; retain through final acceptance",
+      "unique_content": [
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation041\\Acceptance\\Run\\Client\\textClient.inc",
+        "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation041\\Acceptance\\Run\\Server\\Resource\\textClient.inc"
+      ],
+      "content_count": 73
+    }
+  ]
+}
