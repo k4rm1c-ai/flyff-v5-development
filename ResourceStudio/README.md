@@ -41,8 +41,9 @@ read-only until generated native output has been reviewed and accepted.
 JSON envelopes; binary files use metadata and hashes only. This snapshot is
 provenance, not the editable grouped format.
 
-`grouped_original_json.py export` produces eight domain documents (items,
-movers, skills, interface, NPCs, quests, worlds, and strings) under
+`grouped_original_json.py export` produces eleven domain documents (items,
+movers, skills, interface, NPCs, quests, worlds, strings, settings, gameplay,
+and audio) under
 `RefactoringWorkspace001/ResourceStudioGroupedOriginal`.
 They include named records, cross-file links, asset reference results, and
 hash-pinned provenance. The exact native baseline bytes live separately in
@@ -67,4 +68,9 @@ The `worlds` group now also offers paired English world-title drafts while
 keeping world IDs and folders fixed. See `GROUPED-WORLD-TITLES.md`. The 328
 missing WAV mappings have a static reachability inventory in
 `MISSING-SOUND-USAGE-AUDIT.md`; it does not assert live playback.
+
+The `skills` group exposes 157 English display names from `propSkill.txt`.
+Changing a name creates matching Client and Server native drafts outside the
+game. Skill IDs, effects, level data, and other languages remain locked. See
+`GROUPED-SKILL-TITLES.md`.
 

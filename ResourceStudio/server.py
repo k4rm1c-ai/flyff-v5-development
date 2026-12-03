@@ -355,7 +355,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif domain == 'movers':
                     records = document.get('linked_movers', {}).get(side, [])
                 elif domain == 'skills':
-                    records = document.get('skill_links', {}).get(side, [])
+                    links = {row['skill']: row['id'] for row in
+                             document.get('skill_links', {}).get(side, []) if row['resolved']}
+                    records = [{**row, 'source_file': 'propSkill.txt',
+                                'addition_example': links.get(row['id'])}
+                               for row in document.get('skill_titles', {}).get(f'{side}/propSkill.txt', [])]
                 elif domain == 'audio':
                     records = [{**row, 'source_file': 'Client/sound.inc',
                                 'guide': 'Sound symbol and WAV filename. A replacement must already exist in Original Client/Sound; numeric sound IDs are read only.'}
@@ -752,6 +756,59 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond({'saved': str(destination), 'runtime_modified': False,
                               'validation': 'source hash, existing WAV, native generation'})
             except (ValueError, KeyError, TypeError, OSError, StopIteration) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
+        if self.path == '/api/grouped-skill-title-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Skill title drafts require the Original profile')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 4096:
+                    raise ValueError('Invalid skill title draft size')
+                data = json.loads(self.rfile.read(length))
+                row_id, title = (data[key] for key in ('id', 'english_title'))
+                if not isinstance(row_id, str) or not isinstance(title, str):
+                    raise ValueError('Unknown skill title record')
+                original = grouped_document('skills')
+                draft = copy.deepcopy(original)
+                changed = 0
+                for source in draft['sources']:
+                    if source['native_path'] != 'propSkill.txt':
+                        continue
+                    base = workspace_profile.original_runtime() / (
+                        'Client' if source['side'] == 'client' else 'Server/Resource')
+                    current = (base / 'propSkill.txt').read_bytes()
+                    if hashlib.sha256(current).hexdigest().upper() != source['source_sha256'].upper():
+                        raise ValueError('Original skill source changed; re-export grouped JSON')
+                    rows = draft['skill_titles'][f"{source['side']}/propSkill.txt"]
+                    record = next((row for row in rows if row['id'] == row_id), None)
+                    if record is None:
+                        raise ValueError('Unknown skill title record')
+                    if record['english_title'] == title:
+                        continue
+                    record['english_title'] = title
+                    changed += 1
+                if changed != 2:
+                    raise ValueError('Paired Client/Server title change required')
+                digest = hashlib.sha256(json.dumps([row_id, title, original['sources']],
+                                                 sort_keys=True).encode('utf-8')).hexdigest()[:16]
+                destination = profile_drafts() / 'GroupedSkillTitles' / digest
+                if destination.exists():
+                    raise ValueError('This skill title draft already exists')
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix='skill-title-', dir=destination.parent) as temporary:
+                    staged = Path(temporary)
+                    result = grouped_original_json.generate(draft, staged / 'Native',
+                                                              workspace_profile.WORK / 'ResourceStudioGroupedOriginal')
+                    if result['edited_fields'] != 2:
+                        raise ValueError('Skill title draft did not change both native copies')
+                    (staged / 'skills.json').write_text(json.dumps(draft, ensure_ascii=False,
+                                                                  separators=(',', ':')), encoding='utf-8')
+                    shutil.copytree(staged, destination)
+                self.respond({'saved': str(destination), 'changed_files': 2,
+                              'runtime_modified': False,
+                              'validation': 'source hashes, paired title edit, native generation'})
+            except (ValueError, KeyError, TypeError, OSError) as exc:
                 self.respond({'error': str(exc)}, 400)
             return
         if self.path == '/api/grouped-quest-title-draft':

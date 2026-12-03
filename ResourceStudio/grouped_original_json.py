@@ -28,6 +28,7 @@ import quest_title_json
 import sound_links_json
 import audio_script_json
 import world_title_json
+import skill_title_json
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -193,6 +194,13 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
                 {**row, 'numeric_id': definitions.get(row['id']),
                  'asset_exists': bool(row['filename']) and (sound_dir / row['filename']).is_file()}
                 for row in records.get(f'{side}/{audio_script_json.SCRIPT}', [])]
+    if domain == 'skills':
+        group['skill_titles'] = {
+            f"{source['side']}/propSkill.txt": skill_title_json.records(
+                (runtime / ('Client' if source['side'] == 'client' else 'Server/Resource') /
+                 'propSkill.txt').read_bytes())
+            for source in sources if source['native_path'] == 'propSkill.txt'
+        }
     if domain == 'items':
         for side in ('client', 'server'):
             definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineItem.h', [])}
@@ -241,6 +249,12 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                 server = group.get('records', {}).get(f'server/{name}')
                 if client != server:
                     raise ValueError(f'paired settings edit required: {name}')
+    if group['domain'] == 'skills':
+        hashes = {(s['side'], s['native_path']): s['source_sha256'] for s in group['sources']}
+        if hashes.get(('client', 'propSkill.txt')) == hashes.get(('server', 'propSkill.txt')) and \
+           group.get('skill_titles', {}).get('client/propSkill.txt') != \
+           group.get('skill_titles', {}).get('server/propSkill.txt'):
+            raise ValueError('paired skill title edit required: propSkill.txt')
     if group['domain'] == 'npcs':
         source_hashes = {(source['side'], source['native_path']): source['source_sha256']
                          for source in group['sources']}
@@ -277,7 +291,20 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
         if sha(raw) != source['source_sha256'].upper():
             raise ValueError(f'edited native content needs review: {side}/{name}')
         key = f'{side}/{name}'
-        if name in legacy_resources.TABLES:
+        if name == 'propSkill.txt':
+            # The table's named cells and all numeric gameplay fields remain fixed.
+            original = legacy_resources.parse(name, raw)
+            named = [{'id': row['id'], 'line': row['line'], 'cells': row['cells']}
+                     for row in original['rows'] if row['kind'] == 'record']
+            if group.get('records', {}).get(key) != named or \
+               group.get('columns', {}).get(key) != [column['label'] for column in original['columns']]:
+                raise ValueError(f'unsupported skill table edit: {key}')
+            desired = group.get('skill_titles', {}).get(key)
+            before = skill_title_json.records(raw)
+            raw = skill_title_json.edit_bytes(raw, desired)
+            counts['edited_fields'] += sum(a['english_title'] != b['english_title']
+                                           for a, b in zip(before, desired))
+        elif name in legacy_resources.TABLES:
             baseline = legacy_resources.parse(name, raw)
             candidate = legacy_resources.parse(name, raw)
             if group.get('columns', {}).get(key) != [column['label'] for column in baseline['columns']]:
