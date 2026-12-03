@@ -98,6 +98,7 @@ def parse(raw: bytes, name: str) -> dict:
             match = IDENT.match(active)
             command = match.group() if match else '<unparsed>'
             stack[-1]['statements'].append({'command': command, 'line': _line(text, active_start),
+                                             'start_offset': active_start, 'end_offset': i + 1,
                                              'source': original + ';', 'args': _split_args(original),
                                              'quest_link_type': QUEST_LINKS.get(command)})
         start = i + 1

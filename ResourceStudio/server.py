@@ -10,6 +10,8 @@ import re
 import sys
 import subprocess
 import threading
+import tempfile
+import shutil
 from contextvars import ContextVar
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -34,6 +36,7 @@ import semantic_four
 import asset_preview
 import linked_text_codec
 import lossless_text_json
+import grouped_original_json
 
 DOCS = {name: json.loads((AUTHORING / (name + '.json')).read_text(encoding='utf-8')) for name in codec.TABLES}
 ROWS = {name: {r['id']: r for r in doc['rows'] if r['kind'] == 'record'} for name, doc in DOCS.items()}
@@ -371,6 +374,11 @@ class Handler(BaseHTTPRequestHandler):
                                      'guide': 'NPC vendor row: slot, item category, job, level range, and quantity. Edit paired Client/Server values together; item category is a kind, not an exact item ID.'}
                                     for name in main
                                     for row in document.get('shops', {}).get(f'{side}/{name}', [])]
+                    if domain == 'quests':
+                        records += [{**row, 'source_file': name,
+                                     'guide': 'English title for this quest. Keep the quest ID and all other language strings unchanged; paired Client/Server edits are required.'}
+                                    for name in main
+                                    for row in document.get('titles', {}).get(f'{side}/{name}', [])]
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
@@ -643,6 +651,60 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path == '/api/grouped-quest-title-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Quest title drafts require the Original profile')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 4096:
+                    raise ValueError('Invalid quest title draft size')
+                data = json.loads(self.rfile.read(length))
+                name, row_id, title = (data[key] for key in ('source_file', 'id', 'english_title'))
+                if name not in grouped_original_json.quest_title_json.FILES or \
+                   not isinstance(row_id, str) or not isinstance(title, str):
+                    raise ValueError('Unknown quest title record')
+                original = grouped_document('quests')
+                draft = copy.deepcopy(original)
+                changed = 0
+                for source in draft['sources']:
+                    if source['native_path'] != name:
+                        continue
+                    base = workspace_profile.original_runtime() / (
+                        'Client' if source['side'] == 'client' else 'Server/Resource')
+                    current = (base / name).read_bytes()
+                    if hashlib.sha256(current).hexdigest().upper() != source['source_sha256'].upper():
+                        raise ValueError('Original quest source changed; re-export grouped JSON')
+                    rows = draft['titles'][f"{source['side']}/{name}"]
+                    record = next((row for row in rows if row['id'] == row_id), None)
+                    if record is None:
+                        raise ValueError('Unknown quest title record')
+                    if record['english_title'] == title:
+                        continue
+                    record['english_title'] = title
+                    changed += 1
+                if changed != 2:
+                    raise ValueError('Paired Client/Server title change required')
+                digest = hashlib.sha256(json.dumps([name, row_id, title, original['sources']],
+                                                 sort_keys=True).encode('utf-8')).hexdigest()[:16]
+                destination = profile_drafts() / 'GroupedQuestTitles' / digest
+                if destination.exists():
+                    raise ValueError('This quest title draft already exists')
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix='quest-title-', dir=destination.parent) as temporary:
+                    staged = Path(temporary)
+                    result = grouped_original_json.generate(draft, staged / 'Native',
+                                                              workspace_profile.WORK / 'ResourceStudioGroupedOriginal')
+                    if result['edited_fields'] != 2:
+                        raise ValueError('Quest title draft did not change both native copies')
+                    (staged / 'quests.json').write_text(json.dumps(draft, ensure_ascii=False,
+                                                                  separators=(',', ':')), encoding='utf-8')
+                    shutil.copytree(staged, destination)
+                self.respond({'saved': str(destination), 'changed_files': 2,
+                              'runtime_modified': False,
+                              'validation': 'source hashes, paired title edit, native generation'})
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/refresh-catalog':
             if not CATALOG_REFRESH_LOCK.acquire(blocking=False):
                 return self.respond({'error': 'A catalog refresh is already running'}, 409)

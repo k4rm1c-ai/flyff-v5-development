@@ -1,0 +1,7 @@
+# Quest English title editor
+
+The existing `quests` grouped JSON document now exposes one English `SetTitle` value for each of the 171 Original quest blocks across `propQuest.inc`, `propQuest-RequestBox.inc`, and `PropQuest-DungeonandPK.inc`. The Studio browser shows the quest key, section, source line, and title. It offers a text field that saves a **paired Client/Server draft outside the game folder**; the game continues to load its native files.
+
+For example, quest `1993` has the English title `Job Transfer(1st)`. A draft can change that value to `Job Transfer (First)`. The generator changes only the string between the corresponding English quotes, preserves every other language and native byte, and rejects a one-sided edit, a quote/backslash/newline inside the title, a title above 120 characters, or a value that the original encoding cannot represent. Quest IDs, links, conditions, and rewards stay read only because their gameplay rules need separate validation.
+
+Run `python ResourceStudio/grouped_original_json.py export --domain quests`, then `verify --domain quests`. Unchanged output matches all six current Original native files byte for byte (3,000,268 bytes). Four focused tests cover title coverage, exact round trip, a paired edit, unsafe value rejection, and the Studio draft endpoint. The endpoint verifies the Original source hashes before writing into Studio `Drafts`; it never overwrites Client or Server resources. A changed title still needs a client loader and in-game language check before promotion.

@@ -24,6 +24,7 @@ import linked_text_codec
 import semantic_four
 import semantic_six
 import npc_shop_json
+import quest_title_json
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -142,12 +143,20 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
                 other = other_records(requested, raw, base)
                 if other is not None:
                     records[f'{side}/{requested}'] = other
+            asset_references = [dict(ref) for ref in references.get((side, meta['path'].casefold()), [])]
+            if domain == 'interface' and requested == 'resdata.inc':
+                for ref in asset_references:
+                    active = runtime / 'Client' / 'Theme' / 'Default' / ref['token']
+                    ref['active_client_theme_path'] = f"Theme/Default/{ref['token']}"
+                    ref['active_client_theme_exists'] = active.is_file()
+                    ref['audit_class'] = ('active_theme_found' if active.is_file() else
+                                          'missing_client_asset') if side == 'client' else 'server_ui_reference'
             sources.append({
                 'side': side, 'native_path': meta['path'], 'source_sha256': sha(raw),
                 'catalog_sha256': meta['sha256'],
                 'catalog_stale': sha(raw) != meta['sha256'].upper(),
                 'byte_length': len(raw), 'text': envelope,
-                'asset_references': references.get((side, meta['path'].casefold()), []),
+                'asset_references': asset_references,
             })
     group = {'schema': 'flyff-grouped-resource-v1', 'domain': domain,
              'editable_format': 'named records for review; native edits require specialized validation',
@@ -156,6 +165,13 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
     if domain == 'npcs':
         group['shops'] = {
             f"{source['side']}/{source['native_path']}": npc_shop_json.records(
+                (runtime / ('Client' if source['side'] == 'client' else 'Server/Resource') /
+                 source['native_path']).read_bytes(), source['native_path'])
+            for source in sources
+        }
+    if domain == 'quests':
+        group['titles'] = {
+            f"{source['side']}/{source['native_path']}": quest_title_json.records(
                 (runtime / ('Client' if source['side'] == 'client' else 'Server/Resource') /
                  source['native_path']).read_bytes(), source['native_path'])
             for source in sources
@@ -215,6 +231,13 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
             if source_hashes.get(('client', name)) == source_hashes.get(('server', name)) and \
                group.get('shops', {}).get(f'client/{name}') != group.get('shops', {}).get(f'server/{name}'):
                 raise ValueError(f'paired NPC shop edit required: {name}')
+    if group['domain'] == 'quests':
+        source_hashes = {(source['side'], source['native_path']): source['source_sha256']
+                         for source in group['sources']}
+        for name in quest_title_json.FILES:
+            if source_hashes.get(('client', name)) == source_hashes.get(('server', name)) and \
+               group.get('titles', {}).get(f'client/{name}') != group.get('titles', {}).get(f'server/{name}'):
+                raise ValueError(f'paired quest title edit required: {name}')
     counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
     for source in group['sources']:
         side, name = source['side'], source['native_path']
@@ -259,6 +282,17 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name in quest_title_json.FILES:
+            expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            if group.get('records', {}).get(key) != expected:
+                raise ValueError(f'unsupported quest graph edit: {key}')
+            desired = group.get('titles', {}).get(key)
+            if not isinstance(desired, list):
+                raise ValueError(f'quest title records missing: {key}')
+            original_titles = quest_title_json.records(raw, name)
+            raw = quest_title_json.edit_bytes(raw, name, desired)
+            counts['edited_fields'] += sum(before['english_title'] != after['english_title']
+                                           for before, after in zip(original_titles, desired))
         elif name in npc_shop_json.FILES:
             expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
             if group.get('records', {}).get(key) != expected:
