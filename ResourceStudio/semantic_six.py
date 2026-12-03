@@ -72,9 +72,14 @@ def _fields(source: bytes, base: int, start: int = 0, *, original: bytes, utf16:
     return [item(m) for m in TOKEN.finditer(source)]
 
 
-def inspect(name: str, side: str = "Client") -> dict:
-    data = path_for(name, side).read_bytes()
-    other = path_for(name, "Server" if side == "Client" else "Client").read_bytes()
+def inspect(name: str, side: str = "Client", data: bytes | None = None,
+            other: bytes | None = None) -> dict:
+    if name not in NAMES or side not in ("Client", "Server"):
+        raise ValueError("unknown resource or side")
+    source = path_for(name, side) if data is None else None
+    data = source.read_bytes() if data is None else data
+    other = (path_for(name, "Server" if side == "Client" else "Client").read_bytes()
+             if other is None else other)
     utf16 = data.startswith(b'\xff\xfe')
     view = bytes(data[i] if data[i+1] == 0 else 63 for i in range(2, len(data), 2)) if utf16 else data
     fields_at = lambda source, base, start=0: _fields(source, base, start, original=data, utf16=utf16)
@@ -151,19 +156,14 @@ def inspect(name: str, side: str = "Client") -> dict:
             elif re.match(r'^(II_|MI_|MOT_|ST_|DST_|XI_|MTI_)\w+$', value):
                 links.append({"line": rec["line"], "value": value, "type": "define"})
     return {"schema": "flyff-semantic-six-v1", "name": name, "side": side,
-            "source": str(path_for(name, side)), "sha256": digest(data),
+            "source": str(source) if source is not None else "provided native bytes", "sha256": digest(data),
             "paired_sha256": digest(other), "paired_equal": data == other,
             "byte_length": len(data), "header": header, "records": records, "links": links}
 
 
-def draft_edit(name: str, edits: list[dict], expected_sha256: str,
-               side: str = "Client", output: Path | None = None) -> Path:
-    """Apply {line, field, value} edits to a separate draft after hash check."""
-    source = path_for(name, side)
-    data = source.read_bytes()
-    if digest(data) != expected_sha256:
-        raise ValueError("source changed; refresh the JSON inspection")
-    parsed = inspect(name, side)
+def edit_bytes(name: str, data: bytes, edits: list[dict], side: str = "Client") -> bytes:
+    """Return native bytes with characterized token edits; never write a game path."""
+    parsed = inspect(name, side, data, data)
     lookup = {(r["line"], i): f for r in parsed["records"]
               for i, f in enumerate(r["fields"])}
     replacements = []
@@ -193,6 +193,17 @@ def draft_edit(name: str, edits: list[dict], expected_sha256: str,
         raise ValueError("overlapping edits")
     for start, end, value in sorted(replacements, reverse=True):
         data = data[:start] + value + data[end:]
+    return data
+
+
+def draft_edit(name: str, edits: list[dict], expected_sha256: str,
+               side: str = "Client", output: Path | None = None) -> Path:
+    """Apply {line, field, value} edits to a separate draft after hash check."""
+    source = path_for(name, side)
+    data = source.read_bytes()
+    if digest(data) != expected_sha256:
+        raise ValueError("source changed; refresh the JSON inspection")
+    data = edit_bytes(name, data, edits, side)
     output = output or (ROOT / "Drafts" / "SemanticSix" / side /
                         f"{name}.{digest(data)[:12]}.draft")
     output = output.resolve()

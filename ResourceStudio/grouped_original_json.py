@@ -22,6 +22,7 @@ import quest_graph_json
 import world_links_json
 import linked_text_codec
 import semantic_four
+import semantic_six
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -33,10 +34,21 @@ DOMAINS = {
     'worlds': ('defineWorld.h', 'World.inc'),
     'strings': ('defineText.h', 'textClient.inc'),
     'settings': semantic_four.NAMES,
+    'gameplay': semantic_six.NAMES,
 }
 
 
 def other_records(name: str, raw: bytes, source_root: Path) -> list[dict] | None:
+    if name in semantic_six.NAMES:
+        return [
+            {'id': f"{record['kind']}/{record['line']}", 'line': record['line'],
+             'kind': record['kind'], 'key': record['key'],
+             'fields': [{'name': field.get('name') or f'column_{index}'
+                         if record['kind'] == 'table_row' else f'argument_{index}',
+                         'value': field['value']}
+                        for index, field in enumerate(record['fields'])]}
+            for record in semantic_six.inspect(name, 'Client', raw, raw)['records']
+        ]
     if name in semantic_four.NAMES:
         return [
             {'id': record['key'], 'line': record['line'], 'kind': record['kind'],
@@ -179,10 +191,10 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
 def generate(group: dict, output: Path, bundle_root: Path) -> dict:
     if group.get('schema') != 'flyff-grouped-resource-v1' or group.get('domain') not in DOMAINS:
         raise ValueError('unknown grouped resource schema or domain')
-    if group['domain'] == 'settings':
+    if group['domain'] in ('settings', 'gameplay'):
         source_hashes = {(source['side'], source['native_path']): source['source_sha256']
                          for source in group['sources']}
-        for name in semantic_four.NAMES:
+        for name in DOMAINS[group['domain']]:
             if source_hashes.get(('client', name)) == source_hashes.get(('server', name)):
                 client = group.get('records', {}).get(f'client/{name}')
                 server = group.get('records', {}).get(f'server/{name}')
@@ -232,6 +244,34 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name in semantic_six.NAMES:
+            expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            named = group.get('records', {}).get(key)
+            if not isinstance(named, list) or len(named) != len(expected):
+                raise ValueError(f'gameplay record count changed: {key}')
+            edits = []
+            for actual_record, expected_record in zip(named, expected):
+                if {k: v for k, v in actual_record.items() if k != 'fields'} != \
+                   {k: v for k, v in expected_record.items() if k != 'fields'}:
+                    raise ValueError(f'gameplay identity changed: {key}')
+                actual_fields = actual_record.get('fields')
+                expected_fields = expected_record['fields']
+                if not isinstance(actual_fields, list) or len(actual_fields) != len(expected_fields):
+                    raise ValueError(f'gameplay field count changed: {key}')
+                for index, (field, original_field) in enumerate(zip(actual_fields, expected_fields)):
+                    if field.get('name') != original_field['name'] or set(field) != {'name', 'value'}:
+                        raise ValueError(f'gameplay field identity changed: {key}')
+                    if field['value'] != original_field['value']:
+                        if field['name'].startswith(('column_', 'argument_')):
+                            raise ValueError(f'gameplay field meaning unverified: {key}')
+                        old_value, new_value = original_field['value'], field['value']
+                        if re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+|0x[0-9A-Fa-f]+)', old_value) and \
+                           not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+|0x[0-9A-Fa-f]+)', new_value):
+                            raise ValueError(f'gameplay numeric field requires a number: {key}')
+                        edits.append({'line': actual_record['line'], 'field': index,
+                                      'value': field['value']})
+            raw = semantic_six.edit_bytes(name, raw, edits, 'Client' if side == 'client' else 'Server')
+            counts['edited_fields'] += len(edits)
         elif name in semantic_four.NAMES:
             baseline_doc = semantic_four.inspect(name, raw)
             expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)

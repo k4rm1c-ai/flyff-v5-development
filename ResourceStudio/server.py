@@ -64,7 +64,7 @@ GROUPED_CACHE = {}
 
 
 def grouped_document(domain):
-    if domain not in ('items', 'movers', 'skills', 'interface', 'npcs', 'quests', 'worlds', 'strings', 'settings'):
+    if domain not in ('items', 'movers', 'skills', 'interface', 'npcs', 'quests', 'worlds', 'strings', 'settings', 'gameplay'):
         raise ValueError('Unknown grouped resource domain')
     path = workspace_profile.WORK / 'ResourceStudioGroupedOriginal' / f'{domain}.json'
     if not path.is_file():
@@ -360,19 +360,27 @@ class Handler(BaseHTTPRequestHandler):
                             'quests': ('propQuest.inc', 'propQuest-RequestBox.inc',
                                        'PropQuest-DungeonandPK.inc'),
                             'worlds': ('World.inc',), 'strings': ('textClient.inc',),
-                            'settings': ('Constant.inc', 'expTable.inc', 'jobItem.inc', 'etc.inc')}[domain]
+                            'settings': ('Constant.inc', 'expTable.inc', 'jobItem.inc', 'etc.inc'),
+                            'gameplay': ('propItemEtc.inc', 'propMoverEx.inc', 'propDropEvent.inc',
+                                         'propKarma.txt', 'propMotion.txt', 'propTroupeSkill.txt')}[domain]
                     records = [{**row, 'source_file': name}
                                for name in main
                                for row in document.get('records', {}).get(f'{side}/{name}', [])]
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
-                if domain == 'settings':
+                if domain in ('settings', 'gameplay'):
                     guidance = {
                         'Constant.inc': 'Setting and numeric multiplier for a named language and mode. Example: itemDropRate = 1.0. Keep paired Client and Server values together.',
                         'expTable.inc': 'Progression values by section and ordered row. expCharacter fields are experience, PXP, GP, and limit experience. Unnamed section fields stay read only.',
                         'jobItem.inc': 'Starting equipment or item grant for a job and sex. Item IDs must match defined item symbols; quantity is numeric.',
                         'etc.inc': 'Job display names in six languages. A translation is quoted text; symbol and job identity are locked.',
+                        'propItemEtc.inc': 'Piercing item and bonus records. Unnamed fields are shown for tracing and remain read only.',
+                        'propMoverEx.inc': 'Monster behavior and drop calls grouped by mover. Unnamed call arguments remain read only.',
+                        'propDropEvent.inc': 'Event drop calls. Argument positions need loader validation before typed edits.',
+                        'propKarma.txt': 'Karma grade, points, penalties, and drops. Named columns may be drafted; unknown columns remain read only.',
+                        'propMotion.txt': 'Motion IDs, icons, labels, and descriptions. Keep identity columns stable.',
+                        'propTroupeSkill.txt': 'Party skill rows with named value columns and localized labels.',
                     }
                     for record in page:
                         record['fields'] = {field['name']: field['value']
