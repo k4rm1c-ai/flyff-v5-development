@@ -47,6 +47,12 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
                     'source': ref['source'], 'token': ref['target_token'],
                     'resolution': ref['resolution']})
     started = time.time()
+    def checkpoint(number: int) -> None:
+        if number % 100 == 0 or number == len(rows):
+            write_json(progress, {'schema': 'flyff-studio-export-progress-v1',
+                                  'processed': number, 'total': len(rows), 'counts': counts,
+                                  'elapsed_seconds': round(time.time() - started, 1),
+                                  'complete': number == len(rows)})
     for number, row in enumerate(rows, 1):
         side, relative = row['side'], row['path']
         base = runtime / ('Client' if side == 'client' else 'Server/Resource')
@@ -55,6 +61,7 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
         try:
             if not source.is_relative_to(base.resolve()) or not source.is_file():
                 counts['missing'] += 1
+                checkpoint(number)
                 continue
             raw = source.read_bytes()
             digest = hashlib.sha256(raw).hexdigest().upper()
@@ -65,6 +72,7 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
                     old = json.loads(destination.read_text(encoding='utf-8'))
                     if old.get('source_sha256', '').upper() == digest:
                         counts['skipped'] += 1
+                        checkpoint(number)
                         continue
                 except (ValueError, OSError):
                     pass
@@ -104,11 +112,7 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
             with journal.open('a', encoding='utf-8') as log:
                 log.write(json.dumps({'number': number, 'side': side, 'path': relative,
                                       'error': str(exc)}, ensure_ascii=False) + '\n')
-        if number % 100 == 0 or number == len(rows):
-            write_json(progress, {'schema': 'flyff-studio-export-progress-v1',
-                                  'processed': number, 'total': len(rows), 'counts': counts,
-                                  'elapsed_seconds': round(time.time() - started, 1),
-                                  'complete': number == len(rows)})
+        checkpoint(number)
     return json.loads(progress.read_text(encoding='utf-8'))
 
 
