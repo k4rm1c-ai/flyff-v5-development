@@ -1,7 +1,7 @@
 expCharacter // 1 based
 {
 //	EXP	PXP	GP	Lim EXP	level
-	0 	0	0	0 	  //0 - 사용하지 않음 
+	0 	0	0	0 	  // 0 - unused
 	0 	1	0	16 	  //1
 	5 	1	2	18 	  //2
 	18 	2	2	21 	  //3
@@ -204,7 +204,7 @@ expCharacter // 1 based
 	369857717768 	6520498	2	10187103688 	  //200
 
 }
-expLPPoint // 0 based (직업레벨을 올리기 위한 것으로 초기 1Lvl로 시작)
+expLPPoint // 0 based (for increasing job level, starts at level 1)
 {
 0     //  1
 1     //  2
@@ -248,9 +248,9 @@ expLPPoint // 0 based (직업레벨을 올리기 위한 것으로 초기 1Lvl로 시작)
 25    // 40
 }
 
-expJobLevel //직업레벨, 캐릭터레벨
+expJobLevel // Job level, character level
 {
-1      15 // 1차전직후 직업레벨시작
+1      15 // Job level starts after first job change
 2      16
 3      17
 4      18
@@ -330,42 +330,42 @@ expJobLevel //직업레벨, 캐릭터레벨
 
 jobAbillity
 {
-  JOB_VAGRANT // 방랑자
+  JOB_VAGRANT // Vagrant
   {
     1 1 // str
     1 1 // sta
     1 1 // dex
     1 1 // int
   }
-  JOB_MERCENARY // 무예가 
+  JOB_MERCENARY // Martial artist
   {
     1 1 // str
     1 1 // sta
     1 1 // dex
     1 1 // int
   }
-  JOB_ACROBAT // 예인
+  JOB_ACROBAT // Performer
   {
     1 1 // str
     1 1 // sta
     1 1 // dex
     1 1 // int
   }
-  JOB_ASSIST // 어시스트
+  JOB_ASSIST // Assist
   {
     1 1 // str
     1 1 // sta
     1 1 // dex
     1 1 // int
   }
-  JOB_MAGICIAN // 매지션 
+  JOB_MAGICIAN // Magician
   {
     1 1 // str
     1 1 // sta
     1 1 // dex
     1 1 // int
   }
-  JOB_PUPPETEER // 인형술사
+  JOB_PUPPETEER // Puppeteer
   {
     1 1 // str
     1 1 // sta
@@ -376,7 +376,7 @@ jobAbillity
 
 expSkill // 1 based
 {
-0          //  0 - 사용하지 않음 
+0          // 0 - unused
 0          //  1
 40         //  2
 100        //  3
@@ -398,8 +398,8 @@ expSkill // 1 based
 9602       // 19
 12000      // 20
 
-/* 원래값
-0 //0 - 사용하지 않음 
+/* Original values
+0 //0 - unused 
 0              // 1
 50            // 2
 146          // 3
@@ -422,7 +422,7 @@ expSkill // 1 based
 {  SI_BOW_SKILL1 0 10 20 30 40 50 ... 100 }
 {  SI_BOW_SKILL1 0 10 20 30 40 50 ... 100 }
 */
-attackStyle // 직접공격 스타일 가중치 (2, -1. -1)
+attackStyle // Direct attack style weights (2, -1. -1)
 {
 // up          down           down
 AS_HORIZONTAL AS_DIAGONAL   AS_VERTICAL
@@ -435,10 +435,10 @@ AS_CHEST      AS_CHEST      AS_LEG
 AS_ARM        AS_CHEST      AS_HEAD
 }
 
-// 극단 경험치 누적되지 않음
+// Party experience does not accumulate
 expParty // 0 based
 {
-//경험치, 포인트, 레벨
+// Experience, points, level
    0	0  //  1
  200	20  //  2
  200	20  //  3
@@ -448,14 +448,14 @@ expParty // 0 based
  400	20  //  7
  450	20  //  8
  500	20  //  9 
- 500	20  // 10 // 10이상레벨에서는 경험치 50에서 1씩 더해서 계속 증가하며 포인트는 계속 2포인트씩 제공합니다.
-                 // 수정 INT((50+극단레벨)*극단레벨/13)*10
-                 // 몬스터레벨당 획득 경험치 INT((몬스터레벨/25+1)*10)
+ 500	20  // 10 // For levels above 10, experience increases by 1 from 50 and points continue at 2 per level
+                 // Modified INT((50+party level)*party level/13)*10
+                 // Experience gained per monster level INT((monster level/25+1)*10)
 }
 
-expPartySkill // 협동스킬의 추가 경험치 현황
+expPartySkill // Additional experience for cooperative skills
 {
-//추가경험치(%) 제공레벨
+// Additional experience (%) award level
 5       1
 7       5
 10      10
@@ -474,9 +474,9 @@ expPartySkill // 협동스킬의 추가 경험치 현황
 60      1000
 }
 
-expCompany // 컴퍼니 경험치 테이블
+expCompany // Company experience table
 {
-//경험치   페냐    최대인원 레벨
+// Experience, Penya, maximum members, level
 0	0	16  //  1
 50	4000	16  //  2
 120	11250	18  //  3
@@ -499,9 +499,9 @@ expCompany // 컴퍼니 경험치 테이블
 3800	1000000	40  // 20
 }
 
-expUpitem // +가 붙어서 상승하는 아이템의 추가 점수
+expUpitem // Additional score for upgraded items
 {
-// 무기(IK1_WEAPON), 헬멧(IK3_HELMET), 슈트(IK3_SUIT), 건틀렛(IK3_GAUNTLET), 부츠(IK3_BOOTS), 실드(IK3_SHIELD)
+// Weapon (IK1_WEAPON), helmet (IK3_HELMET), suit (IK3_SUIT), gauntlet (IK3_GAUNTLET), boots (IK3_BOOTS), shield (IK3_SHIELD)
  0     0     0     0     0     0    //  0
  2     2     4     3     2     3    //  1
  4     4    10     7     5     7    //  2
@@ -518,7 +518,7 @@ expUpitem // +가 붙어서 상승하는 아이템의 추가 점수
 expDropLuck //
 {
 /*
-// 3000000000 고정 확률
+// 3000000000 fixed probability
 6249999    // 1
 2083332    // 2
  520833    // 3
@@ -531,7 +531,7 @@ expDropLuck //
    2892    //10
 */
 
-//일반(0) +1         +2       +3        +4       +5       +6      +7      +8      +9     +10
+// Normal(0) +1 +2 +3 +4 +5 +6 +7 +8 +9 +10
 262500000	45937501	20416667	7350001	2050782	911459	454153	136719	81946	49219	21876
 248181818	43431819	19303031	6949091	1938921	861743	429381	129262	77477	46535	20682
 270000000	47250001	21000001	7560001	2109376	937501	467129	140626	84288	50626	22501

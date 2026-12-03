@@ -1,28 +1,28 @@
 /*
-아이템 발생 판정 O -> 발생 최대 개수에 의한 아이템 발생, 25% 돈
-		 X -> 아이템 없이 100% 돈
+Item generation check succeeds -> generate up to maximum item count, 25% money
+		 Fails -> no items, 100% money
 
-DropItem()의 최대량은 32개이므로 함수를 그 이상 넣지 않도록 한다.
-- DropEvenitem은 Dropitem의 개수에 종속받음
-DropKind()의 최대량은 64개이므로 함수를 그 이상 넣지 않도록 한다.
-DropQuestItem()의 최대량은 16개임
+DropItem() maximum is 32 entries; do not add more calls than that.
+- DropEvenitem depends on Dropitem count
+DropKind() maximum is 64 entries; do not add more calls than that.
+DropQuestItem() maximum is 16 entries
 
 MVI_MONSTER
 {
-	Maxitem = 발생 최대 개수;
-	DropItem(특정아이템인덱스, 3000000000(30억)의 확률, 아이템추가레벨, 생성 갯수);
-	생성확률이 낮은 것을 제일 상위로 두어 생성확률이 적은 아이템은 무조건 발생개수에
-	우선적으로 포함되도록 한다.
+	Maxitem = maximum generated count;
+	DropItem(specific item index, probability out of 3000000000, additional item level, generated count);
+	Place low-probability entries first so rare items are included
+	with priority in the generated count.
 	DropGold(Min, Max);
-	QuestItem(어떤 퀘스트인가, 퀘스트 상태, 퀘스트용으로 지급되는 아이템, 확률, 지급갯수 );
+	QuestItem(which quest, quest state, quest item awarded, probability, quantity);
 	
-	m_dwAttackMoveDelay = 0; // 이동시 딜레이(밀리세컨드)
-	m_dwRunawayDelay = 1000; // 도망갈 때 딜레이(밀리세컨드)
-	SetRunAway( HP(percent) );//, NPC Index(0이면 핼퍼 없음), 갯수(0은 몽땅) );
-	현재 hp, 핼퍼 몬스터 index, 도움 요청할 몬스터 수(0 주변에 검색되는 놈 모두)
-	만약 도움 요청할 몬스터가 필요 없다면 index를 0으로
-	SetCallHelper( HP(Percent), NPC(Index), 갯수(0이면 몽땅), bParty(TRUE,FALSE, 공격 대상자를 해당 플레이어의 파티 맴버로 설정) ); 
-	m_nAttackFirstRange = 10; // 선공 몹이 선공하기 위한 스캔 범위. 미터 단위
+	m_dwAttackMoveDelay = 0; // Movement delay (milliseconds)
+	m_dwRunawayDelay = 1000; // Escape delay (milliseconds)
+	SetRunAway( HP(percent) );//, NPC Index (0 means no helper), count (0 means all) );
+	Current HP, helper monster index, number of monsters to call (0 means all detected nearby)
+	If no helper is needed, set index to 0
+	SetCallHelper( HP(Percent), NPC(Index), count (0 means all), bParty(TRUE,FALSE, target a member of the player party) ); 
+	m_nAttackFirstRange = 10; // Aggressive monster scan range in meters
 }
 
 AI
@@ -36,13 +36,13 @@ AI
     Evade (%)                                      B
     Helper   (freq) (sr) (num) (mtype)             B
     Berserk  (hp) (%)                              B
-    Randomtarget  제일먼저 쓰이는 경우 사용        B 
+    Randomtarget  used when selected first        B 
     teleport (freq) (X,Y or 1~5) (mana) (batt)     M
     Loot     (d) (X,Y) (code) (?)                  M
        
 }
 
-숫자 		확률		1개가 떨어질때 몬스터수
+Number 		Probability		Monsters per one drop
 9375		0.0003125%	320000
 18750		0.000625%	160000
 37500		0.00125%	80000
@@ -70,14 +70,14 @@ MI_AIBATT1
 	DropKind(IK3_GAUNTLET, 1, 3);
 	DropKind(IK3_SHIELD, 1, 3);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_TWINKLESTONE, 300000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
@@ -111,14 +111,14 @@ MI_AIBATT2
 	DropKind(IK3_HELMET, 1, 2);
 	DropKind(IK3_GAUNTLET, 1, 2);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_TWINKLESTONE, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
@@ -154,14 +154,14 @@ MI_AIBATT3
 	DropKind(IK3_BOOTS, 1, 3);
 	DropKind(IK3_SHIELD, 1, 3);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_TWINKLESTONE, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
@@ -197,16 +197,16 @@ MI_AIBATT4
 	DropKind(IK3_BOOTS, 1, 6);
 	DropKind(IK3_SHIELD, 1, 6);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_TWINKLESTONE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_TWINKLESTONE, 1000000000, 0, 1);
@@ -250,14 +250,14 @@ MI_MUSHPANG1
 	DropKind(IK3_GAUNTLET, 3, 5);
 	DropKind(IK3_SHIELD, 3, 5);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 	
 	DropItem(II_GEN_GEM_GEM_FORFORM, 300000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ORANGEJUIICE, 600000001, 0, 1);
@@ -289,14 +289,14 @@ MI_MUSHPANG2
 	DropKind(IK3_HELMET, 3, 4);
 	DropKind(IK3_GAUNTLET, 3, 4);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 	DropItem(II_GEN_GEM_GEM_FORFORM, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
 	
@@ -330,14 +330,14 @@ MI_MUSHPANG3
 	DropKind(IK3_BOOTS, 3, 5);
 	DropKind(IK3_SHIELD, 3, 5);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 	DropItem(II_GEN_GEM_GEM_FORFORM, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ORANGEJUIICE, 600000001, 0, 1);
@@ -372,16 +372,16 @@ MI_MUSHPANG4
 	DropKind(IK3_BOOTS, 3, 8);
 	DropKind(IK3_SHIELD, 3, 8);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_FORFORM, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_FORFORM, 1000000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_LOLLIPOP, 1000000001, 0, 1);
@@ -423,14 +423,14 @@ MI_BURUDENG1
 	DropKind(IK3_GAUNTLET, 5, 7);
 	DropKind(IK3_SHIELD, 5, 7);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_PALIN, 300000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -462,14 +462,14 @@ MI_BURUDENG2
 	DropKind(IK3_HELMET, 5, 6);
 	DropKind(IK3_GAUNTLET, 5, 6);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_PALIN, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -505,14 +505,14 @@ MI_BURUDENG3
 	DropKind(IK3_BOOTS, 5, 7);
 	DropKind(IK3_SHIELD, 5, 7);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_PALIN, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -550,16 +550,16 @@ MI_BURUDENG4
 	DropKind(IK3_BOOTS, 5, 10);
 	DropKind(IK3_SHIELD, 5, 10);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 	
 	DropItem(II_GEN_GEM_GEM_PALIN, 750000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_PALIN, 750000000, 0, 1);
@@ -599,14 +599,14 @@ MI_PUKEPUKE1
 	DropKind(IK3_GAUNTLET, 7, 9);
 	DropKind(IK3_SHIELD, 7, 9);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_CHUPIM, 300000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -641,14 +641,14 @@ MI_PUKEPUKE2
 	DropKind(IK3_HELMET, 7, 8);
 	DropKind(IK3_GAUNTLET, 7, 8);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_CHUPIM, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -687,14 +687,14 @@ MI_PUKEPUKE3
 	DropKind(IK3_BOOTS, 7, 9);
 	DropKind(IK3_SHIELD, 7, 9);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_CHUPIM, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -734,16 +734,16 @@ MI_PUKEPUKE4
 	DropItem(II_WEA_KNU_PAZION, 83320, 0, 1);
 	DropItem(II_WEA_AXE_GRABBER, 83320, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropKind(IK3_SWD, 7, 12);
 	DropKind(IK3_HELMET, 7, 12);
@@ -792,14 +792,14 @@ MI_PEAKYTURTLE1
 	DropKind(IK3_GAUNTLET, 6, 10);
 	DropKind(IK3_SHIELD, 6, 10);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_PEAKYRIND, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -831,14 +831,14 @@ MI_PEAKYTURTLE2
 	DropKind(IK3_HELMET, 6, 9);
 	DropKind(IK3_GAUNTLET, 6, 9);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_PEAKYRIND, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -876,14 +876,14 @@ MI_PEAKYTURTLE3
 	DropKind(IK3_BOOTS, 6, 10);
 	DropKind(IK3_SHIELD, 6, 10);
 		
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_PEAKYRIND, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSKEWER, 1000000001, 0, 1);
@@ -921,16 +921,16 @@ MI_PEAKYTURTLE4
 	DropKind(IK3_BOOTS, 6, 13);
 	DropKind(IK3_SHIELD, 6, 13);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_PEAKYRIND, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_PEAKYRIND, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
@@ -970,14 +970,14 @@ MI_DEMIAN1
 	DropKind(IK3_GAUNTLET, 7, 11);
 	DropKind(IK3_SHIELD, 7, 11);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	DropItem(II_GEN_GEM_GEM_MOP, 300000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ORANGEJUIICE, 600000001, 0, 1);
@@ -1011,14 +1011,14 @@ MI_DEMIAN2
 	DropKind(IK3_HELMET, 7, 10);
 	DropKind(IK3_GAUNTLET, 7, 10);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ORANGEJUIICE, 600000001, 0, 1);
 
@@ -1054,14 +1054,14 @@ MI_DEMIAN3
 	DropKind(IK3_BOOTS, 7, 11);
 	DropKind(IK3_SHIELD, 7, 11);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	DropItem(II_GEN_GEM_GEM_MOP, 200000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ORANGEJUIICE, 600000001, 0, 1);
@@ -1100,16 +1100,16 @@ MI_DEMIAN4
 	DropKind(IK3_BOOTS, 7, 14);
 	DropKind(IK3_SHIELD, 7, 14);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_MOP, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_MOP, 1000000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
@@ -1149,14 +1149,14 @@ MI_DORIDOMA1
 	DropKind(IK3_GAUNTLET, 9, 13);
 	DropKind(IK3_SHIELD, 9, 13);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_POPORAM, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIRST, 420000000, 0, 1);
@@ -1190,14 +1190,14 @@ MI_DORIDOMA2
 	DropKind(IK3_HELMET, 9, 12);
 	DropKind(IK3_GAUNTLET, 9, 12);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_POPORAM, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIRST, 420000000, 0, 1);
@@ -1235,14 +1235,14 @@ MI_DORIDOMA3
 	DropKind(IK3_BOOTS, 9, 13);
 	DropKind(IK3_SHIELD, 9, 13);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_POPORAM, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL100,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIRST, 420000000, 0, 1);
@@ -1283,16 +1283,16 @@ MI_DORIDOMA4
 	DropKind(IK3_BOOTS, 9, 16);
 	DropKind(IK3_SHIELD, 9, 16);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_POPORAM, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_POPORAM, 1000000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
@@ -1342,14 +1342,14 @@ MI_LAWOLF1
 	DropKind(IK3_BOW, 11, 15);
 	DropKind(IK3_YOYO, 11, 15);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_SLAIN, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1382,14 +1382,14 @@ MI_LAWOLF2
 	DropKind(IK3_HELMET, 11, 14);
 	DropKind(IK3_GAUNTLET, 11, 14);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_BISCUIT, 1000000001, 0, 1);
@@ -1431,13 +1431,13 @@ MI_LAWOLF3
 	DropKind(IK3_BOW, 11, 15);
 	DropKind(IK3_YOYO, 11, 15);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
 	DropItem(II_GEN_GEM_GEM_SLAIN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1483,16 +1483,16 @@ MI_LAWOLF4
 	DropKind(IK3_BOW, 11, 18);
 	DropKind(IK3_YOYO, 11, 18);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_SLAIN, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_SLAIN, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -1541,14 +1541,14 @@ MI_FEFERN1
 	DropKind(IK3_BOW, 11, 17);
 	DropKind(IK3_YOYO, 11, 17);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_TARINROOT, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1581,14 +1581,14 @@ MI_FEFERN2
 	DropKind(IK3_HELMET, 13, 16);
 	DropKind(IK3_GAUNTLET, 13, 16);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_TARINROOT, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1632,14 +1632,14 @@ MI_FEFERN3
 	DropKind(IK3_BOW, 11, 17);
 	DropKind(IK3_YOYO, 11, 17);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_TARINROOT, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1696,16 +1696,16 @@ MI_FEFERN4
 	DropItem(II_GEN_FOO_COO_BARBECUE, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_STRAWBERRYSHAKE, 600000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_STRAWBERRYSHAKE, 600000001, 0, 1);
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	m_nAttackFirstRange = 8;
 
@@ -1743,14 +1743,14 @@ MI_NYANGNYANG1
 	DropKind(IK3_BOW, 15, 19);
 	DropKind(IK3_YOYO, 15, 19);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_STARSTONE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1783,14 +1783,14 @@ MI_NYANGNYANG2
 	DropKind(IK3_HELMET, 15, 18);
 	DropKind(IK3_GAUNTLET, 15, 18);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_STARSTONE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1838,14 +1838,14 @@ MI_NYANGNYANG3
 	DropKind(IK3_BOW, 15, 19);
 	DropKind(IK3_YOYO, 15, 19);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_STARSTONE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SECOND, 420000000, 0, 1);
@@ -1899,16 +1899,16 @@ MI_NYANGNYANG4
 	DropKind(IK3_BOW, 15, 22);
 	DropKind(IK3_YOYO, 15, 22);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_STARSTONE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_STARSTONE, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -1955,14 +1955,14 @@ MI_BANG1
 	DropKind(IK3_BOW, 17, 21);
 	DropKind(IK3_YOYO, 17, 21);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_GOLDENWING, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
@@ -1995,14 +1995,14 @@ MI_BANG2
 	DropKind(IK3_HELMET, 17, 20);
 	DropKind(IK3_GAUNTLET, 17, 20);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_GOLDENWING, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
@@ -2046,14 +2046,14 @@ MI_BANG3
 	DropKind(IK3_BOW, 17, 21);
 	DropKind(IK3_YOYO, 17, 21);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_GOLDENWING, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
@@ -2108,16 +2108,16 @@ MI_BANG4
 	DropKind(IK3_BOW, 17, 24);
 	DropKind(IK3_YOYO, 17, 24);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_GOLDENWING, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_GOLDENWING, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -2167,14 +2167,14 @@ MI_WAGSAAC1
 	DropKind(IK3_BOW, 19, 23);
 	DropKind(IK3_YOYO, 19, 23);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_BLUEHONEY, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2208,14 +2208,14 @@ MI_WAGSAAC2
 	DropKind(IK3_HELMET, 19, 22);
 	DropKind(IK3_GAUNTLET, 19, 22);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1	
 	DropItem(II_GEN_GEM_GEM_BLUEHONEY, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2259,14 +2259,14 @@ MI_WAGSAAC3
 	DropKind(IK3_BOW, 19, 23);
 	DropKind(IK3_YOYO, 19, 23);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_BLUEHONEY, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2314,16 +2314,16 @@ MI_WAGSAAC4
 	DropKind(IK3_BOW, 19, 26);
 	DropKind(IK3_YOYO, 19, 26);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_BLUEHONEY, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_BLUEHONEY, 1000000000, 0, 1);
 
@@ -2366,14 +2366,14 @@ MI_MIA1
 	DropKind(IK3_BOW, 21, 25);
 	DropKind(IK3_YOYO, 21, 25);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_MIADOLL, 300000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_CHOCOLATE, 1000000001, 0, 1);
@@ -2405,14 +2405,14 @@ MI_MIA2
 	DropKind(IK3_HELMET, 21, 24);
 	DropKind(IK3_GAUNTLET, 21, 24);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	DropItem(II_GEN_GEM_GEM_MIADOLL, 200000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_CHOCOLATE, 1000000001, 0, 1);
@@ -2455,14 +2455,14 @@ MI_MIA3
 	DropKind(IK3_BOW, 21, 25);
 	DropKind(IK3_YOYO, 21, 25);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 	DropItem(II_GEN_GEM_GEM_MIADOLL, 200000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_CHOCOLATE, 1000000001, 0, 1);
@@ -2509,16 +2509,16 @@ MI_MIA4
 	DropKind(IK3_BOW, 21, 28);
 	DropKind(IK3_YOYO, 21, 28);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_MIADOLL, 200000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_MIADOLL, 200000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
@@ -2565,14 +2565,14 @@ MI_MRPUMPKIN1
 	DropKind(IK3_BOW, 23, 27);
 	DropKind(IK3_YOYO, 23, 27);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_FURIOUSMATCH, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL300,  110000000, 0, 1);
@@ -2606,14 +2606,14 @@ MI_MRPUMPKIN2
 	DropKind(IK3_HELMET, 23, 26);
 	DropKind(IK3_GAUNTLET, 23, 26);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_FURIOUSMATCH, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL300,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIFTH, 420000000, 0, 1);
@@ -2658,14 +2658,14 @@ MI_MRPUMPKIN3
 	DropKind(IK3_BOW, 23, 27);
 	DropKind(IK3_YOYO, 23, 27);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_FURIOUSMATCH, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL300,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIFTH, 420000000, 0, 1);
@@ -2710,16 +2710,16 @@ MI_MRPUMPKIN4
 	DropKind(IK3_BOW, 23, 30);
 	DropKind(IK3_YOYO, 23, 30);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 	DropItem(II_GEN_GEM_GEM_FURIOUSMATCH, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_FURIOUSMATCH, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL300,  110000000, 0, 1);
@@ -2766,14 +2766,14 @@ MI_REDMANTIS1
 	DropKind(IK3_BOW, 25, 29);
 	DropKind(IK3_YOYO, 25, 29);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_CARDRIN, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2807,14 +2807,14 @@ MI_REDMANTIS2
 	DropKind(IK3_HELMET, 25, 28);
 	DropKind(IK3_GAUNTLET, 25, 28);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_CARDRIN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2858,14 +2858,14 @@ MI_REDMANTIS3
 	DropKind(IK3_BOW, 25, 29);
 	DropKind(IK3_YOYO, 25, 29);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	DropItem(II_GEN_GEM_GEM_CARDRIN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -2913,16 +2913,16 @@ MI_REDMANTIS4
 	DropKind(IK3_BOW, 25, 32);
 	DropKind(IK3_YOYO, 25, 32);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%	
 	DropItem(II_GEN_GEM_GEM_CARDRIN, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_CARDRIN, 1000000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -2970,14 +2970,14 @@ MI_JACKTHEHAMMER1
 	DropKind(IK3_BOW, 27, 31);
 	DropKind(IK3_YOYO, 27, 31);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 	DropItem(II_GEN_GEM_GEM_HAMMARBLE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL300,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -3012,14 +3012,14 @@ MI_JACKTHEHAMMER2
 	DropKind(IK3_HELMET, 27, 30);
 	DropKind(IK3_GAUNTLET, 27, 30);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_HAMMARBLE, 200000000, 0, 1);
 
@@ -3070,14 +3070,14 @@ MI_JACKTHEHAMMER3
 	DropKind(IK3_BOW, 27, 31);
 	DropKind(IK3_YOYO, 27, 31);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_HAMMARBLE, 200000000, 0, 1);
 
@@ -3133,16 +3133,16 @@ MI_JACKTHEHAMMER4
 	DropKind(IK3_BOW, 27, 34);
 	DropKind(IK3_YOYO, 27, 34);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 	
 
 	DropItem(II_GEN_GEM_GEM_HAMMARBLE, 1000000000, 0, 1);
@@ -3198,14 +3198,14 @@ MI_GIGGLEBOX1
 	DropKind(IK3_YOYO, 29, 33);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GIGGLANDE, 300000000, 0, 1);
 
@@ -3243,14 +3243,14 @@ MI_GIGGLEBOX2
 	DropKind(IK3_HELMET, 29, 32);
 	DropKind(IK3_GAUNTLET, 29, 32);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GIGGLANDE, 200000000, 0, 1);
 
@@ -3300,14 +3300,14 @@ MI_GIGGLEBOX3
 	DropKind(IK3_BOW, 29, 33);
 	DropKind(IK3_YOYO, 29, 33);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_GIGGLANDE, 200000000, 0, 1);
 
@@ -3364,16 +3364,16 @@ MI_GIGGLEBOX4
 	DropKind(IK3_BOW, 29, 36);
 	DropKind(IK3_YOYO, 29, 36);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_GIGGLANDE, 1000000000, 0, 1);
@@ -3425,14 +3425,14 @@ MI_ROCKMUSCLE1
 	DropKind(IK3_BOW, 31, 35);
 	DropKind(IK3_YOYO, 31, 35);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 	
 
 	DropItem(II_GEN_GEM_GEM_MOONSTONE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -3469,14 +3469,14 @@ MI_ROCKMUSCLE2
 	DropKind(IK3_HELMET, 31, 34);
 	DropKind(IK3_GAUNTLET, 31, 34);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_MOONSTONE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -3523,14 +3523,14 @@ MI_ROCKMUSCLE3
 	DropKind(IK3_BOW, 31, 35);
 	DropKind(IK3_YOYO, 31, 35);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 	
 
 	DropItem(II_GEN_GEM_GEM_MOONSTONE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -3582,16 +3582,16 @@ MI_ROCKMUSCLE4
 	DropKind(IK3_BOW, 31, 38);
 	DropKind(IK3_YOYO, 31, 38);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_MOONSTONE, 1000000000, 0, 1);
@@ -3647,14 +3647,14 @@ MI_HOBO1
 	DropKind(IK3_BOW, 33, 37);
 	DropKind(IK3_YOYO, 33, 37);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1	
 
 	DropItem(II_GEN_GEM_GEM_BOBAND, 300000000, 0, 1);
 
@@ -3694,14 +3694,14 @@ MI_HOBO2
 	DropKind(IK3_HELMET, 33, 36);
 	DropKind(IK3_GAUNTLET, 33, 36);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_BOBAND, 200000000, 0, 1);
 
@@ -3752,14 +3752,14 @@ MI_HOBO3
 	DropKind(IK3_YOYO, 33, 37);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	DropItem(II_GEN_GEM_GEM_BOBAND, 200000000, 0, 1);
 
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -3809,16 +3809,16 @@ MI_HOBO4
 	DropKind(IK3_BOW, 33, 40);
 	DropKind(IK3_YOYO, 33, 40);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 
 	DropItem(II_GEN_GEM_GEM_BOBAND, 1000000000, 0, 1);
@@ -3873,14 +3873,14 @@ MI_DUMBBULL1
 	DropKind(IK3_BOW, 35, 36);
 	DropKind(IK3_YOYO, 35, 36);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_DUMBLING, 300000000, 0, 1);
 
@@ -3918,14 +3918,14 @@ MI_DUMBBULL2
 	DropKind(IK3_HELMET, 35, 38);
 	DropKind(IK3_GAUNTLET, 35, 38);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 	
 	DropItem(II_GEN_GEM_GEM_DUMBLING, 200000000, 0, 1);
 
@@ -3975,14 +3975,14 @@ MI_DUMBBULL3
 	DropKind(IK3_BOW, 35, 39);
 	DropKind(IK3_YOYO, 35, 39);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_DUMBLING, 200000000, 0, 1);
 
@@ -4035,16 +4035,16 @@ MI_DUMBBULL4
 	DropKind(IK3_BOW, 35, 42);
 	DropKind(IK3_YOYO, 35, 42);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 
 	DropItem(II_GEN_GEM_GEM_DUMBLING, 1000000000, 0, 1);
@@ -4098,14 +4098,14 @@ MI_TOTEMIA1
 	DropKind(IK3_BOW, 37, 39);
 	DropKind(IK3_YOYO, 37, 39);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_KALIN, 300000000, 0, 1);
 
@@ -4144,14 +4144,14 @@ MI_TOTEMIA2
 	DropKind(IK3_HELMET, 37, 40);
 	DropKind(IK3_GAUNTLET, 37, 40);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_KALIN, 200000000, 0, 1);
 
@@ -4201,14 +4201,14 @@ MI_TOTEMIA3
 	DropKind(IK3_BOW, 37, 41);
 	DropKind(IK3_YOYO, 37, 41);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_KALIN, 200000000, 0, 1);
 
@@ -4262,16 +4262,16 @@ MI_TOTEMIA4
 	DropKind(IK3_BOW, 37, 44);
 	DropKind(IK3_YOYO, 37, 44);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_KALIN, 1000000000, 0, 1);
@@ -4324,14 +4324,14 @@ MI_CARDPUPPET1
 	DropKind(IK3_BOW, 39, 43);
 	DropKind(IK3_YOYO, 39, 43);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1	
 
 	DropItem(II_GEN_GEM_GEM_CLOCKHEART, 300000000, 0, 1);
 
@@ -4369,14 +4369,14 @@ MI_CARDPUPPET2
 	DropKind(IK3_HELMET, 39, 42);
 	DropKind(IK3_GAUNTLET, 39, 42);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1	
 
 	DropItem(II_GEN_GEM_GEM_CLOCKHEART, 200000000, 0, 1);
 
@@ -4426,14 +4426,14 @@ MI_CARDPUPPET3
 	DropKind(IK3_BOW, 39, 43);
 	DropKind(IK3_YOYO, 39, 43);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1	
 
 	DropItem(II_GEN_GEM_GEM_CLOCKHEART, 200000000, 0, 1);
 
@@ -4478,16 +4478,16 @@ MI_CARDPUPPET4
 	DropItem(II_GEN_JEW_NEC_MPNECKLACE05, 4166000, 0, 1);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropKind(IK3_SWD, 39, 46);
 	DropKind(IK3_AXE, 39, 46);
@@ -4553,14 +4553,14 @@ MI_TOMBSTONEBEARER1
 	DropKind(IK3_BOW, 41, 45);
 	DropKind(IK3_YOYO, 41, 45);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 	
 
 	DropItem(II_GEN_GEM_GEM_TOMBMARBLE, 300000000, 0, 1);
 
@@ -4599,14 +4599,14 @@ MI_TOMBSTONEBEARER2
 	DropKind(IK3_GAUNTLET, 41, 44);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_TOMBMARBLE, 200000000, 0, 1);
 
@@ -4655,14 +4655,14 @@ MI_TOMBSTONEBEARER3
 	DropKind(IK3_BOW, 41, 45);
 	DropKind(IK3_YOYO, 41, 45);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 	DropItem(II_GEN_GEM_GEM_TOMBMARBLE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL500,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FIFTH, 420000000, 0, 1);
@@ -4711,16 +4711,16 @@ MI_TOMBSTONEBEARER4
 	DropKind(IK3_YOYO, 41, 48);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_TOMBMARBLE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_TOMBMARBLE, 1000000000, 0, 1);
@@ -4773,14 +4773,14 @@ MI_BASQUE1
 	DropKind(IK3_BOW, 43, 47);
 	DropKind(IK3_YOYO, 43, 47);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_GOLDENFIST, 300000000, 0, 1);
 
@@ -4819,14 +4819,14 @@ MI_BASQUE2
 	DropKind(IK3_GAUNTLET, 43, 46);
 
 		
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_GOLDENFIST, 200000000, 0, 1);
 
@@ -4875,14 +4875,14 @@ MI_BASQUE3
 	DropKind(IK3_BOW, 43, 47);
 	DropKind(IK3_YOYO, 43, 47);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1	
 
 
 	DropItem(II_GEN_GEM_GEM_GOLDENFIST, 200000000, 0, 1);
@@ -4936,16 +4936,16 @@ MI_BASQUE4
 	DropKind(IK3_BOW, 43, 50);
 	DropKind(IK3_YOYO, 43, 50);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_GOLDENFIST, 1000000000, 0, 1);
@@ -5000,14 +5000,14 @@ MI_PRANKSTER1
 	DropKind(IK3_BOW, 43, 49);
 	DropKind(IK3_YOYO, 43, 49);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1	
 
 
 	DropItem(II_GEN_GEM_GEM_ORBRIN, 300000000, 0, 1);
@@ -5047,14 +5047,14 @@ MI_PRANKSTER2
 	DropKind(IK3_GAUNTLET, 45, 48);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_ORBRIN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL500,  110000000, 0, 1);
@@ -5103,14 +5103,14 @@ MI_PRANKSTER3
 	DropKind(IK3_BOW, 43, 49);
 	DropKind(IK3_YOYO, 43, 49);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1	
 
 
 	DropItem(II_GEN_GEM_GEM_ORBRIN, 200000000, 0, 1);
@@ -5155,16 +5155,16 @@ MI_PRANKSTER4
 	DropItem(II_GEN_JEW_RIN_INTRING04, 4166000, 0, 1);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 	DropKind(IK3_SWD, 45, 52);
 	DropKind(IK3_AXE, 45, 52);
@@ -5233,14 +5233,14 @@ MI_WHEELEM1
 	DropKind(IK3_YOYO, 47, 51);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GOLDENCUP, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL500,  110000000, 0, 1);
@@ -5277,14 +5277,14 @@ MI_WHEELEM2
 	DropKind(IK3_HELMET, 47, 50);
 	DropKind(IK3_GAUNTLET, 47, 50);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GOLDENCUP, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL500,  110000000, 0, 1);
@@ -5332,14 +5332,14 @@ MI_WHEELEM3
 	DropKind(IK3_BOW, 47, 51);
 	DropKind(IK3_YOYO, 47, 51);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_GOLDENCUP, 200000000, 0, 1);
@@ -5400,16 +5400,16 @@ MI_WHEELEM4
 	DropKind(IK3_BOW, 47, 54);
 	DropKind(IK3_YOYO, 47, 54);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 
 	DropItem(II_GEN_GEM_GEM_GOLDENCUP, 1000000000, 0, 1);
@@ -5464,14 +5464,14 @@ MI_LEYENA1
 	DropKind(IK3_BOW, 49, 53);
 	DropKind(IK3_YOYO, 49, 53);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 
 	DropItem(II_GEN_GEM_GEM_TOMA, 300000000, 0, 1);
@@ -5512,14 +5512,14 @@ MI_LEYENA2
 	DropKind(IK3_GAUNTLET, 49, 52);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_TOMA, 200000000, 0, 1);
 
@@ -5569,14 +5569,14 @@ MI_LEYENA3
 	DropKind(IK3_YOYO, 49, 53);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_TOMA, 200000000, 0, 1);
 
@@ -5623,16 +5623,16 @@ MI_LEYENA4
 	DropItem(II_WEA_AXE_CRITIN, 83320, 0, 1);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropKind(IK3_SWD, 49, 56);
 	DropKind(IK3_AXE, 49, 56);
@@ -5704,14 +5704,14 @@ MI_STEAMWALKER1
 	DropKind(IK3_YOYO, 51, 55);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_STEAMTEAR, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL600,  110000000, 0, 1);
@@ -5749,14 +5749,14 @@ MI_STEAMWALKER2
 	DropKind(IK3_HELMET, 51, 54);
 	DropKind(IK3_GAUNTLET, 51, 54);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_STEAMTEAR, 200000000, 0, 1);
@@ -5805,14 +5805,14 @@ MI_STEAMWALKER3
 	DropKind(IK3_BOW, 51, 55);
 	DropKind(IK3_YOYO, 51, 55);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_STEAMTEAR, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL600,  110000000, 0, 1);
@@ -5869,16 +5869,16 @@ MI_STEAMWALKER4
 	DropKind(IK3_BOW, 51, 58);
 	DropKind(IK3_YOYO, 51, 58);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_STEAMTEAR, 1000000000, 0, 1);
@@ -5938,14 +5938,14 @@ MI_STEELKNIGHT1
 	DropKind(IK3_BOW, 53, 57);
 	DropKind(IK3_YOYO, 53, 57);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_KNIGHTLER, 300000000, 0, 1);
@@ -5987,14 +5987,14 @@ MI_STEELKNIGHT2
 	DropKind(IK3_GAUNTLET, 53, 56);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_KNIGHTLER, 200000000, 0, 1);
 
@@ -6046,14 +6046,14 @@ MI_STEELKNIGHT3
 	DropKind(IK3_YOYO, 53, 57);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_KNIGHTLER, 200000000, 0, 1);
 
@@ -6107,16 +6107,16 @@ MI_STEELKNIGHT4
 	DropKind(IK3_YOYO, 53, 60);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_KNIGHTLER, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_KNIGHTLER, 1000000000, 0, 1);
@@ -6175,14 +6175,14 @@ MI_NUTTYWHEEL1
 	DropKind(IK3_YOYO, 55, 59);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_WHEESHOE, 300000000, 0, 1);
 
@@ -6223,14 +6223,14 @@ MI_NUTTYWHEEL2
 	DropKind(IK3_GAUNTLET, 55, 58);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_WHEESHOE, 200000000, 0, 1);
 
@@ -6282,14 +6282,14 @@ MI_NUTTYWHEEL3
 	DropKind(IK3_YOYO, 55, 59);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_WHEESHOE, 200000000, 0, 1);
 
@@ -6344,16 +6344,16 @@ MI_NUTTYWHEEL4
 	DropKind(IK3_BOW, 55, 62);
 	DropKind(IK3_YOYO, 55, 62);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_WHEESHOE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_WHEESHOE, 1000000000, 0, 1);
@@ -6407,14 +6407,14 @@ MI_DRILLER1
 	DropKind(IK3_BOW, 57, 61);
 	DropKind(IK3_YOYO, 57, 61);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_DROIL, 300000000, 0, 1);
 
@@ -6460,14 +6460,14 @@ MI_DRILLER2
 	DropKind(IK3_GAUNTLET, 57, 61);
 	DropKind(IK3_SHIELD, 57, 61);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_DROIL, 200000000, 0, 1);
 
@@ -6518,14 +6518,14 @@ MI_DRILLER3
 	DropKind(IK3_BOW, 57, 61);
 	DropKind(IK3_YOYO, 57, 61);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_DROIL, 200000000, 0, 1);
 
@@ -6578,16 +6578,16 @@ MI_DRILLER4
 	DropKind(IK3_BOW, 57, 64);
 	DropKind(IK3_YOYO, 57, 64);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_DROIL, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_DROIL, 1000000000, 0, 1);
@@ -6644,14 +6644,14 @@ MI_VOLT1
 	DropKind(IK3_BOW, 59, 63);
 	DropKind(IK3_YOYO, 59, 63);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_AMPERE, 300000000, 0, 1);
 
@@ -6691,14 +6691,14 @@ MI_VOLT2
 	DropKind(IK3_HELMET, 59, 62);
 	DropKind(IK3_GAUNTLET, 59, 62);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 
 	DropItem(II_GEN_GEM_GEM_AMPERE, 200000000, 0, 1);
@@ -6749,14 +6749,14 @@ MI_VOLT3
 	DropKind(IK3_BOW, 59, 63);
 	DropKind(IK3_YOYO, 59, 63);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_AMPERE, 200000000, 0, 1);
 
@@ -6806,16 +6806,16 @@ MI_VOLT4
 	DropKind(IK3_BOW, 59, 66);
 	DropKind(IK3_YOYO, 59, 66);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_AMPERE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_AMPERE, 1000000000, 0, 1);
@@ -6872,14 +6872,14 @@ MI_ELDERGUARD1
 	DropKind(IK3_BOW, 61, 65);
 	DropKind(IK3_YOYO, 61, 65);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 
 	DropItem(II_GEN_GEM_GEM_GUARDIEYE, 300000000, 0, 1);
@@ -6918,14 +6918,14 @@ MI_ELDERGUARD2
 	DropKind(IK3_HELMET, 61, 64);
 	DropKind(IK3_GAUNTLET, 61, 64);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	
 	DropItem(II_GEN_GEM_GEM_GUARDIEYE, 200000000, 0, 1);
 
@@ -6976,14 +6976,14 @@ MI_ELDERGUARD3
 	DropKind(IK3_BOW, 61, 65);
 	DropKind(IK3_YOYO, 61, 65);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_GUARDIEYE, 200000000, 0, 1);
 
@@ -7034,16 +7034,16 @@ MI_ELDERGUARD4
 	DropKind(IK3_BOW, 61, 68);
 	DropKind(IK3_YOYO, 61, 68);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_GUARDIEYE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_GUARDIEYE, 1000000000, 0, 1);
@@ -7101,14 +7101,14 @@ MI_GARBAGEPIDER1
 	DropKind(IK3_YOYO, 63, 67);	
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_GARBAGETON, 300000000, 0, 1);
 
@@ -7150,14 +7150,14 @@ MI_GARBAGEPIDER2
 	DropKind(IK3_GAUNTLET, 63, 66);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_GARBAGETON, 200000000, 0, 1);
 
@@ -7208,14 +7208,14 @@ MI_GARBAGEPIDER3
 	DropKind(IK3_BOW, 63, 67);
 	DropKind(IK3_YOYO, 63, 67);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GARBAGETON, 200000000, 0, 1);
 
@@ -7266,16 +7266,16 @@ MI_GARBAGEPIDER4
 	DropKind(IK3_BOW, 63, 70);
 	DropKind(IK3_YOYO, 63, 70);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_GARBAGETON, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_GARBAGETON, 1000000000, 0, 1);
@@ -7330,14 +7330,14 @@ MI_CRANEMACHINERY1
 	DropKind(IK3_YOYO, 65, 69);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_ERONIOR, 300000000, 0, 1);
@@ -7379,14 +7379,14 @@ MI_CRANEMACHINERY2
 	DropKind(IK3_HELMET, 65, 68);
 	DropKind(IK3_GAUNTLET, 65, 68);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_ERONIOR, 200000000, 0, 1);
@@ -7438,14 +7438,14 @@ MI_CRANEMACHINERY3
 	DropKind(IK3_BOW, 65, 69);
 	DropKind(IK3_YOYO, 65, 69);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_ERONIOR, 200000000, 0, 1);
 
@@ -7501,16 +7501,16 @@ MI_CRANEMACHINERY4
 	DropKind(IK3_BOW, 65, 72);
 	DropKind(IK3_YOYO, 65, 72);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_ERONIOR, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_ERONIOR, 1000000000, 0, 1);
@@ -7554,13 +7554,13 @@ MI_MOTHBEE1
 	DropGold(29, 42);
 	DropItem(II_GEN_JEW_EAR_ATTEARRING01, 1666400, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Element card1 
 
 	m_nAttackFirstRange = 10;
 
@@ -7589,14 +7589,14 @@ MI_MOTHBEE2
 	DropGold(29, 42);
 	DropItem(II_GEN_JEW_EAR_DEFEARRING01, 1666400, 0, 1);	
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	m_nAttackFirstRange = 10;
 
@@ -7626,14 +7626,14 @@ MI_MOTHBEE3
 	DropItem(II_GEN_JEW_EAR_ATTEARRING01, 1666400, 0, 1);
 	DropItem(II_GEN_JEW_EAR_DEFEARRING01, 1666400, 0, 1);	
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	m_nAttackFirstRange = 10;
 
@@ -7665,16 +7665,16 @@ MI_MOTHBEE4
 	DropItem(II_GEN_JEW_EAR_DEFEARRING01, 8332000, 0, 1);	
 
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	m_nAttackFirstRange = 10;
 
@@ -7705,14 +7705,14 @@ MI_FLBYRIGEN1
 	DropGold(41, 60);
 	DropItem(II_GEN_JEW_EAR_ATTEARRING03, 1666400, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	m_nAttackFirstRange = 10;
 
@@ -7741,14 +7741,14 @@ MI_FLBYRIGEN2
 	DropGold(41, 60);
 	DropItem(II_GEN_JEW_EAR_DEFEARRING03, 1666400, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	m_nAttackFirstRange = 10;
 
@@ -7779,14 +7779,14 @@ MI_FLBYRIGEN3
 	DropItem(II_GEN_JEW_EAR_ATTEARRING03, 1666400, 0, 1);
 	DropItem(II_GEN_JEW_EAR_DEFEARRING03, 1666400, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	m_nAttackFirstRange = 10;
 
@@ -7818,16 +7818,16 @@ MI_FLBYRIGEN4
 	DropItem(II_GEN_JEW_EAR_ATTEARRING03, 8332000, 0, 1);
 	DropItem(II_GEN_JEW_EAR_DEFEARRING03, 8332000, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	m_nAttackFirstRange = 10;
 
@@ -7860,14 +7860,14 @@ MI_ROCKEPELLER1
 	DropItem(II_GEN_JEW_EAR_ATTEARRING04, 1666400, 0, 1);
 
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 	
 
 	m_nAttackFirstRange = 10;
@@ -7899,14 +7899,14 @@ MI_ROCKEPELLER2
 	DropItem(II_GEN_JEW_EAR_DEFEARRING04, 1666400, 0, 1);
 
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	m_nAttackFirstRange = 10;
 
@@ -7938,14 +7938,14 @@ MI_ROCKEPELLER3
 	DropItem(II_GEN_JEW_EAR_DEFEARRING04, 1666400, 0, 1);
 
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	m_nAttackFirstRange = 10;
 
@@ -7976,16 +7976,16 @@ MI_ROCKEPELLER4
 	DropItem(II_GEN_JEW_EAR_DEFEARRING04, 8332000, 0, 1);
 
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 7500000, 0, 1); //파워 주사위5 0.25%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 15000000, 0, 1); //속성 카드5 0.5%
-	DropItem(II_GEN_MAT_DIE_TEN, 15000000, 0, 1); //파워 주사위4 0.5%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 30000000, 0, 1); //속성 카드4 1%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 17500000, 0, 1); //파워 주사위3 1.25%
-	DropItem(II_GEN_MAT_ELE_FLAME, 75000000, 0, 1); //속성 카드3 2.5%
-	DropItem(II_GEN_MAT_DIE_SIX, 75000000, 0, 1); //파워 주사위2 2.5%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 150000000, 0, 1); //속성 카드2 5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 150000000, 0, 1); //파워 주사위1 5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 300000000, 0, 1); //속성 카드1 10%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 7500000, 0, 1); // Power dice5 0.25%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 15000000, 0, 1); // Element card5 0.5%
+	DropItem(II_GEN_MAT_DIE_TEN, 15000000, 0, 1); // Power dice4 0.5%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 30000000, 0, 1); // Element card4 1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 17500000, 0, 1); // Power dice3 1.25%
+	DropItem(II_GEN_MAT_ELE_FLAME, 75000000, 0, 1); // Element card3 2.5%
+	DropItem(II_GEN_MAT_DIE_SIX, 75000000, 0, 1); // Power dice2 2.5%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 150000000, 0, 1); // Element card2 5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 150000000, 0, 1); // Power dice1 5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 300000000, 0, 1); // Element card1 10%
 
 	m_nAttackFirstRange = 10;
 
@@ -8031,7 +8031,7 @@ MI_GURUCATCHER
 	Maxitem = 0;
 }
 
-//시일라카
+// Syliaca
 MI_SYLIACA1
 {
 	Maxitem = 2;
@@ -8049,14 +8049,14 @@ MI_SYLIACA1
 	DropKind(IK3_BOW, 67, 71);
 	DropKind(IK3_YOYO, 67, 71);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_SYCALE, 300000000, 0, 1);
@@ -8099,14 +8099,14 @@ MI_SYLIACA2
 	DropKind(IK3_GAUNTLET, 67, 71);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_SYCALE, 200000000, 0, 1);
 
@@ -8159,14 +8159,14 @@ MI_SYLIACA3
 	DropKind(IK3_BOW, 67, 71);
 	DropKind(IK3_YOYO, 67, 71);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_SYCALE, 200000000, 0, 1);
 
@@ -8222,16 +8222,16 @@ MI_SYLIACA4
 	DropKind(IK3_BOW, 67, 74);
 	DropKind(IK3_YOYO, 67, 74);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_SYCALE, 100000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_SYCALE, 100000000, 0, 1);
@@ -8270,7 +8270,7 @@ MI_SYLIACA4
 
 }
 
-//그리몽
+// Greemong
 MI_GREEMONG1
 {
 	Maxitem = 2;
@@ -8288,14 +8288,14 @@ MI_GREEMONG1
 	DropKind(IK3_BOW, 69, 73);
 	DropKind(IK3_YOYO, 69, 73);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_MONGTEAR, 300000000, 0, 1);
 
@@ -8344,14 +8344,14 @@ MI_GREEMONG2
 	DropKind(IK3_GAUNTLET, 69, 73);
 	DropKind(IK3_SHIELD, 69, 73);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_MONGTEAR, 200000000, 0, 1);
 
@@ -8403,14 +8403,14 @@ MI_GREEMONG3
 	DropKind(IK3_YOYO, 69, 73);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_MONGTEAR, 200000000, 0, 1);
 
@@ -8468,16 +8468,16 @@ MI_GREEMONG4
 	DropKind(IK3_BOW, 69, 75);
 	DropKind(IK3_YOYO, 69, 75);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_MONGTEAR, 100000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_MONGTEAR, 100000000, 0, 1);
@@ -8513,7 +8513,7 @@ MI_GREEMONG4
    	}               
 }
 
-//캐리아봄
+// Carrierbomb
 MI_CARRIERBOMB1
 {
 	Maxitem = 2;
@@ -8530,14 +8530,14 @@ MI_CARRIERBOMB1
 	DropKind(IK3_BOW, 71, 75);
 	DropKind(IK3_YOYO, 71, 75);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BOMBTIMER, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -8574,14 +8574,14 @@ MI_CARRIERBOMB2
 	DropKind(IK3_HELMET, 71, 75);
 	DropKind(IK3_GAUNTLET, 71, 75);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BOMBTIMER, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -8631,14 +8631,14 @@ MI_CARRIERBOMB3
 	DropKind(IK3_YOYO, 71, 75);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BOMBTIMER, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -8692,16 +8692,16 @@ MI_CARRIERBOMB4
 	DropKind(IK3_BOW, 73, 79);
 	DropKind(IK3_YOYO, 73, 79);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_BOMBTIMER, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_BOMBTIMER, 1000000000, 0, 1);
@@ -8738,7 +8738,7 @@ MI_CARRIERBOMB4
 
 }
 
-//라이젬
+// Risem
 MI_RISEM1
 {
 
@@ -8756,14 +8756,14 @@ MI_RISEM1
 	DropKind(IK3_BOW, 57, 61);
 	DropKind(IK3_YOYO, 57, 61);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 
 	DropItem(II_GEN_GEM_GEM_ZEMMARK, 300000000, 0, 1);
@@ -8808,14 +8808,14 @@ MI_RISEM2
 	DropKind(IK3_GAUNTLET, 57, 60);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_ZEMMARK, 200000000, 0, 1);
 
@@ -8868,14 +8868,14 @@ MI_RISEM3
 	DropKind(IK3_BOW, 57, 61);
 	DropKind(IK3_YOYO, 57, 61);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1  
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1  
 
 
 	DropItem(II_GEN_GEM_GEM_ZEMMARK, 200000000, 0, 1);
@@ -8934,16 +8934,16 @@ MI_RISEM4
 	DropKind(IK3_BOW, 57, 64);
 	DropKind(IK3_YOYO, 57, 64);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_ZEMMARK, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_ZEMMARK, 1000000000, 0, 1);
@@ -8982,7 +8982,7 @@ MI_RISEM4
    	}               
 }
 
-//낙터비클
+// Nuctuvehicle
 MI_NUCTUVEHICLE1
 {
 	Maxitem = 2;
@@ -9001,14 +9001,14 @@ MI_NUCTUVEHICLE1
 	DropKind(IK3_YOYO, 55, 59);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_NUCTUWHEEL, 300000000, 0, 1);
 
@@ -9052,14 +9052,14 @@ MI_NUCTUVEHICLE2
 	DropKind(IK3_GAUNTLET, 55, 58);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_NUCTUWHEEL, 200000000, 0, 1);
 
@@ -9113,14 +9113,14 @@ MI_NUCTUVEHICLE3
 	DropKind(IK3_BOW, 55, 59);
 	DropKind(IK3_YOYO, 55, 59);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_NUCTUWHEEL, 200000000, 0, 1);
 
@@ -9179,16 +9179,16 @@ MI_NUCTUVEHICLE4
 	DropKind(IK3_BOW, 55, 62);
 	DropKind(IK3_YOYO, 55, 62);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_NUCTUWHEEL, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_NUCTUWHEEL, 1000000000, 0, 1);
@@ -9230,7 +9230,7 @@ MI_NUCTUVEHICLE4
 
 }
 
-//잠비거
+// Zombiger
 MI_ZOMBIGER1
 {
 	Maxitem = 2;
@@ -9248,14 +9248,14 @@ MI_ZOMBIGER1
 	DropKind(IK3_YOYO, 54, 59);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_ZOMBYHOE, 300000000, 0, 1);
 
@@ -9298,14 +9298,14 @@ MI_ZOMBIGER2
 	DropKind(IK3_HELMET, 54, 59);
 	DropKind(IK3_GAUNTLET, 54, 59);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 
 	DropItem(II_GEN_GEM_GEM_ZOMBYHOE, 200000000, 0, 1);
@@ -9359,14 +9359,14 @@ MI_ZOMBIGER3
 	DropKind(IK3_BOW, 54, 59);
 	DropKind(IK3_YOYO, 54, 59);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 
 	DropItem(II_GEN_GEM_GEM_ZOMBYHOE, 200000000, 0, 1);
@@ -9424,16 +9424,16 @@ MI_ZOMBIGER4
 	DropKind(IK3_BOW, 56, 63);
 	DropKind(IK3_YOYO, 56, 63);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_ZOMBYHOE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_ZOMBYHOE, 1000000000, 0, 1);
@@ -9472,7 +9472,7 @@ MI_ZOMBIGER4
    	}               
 }
 
-//극단 사냥용 몬스터
+// Party hunting monsters
 
 MI_FLYBAT1
 {
@@ -9491,14 +9491,14 @@ MI_FLYBAT1
 	DropKind(IK3_YOYO, 19, 23);
 	
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 	
 
 	DropItem(II_GEN_GEM_GEM_BATHOOK, 300000000, 0, 1);
@@ -9539,14 +9539,14 @@ MI_FLYBAT2
 	DropKind(IK3_HELMET, 19, 23);
 	DropKind(IK3_GAUNTLET, 19, 23);
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_BATHOOK, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -9598,14 +9598,14 @@ MI_FLYBAT3
 	DropKind(IK3_BOW, 19, 23);
 	DropKind(IK3_YOYO, 19, 23);	
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1 
 
 	DropItem(II_GEN_GEM_GEM_BATHOOK, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
@@ -9659,16 +9659,16 @@ MI_FLYBAT4
 	DropKind(IK3_BOW, 19, 26);
 	DropKind(IK3_YOYO, 19, 26);
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_BATHOOK, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_BATHOOK, 1000000000, 0, 1);
@@ -9722,14 +9722,14 @@ MI_BUCROW1
 	DropKind(IK3_BOW, 31, 35);
 	DropKind(IK3_YOYO, 31, 35);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BUCORONG, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -9771,14 +9771,14 @@ MI_BUCROW2
 	DropKind(IK3_GAUNTLET, 31, 35);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_BUCORONG, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -9828,14 +9828,14 @@ MI_BUCROW3
 	DropKind(IK3_BOW, 31, 35);
 	DropKind(IK3_YOYO, 31, 35);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BUCORONG, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -9889,16 +9889,16 @@ MI_BUCROW4
 	DropKind(IK3_BOW, 31, 38);
 	DropKind(IK3_YOYO, 31, 38);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_BUCORONG, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_BUCORONG, 1000000000, 0, 1);
@@ -9956,14 +9956,14 @@ MI_SCOPICON1
 	DropKind(IK3_BOW, 41, 45);
 	DropKind(IK3_YOYO, 41, 45);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_SCOTOOTH, 300000000, 0, 1);
 
@@ -10005,14 +10005,14 @@ MI_SCOPICON2
 	DropKind(IK3_HELMET, 41, 45);
 	DropKind(IK3_GAUNTLET, 41, 45);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 
 
 
 	DropItem(II_GEN_GEM_GEM_SCOTOOTH, 200000000, 0, 1);
@@ -10066,14 +10066,14 @@ MI_SCOPICON3
 	DropKind(IK3_YOYO, 41, 45);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_SCOTOOTH, 200000000, 0, 1);
 
@@ -10129,16 +10129,16 @@ MI_SCOPICON4
 	DropKind(IK3_BOW, 41, 48);
 	DropKind(IK3_YOYO, 41, 48);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_SCOTOOTH, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_SCOTOOTH, 1000000000, 0, 1);
@@ -10198,14 +10198,14 @@ MI_TRANGFOMA1
 	DropKind(IK3_BOW, 49, 53);
 	DropKind(IK3_YOYO, 49, 53);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_RANGLASS, 300000000, 0, 1);
@@ -10248,14 +10248,14 @@ MI_TRANGFOMA2
 	DropKind(IK3_HELMET, 49, 52);
 	DropKind(IK3_GAUNTLET, 49, 52);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_RANGLASS, 200000000, 0, 1);
@@ -10308,14 +10308,14 @@ MI_TRANGFOMA3
 	DropKind(IK3_BOW, 49, 53);
 	DropKind(IK3_YOYO, 49, 53);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_RANGLASS, 200000000, 0, 1);
@@ -10372,16 +10372,16 @@ MI_TRANGFOMA4
 	DropKind(IK3_BOW, 49, 56);
 	DropKind(IK3_YOYO, 49, 56);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_RANGLASS, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_RANGLASS, 1000000000, 0, 1);
@@ -10510,7 +10510,7 @@ MI_CLOCKWORK1
 }
 
 
-// 다콘세션3용 몬스터 아이템 리스폰
+// Darkon section 3 monster item respawns
 
 MI_GRRR1
 {
@@ -10531,14 +10531,14 @@ MI_GRRR1
 	DropKind(IK3_THAXE, 53, 67);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_GRBANDAGE, 300000000, 0, 1);
@@ -10575,14 +10575,14 @@ MI_GRRR2
 	DropKind(IK3_HELMET, 53, 67);
 	DropKind(IK3_GAUNTLET, 53, 67);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_GRBANDAGE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -10634,14 +10634,14 @@ MI_GRRR3
 	DropKind(IK3_THAXE, 53, 70);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_GRBANDAGE, 200000000, 0, 1);
@@ -10697,16 +10697,16 @@ MI_GRRR4
 	DropKind(IK3_THSWD, 60, 73);
 	DropKind(IK3_THAXE, 60, 73);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_GRBANDAGE, 1000000000, 0, 1);
@@ -10765,14 +10765,14 @@ MI_DUMP1
 	DropKind(IK3_THSWD, 55, 65);
 	DropKind(IK3_THAXE, 55, 65);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_DUMPTIRE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -10810,14 +10810,14 @@ MI_DUMP2
 	DropKind(IK3_GAUNTLET, 55, 65);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_DUMPTIRE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -10869,14 +10869,14 @@ MI_DUMP3
 	DropKind(IK3_THAXE, 57, 67);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_DUMPTIRE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -10930,16 +10930,16 @@ MI_DUMP4
 	DropKind(IK3_THSWD, 62, 73);
 	DropKind(IK3_THAXE, 62, 73);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SPARK, 15000000, 0, 1); // Element card1 0.5%
 
 
 	DropItem(II_GEN_GEM_GEM_DUMPTIRE, 1000000000, 0, 1);
@@ -10996,14 +10996,14 @@ MI_NAUTREPY1
 	DropKind(IK3_THSWD, 60, 70);
 	DropKind(IK3_THAXE, 60, 70);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 
 	DropItem(II_GEN_GEM_GEM_REPYGLE, 300000000, 0, 1);
@@ -11043,14 +11043,14 @@ MI_NAUTREPY2
 	DropKind(IK3_GAUNTLET, 60, 70);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 	
 	DropItem(II_GEN_GEM_GEM_REPYGLE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11103,14 +11103,14 @@ MI_NAUTREPY3
 	DropKind(IK3_THAXE, 60, 70);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_REPYGLE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11167,16 +11167,16 @@ MI_NAUTREPY4
 	DropKind(IK3_THAXE, 70, 76);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_REPYGLE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_REPYGLE, 1000000000, 0, 1);
@@ -11234,14 +11234,14 @@ MI_BOO1
 	DropKind(IK3_THSWD, 65, 76);
 	DropKind(IK3_THAXE, 65, 76);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1	
 
 	DropItem(II_GEN_GEM_GEM_BOOPOSN, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11279,14 +11279,14 @@ MI_BOO2
 	DropKind(IK3_HELMET, 65, 76);
 	DropKind(IK3_GAUNTLET, 65, 76);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1	
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1	
 	
 	DropItem(II_GEN_GEM_GEM_BOOPOSN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11339,14 +11339,14 @@ MI_BOO3
 	DropKind(IK3_THAXE, 65, 76);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_BOOPOSN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11403,16 +11403,16 @@ MI_BOO4
 	DropKind(IK3_THAXE, 70, 81);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_BOOPOSN, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_BOOPOSN, 1000000000, 0, 1);
@@ -11470,14 +11470,14 @@ MI_HOPPRE1
 	DropKind(IK3_THSWD, 65, 78);
 	DropKind(IK3_THAXE, 65, 78);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 
 	DropItem(II_GEN_GEM_GEM_PREWING, 300000000, 0, 1);
@@ -11516,14 +11516,14 @@ MI_HOPPRE2
 	DropKind(IK3_HELMET, 65, 78);
 	DropKind(IK3_GAUNTLET, 65, 78);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_PREWING, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11575,14 +11575,14 @@ MI_HOPPRE3
 	DropKind(IK3_THAXE, 65, 78);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1 
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1 
 
 	DropItem(II_GEN_GEM_GEM_PREWING, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11639,16 +11639,16 @@ MI_HOPPRE4
 	DropKind(IK3_THAXE, 71, 81);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_PREWING, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_PREWING, 1000000000, 0, 1);
@@ -11706,14 +11706,14 @@ MI_MUSHPOIE1
 	DropKind(IK3_THSWD, 70, 81);
 	DropKind(IK3_THAXE, 70, 81);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_POIESPORE, 300000000, 0, 1);
@@ -11751,14 +11751,14 @@ MI_MUSHPOIE2
 	DropKind(IK3_HELMET, 71, 81);
 	DropKind(IK3_GAUNTLET, 71, 81);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_POIESPORE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11809,14 +11809,14 @@ MI_MUSHPOIE3
 	DropKind(IK3_THSWD, 71, 81);
 	DropKind(IK3_THAXE, 71, 81);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_POIESPORE, 200000000, 0, 1);
@@ -11883,16 +11883,16 @@ MI_MUSHPOIE4
 	DropItem(II_GEN_FOO_ICE_ICECREAMCAKE, 600000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_ICECREAMCAKE, 600000001, 0, 1);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	m_nAttackFirstRange = 10;
 
@@ -11938,14 +11938,14 @@ MI_IREN1
 
 	
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_RENYKEN, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -11982,14 +11982,14 @@ MI_IREN2
 	DropKind(IK3_HELMET, 71, 81);
 	DropKind(IK3_GAUNTLET, 71, 81);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_RENYKEN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12040,14 +12040,14 @@ MI_IREN3
 	DropKind(IK3_THSWD, 71, 81);
 	DropKind(IK3_THAXE, 71, 81);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_RENYKEN, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12103,16 +12103,16 @@ MI_IREN4
 	DropKind(IK3_THAXE, 73, 89);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_RENYKEN, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_RENYKEN, 1000000000, 0, 1);
@@ -12170,14 +12170,14 @@ MI_WATANGKA1
 	DropKind(IK3_THAXE, 71, 83);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 	
 	DropItem(II_GEN_GEM_GEM_TANGKASK, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12214,14 +12214,14 @@ MI_WATANGKA2
 	DropKind(IK3_GAUNTLET, 71, 83);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_TANGKASK, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12272,14 +12272,14 @@ MI_WATANGKA3
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_FLOOD , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_RAIN, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_TANGKASK, 200000000, 0, 1);
@@ -12336,16 +12336,16 @@ MI_WATANGKA4
 	DropKind(IK3_THAXE, 73, 92);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_TANGKASK, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_TANGKASK, 1000000000, 0, 1);
@@ -12400,14 +12400,14 @@ MI_ANTIQUERY1
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_ROOTIOE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12444,14 +12444,14 @@ MI_ANTIQUERY2
 	DropKind(IK3_HELMET, 71, 89);
 	DropKind(IK3_GAUNTLET, 71, 89);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_ROOTIOE, 200000000, 0, 1);
@@ -12503,14 +12503,14 @@ MI_ANTIQUERY3
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_SAND, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_ROOTIOE, 200000000, 0, 1);
@@ -12568,16 +12568,16 @@ MI_ANTIQUERY4
 	DropKind(IK3_THAXE, 80, 95);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_RIVER, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_LAKE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_RAIN, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_ROOTIOE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_ROOTIOE, 1000000000, 0, 1);
@@ -12634,14 +12634,14 @@ MI_LUIA1
 	DropKind(IK3_THSWD, 80, 92);
 	DropKind(IK3_THAXE, 80, 92);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_LUCHEST, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12678,14 +12678,14 @@ MI_LUIA2
 	DropKind(IK3_HELMET, 80, 92);
 	DropKind(IK3_GAUNTLET, 80, 92);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_LUCHEST, 200000000, 0, 1);
@@ -12737,14 +12737,14 @@ MI_LUIA3
 	DropKind(IK3_THSWD, 80, 92);
 	DropKind(IK3_THAXE, 80, 92);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_LUCHEST, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12799,16 +12799,16 @@ MI_LUIA4
 	DropKind(IK3_THSWD, 80, 95);
 	DropKind(IK3_THAXE, 80, 95);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_LUCHEST, 1000000000, 0, 1);
@@ -12866,14 +12866,14 @@ MI_GONGURY1
 	DropKind(IK3_THSWD, 80, 98);
 	DropKind(IK3_THAXE, 80, 98);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_ERONSIMINT, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12911,14 +12911,14 @@ MI_GONGURY2
 	DropKind(IK3_GAUNTLET, 80, 98);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_ERONSIMINT, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -12969,14 +12969,14 @@ MI_GONGURY3
 	DropKind(IK3_THSWD, 80, 98);
 	DropKind(IK3_THAXE, 80, 98);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 
 	DropItem(II_GEN_GEM_GEM_ERONSIMINT, 200000000, 0, 1);
@@ -13033,16 +13033,16 @@ MI_GONGURY4
 	DropKind(IK3_THAXE, 90, 101);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_ERONSIMINT, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_ERONSIMINT, 1000000000, 0, 1);
@@ -13099,14 +13099,14 @@ MI_SHUHAMMA1
 	DropKind(IK3_THAXE, 81, 98);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_HAMMAMER, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13144,14 +13144,14 @@ MI_SHUHAMMA2
 	DropKind(IK3_GAUNTLET, 81, 98);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_HAMMAMER, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13201,14 +13201,14 @@ MI_SHUHAMMA3
 	DropKind(IK3_THSWD, 81, 98);
 	DropKind(IK3_THAXE, 81, 98);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1
-	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_THUNDER , 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1
+	DropItem(II_GEN_MAT_ELE_SPARK, 5000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_HAMMAMER, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13263,16 +13263,16 @@ MI_SHUHAMMA4
 	DropKind(IK3_THSWD, 80, 101);
 	DropKind(IK3_THAXE, 80, 101);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_STORM, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_GALE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_HAMMAMER, 1000000000, 0, 1);
@@ -13329,14 +13329,14 @@ MI_KERN1
 	DropKind(IK3_THSWD, 80, 101);
 	DropKind(IK3_THAXE, 80, 101);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_RNAMOND, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13373,14 +13373,14 @@ MI_KERN2
 	DropKind(IK3_HELMET, 80, 101);
 	DropKind(IK3_GAUNTLET, 80, 101);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_RNAMOND, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13430,14 +13430,14 @@ MI_KERN3
 	DropKind(IK3_THSWD, 80, 101);
 	DropKind(IK3_THAXE, 80, 101);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_MAGMA, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1
 
 	DropItem(II_GEN_GEM_GEM_RNAMOND, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13492,16 +13492,16 @@ MI_KERN4
 	DropKind(IK3_THSWD, 90, 104);
 	DropKind(IK3_THAXE, 90, 104);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); //속성 카드1 0.5%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_DESERT, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_STONE, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_SAND, 15000000, 0, 1); // Element card1 0.5%	
 
 
 	DropItem(II_GEN_GEM_GEM_RNAMOND, 1000000000, 0, 1);
@@ -13560,14 +13560,14 @@ MI_GLAPHAN1
 	DropKind(IK3_THAXE, 90, 104);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_PHANBUBLE, 300000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13604,14 +13604,14 @@ MI_GLAPHAN2
 	DropKind(IK3_HELMET, 85, 104);
 	DropKind(IK3_GAUNTLET, 85, 104);
 
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_PHANBUBLE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13663,14 +13663,14 @@ MI_GLAPHAN3
 	DropKind(IK3_THAXE, 90, 104);
 
 	
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //피어싱 주사위4
-	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); //소켓 카드4
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //피어싱 주사위3 
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 
-	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); //소켓 카드1
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Piercing dice4
+	DropItem(II_GEN_MAT_ELE_STORM, 1875000, 0, 1); // Socket card4
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Piercing dice3 
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 
+	DropItem(II_GEN_MAT_ELE_BREEZE, 5000000, 0, 1); // Socket card1
 
 	DropItem(II_GEN_GEM_GEM_PHANBUBLE, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -13726,16 +13726,16 @@ MI_GLAPHAN4
 	DropKind(IK3_THAXE, 95, 104);
 
 	
-	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); //파워 주사위5 0.00125%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); //속성 카드5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); //파워 주사위4 0.0025%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); //속성 카드4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); //파워 주사위3 0.0625%
-	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); //속성 카드3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.125%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); //속성 카드2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.25%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); //속성 카드1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 12500, 0, 1); // Power dice5 0.00125%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 75000, 0, 1); // Element card5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 75000, 0, 1); // Power dice4 0.0025%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 150000, 0, 1); // Element card4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1875000, 0, 1); // Power dice3 0.0625%
+	DropItem(II_GEN_MAT_ELE_FLAME, 3750000, 0, 1); // Element card3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.125%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 7500000, 0, 1); // Element card2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.25%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 15000000, 0, 1); // Element card1 0.5%
 
 	DropItem(II_GEN_GEM_GEM_PHANBUBLE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_PHANBUBLE, 1000000000, 0, 1);
@@ -13951,7 +13951,7 @@ MI_MUFFRIN4
 
 
 
-//던전용 몬스터
+// Dungeon monsters
 MI_DUFEFERN1
 {
 	Maxitem = 2;
@@ -13959,13 +13959,13 @@ MI_DUFEFERN1
 	DropKind(IK3_HELMET, 19, 22);
 	DropKind(IK3_GAUNTLET, 19, 22);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_RAIN, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_RIVER, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_LAKE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_RAIN, 50000000, 0, 1); // Element card1 0.1%
 	
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -14015,13 +14015,13 @@ MI_DUFEFERN2
 	DropKind(IK3_BOW, 19, 23);
 	DropKind(IK3_YOYO, 19, 23);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); //속성 카드1 0.1%		
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); // Element card1 0.1%		
 
 	DropItem(II_GEN_POT_DRI_VITAL200,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_FOUTH, 420000000, 0, 1);
@@ -14072,16 +14072,16 @@ MI_DUFEFERN3
 	DropKind(IK3_BOW, 19, 26);
 	DropKind(IK3_YOYO, 19, 26);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); // Element card1 1%
 	
 	DropItem(II_GEN_GEM_GEM_DUTARINROOT, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_DUTARINROOT, 1000000000, 0, 1);
@@ -14129,13 +14129,13 @@ MI_DUNYANGNYANG1
 	DropKind(IK3_HELMET, 21, 24);
 	DropKind(IK3_GAUNTLET, 21, 24);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); // Element card1 0.1%
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_CHOCOLATE, 1000000001, 0, 1);
 	DropItem(II_GEN_FOO_ICE_PINEAPPLECONE, 600000001, 0, 1);
@@ -14179,13 +14179,13 @@ MI_DUNYANGNYANG2
 	DropKind(IK3_BOW, 21, 25);
 	DropKind(IK3_YOYO, 21, 25);
 	
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 0.1%
 	DropItem(II_GEN_GEM_GEM_DUSTARSTONE, 300000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_INS_CHOCOLATE, 1000000001, 0, 1);
@@ -14233,16 +14233,16 @@ MI_DUNYANGNYANG3
 	DropKind(IK3_BOW, 21, 28);
 	DropKind(IK3_YOYO, 21, 28);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_SPARK, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_SPARK, 30000000, 0, 1); // Element card1 1%
 	DropItem(II_GEN_GEM_GEM_DUSTARSTONE, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_DUSTARSTONE, 1000000000, 0, 1);
 	DropItem(II_GEN_REF_REF_THIRD, 420000000, 0, 1);
@@ -14281,13 +14281,13 @@ MI_DUBANG1
 	DropKind(IK3_HELMET, 23, 26);
 	DropKind(IK3_GAUNTLET, 23, 26);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_GEM_GEM_DUGOLDENWING, 300000000, 0, 1);
 
@@ -14338,13 +14338,13 @@ MI_DUBANG2
 	DropKind(IK3_BOW, 23, 27);
 	DropKind(IK3_YOYO, 23, 27);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); // Element card1 0.1%
 	
 	DropItem(II_GEN_GEM_GEM_DUGOLDENWING, 300000000, 0, 1);
 
@@ -14395,16 +14395,16 @@ MI_DUBANG3
 	DropKind(IK3_BOW, 23, 30);
 	DropKind(IK3_YOYO, 23, 30);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_GEM_GEM_DUGOLDENWING, 1000000000, 0, 1);
 	DropItem(II_GEN_GEM_GEM_DUGOLDENWING, 1000000000, 0, 1);
@@ -14461,16 +14461,16 @@ MI_WORMVEDUQUE
 	DropKind(IK3_BOW, 23, 40);
 	DropKind(IK3_YOYO, 23, 40);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); // Element card1 1%
 	
 	DropItem(II_GEN_GEM_GEM_WORMVEDUQUEHAIR, 300000000, 0, 1);
 
@@ -14527,16 +14527,16 @@ MI_SERUSURIEL
 	DropKind(IK3_BOW, 23, 45);
 	DropKind(IK3_YOYO, 23, 45);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL700,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_SEVENTH, 420000000, 0, 1);
@@ -14591,16 +14591,16 @@ MI_VICEVEDUQUE
 	DropKind(IK3_BOW, 23, 35);
 	DropKind(IK3_YOYO, 23, 35);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); // Element card1 1%
 	
 
 	DropItem(II_GEN_POT_DRI_VITAL400,  110000000, 0, 1);
@@ -14750,7 +14750,7 @@ MI_RUBO
    	}   
 }
 
-//P.K 관련 경비병 및 몬스터 세팅
+// PK guard and monster settings
 MI_GUARDIAN
 {
 	
@@ -15272,7 +15272,7 @@ MI_PK_GLAPHAN
    	}               
 
 }
-//데카네스 던전관련 몬스터
+// Dekanes dungeon monsters
 MI_DU_DKKEAKOON1
 {
 
@@ -15295,13 +15295,13 @@ MI_DU_DKKEAKOON1
 	DropKind(IK3_THAXE, 79, 89);
 	
 	
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 0.1%
 
 	//DropItem(II_GEN_GEM_GEM_TANGKASK, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -15352,13 +15352,13 @@ MI_DU_DKKEAKOON2
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 0.1%
 
 	//DropItem(II_GEN_GEM_GEM_TANGKASK, 200000000, 0, 1);
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -15412,16 +15412,16 @@ MI_DU_DKKEAKOON3
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15477,16 +15477,16 @@ MI_DU_DKKEAKOON4
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); // Element card1 1%
 	
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15540,13 +15540,13 @@ MI_DU_DKKEAKOON5
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); // Element card1 0.1%
 
 
 	//DropItem(II_GEN_GEM_GEM_TANGKASK, 200000000, 0, 1);
@@ -15598,13 +15598,13 @@ MI_DU_DKKEAKOON6
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15657,16 +15657,16 @@ MI_DU_DKKEAKOON7
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15723,16 +15723,16 @@ MI_DU_DKKEAKOON8
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_OCEAN, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_FLOOD, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_RIVER, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_LAKE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_RAIN, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15787,13 +15787,13 @@ MI_DU_DKKEAKOON9
 	DropKind(IK3_THSWD, 79, 94);
 	DropKind(IK3_THAXE, 79, 94);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SPARK, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15844,13 +15844,13 @@ MI_DU_DKKEAKOON10
 	DropKind(IK3_THSWD, 79, 94);
 	DropKind(IK3_THAXE, 79, 94);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15905,16 +15905,16 @@ MI_DU_DKKEAKOON11
 	DropKind(IK3_THSWD, 73, 96);
 	DropKind(IK3_THAXE, 73, 96);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_LIGHTING, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_THUNDER, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_GENERATOR, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_VOLTAGE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_SPARK, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_LIGHTING, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_THUNDER, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_GENERATOR, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_VOLTAGE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_SPARK, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -15972,11 +15972,11 @@ MI_DU_DKKEAKOON12
 	DropKind(IK3_THSWD, 73, 98);
 	DropKind(IK3_THAXE, 73, 98);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 300000, 0, 1); //파워 주사위5 0.01%
-	DropItem(II_GEN_MAT_DIE_TEN, 600000, 0, 1); //파워 주사위4 0.02%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 15000000, 0, 1); //파워 주사위3 0.5%
-	DropItem(II_GEN_MAT_DIE_SIX, 30000000, 0, 1); //파워 주사위2 1%
-	DropItem(II_GEN_MAT_DIE_FOUR, 60000000, 0, 1); //파워 주사위1 2%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 300000, 0, 1); // Power dice5 0.01%
+	DropItem(II_GEN_MAT_DIE_TEN, 600000, 0, 1); // Power dice4 0.02%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 15000000, 0, 1); // Power dice3 0.5%
+	DropItem(II_GEN_MAT_DIE_SIX, 30000000, 0, 1); // Power dice2 1%
+	DropItem(II_GEN_MAT_DIE_FOUR, 60000000, 0, 1); // Power dice1 2%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16031,13 +16031,13 @@ MI_DU_DKROACHFL1
 	DropKind(IK3_THSWD, 79, 90);
 	DropKind(IK3_THAXE, 79, 90);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 0.1%
 
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -16088,13 +16088,13 @@ MI_DU_DKROACHFL2
 	DropKind(IK3_THSWD, 79, 90);
 	DropKind(IK3_THAXE, 79, 90);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16148,16 +16148,16 @@ MI_DU_DKROACHFL3
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16214,16 +16214,16 @@ MI_DU_DKROACHFL4
 	DropKind(IK3_THSWD, 73, 92);
 	DropKind(IK3_THAXE, 73, 92);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16277,10 +16277,10 @@ MI_DU_DKROACHFL5
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 	
-	DropItem(II_GEN_MAT_DIE_EIGHT, 750000, 0, 1); //파워 주사위3 0.025%
-	DropItem(II_GEN_MAT_DIE_TEN, 750000, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_DIE_SIX, 1500000, 0, 1); //파워 주사위2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 3000000, 0, 1); //파워 주사위1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 750000, 0, 1); // Power dice3 0.025%
+	DropItem(II_GEN_MAT_DIE_TEN, 750000, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_DIE_SIX, 1500000, 0, 1); // Power dice2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 3000000, 0, 1); // Power dice1 0.1%
 
 	
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -16333,10 +16333,10 @@ MI_DU_DKROACHFL6
 	DropKind(IK3_THSWD, 79, 89);
 	DropKind(IK3_THAXE, 79, 89);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 750000, 0, 1); //파워 주사위3 0.025%
-	DropItem(II_GEN_MAT_DIE_TEN, 750000, 0, 1); //파워 주사위3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1500000, 0, 1); //파워 주사위2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 3000000, 0, 1); //파워 주사위1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 750000, 0, 1); // Power dice3 0.025%
+	DropItem(II_GEN_MAT_DIE_TEN, 750000, 0, 1); // Power dice3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1500000, 0, 1); // Power dice2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 3000000, 0, 1); // Power dice1 0.1%
 
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
@@ -16387,13 +16387,13 @@ MI_DU_DKTRILLIPY1
 	DropKind(IK3_THSWD, 79, 91);
 	DropKind(IK3_THAXE, 79, 91);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_STONE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_SAND, 50000000, 0, 1); // Element card1 0.1%
 	
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16448,16 +16448,16 @@ MI_DU_DKTRILLIPY2
 	DropKind(IK3_THSWD, 73, 94);
 	DropKind(IK3_THAXE, 73, 94);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); //속성 카드1 1%	
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_EARTHQUAKE, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MOUNTAIN, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_DESERT, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_STONE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_SAND, 30000000, 0, 1); // Element card1 1%	
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16512,13 +16512,13 @@ MI_DU_DKTRILLIPY3
 	DropKind(IK3_THSWD, 79, 92);
 	DropKind(IK3_THAXE, 79, 92);
 	
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_GALE, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16573,16 +16573,16 @@ MI_DU_DKTRILLIPY4
 	DropKind(IK3_THSWD, 73, 95);
 	DropKind(IK3_THAXE, 73, 95);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VACCUM, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_STORM, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_CYCLON, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_GALE, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_BREEZE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16637,13 +16637,13 @@ MI_DU_DKTRILLIPY5
 	DropKind(IK3_THSWD, 79, 93);
 	DropKind(IK3_THAXE, 79, 93);
 
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.0125%
-	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); //파워 주사위4 0.0125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); //속성 카드3 0.025%
-	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); //파워 주사위2 0.025%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); //속성 카드2 0.05%
-	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); //파워 주사위1 0.05%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); //속성 카드1 0.1%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.0125%
+	DropItem(II_GEN_MAT_DIE_TEN, 2812500, 0, 1); // Power dice4 0.0125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 2812500, 0, 1); // Element card3 0.025%
+	DropItem(II_GEN_MAT_DIE_SIX, 1000000, 0, 1); // Power dice2 0.025%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 3750000, 0, 1); // Element card2 0.05%
+	DropItem(II_GEN_MAT_DIE_FOUR, 5000000, 0, 1); // Power dice1 0.05%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 50000000, 0, 1); // Element card1 0.1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16696,16 +16696,16 @@ MI_DU_DKTRILLIPY6
 	DropKind(IK3_THSWD, 73, 96);
 	DropKind(IK3_THAXE, 73, 96);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); //속성 카드5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); //속성 카드4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); //속성 카드3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); //속성 카드2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
-	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); //속성 카드1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_ELE_VOLCANO, 150000, 0, 1); // Element card5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_ELE_MAGMA, 300000, 0, 1); // Element card4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_ELE_FLAME, 7500000, 0, 1); // Element card3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_ELE_TOUCH, 15000000, 0, 1); // Element card2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
+	DropItem(II_GEN_MAT_ELE_CANDLE, 30000000, 0, 1); // Element card1 1%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16759,11 +16759,11 @@ MI_DU_DKKIMERADON1
 	DropKind(IK3_THSWD, 79, 95);
 	DropKind(IK3_THAXE, 79, 95);
 
-	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); //파워 주사위5 0.0025%
-	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); //파워 주사위4 0.005%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); //파워 주사위3 0.125%
-	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); //파워 주사위2 0.25%
-	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); //파워 주사위1 0.5%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 25000, 0, 1); // Power dice5 0.0025%
+	DropItem(II_GEN_MAT_DIE_TEN, 150000, 0, 1); // Power dice4 0.005%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 1000000, 0, 1); // Power dice3 0.125%
+	DropItem(II_GEN_MAT_DIE_SIX, 7500000, 0, 1); // Power dice2 0.25%
+	DropItem(II_GEN_MAT_DIE_FOUR, 15000000, 0, 1); // Power dice1 0.5%
 
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
@@ -16817,11 +16817,11 @@ MI_DU_DKKIMERADON2
 	DropKind(IK3_YOYO, 73, 97);
 	DropKind(IK3_THSWD, 73, 97);
 	DropKind(IK3_THAXE, 73, 97);
-	DropItem(II_GEN_MAT_DIE_TWELVE, 150000, 0, 1); //파워 주사위5 0.005%
-	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); //파워 주사위4 0.01%
-	DropItem(II_GEN_MAT_DIE_EIGHT, 7500000, 0, 1); //파워 주사위3 0.25%
-	DropItem(II_GEN_MAT_DIE_SIX, 15000000, 0, 1); //파워 주사위2 0.5%
-	DropItem(II_GEN_MAT_DIE_FOUR, 30000000, 0, 1); //파워 주사위1 1%
+	DropItem(II_GEN_MAT_DIE_TWELVE, 150000, 0, 1); // Power dice5 0.005%
+	DropItem(II_GEN_MAT_DIE_TEN, 300000, 0, 1); // Power dice4 0.01%
+	DropItem(II_GEN_MAT_DIE_EIGHT, 7500000, 0, 1); // Power dice3 0.25%
+	DropItem(II_GEN_MAT_DIE_SIX, 15000000, 0, 1); // Power dice2 0.5%
+	DropItem(II_GEN_MAT_DIE_FOUR, 30000000, 0, 1); // Power dice1 1%
 	DropItem(II_GEN_POT_DRI_VITAL800,  110000000, 0, 1);
 	DropItem(II_GEN_REF_REF_EIGHTH, 420000000, 0, 1);
 	DropItem(II_GEN_FOO_COO_MEATSALAD, 1000000001, 0, 1);
@@ -16931,7 +16931,7 @@ MI_DU_METEONYKER
    	}               
 
 }
-// 이벤트용 몬스터 세팅
+// Event monster settings
 MI_DEMIAN5
 {
 	Maxitem = 16;
@@ -17045,7 +17045,7 @@ MI_MRPUMPKIN5
    	}               
 }
 
-//이 이하는 사용하지 않음. 추가 작업은 바로 위에서 부터..
+// Entries below are unused; add new entries immediately above
 MI_PUKEPUKE5
 {
 	Maxitem = 2;

@@ -2,9 +2,9 @@
 #define __DEFINE_SKILL
 
 // Skill
-// 스킬번호 0번은 쓰지 말것. - 없는것으로 간주함
+// Do not use skill ID 0; it is treated as absent.
 
-// 극단 스킬
+// Party skills
 #define ST_CALL                            1
 #define ST_BLITZ                           2
 #define ST_RETREAT                         3
@@ -15,7 +15,7 @@
 #define ST_STRETCHING                      8
 #define ST_GIFTBOX                         9
 
-// 직업 스킬
+// Job skills
 #define SI_VAG_ONE_CLEANHIT                1
 #define SI_VAG_ONE_BRANDISH                2
 #define SI_VAG_ONE_OVERCUTTER              3
@@ -73,7 +73,7 @@
 #define SI_MAG_EARTH_ROCKCRASH            36
 #define SI_MAG_EARTH_LOOTING              37
 
-//스킬들 추가
+// Additional skills
 
 #define SI_ASS_KNU_TAMPINGHOLE           104
 #define SI_ASS_KNU_BURSTCRACK            105
@@ -145,13 +145,13 @@
 #define SI_ELE_MULTY_SANDSTORM		185
 #define SI_ELE_MULTY_AVALANCHE		186
 
-// 트랩용
+// For traps
 #define SI_GEN_FLASH				187
 #define SI_GEN_DAMAGE				188
 #define SI_GEN_STUNSINGLE			189
 #define SI_GEN_STUNGROUP			190
 
-//아크로뱃 시작
+// Acrobat start
 #define SI_ACR_SUP_YOYOMASTER		191
 #define SI_ACR_SUP_BOWMASTER		192
 #define SI_ACR_SUP_DARKILLUSION		193
@@ -187,17 +187,17 @@
 #define SI_RAG_SUP_NATURE		221
 #define SI_RAG_BOW_TRIPLESHOT		222
 
-// 범용 스킬들
-#define SI_GEN_ATK_COUNTER			223			// 역습공격
-#define SI_GEN_KNOCK_BACK			224			// 밀어내기.
-#define SI_GEN_FRAMEARROW_BURN		225			// 플레임애로우의 버닝필드.
-#define SI_GEN_POISON				226			// 독(dog 아님 -_-;;;)
-#define SI_GEN_STONEHAND			227			// 스톤핸드의 발동효과
-#define SI_GEN_BLEEDING				228			// 출혈
-#define SI_GEN_STEALHP				229			// 흡혈
+// General skills
+#define SI_GEN_ATK_COUNTER			223			// Counterattack
+#define SI_GEN_KNOCK_BACK			224			// Knockback
+#define SI_GEN_FRAMEARROW_BURN		225			// Burning field of Flame Arrow
+#define SI_GEN_POISON				226			// Poison (not dog)
+#define SI_GEN_STONEHAND			227			// Stonehand activation effect
+#define SI_GEN_BLEEDING				228			// Bleeding
+#define SI_GEN_STEALHP				229			// Life steal
 #define SI_GEN_SWORDCROSS			230
-#define SI_GEN_POISONSTING			231			// 독침
-#define SI_MOB_BLEEDING				232			// 출혈(몹이사용)
+#define SI_GEN_POISONSTING			231			// Poison sting
+#define SI_MOB_BLEEDING				232			// Bleeding (used by monsters)
 
 #define SA_FLASH_L01               4005
 #define SA_FLASH_L02               4006
@@ -332,7 +332,7 @@
 
 
 
-// 스킬 추가레벨
+// Additional skill level
 #define SA_CLEANHIT_L01                 5
 #define SA_CLEANHIT_L02                 6
 #define SA_CLEANHIT_L03                 7
@@ -931,7 +931,7 @@
 #define SA_STRONGWIND_L19            1373
 #define SA_STRONGWIND_L20            1374
 
-#define SA_TAMPINGHOLE_L01             2035 // 어시스트 너클 스킬 추가
+#define SA_TAMPINGHOLE_L01             2035 // Additional Assist knuckle skills
 #define SA_TAMPINGHOLE_L02             2036
 #define SA_TAMPINGHOLE_L03             2037
 #define SA_TAMPINGHOLE_L04             2038
@@ -951,7 +951,7 @@
 #define SA_TAMPINGHOLE_L18             2052
 #define SA_TAMPINGHOLE_L19             2053
 #define SA_TAMPINGHOLE_L20             2054
-#define SA_BURSTCRACK_L01              2055 // 어시스트 너클 스킬 추가
+#define SA_BURSTCRACK_L01              2055 // Additional Assist knuckle skills
 #define SA_BURSTCRACK_L02              2056
 #define SA_BURSTCRACK_L03              2057
 #define SA_BURSTCRACK_L04              2058
@@ -972,7 +972,7 @@
 #define SA_BURSTCRACK_L19              2073
 #define SA_BURSTCRACK_L20              2074
 
-#define SA_BLINKPOOL_L01               2095 // 매지션 스킬 추가
+#define SA_BLINKPOOL_L01               2095 // Additional Magician skills
 #define SA_BLINKPOOL_L02               2096
 #define SA_BLINKPOOL_L03               2097
 #define SA_BLINKPOOL_L04               2098

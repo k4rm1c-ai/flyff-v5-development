@@ -1,7 +1,7 @@
 #ifndef __SOUND_H
 #define __SOUND_H
 
-#define SND_NONE                   0 //"가상 아이디"
+#define SND_NONE                   0 // Virtual ID
 
 #define SND_INF_CLICK              1 //"InfClick.wav"
 #define SND_INF_OPEN               2 //"InfOpen.wav"
@@ -18,7 +18,7 @@
 #define SND_INF_UPGRADEFAIL       13 //"InfUpgradeFail.wav"
 #define SND_INF_UPGRADESUCCESS    14 //"InfUpgradeSuccess.wav"
 
-// 30 ~ 99 아이템 및 각종 배경 효과음
+// 30 ~ 99 item and background sound effects
 #define SND_ITEM_GNEATFOOD        30
 #define SND_ITEM_GNPURFUME        31
 #define SND_ITEM_ANIMAL           32
@@ -34,7 +34,7 @@
 #define SND_GEN_WATER             71
 #define SND_GEN_QUAKE             72
 
-// 100 ~ 199 캐릭터 효과음
+// 100 ~ 199 character sound effects
 #define SND_PC_MALEATK1           100
 #define SND_PC_MALEATK2           101
 #define SND_PC_MALEDMG1           102
@@ -58,73 +58,73 @@
 #define SND_PC_FEMFLYATK3         196
 #define SND_PC_FEMFLYDMG1         197
 
-#define SND_PC_DMGSWD             115// 칼 저급 직접피해          
-#define SND_PC_DMGSWDB            116// 칼 초급 직접피해          
-#define SND_PC_DMGSWDM            117// 칼 중급 직접피해          
-#define SND_PC_DMGSWDH            118// 칼 고급 직접피해          
-#define SND_PC_DMGSWDC            119// 칼 크리티컬 피해          
-#define SND_PC_DMGCHEB            120// 치어스틱 초급 직접피해    
-#define SND_PC_DMGCHEM            121// 치어스틱 중급 직접피해    
-#define SND_PC_DMGCHEH            122// 치어스틱 고급 직접피해    
-#define SND_PC_DMGCHEC            123// 치어스틱 크리티컬 직접피해
-#define SND_PC_DMGWANB            124// 완드 초급 피해            
-#define SND_PC_DMGWANM            125// 완드 중급 피해            
-#define SND_PC_DMGWANH            126// 완드 고급 피해            
-#define SND_PC_DMGWANC            127// 완드 크리티컬 피해        
-#define SND_PC_DMGDARB            180// 암기 초급 직접피해    
-#define SND_PC_DMGDARM            181// 암기 중급 직접피해    
-#define SND_PC_DMGDARH            182// 암기 고급 직접피해    
-#define SND_PC_DMGDARC            183// 암기 크리티컬 직접피해
-#define SND_PC_DMGMARB            184// 마리오넷 초급 직접피해    
-#define SND_PC_DMGMARM            185// 마리오넷 중급 직접피해    
-#define SND_PC_DMGMARH            186// 마리오넷 고급 직접피해    
-#define SND_PC_DMGMARC            187// 마리오넷 크리티컬 직접피해
-#define SND_PC_DMGYOYB            188// 요요 초급 직접피해    
-#define SND_PC_DMGYOYM            189// 요요 중급 직접피해    
-#define SND_PC_DMGYOYH            99// 요요 고급 직접피해    
-#define SND_PC_DMGYOYC            98// 요요 크리티컬 직접피해
-#define SND_PC_DMGBOWB            97// 활 초급 직접피해    
-#define SND_PC_DMGBOWM            96// 활 중급 직접피해    
-#define SND_PC_DMGBOWH            95// 활 고급 직접피해    
-#define SND_PC_DMGBOWC            94// 활 크리티컬 직접피해
-#define SND_PC_DMGSWDTWOB         93// 양손무기 도끼 초급 직접피해    
-#define SND_PC_DMGSWDTWOC         92// 양손무기 도끼 초급 직접피해    
-#define SND_PC_DMGAXETWOB         91// 양손무기 칼 초급 직접피해    
-#define SND_PC_DMGAXETWOC         90// 양손무기 칼 초급 직접피해    
+#define SND_PC_DMGSWD             115// Low-grade sword direct damage
+#define SND_PC_DMGSWDB            116// Beginner sword direct damage
+#define SND_PC_DMGSWDM            117// Intermediate sword direct damage
+#define SND_PC_DMGSWDH            118// Advanced sword direct damage
+#define SND_PC_DMGSWDC            119// Sword critical damage
+#define SND_PC_DMGCHEB            120// Beginner cheer stick direct damage
+#define SND_PC_DMGCHEM            121// Intermediate cheer stick direct damage
+#define SND_PC_DMGCHEH            122// Advanced cheer stick direct damage
+#define SND_PC_DMGCHEC            123// Cheer stick critical direct damage
+#define SND_PC_DMGWANB            124// Beginner wand damage
+#define SND_PC_DMGWANM            125// Intermediate wand damage
+#define SND_PC_DMGWANH            126// Advanced wand damage
+#define SND_PC_DMGWANC            127// Wand critical damage
+#define SND_PC_DMGDARB            180// Beginner throwing weapon direct damage
+#define SND_PC_DMGDARM            181// Intermediate throwing weapon direct damage
+#define SND_PC_DMGDARH            182// Advanced throwing weapon direct damage
+#define SND_PC_DMGDARC            183// Throwing weapon critical direct damage
+#define SND_PC_DMGMARB            184// Beginner marionette direct damage
+#define SND_PC_DMGMARM            185// Intermediate marionette direct damage
+#define SND_PC_DMGMARH            186// Advanced marionette direct damage
+#define SND_PC_DMGMARC            187// Marionette critical direct damage
+#define SND_PC_DMGYOYB            188// Beginner yoyo direct damage
+#define SND_PC_DMGYOYM            189// Intermediate yoyo direct damage
+#define SND_PC_DMGYOYH            99// Advanced yoyo direct damage
+#define SND_PC_DMGYOYC            98// Yoyo critical direct damage
+#define SND_PC_DMGBOWB            97// Beginner bow direct damage
+#define SND_PC_DMGBOWM            96// Intermediate bow direct damage
+#define SND_PC_DMGBOWH            95// Advanced bow direct damage
+#define SND_PC_DMGBOWC            94// Bow critical direct damage
+#define SND_PC_DMGSWDTWOB         93// Two-handed axe beginner direct damage
+#define SND_PC_DMGSWDTWOC         92// Two-handed axe beginner direct damage
+#define SND_PC_DMGAXETWOB         91// Two-handed sword beginner direct damage
+#define SND_PC_DMGAXETWOC         90// Two-handed sword beginner direct damage
 
 
 #define SND_PC_SKILLCASTWPN       130
 #define SND_PC_SKILLCASTLIGHT     131 
-#define SND_PC_SKILLFIREMAGIC1    132 // 파이어계열마법 시전음
+#define SND_PC_SKILLFIREMAGIC1    132 // Fire magic casting sound
 #define SND_PC_SKILLWINDMAGIC     133
 #define SND_PC_SKILLCASTWATER     134
 #define SND_PC_SKILLCASTEARTH     135
 #define SND_PC_MAGICCASTING       136
 #define SND_PC_SKILLFIREMAGIC2    137 
 
-#define SND_ITEM_WPNSWD1          140 // 저급 칼 공격음(휘두르는 소리)         
-#define SND_ITEM_WPNSWD2          141 // 초급 칼 공격음(휘두르는 소리)         
-#define SND_ITEM_WPNSWD3          142 // 중급 칼 공격음(휘두르는 소리)         
-#define SND_ITEM_WPNSWD4          143 // 고급 칼 공격음(휘두르는 소리)         
-#define SND_ITEM_WPNCHE1          144 // 초급 치어스틱 공격음(휘두르는 소리)   
-#define SND_ITEM_WPNCHE2          145 // 중급 치어스틱 공격음(휘두르는 소리)   
-#define SND_ITEM_WPNCHE3          146 // 고급 치어스틱 공격음(휘두르는 소리)   
-#define SND_ITEM_WPNCHE4          147 // 고급 치어스틱 공격음(휘두르는 소리)   
-#define SND_ITEM_WPNDAR1          148 // 암기 초급
-#define SND_ITEM_WPNDAR2          149 // 암기 중급
-#define SND_ITEM_WPNDAR3          150 // 암기 초급
-#define SND_ITEM_WPNDAR4          151 // 암기 중급
-#define SND_ITEM_WPNMAR1          152 // 암기 고급
-#define SND_ITEM_WPNMAR2          153 // 암기 고급
-#define SND_ITEM_WPNMAR3          154 // 마리오넷 초급
-#define SND_ITEM_WPNMAR4          155 // 마리오넷 중급
-#define SND_ITEM_WPNWANB1         156 // 초급 완드 공격음(발사체 발사소리) 일반
-#define SND_ITEM_WPNWANB2         157 // 초급 완드 공격음(발사체 발사소리) 충전
-#define SND_ITEM_WPNWANM1         158 // 중급 완드 공격음(발사체 발사소리) 일반
-#define SND_ITEM_WPNWANM2         159 // 중급 완드 공격음(발사체 발사소리) 충전
-#define SND_ITEM_WPNWANH1         160 // 고급 완드 공격음(발사체 발사소리) 일반
-#define SND_ITEM_WPNWANH2         161 // 고급 완드 공격음(발사체 발사소리) 충전
-#define SND_ITEM_WPNWANAMPLIFY    162 // 완드 충전 소리                        
+#define SND_ITEM_WPNSWD1          140 // Low-grade sword attack (swing sound)
+#define SND_ITEM_WPNSWD2          141 // Beginner sword attack (swing sound)
+#define SND_ITEM_WPNSWD3          142 // Intermediate sword attack (swing sound)
+#define SND_ITEM_WPNSWD4          143 // Advanced sword attack (swing sound)
+#define SND_ITEM_WPNCHE1          144 // Beginner cheer stick attack (swing sound)
+#define SND_ITEM_WPNCHE2          145 // Intermediate cheer stick attack (swing sound)
+#define SND_ITEM_WPNCHE3          146 // Advanced cheer stick attack (swing sound)
+#define SND_ITEM_WPNCHE4          147 // Advanced cheer stick attack (swing sound)
+#define SND_ITEM_WPNDAR1          148 // Beginner throwing weapon
+#define SND_ITEM_WPNDAR2          149 // Intermediate throwing weapon
+#define SND_ITEM_WPNDAR3          150 // Beginner throwing weapon
+#define SND_ITEM_WPNDAR4          151 // Intermediate throwing weapon
+#define SND_ITEM_WPNMAR1          152 // Advanced throwing weapon
+#define SND_ITEM_WPNMAR2          153 // Advanced throwing weapon
+#define SND_ITEM_WPNMAR3          154 // Beginner marionette
+#define SND_ITEM_WPNMAR4          155 // Intermediate marionette
+#define SND_ITEM_WPNWANB1         156 // Beginner wand attack (projectile launch), normal
+#define SND_ITEM_WPNWANB2         157 // Beginner wand attack (projectile launch), charged
+#define SND_ITEM_WPNWANM1         158 // Intermediate wand attack (projectile launch), normal
+#define SND_ITEM_WPNWANM2         159 // Intermediate wand attack (projectile launch), charged
+#define SND_ITEM_WPNWANH1         160 // Advanced wand attack (projectile launch), normal
+#define SND_ITEM_WPNWANH2         161 // Advanced wand attack (projectile launch), charged
+#define SND_ITEM_WPNWANAMPLIFY    162 // Wand charging sound
 #define SND_ITEM_WPNAXE1          163
 #define SND_ITEM_WPNAXE2          164
 #define SND_ITEM_WPNAXE3          165
@@ -134,20 +134,20 @@
 #define SND_ITEM_WPNKNU3          169
 #define SND_ITEM_WPNKNU4          170
 #define SND_ITEM_GNCOLLECTOR      171
-#define SND_ITEM_WPNYOY1          172 // 요요 휘두르기1
-#define SND_ITEM_WPNYOY2          173 // 요요 휘두르기2
-#define SND_ITEM_WPNBOW1          174 // 활 쏘기
-#define SND_ITEM_WPNCASE1         175 // 양수 무기 휘두르기1
-#define SND_ITEM_WPNCASE2         176 // 양수 무기 휘두르기2
-#define SND_ITEM_WPNCASE3         177 // 양수 무기 휘두르기3
-#define SND_ITEM_WPNCASE4         178 // 양수 무기 휘두르기4
-#define SND_ITEM_WPNTWO1          179 // 양손 무기 휘두르기1
-#define SND_ITEM_WPNTWO2          89  // 양손 무기 휘두르기2
-#define SND_ITEM_WPNTWO3          88  // 양손 무기 휘두르기3
-#define SND_ITEM_WPNTWO4          87  // 양손 무기 휘두르기4
+#define SND_ITEM_WPNYOY1          172 // Yoyo swing 1
+#define SND_ITEM_WPNYOY2          173 // Yoyo swing 2
+#define SND_ITEM_WPNBOW1          174 // Bow shot
+#define SND_ITEM_WPNCASE1         175 // Two-handed weapon swing 1
+#define SND_ITEM_WPNCASE2         176 // Two-handed weapon swing 2
+#define SND_ITEM_WPNCASE3         177 // Two-handed weapon swing 3
+#define SND_ITEM_WPNCASE4         178 // Two-handed weapon swing 4
+#define SND_ITEM_WPNTWO1          179 // Two-handed weapon swing 1
+#define SND_ITEM_WPNTWO2          89  // Two-handed weapon swing 2
+#define SND_ITEM_WPNTWO3          88  // Two-handed weapon swing 3
+#define SND_ITEM_WPNTWO4          87  // Two-handed weapon swing 4
 
 
-// 200 ~ 999 마술, 스킬 효과음
+// 200 ~ 999 magic and skill sound effects
 #define SND_PC_SKILLM_FIREBOOMERANG1  200
 #define SND_PC_SKILLM_FIREBOOMERANG2  201
 #define SND_PC_SKILLM_HOTAIR1         202
@@ -279,7 +279,7 @@
 #define SND_PC_SKILLM_BOWSHOT		328
 
 
-// 900 배경 효과음
+// 900 background sound effects
 #define SND_BGAB_WATERFALL            900
 #define SND_BGAB_WINDMILL             901
 #define SND_BGAB_FOUNTAIN             902
@@ -299,20 +299,20 @@
 #define SND_BGAB_BIGFANFAST           916
 
 
-// 950 NPC 효과음 [75%]
+// 950 NPC sound effects [75%]
 #define SND_NPCAB_BOBOKU              950
 #define SND_NPCAB_DWARPET             951
 
-// 1000 ~ 1099 공통사운드
-#define SND_NPC_COMSLUMP1        1000 // 작은크기
-#define SND_NPC_COMSLUMP2        1001 // 중간크기
-#define SND_NPC_COMSLUMP3        1002 // 큰 크기
+// 1000 ~ 1099 common sounds
+#define SND_NPC_COMSLUMP1        1000 // Small size
+#define SND_NPC_COMSLUMP2        1001 // Medium size
+#define SND_NPC_COMSLUMP3        1002 // Large size
 #define SND_NPC_COMSLUMP4        1003
 #define SND_NPC_COMSLUMP5        1004
-#define SND_NPC_COMWHISTLE       1006 // 작은넘 휘슬
-#define SND_NPC_COMWHISTLE2      1007 // 중간넘 휘슬
-#define SND_NPC_COMWHISTLE3      1008 // 큰넘 휘슬
-#define SND_NPC_COMWHISTLE4      1009 // 졸라 큰넘 날아가지 않고 밀리기
+#define SND_NPC_COMWHISTLE       1006 // Small monster whistle
+#define SND_NPC_COMWHISTLE2      1007 // Medium monster whistle
+#define SND_NPC_COMWHISTLE3      1008 // Large monster whistle
+#define SND_NPC_COMWHISTLE4      1009 // Very large monster pushed back without flying away
 
 #define SND_NPC_COMBLUNTSWING    1010
 #define SND_NPC_COMSWING01       1011
@@ -324,7 +324,7 @@
 #define SND_NPC_COMSWING07       1017
 #define SND_NPC_COMSWING08       1018
 #define SND_NPC_COMSWING09       1019
-#define SND_NPC_COMHIT01         1026 // 공격에 의해서 피해받을때 나는 소리
+#define SND_NPC_COMHIT01         1026 // Sound when damaged by attack
 #define SND_NPC_COMHIT02         1027
 #define SND_NPC_COMHIT03         1028
 #define SND_NPC_COMHIT04         1029
@@ -355,14 +355,14 @@
 #define SND_CTRL_ITEMBOXOPEN2    1251
 
 
-// 100 부터 몬스터 관련 효과음
+// Monster sound effects from 100
 #define SND_NPC_BUFFATK1           1300
 #define SND_NPC_BUFFATK2           1301
 #define SND_NPC_BUFFDIE1           1302
-#define SND_NPC_BUFFDIE2           1303 //쿵소리와 함께
-#define SND_NPC_BUFFIDLE1          1304 //몹의 고유소리 있으면 넣고 없으면 무시
+#define SND_NPC_BUFFDIE2           1303 // With a thud
+#define SND_NPC_BUFFIDLE1          1304 // Add monster-specific sound if available; otherwise ignore
 #define SND_NPC_BUFFIDLE2          1305
-#define SND_NPC_BUFFDMG1           1306 //몹의 고유소리 있으면 넣고 없으면 무시
+#define SND_NPC_BUFFDMG1           1306 // Add monster-specific sound if available; otherwise ignore
 #define SND_NPC_BUFFDMG2           1307
 #define SND_NPC_AIBATTATK1         1308
 #define SND_NPC_AIBATTATK2         1309
@@ -508,7 +508,7 @@
 #define SND_NPC_CARDPUPPETDMG2     1449
 #define SND_NPC_CARDPUPPETIDLE1    1450
 #define SND_NPC_CARDPUPPETIDLE2    1451
-#define SND_NPC_DEMIANATK1         1452 // 데미안 
+#define SND_NPC_DEMIANATK1         1452 // Demian
 #define SND_NPC_DEMIANATK2         1453
 #define SND_NPC_DEMIANDIE1         1454
 #define SND_NPC_DEMIANDIE2         1455
@@ -517,7 +517,7 @@
 #define SND_NPC_DEMIANDMG2         1458
 #define SND_NPC_DEMIANIDLE1        1459
 #define SND_NPC_DEMIANIDLE2        1460
-#define SND_NPC_MUSHPANGATK1       1461 // 머슈팡
+#define SND_NPC_MUSHPANGATK1       1461 // Mushpang
 #define SND_NPC_MUSHPANGATK2       1462
 #define SND_NPC_MUSHPANGDIE1       1463
 #define SND_NPC_MUSHPANGDIE2       1464
@@ -526,7 +526,7 @@
 #define SND_NPC_MUSHPANGDMG2       1467
 #define SND_NPC_MUSHPANGIDLE1      1468
 #define SND_NPC_MUSHPANGIDLE2      1469
-#define SND_NPC_ROCKMUSCLEATK1     1470 // 락머슬
+#define SND_NPC_ROCKMUSCLEATK1     1470 // Rockmuscle
 #define SND_NPC_ROCKMUSCLEATK2     1471
 #define SND_NPC_ROCKMUSCLEDIE1     1472    
 #define SND_NPC_ROCKMUSCLEDIE2     1473
@@ -535,7 +535,7 @@
 #define SND_NPC_ROCKMUSCLEDMG2     1476
 #define SND_NPC_ROCKMUSCLEIDLE1    1477
 #define SND_NPC_ROCKMUSCLEIDLE2    1478
-#define SND_NPC_TOMBSTONEBEARERATK1     1479   // 툼스톤베어러
+#define SND_NPC_TOMBSTONEBEARERATK1     1479   // Tombstone Bearer
 #define SND_NPC_TOMBSTONEBEARERATK2     1480
 #define SND_NPC_TOMBSTONEBEARERDIE1     1481    
 #define SND_NPC_TOMBSTONEBEARERDIE2     1482
@@ -544,7 +544,7 @@
 #define SND_NPC_TOMBSTONEBEARERDMG2     1485
 #define SND_NPC_TOMBSTONEBEARERIDLE1    1486
 #define SND_NPC_TOMBSTONEBEARERIDLE2    1487
-#define SND_NPC_STEAMWALKERATK1         1488 // 스팀워커
+#define SND_NPC_STEAMWALKERATK1         1488 // Steamwalker
 #define SND_NPC_STEAMWALKERATK2         1489
 #define SND_NPC_STEAMWALKERDIE1         1490
 #define SND_NPC_STEAMWALKERDIE2         1491
@@ -1181,7 +1181,7 @@
 #define SND_NPC_KIMERADONGROOGY1		 2110
 #define SND_NPC_KIMERADONIDLE1			 2111
 
-// 일본 음성 남성 3001, 여성=남성+500
+// Japanese voices: male 3001, female = male + 500
 #define VOC_M_ONE_CLEANHIT                3001
 #define VOC_M_ONE_BRANDISH                3002
 #define VOC_M_ONE_OVERCUTTER              3003
@@ -1456,20 +1456,20 @@
 #define BGM_IN_FITUP         25
 #define BGM_IN_COMPANY       26
 
-// 추가 전투 음악
+// Additional battle music
 #define BGM_BA_SAINTMORNING  50
 #define BGM_BA_DARKON        51
 
-// 추가 던젼 음악 
+// Additional dungeon music
 #define BGM_DU_INVISIBLE     70
 
-// 추가 필드 뮤직 
+// Additional field music
 #define BGM_FI_FLARIS        120
 #define BGM_FI_SAINTMORNING  121
 #define BGM_FI_DARKON1       122
 #define BGM_FI_DARKON2       123
 
-// 추가 NPC 음악 
+// Additional NPC music
 #define BGM_NPC_HORROR       200
 #define BGM_NPC_HORROR2      201
 #define BGM_NPC_MILD         202

@@ -51,9 +51,9 @@ propQuest "propQuest.inc"
 propQuest "propQuest-RequestBox.inc"
 propQuest "propQuest-Scenario.inc"
 propQuest "propQuest-RequestBox2.inc"
-// 누가 아이디 충돌한 상태로 넣어놓으라고 했어!!!!!!!!!!
-// RequestBox2에 있는 id랑 똑같아서 문제 생겼자나!! 그래서 한시간 동안 삽질했어!!!
-// 누구야 대체!!!!!!
+// Who left conflicting IDs in this file?
+// The ID is identical to one in RequestBox2 and caused a problem; I spent an hour debugging it.
+// Who did this?
 propQuest "propQuest-DungeonandPK.inc" 
 
 

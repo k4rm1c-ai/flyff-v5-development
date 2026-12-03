@@ -20,15 +20,15 @@
 #define MAX_LEVEL				150
 
 //-------------------------------------------------------
-// 직업 번호를 마음대로 바꾸면 안됩니다.
-// 바꾸고 싶으시면 seghope 상담을.. ㅋㅋ
+// Do not change job IDs arbitrarily.
+// Consult seghope before changing them.
 //-------------------------------------------------------
 // Job
 #define JOB_VAGRANT                 0 
 #define MAX_JOBBASE                 1
   
 // Expert
-#define JOB_MERCENARY               1 // 기본 직업들
+#define JOB_MERCENARY               1 // Base jobs
 #define JOB_ACROBAT                 2
 #define JOB_ASSIST                  3
 #define JOB_MAGICIAN                4
@@ -60,13 +60,13 @@
 #define DIS_YOYO                    5 //
 #define DIS_RIFLE                   6 //
 #define DIS_MARIONETTE              7 //
-#define DIS_BOW			    32 // 새로 추가된 것
-// 방어기술군
+#define DIS_BOW			    32 // New additions
+// Defensive skill group
 #define DIS_SHIELD                  8 //
 #define DIS_DANCE                   9 //
 #define DIS_ACROBATIC              10 //
-#define DIS_SUPPORT                23 //머서너리용 보조스킬
-// 마법연계 기술군   
+#define DIS_SUPPORT                23 // Mercenary support skills
+// Magic combination skill group
 #define DIS_HEAL                   11 //
 #define DIS_CHEER                  12 //
 #define DIS_ACTING                 13 //
@@ -76,7 +76,7 @@
 #define DIS_WATER                  17 //
 #define DIS_EARTH                  18 //
 #define DIS_ELECTRICITY            24 //
-// 특수 기술    
+// Special skills
 #define DIS_STRINGDANCE            19 //
 #define DIS_GIGAPUPPET             20 //
 #define DIS_KNUCKLE                21 //
@@ -94,18 +94,18 @@
 
 
 
-// 극단 소속
-#define TRO_MASTER                  0 // 단장
-#define TRO_MEMBERE                 1 // 멤버
+// Party affiliation
+#define TRO_MASTER                  0 // Leader
+#define TRO_MEMBERE                 1 // Member
 
-// 길드소속
-#define GUD_MASTER                  0 // 마스터
-#define GUD_KINGPIN                 1 // 킹핀
-#define GUD_CAPTAIN                 2 // 캡틴
-#define GUD_SUPPORTER               3 // 서포터
-#define GUD_ROOKIE                  4 // 루키
+// Guild affiliation
+#define GUD_MASTER                  0 // Master
+#define GUD_KINGPIN                 1 // Kingpin
+#define GUD_CAPTAIN                 2 // Captain
+#define GUD_SUPPORTER               3 // Supporter
+#define GUD_ROOKIE                  4 // Rookie
 
-// 일반 기술 종류.... 캐릭터 내부에 저장되지 않음
+// General skill types; not stored in the character.
 #endif
 /*
 #ifndef __DEFINE_JOB
@@ -123,12 +123,12 @@
 #define MAX_PRO_LEVEL               30
 
 // Job
-#define JOB_MERCENARY               0 // 기본 직업들
+#define JOB_MERCENARY               0 // Base jobs
 #define JOB_ACROBAT                 1
 #define JOB_ASSIST                  2
 #define JOB_MAGICIAN                3
 #define JOB_ENGINEER                4
-#define JOB_VAGRANT                 5 // 더미 직업
+#define JOB_VAGRANT                 5 // Dummy job
 #define MAX_JOBBASE                 5
   
 // Expert
@@ -145,16 +145,16 @@
 #define MAX_EXPERT                  15
 
 // Professional
-#define JOB_KNIGHT                  16 // 무예가 전문직
+#define JOB_KNIGHT                  16 // Martial artist professional job
 #define JOB_BABARIAN                17
 #define JOB_DANCER                  18
-#define JOB_JESTER                  19 // 퍼포머 전문직
+#define JOB_JESTER                  19 // Performer professional job
 #define JOB_STARGAZER               20
 #define JOB_ACCOUNTER               21
-#define JOB_RAIDEN                  22 // 인터세서 전문직
+#define JOB_RAIDEN                  22 // Intercessor professional job
 #define JOB_OVERCASTER              23
 #define JOB_DOPPLER                 24
-#define JOB_STRINGMASTER            25 // 잭박스 전문직
+#define JOB_STRINGMASTER            25 // Jackbox professional job
 #define MAX_PROFESSIONAL            26 
 #define MAX_JOB                     26 
 
@@ -171,12 +171,12 @@
 #define DIS_THROWING                8 //
 #define DIS_PISTOL                  9 //
 #define DIS_RIFLE                  10 //
-// 방어기술군
+// Defensive skill group
 #define DIS_SHIELD                 11 //
 #define DIS_PARRY                  12 //
 #define DIS_ACROBAT                13 //
 
-// 마법연계 기술군   
+// Magic combination skill group
 #define DIS_DIVINEPOWER            14 //
 #define DIS_HEAL                   15 //
 #define DIS_ASTROLOGY              16 //
@@ -186,7 +186,7 @@
 #define DIS_DARK                   20 //
 #define DIS_WATER                  21 //
 #define DIS_EARTH                  22 //
-// 특수 기술    
+// Special skills
 #define DIS_CHEER                  23 //
 #define DIS_PROPERTIES             24 //
 #define DIS_TAMING                 25 //
@@ -196,6 +196,6 @@
 #define DIS_MARIONETTE             29 //
 #define DIS_STRINGDANCE            30 //
 
-// 일반 기술 종류.... 캐릭터 내부에 저장되지 않음
+// General skill types; not stored in the character
 #endif
 */

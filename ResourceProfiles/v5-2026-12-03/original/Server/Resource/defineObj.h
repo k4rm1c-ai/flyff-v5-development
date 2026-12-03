@@ -27,6 +27,7 @@
 #define CI_DUDKWARP2						  43
 #define CI_DUDKWARP3						  44
 #define CI_DUDKWARP4						  45
+#define CI_EXPBOX					  46
 
 
 
@@ -114,9 +115,9 @@
 #define XI_ITEM_WAND_ATK4                       103
 #define XI_ITEM_COLLECT                         104
 
-//Flight(비행 아이템 획득 대체자)
+// Flight (substitute for obtaining flying item)
 #define XI_FLIGHT_PROXITOR			105
-//상용화 아이템 상태변화형 효과
+// Commercial item state-changing effect
 #define XI_SYS_REMOVE01				106
 #define XI_SYS_EXPAN01				107
 #define XI_SYS_EXCHAN01				108
@@ -482,7 +483,7 @@
 #define XI_SKILL_RAG_SUP_NATURE02		578
 #define XI_SKILL_RAG_BOW_TRIPLESHOT03		579
 
-//아크로뱃 요요 날라가는 이펙트
+// Acrobat flying yoyo effect
 #define XI_ITEM_YOYO_ATK2			582			
 #define XI_ITEM_YOYO_ATK3			583
 #define XI_ITEM_YOYO_ATK4			584
@@ -505,7 +506,7 @@
 #define XI_ITEM_YOYO_ATK21			601
 #define XI_ITEM_YOYO_ATK22			602
 
-//애로우 레인 추가 이펙트
+// Additional Arrow Rain effect
 #define XI_SKILL_RAG_BOW_ARROWRAIN		603
 #define XI_SKILL_RAG_BOW_ARROWRAIN01		604
 
@@ -570,13 +571,13 @@
 #define XI_NAT_MAGICBOMB01					1090
 #define XI_NAT_MAGICBOMB02					1091
 #define XI_NAT_MAGICBOMB03					1092
-//상용화 아이템 관상형 효과
+// Commercial decorative item effect
 #define XI_NAT_ROCKET01			     1093
 #define XI_NAT_HEART01			     1094
 #define XI_NAT_WINGANGEL01                   1095
 #define XI_NAT_WASTART01		     1096
 #define XI_NAT_TWISTER01	             1097
-//발렌타인 이벤트용 효과
+// Valentine event effect
 #define XI_NAT_CUPITSTART01		     1098
 #define XI_NAT_ROCKET02				 1099
 
@@ -610,19 +611,19 @@
 #define XI_NPCSP1RANBALL                     1616
 #define XI_NPCSP1RANBOOM                     1617
 #define XI_NPCSP1RANSPARK                    1618
-//라이젬 마법진 이펙트
+// Ragem magic circle effect
 #define XI_NPCRISEMSIGN			     1619
 
 #define XI_GEN_PVP_FLAG01                    1700
 
-//2차 전직 퀘스트 효과
+// Second job change quest effect
 #define XI_SYS_HEROMARK01                    1701 
 #define XI_SYS_HEROMARK02		     1702	
 #define XI_SYS_HEROMARK03                    1703
 #define XI_SYS_HEROMARK04                    1704
 #define XI_SYS_HEROMARK05                    1705
 #define XI_SYS_HEROMARK06                    1706
-//데카네스 던전용 컨트롤러 이펙트
+// Dekanes dungeon controller effect
 #define XI_CTR_EGGEFFECT1                    1707
 #define XI_CTR_EGGEFFECT2                    1708
 #define XI_CTR_EGGEFFECT3                    1709
@@ -631,15 +632,15 @@
 #define XI_CTR_EGGEFFECT6                    1712
 #define XI_CTR_EGGEFFECT7                    1713
 
-//인첸트용 이펙트
+// Enchant effect
 #define XI_INT_SUCCESS			     1714
 #define XI_INT_FAIL			     1715
 #define XI_INT_INCHANT			     1716
-//응원 관련 이펙트
+// Cheer effect
 #define XI_CHEERSENDEFFECT			         1717
 #define XI_CHEERRECEIVEEFFECT			     1718
 
-//세트 아이템 효과
+// Set item effect
 #define XI_GEN_ITEM_SETITEM03		     1719
 #define XI_GEN_ITEM_SETITEM04		     1720
 #define XI_GEN_ITEM_SETITEM05		     1721
@@ -828,9 +829,9 @@
 #define MI_MUSHPANG2                          97
 #define MI_MUSHPANG3                          98
 #define MI_MUSHPANG4                          99
-#define MI_PUKEPUKE5                         100 //독도이벤트용 몬스터
-#define MI_BANG5                             101 //독도이벤트용 몬스터
-#define MI_ROCKMUSCLE5                       102 //독도이벤트용 몬스터
+#define MI_PUKEPUKE5                         100 // Dokdo event monster
+#define MI_BANG5                             101 // Dokdo event monster
+#define MI_ROCKMUSCLE5                       102 // Dokdo event monster
 #define MI_TOTEMIA1                          103
 #define MI_TOTEMIA2                          104
 #define MI_TOTEMIA3                          105
@@ -841,34 +842,34 @@
 #define MI_STEAMWALKER4                      110
 #define MI_AIBATT5                           111
 
-#define MI_DEMIAN5                           196 // 050628 몬스터습격이벤트용 드랍제한 없음
-#define MI_KEAKOON5                          197 // 050628 몬스터습격이벤트용 드랍제한 없음
-#define MI_MUFFRIN5                          198 // 050628 몬스터습격이벤트용 드랍제한 없음
+#define MI_DEMIAN5                           196 // 050628 monster attack event, no drop restriction
+#define MI_KEAKOON5                          197 // 050628 monster attack event, no drop restriction
+#define MI_MUFFRIN5                          198 // 050628 monster attack event, no drop restriction
 #define MI_MRPUMPKIN5                        199
 #define MI_INFO_PENG                         200
 #define MI_DWARPET                           201
-#define MI_DWARPETMAS                        202 // 운영자 NPC - 마스터 드워펫
-#define MI_CROWNIBLIS                        203 // 운영자 NPC - 이블리스
-#define MI_CROWNSHADE                        204 // 운영자 NPC - 이블리스
-#define MI_CROWNBUBBLE                       205 // 운영자 NPC - 이블리스
+#define MI_DWARPETMAS                        202 // Administrator NPC - Master Dwarpet
+#define MI_CROWNIBLIS                        203 // Administrator NPC - Iblis
+#define MI_CROWNSHADE                        204 // Administrator NPC - Iblis
+#define MI_CROWNBUBBLE                       205 // Administrator NPC - Iblis
 #define MI_ZOMBIGER5                         206
 
 
-// 플라리스 NPC
+// Flaris NPC
 #define MI_MAFL_LOSHA                        210
 #define MI_MAFL_BOBOKU                       211
 #define MI_MAFL_JURIA                        212
 #define MI_MAFL_LUI                          213
 #define MI_MAFL_MARCHE                       214
 
-// 세인트모닝 추가 NPC
+// Additional Saint Morning NPC
 #define MI_MASA_BULROX                       215
 #define MI_MASA_TINA                         216
 #define MI_MASA_KARIN                        217
 #define MI_MASA_MARTIN                       218
 #define MI_MASA_BILL                         219
 
-// 다콘 NPC
+// Darkon NPC
 #define MI_NPC_RHINE			     220
 #define MI_NPC_STIMA			     221
 #define MI_NPC_PHACHAM			     222
@@ -882,19 +883,19 @@
 #define MI_MADA_ESHYLOP			     230
 #define MI_MADA_REMINE	  		     231
 
-// 의뢰소 NPC
+// Request office NPC
 #define MI_MADA_UNKNOWN               232
 #define MI_MADA_AGENT                 233
 
-//2차 전직 퀘스트 NPC
+// Second job change quest NPC
 #define MI_MADA_GUARDIAN             	     234
 #define MI_MAMA_ANCIMYS	              	     235
 
-//크리스마스 이벤트용 NPC
+// Christmas event NPC
 #define MI_MAFL_SANTA	              	     236
 #define MI_MAFL_PRIST	 		     237
 
-//세인트모닝 신규 몬스터
+// New Saint Morning monster
 #define MI_VOLT1                             112
 #define MI_VOLT2                             113
 #define MI_VOLT3                             114
@@ -1010,13 +1011,13 @@
 #define MI_JACKTHEHAMMER3                    554
 #define MI_JACKTHEHAMMER4                    555
 
-//자원몬스터
+// Resource monster
 #define MI_MINECATCHER               	     556
 #define MI_ERONSCATCHER               	     557
 #define MI_KRASECCATCHER               	     558
 #define MI_GURUCATCHER               	     559
 
-//다콘 2 몬스터
+// Darkon 2 monster
 #define MI_NUCTUVEHICLE1	             560
 #define MI_NUCTUVEHICLE2	             561
 #define MI_NUCTUVEHICLE3	             562
@@ -1034,7 +1035,7 @@
 #define MI_ZOMBIGER3		             575
 #define MI_ZOMBIGER4		             576
 
-//추가 극단 사냥용 몬스터 
+// Additional party hunting monster
 #define MI_FLYBAT1		             577
 #define MI_FLYBAT2		             578
 #define MI_FLYBAT3		             579
@@ -1115,7 +1116,7 @@
 #define MI_KERN3              652
 #define MI_KERN4              653
 
-//던전용 몬스터
+// Dungeon monster
 #define MI_DUFEFERN1                            654
 #define MI_DUFEFERN2                            655
 #define MI_DUFEFERN3                            656
@@ -1128,19 +1129,19 @@
 
 
 
-//2차 전직 퀘스트 몬스터
+// Second job change quest monster
 #define MI_GUARDMON1         663
 
-//플라리스 던전 보스 몬스터
+// Flaris dungeon boss
 #define MI_WORMVEDUQUE                              664
 #define MI_SERUSURIEL                               665
 #define MI_VICEVEDUQUE                              666
-//경비병 npc
+// Guard NPC
 #define MI_GUARDIAN                                 667
 #define MI_CHAOGUARDIAN                             668
 #define MI_NPC_REWARD					 		    669
 
-//p.k존용 몬스터
+// PK zone monster
 #define MI_PK_WAGSAAC					 		    670
 #define MI_PK_MRPUMPKIN					 		    671
 #define MI_PK_GIGGLEBOX 					 		672
@@ -1159,15 +1160,15 @@
 #define MI_PK_SHUHAMMA 				 		        685
 #define MI_PK_GLAPHAN				 		        686
 
-//1차 전직 퀘스트 Mob
+// First job change quest monster
 #define MI_SHURAITURE		687	     			    	
 
-//2차 전직 퀘스트 Mob
+// Second job change quest monster
 #define MI_REN		688
 #define MI_SISIF	689
 #define MI_RUBO		690
 
-//데카네스 던전용 퀘스트 몬스터 
+// Dekanes dungeon quest monster
 #define MI_DU_DKKEAKOON1					 		691
 #define MI_DU_DKKEAKOON2					 		692
 #define MI_DU_DKKEAKOON3					 		693
@@ -1201,10 +1202,74 @@
 
 #define MI_PET_LAWOLF					 			720
 #define MI_PET_AIBATT								721
+#define MI_PET_LOOT_BASQUE	811
+#define MI_PET_LOOT_CRANEMACHINERY	812
+#define MI_PET_LOOT_DUMBBULL	813
+#define MI_PET_LOOT_ELDERGUARD	814
+#define MI_PET_LOOT_GARBAGEPIDER	815
+#define MI_PET_LOOT_KEAKOON	816
+#define MI_PET_LOOT_REDMANTIS	817
+#define MI_PET_LOOT_FLBYRIGEN	818
+#define MI_PET_LOOT_SCOPICON	819
+#define MI_PET_LOOT_TOMBSTONEBEARER	820
+#define MI_PET_LOOT_ROCKEPELLER	821
+#define MI_PET_LOOT_NUCTUVEHICLE	822
+#define MI_PET_LOOT_CARRIERBOMB	823
+#define MI_PET_LOOT_DU_DKKEAKOON	824
+#define MI_PET_LOOT_DU_DKROACHFL	825
+#define MI_PET_LOOT_DU_DKTRILLIPY	826
+#define MI_PET_LOOT_DU_DKKIMERADON	827
+#define MI_PET_LOOT_BANG	792
+#define MI_PET_LOOT_BUCROW	793
+#define MI_PET_LOOT_FEFERN	794
+#define MI_PET_LOOT_NYANGNYANG	795
+#define MI_PET_LOOT_WAGSAAC	796
+#define MI_PET_LOOT_BURUDENG	754
+#define MI_PET_LOOT_CARDPUPPET	755
+#define MI_PET_LOOT_DORIDOMA	756
+#define MI_PET_LOOT_DUMP	757
+#define MI_PET_LOOT_FLYBAT	758
+#define MI_PET_LOOT_GIGGLEBOX	759
+#define MI_PET_LOOT_GLAPHAN	760
+#define MI_PET_LOOT_GONGURY	761
+#define MI_PET_LOOT_GREEMONG	762
+#define MI_PET_LOOT_GRRR	763
+#define MI_PET_LOOT_HOBO	764
+#define MI_PET_LOOT_HOPPRE	765
+#define MI_PET_LOOT_IREN	766
+#define MI_PET_LOOT_JACKTHEHAMMER	767
+#define MI_PET_LOOT_KERN	768
+#define MI_PET_LOOT_MIA	769
+#define MI_PET_LOOT_MOTHBEE	770
+#define MI_PET_LOOT_MRPUMPKIN	771
+#define MI_PET_LOOT_MUFFRIN	772
+#define MI_PET_LOOT_MUSHPANG	773
+#define MI_PET_LOOT_MUSHPOIE	774
+#define MI_PET_LOOT_NAUTREPY	775
+#define MI_PET_LOOT_NUTTYWHEEL	776
+#define MI_PET_LOOT_PEAKYTURTLE	777
+#define MI_PET_LOOT_PRANKSTER	778
+#define MI_PET_LOOT_PUKEPUKE	779
+#define MI_PET_LOOT_RISEM	780
+#define MI_PET_LOOT_ROCKMUSCLE	781
+#define MI_PET_LOOT_SHUHAMMA	782
+#define MI_PET_LOOT_STEAMWALKER	783
+#define MI_PET_LOOT_STEELKNIGHT	784
+#define MI_PET_LOOT_SYLIACA	785
+#define MI_PET_LOOT_TOTEMIA	786
+#define MI_PET_LOOT_TRANGFOMA	787
+#define MI_PET_LOOT_VOLT	788
+#define MI_PET_LOOT_WATANGKA	789
+#define MI_PET_LOOT_WHEELEM	790
+#define MI_PET_LOOT_ZOMBIGER	791
+#define MI_PET_LOOT_DEMIAN	752
+#define MI_PET_LOOT_DRILLER	753
+#define MI_PET_LOOT_ANTIQUERY	750
+#define MI_PET_LOOT_BOO	751
 #define MI_PET_LEYENA								722
 #define MI_PET_LUIA									723
 #define MI_PET_LASTINDEX							749
-// 펫 749까지 사용
+// Pets use IDs through 749
 
 
 // Region
@@ -1214,5 +1279,6 @@
 #define RI_REVIVAL                           13
 #define RI_STRUCTURE                         14
 #define RI_PLACE                             15
+#define MI_PET_LOOT_POPCRANK	797
 #endif  
   

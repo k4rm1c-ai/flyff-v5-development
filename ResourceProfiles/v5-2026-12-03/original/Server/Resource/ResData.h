@@ -443,6 +443,7 @@
 #define APP_COMMUNICATION_CHAT          1014
 #define APP_COMMUNICATION_MESSAGE       1015
 #define APP_COMMUNICATION_EMAIL         1016
+#define APP_CHAT_LOG                    1018
 #define APP_COMMUNICATION_BBS           1017
 #define APP_FIND_PEOPLE                 1020
 #define APP_FILD_GUILD                  1021
@@ -893,5 +894,6 @@
 #define WIDC_CUSTOM18                   1156
 #define WIDC_RADIO12                    1158
 #define WIDC_RADIO13                    1159
+#define WIDC_EVENT                      1160
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef __DEFINE_TEXT
 #define __DEFINE_TEXT
 
-// Applet 타이틀 
+// Applet title
 
 #define TID_BLANK                       0
      
@@ -89,18 +89,18 @@
 #define TID_APP_CHARACTER_BASE         158
 #define TID_APP_CHARACTER_DETAIL       159
 #define TID_APP_CHARACTER_JOB          160
-//상용화 ITEM 시스템 아이콘
+// Commercial item system icons
 #define TID_APP_COMMITEM	       161
 #define TID_APP_ITEMMALL	       162
 #define TID_APP_ITEMTIME	       163	
-//대만 요청 GMHELP 시스템
+// GMHELP system requested by Taiwan
 #define TID_APP_GMHELP		       164
 
 #define TID_APP_POST_SEND		   165
 #define TID_APP_POST_RECEIVE	   166
 
 
-// Applet 툴팁 
+// Applet tooltip
 #define TID_TIP_NAVIGATOR              201
 #define TID_TIP_STATUS                 202
 #define TID_TIP_INVENTORY              203
@@ -172,11 +172,11 @@
 #define TID_TIP_ADMIN                  327
 
 #define TID_TIP_BEAUTY_SHOP            330
-//상용화 ITEM 시스템 아이콘 설명 메시지
+// Commercial item system icon descriptions
 #define TID_TIP_ITEMMALL	       331
 #define TID_TIP_ITEMTIME               332
 
-// 시스템 메시지
+// System messages
 
 #define TID_SYS_STARTGAME              400
 #define TID_SYS_ENDGAME                401
@@ -187,7 +187,7 @@
 #define TID_NAME_DWARPET               493
 #define TID_NAME_DWARPETMAS            494
 
-// 이벤트 메시지
+// Event messages
 #define TID_EVE_CHGJOB                 500
 #define TID_EVE_STARTJOB1              501
 #define TID_EVE_ENDJOB1                502
@@ -197,25 +197,25 @@
 #define TID_EVE_ENDQUEST               506
 #define TID_EVE_CANCELQUEST            507
 
-//학교 대항전 이벤트 메시지
+// School competition event messages
 #define TID_SBEVE_SBWAIT	       508
-#define TID_SBEVE_SBSTART	       509 //배틀존 이동
+#define TID_SBEVE_SBSTART	       509 // Move to battle zone
 #define TID_SBEVE_SBEND		       510
 #define TID_SBEVE_NOTUSEITEM           511		       
 #define TID_SBEVE_DEADNOTCHAT          512
 #define TID_SBEVE_VIEWNOTCHAT	       513 
-#define TID_SBEVE_SBRESULT             514 //종료상태에서의 생존자수 출력 정보
+#define TID_SBEVE_SBRESULT             514 // Display survivor count at end
 #define TID_SBEVE_SBREADY	       515
-#define TID_SBEVE_SBSTAY	       516 //대기상태에서의 참여자수 출력 정보
-#define TID_SBEVE_SBREALTIME           517 //실시간 생존자수 출력 정보
-#define TID_SBEVE_SBSTART2	       518 //대전 시작
-#define TID_SBEVE_SBMOVE               519 //배틀존 이동(테스트용)
-#define TID_SBEVE_SBBATTLE             520 //대전 시작  (테스트용)
-#define TID_SBEVE_SBJOIN	       521 //서버 대항전 참가 확인 메시지
-#define TID_SBEVE_SBNJOIN	       522 //서버 대항전 참가 시간 체크 메시지
+#define TID_SBEVE_SBSTAY	       516 // Display participant count while waiting
+#define TID_SBEVE_SBREALTIME           517 // Real-time survivor count
+#define TID_SBEVE_SBSTART2	       518 // Start match
+#define TID_SBEVE_SBMOVE               519 // Move to battle zone (test)
+#define TID_SBEVE_SBBATTLE             520 // Start match (test)
+#define TID_SBEVE_SBJOIN	       521 // Server competition participation confirmation
+#define TID_SBEVE_SBNJOIN	       522 // Server competition participation time check
 
 
-// 게임 메시지 
+// Game messages
 #define TID_GAME_LEVELUP               601
 #define TID_GAME_DEATH                 602
 #define TID_GAME_STRUP                 603
@@ -322,8 +322,8 @@
 #define TID_GAME_NPC		      2302
 #define TID_GAME_MONSTER	      2303
 
-// 주의!! 이 부분에 추가할 때는 해당 아이디도 입력해야함.
-// 텍스트는 defineNeuz.h의 순서와 일치해야함.
+// Warning: add corresponding ID when adding entries here
+// Text order must match defineNeuz.h
 #define TID_MMI_DIALOG                 700 
 #define TID_MMI_QUEST                  701
 #define TID_MMI_TRADE                  702 
@@ -344,13 +344,13 @@
 #define TID_MMI_RANK_WAR	       717
 #define TID_MMI_RANK_INFO	       718
 #define TID_MMI_UPGRADE		       719
-#define TID_MMI_CHANGEELEM             720 // 상용아이템 메뉴
-#define TID_MMI_INPUT_REWARD           721 // 현상금 걸기
-#define TID_MMI_SHOW_REWARD	       722 // 현상금 보기
-#define TID_MMI_PIERCING	       723 // 피어싱
-#define TID_MMI_QUERYEQUIP		   724 // 살펴보기
-#define TID_MMI_POST			   725 // 우편함
-// 길드신청 관련
+#define TID_MMI_CHANGEELEM             720 // Commercial item menu
+#define TID_MMI_INPUT_REWARD           721 // Place bounty
+#define TID_MMI_SHOW_REWARD	       722 // View bounty
+#define TID_MMI_PIERCING	       723 // Piercing
+#define TID_MMI_QUERYEQUIP		   724 // Inspect
+#define TID_MMI_POST			   725 // Mailbox
+// Guild application
 #define TID_MMI_GUILDWAR_APP			   726 
 #define TID_MMI_GUILDWAR_STATE			   727 
 #define TID_MMI_GUILDWAR_CANCEL			   728 
@@ -636,7 +636,7 @@
 #define TID_GAME_TAGSEND                1200
 #define TID_GAME_MSGMAXUSER             1201
 #define TID_GAME_MSGINVATECOM           1202
-//스킬 사용 상태
+// Skill usage state
 #define TID_GAME_SKILL_SELF             1203 
 #define TID_GAME_SKILL_MATE             1204
 /////////////////////////////////////////////
@@ -653,7 +653,7 @@
 #define TID_GAME_MSGERREFUSE            1215
 #define TID_GAME_SHOUTAGREE             1216
 #define TID_GAME_SHOUTREFUSE            1217
-// 극단 PvP용 메시지
+// Party PvP messages
 #define TID_GAME_PPVP_LEAVE             1218
 #define TID_GAME_PPVP_ADDPARTY          1219
 #define TID_GAME_PPVP_CHANGELEADER      1220
@@ -666,12 +666,12 @@
 #define TID_GAME_PPVP_LOSE              1227
 #define TID_GAME_PPVP_STARTEDPPVP       1228
 #define TID_GAME_PARTYNOTEXMEMBER       1229
-//확인 요청 제한
+// Confirmation request limit
 #define TID_GAME_YETTRADE		1230
 #define TID_GAME_YETFRIEND		1231
 #define TID_GAME_YETPARTY		1232
 #define TID_GAME_YETDUAL		1233
-//메신저 자가 서버 정보
+// Messenger own server information
 #define TID_GAME_TOOLTIP_MESS		1234
 
 #define TID_GAME_TOOLTIP_GUILDINFO      1235
@@ -819,7 +819,7 @@
 #define TID_TOOLTIP_JUMPING             1375
 #define TID_TOOLTIP_AIRJUMP             1376
 #define TID_TOOLTIP_STR                 1377
-//상용화 아이템 Tool Tip
+// Commercial item tooltip
 #define TID_TOOLTIP_DATE                1378
 #define TID_TOOLTIP_USE                 1379
 #define TID_TOOLTIP_ITEMTIME            1380
@@ -910,7 +910,7 @@
 #define TID_DIAG_0073                  2072
 #define TID_DIAG_0074                  2073
 #define TID_DIAG_0075                  2074
-//추가 부분////////////////////////////////////////////
+// Additional section
 #define TID_DIAG_0076                  2075
 #define TID_DIAG_0077                  2076
 #define TID_DIAG_0078                  2077
@@ -921,9 +921,9 @@
 #define TID_DIAG_0083                  2082
 #define TID_DIAG_0084                  2083
 #define TID_DIAG_0085                  2084
-//상점 거래 Dialog
-#define TID_DIAG_0086                  2085 //상점 거래중 개수 이상 메시지
-#define TID_DIAG_0087                  2086 //개인 상점 거래 중 개수 이상 메시지
+// Shop trade dialog
+#define TID_DIAG_0086                  2085 // Excess quantity message during shop trade
+#define TID_DIAG_0087                  2086 // Excess quantity message during private shop trade
 #define TID_DIAG_NOCHARGING            2087
 #define TID_DIAG_EXPIRY                2088
 #define TID_DIAG_DBERROR1              2089
@@ -933,10 +933,10 @@
 #define TID_DIAG_EXPIRYTIME            2093
 #define TID_DIAG_EXPIRYDAYMIN          2094
 
-//상용화 아이템 DIAG
+// Commercial item DIAG
 #define TID_DIAG_COMMITEM_DATE         2095
 
-//상용화 아이템 GAME
+// Commercial item GAME
 #define TID_GAME_LIMITED_USE           2096
 #define TID_GAME_NOTTRADE	       2097
 #define TID_GAME_NOTDROP               2098
@@ -944,7 +944,7 @@
 #define TID_GAME_BATTLE_NOTTRADE       2099
 #define TID_GAME_BATTLE_NOTFRIEND      2100
 
-//재련 
+// Refining
 #define TID_UPGRADE_COST			2200 
 #define TID_UPGRADE_SUPPORTM	     		2201
 #define TID_UPGRADE_SUCCESSRATE	     		2202
@@ -957,7 +957,7 @@
 #define TID_UPGRADE_CANCLE			2209
 #define TID_UPGRADE_MAXOVER			2210
 
-//속성카드 레벨
+// Element card level
 #define TID_ELEMENT_FIRECARD			2211
 #define TID_ELEMENT_WATERCARD			2216
 #define TID_ELEMENT_ELECTRICITYCARD		2221
@@ -967,7 +967,7 @@
 
 #define TID_COLLECT_EMPTY			2236
 
-//속성 레벨
+// Element level
 #define TID_UPGRADE_FIRE			2237
 #define TID_UPGRADE_WATER			2238
 #define TID_UPGRADE_ELECTRICITY			2239
@@ -1035,7 +1035,7 @@
 #define TID_GAME_FAST				2347
 #define TID_GAME_VERYFAST			2348
 
-//퀘스트 다이어리
+// Quest diary
 #define TID_GAME_NORQUEST		        2349
 #define TID_GAME_SCEQUEST			2350
 #define TID_GAME_REQQUEST			2351
@@ -1063,7 +1063,7 @@
 #define TID_GAME_SKILLLEVEL			2370
 #define TID_GAME_BASESKILLLEVEL			2371
 #define TID_TIP_RESKILLPOINT_ALERT2		2372
-//상용화 2차분 GAME 메시지
+// Second commercial batch game messages
 #define TID_GAME_REMOVEELEMENT                  2373
 #define TID_GAME_NOTEQUALELEM                   2374
 #define TID_GAME_NOTELEMENT                     2375
@@ -1078,10 +1078,10 @@
 #define TID_RESKILLPOINT_CONTROL2		2385
 #define TID_RESKILLPOINT_NOTDIALOG		2386
 
-//게임내 걷기 / 뛰기 메세지
+// In-game walking/running messages
 #define TID_GAME_WALK				2398
 #define TID_GAME_RUN 				2399
-//스킬 사용시 필요아이템 요구 메세지
+// Required item message for skill use
 #define TID_TIP_NEEDSKILLITEM			2400 
 
 #define TID_CHANGEFACE_ONE			2401
@@ -1091,16 +1091,16 @@
 
 #define TID_ERROR_NOFLY				2405
 
-//아이템 박스 관련 메세지
+// Item box messages
 #define TID_ITEMBOX_MESSAGE1			2406
 #define TID_ITEMBOX_MESSAGE2			2407
 #define TID_ITEMBOX_MESSAGE3			2408
 #define TID_ITEMBOX_MESSAGE4			2409
 #define TID_ITEMBOX_MESSAGE5			2410
-//코스트
+// Cost
 #define TID_GAME_TOOLTIP_COST2			2411
 #define TID_GAME_TOOLTIP_SHELLCOST2		2412
-//스킬 재분배
+// Skill redistribution
 #define TID_GAME_NOTUSESKILL			2413
 #define TID_GAME_LIMITFP			2414
 
@@ -1110,7 +1110,7 @@
 #define TID_GAME_TOOLTIP_MOTION                 2418
 #define TID_GAME_TOOLTIP_EMOTICON               2419
 #define TID_GAME_GAME_RESETTING                 2420
-//명성 호칭 추가
+// Additional fame titles
 #define TID_GAME_MER_FAME06             2421
 #define TID_GAME_MER_FAME07             2422
 #define TID_GAME_MER_FAME08             2423
@@ -1136,7 +1136,7 @@
 #define TID_GAME_ACR_FAME08             2443
 #define TID_GAME_ACR_FAME09             2444
 #define TID_GAME_ACR_FAME10             2445
-//P.K 시스템 관련
+// PK system related
 #define TID_PK_DEATH_MESSAGE1           2446
 #define TID_PK_DEATH_MESSAGE2           2447
 #define TID_PK_ITEM_MESSAGE1		2448 
@@ -1157,7 +1157,7 @@
 #define TID_FRS_MOVE2   	       2462
 #define TID_FRS_DELETE                 2463
 #define TID_FRS_BLOCKRESTORE           2464
-//p.k시스템
+// PK system
 #define TID_PK_REWARD_NO               2465
 #define TID_PK_POINT_SHOW               2466
 #define TID_PK_WASTE_SHOW               2467
@@ -1166,11 +1166,11 @@
 #define TID_PK_COMBAT_END               2470
 #define TID_PK_TIME_END                 2471
 #define TID_GAME_TOOLTIP_BLOCK 		2472
-#define	TID_GAME_REQ_DARK		2473  //다크일루전 상태가 아닙니다.
-#define TID_GAME_NEVERKILLSTOP		2474  //다크일루전을 시전할 수 없습니다.
-//퀘스트 아이템 경고
+#define	TID_GAME_REQ_DARK		2473  // Not in Dark Illusion state
+#define TID_GAME_NEVERKILLSTOP		2474  // Cannot cast Dark Illusion
+// Quest item warning
 #define TID_GAME_QUEITMWARNING		2475
-//p.k시스템
+// PK system
 #define TID_PK_POINT_SAME               2476
 #define TID_PK_POINT_DIFFER             2477
 #define TID_PK_REWARD_NO2               2478
@@ -1180,7 +1180,7 @@
 #define TID_PK_INPUT_TIMEWARN           2482
 
 #define TID_TOOLTIP_COOLTIME			2483
-//p.k시스템 2630까지
+// PK system through 2630
 #define TID_PK_BLINK_LIMIT              2484
 #define TID_PK_STAND_LIMIT              2485
 #define TID_PK_PARTY_LIMIT              2486
@@ -1199,7 +1199,7 @@
 #define TID_PK_LEVEL_GAP				2499
 
 
-// 2500부터 
+// From 2500
 #define TID_GAME_YES					2500
 #define TID_GAME_NO  					2501
 #define TID_GAME_CANCEL					2502
@@ -1246,7 +1246,7 @@
 #define TID_QUEST_COMPLETED             2543 
 #define TID_QUEST_FAILURE               2544 
 #define TID_QUEST_DISQUISE_NOTFLY		2545
-// 2600까지 예약
+// Reserved through 2600
 #define TID_PK_SAFETY_NO		2601
 #define TID_PK_SAME_NO			2602
 #define TID_PK_CHANGEJOB_NO		2603
@@ -1258,7 +1258,7 @@
 #define TID_PK_MARKETNOUSE              2609
 #define TID_LIMIT_CHANGEJOBLEVEL	2610
 #define TID_GAME_TOOLTIP_BLOCKRANGE	2611
-//상용 아이템 3차분
+// Third commercial item batch
 #define TID_GAME_CHANGENAME		2612
 #define TID_GAME_CHANGECLASS		2613
 #define TID_GAME_GETKARMA		2614
@@ -1279,12 +1279,12 @@
 #define TID_GAME_TOOLTIPCONDITIONRATE	2628
 #define TID_GAME_TOOLTIPALLSTAT		2629
 
-//상용 아이템 3차분 추가
+// Additions to third commercial item batch
 #define TID_GAME_NOTUSEVAG		2630
 #define TID_GAME_EQUALJOB		2631
 #define TID_GAME_TOOLTIP_OGNPOINT	2632
 
-//제련
+// Refining
 #define TID_PIERCING_POSSIBLE		2633
 #define TID_PIERCING_POSSIBLE_ITEM	2634
 
@@ -1297,7 +1297,7 @@
 #define TID_PIERCING_ERROR_NOTICE	2641
 #define	TID_PIERCING_ERROR_NOPIERCING	2642
 
-//응원 시스템 관련 텍스트
+// Cheer system text
 #define	TID_CHEER_MESSAGE1	        2643
 #define	TID_CHEER_MESSAGE2	        2644
 #define	TID_CHEER_MESSAGE3	        2645
@@ -1311,7 +1311,7 @@
 #define TID_MMI_NOTUPGRADE		2652
 #define	TID_CHEER_MESSAGE5	        2653
 
-//상용 아이템 4차분 추가
+// Additions to fourth commercial item batch
 #define TID_GAME_CHANGEGNAME		2654
 #define TID_GAME_DEMOL2_USE		2655
 #define TID_GAME_DEMOL_USE		2656	
@@ -1328,19 +1328,19 @@
 #define TID_TOOLTIP_PERIOD         	2667
 #define TID_TOOLTIO_PERIODOFMIN         2668    
 
-//상용 아이템 기간제
+// Time-limited commercial items
 #define TID_GAME_DAYUSE			2669	
 #define TID_GAME_TIMEUSE		2670
 #define TID_GAME_ENDUSE			2671
 
-#define TID_GAME_SETITEM		2672	// 세트
+#define TID_GAME_SETITEM		2672	// Set
 
 #define TID_DIAG_0088			2673		
 #define TID_GAME_FATHER			2674		
 #define TID_GAME_MOTHER			2675
 #define TID_GAME_PVPLEAVE		2676
 
-// 고유 무기 1차 추가
+// Additional first tier unique weapons
 #define TID_GAME_FASTEST		2677
 
 #define TID_TOOLTIP_DST_CRITICAL_RATE 2678
@@ -1363,7 +1363,7 @@
 #define	TID_TOOLTIP_DST_SWD_DMG		2694
 #define	TID_TOOLTIP_DST_AXE_DMG		2695
 
-//길드대전 관련
+// Guild battle related
 #define TID_GAME_GUILDWAR_APP		2696
 #define TID_GAME_GUILDWAR_CANCEL	2697
 #define TID_GAME_GUILDWAR_JOIN		2698

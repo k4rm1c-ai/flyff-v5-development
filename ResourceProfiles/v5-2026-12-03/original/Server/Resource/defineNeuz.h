@@ -8,14 +8,14 @@
 #define	AII_CLOCKWORKS		4
 #define AII_PET				5
 
-// group 그룹 설정 
+// Group settings
 #define GRP_ALL               0
 #define GRP_SOLO              1
 #define GRP_PARTY             2
 #define GRP_GUILD             3
 
-#define	PARTS_HEAD				0  // 장비에서 제외 
-#define	PARTS_HAIR				1  // 장비에서 제외 
+#define	PARTS_HEAD				0  // Excluded from equipment
+#define	PARTS_HAIR				1  // Excluded from equipment
 #define	PARTS_UPPER_BODY		2
 #define	PARTS_LOWER_BODY		3
 #define	PARTS_HAND				4
@@ -27,48 +27,48 @@
 #define	PARTS_RWEAPON			10
 #define	PARTS_SHIELD  			11
 #define	PARTS_MASK              12
-#define	PARTS_RIDE              13 // 장비에서 제외 - 이건 16번 이후로 가야하는건데 컨버트를 해야하기땜시 이대로 해결했다.
-// 여기까지 동시 출력 파츠 
-// 16이상으로 수치를 늘이려면 xuzhu에게 꼭 얘기할것. 안그러면 에러남.
-#define	PARTS_CAP2              14 // 장비에서 제외 
-#define	PARTS_UPPER2            15 // 장비에서 제외 
+#define	PARTS_RIDE              13 // Excluded from equipment; should be after 16, but retained here to avoid conversion
+// End of simultaneously displayed parts
+// Consult xuzhu before increasing beyond 16; otherwise errors occur
+#define	PARTS_CAP2              14 // Excluded from equipment
+#define	PARTS_UPPER2            15 // Excluded from equipment
 
-// 실제 화면상에서 렌더링되지 않는 파츠는 16번 이상을 쓴다. 귀걸이,반지 같은것들.
+// Parts not rendered on screen use IDs 16 and above, such as earrings and rings
 #define	PARTS_LOWER2            16
 #define	PARTS_HAND2             17
 #define	PARTS_FOOT2             18
-// 여기까지 장착은 하지만 이것을 장착하므로서 다른 파츠가 눈에 안보이게 한다.(익스크루시브랑은 다르다.)
-#define	PARTS_NECKLACE1         19 // 목걸이
-#define	PARTS_RING1             20 // 반지
+// Equipped parts up to here hide other parts (different from exclusive)
+#define	PARTS_NECKLACE1         19 // Necklace
+#define	PARTS_RING1             20 // Ring
 #define	PARTS_RING2             21
-#define	PARTS_EARRING1          22 // 귀걸이
+#define	PARTS_EARRING1          22 // Earring
 #define	PARTS_EARRING2          23
-#define	PARTS_PROPERTY          24 //목걸이, 반지, 귀걸이를 제외한 소도구들을 착용할 공간
-#define	PARTS_BULLET            25 //각종총알 슬롯
+#define	PARTS_PROPERTY          24 // Space for accessories other than necklaces, rings and earrings
+#define	PARTS_BULLET            25 // Slots for various projectiles
 
 #ifdef __YPARTS_EX
 
-#define	PARTS_HAT				26 // 패션아템 모자
-#define	PARTS_CLOTH				27 // 패션 의상 
-#define	PARTS_GLOVE				28 // 패션 장갑
-#define	PARTS_BOOTS				29 // 패션 부츠
-#define	PARTS_CLOAK2			30 // 패션 망토
+#define	PARTS_HAT				26 // Fashion hat
+#define	PARTS_CLOTH				27 // Fashion suit
+#define	PARTS_GLOVE				28 // Fashion gloves
+#define	PARTS_BOOTS				29 // Fashion boots
+#define	PARTS_CLOAK2			30 // Fashion cloak
 #define	MAX_HUMAN_PARTS         31
 
 #else //__YPARTS_EX
 
-// 여기까지 장착은 하지만 model출력하고는 완전 별개.
+// Equipped parts up to here are completely separate from model rendering
 #define	MAX_HUMAN_PARTS         26
 
 #endif //__YPARTS_EX
 
 /*
-#define	PARTS_NECKLACE1         12 // 목걸이
-#define	PARTS_RING1             13 // 반지
+#define	PARTS_NECKLACE1         12 // Necklace
+#define	PARTS_RING1             13 // Ring
 #define	PARTS_RING2             14
-#define	PARTS_EARRING1          15 // 귀걸이
+#define	PARTS_EARRING1          15 // Earring
 #define	PARTS_EARRING2          16
-#define	PARTS_PROPERTY          17 목걸이, 반지, 귀걸이를 제외한 소도구들을 착용할 공간
+#define	PARTS_PROPERTY          17 // Space for accessories other than necklaces, rings and earrings
 */
 
 // Structure Type
@@ -89,7 +89,7 @@
 #define MAX_STRUCTURE            20
 
 
-// 퀘스트 스테이트
+// Quest state
 #define QS_BEGIN                0
 #define QS_END                  14
 
@@ -97,32 +97,32 @@
 //#define	PARTS_PONYTAIL 			7
 
 
-// 주의!! 이 부분에 추가할 때는 해당 텍스트도 입력해야함.
-// 텍스트는 defineText.h와 texClient.txt를 수정해야함.
-// defineText.h의 순서와 MMI의 순서가 일치해야함.
-#define MMI_DIALOG			0 // "대화" ),
-#define MMI_QUEST			1 // 퀘스트 
-#define MMI_TRADE			2 // "거래" ),
-#define MMI_FIGHT			3 // "대전" ),
-#define MMI_MESSAGE			4 // "메시지" ),
-#define MMI_ADD_MESSENGER	5 // "메신저 추가" ),
-#define MMI_INVITE_PARTY    6 // "파티 참여" )
-#define MMI_INVITE_COMPANY  7 // "파티 참여" )
-#define MMI_MARKING			8 // "장소 지정" )
-#define MMI_BANKING			9 // "은행
-#define MMI_DUEL			10	// 듀얼신청
-#define MMI_DUEL_PARTY		11 // 파티 듀얼.
-#define MMI_TRACE			12 // 개인거래
-#define MMI_BEAUTYSHOP		13 // 뷰티샵
-#define MMI_REPAIR  		14 // 수리창
-#define MMI_GUILDBANKING	15 // 길드창고
-#define MMI_RANK_GUILD		16 // 길드 랭킹
-#define MMI_RANK_WAR		17 // 길드전승패 랭킹
-#define MMI_RANK_INFO		18 // 길드기타 랭킹
-#define MMI_UPGRADE			19 // 재련창
-#define MMI_CHANGEELEM          20 // 속성 변경
-#define MMI_INPUT_REWARD        21 // 현상금 걸기
-#define MMI_SHOW_REWARD		22 // 현상금 보기
+// Warning: add corresponding text when adding entries here
+// Update defineText.h and texClient.txt for text
+// The order in defineText.h must match MMI
+#define MMI_DIALOG			0 // Talk
+#define MMI_QUEST			1 // Quest
+#define MMI_TRADE			2 // Trade
+#define MMI_FIGHT			3 // Duel
+#define MMI_MESSAGE			4 // Message
+#define MMI_ADD_MESSENGER	5 // Add messenger contact
+#define MMI_INVITE_PARTY    6 // Join party
+#define MMI_INVITE_COMPANY  7 // Join party
+#define MMI_MARKING			8 // Mark location
+#define MMI_BANKING			9 // Bank
+#define MMI_DUEL			10	// Duel request
+#define MMI_DUEL_PARTY		11 // Party duel
+#define MMI_TRACE			12 // Private trade
+#define MMI_BEAUTYSHOP		13 // Beauty shop
+#define MMI_REPAIR  		14 // Repair window
+#define MMI_GUILDBANKING	15 // Guild warehouse
+#define MMI_RANK_GUILD		16 // Guild ranking
+#define MMI_RANK_WAR		17 // Guild war win/loss ranking
+#define MMI_RANK_INFO		18 // Other guild ranking
+#define MMI_UPGRADE			19 // Refining window
+#define MMI_CHANGEELEM          20 // Change element
+#define MMI_INPUT_REWARD        21 // Place bounty
+#define MMI_SHOW_REWARD		22 // View bounty
 #define MMI_PIERCING		23
 #define MMI_QUERYEQUIP		24
 #define MMI_POST			25
@@ -133,18 +133,18 @@
 #define MMI_GUILDCOMBAT_RANKING		30 
 #define MMI_CHEER			31 
 
-#define MAX_MOVER_MENU		32 // MMI를 추가시킬 일이 있다면 이 수치를 상승시켜야 한다.
+#define MAX_MOVER_MENU		32 // Increase this value when adding MMI entries
 
-#define MGI_APPELL_UP		0	// 호칭 업
+#define MGI_APPELL_UP		0	// Increase title
 #define MGI_APPELL_DOWN		1
-#define MGI_CLASS_UP		2	// 등급 업
+#define MGI_CLASS_UP		2	// Increase rank
 #define MGI_CLASS_DOWN		3
-#define MGI_GUILD_LEAVE		4	// 탈퇴
-#define MGI_NICKNAME		5	// 별칭 부여.
+#define MGI_GUILD_LEAVE		4	// Withdraw
+#define MGI_NICKNAME		5	// Assign nickname
 
 #define MGI_GUILD_MENU		6
 
-// 모션과 액션
+// Motion and action
 #define MOT_BASE_NONE            0
 #define MOT_BASE_BATTLE          1
 #define MOT_BASE_SIT             2
@@ -172,10 +172,11 @@
 #define MOT_BASE_COLLECT        24
 #define MOT_BASE_ESCAPE         25
 #define MOT_BASE_CHEER          26
+#define MOT_BASE_AUTOATTACK     27
 
 
 /*
-// 액션 시퀀스
+// Action sequence
 #define		SEQ_STOP			0 MTI_STAND
 #define		SEQ_WALK			1 MTI_WALK
 #define		SEQ_ASTOP			2 MTI_STANDFIGHT
@@ -201,11 +202,11 @@
 #define     SEQ_WALK_BACK        9
 */
 
-// 기본 
+// Base
 
-// 모션 인덱스 
+// Motion index
 
-// 일반 동작 
+// General motion
 #define	MTI_STAND               0
 #define	MTI_IDLE1               1
 #define	MTI_IDLE2               2 
@@ -280,7 +281,7 @@
 #define MTI_FATK2_C            102
 #define MTI_FATK3_C            103
 
-#define MTI_PICKUP             121 // 모션인덱스도 현재 저장하므로 번호를 바꿀수가 없다. 위에 끼워넣을곳도 없다. -xuzhu-
+#define MTI_PICKUP             121 // Motion indices are now stored; IDs cannot change and there is no room to insert above - xuzhu
 #define MTI_HANDSHAKE          122
 #define MTI_AMBIGUOUS          123
 #define MTI_YES                124
@@ -301,11 +302,11 @@
 #define MTI_JAB                139
 #define MTI_HEAD               140
 #define MTI_RISESWORD          141
-#define MTI_COLLECT			   142 // 채집 모션
-#define MTI_APPEAR			   143 // 등장 모션
-#define MTI_APPEAR2			   144 // 등장 모션2
-#define MTI_CHEERSAME		   145 //동성 응원 모션
-#define MTI_CHEEROTHER		   146 //이성 응원 모션
+#define MTI_COLLECT			   142 // Gathering motion
+#define MTI_APPEAR			   143 // Appearance motion
+#define MTI_APPEAR2			   144 // Appearance motion 2
+#define MTI_CHEERSAME		   145 // Same-sex cheer motion
+#define MTI_CHEEROTHER		   146 // Opposite-sex cheer motion
   
 
 
@@ -314,12 +315,12 @@
 #define	MTI_CLAPDOWN           196
 #define	MTI_CLAPUP             197
 #define	MTI_LEVELUP            198
-#define	MTI_STAND2             199 // 캐릭터 선택화면에서 포니테일을 캐릭터 뒤로 나오게 하기 위해 별도로 입력
-#define MTI_FLYWALK	       231 // 사이키퍼 엘레멘터 이동
-#define MTI_FLYBACK	       232 // 사이키퍼 엘레멘터 이동
-#define MTI_FLYRUN	       233 // 사이키퍼 엘레멘터 이동
+#define	MTI_STAND2             199 // Separate entry so ponytail appears behind character on character selection screen
+#define MTI_FLYWALK	       231 // Psykeeper and Elementor movement
+#define MTI_FLYBACK	       232 // Psykeeper and Elementor movement
+#define MTI_FLYRUN	       233 // Psykeeper and Elementor movement
 
-// Sworld 전투 모드 동작 
+// Sworld combat mode motion
 #define	MTI_STAND_01           200
 #define	MTI_IDLE1_01           201
 #define	MTI_IDLE2_01           202
@@ -354,7 +355,7 @@
 
 //#define	MTI_ATK8_01            230 
 
-// 완드 전투 모드 동작 
+// Wand combat mode motion
 #define	MTI_STAND_02           300
 #define	MTI_IDLE1_02           301
 #define	MTI_IDLE2_02           302
@@ -387,7 +388,7 @@
 #define	MTI_ATK7_02            329
 #define	MTI_ATK8_02            330
 
-// 치어봉 전투 모드 동작 
+// Cheer baton combat mode motion
 #define	MTI_STAND_03           400
 #define	MTI_IDLE1_03           401
 #define	MTI_IDLE2_03           402
@@ -420,7 +421,7 @@
 #define	MTI_ATK7_03            429
 #define	MTI_ATK8_03            430
 
-// 엑스 전투 모드 동작 
+// Axe combat mode motion
 #define	MTI_STAND_04           500
 #define	MTI_IDLE1_04           501
 #define	MTI_IDLE2_04           502
@@ -453,7 +454,7 @@
 #define	MTI_ATK7_04            529
 #define	MTI_ATK8_04            530
 
-// 스태프 전투 모드 동작 
+// Staff combat mode motion
 #define	MTI_STAND_05           600
 #define	MTI_IDLE1_05           601
 #define	MTI_IDLE2_05           602
@@ -486,7 +487,7 @@
 #define	MTI_ATK7_05            629
 #define	MTI_ATK8_05            630
 
-// 너클해머 전투 모드 동작 
+// Knuckle hammer combat mode motion
 #define	MTI_STAND_06           700
 #define	MTI_IDLE1_06           701
 #define	MTI_IDLE2_06           702
@@ -519,7 +520,7 @@
 #define	MTI_ATK7_06            729
 #define	MTI_ATK8_06            730
 
-// 양손  양손도끼 전투 동작
+// Two-handed sword and axe combat motion
 #define	MTI_STAND_07           800
 #define	MTI_IDLE1_07           801
 #define	MTI_IDLE2_07           802
@@ -552,7 +553,7 @@
 #define	MTI_ATK7_07            829
 #define	MTI_ATK8_07            830
 
-// 이도류 전투동작
+// Dual wield combat motion
 #define	MTI_STAND_08           900
 #define	MTI_IDLE1_08           901
 #define	MTI_IDLE2_08           902
@@ -585,7 +586,7 @@
 #define	MTI_ATK7_08            929
 #define	MTI_ATK8_08            930
 
-// 링마스터 스틱 전투동작
+// Ringmaster stick combat motion
 #define	MTI_STAND_09           2000
 #define	MTI_IDLE1_09           2001
 #define	MTI_IDLE2_09           2002
@@ -617,7 +618,7 @@
 #define	MTI_ATK7_09            2028
 #define	MTI_ATK8_09            2029
 
-// 빌 포스터 너클 전투동작
+// Billposter knuckle combat motion
 #define	MTI_STAND_10           2100
 #define	MTI_IDLE1_10           2101
 #define	MTI_IDLE2_10           2102
@@ -650,7 +651,7 @@
 #define	MTI_ATK7_10            2129
 #define	MTI_ATK8_10            2130
 
-// 사이키퍼 완드 전투동작
+// Psykeeper wand combat motion
 #define	MTI_STAND_11           2200
 #define	MTI_IDLE1_11           2201
 #define	MTI_IDLE2_11           2202
@@ -680,7 +681,7 @@
 #define	MTI_ATK7_11            2226
 #define	MTI_ATK8_11            2227
 
-// 엘레멘터 스태프 전투동작
+// Elementor staff combat motion
 #define	MTI_STAND_12           2300
 #define	MTI_IDLE1_12           2301
 #define	MTI_IDLE2_12           2302
@@ -710,7 +711,7 @@
 #define	MTI_ATK7_12            2326
 #define	MTI_ATK8_12            2327
 
-// 아크로뱃 활 전투동작
+// Acrobat bow combat motion
 #define	MTI_STAND_13	       2328
 #define	MTI_IDLE1_13	       2329
 #define	MTI_IDLE2_13	       2330
@@ -740,7 +741,7 @@
 #define	MTI_ATK7_13	       2354
 #define	MTI_ATK8_13	       2355
 
-//아크로뱃 요요 전투동작
+// Acrobat yoyo combat motion
 #define	MTI_STAND_14	       2356
 #define	MTI_IDLE1_14	       2357
 #define	MTI_IDLE2_14	       2358
@@ -776,7 +777,7 @@
 
 
 
-// 특정 동작에 추가적으로 더해져서 완성된 모션 인덱스를 만든다.
+// Added to specific motion to form complete motion index
 // MTI_FDOWN1 = MTI_FSTAND1 + MTA_FDOWN
 #define	MTA_FSTAND1         0 
 #define	MTA_FIDLE1          1
@@ -792,13 +793,13 @@
 #define MTA_FATK2			11
 #define MTA_FATK3			12
 
-// 여기부터 스킬 동작 추가
-// 방랑자 계열 
+// Skill motions begin here
+// Vagrant group
 #define MTI_VAG_ONE_CLEANHIT                1000
 #define MTI_VAG_ONE_BRANDISH                1001
 #define MTI_VAG_ONE_OVERCUTTER              1002
 
-// 머서너리 계열 
+// Mercenary group
 #define MTI_MER_ONE_SPLMASH                 1003
 #define MTI_MER_ONE_KEENWHEEL               1004
 #define MTI_MER_ONE_BLINDSIDE               1005
@@ -809,7 +810,7 @@
 #define MTI_MER_ONE_BLOODYSTRIKE            1010 
 
 
-// 어시스트 계열 
+// Assist group
 #define MTI_ASS_HEAL_CASTING01              1043
 #define MTI_ASS_HEAL_CASTING02              1044
 #define MTI_ASS_HEAL_CASTING03              1045
@@ -822,7 +823,7 @@
 #define MTI_ASS_RES_CASTING03		    1052
 #define MTI_ASS_KNU_POWERFIST		    1053
 
-//  매지션 계열 
+// Magician group
 #define MTI_MAG_FIRE_CASTING01		1063
 #define MTI_MAG_FIRE_CASTING02		1064
 #define MTI_MAG_FIRE_CASTING03		1065
@@ -833,11 +834,11 @@
 
 
 
-#define MTI_ASS_KNU_BURSTCRACK              1103 // 추가 어시스트 너클스킬
-#define MTI_ASS_KNU_TAMPINGHOLE             1104 // 추가 어시스트 너클스킬
+#define MTI_ASS_KNU_BURSTCRACK              1103 // Additional Assist knuckle skills
+#define MTI_ASS_KNU_TAMPINGHOLE             1104 // Additional Assist knuckle skills
 
 
-//나이트
+// Knight
 #define	MTI_KNT_SUP_CASTING01			1105
 #define	MTI_KNT_TWO_POWERSWING01		1106
 #define	MTI_KNT_TWOSW_EARTHDIVIDER01	1107
@@ -845,7 +846,7 @@
 #define	MTI_KNT_TWOAX_PAINDEALER01		1109
 #define	MTI_KNT_TWOAX_POWERSTUMP01		1110
 
-//블레이드
+// Blade
 #define	MTI_BLD_DOUBLE_CROSSSTRIKE01		1111
 #define	MTI_BLD_DOUBLE_ARMORPENETRATE01		1112
 #define	MTI_BLD_DOUBLESW_SILENTSTRIKE01		1113
@@ -855,7 +856,7 @@
 #define	MTI_BLD_DOUBLE_SONICBLADE01		1117
 #define	MTI_BLD_SUP_CASTING01			1118
 
-//링마스터
+// Ringmaster
 #define	MTI_RIN_HEAL_CASTING01			1119
 #define	MTI_RIN_HEAL_CASTING02			1120
 #define	MTI_RIN_HEAL_CASTING03			1121
@@ -869,7 +870,7 @@
 #define	MTI_RIN_SQU_CASTING02			1129
 #define	MTI_RIN_SQU_CASTING03			1130
 				
-//빌포스터				
+// Billposter
 #define	MTI_BIL_KNU_BELIALSMESHING01			1131
 #define	MTI_BIL_KNU_PIERCINGSERPENT01			1132
 #define	MTI_BIL_KNU_BLOODFIST01			1133
@@ -881,7 +882,7 @@
 #define	MTI_BIL_PST_SQUARE02			1139
 #define	MTI_BIL_PST_SQUARE03			1140
 
-//사이키퍼				
+// Psykeeper
 #define	MTI_PSY_NLG_CASTING01			1145
 #define	MTI_PSY_NLG_CASTING02			1146
 #define	MTI_PSY_NLG_CASTING03			1147
@@ -892,7 +893,7 @@
 #define	MTI_PSY_PSY_SQUARE02			1152
 #define	MTI_PSY_PSY_SQUARE03			1153
 				
-//엘리멘터				
+// Elementor
 #define	MTI_ELE_FIRE_CASTING01			1160
 #define	MTI_ELE_FIRE_CASTING02			1161
 #define	MTI_ELE_FIRE_CASTING03			1162
@@ -912,7 +913,7 @@
 #define	MTI_ELE_MULTI_CASTING02			1176
 #define	MTI_ELE_MULTI_CASTING03			1177
 
-//아크로뱃
+// Acrobat
 #define	MTI_ACR_SUP_CASTING01			1178
 #define	MTI_ACR_BOW_JUNKBOW01			1179
 #define	MTI_ACR_BOW_AIMEDSHOT01			1180
@@ -928,7 +929,7 @@
 #define	MTI_ACR_YOYO_PULLING01			1190
 #define MTI_ACR_YOYO_COUNTER02			1205
 
-//제스터
+// Jester
 #define	MTI_JST_SUP_CRITICALSWING01		1191
 #define	MTI_JST_SUP_ENCHANT			1192
 #define	MTI_JST_YOYO_BACKSTAB01			1193
@@ -936,7 +937,7 @@
 #define	MTI_JST_YOYO_ESCAPE01			1195
 #define	MTI_JST_YOYO_VATALSTAB01		1196
 
-//레인저
+// Ranger
 #define	MTI_RAG_SUP_FASTATTACK01		1197
 #define	MTI_RAG_BOW_ICEARROW01			1198
 #define	MTI_RAG_BOW_FLAMEARROW01		1199
@@ -952,130 +953,130 @@
 
 
 /*
-// 오브젝트와 반응 동작 및 Lv1 기본 제스춰 
-#define 해 가리기
-#define 태양 오려다 보기
-#define 외치기 (챗에서 외치기 동작)
-#define 부정할때 고개 젖기
-#define 긍정할 때 끄덕이기
-#define 어깨 으쓱하기
-#define 머리 긁적이기
-#define 의자에 앉기
-#define 춤대에 눕기 
-#define 벽에 기대기
+// Object interaction and reaction motions, Lv1 basic gestures
+#define Shade eyes from sun
+#define Look up at sun
+#define Shout (chat shout motion)
+#define Shake head to indicate no
+#define Nod to indicate yes
+#define Shrug
+#define Scratch head
+#define Sit on chair
+#define Lie on bed
+#define Lean against wall
 
-// 스타일 Lv2 : 생활 표현 제스춰 
-#define 인사
-#define 악수
-#define 경의 표하기
-#define 아자하기
-#define 외치기
-#define 목꺽기
-#define 의자에 앉기 
-#define 주먹으로 위협하기
-#define 주저앉기 
-#define 대자로 눕기
-#define 가부좌
-#define 무릎꿇기 
-#define 작위 수여자세 
-#define 다리 꼬아 앉기  
-#define 생각하기 
+// Style Lv2: everyday gestures
+#define Greet
+#define Shake hands
+#define Show respect
+#define Cheer
+#define Shout
+#define Stretch neck
+#define Sit on chair
+#define Threaten with fist
+#define Sit down
+#define Lie spread out
+#define Sit cross-legged
+#define Kneel
+#define Knighting pose
+#define Sit with legs crossed
+#define Think
 
-// 스타일 Lv2 : 제스춰 
-// 스타일 Lv3 : 애정표현 
-#define 가볍게 키스하기
-#define 팔꿈치로 가볍게 툭치기
-#define 여자가 남자의 가슴을 애교있게 두드리기
-#define 귀에 속삭이기
-#define 프린치 키스하기
-#define 안아 들기 
-#define 업기
+// Style Lv2: gestures
+// Style Lv3: affection
+#define Light kiss
+#define Nudge with elbow
+#define Affectionate tap on chest
+#define Whisper in ear
+#define French kiss
+#define Lift in arms
+#define Piggyback
 
-// 기본 댄스 동작 
-#define 기본댄스1
-#define 기본댄스2
-#define 기본댄스3
-#define 기본댄스4
-#define 기본댄스5
-#define 기본댄스6
-// 스타일 Lv4 : 전문 Dance
-// 스타일 Lv4 : 요가 
-// 무술
-// 체조
-// 마스게임
-// 수신호
-// 인사 
-#define 거수경례
-#define 목례
-#define 90도 
-#define 큰절
-#define 여자는 드레스를 가벼게 들고, 남자는 모자를 벗으며 인사
-#define 손 흔들기 
+// Basic dance motions
+#define Basic dance 1
+#define Basic dance 2
+#define Basic dance 3
+#define Basic dance 4
+#define Basic dance 5
+#define Basic dance 6
+// Style Lv4: professional dance
+// Style Lv4: yoga
+// Martial arts
+// Gymnastics
+// Mass games
+// Hand signals
+// Greetings
+#define Salute
+#define Nod in greeting
+#define Bow 90 degrees
+#define Deep bow
+#define Woman lifts dress slightly; man removes hat in greeting
+#define Wave
 #define 
 
-// 곡예 
-#define 덤블링
-#define 공중에서 한바퀴 돌고 착지하기
-#define 앞으로 점프해서 앞으로 구르기
+// Acrobatics
+#define Tumble
+#define Spin once in air and land
+#define Jump forward and roll
 #define 
-// 운동 
-// 격투 
-// 감정표현
+// Sports
+// Fighting
+// Emotional expression
 
-#define 가슴을 감싸기 (사랑표현 )
-#define 손바닥에 입맞춤하고 날리는 표현
-#define 환호하기
-#define 생각하기
-#define 손가락 꺽기
-#define 손을 저어서 저리 치워하는 동작
-#define 머리를 쥐고 절망하기
-#define 귀를 양손으로 막고 고개를 젖기
-#define 기뻐서 점프하기
-#define 만세
-#define 손으로 입 가리기 (어머!)
-#define 웃기
-#define 화내기
+#define Hold chest (affection)
+#define Blow a kiss
+#define Cheer
+#define Think
+#define Crack knuckles
+#define Wave hand dismissively
+#define Hold head in despair
+#define Cover ears and shake head
+#define Jump for joy
+#define Raise both arms in celebration
+#define Cover mouth in surprise
+#define Laugh
+#define Get angry
 
-//도발 
-#define 주먹을 쥐어서 위협
-#define 상대에게 스트레이트를 뻗기
-#define 권투 자세, 스트레이트, 훅 
-#define 따귀 때리기
-#define 키스마이애스
-#define 퍽큐
-#define 컴온
-#define 발을 들어 올렸다 내리기
+// Taunts
+#define Threaten with clenched fist
+#define Throw a straight punch toward opponent
+#define Boxing stance, straight punch, hook
+#define Slap
+#define Kiss my ass
+#define Insulting finger gesture
+#define Come on
+#define Raise and lower foot
 #define 
 
-마술
-마임 
-// 스타일 Lv5 : 제스춰 
-// 스타일 Lv6 : 제스춰 
-// 스타일 Lv7 : cnat
+Magic tricks
+Mime
+// Style Lv5: gestures
+// Style Lv6: gestures
+// Style Lv7: cnat
 
 
 */
 
 /*
-#define MTI_DRAWSWORDONE       40  // 칼 뽑기 
-#define MTI_DRAWSWORDTWO       41  // 칼 뽑기 
-#define MTI_DRAWAXEONE         42  // 도끼 뽑기 
-#define MTI_DRAWAXETWO         43  // 도끼 뽑기 
-#define MTI_DRAWSPEARONE       44  // 창 뽀기 
-#define MTI_DRAWSPEARTWO       45  // 창 뽀기 
-#define MTI_DRAWGUNONE         46  // 총 뽑기 
-#define MTI_DRAWGUNTWO         47  // 총 뽑기 
-#define MTI_DRAWRIFLEONE       48  // 라이플 뽑기 
-#define MTI_DRAWRIFLETWO       49  // 라이플 뽑기 
-#define MTI_DRAWWHIPONE        50  // 라이플 뽑기 
-#define MTI_DRAWWHIPTWO        51  // 라이플 뽑기 
-#define MTI_DRAWSTAFFONE       52  // 라이플 뽑기 
-#define MTI_DRAWSTAFFTWO       53  // 라이플 뽑기 
-#define MTI_DRAWCROSSBOW       52  // 라이플 뽑기 
-#define MTI_DRAWBOW            52  // 라이플 뽑기 
+#define MTI_DRAWSWORDONE       40  // Draw sword
+#define MTI_DRAWSWORDTWO       41  // Draw sword
+#define MTI_DRAWAXEONE         42  // Draw axe
+#define MTI_DRAWAXETWO         43  // Draw axe
+#define MTI_DRAWSPEARONE       44  // Draw spear
+#define MTI_DRAWSPEARTWO       45  // Draw spear
+#define MTI_DRAWGUNONE         46  // Draw gun
+#define MTI_DRAWGUNTWO         47  // Draw gun
+#define MTI_DRAWRIFLEONE       48  // Draw rifle (original annotation)
+#define MTI_DRAWRIFLETWO       49  // Draw rifle (original annotation)
+#define MTI_DRAWWHIPONE        50  // Draw rifle (original annotation)
+#define MTI_DRAWWHIPTWO        51  // Draw rifle (original annotation)
+#define MTI_DRAWSTAFFONE       52  // Draw rifle (original annotation)
+#define MTI_DRAWSTAFFTWO       53  // Draw rifle (original annotation)
+#define MTI_DRAWCROSSBOW       52  // Draw rifle (original annotation)
+#define MTI_DRAWBOW            52  // Draw rifle (original annotation)
 
 
-// 전투 
+// Combat
 #define MTI_ATK_SWD_ONE_HOR    100  //  
 #define MTI_ATK_SWD_ONE_VER    101  //  
 #define MTI_ATK_SWD_ONE_DIA    102  //  

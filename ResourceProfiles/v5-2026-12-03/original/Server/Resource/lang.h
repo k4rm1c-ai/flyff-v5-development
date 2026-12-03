@@ -1,7 +1,7 @@
 #ifndef __LANG_H
 #define __LANG_H
 
-// 국가 언어 코드
+// Country language codes
 
 #define LANG_KOR 0
 #define LANG_ENG 1

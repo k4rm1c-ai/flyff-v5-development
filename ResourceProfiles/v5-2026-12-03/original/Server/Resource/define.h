@@ -4,93 +4,93 @@
 #define FALSE                0 
 #define TRUE                 1
 
-// 아이템 사용 시기  (WhenUseItem)
+// Item use timing (WhenUseItem)
 
 #define WUI_NONE              0 // 
-#define WUI_NOW               1 // 즉시사용 : 타겟으로 지정되어 있는 대상에게 사용한다.
-#define WUI_TARGETOBJ         2 // 타겟지정 : 지정즉시 사용한다.(모션이 필요한 것은 모션 후에 사용된다.)
-#define WUI_TARGETOBJ2        3 // 타겟지정 : 두개를 지정하고, 두번째 지정즉시 사용한다.(모션이 필요한 것은 모션 후에 사용된다.)
-#define WUI_TARGETINGOBJ      4 // 지정된 타겟에 바로 사용한다. 타겟이 없을때 타겟 선택 아이콘으로 변경된다.(모션이 필요한 것은 모션 후에 사용된다.)
-#define WUI_TARGETOBJPTZ      5 // 타겟지정 : 두개를 지정인데 첫째는 오브젝트, 둘째는 좌표다.(모션이 필요한 것은 모션 후에 사용된다.)
-#define WUI_TARGETPTZ         6 // 타겟지정 : 지정즉시 사용한다.(모션이 필요한 것은 모션 후에 사용된다.)
-#define WUI_TARGETMOVEOBJ     7 // 타겟지정 : 지정한 오브젝트로 이동한 뒤에 사용한다.
-#define WUI_TARGETMOVEPTZ     8 // 타겟지정 : 지정한 좌표로 이동한 뒤에 사용한다.
-#define WUI_MENU              9 // 지식 사용시도시 관련 메뉴가 뜨는 방식
-#define	WUI_MENU_TOBJ        10 // 메뉴 부른후  타겟오브젝 사용하는 방식
-#define WUI_TARGETPTZ_IB     11 // 타겟지정 : 좌표지정, Ignore Blocking
-#define WUI_TARGETCURSORPTZ  12 // 타겟지정 : 사용시에 마우스 커서가 있는 곳의 좌표를 즉시 사용한다.
+#define WUI_NOW               1 // Immediate use: use on the selected target
+#define WUI_TARGETOBJ         2 // Select target: use immediately after selection (if a motion is required, use after the motion)
+#define WUI_TARGETOBJ2        3 // Select two targets: use when the second is selected (after any required motion)
+#define WUI_TARGETINGOBJ      4 // Use directly on the selected target; if none, switch to the target selection cursor (after any required motion)
+#define WUI_TARGETOBJPTZ      5 // Select two targets: first an object, then coordinates (after any required motion)
+#define WUI_TARGETPTZ         6 // Select target: use immediately after selection (if a motion is required, use after the motion)
+#define WUI_TARGETMOVEOBJ     7 // Move to selected object before use
+#define WUI_TARGETMOVEPTZ     8 // Move to selected coordinates before use
+#define WUI_MENU              9 // Display related menu when using knowledge
+#define	WUI_MENU_TOBJ        10 // Open menu, then use on target object
+#define WUI_TARGETPTZ_IB     11 // Select coordinates, ignore blocking
+#define WUI_TARGETCURSORPTZ  12 // Use coordinates at current mouse cursor immediately
 
-// 발동 시기        (WhenExcuTe)
+// Activation timing (WhenExcuTe)
 #define WET_NONE              0 // 
-#define WET_NOW               1 // 발동시기 필요없이 바로
-#define WET_DEAD              2 // 죽을때
-#define WET_ATK               3 // 공격을 당할 때
-#define WET_ATKOTHER          4 // 선택했던 대상이 공격 당할때 
-#define WET_BODYSTATE         5 // 몸이 특정한 상태일 때
-#define WET_PARRY             6 // 피하기 성공 후
-#define WET_ARROW             7 // 화살로 공격 당할 때
-#define WET_BULLET            8 // 총알로 공격 당할 때 
-#define WET_RANGE             9 // 화살과 총알 모두로 공격 당할 때
-#define WET_MAGIC            10 // 직접 공격 마법으로 공격 당할 때
-#define WET_HIT              11 // 대상이 공격을 할때 
+#define WET_NOW               1 // Immediate activation without timing requirement
+#define WET_DEAD              2 // On death
+#define WET_ATK               3 // When attacked
+#define WET_ATKOTHER          4 // When selected target is attacked
+#define WET_BODYSTATE         5 // When body is in a specified state
+#define WET_PARRY             6 // After successful evasion
+#define WET_ARROW             7 // When attacked by arrows
+#define WET_BULLET            8 // When attacked by bullets
+#define WET_RANGE             9 // When attacked by arrows or bullets
+#define WET_MAGIC            10 // When attacked by direct attack magic
+#define WET_HIT              11 // When target attacks
 
-// 발동 대상        (EXecuteTarget)
+// Activation target (EXecuteTarget)
 #define EXT_NONE              0 // 
-#define EXT_SELFCHGPARAMET    1 // 자신의 파라미터를 변경
-#define EXT_OBJCHGPARAMET     2 // 타인의 파라미터를 변경
-#define	EXT_MAGICSHOT		  3 // 발사체가 날아간 후 발동되지만 발사체가 직접 데미지를 주진 않음.
-#define EXT_MAGICATK          4 // 마법 직접 공격
-#define EXT_AMPLIFICATION     5 // 마법을 증폭한다
-#define EXT_ATTACKER          6 // 공격한 대상에게 적용
-#define EXT_MAGIC             7 // 기타 일반 마법
-#define EXT_ANOTHER           8 // 다른 사람에게만 적용(사용하지 않음)
-#define EXT_ANOTHERWITH       9 // 다른 사람이나 자신에게 적용
-#define EXT_SUMMON           10 // 생명체를 소환한다.
-#define EXT_AROUNDATK		 11 // 주변의 적들을 공격한다.
-#define EXT_OTHER            12 // 기타 그외의 것들
-#define EXT_TROUPE           13 // 극단을 대상으로 함
-#define EXT_MAGICATKSHOT     14 // 마법공격계 스킬중 발사체가 있는 형태
-#define EXT_MENTALATK		 15 // 정신공격 
-#define EXT_MELEEATKSHOT     16 // 물리공격계 스킬중 발사체가 있는 형태
-#define EXT_MELEEATK	     17 // 근거리 밀리 공격
-#define EXT_RANGEATK	     18 // 원거리 비 마법 공격
+#define EXT_SELFCHGPARAMET    1 // Modify own parameters
+#define EXT_OBJCHGPARAMET     2 // Modify another character's parameters
+#define	EXT_MAGICSHOT		  3 // Activates after projectile travels; projectile itself does not inflict damage
+#define EXT_MAGICATK          4 // Direct magic attack
+#define EXT_AMPLIFICATION     5 // Amplify magic
+#define EXT_ATTACKER          6 // Apply to attacked target
+#define EXT_MAGIC             7 // Other general magic
+#define EXT_ANOTHER           8 // Apply to other people only (unused)
+#define EXT_ANOTHERWITH       9 // Apply to another person or self
+#define EXT_SUMMON           10 // Summon a living creature
+#define EXT_AROUNDATK		 11 // Attack nearby enemies
+#define EXT_OTHER            12 // Other effects
+#define EXT_TROUPE           13 // Target party
+#define EXT_MAGICATKSHOT     14 // Magic attack skill with projectile
+#define EXT_MENTALATK		 15 // Mental attack
+#define EXT_MELEEATKSHOT     16 // Physical attack skill with projectile
+#define EXT_MELEEATK	     17 // Close range melee attack
+#define EXT_RANGEATK	     18 // Long range nonmagic attack
 
 
-// 스크립트를 누가 실행시켰나. (WhoExecuteScript)
+// Script executor (WhoExecuteScript)
 
 #define WES_NONE             0 
-#define WES_WORLD            1 // 필드가 실해이켰다.
-#define WES_DEATH            2 // 죽었을 때 실행된다.
-#define WES_DAMAGE           3 // 데미지를 입었을 때 실행된다.
-#define WES_EXECUTE          4 // Execute프로시져 안에서 실행된다.
-#define WES_DIALOG           5 // 대화 도중에 실행된다.
-#define WES_EVENT            6 // 이벤트에서 실행된다.
-#define WES_SCHEDULE_BEGIN   7 // 스케쥴이 작동할 때 실행된다.
-#define WES_SCHEDULE_END     8 // 스케쥴이 끝나면 실행된다.
+#define WES_WORLD            1 // Executed by field
+#define WES_DEATH            2 // Executed on death
+#define WES_DAMAGE           3 // Executed when damage is received
+#define WES_EXECUTE          4 // Executed within Execute procedure
+#define WES_DIALOG           5 // Executed during dialogue
+#define WES_EVENT            6 // Executed by event
+#define WES_SCHEDULE_BEGIN   7 // Executed when schedule starts
+#define WES_SCHEDULE_END     8 // Executed when schedule ends
 
-// 성별 
+// Sex
 #define SEX_MALE             0
 #define SEX_FEMALE           1
 #define SEX_SEXLESS          2
 
 // Object Type
 
-#define OT_OBJ          0 // 배경 객체 
-#define OT_ANI          1 // 애니 객체 
-#define OT_CTRL         2 // 특수 배경 객체   
-#define OT_SFX          3 // 특수효과 객체 
-#define OT_ITEM         4 // 아이템 
-#define OT_MOVER        5 // 움직이는 객체 
-#define OT_REGION       6 // 리전(이벤트, 속성)
-#define OT_SHIP			7 // 비공정
+#define OT_OBJ          0 // Background object
+#define OT_ANI          1 // Animated object
+#define OT_CTRL         2 // Special background object
+#define OT_SFX          3 // Special effect object
+#define OT_ITEM         4 // Item
+#define OT_MOVER        5 // Moving object
+#define OT_REGION       6 // Region (event, attribute)
+#define OT_SHIP			7 // Airship
 #define MAX_OBJTYPE     8
 
 // Object Filter (source)
 
-#define OF_OBJ          0x00000001 // 배경 오브젝트 
-#define OF_ANI          0x00000002 // 애니 배경 
-#define OF_CTRL         0x00000004 // 특수 배경   
-#define OF_SFX          0x00000008 // 특수효과 오브젝트 
+#define OF_OBJ          0x00000001 // Background object
+#define OF_ANI          0x00000002 // Animated background
+#define OF_CTRL         0x00000004 // Special background
+#define OF_SFX          0x00000008 // Special effect object
 #define OF_ITEM         0x00000010
 #define OF_MOVER        0x00000020
 #define OF_REGION       0x00000040
@@ -103,25 +103,25 @@
 #define	MODELTYPE_ANIMATED_MESH		 2
 #define MODELTYPE_BILLBOARD          3 
 #define MODELTYPE_SFX                4 
-#define MODELTYPE_ASE				 5		// ASE모델
+#define MODELTYPE_ASE				 5		// ASE model
 
 // Model Distant 
-#define MD_FAR  0 //- 멀리서도 보임. 집, 나무, 거대 오브젝트
+#define MD_FAR  0 // Visible from far away: houses, trees, large objects
 #define MD_MID  1 //- 
-#define MD_NEAR 2 //- 프랍 
-#define MD_FIX  3 //- 고정 프랍, 무조건 보인다.
+#define MD_NEAR 2 // Prop
+#define MD_FIX  3 // Fixed prop, always visible
 
 // Addition Texture
-#define ATEX_NONE	0 //- 추가매핑 사용하지 않음
-#define ATEX_00		0	// 텍스쳐세트 00번(디폴트)
-#define ATEX_USE	1 //- 추가매핑 사용함
-#define ATEX_01		1	// 텍스쳐세트 01번
-#define ATEX_02		2	// 텍스쳐세트 02번
-#define ATEX_03		3	// 텍스쳐세트 03번
-#define ATEX_04		4	// 텍스쳐세트 04번
-#define ATEX_05		5	// 텍스쳐세트 05번
-#define ATEX_06		6	// 텍스쳐세트 06번
-#define ATEX_07		7	// 텍스쳐세트 07번
+#define ATEX_NONE	0 // Do not use additional mapping
+#define ATEX_00		0	// Texture set 00 (default)
+#define ATEX_USE	1 // Use additional mapping
+#define ATEX_01		1	// Texture set 01
+#define ATEX_02		2	// Texture set 02
+#define ATEX_03		3	// Texture set 03
+#define ATEX_04		4	// Texture set 04
+#define ATEX_05		5	// Texture set 05
+#define ATEX_06		6	// Texture set 06
+#define ATEX_07		7	// Texture set 07
 // Item Type
 
 #define ITYPE_ITEM      0
@@ -191,7 +191,7 @@
 #define GUIDE_APP_GUILD					18
 
 // AI
-#define		MAX_SUMMON		8		// 최대 소환할수 있는 부하 수
+#define		MAX_SUMMON		8		// Maximum number of summoned helpers
 
 // Useing attribute
 #define UA_ITEM          0x00000001
@@ -202,8 +202,8 @@
 #define UA_TELEPORT      0x00000020
 #define UA_QUEST_END     0x00000040
 
-//트랩 발동 타입
-#define TOT_RANDOM			0    // 랜덤 발동
-#define TOT_NOENDU		1    // 내구도가 0이면 발동
+// Trap activation type
+#define TOT_RANDOM			0    // Random activation
+#define TOT_NOENDU		1    // Activate when durability reaches 0
 
 #endif

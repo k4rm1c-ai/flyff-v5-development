@@ -315,11 +315,12 @@
 #define	DST_CAST_CRITICAL_RATE	76		// 주문 극대화 확률 증가
 #define	DST_CRITICAL_BONUS	77		// 치명타 적중시 추가 타격
 
-#define MAX_ADJPARAMARY             78
+#define DST_HEALING_AMP             105  // Healer's outgoing skill heal modifier
+#define MAX_ADJPARAMARY             106
 
 // ADJPARAMARRAY에는 추가되지 않고, 현재값의 설정과 반환( GetPointParam, SetPointParam )에 사용하기 위한 식별자
-#define	DST_GOLD			(MAX_ADJPARAMARY + 1)
-#define	DST_PXP				(MAX_ADJPARAMARY + 2)
+#define	DST_GOLD			79
+#define	DST_PXP				80
 #define DST_RESIST_ALL     	    81							// Resist ALL - (MAX_ADJPARAMARY + 3)과 같은 방식은 프로퍼티에서 인식하지 못함.
 #define DST_STAT_ALLUP	   	    82      //모든 Status를 +1만큼 올려준다.
 #define DST_HPDMG_UP	   	    83 

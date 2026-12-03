@@ -1,0 +1,799 @@
+{
+  "date": "2026-12-03",
+  "source": "Original Client propItem.txt",
+  "donor": "C:\\Users\\jenca\\Downloads\\FlyFF V15 Game Files\\FlyFF V15\\Resource\\Item",
+  "families": [
+    {
+      "symbol": "II_PET_LOOT_BASQUE",
+      "icon": "Itm_new_pet_Bask.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "d388d007a4251c6bbfb3d46a9872c58eb985cb0eb010efb83e936fb5d9ca98d6",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_CRANEMACHINERY",
+      "icon": "Itm_new_pet_Cranechinery.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "6fdd8b9c1f013eba704fbcc825e29de4d1a9cf3655cdb23aea165cdae7f36bfb",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_DUMBBULL",
+      "icon": "Itm_new_pet_Dumbull.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "f31fc7032f0c9ad86b3122a68fb4715f1b0cd04ba08cbd0ec28074efdccec5c2",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_ELDERGUARD",
+      "icon": "Itm_new_pet_Eldergard.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "858f4af9e3330d9205664d43e89d2e88f0a7fead806a0ee1d9adec44f57f8c59",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GARBAGEPIDER",
+      "icon": "Itm_new_pet_Garbagespider.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "7bb9d6133a7a476c82e65f289a2e288479188498f7c8a6af71c5ef1ef8d7c064",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_KEAKOON",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_REDMANTIS",
+      "icon": "Itm_new_pet_Mantis.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "afdd78b013c36ff6cd2b9944536d5919e25d40eb0e24a4726017a2c01c1be45f",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_FLBYRIGEN",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_SCOPICON",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_TOMBSTONEBEARER",
+      "icon": "Itm_new_pet_Tombstone.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "dea75b637e85d41c25a48e83c08e990ea27ceec8c49ef391ad078d0304db81e1",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_ROCKEPELLER",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_NUCTUVEHICLE",
+      "icon": "Itm_new_pet_Nuctuhicule.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "2074fe06a887f5599713a715b39424ac3465adc650ac2ab7daa8fa6b340349af",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_CARRIERBOMB",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKKEAKOON",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKROACHFL",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKTRILLIPY",
+      "icon": "Itm_D2PetBox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "matches_v15_resource": true,
+      "generic_box": true
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKKIMERADON",
+      "icon": "Itm_new_pet_Chimeradon.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "eef43559766582642a9fa1b8c1748a1c0d76599db916989e1150ba635be53fc2",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_POPCRANK",
+      "icon": "Itm_PetPopCrank.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "f2dedb31810633f8a0896bcac01e5bd8d46a7f236480bc9a3730db05f2031462",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_BANG",
+      "icon": "Itm_PetBang1.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "5cb350529606bb0ba5285546747cf0247e819a252703368f107a620e403da964",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_BUCROW",
+      "icon": "Itm_new_pet_Bucrow.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "b1a6c727e7b165b78da2066baef230a4f2b6751d93b8bfe21b39a328679279e9",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_FEFERN",
+      "icon": "Itm_new_pet_Fefern.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "7c6ca3d1eba9230e79c30ea7e979b737469516c9ecb4c4ece8ddbc727f1cd5eb",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_NYANGNYANG",
+      "icon": "Itm_PetNyangNyang.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "33976323e8209f0857df396e1d3809d36a98e58e2eb68e06dce06d2d80c45e7a",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_WAGSAAC",
+      "icon": "Itm_PetWagsaac.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "11aaf63d85110ddd572cad7226b967407b5e995b82f7776f20a844087e44031d",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_BURUDENG",
+      "icon": "Itm_new_pet_Burudeng.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "293a635f6af4eb3b99ecb44857d2c3c188a1238eaf785a4a2a404bea2aa916c2",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_CARDPUPPET",
+      "icon": "Itm_PetCardpuppet1.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "acedc080fd27f00eea26ac57b04c80e923dbb115cd481061977b3249bdced468",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_DORIDOMA",
+      "icon": "Itm_PetDoridoma.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "07c952b2e12451a9965ad18e12f413cd28573856add0a119996d1782ce5ca536",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_DUMP",
+      "icon": "Itm_petdump.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "d5a34cad8c307e8a6272d6c2c507e7e74794b720dbf246de012e765b10fbae9c",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_FLYBAT",
+      "icon": "Itm_new_pet_Flybat.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "763e1b35c7ddaf83affdf11ba2c743f65d72f885b96dd63cc7b77a4a836c4b61",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GIGGLEBOX",
+      "icon": "Itm_new_pet_Gigglebox.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "6c856ccf87140bf1a84c7bde22b4b72027be6053709c4c2f5087c331821ef236",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GLAPHAN",
+      "icon": "Itm_PetGlaphan.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "1f9d043f2eb94e9f5a1404ee30bb0ea047375ca1c68282cef74014795d656c6c",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GONGURY",
+      "icon": "Itm_PetGongury.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "6cdba72cb1c96d250da249438795cc80a346b3d26f18f3d474c179880a6abb9f",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GREEMONG",
+      "icon": "Itm_new_pet_Greemong.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "2c812316168d8f49cd919331b030393c4cb6296608c9f0e2dea443683a626cdc",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_GRRR",
+      "icon": "Itm_new_pet_Grrr.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "f8f3e566e515f01701405a96b4fe2ca3b66c907e36b0fe1a864dfeeb386de999",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_HOBO",
+      "icon": "Itm_PetHobo.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "cf7d6c62186926d1b4a9315cbfdfc372203d3a75c7dd726cbf65467de30d6e4a",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_HOPPRE",
+      "icon": "Itm_new_pet_Hoppre.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "aa984995568f0698a947f92cfcc689f9df018643b1ceeef54a4dcb9a4b081c2d",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_IREN",
+      "icon": "Itm_new_pet_Iren.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "585f1799fa438cb7b3ffa79806058d83e6574fa6b6ec3ece31e33a958d2861c1",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_JACKTHEHAMMER",
+      "icon": "Itm_PetJackTheHammer.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "7ba73cb808d145bb1f272642bfedb9766be8904cefc3a5f1aacc808c27f1bb80",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_KERN",
+      "icon": "Itm_PetKern.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "724778673a39343c0199466803ec84f851f9e69af1d222a931f7a13904897969",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MIA",
+      "icon": "Itm_new_pet_Demian.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "9c6c5e813d70c65ae2ede9ec161044fd4d1a817a658e8b89ddee516af876fe51",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MOTHBEE",
+      "icon": "Itm_PetMothbee.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "c4cd073c1fa8656627564e076ee86d2c650f8b8a500c76a97cff7c8562c7662e",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MRPUMPKIN",
+      "icon": "Itm_PetMrPumpkin.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "941160fa421731d3d32fff151a88f411aaec2c654dcd84ffa48a47e2fe827ece",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MUFFRIN",
+      "icon": "Itm_PetMuffrin.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "31dfbd5c0059d4c336b1dcec1b48b26ddc9abb8a0e5d4c73352bea0741cbe7f8",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MUSHPANG",
+      "icon": "Itm_PetMushpang.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "8bcd736c6f3fa77f1f5305bcf9660d85bfdfa11d1ebfbae37786a04e50f5e8f0",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_MUSHPOIE",
+      "icon": "Itm_PetMushPoie.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "304c0dabadf4386568d0dbeac1f567461c59febe1a875c3e59fd168b044f3318",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_NAUTREPY",
+      "icon": "Itm_PetNautrepy.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "2bc6a8eac07a345160f21bcfb50f5c8d8702b00fef5437156dfd84d079340c79",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_NUTTYWHEEL",
+      "icon": "Itm_new_pet_Nuttywheel.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "a5447451746a0b89bb40df8515bce378eb9e89efe27a0ca303cbb53a2d4a6446",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_PEAKYTURTLE",
+      "icon": "Itm_new_pet_Peakyturtle.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "9a9a468e317f0884f38546f5cba74b7cad7f80f69a0244e8e92aff3823466991",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_PRANKSTER",
+      "icon": "Itm_new_pet_Prankster.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "2feb4f6258a82ecb4f73940027f2fd23cc9d916db84b89c1ec9e6e0e1bb1236f",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_PUKEPUKE",
+      "icon": "Itm_PetPukePuke.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "d9fb05271b97a2153e5d2a0936b335e4275c0dd0ffbfbd1660dc6724f7a20fa4",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_RISEM",
+      "icon": "Itm_new_pet_Risem.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "279734d7f4a59261e672973e34356c36a08a1d709ae5d53866ce630ef95622f9",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_ROCKMUSCLE",
+      "icon": "Itm_PetRockMuscle.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "846b718a3752540fa942a97d1c2bbacb9baac83226bad0604a530ee420fff19f",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_SHUHAMMA",
+      "icon": "Itm_PetShuhamma.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "f6f67ba4cb1f9198baaa2e00338a4539e76f1881f98d15f11aae5e2148ce41ba",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_STEAMWALKER",
+      "icon": "Itm_new_pet_Steamwalker.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "01ee74f0af12fe9dddb9b4dec70bd4d5cd093f1995fb350ea2e1fb5e388111fc",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_STEELKNIGHT",
+      "icon": "Itm_new_pet_Steelknight.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "4eef16e33dc54ace3b33fb799b6eaaa18a3b97c7caedd4a8e50f37f4dd3ae917",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_SYLIACA",
+      "icon": "Itm_new_pet_Syliaca.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "ac5aa3f0ecb9c510eed92cfd4abd673f42b093c2e80b7aea0f16cf088169a8f9",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_TOTEMIA",
+      "icon": "Itm_new_pet_Totemia.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "9b02ec872784795e511803a224c90a8fbbc34abf7bfc4cb3237823e77346ce49",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_TRANGFOMA",
+      "icon": "Itm_new_pet_Trangfoma.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "b4f23e44716ab9eeebc26fb08c75f29e55238ed821a6fe14e9b6b6fba050c1a2",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_VOLT",
+      "icon": "Itm_new_pet_Volt.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "8fa9c12fdbda4669f727cc4c45a6212384f6f72bc39eea160d0d8d64d2071926",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_WATANGKA",
+      "icon": "Itm_new_pet_Watangka.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "c47566c51cc54c0ce292ad3ea3e5b868285146c6c026ada4eac229dc9d8170e5",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_WHEELEM",
+      "icon": "Itm_new_pet_Wheelem.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "d74e7b67a921cf4b9fe32a0d2153b14b187103f8a9134b3b15ad468998863312",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_ZOMBIGER",
+      "icon": "Itm_new_pet_Zombiger.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "63cb525cbc83340005be9ac04f5f475954327f85161e638739270c2ab7fee132",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_DEMIAN",
+      "icon": "Itm_PetDemian.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "99cd487a268e15c36e6f89b0ee1b3ca27a6d6f1f5879ef890b385afffc210e93",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_DRILLER",
+      "icon": "Itm_PetDriller.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "c560fb1c026425ebc68a3ce1854f0f1969afbf2bc4d5e1b84574c32420a88068",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_ANTIQUERY",
+      "icon": "Itm_PetAntiquery.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "2aa2186c1709f58f68d5005141b69b4e4f4dde1c14b34ef79a4ecb6f679c9354",
+      "matches_v15_resource": true,
+      "generic_box": false
+    },
+    {
+      "symbol": "II_PET_LOOT_BOO",
+      "icon": "Itm_PetBoo.dds",
+      "installed": true,
+      "dimensions": [
+        32,
+        32
+      ],
+      "sha256": "cb8b86398dbcc3553053c55f62917b7cc113e86646eb903d529c0cc6e35218f9",
+      "matches_v15_resource": true,
+      "generic_box": false
+    }
+  ],
+  "summary": {
+    "families": 65,
+    "installed": 65,
+    "missing": 0,
+    "generic_box": 8,
+    "changed_references": [
+      "II_PET_LOOT_REDMANTIS",
+      "II_PET_LOOT_TOMBSTONEBEARER",
+      "II_PET_LOOT_NUCTUVEHICLE",
+      "II_PET_LOOT_DU_DKKIMERADON"
+    ]
+  }
+}

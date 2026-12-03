@@ -10,7 +10,7 @@
 #define II_GOLD_SEED3                   14
 #define II_GOLD_SEED4                   15
 
-// 20 -  무기사용
+// 20 - weapon use
 
 
 #define II_WEA_SWO_PRACTICE             20
@@ -21,8 +21,8 @@
 #define II_WEA_SWO_HANDCLAW             25
 #define II_WEA_SWO_LEAF                 26
 #define II_WEA_SWO_PARMIL               27
-#define II_WEA_SWO_PENEL                60 // 추가 아이템
-#define II_WEA_SWO_CRIMSON              61 // 추가 아이템
+#define II_WEA_SWO_PENEL                60 // Additional items
+#define II_WEA_SWO_CRIMSON              61 // Additional items
 #define II_WEA_SWO_FLOWER               28
 #define II_WEA_SWO_PETAL                29
 #define II_WEA_SWO_STAR                 30
@@ -54,7 +54,7 @@
 #define II_WEA_SWO_BLUESHINE            56
 #define II_WEA_SWO_BLUEJADE             57
 #define II_WEA_SWO_SHYER                58
-#define II_WEA_SWO_SHYERTEST            74 // 테스트용이므로 지워져야함
+#define II_WEA_SWO_SHYERTEST            74 // Test only, should be removed
 #define II_WEA_SWO_ZEROTH               59 // Max 79
 #define II_WEA_SWO_ROWBENON             62
 #define II_WEA_SWO_EMERYL               63
@@ -408,7 +408,7 @@
 #define II_WEA_BOW_SEINTI               472
 #define II_WEA_BOW_SEVOY                473
 
-// 500 -  방어구 사용
+// 500 - armor use
 
 
 #define II_ARM_M_VAG_HELMET02          500
@@ -434,7 +434,7 @@
 #define II_ARM_M_VAG_BOOTS03           520
 #define II_ARM_F_VAG_BOOTS03           521 // Max 529
 
-// 고유 세트 1차
+// First unique set
 #define II_ARM_M_VAG_HELMET04          522
 #define II_ARM_M_VAG_SUIT04            523
 #define II_ARM_M_VAG_GAUNTLET04        524
@@ -1595,12 +1595,12 @@
 #define II_ARM_ARM_SHI_LUCID          2024
 #define II_ARM_ARM_SHI_ICICLE         2025
 
-//공격보조 아이템
+// Attack support items
 #define	II_WEA_SEC_BIL_CHARM	      2026
 #define	II_WEA_SEC_RIN_CHARM	      2027
 #define II_WEA_SEC_ACR_ARROW	      2028
 
-// 2500 부터 일반 아이템
+// General items from 2500
 #define II_GEN_REF_REF_FIRST                2530
 #define II_GEN_REF_REF_SECOND               2531
 #define II_GEN_REF_REF_THIRD                2532
@@ -1628,7 +1628,7 @@
 #define II_GEN_POT_POT_POISON_IMMUNE        2555
 
 
-#define II_GEN_JEW_EAR_ATTEARRING01         2560 // 일반 악세사리
+#define II_GEN_JEW_EAR_ATTEARRING01         2560 // General accessories
 #define II_GEN_JEW_EAR_ATTEARRING02         2561
 #define II_GEN_JEW_EAR_ATTEARRING03         2562
 #define II_GEN_JEW_EAR_ATTEARRING04         2563
@@ -1689,7 +1689,7 @@
 #define II_GEN_JEW_RIN_STARING05            2618
 #define II_GEN_JEW_RIN_STARING06            2619
 
-#define II_GEN_JEW_EAR_U_EARRING01          2701 // 유니크 악세사리
+#define II_GEN_JEW_EAR_U_EARRING01          2701 // Unique accessories
 #define II_GEN_JEW_EAR_U_EARRING02          2702
 #define II_GEN_JEW_EAR_U_EARRING03          2703
 #define II_GEN_JEW_EAR_U_EARRING04          2704
@@ -1805,19 +1805,19 @@
 #define II_GEN_GEM_GEM_GUARDIEYE            2983
 #define II_GEN_GEM_GEM_GARBAGETON           2984
 #define II_GEN_GEM_GEM_ERONIOR              2985
-//다콘 2 몬스터 전리품
+// Darkon 2 monster loot
 #define II_GEN_GEM_GEM_SYCALE	            2986
 #define II_GEN_GEM_GEM_MONGTEAR             2987
 #define II_GEN_GEM_GEM_BOMBTIMER            2988
 #define	II_GEN_GEM_GEM_ZEMMARK              2989
 #define II_GEN_GEM_GEM_NUCTUWHEEL           2990
 #define II_GEN_GEM_GEM_ZOMBYHOE             2991
-//극단 사냥용 몬스터 전리품
+// Party hunting monster loot
 #define II_GEN_GEM_GEM_BUCORONG             2992
 #define	II_GEN_GEM_GEM_SCOTOOTH             2993
 #define II_GEN_GEM_GEM_RANGLASS             2994
 #define II_GEN_GEM_GEM_BATHOOK              2995
-//다콘 3 몬스터 전리품
+// Darkon 3 monster loot
 #define II_GEN_GEM_GEM_GRBANDAGE            2996
 #define	II_GEN_GEM_GEM_DUMPTIRE             2997
 #define II_GEN_GEM_GEM_REPYGLE              2998
@@ -1834,13 +1834,13 @@
 #define II_GEN_GEM_GEM_PHANBUBLE            3009
 #define II_GEN_GEM_GEM_FFURISCOOPE          3010
 
-//재련용 아이템 시작
-#define II_GEN_MAT_SUP_MINERAL              3200	//보조석
+// Start of refining items
+#define II_GEN_MAT_SUP_MINERAL              3200	// Auxiliary stones
 #define II_GEN_MAT_SUP_ERONS                3201
 #define II_GEN_MAT_SUP_KRASEC               3202
 #define II_GEN_MAT_SUP_GURU                 3203
 
-#define II_GEN_MAT_ELE_CANDLE               3204	//속성 카드
+#define II_GEN_MAT_ELE_CANDLE               3204	// Element cards
 
 
 #define II_GEN_MAT_ELE_TOUCH                3205
@@ -1868,23 +1868,23 @@
 #define II_GEN_MAT_ELE_STORM                3227
 #define II_GEN_MAT_ELE_VACCUM               3228
 
-#define II_GEN_MAT_DIE_FOUR                 3229	//업그래이드 주사위
+#define II_GEN_MAT_DIE_FOUR                 3229	// Upgrade dice
 #define II_GEN_MAT_DIE_SIX                  3230
 #define II_GEN_MAT_DIE_EIGHT                3231
 #define II_GEN_MAT_DIE_TEN                  3232
 #define II_GEN_MAT_DIE_TWELVE               3233
 #define II_GEN_MAT_DIE_TWENTY               3234
 
-#define II_GEN_TOO_COL_NOMAL                4000	//채집 도구
+#define II_GEN_TOO_COL_NOMAL                4000	// Gathering tools
 #define II_GEN_TOO_COL_VTHREE               4001
 #define II_GEN_TOO_COL_POWER                4002
 #define II_GEN_TOO_COL_ULTRA                4003
 
-// 4100 스킬 아이템
+// 4100 skill items
 
-// 4300 부터 카드를 위한 공간
+// Space for cards from 4300
 
-// 4400 부터 의상
+// Costumes from 4400
 
 
 #define II_ARM_S_CLO_MAS_GOGLE              4400
@@ -1921,7 +1921,7 @@
 #define II_ARM_S_CLO_MAS_BALL08             4431
 
 
-// 4600 망토
+// 4600 cloaks
 
 
 #define II_ARM_S_CLO_CLO_TEST               4600
@@ -1956,7 +1956,7 @@
 #define II_ARM_S_CLO_CLO_DRAGON3			4705
 #define II_ARM_S_CLO_CLO_DRAGON4			4706
 
-// 4800 부터 시스템
+// System items from 4800
 #define II_SYS_SYS_MAP_FLARIS               4801
 #define II_SYS_SYS_MAP_SAINTMORNING         4802
 #define II_SYS_BLI_BLI_FLARIS               4803
@@ -1969,7 +1969,7 @@
 #define II_SYS_BLI_BLI_DK_DUNGEON			4809
 #define II_SYS_BLI_BLI_MAS_DUNGEON			4810
 
-// 5000 부터 비행체
+// Flying vehicles from 5000
 #define II_RID_RID_STI_MAGIC                5000
 #define II_RID_RID_STI_KESTREL              5001
 #define II_RID_RID_STI_FLICKER              5002
@@ -1999,12 +1999,12 @@
 #define II_RID_RID_BOR_EVEIGNICE10          5814
 #define II_RID_RID_STI_DRAGON               5815
 
-//5900부터 비행 연료
+// Flying fuel from 5900
 
 
 #define II_RID_AFU_ACC_SPEED		    5902
 
-// 2701 부터 퀘스트
+// Quests from 2701
 #define II_SYS_SYS_QUE_VISIONSTONE          6001
 #define II_SYS_SYS_QUE_LETTERBOBOKU         6002
 #define II_SYS_SYS_QUE_LETTERJURIA          6003
@@ -2061,24 +2061,24 @@
 #define II_SYS_SYS_QUE_BEARERHEART	    6056
 #define II_SYS_SYS_QUE_BONEBOWL		    6057
 #define II_SYS_SYS_QUE_LIVETEA	            6058
-//초거대 몬스터 퀘스트 아이템
+// Giant monster quest items
 #define II_SYS_SYS_QUE_MONBOOK1		    6059
 #define II_SYS_SYS_QUE_MONBOOK2             6060
 #define II_SYS_SYS_QUE_MONBOOK3             6061
 #define II_SYS_SYS_QUE_WARMONIDLV1          6062
-//다콘 2 퀘스트 아이템
+// Darkon 2 quest items
 #define II_SYS_SYS_QUE_LEYGALL		    6063
 #define II_SYS_SYS_QUE_RADORAM              6064
 #define II_SYS_SYS_QUE_LEMEAT               6065
 #define II_SYS_SYS_QUE_STEAMWOOD	    6066
 #define II_SYS_SYS_QUE_STEAMTEAR            6067
 #define II_SYS_SYS_QUE_KNIMINERAL           6068
-//의뢰소 퀘스트 아이템
+// Request office quest items
 #define II_SYS_SYS_QUE_NYANYA		    6069
 #define II_SYS_SYS_QUE_UNKLETTER	    6070
 #define II_SYS_SYS_QUE_UNKID		    6071
 #define II_SYS_SYS_QUE_OFFICEDOC            6072			 
-//시나리오퀘스트 아이템
+// Scenario quest items
 #define II_SYS_SYS_QUE_TARINROOT	    6200
 #define II_SYS_SYS_QUE_ASTROPAPER           6201
 #define II_SYS_SYS_QUE_SHININGST            6202
@@ -2118,7 +2118,7 @@
 #define II_SYS_SYS_QUE_BOMBTIMER            6236
 #define II_SYS_SYS_QUE_REDSOCKS             6237
 
-// 2701 부터 이벤트 
+// Events from 2701
 #define II_SYS_SYS_EVE_0401F01COUPON        6301
 #define II_SYS_SYS_EVE_0401M02TAEGUK        6302
 #define II_SYS_SYS_EVE_0401A01HEART         6303
@@ -2135,7 +2135,7 @@
 #define II_SYS_SYS_EVE_0504M8OST            6314
 #define II_RID_RID_BOR_EVEINSHOVER          6315
 #define II_SYS_SYS_EVE_EVEISISCU            6316
-//발렌타인 이벤트 아이템
+// Valentine event items
 #define II_SYS_SYS_EVE_FLOWER			6317
 #define II_SYS_SYS_EVE_FBOX			6318
 #define II_SYS_SYS_EVE_WINGS			6319
@@ -2150,7 +2150,7 @@
 #define II_SYS_SYS_EVE_FLOVECANDY               6328
 #define II_SYS_SYS_EVE_HEARTPIECE               6329
 #define II_SYS_SYS_EVE_WHITEGIFTBOX             6330
-//4월 춘계이벤트 아이템
+// April spring event items
 #define II_SYS_SYS_EVE_BUCKET                   6331
 #define II_SYS_SYS_EVE_CONEPISEED               6332
 #define II_SYS_SYS_EVE_FIRSEED                  6333
@@ -2163,14 +2163,14 @@
 #define II_SYS_SYS_EVE_PEARSEEDING              6340
 #define II_SYS_SYS_EVE_PINESEEDING              6341
 #define II_SYS_SYS_EVE_ACROGIFTBOX              6342
-//일본 칠석이벤트
+// Japan Tanabata event
 #define II_SYS_SYS_EVE_BLUETANZAKU              6343
 #define II_SYS_SYS_EVE_PINKTANZAKU              6344
 #define II_ARM_M_CLO_YUKATA01SUIT               6345
 #define II_ARM_M_CLO_YUKATA01SHOES              6346
 #define II_ARM_F_CLO_YUKATA01SUIT               6347
 #define II_ARM_F_CLO_YUKATA01SHOES              6348
-//대만 PSP이벤트
+// Taiwan PSP event
 #define II_SYS_SYS_EVE_PSP                      6349
 
 #define II_SYS_SYS_EVE_01CARD					6350
@@ -2194,7 +2194,7 @@
 #define II_SYS_SYS_EVE_19CARD					6368
 #define II_SYS_SYS_EVE_20CARD					6369
 
-// 유니크 아이템
+// Unique items
 #define II_WEA_SWO_KEHIN                    6500
 #define II_WEA_SWO_ARKON                    6501
 #define II_WEA_SWO_ZIRKAN                   6502
@@ -2254,11 +2254,11 @@
 #define II_ARM_ARM_SHI_AVALON               7004
 #define II_ARM_ARM_SHI_ANCIENT              7005
 
-// 퀘스트용 무기
+// Quest weapons
 
 
-#define II_WEA_SWO_PENEL2                   8000 // 위에서 사용(사용금지)
-#define II_WEA_SWO_CRIMSON2                 8001 // 위에서 사용(사용금지)
+#define II_WEA_SWO_PENEL2                   8000 // Used above (do not use)
+#define II_WEA_SWO_CRIMSON2                 8001 // Used above (do not use)
 #define II_WEA_SWO_BROAD                    8002
 #define II_WEA_SWO_SIRAIN                   8003
 #define II_WEA_SWO_SEED                     8004
@@ -2270,23 +2270,23 @@
 #define II_WEA_CHE_DEVOTION                 8010
 #define II_WEA_WAN_WANDMULE                 8011
 #define II_WEA_MAR_TEST                     8012
-#define II_WEA_SWO_CLOSEITEM1               8013 //유저 네이밍 아이템
+#define II_WEA_SWO_CLOSEITEM1               8013 // Player naming items
 #define II_WEA_SWO_CLOSEITEM2               8014
 #define II_WEA_SWO_CLOSEITEM3               8015
 #define II_WEA_SWO_CLOSEITEM4               8016
 #define II_WEA_SWO_CLOSEITEM5               8017
-#define II_WEA_CHE_CLOSEITEM1               8018 //유저 네이밍 아이템
+#define II_WEA_CHE_CLOSEITEM1               8018 // Player naming items
 
-//퀘스트용 방어구
+// Quest armor
 #define II_ARM_M_VAG_QUE_HELMET02           8500
 #define II_ARM_F_VAG_QUE_HELMET02           8501
 #define II_ARM_M_VAG_QUE_SUIT03             8502
 #define II_ARM_F_VAG_QUE_SUIT03             8503
-#define II_GEN_JEW_RIN_STRRING00            8504 //뱅 퀘스트용 
-#define II_GEN_JEW_RIN_INTRING00            8505 //뱅 퀘스트용 
-#define II_GEN_JEW_RIN_STARING00            8506 //뱅 퀘스트용 
+#define II_GEN_JEW_RIN_STRRING00            8504 // Bang quest items
+#define II_GEN_JEW_RIN_INTRING00            8505 // Bang quest items
+#define II_GEN_JEW_RIN_STARING00            8506 // Bang quest items
 
-// 4000 부터 몬스터 무기설정
+// Monster weapon settings from 4000
 #define II_WEA_MOB_AIBATT1_ATK1             9000
 #define II_WEA_MOB_AIBATT1_ATK2             9001
 #define II_WEA_MOB_AIBATT1_ATK3             9002
@@ -2556,8 +2556,8 @@
 #define II_WEA_MOB_CLOCKWORK_ATK3           9266
 #define II_WEA_MOB_CLOCKWORK_ATK4           9267
 
-//세트 방어구 아이템
-#define II_ARM_M_MER_SET01HELMET           10000  //1차
+// Set armor items
+#define II_ARM_M_MER_SET01HELMET           10000  // First tier
 
 
 #define II_ARM_M_MER_SET01SUIT             10001
@@ -2584,8 +2584,8 @@
 #define II_ARM_F_MAG_SET01GAUNTLET         10022
 #define II_ARM_F_MAG_SET01BOOTS            10023
 
-//세트 무기 아이템
-#define II_WEA_SWO_SET01                   10200 //1차
+// Set weapon items
+#define II_WEA_SWO_SET01                   10200 // First tier
 
 
 #define II_WEA_AXE_SET01                   10201
@@ -2594,7 +2594,7 @@
 #define II_WEA_STA_SET01                   10204
 #define II_WEA_KNU_SET01                   10205
 
-//10206 상용화 아이템
+// 10206 commercial items
 #define II_CHR_FOO_COO_REMANTIS	           10206
 #define II_CHR_REF_REF_HOLD		   10207
 #define II_CHR_POT_DRI_VITALX	           10208
@@ -2615,11 +2615,11 @@
 #define II_CHR_MAG_TRI_ANGELWING	   10223
 #define II_CHR_MAG_TRI_TWISTERBOMB         10224
 
-//올림피아드 이벤트 아이템
+// Olympiad event items
 #define II_GEN_JEW_RIN_METEOR		   10225
 #define II_GEN_JEW_RIN_METEOFY             10226
 
-//2차 전직 퀘스트 아이템
+// Second job change quest items
 #define II_SYS_SYS_QUE_HEROTALE01          10227
 #define II_SYS_SYS_QUE_HEROTALE02          10228  
 #define II_SYS_SYS_QUE_HEROTALE03          10229
@@ -2649,7 +2649,7 @@
 #define II_SYS_SYS_QUE_HEROAUTH            10253
 #define II_SYS_SYS_QUE_VENHEART            10254
 
-//2차 전직 퀘스트 보상 아이템
+// Second job change quest rewards
 #define II_WEA_SWT_PREBASTAR               10255
 #define II_WEA_SWO_PRESHYER                10256
 #define II_WEA_KNU_PRENECRYNZI             10257
@@ -2664,12 +2664,12 @@
 #define II_WEA_WAN_PERICUUM				   10265
 #define II_WEA_STA_PERICUUM				   10266
 
-//플라리스 던전 아이템 박스 열쇠용 태엽
+// Clockwork spring for Flaris dungeon item box key
 #define II_SYS_SYS_KEY_COPPER			   10267
 #define II_SYS_SYS_KEY_SILVER			   10268
 #define II_SYS_SYS_KEY_GOLD 			   10269
 
-//상용화 아이템 2차분
+// Second commercial item batch
 #define II_CHR_SYS_SCR_UPCUTSTONE          10270
 #define II_CHR_SYS_SCR_LIRIFFPOUCH1        10271
 #define II_CHR_SYS_SCR_FFRILLYPOUCH1       10272
@@ -2690,7 +2690,7 @@
 #define II_CHR_SYS_SCR_LIRIFFPOUCH7        10287
 #define II_CHR_SYS_SCR_FFRILLYPOUCH7       10288
 
-//추가 실드
+// Additional shields
 
 
 #define II_ARM_ARM_SHI_HILLAREN		   10289
@@ -2703,7 +2703,7 @@
 #define II_ARM_ARM_SHI_RUKENSHIA           10296
 #define II_ARM_ARM_SHI_TOEFFIN             10297
 #define II_ARM_ARM_SHI_CATEPO              10298
-//상용화 패션 아이템
+// Commercial fashion items
 #define II_ARM_M_CLO_SAILOR01HAT           10299
 #define II_ARM_M_CLO_SAILOR01SUIT          10300
 #define II_ARM_M_CLO_SAILOR01SHOES         10301
@@ -2754,11 +2754,11 @@
 #define II_ARM_F_CLO_KOREAN01SUIT          10346
 #define II_ARM_F_CLO_KOREAN01SHOES         10347
 
-//플라리스 던전 게이트 열쇠
+// Flaris dungeon gate key
 
 
 #define II_SYS_SYS_KEY_DUGATE1 		   10348
-//던전용 몹템	
+// Dungeon monster items
 #define II_GEN_GEM_GEM_DUTARINROOT	   10349
 #define II_GEN_GEM_GEM_DUSTARSTONE	   10350
 #define II_GEN_GEM_GEM_DUGOLDENWING 	   10351
@@ -2766,7 +2766,7 @@
 #define II_SYS_SYS_QUE_LETTERISRUEL	   10353
 #define II_SYS_SYS_QUE_PAPERROJI	   10354
 #define II_GEN_GEM_GEM_SERUSURIELHAIR 	   10355
-//플라리스 던전 레어 아이템
+// Flaris dungeon rare items
 #define II_WEA_SWO_TRITIUM		   10356
 #define II_WEA_AXE_TRITIUM		   10357
 #define II_WEA_CHEE_TRITIUM		   10358
@@ -2774,39 +2774,39 @@
 #define II_WEA_WAN_TRITIUM		   10360
 #define II_WEA_STA_TRITIUM		   10361
 
-//퀘스트 리뉴얼 테스트용
+// Quest renewal tests
 
 
 #define II_SYS_SYS_QUE_AIBATTAIL	   10362
 #define II_SYS_SYS_QUE_RHALPA	           10363
 #define II_SYS_SYS_QUE_CHUCHU		   10364
 #define II_SYS_SYS_QUE_MARKETLIST	   10365
-//p.k관련 스탯 제한 보상금 등 관련 요소 세팅
+// PK stat limits, compensation and related settings
 #define II_SYS_SYS_VIR_PENALTYSTR		10366
 #define II_SYS_SYS_VIR_PENALTYSTA		10367
 #define II_SYS_SYS_VIR_PENALTYINT		10368
 #define II_SYS_SYS_VIR_PENALTYDEX		10369
-#define II_GOLD_REWARD                  10382 //P.K보상금
+#define II_GOLD_REWARD                  10382 // PK compensation
 
-// 책, 스크롤, 편지지 테스트 
+// Book, scroll and letter tests
 #define II_SYS_SYS_QUE_BOOK           10383
 #define II_SYS_SYS_QUE_SCROLL         10384
 #define II_SYS_SYS_QUE_LETTER         10385
 
-//P.K카르마 감소 퀘스트용 아이템 
+// PK karma reduction quest items
 #define II_SYS_SYS_QUE_KARMABALL      10386
 
-//1차 전직 퀘스트 아이템
+// First job change quest items
 #define II_SYS_SYS_QUE_BKSKILL		10387
 #define II_SYS_SYS_QUE_NTSKILL		10388	
 
-//2차 전직 퀘스트 아이템
+// Second job change quest items
 #define II_SYS_SYS_QUE_MASNOMINATE   	10389
 #define II_SYS_SYS_QUE_RENSRING		10390
 #define II_SYS_SYS_QUE_SCRSTAMP		10391
 #define II_SYS_SYS_QUE_LTHYNAN		10392
 #define II_SYS_SYS_QUE_BKHEROL		10393
-//던전 퀘스트용 아이템
+// Dungeon quest items
 #define II_SYS_SYS_QUE_LETTERRANKASHU 10394
 #define II_SYS_SYS_KEY_DKDUIDCARD     10395
 #define II_SYS_SYS_QUE_KEYPIECE1      10396
@@ -2815,18 +2815,18 @@
 #define II_SYS_SYS_KEY_NEVILPRISON    10399
 #define II_SYS_SYS_QUE_CHIEFSIGN      10400
 #define II_SYS_SYS_QUE_DRIANCARGO     10401
-#define II_GEN_JEW_RIN_SHUBRIN		  10402//보상 아이템 
+#define II_GEN_JEW_RIN_SHUBRIN		  10402// Reward items
 #define II_SYS_SYS_QUE_ROACHFLUID1    10403
 #define II_SYS_SYS_QUE_ROACHFLUID2    10404
 #define II_SYS_SYS_QUE_WAKEROACHWATER 10405
 #define II_SYS_SYS_QUE_ROACHFLUID3    10406
 #define II_SYS_SYS_QUE_ROACHFLUID4    10407
-#define II_WEA_SWT_QURION			  10408//보상 아이템
-#define II_WEA_AXE_QURION			  10409//보상 아이템
-#define II_WEA_CHEE_QURION		      10410//보상 아이템
-#define II_WEA_KNU_QURION			  10411//보상 아이템
-#define II_WEA_WAN_QURION			  10412//보상 아이템
-#define II_WEA_STA_QURION			  10413//보상 아이템
+#define II_WEA_SWT_QURION			  10408// Reward items
+#define II_WEA_AXE_QURION			  10409// Reward items
+#define II_WEA_CHEE_QURION		      10410// Reward items
+#define II_WEA_KNU_QURION			  10411// Reward items
+#define II_WEA_WAN_QURION			  10412// Reward items
+#define II_WEA_STA_QURION			  10413// Reward items
 #define II_SYS_SYS_KEY_DKDUIDCARD2    10414
 #define II_SYS_SYS_QUE_CILLIN         10415
 #define II_SYS_SYS_QUE_FAKERIBENUUM   10416
@@ -2834,12 +2834,12 @@
 #define II_SYS_SYS_KEY_DKDUIDCARD3    10418
 #define II_SYS_SYS_QUE_TRIDUUM		  10419
 #define II_SYS_SYS_KEY_DKDUIDCARD4    10420
-#define II_GEN_JEW_NEC_PURAN	      10421//보상 아이템
-//P.K카르마 감소 퀘스트용 아이템 
+#define II_GEN_JEW_NEC_PURAN	      10421// Reward items
+// PK karma reduction quest items
 #define II_SYS_SYS_KEY_PKENTRANCE     10422
 #define II_SYS_SYS_KEY_ROACHKEY       10423 
 
-//상용 아이템 3차분
+// Third commercial item batch
 #define II_SYS_SYS_SCR_CHANAM		10424
 #define II_SYS_SYS_SCR_CHACLA		10425
 #define II_SYS_SYS_SCR_HOLY		10426
@@ -2852,16 +2852,16 @@
 #define II_SYS_SYS_SCR_BXLUCKY		10433
 #define II_SYS_SYS_SCR_RECCURENCE	10434
 
-// 탈출 블링크윙 바꿔야함 알아서 seghope 문의
+// Escape Blinkwing needs changing; consult seghope
 #define	II_CHR_SYS_SCR_ESCAPEBLINKWING 10435
 #define II_GEN_JEW_RIN_DEXRING00	10436																																																																																																																																																																										
-//아크로벳 추가에 따른 퀘스트 아이템 추가분
+// Additional quest items for Acrobat
 #define II_WEA_YOY_TRITIUM				   10437
 #define II_WEA_BOW_TRITIUM				   10438
-#define II_WEA_YOY_QURION				   10439//보상 아이템
-#define II_WEA_BOW_QURION				   10440//보상 아이템
+#define II_WEA_YOY_QURION				   10439// Reward items
+#define II_WEA_BOW_QURION				   10440// Reward items
 
-//상용 아이템 3차분 추가
+// Additions to third commercial item batch
 #define II_SYS_SYS_SCR_BXVITAL		10441
 #define II_SYS_SYS_SCR_BXREF		10442
 #define	II_SYS_SYS_SCR_BXDDUK1		10443
@@ -2869,7 +2869,7 @@
 
 
 #define II_CHEERUP					10445
-//데카네스 던전 몬스터용 몬스터 산물 
+// Dekanes dungeon monster loot
 
 #define II_GEN_GEM_GEM_AXKEAKOON1	   10446
 #define II_GEN_GEM_GEM_AXKEAKOON2	   10447
@@ -2884,7 +2884,7 @@
 #define II_GEN_GEM_GEM_TRILIPY3  	   10456
 #define II_GEN_GEM_GEM_KIMERADON  	   10457
 
-//상용 아이템 4차분 추가
+// Additions to fourth commercial item batch
 #define II_SYS_SYS_SCR_BXSTAMINA	10458
 #define II_SYS_SYS_SCR_BXPOT		10459
 #define II_SYS_SYS_SCR_BXSCROLL		10460
@@ -2913,7 +2913,7 @@
 #define II_CHR_S_CLO_CLO_LOWACCORD      10483
 #define II_CHR_S_CLO_CLO_LOWQUICK       10484
 #define II_CHR_S_CLO_CLO_LOWWISDOM      10485
-//의상 테스트 아이템
+// Costume test items
 #define II_SYS_SYS_SCR_BXCLOTEST	10486
 #define II_SYS_SYS_SCR_SMELPROT2	10487
 
@@ -2925,7 +2925,7 @@
 #define II_ARM_F_CHR_SANTASUIT        15006
 #define II_ARM_F_CHR_SANTAGLOVES      15008
 #define II_ARM_F_CHR_SANTASHOES       15007
-//의상 시스템
+// Costume system
 #define II_ARM_M_CHR_SAILOR01HAT	15009
 #define II_ARM_M_CHR_SAILOR01SUIT	15010
 #define II_ARM_M_CHR_SAILOR01SHOES	15011
@@ -3001,10 +3001,10 @@
 #define II_ARM_F_CHR_CHINA01GLOVES	15081
 #define II_ARM_F_CHR_CHINA01SHOES	15082
 
-//유료 아이템 추가
+// Additional paid items
 #define II_SYS_SYS_SCR_CUSTODY		15083
 
-//의상시스템
+// Costume system
 #define II_SYS_SYS_SCR_BXMBULE7		15084
 #define II_SYS_SYS_SCR_BXMBULE30	15085
 #define II_SYS_SYS_SCR_BXMGREEN7	15086
@@ -3050,7 +3050,7 @@
 #define II_SYS_SYS_SCR_BXMRUDOLF	15130
 #define II_SYS_SYS_SCR_BXFRUDOLF	15131
 
-/////// 아이디 겹쳐서 조정한다. 시작
+// Start of adjustments for conflicting IDs
 #define II_SYS_SYS_SCR_BXMCATS7		15200
 #define II_SYS_SYS_SCR_BXMCATS30	15201
 #define II_SYS_SYS_SCR_BXFCATS7		15202
@@ -3072,7 +3072,7 @@
 #define II_ARM_F_CHR_HARMIONR01SHOES		15218
 #define II_SYS_SYS_SCR_BXFHARMIONR			15219
 #define II_SYS_SYS_SCR_CUSTODY2				15220
-/////// 아이디 겹쳐서 조정한다. 끝
+// End of adjustments for conflicting IDs
 
 
 // SetItem Start - seghope
@@ -3185,19 +3185,19 @@
 #define II_ARM_M_MAG_BOOTS_SET_03			18095
 // SetItem End - seghope
 
-//일본 와인 이벤트
-#define II_SYS_SYS_QUE_GRPFLARIS	18096	//플라리스 종
-#define II_SYS_SYS_QUE_GRPSAINT	18097		//세인트 종
-#define II_SYS_SYS_QUE_GRPDARKON	18098	//다콘 종
-#define II_SYS_SYS_BIN_BOZFLARIS	18099	//보졸레 플라리스
-#define II_SYS_SYS_BIN_BOZSAINT	18100		//보졸레 세인트
-#define II_SYS_SYS_BIN_BOZDARKON	18101	//보졸레 다콘
+// Japan wine event
+#define II_SYS_SYS_QUE_GRPFLARIS	18096	// Flaris bell
+#define II_SYS_SYS_QUE_GRPSAINT	18097		// Saint Morning bell
+#define II_SYS_SYS_QUE_GRPDARKON	18098	// Darkon bell
+#define II_SYS_SYS_BIN_BOZFLARIS	18099	// Beaujolais Flaris
+#define II_SYS_SYS_BIN_BOZSAINT	18100		// Beaujolais Saint Morning
+#define II_SYS_SYS_BIN_BOZDARKON	18101	// Beaujolais Darkon
 
-//크리스마스 이벤트 아이템 -jimmie(지훈)
-#define II_SYS_SYS_GEM_REDSOCKS		18117	//선물 양말
-#define II_SYS_SYS_GEM_BLUEGBOX		18118	//파란 선물 상자
-#define II_SYS_SYS_GEM_REDGBOX		18119	//빨간 선물 상자
-#define II_SYS_SYS_GEM_YELLOWGBOX	18120	//노란 선물 상자
+// Christmas event items - jimmie (Jihoon)
+#define II_SYS_SYS_GEM_REDSOCKS		18117	// Gift stocking
+#define II_SYS_SYS_GEM_BLUEGBOX		18118	// Blue gift box
+#define II_SYS_SYS_GEM_REDGBOX		18119	// Red gift box
+#define II_SYS_SYS_GEM_YELLOWGBOX	18120	// Yellow gift box
 
 //Taiwan ITEMs
 #define II_SYS_SYS_EVE_SERVERGIFTBOX1   20001
@@ -3210,19 +3210,83 @@
 #define II_SYS_SYS_EVE_COMMERGIFTBOX1    30001
 #define II_SYS_SYS_EVE_COMMERGIFTBOX2    30002
 
-// 펫소환 아이템
+// Pet summoning items
 #define II_PET_LAWOLF1					21000
 #define II_PET_AIBATT1					21001
+#define II_PET_LOOT_BASQUE	30051
+#define II_PET_LOOT_CRANEMACHINERY	30052
+#define II_PET_LOOT_DUMBBULL	30053
+#define II_PET_LOOT_ELDERGUARD	30054
+#define II_PET_LOOT_GARBAGEPIDER	30055
+#define II_PET_LOOT_KEAKOON	30056
+#define II_PET_LOOT_REDMANTIS	30057
+#define II_PET_LOOT_FLBYRIGEN	30058
+#define II_PET_LOOT_SCOPICON	30059
+#define II_PET_LOOT_TOMBSTONEBEARER	30060
+#define II_PET_LOOT_ROCKEPELLER	30061
+#define II_PET_LOOT_NUCTUVEHICLE	30062
+#define II_PET_LOOT_CARRIERBOMB	30063
+#define II_PET_LOOT_DU_DKKEAKOON	30064
+#define II_PET_LOOT_DU_DKROACHFL	30065
+#define II_PET_LOOT_DU_DKTRILLIPY	30066
+#define II_PET_LOOT_DU_DKKIMERADON	30067
+#define II_PET_LOOT_BANG	30045
+#define II_PET_LOOT_BUCROW	30046
+#define II_PET_LOOT_FEFERN	30047
+#define II_PET_LOOT_NYANGNYANG	30048
+#define II_PET_LOOT_WAGSAAC	30049
+#define II_PET_LOOT_BURUDENG	30007
+#define II_PET_LOOT_CARDPUPPET	30008
+#define II_PET_LOOT_DORIDOMA	30009
+#define II_PET_LOOT_DUMP	30010
+#define II_PET_LOOT_FLYBAT	30011
+#define II_PET_LOOT_GIGGLEBOX	30012
+#define II_PET_LOOT_GLAPHAN	30013
+#define II_PET_LOOT_GONGURY	30014
+#define II_PET_LOOT_GREEMONG	30015
+#define II_PET_LOOT_GRRR	30016
+#define II_PET_LOOT_HOBO	30017
+#define II_PET_LOOT_HOPPRE	30018
+#define II_PET_LOOT_IREN	30019
+#define II_PET_LOOT_JACKTHEHAMMER	30020
+#define II_PET_LOOT_KERN	30021
+#define II_PET_LOOT_MIA	30022
+#define II_PET_LOOT_MOTHBEE	30023
+#define II_PET_LOOT_MRPUMPKIN	30024
+#define II_PET_LOOT_MUFFRIN	30025
+#define II_PET_LOOT_MUSHPANG	30026
+#define II_PET_LOOT_MUSHPOIE	30027
+#define II_PET_LOOT_NAUTREPY	30028
+#define II_PET_LOOT_NUTTYWHEEL	30029
+#define II_PET_LOOT_PEAKYTURTLE	30030
+#define II_PET_LOOT_PRANKSTER	30031
+#define II_PET_LOOT_PUKEPUKE	30032
+#define II_PET_LOOT_RISEM	30033
+#define II_PET_LOOT_ROCKMUSCLE	30034
+#define II_PET_LOOT_SHUHAMMA	30035
+#define II_PET_LOOT_STEAMWALKER	30036
+#define II_PET_LOOT_STEELKNIGHT	30037
+#define II_PET_LOOT_SYLIACA	30038
+#define II_PET_LOOT_TOTEMIA	30039
+#define II_PET_LOOT_TRANGFOMA	30040
+#define II_PET_LOOT_VOLT	30041
+#define II_PET_LOOT_WATANGKA	30042
+#define II_PET_LOOT_WHEELEM	30043
+#define II_PET_LOOT_ZOMBIGER	30044
+#define II_PET_LOOT_DEMIAN	30005
+#define II_PET_LOOT_DRILLER	30006
+#define II_PET_LOOT_ANTIQUERY	30003
+#define II_PET_LOOT_BOO	30004
 #define II_PET_LEYENA1					21002
 #define II_PET_LUIA1					21003
 
-// 고유 무기 1차
+// First tier unique weapons
 #define II_WEA_SWO_BOBOKU	22000
 #define II_WEA_AXE_LUDA		22001
 #define II_WEA_SWO_FALL		22002
 #define II_WEA_AXE_FALL		22003
 #define II_WEA_KNU_FALL		22004
-// 고유 무기 2차
+// Second tier unique weapons
 #define II_WEA_SWO_SWD30	22005
 #define II_WEA_SWO_SWD45	22006
 #define II_WEA_AXE_AXE30	22007
@@ -3245,24 +3309,24 @@
 #define II_WEA_STA_STA30	22024
 #define II_WEA_STA_STA45	22025
 
-// GM 명령 아이템
-#define II_SYS_SYS_GM_NODISGUISE		25999	// 변신 해제			
-#define II_SYS_SYS_GM_UNDYING			26000	// 무적
-#define II_SYS_SYS_GM_UNDYING2			26001	// 반무적
-#define II_SYS_SYS_GM_DIS_AIBATT1		26002	// 변신 부하 아이바트
-#define II_SYS_SYS_GM_DIS_MUSHPANG1		26003	// 변신 부하 머슈팡
-#define II_SYS_SYS_GM_DIS_NYANGNYANG1   26004	// 변신 귀여운 냥냥
-#define II_SYS_SYS_GM_DIS_YOUNGAIBATT	26005	// "새끼 아이바트 변신구"
-#define II_SYS_SYS_GM_DIS_AIBATT4		26006	// "거대 아이바트 변신구"
-#define II_SYS_SYS_GM_DIS_CUTELAWOLF	26007	// "귀여운 라울프 변신구"
-#define II_SYS_SYS_GM_DIS_LAWOLF		26008	// "라울프 변신구"
-#define II_SYS_SYS_GM_DIS_LAWOLF4		26009	// "거대 라울프 변신구"
-#define II_SYS_SYS_GM_DIS_LEYENA		26010	// "길들여진 레이에나 변신구"
-#define II_SYS_SYS_GM_DIS_LEYENA2		26011	// "레이에나 변신구"
-#define II_SYS_SYS_GM_DIS_LEYENA4		26012	// "거대 레이에나 변신구"
-#define II_SYS_SYS_GM_DIS_LUIA			26013	// "영계 루이아 변신구"
-#define II_SYS_SYS_GM_DIS_LUIA2			26014	// "루이아 변신구"
-#define II_SYS_SYS_GM_DIS_LUIA4			26015	// "거대 루이아 변신구"
+// GM command items
+#define II_SYS_SYS_GM_NODISGUISE		25999	// Cancel transformation
+#define II_SYS_SYS_GM_UNDYING			26000	// Invincibility
+#define II_SYS_SYS_GM_UNDYING2			26001	// Partial invincibility
+#define II_SYS_SYS_GM_DIS_AIBATT1		26002	// Transform into subordinate Aibatt
+#define II_SYS_SYS_GM_DIS_MUSHPANG1		26003	// Transform into subordinate Mushpang
+#define II_SYS_SYS_GM_DIS_NYANGNYANG1   26004	// Transform into cute Nyangnyang
+#define II_SYS_SYS_GM_DIS_YOUNGAIBATT	26005	// Baby Aibatt transformation orb
+#define II_SYS_SYS_GM_DIS_AIBATT4		26006	// Giant Aibatt transformation orb
+#define II_SYS_SYS_GM_DIS_CUTELAWOLF	26007	// Cute Lawolf transformation orb
+#define II_SYS_SYS_GM_DIS_LAWOLF		26008	// Lawolf transformation orb
+#define II_SYS_SYS_GM_DIS_LAWOLF4		26009	// Giant Lawolf transformation orb
+#define II_SYS_SYS_GM_DIS_LEYENA		26010	// Tamed Leyena transformation orb
+#define II_SYS_SYS_GM_DIS_LEYENA2		26011	// Leyena transformation orb
+#define II_SYS_SYS_GM_DIS_LEYENA4		26012	// Giant Leyena transformation orb
+#define II_SYS_SYS_GM_DIS_LUIA			26013	// Spirit Luia transformation orb
+#define II_SYS_SYS_GM_DIS_LUIA2			26014	// Luia transformation orb
+#define II_SYS_SYS_GM_DIS_LUIA4			26015	// Giant Luia transformation orb
 
 #define II_SYS_SYS_GM_DIS_DWARPETMAS	26016	// "??? ??? ???"
 #define II_SYS_SYS_GM_DIS_CROWNIBLIS	26017	// "???? ???"
@@ -3271,5 +3335,80 @@
 
 #define II_RID_RID_BOR_FPLANET		    26100
 
+// V21 staged sample definitions
+#define	II_RID_RID_BOR_MAGICCARPET	16320
+#define	II_ARM_M_CHR_ASTRONAUT01HAT	16805
+#define	II_ARM_M_CHR_ASTRONAUT01SUIT	16806
+#define	II_ARM_M_CHR_ASTRONAUT01GLOVES	16807
+#define	II_ARM_M_CHR_ASTRONAUT01SHOES	16808
+#define	II_ARM_F_CHR_ASTRONAUT01HAT	16900
+#define	II_ARM_F_CHR_ASTRONAUT01SUIT	16901
+#define	II_ARM_F_CHR_ASTRONAUT01GLOVES	16902
+#define	II_ARM_F_CHR_ASTRONAUT01SHOES	16903
+
+// V21 staged sample definitions
+#define	II_RID_RID_BOR_RIDINGCLOUD02	30113	// 연홍운
+#define	II_ARM_M_CHR_BASEBALL01HAT	16656
+#define	II_ARM_M_CHR_BASEBALL01SUIT	16657
+#define	II_ARM_M_CHR_BASEBALL01GLOVES	16658
+#define	II_ARM_M_CHR_BASEBALL01SHOES	16659
+#define	II_ARM_F_CHR_BASEBALL01HAT	16661
+#define	II_ARM_F_CHR_BASEBALL01SUIT	16662
+#define	II_ARM_F_CHR_BASEBALL01GLOVES	16663
+#define	II_ARM_F_CHR_BASEBALL01SHOES	16664
+
+#define II_PET_LOOT_POPCRANK	30050
+#define II_GEN_MAT_ELE_CANDLED 4552
+#define II_GEN_MAT_ELE_CANDLEC 4553
+#define II_GEN_MAT_ELE_CANDLEB 4554
+#define II_GEN_MAT_ELE_CANDLEA 4555
+#define II_GEN_MAT_ELE_RAINATKD 4556
+#define II_GEN_MAT_ELE_RAINATKC 4557
+#define II_GEN_MAT_ELE_RAINATKB 4558
+#define II_GEN_MAT_ELE_RAINATKA 4559
+#define II_GEN_MAT_ELE_BREEZEATKD 4560
+#define II_GEN_MAT_ELE_BREEZEATKC 4561
+#define II_GEN_MAT_ELE_BREEZEATKB 4562
+#define II_GEN_MAT_ELE_BREEZEATKA 4563
+#define II_GEN_MAT_ELE_SPARKATKD 4564
+#define II_GEN_MAT_ELE_SPARKATKC 4565
+#define II_GEN_MAT_ELE_SPARKATKB 4566
+#define II_GEN_MAT_ELE_SPARKATKA 4567
+#define II_GEN_MAT_ELE_SANDATKD 4568
+#define II_GEN_MAT_ELE_SANDATKC 4569
+#define II_GEN_MAT_ELE_SANDATKB 4570
+#define II_GEN_MAT_ELE_SANDATKA 4571
+#define II_SYS_SYS_SCR_BXFASTRONAUT01CHR	31000
+#define II_SYS_SYS_SCR_BXMASTRONAUT01CHR	31001
+#define II_SYS_SYS_SCR_BXFBASEBALL01CHR	31002
+#define II_SYS_SYS_SCR_BXMBASEBALL01CHR	31003
+#define II_SYS_SYS_SCR_BXFSANTACHR	31004
+#define II_SYS_SYS_SCR_BXMSANTACHR	31005
+#define II_SYS_SYS_SCR_BXFYUKATA01CHR	31006
+#define II_SYS_SYS_SCR_BXMYUKATA01CHR	31007
+#define II_SYS_SYS_SCR_BXFBUNNY01CLO	31008
+#define II_SYS_SYS_SCR_BXFCAT01CLO	31009
+#define II_SYS_SYS_SCR_BXMCAT01CLO	31010
+#define II_SYS_SYS_SCR_BXFCHINA01CLO	31011
+#define II_SYS_SYS_SCR_BXMISHO01CLO	31012
+#define II_SYS_SYS_SCR_BXMKAKURAN01CLO	31013
+#define II_SYS_SYS_SCR_BXFKOREAN01CLO	31014
+#define II_SYS_SYS_SCR_BXMKOREAN01CLO	31015
+#define II_SYS_SYS_SCR_BXFNURSE01CLO	31016
+#define II_SYS_SYS_SCR_BXFNURSE02CLO	31017
+#define II_SYS_SYS_SCR_BXFRUDOLF01CLO	31018
+#define II_SYS_SYS_SCR_BXMRUDOLF01CLO	31019
+#define II_SYS_SYS_SCR_BXFSAILOR01CLO	31020
+#define II_SYS_SYS_SCR_BXMSAILOR01CLO	31021
+#define II_SYS_SYS_SCR_BXFSAILOR02CLO	31022
+#define II_SYS_SYS_SCR_BXMSAILOR02CLO	31023
+#define II_SYS_SYS_SCR_BXFSAILOR03CLO	31024
+#define II_SYS_SYS_SCR_BXMSAILOR03CLO	31025
+#define II_SYS_SYS_SCR_BXFSAILOR04CLO	31026
+#define II_SYS_SYS_SCR_BXMSAILOR04CLO	31027
+#define II_SYS_SYS_SCR_BXFSANTA01CLO	31028
+#define II_SYS_SYS_SCR_BXMSANTA01CLO	31029
+#define II_SYS_SYS_SCR_BXFYUKATA01CLO	31030
+#define II_SYS_SYS_SCR_BXMYUKATA01CLO	31031
 #endif  
  
