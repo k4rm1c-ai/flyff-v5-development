@@ -17,7 +17,11 @@ The copied QA database `FV5ISO187_CHR` on `FLYFFV5DEV` has the save-ID table and
 | `EXP_BOX_SAVE_PROCS.sql` | EXP save guard and revision advance procedures | Requires the exact tables, seeded owner rows, and matching save transaction. |
 | `EXP_BOX_APPLY_V2.sql` | Tagged death/claim apply procedure | Candidate for copied validation; tagged job activation remains off. |
 
-The files are source artifacts, **not an ordered deployment script**. In particular, the historical `EXP_BOX_STATE_TABLES.sql` has plain `CREATE TABLE` statements and is not an idempotent live migration. Do not run the scripts in this folder directly against `CHARACTER_01_DBF`.
+The four historical files are source artifacts, **not an ordered deployment script**. In particular, `EXP_BOX_STATE_TABLES.sql` has plain `CREATE TABLE` statements. Do not run those files directly against `CHARACTER_01_DBF`.
+
+`FINAL_CHARACTER_SCHEMA_CANDIDATE.sql` reconciles the four contracts with the exact current Original `CHARACTER_STR` procedure, adding an EXP state row to the new-character transaction and seeding existing characters from their current EXP. It requires an explicit SQLCMD `TargetDatabase` value and checks the current procedure definition before changing anything. It was run twice on a separate restored copy of the Original character database; both runs passed with four matching state rows and all eight required objects. A wrong-target test failed closed. The live `CHARACTER_01_DBF` still has zero new objects and the same procedure hash. See `Diagnostics/migration-evidence.json`.
+
+This is a **candidate schema migration**, not permission to change live SQL. It still needs integrated server save/replay and recovery validation on the restored copy before promotion.
 
 ## Promotion gate
 
