@@ -4,7 +4,7 @@
 // Best-effort, bounded producer queue. Only the audit thread performs file I/O.
 namespace SaveAudit069
 {
-    enum { CAPACITY = 64, LINE_BYTES = 224 };
+    enum { CAPACITY = 64, LINE_BYTES = 256, JOB_ID_BYTES = 50 };
 #ifndef FLYFF_SAVE_AUDIT_ROTATE_BYTES
 #define FLYFF_SAVE_AUDIT_ROTATE_BYTES (16ULL * 1024ULL * 1024ULL)
 #endif
@@ -141,26 +141,39 @@ namespace SaveAudit069
             && InterlockedCompareExchange(&state.rotationFailures, 0, 0) == 0;
     }
 
-    static BOOL JobId(const char* path, char id[17])
+    static BOOL JobId(const char* path, char id[JOB_ID_BYTES])
     {
         if (!path) return FALSE;
         const char* name = strrchr(path, '\\');
         name = name ? name + 1 : path;
-        if (strlen(name) != 21) return FALSE;
+        const size_t nameLength = strlen(name);
+        if (nameLength != 21 && nameLength != 54) return FALSE;
         for (int i = 0; i < 16; ++i)
         {
             const char c = name[i];
             if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return FALSE;
-            id[i] = c;
         }
-        if (strcmp(name + 16, ".save") != 0) return FALSE;
-        id[16] = 0;
+        if (nameLength == 21)
+        {
+            if (strcmp(name + 16, ".save") != 0) return FALSE;
+            memcpy(id, name, 16);
+            id[16] = 0;
+            return TRUE;
+        }
+        if (name[16] != '-' || strcmp(name + 49, ".fvs2") != 0) return FALSE;
+        for (int i = 17; i < 49; ++i)
+        {
+            const char c = name[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return FALSE;
+        }
+        memcpy(id, name, 49);
+        id[49] = 0;
         return TRUE;
     }
 
     static void Record(DWORD server, DWORD player, DWORD attempts, const char* eventName, const char* journalPath)
     {
-        char id[17];
+        char id[JOB_ID_BYTES];
         if (!JobId(journalPath, id)) { InterlockedIncrement(&state.dropped); return; }
         InitOnceExecuteOnce(&once, Initialize, NULL, NULL);
         if (!state.ready || !TryEnterCriticalSection(&state.lock)) { InterlockedIncrement(&state.dropped); return; }
