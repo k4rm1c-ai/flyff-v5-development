@@ -1,0 +1,184 @@
+"""Canonical grouped resource drafts and byte-exact native regeneration.
+
+No Original game paths are written. Four domain JSON files group related
+definitions; the native generator writes into a separate review directory.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import lossless_text_json as text_codec
+import studio_profile
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'Tools'))
+import legacy_resources
+import legacy_blocks
+
+DOMAINS = {
+    'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
+    'movers': ('defineObj.h', 'propMover.txt', 'mdlDyna.inc'),
+    'skills': ('propSkill.txt', 'propSkillAdd.csv'),
+    'interface': ('resdata.inc', 'resdata.h', 'WndStyle.h'),
+}
+
+
+def sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest().upper()
+
+
+def reference_index(catalog: Path) -> dict:
+    index = {}
+    with (catalog / 'references.jsonl').open(encoding='utf-8') as stream:
+        for line in stream:
+            ref = json.loads(line)
+            key = (ref['side'], ref['source'].casefold())
+            index.setdefault(key, []).append({
+                'token': ref['target_token'], 'matches': ref['matches'],
+                'resolution': ref['resolution']})
+    return index
+
+
+def catalog_index(catalog: Path) -> dict:
+    with (catalog / 'files.jsonl').open(encoding='utf-8') as stream:
+        return {(r['side'], r['path'].casefold()): r for r in map(json.loads, stream)}
+
+
+def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
+    indexed = catalog_index(catalog)
+    references = reference_index(catalog)
+    sources = []
+    records = {}
+    for side in ('client', 'server'):
+        base = runtime / ('Client' if side == 'client' else 'Server/Resource')
+        for requested in DOMAINS[domain]:
+            meta = indexed.get((side, requested.casefold()))
+            if meta is None:
+                continue
+            path = base / meta['path']
+            raw = path.read_bytes()
+            envelope = text_codec.pack(raw, path=f"{side}/{meta['path']}")
+            if requested in legacy_resources.TABLES:
+                parsed = legacy_resources.parse(requested, raw)
+                named = []
+                for row in parsed['rows']:
+                    if row['kind'] != 'record':
+                        continue
+                    labels = [column['label'] for column in parsed['columns']]
+                    fields = {f'{label}@{i}': value for i, (label, value) in enumerate(zip(labels, row['cells']))}
+                    named.append({'id': row['id'], 'line': row['line'], 'fields': fields})
+                records[f'{side}/{requested}'] = named
+            elif requested in legacy_blocks.FILES:
+                parsed = legacy_blocks.parse(requested, raw)
+                records[f'{side}/{requested}'] = parsed['records']
+            elif requested == 'resdata.inc':
+                text = ''.join(line[1] + line[2] for line in envelope['lines'])
+                records[f'{side}/{requested}'] = [
+                    {'id': match.group(1), 'line': number, 'declaration': line.strip()}
+                    for number, line in enumerate(text.splitlines(), 1)
+                    if (match := re.search(r'\b(APP_[A-Za-z0-9_]+)\b', line))]
+            sources.append({
+                'side': side, 'native_path': meta['path'], 'source_sha256': sha(raw),
+                'catalog_sha256': meta['sha256'],
+                'catalog_stale': sha(raw) != meta['sha256'].upper(),
+                'byte_length': len(raw), 'text': envelope,
+                'asset_references': references.get((side, meta['path'].casefold()), []),
+            })
+    group = {'schema': 'flyff-grouped-resource-v1', 'domain': domain,
+             'editable_format': 'named records for review; native edits require specialized validation',
+             'source_root': str(runtime), 'sources': sources, 'records': records}
+    if domain == 'items':
+        for side in ('client', 'server'):
+            definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineItem.h', [])}
+            packs = records.get(f'{side}/propPackItem.inc', [])
+            pack_membership = {}
+            for pack in packs:
+                for item in pack['items']:
+                    pack_membership.setdefault(item['item_id'], []).append(pack['numeric_id'])
+            group.setdefault('linked_items', {})[side] = [
+                {'id': row['id'], 'numeric_id': definitions.get(row['id']),
+                 'pack_ids': pack_membership.get(row['id'], []),
+                 'icon_tokens': sorted({value.strip('"') for value in row['fields'].values()
+                                        if re.search(r'\.(?:dds|tga|bmp)$', value.strip('"'), re.I)})}
+                for row in records.get(f'{side}/propItem.txt', [])]
+    elif domain == 'movers':
+        for side in ('client', 'server'):
+            definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineObj.h', [])}
+            model_map = {}
+            for row in records.get(f'{side}/mdlDyna.inc', []):
+                model_map.setdefault(row['object_id'], []).append(row['model_name'])
+            group.setdefault('linked_movers', {})[side] = [
+                {'id': row['id'], 'numeric_id': definitions.get(row['id']),
+                 'models': model_map.get(row['id'], [])}
+                for row in records.get(f'{side}/propMover.txt', [])]
+    elif domain == 'skills':
+        for side in ('client', 'server'):
+            names = {row['id'] for row in records.get(f'{side}/propSkill.txt', [])}
+            group.setdefault('skill_links', {})[side] = [
+                {'id': row['id'], 'skill': row['fields'].get('dwName@1'),
+                 'resolved': row['fields'].get('dwName@1') in names}
+                for row in records.get(f'{side}/propSkillAdd.csv', [])]
+    return group
+
+
+def generate(group: dict, output: Path) -> dict:
+    if group.get('schema') != 'flyff-grouped-resource-v1' or group.get('domain') not in DOMAINS:
+        raise ValueError('unknown grouped resource schema or domain')
+    counts = {'files': 0, 'bytes': 0}
+    for source in group['sources']:
+        side, name = source['side'], source['native_path']
+        if side not in ('client', 'server') or name.casefold() not in [n.casefold() for n in DOMAINS[group['domain']]]:
+            raise ValueError('source outside domain')
+        root = (output / side).resolve()
+        target = (root / name).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError('native output escapes destination')
+        raw = text_codec.unpack(source['text'])
+        if sha(raw) != source['source_sha256'].upper():
+            raise ValueError(f'edited native content needs review: {side}/{name}')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        counts['files'] += 1
+        counts['bytes'] += len(raw)
+    return counts
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('export', 'generate', 'verify'))
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    catalog, runtime = studio_profile.selected('original')
+    directory = args.output or studio_profile.WORK / 'ResourceStudioGroupedOriginal'
+    directory.mkdir(parents=True, exist_ok=True)
+    report = {}
+    for domain in DOMAINS:
+        path = directory / f'{domain}.json'
+        if args.command == 'export':
+            group = make_group(domain, runtime, catalog)
+            path.write_text(json.dumps(group, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+            report[domain] = {'sources': len(group['sources']),
+                              'unresolved_assets': sum(r['resolution'] != 'unique'
+                                                       for s in group['sources'] for r in s['asset_references'])}
+        else:
+            group = json.loads(path.read_text(encoding='utf-8'))
+            counts = generate(group, directory / 'GeneratedNative')
+            if args.command == 'verify':
+                mismatches = []
+                for s in group['sources']:
+                    base = runtime / ('Client' if s['side'] == 'client' else 'Server/Resource')
+                    actual = (base / s['native_path']).read_bytes()
+                    generated = (directory / 'GeneratedNative' / s['side'] / s['native_path']).read_bytes()
+                    if actual != generated:
+                        mismatches.append(f"{s['side']}/{s['native_path']}")
+                counts['matches_current_original'] = not mismatches
+                counts['mismatches'] = mismatches
+            report[domain] = counts
+    print(json.dumps(report, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

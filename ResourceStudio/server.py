@@ -296,7 +296,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(data)
-        elif uri.path == '/server-db':
+        elif uri.path in ('/server-db', '/server-center', '/database-center'):
             data = (HERE / 'server-db.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -304,8 +304,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(data)
-        elif uri.path in ('/source-center', '/client-center'):
-            page = 'source-center.html' if uri.path == '/source-center' else 'client-center.html'
+        elif uri.path in ('/source-center', '/client-center', '/studio'):
+            page = {'/source-center': 'source-center.html', '/client-center': 'client-center.html',
+                    '/studio': 'studio-hub.html'}[uri.path]
             data = (HERE / page).read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')

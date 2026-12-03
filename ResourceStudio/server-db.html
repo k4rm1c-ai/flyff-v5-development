@@ -3,14 +3,15 @@
 <title>Server & Database | FlyFF Resource Studio</title>
 <style>
 :root{font:15px/1.45 system-ui,Segoe UI,sans-serif;color:#f2f2f2;background:#171717}*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;gap:20px;padding:16px 24px;background:#202020;border-bottom:1px solid #383838}h1{font-size:21px;margin:0;color:#b4d8bf}a{color:#b4d8bf}header b{margin-left:auto;color:#b4d8bf;font-size:12px}main{max-width:1180px;margin:24px auto;padding:0 20px}section{background:#242424;border:1px solid #383838;border-radius:9px;margin:16px 0;padding:18px}h2{margin:0 0 10px;font-size:17px}h3{margin:0 0 7px;font-size:14px}p{color:#bdbdbd;margin:7px 0}code{color:#d1e4d6;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{background:#2c2c2c;border:1px solid #414141;border-radius:7px;padding:12px}.ok{color:#a8dfb7}.muted{color:#aaa}.warn{color:#e9cd87}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid #3a3a3a}th{color:#bdbdbd;font-weight:550}.path{font-size:12px;word-break:break-all}
-</style></head><body><header><a href="/">← Resource Studio</a><h1>Server & Database</h1><b>READ ONLY</b></header><main>
+</style></head><body><header><a href="/studio">← FlyFF Studio</a><h1 id="centerTitle">Server &amp; Database</h1><a href="/server-center">Server</a><a href="/database-center">Database</a><b>READ ONLY</b></header><main>
 <p>This page shows the selected copied runtime and the separate Rioka database package. Process presence does not prove that login, world entry, or saving works.</p>
-<section><h2>Selected paths</h2><div id="paths">Loading…</div></section>
-<section><h2>Server processes</h2><div id="servers">Loading…</div></section>
-<section><h2>Configured database names</h2><p>Only DSN names are displayed. Usernames and passwords are excluded.</p><div id="dsns">Loading…</div></section>
-<section><h2>Original v5 Database folder</h2><p>Names, sizes and hashes only. These files are not the installed SQL schema.</p><div id="originalDatabase">Loading…</div></section>
-<section><h2>Fresh-install package</h2><p>Inventory only. The installer and SQL scripts are never run from this page.</p><div id="database">Loading…</div></section>
+<section data-center="server"><h2>Selected paths</h2><div id="paths">Loading…</div></section>
+<section data-center="server"><h2>Server processes</h2><div id="servers">Loading…</div></section>
+<section data-center="database"><h2>Configured database names</h2><p>Only DSN names are displayed. Usernames and passwords are excluded.</p><div id="dsns">Loading…</div></section>
+<section data-center="database"><h2>Original v5 Database folder</h2><p>Names, sizes and hashes only. These files are not the installed SQL schema.</p><div id="originalDatabase">Loading…</div></section>
+<section data-center="database"><h2>Fresh-install package</h2><p>Inventory only. The installer and SQL scripts are never run from this page.</p><div id="database">Loading…</div></section>
 </main><script>
+const center=location.pathname==='/server-center'?'server':location.pathname==='/database-center'?'database':'both';if(center!=='both'){document.getElementById('centerTitle').textContent=center==='server'?'Server Center':'Database Center';for(const section of document.querySelectorAll('[data-center]'))if(section.dataset.center!==center)section.hidden=true}
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=String(text??'');if(cls)el.className=cls;return el};
 function item(parent,tag,text,cls){const el=node(tag,text,cls);parent.append(el);return el}
 async function load(){const response=await fetch('/api/server-db',{cache:'no-store'});if(!response.ok)throw Error('Snapshot unavailable');const data=await response.json();

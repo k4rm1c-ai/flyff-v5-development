@@ -25,3 +25,25 @@ Saving an allowed edit writes only to this folder's `Drafts/` directory. Raw tex
 For uncharacterized files in the current copied runtime, the preview offers a hash-pinned raw text draft or an asset replacement draft, each capped at 8 MB. The same fallback is available for files in B230's `Source/resource` directory. These drafts save outside the runtime. The full registry remains searchable even for larger assets; those show metadata only until a specialized viewer or larger-file draft workflow exists. Raw or binary envelopes are interim representations; the long-term editor should use named, validated resource fields and link checks.
 
 Current limits: this is an authoring preview, not a complete semantic conversion. Images, models, maps and audio have registry metadata and draft replacement, with specialized preview/editors still pending. One draft change is saved at a time for characterized records. Automated browser keyboard interaction could not be run because the local debugging launch was rejected by tool policy; keyboard focus styling is present but needs manual QA.
+# Five-center Studio preview
+
+Open `/studio` for the Resource, Client, Server, Database, and Source centers.
+Server and Database are separate read-only views of the same safe snapshot API.
+Only supported Resource Studio editors produce isolated drafts; the other
+centers do not start programs or modify a database.
+
+`export_original_json.py` runs a resumable Original resource snapshot into
+`RefactoringWorkspace001/ResourceStudioJsonOriginal`. Text uses byte-exact
+JSON envelopes; binary files use metadata and hashes only. This snapshot is
+provenance, not the editable grouped format.
+
+`grouped_original_json.py export` produces four domain documents (items,
+movers, skills, interface) under `RefactoringWorkspace001/ResourceStudioGroupedOriginal`.
+They include named records, cross-file links, asset reference results, and
+lossless source text. `verify` regenerates the 22 currently supported native
+client/server files into `GeneratedNative` and compares every byte against
+the current Original files. Unresolved asset references remain visible and
+are not counted as valid links. The native generator currently accepts
+unchanged source hashes; typed edits and full format coverage remain work in
+progress.
+
