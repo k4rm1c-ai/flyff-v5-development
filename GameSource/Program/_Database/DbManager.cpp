@@ -13,6 +13,7 @@
 #include "ExpBoxJoin173.h"
 #include "SavePair179Fvs2.h"
 #include "SavePair179Fvs2File.h"
+#include "Fvs2TestProfile236.h"
 #include "SaveRetryOwnership187.h"
 
 #ifdef __NEWGUILD
@@ -3446,6 +3447,16 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 {
     CQueryTransaction transaction(query);
     if (!transaction.IsActive()) return SAVE_RETRY;
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+    char activeSaveDatabase[256] = {0};
+    if (!query.Exec("SELECT CAST(DB_NAME() AS varchar(128)) AS ActiveDatabase") ||
+        !query.Fetch()) return SAVE_RETRY;
+    query.GetStr("ActiveDatabase", activeSaveDatabase);
+    if (!query.DrainResults() || strcmp(activeSaveDatabase, Fvs2TestProfile236::ExpectedDatabase()) != 0) {
+        WriteLog("FVS2 profile refused: connected save database changed");
+        return SAVE_RETRY;
+    }
+#endif
 #ifdef __FV5_SAVE_PAIR179
     if(job.hasSaveFence) {
         if(job.hasExpBoxTag) return SAVE_RETRY; // tagged mapping not paired
@@ -3626,6 +3637,26 @@ void CDbManager::UpdateThread(void)
 
 void CDbManager::SPThread(void)
 {
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+    if (strcmp(DSN_NAME_CHARACTER01, Fvs2TestProfile236::ExpectedDsn()) != 0 ||
+        !Fvs2TestProfile236::CharacterDsnMatchesProfile()) {
+        WriteLog("FVS2 profile refused: configured character DSN mapping changed");
+        ExitProcess(ERROR_ACCESS_DENIED);
+    }
+    CQuery copiedProfileQuery;
+    char activeStartupDatabase[256] = {0};
+    if (!copiedProfileQuery.Connect(3, DSN_NAME_CHARACTER01, DB_ADMIN_ID_CHARACTER01, DB_ADMIN_PASS_CHARACTER01) ||
+        !copiedProfileQuery.Exec("SELECT CAST(DB_NAME() AS varchar(128)) AS ActiveDatabase") ||
+        !copiedProfileQuery.Fetch()) {
+        WriteLog("FVS2 profile refused: configured SQL connection unavailable");
+        ExitProcess(ERROR_ACCESS_DENIED);
+    }
+    copiedProfileQuery.GetStr("ActiveDatabase", activeStartupDatabase);
+    if (!copiedProfileQuery.DrainResults() || strcmp(activeStartupDatabase, Fvs2TestProfile236::ExpectedDatabase()) != 0) {
+        WriteLog("FVS2 profile refused: connected character database changed");
+        ExitProcess(ERROR_ACCESS_DENIED);
+    }
+#endif
     m_hIOCPUpdate = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     m_hWait = CreateEvent(NULL, FALSE, FALSE, NULL);
     m_hSaveSlots = CreateSemaphore(NULL, SAVE_QUEUE_CAPACITY, SAVE_QUEUE_CAPACITY, NULL);

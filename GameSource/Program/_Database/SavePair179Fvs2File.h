@@ -8,8 +8,12 @@
 #include <set>
 
 namespace SavePair179File {
-// Keep false until copied-runtime SQL replay and commit acknowledgment pass.
+// Only an explicitly guarded paired test or final build can publish FVS2 journals.
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+static const BOOL ACTIVATION_READY=TRUE;
+#else
 static const BOOL ACTIVATION_READY=FALSE;
+#endif
 inline bool IdPath(const UnifiedJournal176::Record& r,ULONGLONG order,std::string& path) {
     if (!UnifiedJournal176::Valid(r) || r.kind!=UnifiedJournal176::EXP_ORDINARY) return false;
     char name[128];

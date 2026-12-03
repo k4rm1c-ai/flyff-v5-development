@@ -10,6 +10,7 @@
 #include "WorldMng.h"
 #include "MyTrace.h"
 #include "ThreadMng.h"
+#include "Fvs2TestProfile236.h"
 //#include "MySplashWnd.h"
 
 #ifdef __NEWGUILD
@@ -65,6 +66,12 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      LPSTR     lpCmdLine,
                      int       nCmdShow)
 {
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+    if (!Fvs2TestProfile236::AllowedExecutable()) {
+        OutputDebugStringA("FVS2 profile refused startup.\n");
+        return ERROR_ACCESS_DENIED;
+    }
+#endif
 	// Initialize global strings
 	LoadString(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
 	LoadString(hInstance, IDC_WORLDSERVER, szWindowClass, MAX_LOADSTRING);

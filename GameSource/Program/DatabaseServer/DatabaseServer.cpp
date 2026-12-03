@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "resource.h"
+#include "Fvs2TestProfile236.h"
 
 #include "dploginsrvr.h"
 #include "dpdatabasesrvr.h"
@@ -59,6 +60,12 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      LPSTR     lpCmdLine,
                      int       nCmdShow)
 {
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+    if (!Fvs2TestProfile236::AllowedExecutable()) {
+        OutputDebugStringA("FVS2 profile refused startup.\n");
+        return ERROR_ACCESS_DENIED;
+    }
+#endif
 #ifdef _DEBUG
 	_CrtSetReportMode(_CRT_ASSERT, 0);
 #endif

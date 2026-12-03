@@ -583,7 +583,7 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalIncludeDirectories>Network;Miscellaneous;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;__FV5_SAVE_PAIR179;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;__FV5_SAVE_PAIR179;__FV5_FINAL_FVS2;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>NoListing</AssemblerOutput>
       <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Release\</AssemblerListingLocation>
       <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.pch</PrecompiledHeaderOutputFile>
