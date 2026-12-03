@@ -60,6 +60,19 @@ CURRENT_CACHE = {}
 ACTIVE_PROFILE = ContextVar('studio_profile', default='original')
 PROFILE_CACHE = {}
 CATALOG_REFRESH_LOCK = threading.Lock()
+GROUPED_CACHE = {}
+
+
+def grouped_document(domain):
+    if domain not in ('items', 'movers', 'skills', 'interface'):
+        raise ValueError('Unknown grouped resource domain')
+    path = workspace_profile.WORK / 'ResourceStudioGroupedOriginal' / f'{domain}.json'
+    if not path.is_file():
+        raise ValueError('Grouped Original JSON has not been exported yet')
+    identity = (path.stat().st_mtime_ns, path.stat().st_size)
+    if domain not in GROUPED_CACHE or GROUPED_CACHE[domain][0] != identity:
+        GROUPED_CACHE[domain] = (identity, json.loads(path.read_text(encoding='utf-8')))
+    return GROUPED_CACHE[domain][1]
 
 
 def profile_data():
@@ -304,9 +317,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(data)
-        elif uri.path in ('/source-center', '/client-center', '/studio'):
+        elif uri.path in ('/source-center', '/client-center', '/studio', '/grouped-center'):
             page = {'/source-center': 'source-center.html', '/client-center': 'client-center.html',
-                    '/studio': 'studio-hub.html'}[uri.path]
+                    '/studio': 'studio-hub.html', '/grouped-center': 'grouped-center.html'}[uri.path]
             data = (HERE / page).read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -324,6 +337,42 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 self.respond(source_center.index(q.get('q', [''])[0]))
             except ValueError as exc:
+                self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/grouped-records':
+            try:
+                domain = q.get('domain', ['items'])[0]
+                side = q.get('side', ['client'])[0]
+                if side not in ('client', 'server'):
+                    raise ValueError('Unknown resource side')
+                document = grouped_document(domain)
+                needle = q.get('q', [''])[0].casefold()[:120]
+                offset = max(0, min(int(q.get('offset', ['0'])[0]), 100000))
+                if domain == 'items':
+                    records = document.get('linked_items', {}).get(side, [])
+                elif domain == 'movers':
+                    records = document.get('linked_movers', {}).get(side, [])
+                elif domain == 'skills':
+                    records = document.get('skill_links', {}).get(side, [])
+                else:
+                    records = document.get('records', {}).get(f'{side}/resdata.inc', [])
+                if needle:
+                    records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
+                page = [dict(row) for row in records[offset:offset + 50]]
+                table = {'items': 'propItem.txt', 'movers': 'propMover.txt',
+                         'skills': 'propSkillAdd.csv', 'interface': 'resdata.inc'}[domain]
+                details = {row['id']: row for row in document.get('records', {}).get(f'{side}/{table}', [])}
+                for record in page:
+                    source_record = details.get(record['id'])
+                    if source_record:
+                        record['fields'] = source_record.get('fields', {})
+                        record['source_file'] = table
+                        record['source_line'] = source_record.get('line')
+                self.respond({'domain': domain, 'side': side, 'total': len(records),
+                              'offset': offset, 'records': page,
+                              'sources': [{'side': s['side'], 'path': s['native_path'],
+                                           'sha256': s['source_sha256'], 'catalog_stale': s['catalog_stale']}
+                                          for s in document['sources'] if s['side'] == side]})
+            except (ValueError, OSError) as exc:
                 self.respond({'error': str(exc)}, 400)
         elif uri.path == '/api/source-document':
             try:

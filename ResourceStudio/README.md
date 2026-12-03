@@ -31,6 +31,9 @@ Open `/studio` for the Resource, Client, Server, Database, and Source centers.
 Server and Database are separate read-only views of the same safe snapshot API.
 Only supported Resource Studio editors produce isolated drafts; the other
 centers do not start programs or modify a database.
+`/grouped-center` browses the grouped Original item, mover, skill, and
+interface records with their related IDs and source provenance. It remains
+read-only until generated native output has been reviewed and accepted.
 
 `export_original_json.py` runs a resumable Original resource snapshot into
 `RefactoringWorkspace001/ResourceStudioJsonOriginal`. Text uses byte-exact
