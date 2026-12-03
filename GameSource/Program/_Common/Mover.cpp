@@ -1143,14 +1143,8 @@ void CMover::InitLevel( int nJob, LONG nLevel, BOOL bGamma )
 	if( pProp )
 	{
 		// 방랑자 스킬 값 가지고 있기.
-		int nJobSkillBuf[MAX_JOB_SKILL];
-		int nJobSkillLevelBuf[MAX_JOB_SKILL];
+		// The complete new skill array is sent by AddSetChangeJob below.
 		int i = 0;
-		for( i = 0 ; i < MAX_JOB_SKILL ; ++i )
-		{
-			nJobSkillBuf[ i ] = m_aJobSkill[ i ].dwSkill;
-			nJobSkillLevelBuf[ i ] = m_aJobSkill[ i ].dwLevel;
-		}
 		ZeroMemory( m_aJobLv, sizeof( m_aJobLv ) );
 		ZeroMemory( m_aJobSkill, sizeof( m_aJobSkill ) );
 		ZeroMemory( m_aLicenseSkill, sizeof( m_aLicenseSkill ) );
@@ -1267,15 +1261,8 @@ void CMover::InitLevel( int nJob, LONG nLevel, BOOL bGamma )
 		SetManaPoint( GetMaxManaPoint() );
 		SetFatiguePoint( GetMaxFatiguePoint() );
 	
-		if( bGamma == FALSE )
-		{
-			int i = 0;
-for( i = 0 ; i < MAX_JOB_SKILL ; ++i )
-			{
-				( (CUser*)this )->AddSetSkill( nJobSkillBuf[ i ], nJobSkillLevelBuf[ i ] );
-			}
-		}
-			
+		// Do not replay old-class skill packets after the new job snapshot.
+		
 		g_UserMng.AddSetLevel( this, (WORD)m_nLevel );
 //		g_DPCoreClient.SendSetGrowthLearningPoint( this, m_nRemainGP, m_nRemainLP );
 		( (CUser*)this )->AddSetGrowthLearningPoint( m_nRemainGP, m_nRemainLP );

@@ -7948,9 +7948,11 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	ar >> dwId1;
 	ar >> dwId2;
 	ar >> dwId3;
+	if( ar.IsOverrun() || dwId1 == dwId2 ||
+		( dwId3 != NULL_ID && ( dwId3 == dwId1 || dwId3 == dwId2 ) ) ) return;
 	
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -7959,7 +7961,13 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		CItemElem* pItemElem1	= pUser->m_Inventory.GetAtId( dwId2 );
 		CItemElem* pItemElem2	= pUser->m_Inventory.GetAtId( dwId3 );
 		
-		if( !pItemElem0 || !pItemElem1 )
+		if( !pItemElem0 || !pItemElem1 ||
+			( dwId3 != NULL_ID && !pItemElem2 ) ||
+			pItemElem0->m_nItemNum < 1 || pItemElem1->m_nItemNum < 1 ||
+			( pItemElem2 && pItemElem2->m_nItemNum < 1 ) ||
+			pUser->m_Inventory.IsEquip( dwId1 ) ||
+			pUser->m_Inventory.IsEquip( dwId2 ) ||
+			( pItemElem2 && pUser->m_Inventory.IsEquip( dwId3 ) ) )
 		{
 			pUser->Unlock( theLineFile );
 			return;
@@ -7980,7 +7988,8 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		}
 		
 		
-		if( pItemElem0->m_piercingInfo.nPiercedSize >= MAX_PIERCING )
+		if( pItemElem0->m_piercingInfo.nPiercedSize < 0 ||
+			pItemElem0->m_piercingInfo.nPiercedSize >= MAX_PIERCING )
 		{
 			pUser->AddDefinedText( TID_PIERCING_POSSIBLE, "" );
 			pUser->Unlock( theLineFile );	// unlock1
@@ -7997,7 +8006,7 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		
 		// ���������� �ƴϸ� �Ұ���
 #ifdef __PIERCING_SM_TIME
-		if( pItemElem2 != NULL && pItemElem2->m_bCharged != 1 )
+		if( pItemElem2 != NULL && pItemElem2->GetProp()->dwID != II_SYS_SYS_SCR_PIEPROT )
 #else // __PIERCING_SM_TIME
 	#ifdef __S1201_NEW_SM_CODE
 		if( pItemElem2 != NULL && pItemElem2->GetProp()->bCharged != 1 )
@@ -8029,10 +8038,16 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		// nPersent += ??;
 		
 		// ����
+		pUser->m_dwMessengerUpgradeTick = GetTickCount();
+		const int nPiercedBefore = pItemElem0->m_piercingInfo.nPiercedSize;
 		if( xRandom( 100 ) > nPersent )
 		{
 			// �������ۻ��ÿ��� ��������~~
-			pUser->RemoveItem( ITYPE_ITEM, dwId1, (short)1 );
+			SendUpgradeResult139( pUser, FALSE, nPiercedBefore + 1, 2, 0, nPiercedBefore );
+			// A failed slot attempt keeps the item. From slot two onward an unprotected attempt may lose one slot.
+			if( ( !pItemElem2 || pItemElem2->GetProp()->dwID != II_SYS_SYS_SCR_PIEPROT ) &&
+				nPiercedBefore >= 2 && pItemElem0->m_piercingInfo.adwItemId[nPiercedBefore - 1] == 0 && xRandom( 100 ) < 50 )
+				pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING_SIZE, nPiercedBefore - 1 );
 		}
 		else
 			// ����
@@ -8041,6 +8056,7 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 			//pItemElem0->m_piercingInfo.nPiercedSize++;
 			//pItemElem0->m_piercingInfo.adwItemId[MAX_PIERCING]
 			pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING_SIZE, pItemElem0->m_piercingInfo.nPiercedSize + 1 );
+			SendUpgradeResult139( pUser, TRUE, nPiercedBefore + 1, 2, 0, nPiercedBefore );
 			//			pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING, MAKELONG( ��ġ , ī����̵� ) );
 		}
 		
@@ -8050,6 +8066,7 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		if( dwId3 != NULL_ID )
 			pUser->RemoveItem( ITYPE_ITEM, dwId3, (short)1 );
 		
+		g_dpDBClient.SavePlayer( pUser, pUser->GetWorld()->GetID(), pUser->GetPos() );
 		pUser->Unlock( theLineFile );	// unlock1		
 	}
 #endif //__PIERCING_SM_TIME
@@ -8093,8 +8110,13 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 		}
 		
 		// �� �Ǿ�̵ȼ��� ��ü ���� ���Ѵ�.
-		PIERCINGINFO piercinginfo = pItemElem1->m_piercingInfo;
+		PIERCINGINFO piercinginfo = pItemElem0->m_piercingInfo;
 		int nSize = piercinginfo.nPiercedSize;
+		if( nSize <= 0 || nSize > MAX_PIERCING )
+		{
+			pUser->Unlock( theLineFile );
+			return;
+		}
 		
 		int nCount = 0;
 		int j = 0;
@@ -8121,6 +8143,7 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 		
 		if( pUser->Pierce( pItemElem0, pItemElem1->m_dwItemId ) )
 		{
+			pUser->m_dwMessengerUpgradeTick = GetTickCount();
 			// ������ �ڱ� ����~
 
 			// ��� ������ ����
@@ -8355,7 +8378,7 @@ void CDPSrvr::OnUpgradeBase( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		return;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -9041,6 +9064,7 @@ if( !bSProtect && ( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ||
 #endif	// __ITEMNUM1025
 
 		if( pProtect ) pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwProtectId, (short)1 );
+		g_dpDBClient.SavePlayer( pUser, pUser->GetWorld()->GetID(), pUser->GetPos() );
 		pUser->Unlock( theLineFile );	// unlock1
 	}	
 }

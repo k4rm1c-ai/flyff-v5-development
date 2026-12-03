@@ -242,7 +242,7 @@ BOOL CWndPiercing::OnDropIcon( LPSHORTCUT pShortcut, CPoint point )
 	{
 		// 보조아이템은 상용화 아이템만 검사
 #ifdef __PIERCING_SM_TIME
-		if( pItemElem->m_bCharged != 1 )
+		if( pItemElem->GetProp()->dwID != II_SYS_SYS_SCR_PIEPROT )
 #else // __PIERCING_SM_TIME
 	#ifdef __S1201_NEW_SM_CODE
 		if( pItemElem->GetProp()->bCharged != 1 )

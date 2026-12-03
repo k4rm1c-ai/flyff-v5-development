@@ -457,17 +457,17 @@ static const HeaderPin Headers[]={
     {"defineNeuz.h","e09439f26aace8a3ab5a85ac6ad6bbda993787d1f70f5de15eb059df0612c4fe"},
     {"defineQuest.h","624ca7c86cce937892f86a81491444385ba4fd3f0ea08e1f21f218a68001ab60"},
     {"defineJob.h","3fbbac26128913bee3e0733ed427f035581c34eb4aba6431aeef80f0d390afb0"},
-    {"defineItem.h","75d50fb97003f49defe8401336d2eca2d71a6ccdaaaab61a3eded90230ca5e76"},
+    {"defineItem.h","3faeeac80626c0d48c5e948de69a61614b54c02cd106fbe7ce625648d027ba20"},
     {"defineWorld.h","074c208f90213c61b14b0e068a38fa8488ee5bef343c0e9be07300043eaf5289"},
     {"defineItemkind.h","b7ea525ab2c15118a3b6494a6614edbf0d5ac8a4023c4b6d5d84b15ba4fce76b"},
     {"lang.h","a285c1df3a7771c2463c94359e55a4071fa9f20f32b1c31a5630b89a4cb7b7d7"},
     {"defineObj.h","c893b100d9a7190c7fa123b2e4dd5fccce2dac630f185891e4f6f66b60ca0ff8"},
     {"defineAttribute.h","8d473d916550ef89060f0b2434585b17cae0d25dd2d852efcd22e07ce07583f2"},
     {"defineSkill.h","c5cd4dea4bb8a64f5dd6a662d612af9cc9fb9715886e327b1436b0938a390b79"},
-    {"defineText.h","7701e844c15ac9620e16227d1efa288bc5530fce421b51e507a58e2e1ee458f1"},
+    {"defineText.h","bcf6c8d7f7a82ccee40b08ab3628a669deee06d2977b98a090c60e15d769a117"},
     {"defineSound.h","33fc3b903aabe9cf8fb3ff9ac26aaa44a0a9d1bcffc505c7a0c2eb20d0692b99"},
 };
-static const char* ManifestPin="31351e46cd7fc6b886cef39586e04ccc6780a17f138fea50dd6e45e2823f9298";
+static const char* ManifestPin="808efdc8f8563814f83c930d42fb78840a470f27b8175ffbe9fde875f5cc7de0";
 static const char* ProjectPin="074dd2b82421b321de465ef0f2ffa9a3791241d8a248fa449bf913fdee8e992e";
 int64_t integerValue(const Json& v, Kind k)
 {
