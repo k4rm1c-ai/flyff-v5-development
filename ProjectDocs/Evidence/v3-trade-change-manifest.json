@@ -1,0 +1,58 @@
+[
+  {
+    "handler": "OnTradePut",
+    "line": 797,
+    "before_sha256": "0b98708269c355caa9c50230b95dc6682bdaa5a150cb076dd734864c6901d6e4",
+    "after_sha256": "3ab68bdef2fe23effeda07a34386a205e90ce2a759ea6aa0bb6756e86990bd1d",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradePull",
+    "line": 880,
+    "before_sha256": "38cf5423a3238b6148c17834e12f6d824d9223bb2285d6a7ce15945a2b40af2f",
+    "after_sha256": "9a82df7a182461901d8fe1b33f6306c7892761453f60e865c409676c52bc3ad8",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradePutGold",
+    "line": 917,
+    "before_sha256": "9589b55bffcfd6e26dbc2e18e30a90e6e4a078d5c484cd1128a846f0481b9351",
+    "after_sha256": "104715dc76d58098830e4ef0e944acfeef6070b179e0a51d56c9f12b9e16721b",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradeClearGold",
+    "line": 947,
+    "before_sha256": "49cc4b7cdbfa83bbe35b3b1ab37140fe0d047a0a6a2aa929c218eb155ea4a47f",
+    "after_sha256": "be2a41a819bb16143ed6429f9210278cdf6ea752d39b3a8133a950585339fa3f",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradelastConfrim",
+    "line": 1003,
+    "before_sha256": "95110aa0db2b78b76e2e2942779d71678b820280b00561d13e3fb3cd803421be",
+    "after_sha256": "1f683c482bfc4001acbda341dbfe081e5e6ff0443da17032db8dbaaebc9d10cd",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradeOk",
+    "line": 1425,
+    "before_sha256": "22271f933694999315744b309db65ed0d08a117bbb634a6b1670ff82f178c418",
+    "after_sha256": "5b2ebe489bb752513499b2cf5a5e360c80fa592f8679830dd024d2550f2be570",
+    "changed": true,
+    "death_guard": true
+  },
+  {
+    "handler": "OnTradeCancel",
+    "line": 966,
+    "before_sha256": "ed95e010c3fef4a1225292171ce158b4549734474fc2490d9202787ebbdf8aba",
+    "after_sha256": "ed95e010c3fef4a1225292171ce158b4549734474fc2490d9202787ebbdf8aba",
+    "changed": false,
+    "death_guard": false
+  }
+]

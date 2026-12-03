@@ -1,0 +1,2182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="DebugJPNMainSvrIDC|Win32">
+      <Configuration>DebugJPNMainSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugJPNMainSvrIDC|x64">
+      <Configuration>DebugJPNMainSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugJPNMainSvr|Win32">
+      <Configuration>DebugJPNMainSvr</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugJPNMainSvr|x64">
+      <Configuration>DebugJPNMainSvr</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMainSvrIDC|Win32">
+      <Configuration>DebugTWNMainSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMainSvrIDC|x64">
+      <Configuration>DebugTWNMainSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMainSvr|Win32">
+      <Configuration>DebugTWNMainSvr</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMainSvr|x64">
+      <Configuration>DebugTWNMainSvr</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTestSvrIDC|Win32">
+      <Configuration>DebugTWNTestSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTestSvrIDC|x64">
+      <Configuration>DebugTWNTestSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTestSvr|Win32">
+      <Configuration>DebugTWNTestSvr</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTestSvr|x64">
+      <Configuration>DebugTWNTestSvr</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_JPN_|Win32">
+      <Configuration>Debug_JPN_</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_JPN_|x64">
+      <Configuration>Debug_JPN_</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_Single|Win32">
+      <Configuration>Debug_Single</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_Single|x64">
+      <Configuration>Debug_Single</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Dev_Release|Win32">
+      <Configuration>Dev_Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Dev_Release|x64">
+      <Configuration>Dev_Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDCTest|Win32">
+      <Configuration>ReleaseIDCTest</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDCTest|x64">
+      <Configuration>ReleaseIDCTest</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDC|Win32">
+      <Configuration>ReleaseIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDC|x64">
+      <Configuration>ReleaseIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMainSvrIDC|Win32">
+      <Configuration>ReleaseJPNMainSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMainSvrIDC|x64">
+      <Configuration>ReleaseJPNMainSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMainSvrIDC|Win32">
+      <Configuration>ReleaseTWNMainSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMainSvrIDC|x64">
+      <Configuration>ReleaseTWNMainSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTestSvrIDC|Win32">
+      <Configuration>ReleaseTWNTestSvrIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTestSvrIDC|x64">
+      <Configuration>ReleaseTWNTestSvrIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_OfficeTest|Win32">
+      <Configuration>Release_OfficeTest</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_OfficeTest|x64">
+      <Configuration>Release_OfficeTest</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Single_Release|Win32">
+      <Configuration>Single_Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Single_Release|x64">
+      <Configuration>Single_Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_IDC|Win32">
+      <Configuration>Small_Release_IDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_IDC|x64">
+      <Configuration>Small_Release_IDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_Media|Win32">
+      <Configuration>Small_Release_Media</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_Media|x64">
+      <Configuration>Small_Release_Media</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_TEST|Win32">
+      <Configuration>Small_Release_TEST</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release_TEST|x64">
+      <Configuration>Small_Release_TEST</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release|Win32">
+      <Configuration>Small_Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Small_Release|x64">
+      <Configuration>Small_Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Template|Win32">
+      <Configuration>Template</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Template|x64">
+      <Configuration>Template</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName>"$/Neurospace/Program", NWMAAAAA</SccProjectName>
+    <SccLocalPath>..</SccLocalPath>
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{BE565444-769A-4B41-8243-B48B74355A70}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Single_Release|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Dev_Release|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Small_Release|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Template|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug_Single|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Template|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugTWNMainIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugTWNMainIDC\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'">
+    <OutDir>.\..\..\Output\Neuz\Small_Release\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\Small_Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugTWNTestIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugTWNTestIDC\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(ProjectDir)..\..\..\Run\Client\</OutDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\Neuz\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
+    <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">
+    <OutDir>.\..\..\Output\Neuz\Debug_Single\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\Debug_Single\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'">
+    <OutDir>.\..\..\Output\Neuz\ReleaseIDCTest\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\ReleaseIDCTest\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">
+    <OutDir>.\..\..\Output\Neuz\Debug_JPN_\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\Debug_JPN_\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugTWNTestSrv\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugTWNTestSrv\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'">
+    <OutDir>.\..\..\Output\Neuz\Single_Release\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\Single_Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">
+    <OutDir>.\..\..\Output\Neuz\Dev_Release\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\Dev_Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'">
+    <OutDir>.\Neuz___Win32_Release_OfficeTest\</OutDir>
+    <IntDir>.\Neuz___Win32_Release_OfficeTest\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugTWNMainSvr\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugTWNMainSvr\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(ProjectDir)..\..\..\Run\Client\</OutDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\Neuz\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
+    <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'">
+    <OutDir>.\Small_Release_IDC\</OutDir>
+    <IntDir>.\Small_Release_IDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'">
+    <OutDir>.\Small_Release_Media\</OutDir>
+    <IntDir>.\Small_Release_Media\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'">
+    <OutDir>.\Small_Release_TEST\</OutDir>
+    <IntDir>.\Small_Release_TEST\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
+    <OutDir>.\..\..\Output\Neuz\ReleaseIDC\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\ReleaseIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">
+    <OutDir>.\..\..\Output\Neuz\DebugJPNMainSvr\</OutDir>
+    <IntDir>.\..\..\Output\Neuz\DebugJPNMainSvr\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNMainIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNMainIDC\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\Small_Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\Small_Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Small_Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\Small_Release\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNTestIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNTestIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNTestIDC\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Neuz\Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Neuz\Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Neuz\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Neuz\Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Neuz\Release\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Release\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Run\Client\Neuz.exe</OutputFile>
+      <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__SINGLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\Debug_Single\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\Debug_Single\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Debug_Single\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\Debug_Single\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TEST_JPN_SERVER;__MASTER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseIDCTest\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\ReleaseIDCTest\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseIDCTest\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__JAPAN__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\Debug_JPN_\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\Debug_JPN_\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Debug_JPN_\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\Debug_JPN_\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNTestSrv\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNTestSrv\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNTestSrv\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__DEVREL;__SINGLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\Single_Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Single_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\Single_Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Single_Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\Single_Release\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\Single_Release\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>..\..\Output\Neuz\Single_Release/NeuzSingle.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>..\_DirectX_SDK;.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__DEVREL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\Dev_Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\Dev_Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Dev_Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\Dev_Release\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.exe</OutputFile>
+      <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\_Lib</AdditionalLibraryDirectories>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <FxCompile>
+      <ShaderType>Effect</ShaderType>
+      <ShaderModel>2.0</ShaderModel>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;_OFFICETEST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\Neuz___Win32_Release_OfficeTest\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Neuz___Win32_Release_OfficeTest\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Neuz___Win32_Release_OfficeTest\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Neuz___Win32_Release_OfficeTest\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNMainSvr\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNMainSvr\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNMainSvr\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>false</MinimalRebuild>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Neuz\Debug\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Neuz\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Neuz\Debug\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Run\Client\Neuz.exe</OutputFile>
+      <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__APPPATH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\Small_Release_IDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Small_Release_IDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Small_Release_IDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Small_Release_IDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Small_Release_IDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_IDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_IDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__APPPATH;__MEDIA_SERVER;__THAI_MEDIA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\Small_Release_Media\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Small_Release_Media\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Small_Release_Media\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Small_Release_Media\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Small_Release_Media\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <ResourceOutputFileName>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\WinMain.res</ResourceOutputFileName>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\Small_Release_TEST\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Small_Release_TEST\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Small_Release_TEST\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Small_Release_TEST\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Small_Release_TEST\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_TEST\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_TEST\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__MASTER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\ReleaseIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseIDC\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugJPNMainSvr\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\Neuz\DebugJPNMainSvr\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugJPNMainSvr\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.exe</OutputFile>
+      <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\_AIInterface\Action.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMover.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverCollision.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverCtrl.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverDmg.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverMsg.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverMsg2.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverState.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverState2.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionShip.cpp" />
+    <ClCompile Include="..\_AIInterface\AIClockWorks.cpp" />
+    <ClCompile Include="..\_AIInterface\AIHuman.cpp" />
+    <ClCompile Include="..\_AIInterface\AIInterface.cpp" />
+    <ClCompile Include="..\_AIInterface\AIMonster.cpp" />
+    <ClCompile Include="..\_Common\2DRender.cpp" />
+    <ClCompile Include="..\_Common\billboard.cpp" />
+    <ClCompile Include="..\_Common\Bone.cpp" />
+    <ClCompile Include="..\_Common\Camera.cpp" />
+    <ClCompile Include="..\_Common\Chatting.cpp" />
+    <ClCompile Include="..\_Common\ClientMsg.cpp" />
+    <ClCompile Include="..\_Common\CommonCtrl.cpp" />
+    <ClCompile Include="..\_common\company.cpp" />
+    <ClCompile Include="..\_Common\CooltimeMgr.cpp" />
+    <ClCompile Include="..\_Common\CreateObj.cpp" />
+    <ClCompile Include="..\_Common\Ctrl.cpp" />
+    <ClCompile Include="..\_Common\debug.cpp" />
+    <ClCompile Include="..\_Common\DialogMsg.cpp" />
+    <ClCompile Include="..\_Common\EditString.cpp" />
+    <ClCompile Include="..\_Common\Environment.cpp" />
+    <ClCompile Include="..\_common\eveschool.cpp" />
+    <ClCompile Include="..\_Common\File.cpp" />
+    <ClCompile Include="..\_common\flyffevent.cpp" />
+    <ClCompile Include="..\_Common\Graphic3D.cpp" />
+    <ClCompile Include="..\_common\guild.cpp" />
+    <ClCompile Include="..\_common\guildquest.cpp" />
+    <ClCompile Include="..\_Common\GuildRender.cpp" />
+    <ClCompile Include="..\_common\guildwar.cpp" />
+    <ClCompile Include="..\_Common\Hotkey.cpp" />
+    <ClCompile Include="..\_Common\HwOption.cpp" />
+    <ClCompile Include="..\_Common\Item.cpp" />
+    <ClCompile Include="..\_Common\Light.cpp" />
+    <ClCompile Include="..\_Common\lod.cpp" />
+    <ClCompile Include="..\_Common\Material.cpp" />
+    <ClCompile Include="..\_Common\messenger.cpp" />
+    <ClCompile Include="..\_Common\Model.cpp" />
+    <ClCompile Include="..\_Common\ModelGlobal.cpp" />
+    <ClCompile Include="..\_Common\ModelMng.cpp" />
+    <ClCompile Include="..\_Common\ModelObject.cpp" />
+    <ClCompile Include="..\_Common\Mover.cpp" />
+    <ClCompile Include="..\_Common\MoverActEvent.cpp" />
+    <ClCompile Include="..\_Common\MoverAttack.cpp" />
+    <ClCompile Include="..\_Common\MoverEquip.cpp" />
+    <ClCompile Include="..\_Common\MoverMove.cpp" />
+    <ClCompile Include="..\_Common\MoverMsg.cpp" />
+    <ClCompile Include="..\_Common\MoverParam.cpp" />
+    <ClCompile Include="..\_Common\MoverRender.cpp" />
+    <ClCompile Include="..\_Common\MoverSkill.cpp" />
+    <ClCompile Include="..\_Common\Music.cpp" />
+    <ClCompile Include="..\_Common\NpcProperty.cpp" />
+    <ClCompile Include="..\_Common\Obj.cpp" />
+    <ClCompile Include="..\_Common\Object3D.cpp" />
+    <ClCompile Include="..\_Common\ObjSerialize.cpp" />
+    <ClCompile Include="..\_common\ObjSerializeOpt.cpp" />
+    <ClCompile Include="..\_Common\ParticleMng.cpp" />
+    <ClCompile Include="..\_Common\party.cpp" />
+    <ClCompile Include="..\_Common\path.cpp" />
+    <ClCompile Include="..\_Common\Project.cpp" />
+    <ClCompile Include="..\_Common\ProjectCmn.cpp" />
+    <ClCompile Include="..\_Common\ProjectLux.cpp" />
+    <ClCompile Include="..\_Common\PropDamage.cpp" />
+    <ClCompile Include="..\_Common\Region.cpp" />
+    <ClCompile Include="..\_Common\ResManager.cpp" />
+    <ClCompile Include="..\_Common\Respawn.cpp" />
+    <ClCompile Include="..\_Common\scanner.cpp" />
+    <ClCompile Include="..\_Common\Script.cpp" />
+    <ClCompile Include="..\_Common\scriptdialog.cpp" />
+    <ClCompile Include="..\_Common\ScriptLib.cpp" />
+    <ClCompile Include="..\_Common\Sfx.cpp" />
+    <ClCompile Include="..\_Common\sfxbase.cpp" />
+    <ClCompile Include="..\_Common\SfxObj.cpp" />
+    <ClCompile Include="..\_Common\Shader.cpp" />
+    <ClCompile Include="..\_Common\Ship.cpp" />
+    <ClCompile Include="..\_Common\SkillInfluence.cpp" />
+    <ClCompile Include="..\_Common\SkyBox.cpp" />
+    <ClCompile Include="..\_Common\TailEffectMng.cpp" />
+    <ClCompile Include="..\_Common\targa.cpp" />
+    <ClCompile Include="..\_Common\TerrainMng.cpp" />
+    <ClCompile Include="..\_Common\timer.cpp" />
+    <ClCompile Include="..\_Common\vutil.cpp" />
+    <ClCompile Include="..\_Common\weather.cpp" />
+    <ClCompile Include="..\_Common\World.cpp" />
+    <ClCompile Include="..\_Common\World3D.cpp" />
+    <ClCompile Include="..\_Common\WorldFile.cpp" />
+    <ClCompile Include="..\_Common\WorldIntersect.cpp" />
+    <ClCompile Include="..\_Common\worldmng.cpp" />
+    <ClCompile Include="..\_Common\xUtil.cpp" />
+    <ClCompile Include="..\_Common\xUtil3D.cpp" />
+    <ClCompile Include="..\_Common\yUtil.cpp" />
+    <ClCompile Include="..\_DirectX\d3dapp.cpp" />
+    <ClCompile Include="..\_DirectX\d3denumeration.cpp" />
+    <ClCompile Include="..\_DirectX\d3dfont.cpp" />
+    <ClCompile Include="..\_DirectX\d3dsettings.cpp" />
+    <ClCompile Include="..\_DirectX\d3dutil.cpp" />
+    <ClCompile Include="..\_DirectX\dsutil.cpp" />
+    <ClCompile Include="..\_DirectX\dxutil.cpp" />
+    <ClCompile Include="..\_Interface\Clipboard.cpp" />
+    <ClCompile Include="..\_Interface\FuncApplet.cpp" />
+    <ClCompile Include="..\_Interface\FuncTextCmd.cpp" />
+    <ClCompile Include="..\_Interface\ITheme.cpp" />
+    <ClCompile Include="..\_Interface\tooltip.cpp" />
+    <ClCompile Include="..\_Interface\WndActiveDesktop.cpp" />
+    <ClCompile Include="..\_Interface\WndAdmin.cpp" />
+    <ClCompile Include="..\_Interface\WndAdminBalance.cpp" />
+    <ClCompile Include="..\_Interface\WndAdminCreateItem.cpp" />
+    <ClCompile Include="..\_Interface\WndBank.cpp" />
+    <ClCompile Include="..\_Interface\WndBase.cpp" />
+    <ClCompile Include="..\_interface\WndChangeFace.cpp" />
+    <ClCompile Include="..\_Interface\WndChangeName.cpp" />
+    <ClCompile Include="..\_interface\WndChatFilter.cpp" />
+    <ClCompile Include="..\_interface\WndCloseExistingConnection.cpp" />
+    <ClCompile Include="..\_Interface\WndCommand.cpp" />
+    <ClCompile Include="..\_Interface\WndCommItem.cpp" />
+    <ClCompile Include="..\_Interface\WndCommunication.cpp" />
+    <ClCompile Include="..\_Interface\WndControl.cpp" />
+    <ClCompile Include="..\_Interface\WndCredit.cpp" />
+    <ClCompile Include="..\_Interface\WndDebugInfo.cpp" />
+    <ClCompile Include="..\_Interface\WndDialog.cpp" />
+    <ClCompile Include="..\_Interface\WndDuelConfirm.cpp" />
+    <ClCompile Include="..\_Interface\WndEditCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndExtra.cpp" />
+    <ClCompile Include="..\_Interface\WndField.cpp" />
+    <ClCompile Include="..\_Interface\WndFriendConFirm.cpp" />
+    <ClCompile Include="..\_Interface\WndFriendCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndGuideSystem.cpp" />
+    <ClCompile Include="..\_Interface\WndGuild.cpp" />
+    <ClCompile Include="..\_interface\WndGuildBank.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildMerit.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildName.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildTabApp.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildTabInfo.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildTabMember.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildTabWar.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildVote.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildWarDecl.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildWarGiveUp.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildWarPeace.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildWarPeaceConfirm.cpp" />
+    <ClCompile Include="..\_Interface\WndGuildWarRequest.cpp" />
+    <ClCompile Include="..\_Interface\WndHelp.cpp" />
+    <ClCompile Include="..\_Interface\WndIndirectTalk.cpp" />
+    <ClCompile Include="..\_Interface\WndItemCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndJob.cpp" />
+    <ClCompile Include="..\_Interface\WndManager.cpp">
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">All</AssemblerOutput>
+      <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">All</AssemblerOutput>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMap.cpp" />
+    <ClCompile Include="..\_Interface\WndMessageBox.cpp" />
+    <ClCompile Include="..\_Interface\WndMessenger.cpp" />
+    <ClCompile Include="..\_Interface\WndMessengerSearch.cpp" />
+    <ClCompile Include="..\_Interface\WndMotion.cpp" />
+    <ClCompile Include="..\_Interface\WndNeuz.cpp" />
+    <ClCompile Include="..\_Interface\WndNotice.cpp" />
+    <ClCompile Include="..\_Interface\WndOption.cpp" />
+    <ClCompile Include="..\_Interface\WndOptionGame.cpp" />
+    <ClCompile Include="..\_Interface\WndParty.cpp" />
+    <ClCompile Include="..\_Interface\WndPartyChangeTroup.cpp" />
+    <ClCompile Include="..\_Interface\WndPartyConfirm.cpp" />
+    <ClCompile Include="..\_Interface\WndPartyCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndPiercing.cpp" />
+    <ClCompile Include="..\_Interface\WndPvp.cpp" />
+    <ClCompile Include="..\_Interface\WndQuest.cpp" />
+    <ClCompile Include="..\_Interface\WndRankGuild.cpp" />
+    <ClCompile Include="..\_Interface\WndRankInfo.cpp" />
+    <ClCompile Include="..\_Interface\WndRankWar.cpp" />
+    <ClCompile Include="..\_interface\WndRegVend.cpp" />
+    <ClCompile Include="..\_Interface\WndRepairItem.cpp" />
+    <ClCompile Include="..\_Interface\WndRepairItemCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndReSkillPoint.cpp" />
+    <ClCompile Include="..\_Interface\WndSample.cpp" />
+    <ClCompile Include="..\_Interface\WndShop.cpp" />
+    <ClCompile Include="..\_Interface\WndSkillCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndTaskBar.cpp" />
+    <ClCompile Include="..\_Interface\WndText.cpp" />
+    <ClCompile Include="..\_Interface\WndTitle.cpp" />
+    <ClCompile Include="..\_Interface\WndTradeCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndUpgradeBase.cpp" />
+    <ClCompile Include="..\_interface\WndVendor.cpp" />
+    <ClCompile Include="..\_interface\WndVendorBuy.cpp" />
+    <ClCompile Include="..\_interface\WndVendorCtrl.cpp" />
+    <ClCompile Include="..\_Interface\WndWebBox.cpp" />
+    <ClCompile Include="..\_Interface\WndWorld.cpp" />
+    <ClCompile Include="..\_Interface\WndWorldControlPlayer.cpp" />
+    <ClCompile Include="..\_Multimedia\WRITEAVI.CPP" />
+    <ClCompile Include="..\_network\misc\src\ar.cpp" />
+    <ClCompile Include="..\_network\misc\src\Sntp.cpp" />
+    <ClCompile Include="..\_network\net\src\buffer.cpp" />
+    <ClCompile Include="..\_network\net\src\clientsock.cpp" />
+    <ClCompile Include="..\_network\net\src\clientsocke.cpp" />
+    <ClCompile Include="..\_Network\Net\Src\crc.cpp" />
+    <ClCompile Include="..\_network\net\src\dpmng.cpp" />
+    <ClCompile Include="..\_network\net\src\dpsock.cpp" />
+    <ClCompile Include="..\_network\net\src\serversock.cpp" />
+    <ClCompile Include="..\_network\net\src\serversocke.cpp" />
+    <ClCompile Include="..\_network\net\src\sock.cpp" />
+    <ClCompile Include="..\_UnhandledException\ExceptionHandler.cpp" />
+    <ClCompile Include="Cloth.cpp" />
+    <ClCompile Include="DPCertified.cpp" />
+    <ClCompile Include="DPClient.cpp" />
+    <ClCompile Include="DPClientGuildWar.cpp" />
+    <ClCompile Include="DPLoginClient.cpp" />
+    <ClCompile Include="Neuz.cpp" />
+    <ClCompile Include="NeuzEnemy.cpp" />
+    <ClCompile Include="NeuzMsgProc.cpp" />
+    <ClCompile Include="NPGameLib.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="WebBox.cpp" />
+    <ClCompile Include="WebCtrl.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\_AIInterface\Action.h" />
+    <ClInclude Include="..\_AIInterface\ActionMover.h" />
+    <ClInclude Include="..\_AIInterface\ActionShip.h" />
+    <ClInclude Include="..\_AIInterface\AIClockWorks.h" />
+    <ClInclude Include="..\_AIInterface\AIHuman.h" />
+    <ClInclude Include="..\_AIInterface\AIInterface.h" />
+    <ClInclude Include="..\_AIInterface\AIMonster.h" />
+    <ClInclude Include="..\_Common\2DRender.h" />
+    <ClInclude Include="..\_Common\authorization.h" />
+    <ClInclude Include="..\_Common\billboard.h" />
+    <ClInclude Include="..\_Common\Bone.h" />
+    <ClInclude Include="..\_Common\Camera.h" />
+    <ClInclude Include="..\_Common\Chatting.h" />
+    <ClInclude Include="..\_Common\ClientMsg.h" />
+    <ClInclude Include="..\_Common\CommonCtrl.h" />
+    <ClInclude Include="..\_common\company.h" />
+    <ClInclude Include="..\_Common\CooltimeMgr.h" />
+    <ClInclude Include="..\_Common\CreateObj.h" />
+    <ClInclude Include="..\_Common\Ctrl.h" />
+    <ClInclude Include="..\_Common\data.h" />
+    <ClInclude Include="..\_Common\debug.h" />
+    <ClInclude Include="..\_Common\DefineCommon.h" />
+    <ClInclude Include="..\_Common\DialogMsg.h" />
+    <ClInclude Include="..\_Common\EditString.h" />
+    <ClInclude Include="..\_Common\Environment.h" />
+    <ClInclude Include="..\_common\eveschool.h" />
+    <ClInclude Include="..\_Common\File.h" />
+    <ClInclude Include="..\_common\flyffevent.h" />
+    <ClInclude Include="..\_Common\Graphic3D.h" />
+    <ClInclude Include="..\_common\guild.h" />
+    <ClInclude Include="..\_common\guildquest.h" />
+    <ClInclude Include="..\_Common\GuildRender.h" />
+    <ClInclude Include="..\_common\guildwar.h" />
+    <ClInclude Include="..\_Common\Hotkey.h" />
+    <ClInclude Include="..\_Common\HwOption.h" />
+    <ClInclude Include="..\_Common\Item.h" />
+    <ClInclude Include="..\_Common\landscape.h" />
+    <ClInclude Include="..\_Common\Light.h" />
+    <ClInclude Include="..\_Common\Material.h" />
+    <ClInclude Include="..\_Common\messenger.h" />
+    <ClInclude Include="..\_Common\Model.h" />
+    <ClInclude Include="..\_Common\ModelGlobal.h" />
+    <ClInclude Include="..\_Common\ModelMng.h" />
+    <ClInclude Include="..\_Common\ModelObject.h" />
+    <ClInclude Include="..\_Common\Mover.h" />
+    <ClInclude Include="..\_Common\MoverMsg.h" />
+    <ClInclude Include="..\_Common\mss.h" />
+    <ClInclude Include="..\_Common\Music.h" />
+    <ClInclude Include="..\_Common\NpcProperty.h" />
+    <ClInclude Include="..\_Common\Obj.h" />
+    <ClInclude Include="..\_Common\Object3D.h" />
+    <ClInclude Include="..\_Common\ParticleMng.h" />
+    <ClInclude Include="..\_Common\party.h" />
+    <ClInclude Include="..\_Common\patch.h" />
+    <ClInclude Include="..\_Common\path.h" />
+    <ClInclude Include="..\_Common\Project.h" />
+    <ClInclude Include="..\_Common\ProjectCmn.h" />
+    <ClInclude Include="..\_Common\PropDamage.h" />
+    <ClInclude Include="..\_Common\Region.h" />
+    <ClInclude Include="..\_Common\ResManager.h" />
+    <ClInclude Include="..\_Common\Respawn.h" />
+    <ClInclude Include="..\_Common\scanner.h" />
+    <ClInclude Include="..\_Common\Script.h" />
+    <ClInclude Include="..\_Common\scriptdialog.h" />
+    <ClInclude Include="..\_Common\Sfx.h" />
+    <ClInclude Include="..\_Common\sfxbase.h" />
+    <ClInclude Include="..\_Common\Shader.h" />
+    <ClInclude Include="..\_Common\Ship.h" />
+    <ClInclude Include="..\_Common\SkillInfluence.h" />
+    <ClInclude Include="..\_Common\SkyBox.h" />
+    <ClInclude Include="..\_Common\TailEffectMng.h" />
+    <ClInclude Include="..\_Common\targa.h" />
+    <ClInclude Include="..\_Common\TerrainMng.h" />
+    <ClInclude Include="..\_Common\timer.h" />
+    <ClInclude Include="..\_Common\VersionCommon.h" />
+    <ClInclude Include="..\_Common\vutil.h" />
+    <ClInclude Include="..\_Common\weather.h" />
+    <ClInclude Include="..\_Common\World.h" />
+    <ClInclude Include="..\_Common\worldmng.h" />
+    <ClInclude Include="..\_Common\xUtil.h" />
+    <ClInclude Include="..\_Common\xUtil3D.h" />
+    <ClInclude Include="..\_Common\xuzhu.h" />
+    <ClInclude Include="..\_Common\yUtil.h" />
+    <ClInclude Include="..\_DirectX\d3dapp.h" />
+    <ClInclude Include="..\_DirectX\d3denumeration.h" />
+    <ClInclude Include="..\_DirectX\d3dfont.h" />
+    <ClInclude Include="..\_DirectX\d3dres.h" />
+    <ClInclude Include="..\_DirectX\d3dsettings.h" />
+    <ClInclude Include="..\_DirectX\d3dutil.h" />
+    <ClInclude Include="..\_DirectX\dsutil.h" />
+    <ClInclude Include="..\_DirectX\dxutil.h" />
+    <ClInclude Include="..\_Interface\AppDefine.h" />
+    <ClInclude Include="..\_Interface\Clipboard.h" />
+    <ClInclude Include="..\_Interface\FuncTextCmd.h" />
+    <ClInclude Include="..\_Interface\ITheme.h" />
+    <ClInclude Include="..\_Interface\tooltip.h" />
+    <ClInclude Include="..\_Interface\WndActiveDesktop.h" />
+    <ClInclude Include="..\_Interface\WndAdmin.h" />
+    <ClInclude Include="..\_Interface\WndAdminBalance.h" />
+    <ClInclude Include="..\_Interface\WndAdminCreateItem.h" />
+    <ClInclude Include="..\_Interface\WndBank.h" />
+    <ClInclude Include="..\_Interface\WndBase.h" />
+    <ClInclude Include="..\_interface\WndChangeFace.h" />
+    <ClInclude Include="..\_Interface\WndChangeName.h" />
+    <ClInclude Include="..\_interface\WndChatFilter.h" />
+    <ClInclude Include="..\_interface\WndCloseExistingConnection.h" />
+    <ClInclude Include="..\_Interface\WndCommand.h" />
+    <ClInclude Include="..\_Interface\WndCommItem.h" />
+    <ClInclude Include="..\_Interface\WndCommunication.h" />
+    <ClInclude Include="..\_Interface\WndControl.h" />
+    <ClInclude Include="..\_Interface\WndCredit.h" />
+    <ClInclude Include="..\_Interface\WndDebugInfo.h" />
+    <ClInclude Include="..\_Interface\WndDialog.h" />
+    <ClInclude Include="..\_Interface\WndDuelConfirm.h" />
+    <ClInclude Include="..\_Interface\WndEditCtrl.h" />
+    <ClInclude Include="..\_Interface\WndExtra.h" />
+    <ClInclude Include="..\_Interface\WndField.h" />
+    <ClInclude Include="..\_Interface\WndFriendConFirm.h" />
+    <ClInclude Include="..\_Interface\WndFriendCtrl.h" />
+    <ClInclude Include="..\_Interface\WndGuideSystem.h" />
+    <ClInclude Include="..\_Interface\WndGuild.h" />
+    <ClInclude Include="..\_interface\WndGuildBank.h" />
+    <ClInclude Include="..\_Interface\WndGuildCtrl.h" />
+    <ClInclude Include="..\_Interface\WndGuildMerit.h" />
+    <ClInclude Include="..\_Interface\WndGuildName.h" />
+    <ClInclude Include="..\_Interface\WndGuildTabApp.h" />
+    <ClInclude Include="..\_Interface\WndGuildTabInfo.h" />
+    <ClInclude Include="..\_Interface\WndGuildTabMember.h" />
+    <ClInclude Include="..\_Interface\WndGuildTabWar.h" />
+    <ClInclude Include="..\_Interface\WndGuildVote.h" />
+    <ClInclude Include="..\_Interface\WndGuildWarDecl.h" />
+    <ClInclude Include="..\_Interface\WndGuildWarGiveUp.h" />
+    <ClInclude Include="..\_Interface\WndGuildWarPeace.h" />
+    <ClInclude Include="..\_Interface\WndGuildWarPeaceConfirm.h" />
+    <ClInclude Include="..\_Interface\WndGuildWarRequest.h" />
+    <ClInclude Include="..\_Interface\WndHelp.h" />
+    <ClInclude Include="..\_Interface\WndIndirectTalk.h" />
+    <ClInclude Include="..\_Interface\WndItemCtrl.h" />
+    <ClInclude Include="..\_Interface\WndManager.h" />
+    <ClInclude Include="..\_Interface\WndMap.h" />
+    <ClInclude Include="..\_Interface\WndMessageBox.h" />
+    <ClInclude Include="..\_Interface\WndMessenger.h" />
+    <ClInclude Include="..\_Interface\WndMessengerSearch.h" />
+    <ClInclude Include="..\_Interface\WndMotion.h" />
+    <ClInclude Include="..\_Interface\WndNeuz.h" />
+    <ClInclude Include="..\_Interface\WndNotice.h" />
+    <ClInclude Include="..\_Interface\WndOption.h" />
+    <ClInclude Include="..\_Interface\WndOptionGame.h" />
+    <ClInclude Include="..\_Interface\WndParty.h" />
+    <ClInclude Include="..\_Interface\WndPartyChangeTroup.h" />
+    <ClInclude Include="..\_Interface\WndPartyConfirm.h" />
+    <ClInclude Include="..\_Interface\WndPartyCtrl.h" />
+    <ClInclude Include="..\_Interface\WndPiercing.h" />
+    <ClInclude Include="..\_Interface\WndPvp.h" />
+    <ClInclude Include="..\_Interface\WndQuest.h" />
+    <ClInclude Include="..\_Interface\WndRankGuild.h" />
+    <ClInclude Include="..\_Interface\WndRankInfo.h" />
+    <ClInclude Include="..\_Interface\WndRankWar.h" />
+    <ClInclude Include="..\_interface\WndRegVend.h" />
+    <ClInclude Include="..\_Interface\WndRepairItem.h" />
+    <ClInclude Include="..\_Interface\WndRepairItemCtrl.h" />
+    <ClInclude Include="..\_Interface\WndReSkillPoint.h" />
+    <ClInclude Include="..\_Interface\WndSample.h" />
+    <ClInclude Include="..\_Interface\WndShop.h" />
+    <ClInclude Include="..\_Interface\WndSkillCtrl.h" />
+    <ClInclude Include="..\_Interface\WndTaskBar.h" />
+    <ClInclude Include="..\_Interface\WndText.h" />
+    <ClInclude Include="..\_Interface\WndTitle.h" />
+    <ClInclude Include="..\_Interface\WndTradeCtrl.h" />
+    <ClInclude Include="..\_Interface\WndUpgradeBase.h" />
+    <ClInclude Include="..\_interface\WndVendor.h" />
+    <ClInclude Include="..\_interface\WndVendorBuy.h" />
+    <ClInclude Include="..\_interface\WndVendorCtrl.h" />
+    <ClInclude Include="..\_Interface\WndWebBox.h" />
+    <ClInclude Include="..\_Interface\WndWorld.h" />
+    <ClInclude Include="..\_Multimedia\WriteAVI.h" />
+    <ClInclude Include="..\_network\CmnHdr.h" />
+    <ClInclude Include="..\_Network\ErrorCode.h" />
+    <ClInclude Include="..\_network\ggsrv.h" />
+    <ClInclude Include="..\_network\mcl\include\cmcl.h" />
+    <ClInclude Include="..\_network\mcl\include\cmclautolock.h" />
+    <ClInclude Include="..\_network\mcl\include\cmclcritsec.h" />
+    <ClInclude Include="..\_network\misc\include\ar.h" />
+    <ClInclude Include="..\_network\misc\include\chassert.h" />
+    <ClInclude Include="..\_network\misc\include\heapmng.h" />
+    <ClInclude Include="..\_network\misc\include\mempool.h" />
+    <ClInclude Include="..\_network\misc\include\MEMPOOLER.H" />
+    <ClInclude Include="..\_network\misc\include\memspy.h" />
+    <ClInclude Include="..\_network\misc\include\Misc.h" />
+    <ClInclude Include="..\_network\misc\include\MyMap.h" />
+    <ClInclude Include="..\_network\misc\include\ObjMap.h" />
+    <ClInclude Include="..\_network\misc\include\Sntp.h" />
+    <ClInclude Include="..\_network\misc\include\tickcount.h" />
+    <ClInclude Include="..\_network\MsgHdr.h" />
+    <ClInclude Include="..\_network\net\include\buffer.h" />
+    <ClInclude Include="..\_network\net\include\clientsock.h" />
+    <ClInclude Include="..\_network\net\include\clientsocke.h" />
+    <ClInclude Include="..\_Network\Net\Include\crc.h" />
+    <ClInclude Include="..\_network\net\include\dpmng.h" />
+    <ClInclude Include="..\_network\net\include\dpsock.h" />
+    <ClInclude Include="..\_network\net\include\serversock.h" />
+    <ClInclude Include="..\_network\net\include\serversocke.h" />
+    <ClInclude Include="..\_network\net\include\sock.h" />
+    <ClInclude Include="..\_UnhandledException\ExceptionHandler.h" />
+    <ClInclude Include="Cloth.h" />
+    <ClInclude Include="CNTREVNT.h" />
+    <ClInclude Include="DPCertified.h" />
+    <ClInclude Include="DPClient.h" />
+    <ClInclude Include="DPLoginClient.h" />
+    <ClInclude Include="Neuz.h" />
+    <ClInclude Include="NeuzEnemy.h" />
+    <ClInclude Include="NeuzVersion.h" />
+    <ClInclude Include="NPGameLib.h" />
+    <ClInclude Include="NPGameLib2.h" />
+    <ClInclude Include="NPGameLib3.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="WebBox.h" />
+    <ClInclude Include="WebCtrl.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\Resource\Blur.fx">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </None>
+    <None Include="..\..\Resource\Blur2.fx">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </None>
+    <None Include="..\..\resource\skining.vsh">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </None>
+    <None Include="..\..\resource\skining2.vsh">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </None>
+    <None Include="..\..\resource\water.vsh">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="..\..\Resource\blur.ps">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </CustomBuild>
+    <CustomBuild Include="..\..\Resource\blur.vs">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">true</ExcludedFromBuild>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\Masquerade.prj" />
+    <CustomBuild Include="..\..\resource\mss32.dll" />
+    <CustomBuild Include="..\..\resource\mssmp3.asi" />
+    <CustomBuild Include="..\..\resource\Music\default.bgm" />
+    <CustomBuild Include="..\..\resource\neuz.ini" />
+    <CustomBuild Include="res\cur00001.cur" />
+    <CustomBuild Include="res\cur00002.cur" />
+    <CustomBuild Include="res\cur00003.cur" />
+    <CustomBuild Include="res\curAttack.cur" />
+    <CustomBuild Include="res\curBase.cur" />
+    <CustomBuild Include="res\curCamera.cur" />
+    <CustomBuild Include="res\curControl.cur" />
+    <CustomBuild Include="res\curDelay.cur" />
+    <CustomBuild Include="res\curDoor.cur" />
+    <CustomBuild Include="res\curGate.cur" />
+    <CustomBuild Include="res\curGetItem.cur" />
+    <CustomBuild Include="res\curHelp.cur" />
+    <CustomBuild Include="res\curLever.cur" />
+    <CustomBuild Include="res\curNo.cur" />
+    <CustomBuild Include="res\curNPC.cur" />
+    <CustomBuild Include="res\curSelect.cur" />
+    <CustomBuild Include="res\cursor2.cur" />
+    <CustomBuild Include="res\cursor3.cur" />
+    <CustomBuild Include="res\cursor6.cur" />
+    <CustomBuild Include="res\edit.cur" />
+    <CustomBuild Include="res\hori.cur" />
+    <CustomBuild Include="res\resize_h.cur" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="..\_Common\mss32.lib" />
+    <Library Include="..\_UnhandledException\neuzd.lib" />
+    <Library Include="NPGameLib3.lib" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="directx.ico" />
+    <Image Include="res\ico00001.ico" />
+    <Image Include="res\main_ico.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="WinMain.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Media Include="..\..\resource\Music\morrowind title.mp3" />
+    <Media Include="..\..\resource\Music\music1007.mp3" />
+    <Media Include="..\..\resource\Music\track13.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\resource\credit.txt" />
+    <Text Include="..\..\resource\serverIPList.txt" />
+    <Text Include="ReadMe.txt" />
+    <Text Include="³²ÀÎÈ¯¸Å¸ð.txt" />
+    <Text Include="ÇãÀú¸Þ¸ð.txt" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

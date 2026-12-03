@@ -1,0 +1,1547 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{ee0a9a23-4597-4c59-a3dc-9284c3e89ea8}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Source Files\_DirectX">
+      <UniqueIdentifier>{47f9a3f3-09e1-42d7-b703-bf54a924d463}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface">
+      <UniqueIdentifier>{83b53c38-03b9-4d47-84fc-e0a0527562ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndBase">
+      <UniqueIdentifier>{cb5b435e-6bfa-4bbd-acd0-5869be155764}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndTitle">
+      <UniqueIdentifier>{d082adcc-c4ff-4125-a684-018fe6328db2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\Misc">
+      <UniqueIdentifier>{2c04f2d7-1deb-490c-835e-c298447aeca1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndApplet">
+      <UniqueIdentifier>{24986266-7dc8-4eba-8a23-94e8a7fb44d2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndApplet\Communication">
+      <UniqueIdentifier>{311c6d0d-3fa0-41c1-bf49-b09e8a9d1ca5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndApplet\Vendor">
+      <UniqueIdentifier>{fc94f1dd-eb7c-4a04-9c2e-afbf1811a6c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndApplet\Guild">
+      <UniqueIdentifier>{f5fb0f72-6e10-435a-89b8-9b2f2fd149a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\WndApplet\Rank">
+      <UniqueIdentifier>{1189ae62-e2d5-4a94-a6f2-bd237e28eaa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Interface\Admin">
+      <UniqueIdentifier>{ca8542e8-474d-4fa8-9e8a-b9e513289946}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common">
+      <UniqueIdentifier>{d3e8f6a8-30a2-41e2-86da-52745ada60bf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\LOD">
+      <UniqueIdentifier>{ab155c8a-86eb-4279-8423-1e0c3e0c3792}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\Object">
+      <UniqueIdentifier>{f0731ab3-7dca-4742-a641-387fc1f88f17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\Model No. 1">
+      <UniqueIdentifier>{b930b29a-8f52-4d8f-88e1-d59e06560561}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\Script">
+      <UniqueIdentifier>{99ed4641-9142-4213-8a2f-f4f1f4f52e51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\Contents">
+      <UniqueIdentifier>{b46cccc8-a191-4f38-97ed-629db0d4d04d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\World">
+      <UniqueIdentifier>{a7fba061-08e1-4260-b130-794d53fc974c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\Low">
+      <UniqueIdentifier>{d15928d9-aa21-417c-bd16-879e00696297}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Common\TextMessage">
+      <UniqueIdentifier>{db012f5d-3d1f-42d6-b66c-d42613636a34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Network">
+      <UniqueIdentifier>{ad0cf5bf-7e36-4767-82ba-0c932d7f3675}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Network\Net">
+      <UniqueIdentifier>{e13c0de8-2ee9-4863-82f6-1d8b6f59be23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Network\Mcl">
+      <UniqueIdentifier>{3eb5b0d0-a856-472b-98db-08455d9affaa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Network\Mics">
+      <UniqueIdentifier>{a85be2fb-4020-4d78-864d-8710fa33b150}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_Multimedia">
+      <UniqueIdentifier>{fed7a41b-5777-48f1-8425-3fcdace4b59a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_ObjSubClass">
+      <UniqueIdentifier>{21d90ac2-76e7-46a8-91c0-5bcf95e82690}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_ObjSubClass\Action">
+      <UniqueIdentifier>{73c30ad4-903a-44b8-81c8-08496e0b73fe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_ObjSubClass\AI">
+      <UniqueIdentifier>{8abc9cc8-52ed-4c25-b416-0e92d7b9e8ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\_ExceptionHandler">
+      <UniqueIdentifier>{0a883726-4d0a-497d-b13b-75968b3b8033}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{c7de0dd9-4742-4d89-93f8-1f82355d2eed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Data">
+      <UniqueIdentifier>{198a2fad-e69a-4f48-85f6-fa45cc35ca38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Data\Music">
+      <UniqueIdentifier>{52c650ea-4e3d-4318-b69c-e5b759225085}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\_DirectX\d3dapp.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\d3denumeration.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\d3dfont.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\d3dsettings.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\d3dutil.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\dsutil.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_DirectX\dxutil.cpp">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ResManager.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndBase.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndControl.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndEditCtrl.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndItemCtrl.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndSkillCtrl.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndTradeCtrl.cpp">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndCredit.cpp">
+      <Filter>Source Files\_Interface\WndTitle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndTitle.cpp">
+      <Filter>Source Files\_Interface\WndTitle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\Clipboard.cpp">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\ITheme.cpp">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\tooltip.cpp">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndChatFilter.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndCommand.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndCommunication.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndFriendConFirm.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndFriendCtrl.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildCtrl.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMessenger.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndPartyCtrl.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndRegVend.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndVendor.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndVendorBuy.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndVendorCtrl.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuild.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndGuildBank.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildMerit.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildName.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildTabApp.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildTabInfo.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildTabMember.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildTabWar.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildVote.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildWarDecl.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildWarGiveUp.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildWarPeace.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildWarPeaceConfirm.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuildWarRequest.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndRankGuild.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndRankInfo.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndRankWar.cpp">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndActiveDesktop.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndAdmin.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndBank.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndChangeFace.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndChangeName.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_interface\WndCloseExistingConnection.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndCommItem.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndDialog.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndDuelConfirm.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndExtra.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndField.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndHelp.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndJob.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMap.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMessengerSearch.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMotion.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndNotice.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndOption.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndOptionGame.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndParty.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndPartyChangeTroup.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndPartyConfirm.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndPiercing.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndPvp.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndRepairItem.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndRepairItemCtrl.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndSample.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndShop.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndTaskBar.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndText.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndUpgradeBase.cpp">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndAdminBalance.cpp">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndAdminCreateItem.cpp">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndDebugInfo.cpp">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndIndirectTalk.cpp">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\FuncApplet.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\FuncTextCmd.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndGuideSystem.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndManager.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndMessageBox.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndNeuz.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndQuest.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndReSkillPoint.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndWebBox.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndWorld.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Interface\WndWorldControlPlayer.cpp">
+      <Filter>Source Files\_Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\lod.cpp">
+      <Filter>Source Files\_Common\LOD</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\CommonCtrl.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\CreateObj.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Ctrl.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Item.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Light.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Mover.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverActEvent.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverAttack.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverEquip.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverMove.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverMsg.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverParam.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverRender.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\MoverSkill.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\NpcProperty.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Obj.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ObjSerialize.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\ObjSerializeOpt.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Region.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Sfx.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\sfxbase.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\SfxObj.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Ship.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\SkillInfluence.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\weather.cpp">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\billboard.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Bone.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Material.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Model.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ModelGlobal.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ModelMng.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ModelObject.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Object3D.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ParticleMng.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Shader.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\TailEffectMng.cpp">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\scanner.cpp">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Script.cpp">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\scriptdialog.cpp">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ScriptLib.cpp">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\company.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\guild.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\guildquest.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\GuildRender.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\guildwar.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\party.cpp">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Camera.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Environment.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Respawn.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\SkyBox.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\TerrainMng.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\World.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\World3D.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\WorldFile.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\WorldIntersect.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\worldmng.cpp">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\2DRender.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\EditString.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\File.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Graphic3D.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Music.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\path.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\targa.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\timer.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\vutil.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\xUtil.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\xUtil3D.cpp">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ClientMsg.cpp">
+      <Filter>Source Files\_Common\TextMessage</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\DialogMsg.cpp">
+      <Filter>Source Files\_Common\TextMessage</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Chatting.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\CooltimeMgr.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\debug.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\eveschool.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_common\flyffevent.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Hotkey.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\HwOption.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\messenger.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\Project.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ProjectCmn.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ProjectLux.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\PropDamage.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Common\yUtil.cpp">
+      <Filter>Source Files\_Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\buffer.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\clientsock.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\clientsocke.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Network\Net\Src\crc.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\dpmng.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\dpsock.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\serversock.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\serversocke.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\net\src\sock.cpp">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\misc\src\ar.cpp">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_network\misc\src\Sntp.cpp">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_Multimedia\WRITEAVI.CPP">
+      <Filter>Source Files\_Multimedia</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\Action.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMover.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverCollision.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverCtrl.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverDmg.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverMsg.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverMsg2.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverState.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionMoverState2.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\ActionShip.cpp">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\AIClockWorks.cpp">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\AIHuman.cpp">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\AIInterface.cpp">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_AIInterface\AIMonster.cpp">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\_UnhandledException\ExceptionHandler.cpp">
+      <Filter>Source Files\_ExceptionHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="Cloth.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPCertified.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPClientGuildWar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPLoginClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Neuz.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="NeuzEnemy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="NeuzMsgProc.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="NPGameLib.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="StdAfx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WebBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WebCtrl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\_DirectX\d3dapp.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\d3denumeration.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\d3dfont.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\d3dres.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\d3dsettings.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\d3dutil.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\dsutil.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_DirectX\dxutil.h">
+      <Filter>Source Files\_DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ResManager.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndBase.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndControl.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndEditCtrl.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndItemCtrl.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndSkillCtrl.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndTradeCtrl.h">
+      <Filter>Source Files\_Interface\WndBase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndCredit.h">
+      <Filter>Source Files\_Interface\WndTitle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndTitle.h">
+      <Filter>Source Files\_Interface\WndTitle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\Clipboard.h">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\ITheme.h">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\tooltip.h">
+      <Filter>Source Files\_Interface\Misc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndChatFilter.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndCommand.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndCommunication.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndFriendConFirm.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndFriendCtrl.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildCtrl.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndMessenger.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndPartyCtrl.h">
+      <Filter>Source Files\_Interface\WndApplet\Communication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndRegVend.h">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndVendor.h">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndVendorBuy.h">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndVendorCtrl.h">
+      <Filter>Source Files\_Interface\WndApplet\Vendor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuild.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndGuildBank.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildMerit.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildName.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildTabApp.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildTabInfo.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildTabMember.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildTabWar.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildVote.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildWarDecl.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildWarGiveUp.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildWarPeace.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildWarPeaceConfirm.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuildWarRequest.h">
+      <Filter>Source Files\_Interface\WndApplet\Guild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndRankGuild.h">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndRankInfo.h">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndRankWar.h">
+      <Filter>Source Files\_Interface\WndApplet\Rank</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndActiveDesktop.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndAdmin.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndBank.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndChangeFace.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndChangeName.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_interface\WndCloseExistingConnection.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndCommItem.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndDialog.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndDuelConfirm.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndExtra.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndField.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndHelp.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndMap.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndMessengerSearch.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndMotion.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndNotice.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndOption.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndOptionGame.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndParty.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndPartyChangeTroup.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndPartyConfirm.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndPiercing.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndPvp.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndRepairItem.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndRepairItemCtrl.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndSample.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndShop.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndTaskBar.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndText.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndUpgradeBase.h">
+      <Filter>Source Files\_Interface\WndApplet</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndAdminBalance.h">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndAdminCreateItem.h">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndDebugInfo.h">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndIndirectTalk.h">
+      <Filter>Source Files\_Interface\Admin</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\AppDefine.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\FuncTextCmd.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndGuideSystem.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndManager.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndMessageBox.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndNeuz.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndQuest.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndReSkillPoint.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndWebBox.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Interface\WndWorld.h">
+      <Filter>Source Files\_Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\landscape.h">
+      <Filter>Source Files\_Common\LOD</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\patch.h">
+      <Filter>Source Files\_Common\LOD</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\CommonCtrl.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\CreateObj.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Ctrl.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Item.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Light.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Mover.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\MoverMsg.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\NpcProperty.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Obj.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Region.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Sfx.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\sfxbase.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Ship.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\SkillInfluence.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\weather.h">
+      <Filter>Source Files\_Common\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\billboard.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Bone.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Material.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Model.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ModelGlobal.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ModelMng.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ModelObject.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Object3D.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ParticleMng.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Shader.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\TailEffectMng.h">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\scanner.h">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Script.h">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\scriptdialog.h">
+      <Filter>Source Files\_Common\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\company.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\guild.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\guildquest.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\GuildRender.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\guildwar.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\party.h">
+      <Filter>Source Files\_Common\Contents</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Camera.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Environment.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Respawn.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\SkyBox.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\TerrainMng.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\World.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\worldmng.h">
+      <Filter>Source Files\_Common\World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\2DRender.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\data.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\EditString.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\File.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Graphic3D.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Music.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\path.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\targa.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\timer.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\vutil.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\xUtil.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\xUtil3D.h">
+      <Filter>Source Files\_Common\Low</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ClientMsg.h">
+      <Filter>Source Files\_Common\TextMessage</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\DialogMsg.h">
+      <Filter>Source Files\_Common\TextMessage</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\authorization.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Chatting.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\CooltimeMgr.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\debug.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\DefineCommon.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\eveschool.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_common\flyffevent.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Hotkey.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\HwOption.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\messenger.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\Project.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\ProjectCmn.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\PropDamage.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\yUtil.h">
+      <Filter>Source Files\_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\buffer.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\clientsock.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\clientsocke.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Network\Net\Include\crc.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\dpmng.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\dpsock.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\serversock.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\serversocke.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\net\include\sock.h">
+      <Filter>Source Files\_Network\Net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\mcl\include\cmcl.h">
+      <Filter>Source Files\_Network\Mcl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\mcl\include\cmclautolock.h">
+      <Filter>Source Files\_Network\Mcl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\mcl\include\cmclcritsec.h">
+      <Filter>Source Files\_Network\Mcl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\ar.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\chassert.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\heapmng.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\mempool.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\MEMPOOLER.H">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\memspy.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\Misc.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\MyMap.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\ObjMap.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\Sntp.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\misc\include\tickcount.h">
+      <Filter>Source Files\_Network\Mics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\CmnHdr.h">
+      <Filter>Source Files\_Network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Network\ErrorCode.h">
+      <Filter>Source Files\_Network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\ggsrv.h">
+      <Filter>Source Files\_Network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_network\MsgHdr.h">
+      <Filter>Source Files\_Network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Multimedia\WriteAVI.h">
+      <Filter>Source Files\_Multimedia</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\Action.h">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\ActionMover.h">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\ActionShip.h">
+      <Filter>Source Files\_ObjSubClass\Action</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\AIClockWorks.h">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\AIHuman.h">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\AIInterface.h">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_AIInterface\AIMonster.h">
+      <Filter>Source Files\_ObjSubClass\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_UnhandledException\ExceptionHandler.h">
+      <Filter>Source Files\_ExceptionHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="CNTREVNT.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DPCertified.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DPClient.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DPLoginClient.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\mss.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Neuz.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="NeuzVersion.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="NPGameLib.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="NPGameLib2.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="NPGameLib3.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="StdAfx.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WebBox.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WebCtrl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\_Common\xuzhu.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Cloth.h" />
+    <ClInclude Include="NeuzEnemy.h" />
+    <ClInclude Include="..\_Common\VersionCommon.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="..\_UnhandledException\neuzd.lib">
+      <Filter>Source Files\_ExceptionHandler</Filter>
+    </Library>
+    <Library Include="..\_Common\mss32.lib">
+      <Filter>Source Files</Filter>
+    </Library>
+    <Library Include="NPGameLib3.lib">
+      <Filter>Source Files</Filter>
+    </Library>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="directx.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ico00001.ico">
+      <Filter>Resource Data</Filter>
+    </Image>
+    <Image Include="res\main_ico.ico">
+      <Filter>Resource Data</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="WinMain.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Media Include="..\..\resource\Music\morrowind title.mp3">
+      <Filter>Resource Data\Music</Filter>
+    </Media>
+    <Media Include="..\..\resource\Music\music1007.mp3">
+      <Filter>Resource Data\Music</Filter>
+    </Media>
+    <Media Include="..\..\resource\Music\track13.wav">
+      <Filter>Resource Data\Music</Filter>
+    </Media>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\resource\credit.txt">
+      <Filter>Resource Data</Filter>
+    </Text>
+    <Text Include="..\..\resource\serverIPList.txt">
+      <Filter>Resource Data</Filter>
+    </Text>
+    <Text Include="ReadMe.txt" />
+    <Text Include="³²ÀÎÈ¯¸Å¸ð.txt" />
+    <Text Include="ÇãÀú¸Þ¸ð.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="..\..\Resource\blur.ps">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\Resource\blur.vs">
+      <Filter>Source Files\_Common\Model No. 1</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\neuz.ini">
+      <Filter>Resource Files</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\Music\default.bgm">
+      <Filter>Resource Data\Music</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\cur00001.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\cur00002.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\cur00003.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curAttack.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curBase.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curCamera.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curControl.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curDelay.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curGetItem.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curHelp.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curNo.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curNPC.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curSelect.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\cursor2.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\cursor3.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\edit.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\hori.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\Masquerade.prj">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\mss32.dll">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="..\..\resource\mssmp3.asi">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\resize_h.cur">
+      <Filter>Resource Data</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\curDoor.cur" />
+    <CustomBuild Include="res\curGate.cur" />
+    <CustomBuild Include="res\curLever.cur" />
+    <CustomBuild Include="res\cursor6.cur" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\Resource\Blur.fx" />
+    <None Include="..\..\Resource\Blur2.fx" />
+    <None Include="..\..\resource\skining.vsh" />
+    <None Include="..\..\resource\skining2.vsh" />
+    <None Include="..\..\resource\water.vsh" />
+  </ItemGroup>
+</Project>

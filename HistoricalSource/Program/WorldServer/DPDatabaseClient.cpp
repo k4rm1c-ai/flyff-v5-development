@@ -1,0 +1,1393 @@
+#include "StdAfx.h"
+#include "DPSrvr.h"
+#include "DPCoreClient.h"
+#include "DPDatabaseClient.h"
+#include "User.h"
+#include "WorldMng.h"
+#include "MyTrace.h"
+#include "misc.h"
+
+#ifdef __SCHOOL0701
+#include "eveschool.h"
+#endif	// __SCHOOL0701
+
+extern	CDPSrvr		g_DPSrvr;
+extern	CUserMng	g_UserMng;
+extern	CWorldMng	g_WorldMng;
+extern	CMyTrace	g_MyTrace;
+extern	CDPCoreClient	g_DPCoreClient;
+
+#include "party.h"
+extern	CPartyMng	g_PartyMng;
+#ifdef __NEWGUILD
+#include "guild.h"
+extern	CGuildMng	g_GuildMng;
+#endif	// __NEWGUILD
+
+
+#ifdef __INFOCRITSECT_DEBUG__
+#include "threadmng.h"
+#endif	// __INFOCRITSECT_DEBUG__
+
+extern	char	g_szDBAddr[16];
+
+CDPDatabaseClient	g_dpDBClient;
+
+#ifdef __DEADLOCK__
+DWORD CDPDatabaseClient::m_dwCurrHdr	= 0;
+#endif	// __DEADLOCK__
+
+CDPDatabaseClient::CDPDatabaseClient()
+{
+	BEGIN_MSG;
+	ON_MSG( PACKETTYPE_JOIN, &CDPDatabaseClient::OnJoin );
+	ON_MSG( PACKETTYPE_ALLPLAYERID, &CDPDatabaseClient::OnAllPlayerID );
+	ON_MSG( PACKETTYPE_PLAYERID, &CDPDatabaseClient::OnPlayerID );
+	ON_MSG( PACKETTYPE_REMOVEPLAYERID, &CDPDatabaseClient::OnRemovePlayerID );
+#ifdef __NEWGUILD // SAI79
+	ON_MSG( PACKETTYPE_GUILD_BANK, &CDPDatabaseClient::OnGuildBank );
+#endif//__NEWGUILD
+#if defined(__NEWGUILD) && defined(__H0621_GUILDRANK__)
+	ON_MSG( PACKETTYPE_UPDATE_GUILD_RANKING_END, &CDPDatabaseClient::OnUpdateGuildRankingFinish );
+#endif
+#ifdef __GUILDQUEST0826
+	ON_MSG( PACKETTYPE_QUERYGUILDQUEST, &CDPDatabaseClient::OnQueryGuildQuest );
+#endif	// __GUILDQUEST0826
+	ON_MSG( PACKETTYPE_BASEGAMESETTING, &CDPDatabaseClient::OnBaseGameSetting );
+	ON_MSG( PACKETTYPE_MONSTERRESPAWNSETTING, &CDPDatabaseClient::OnMonsterRespawnSetting );
+	ON_MSG( PACKETTYPE_MONSTERPROPGAMESETTING, &CDPDatabaseClient::OnMonsterPropSetting );
+	ON_MSG( PACKETTYPE_GAMEMASTER_CHATTING, &CDPDatabaseClient::OnGMChat );
+#ifdef __S0114_RELOADPRO
+	ON_MSG( PACKETTYPE_RELOAD_PROJECT, &CDPDatabaseClient::OnReloadProject );
+#endif // __S0114_RELOADPRO
+}
+
+CDPDatabaseClient::~CDPDatabaseClient()
+{
+}
+
+void CDPDatabaseClient::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
+{
+	switch( lpMsg->dwType )
+	{
+		case DPSYS_DESTROYPLAYERORGROUP:
+			{
+				break;
+			}
+		case DPSYS_SESSIONLOST:
+			{
+				break;
+			}
+	}
+}
+
+void CDPDatabaseClient::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
+{
+#ifdef __DEADLOCK__
+	ADDERRORSEQ( 14, 0 );
+#endif	// __DEADLOCK__
+
+#ifdef __INFOCRITSECT_DEBUG__
+	static	CThreadDesc	td( "CDPDatabaseClient" );
+#endif	// __INFOCRITSECT_DEBUG__
+
+	ADDERRORTICK( 2, false );
+
+#ifdef __ALL_PROCESS_SERIALIZE041005
+	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1 
+#endif
+
+#ifdef __DEADLOCK__
+	ADDERRORSEQ( 14, -1 );
+#endif	// __DEADLOCK__
+
+#ifdef __EH
+	DWORD dwHdr;
+	try
+	{
+#endif	// __EH
+	CAr ar( (LPBYTE)lpMsg + sizeof(DPID) + sizeof(DPID), dwMsgSize - ( sizeof(DPID) + sizeof(DPID) ) );
+	GETTYPE( ar );
+#ifdef __EH
+	dwHdr	= dw;
+#endif	// __EH
+
+#ifdef __DEADLOCK__
+	CDPDatabaseClient::m_dwCurrHdr	= dw;
+	ADDERRORSEQ( 14, dw );
+	ADDERRORSEQ( 11, dw );
+#endif	// __DEADLOCK__
+
+	void ( theClass::*pfn )( theParameters )	=	GetHandler( dw );
+	
+	if( pfn ) {
+		( this->*( pfn ) )( ar, *(UNALIGNED LPDPID)lpMsg, *(UNALIGNED LPDPID)( (LPBYTE)lpMsg + sizeof(DPID) ) );
+	}
+	else {
+//		TRACE( "Handler not found(%08x)\n",dw );
+		Error( "Handler not found(%08x)\n",dw );
+	}
+#ifdef __EH
+	}
+	catch( ... )
+	{
+		WriteError( "%s %d, dw = %x", __FILE__, __LINE__, dwHdr );
+	}
+#endif	// __EH
+
+#ifdef __DEADLOCK__
+	CDPDatabaseClient::m_dwCurrHdr	= 0;
+	ADDERRORSEQ( 14, -2 );
+#endif	// __DEADLOCK__
+
+#ifdef __ALL_PROCESS_SERIALIZE041005
+	prj.m_AddRemoveLock.Leave( theLineFile );	// lock1 
+#endif
+
+#ifdef __DEADLOCK__
+	ADDERRORSEQ( 14, -3 );
+#endif	// __DEADLOCK__
+	
+	ADDERRORTICK( 2, true );
+}
+
+void CDPDatabaseClient::SaveConcurrentUserNumber( long nNum )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_SAVE_CONCURRENT_USER_NUMBER, DPID_UNKNOWN, DPID_UNKNOWN );
+	WORD ServerNo = CCtrl::m_nPrjsCtrlID;
+	ar << ServerNo << nNum;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SaveConcurrentFieldUserNumber( char *szFieldName, long nNum )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_SAVE_CONCURRENT_FIELD_USER_NUMBER, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar.WriteString( szFieldName );
+	ar << nNum;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVECTOR3 & vPos, BOOL bLogout )
+{
+	chASSERT( IsValidObj( pUser ) );
+	chASSERT( pUser->GetWorld() );
+
+	BEFORESENDDUAL( ar, PACKETTYPE_SAVE_PLAYER, pUser->m_dpidCache, pUser->m_dpidUser );
+
+#ifdef __NPP_050308
+	ar << bLogout;
+#endif
+
+#ifdef __S0105_ACCOUNT_CACHE
+	ar.WriteString( pUser->m_playAccount.lpszAccount );
+	ar << ((CMover*)pUser)->m_nSlot;
+#else // __S0105_ACCOUNT_CACHE
+	ar.WriteString( pUser->GetName() );
+#endif // __S0105_ACCOUNT_CACHE
+	pUser->Lock( theLineFile );
+
+	pUser->m_dwTimeout4Save	= SEC_SAVEPLAYER;
+
+	ar << dwWorldId;
+	ar << vPos;
+	CObj::LockMethod( METHOD_NONE, __LINE__, __FILE__ );
+	pUser->Serialize( ar );
+	pUser->m_playTaskBar.Serialize( ar );
+	pUser->m_Messenger.Serialize( ar );
+	pUser->m_Messenger.SetSave();
+
+	if( pUser->m_pActMover->IsFly() )
+	{
+		pUser->SetFlyTimeOff();
+		ar << pUser->GetFlyTime();
+		pUser->m_dwSaveFlyTime += pUser->m_dwSendFlyTime;
+		pUser->m_dwSendFlyTime = 0;
+		pUser->SetFlyTimeOn();
+	}
+	else
+	{
+		ar << pUser->GetFlyTime();
+		pUser->m_dwSaveFlyTime += pUser->m_dwSendFlyTime;
+		pUser->m_dwSendFlyTime = 0;
+	}
+
+	CObj::UnlockMethod( __LINE__, __FILE__);
+	pUser->Unlock( theLineFile );
+
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendLogConnect( CUser* pUser )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_PLAY_CONNECT, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << pUser->GetWorld()->GetID();	// world id
+	ar.Write( &pUser->m_playAccount.m_stLogin, sizeof(SYSTEMTIME) );
+	ar.WriteString( pUser->m_playAccount.lpAddr );	// ip
+
+#ifdef __SSVRBANK
+	DWORD dwSeed = pUser->GetGold() + pUser->m_dwGoldBank[pUser->m_nSlot];
+#else // __SSVRBANK
+	DWORD dwSeed = pUser->GetGold() + pUser->m_dwGoldBank;
+#endif // __SSVRBANK
+	ar << dwSeed;	// seed
+	ar << pUser->m_idPlayer;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
+{
+	u_long nth;
+	DWORD dwWorldID, dwIndex;
+	DWORD dwSavePlayerTime = 0;
+	DWORD dwSaveFlyTime = 0;
+	int nMaximumLevel = 0;
+
+	OutputDebugString( "WORLDSERVER.EXE\t// PACKETTYPE_JOIN" );
+//	CMclAutoLock	Lock( prj.m_AddRemoveLock );
+//	CMclAutoLock	Lock2( g_UserMng.m_AddRemoveLock );
+	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
+	g_UserMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
+
+	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
+	if( pUser )
+	{
+
+		DWORD dwAuthKey;
+		ar >> dwAuthKey;
+		if( pUser->m_dwAuthKey != dwAuthKey )
+		{
+			WriteLog( "OnJoin(): Different dwAuthKey" );
+			g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
+			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+			return;		//
+		}
+
+		char lpAddrtmp[16];
+
+#ifdef __ON_ERROR
+		int nOnError	= 0;
+		try
+		{
+#endif	// __ON_ERROR
+
+		memcpy( lpAddrtmp, pUser->m_playAccount.lpAddr, 16 );
+		ar >> pUser->m_playAccount;
+		memcpy( pUser->m_playAccount.lpAddr, lpAddrtmp, 16 );
+//		chASSERT( *pUser->m_playAccount.lpszAccount );
+
+		ar >> dwWorldID;
+		ar >> dwIndex;
+
+#ifdef __ON_ERROR
+		nOnError	= 1;
+#endif	// __ON_ERROR
+
+		pUser->SetIndex( NULL, dwIndex, FALSE );
+		CObj::LockMethod( METHOD_NONE, __LINE__, __FILE__ );
+		pUser->Serialize( ar );
+
+#ifdef __11_MONTH_JOB_PRO
+		if( pUser->GetLevel() > MAX_LEVEL )
+		{
+			WriteError( "MAX_LEVE//%s//%d", pUser->GetName(), pUser->GetLevel() );
+			pUser->m_nLevel	= MAX_LEVEL;
+			pUser->m_nMaximumLevel = MAX_LEVEL;
+		}
+#endif // __11_MONTH_JOB_PRO
+
+#ifndef __X0823		
+		// 일단 버프스킬 저장은 완성된게 아니므로 로딩해도 걍 다 클리어 시킨다,.
+		memset( pUser->m_SkillState.m_aSkillInfluence, 0, sizeof(pUser->m_SkillState.m_aSkillInfluence) );
+#endif // not x0823
+		
+		CObj::UnlockMethod( __LINE__, __FILE__);
+		pUser->SetAngle( 0.0f );	// 각도 초기화, 임시 코드이므로 원인을 분석하여 수정하도록 하자.
+		if( pUser->GetPos().x < 100.0f || pUser->GetPos().x > 15260.0f || pUser->GetPos().z < 100.0f || pUser->GetPos().z > 15260.0f )
+			pUser->SetPos( D3DXVECTOR3( 6971.984f, 100.0f, 3336.884f ) );
+
+		// 이상타 땜방 dwWorldID가 200이면서 못 들어가는 유저들이 생김 
+		{
+			CWorld* pWorld = g_WorldMng.GetWorld( dwWorldID );
+			if( pWorld && pWorld->VecInWorld( pUser->GetPos() ) == FALSE )
+			{
+				dwWorldID = 1;
+				pUser->SetPos( D3DXVECTOR3( 6971.984f, 100.0f, 3336.884f ) );
+			}
+		}
+
+#ifdef __GUILDQUEST0826
+		CGuildQuestProcessor* pProcessor	= CGuildQuestProcessor::GetInstance();
+		int nId	= pProcessor->PtInQuestRect( pUser->GetPos() );
+		if( nId > -1 )
+		{
+			PGUILDQUESTELEM pElem	= pProcessor->GetGuildQuest( nId );
+			if( !pElem || pElem->idGuild != pUser->m_idGuild )
+			{
+				CWorld* pWorld	= g_WorldMng.GetWorld( dwWorldID );
+				if( pWorld )
+				{
+					PRegionElem pRgnElem	= NULL;
+#ifdef __NPP_050308
+					if( pUser->IsChaotic() )
+						pRgnElem	= g_WorldMng.GetNearRevivalPosChao( pWorld->GetID(), pUser->GetPos() );
+					else
+#endif // __NPP_050308
+					{
+
+						if( pWorld->GetID() != pWorld->m_dwIdWorldRevival && pWorld->m_dwIdWorldRevival != 0 )
+							pRgnElem	= g_WorldMng.GetRevivalPos( pWorld->m_dwIdWorldRevival, pWorld->m_szKeyRevival );
+						if( !pRgnElem )	// Find near revival pos
+							pRgnElem	= g_WorldMng.GetNearRevivalPos( pWorld->GetID(), pUser->GetPos() );
+					}
+
+					if( pRgnElem )
+					{
+//						dwWorldID	= pRgnElem->m_dwWorldId;	// temp
+						pUser->SetPos( pRgnElem->m_vPos );
+					}
+				}
+			}
+		}
+#endif	// __GUILDQUEST0826
+		
+		pUser->m_nDuel = pUser->m_idDuelParty = 0;
+
+#ifdef __ON_ERROR
+		nOnError	= 2;
+#endif	// __ON_ERROR
+
+		pUser->m_playTaskBar.Serialize( ar );
+
+#ifdef __ON_ERROR
+		nOnError	= 3;
+#endif	// __ON_ERROR
+
+		pUser->m_Messenger.Serialize( ar );
+
+#ifdef __ON_ERROR
+		nOnError	= 4;
+#endif	// __ON_ERROR
+		ar.ReadString( pUser->m_szPartyName );
+		ar.ReadString( pUser->m_szBankPass );
+		ar >> dwSavePlayerTime;
+		pUser->SetPlayerTime( dwSavePlayerTime );
+
+		ar >> dwSaveFlyTime;
+		pUser->SetSaveFlyTime( dwSaveFlyTime );
+
+		ar >> nMaximumLevel;
+		pUser->m_nMaximumLevel = nMaximumLevel;
+
+		// 쪽지를 읽어들인다.
+		short nTagCount;
+		ar >> nTagCount;
+
+		TAG_ENTRY tags[MAX_TAGS];
+		for( short i=0; i<nTagCount; ++i )
+		{
+			ar >> tags[i].idFrom;					// 누구에게서 
+			ar >> tags[i].dwDate;					// 언제 
+			ar.ReadString( tags[i].szString );		// 쪽지 내용 
+		}
+
+#ifdef __ADDNEWGUILD
+		char GuildMemberTime[15] = {0,};
+		ar.ReadString( GuildMemberTime );
+
+		char cYear[5] = {0,};
+		char cMonth[3] = {0,};
+		char cDay[3] = {0,};
+		char cHour[3] = {0,};
+		char cMin[3] = {0,};
+		
+		strncpy(cYear, GuildMemberTime, 4);
+		strncpy(cMonth, GuildMemberTime + 4, 2 );
+		strncpy(cDay, GuildMemberTime + 6, 2 );
+		strncpy(cHour, GuildMemberTime + 8, 2 );
+		strncpy(cMin, GuildMemberTime + 10, 2 );
+		
+		CTime tGuildMember( atoi(cYear), atoi(cMonth), atoi(cDay), atoi(cHour), atoi(cMin), 0 );
+		pUser->m_tGuildMember = tGuildMember;
+#endif // __ADDNEWGUILD
+
+#ifdef __ON_ERROR
+		nOnError	= 5;
+#endif	// __ON_ERROR
+
+		pUser->m_pActMover->ClearState();
+//		pUser->m_pActMover->UpdateState();
+		pUser->RedoEquip( FALSE );
+
+		if( pUser->m_nHitPoint == 0 )
+			pUser->m_nHitPoint	= pUser->GetMaxHitPoint();
+
+#ifdef __NEWATTACK0922
+		pUser->SetHitPoint( pUser->GetHitPoint() );			// max넘은 경우를 대비한다.
+		pUser->SetManaPoint( pUser->GetManaPoint() );		// max넘은 경우를 대비한다.
+		pUser->SetFatiguePoint( pUser->GetFatiguePoint() ); // max넘은 경우를 대비한다.
+#endif // __NEWATTACK0922
+
+		pUser->SetId( NULL_ID );
+
+		if( prj.GetUserByID( pUser->m_idPlayer ) )
+		{
+			WriteLog( "OnJoin(): an ocular spectrum %d", pUser->m_idPlayer );
+			pUser->m_idPlayer	= (u_long)0xffffffff;
+			g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
+			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+			return;
+		}
+
+#ifdef __ON_ERROR
+		nOnError	= 6;
+#endif	// __ON_ERROR
+
+#ifdef __VERIFYITEMPROP1110
+		int nSize	= pUser->m_Inventory.GetMax();
+		CItemElem* pItemElem;
+		ItemProp* pItemProp;
+		int j = 0;
+	for( j = 0; j < nSize; j++ )
+		{
+			pItemElem	= pUser->m_Inventory.GetAtId( j );
+			if( pItemElem )
+			{
+				pItemProp	= pItemElem->GetProp();
+				if( !pItemProp || pItemProp->dwItemKind3 == IK3_VIRTUAL )
+				{
+					WriteError( "ITEMPROP//0//%s//%d", pUser->GetName(), pItemElem->m_dwItemId );
+					pUser->m_Inventory.RemoveAtId( j );
+					continue;
+				}
+				if( pItemElem->m_nItemNum <= 0 )
+				{
+					WriteError( "ITEMNUM//0//%s//%d", pUser->GetName(), pItemElem->m_nItemNum );
+					pUser->m_Inventory.RemoveAtId( j );
+				}
+			}
+		}
+#endif	// __VERIFYITEMPROP1110
+
+#ifdef __ON_ERROR
+		nOnError	= 7;
+#endif	// __ON_ERROR
+
+#ifdef __SCHOOL0701
+		if( g_eLocal.GetState( EVE_SCHOOL ) )
+		{
+#ifndef __THAILAND__
+			int i = 0;
+for( i = 0 ; i < ( MAX_JOB_SKILL + MAX_EXPERT_SKILL ) ; ++i )
+			{
+				pUser->m_aJobSkill[ i ].dwLevel = 1;
+				pUser->m_aJobSkill[ i ].dwExp = 0;
+			}
+#endif	// __THAILAND__
+
+			CEveSchool* pEveSchool	= CEveSchool::GetInstance();
+
+#ifdef __SE0722
+			if( pUser->m_dwAuthorization < AUTH_GAMEMASTER )
+				pUser->SetMode( ALL_MODE );
+#endif	// __SE0722
+
+			if( g_eLocal.GetState( EVE_SCHOOL_BATTLE ) == SBS_READY )
+			{
+				pEveSchool->m_pSchoolMng->m_AddRemoveLock.Enter( theLineFile );
+				CGuild* pSchool	= pEveSchool->m_pSchoolMng->GetGuild( pUser->m_idGuild );
+				if( pSchool )
+				{
+					pUser->SetPos( pEveSchool->GetPos( pSchool->m_idGuild ) );	// POS
+					pUser->SetNotMode( OBSERVE_MODE );	// Not observe mode
+				}
+				else
+				{
+					if( pUser->m_dwAuthorization < AUTH_GAMEMASTER )
+					{
+#ifdef __SE0722
+//						pUser->SetMode( OBSERVE_MODE );		// Observe mode
+						pUser->SetPos( pEveSchool->GetPos() );	// POS
+#else	// __SE0722
+						pUser->SetMode( OBSERVE_MODE );		// Observe mode
+						pUser->SetPos( pEveSchool->GetPos() );	// POS
+#endif	// __SE0722
+					}
+				}
+				pEveSchool->m_pSchoolMng->m_AddRemoveLock.Leave( theLineFile );
+			}
+			else
+			{
+				if( pUser->m_dwAuthorization < AUTH_GAMEMASTER )
+				{
+					pUser->SetMode( OBSERVE_MODE );		// Observe mode
+					pUser->SetPos( pEveSchool->GetPos() );	// POS
+				}
+			}
+		}
+#endif	// __SCHOOL0701
+
+		g_UserMng.AddPlayer( pUser, dwWorldID );
+
+		pUser->AddTag( nTagCount, tags );	// 클라이언트에게 쪽지를 보낸다.
+
+#ifdef __ON_ERROR
+		nOnError	= 8;
+#endif	// __ON_ERROR
+
+		if( pUser->m_dwAuthorization >= AUTH_GAMEMASTER )
+			g_DPCoreClient.SendAddOperatorID( pUser->m_idPlayer );
+		
+#ifdef __NEWGUILD
+		if( pUser->m_idGuild != 0 )
+		{
+			g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
+			CGuild* pGuild	= g_GuildMng.GetGuild( pUser->m_idGuild );
+			if( !pGuild || !pGuild->IsMember( pUser->m_idPlayer ) )
+				pUser->m_idGuild	= 0;
+			g_GuildMng.m_AddRemoveLock.Leave( theLineFile );
+		}
+#endif	// __NEWGUILD
+
+#ifdef __ON_ERROR
+		nOnError	= 9;
+#endif	// __ON_ERROR
+
+//		CMclAutoLock	Lock2( g_PartyMng.m_AddRemoveLock );	// 12/23
+		g_PartyMng.m_AddRemoveLock.Enter( theLineFile );
+
+		CParty* pParty	= g_PartyMng.GetParty( pUser->m_idparty );
+		if( pParty && pParty->IsMember( pUser->m_idPlayer ) )
+		{
+			pUser->AddPartyMember( pParty );
+			if( pParty->m_idDuelParty )		// 듀얼중인 파티였다면.
+			{
+				pUser->m_nDuel = 2;			// 듀얼상태를 세팅
+				pUser->m_idDuelParty = pParty->m_idDuelParty;
+			}
+		}
+		else
+		{
+			pUser->m_idparty	= 0;
+		}
+
+		g_PartyMng.m_AddRemoveLock.Leave( theLineFile );
+		
+		pUser->AddSMModeAll();
+		
+		pUser->AddGameSetting();
+#ifdef __S1108_BACK_END_SYSTEM
+		pUser->AddMonsterProp();
+#endif // __S1108_BACK_END_SYSTEM
+
+#ifdef __ON_ERROR
+		}
+		catch( ... )
+		{
+			WriteLog( "OnJoin(): %s, %d", pUser->GetName(), nOnError );
+		}
+#endif	// __ON_ERROR
+	}
+	else {
+//		User not found
+	}
+
+	// 카오면 막기 일단 클라에서만 
+	// DestroyPlayer( CUser* pUser );
+
+	g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
+	prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+}
+
+void CDPDatabaseClient::OnAllPlayerID( CAr & ar, DPID, DPID )
+{
+//	CHAR lpszPlayer[36]	= { 0, };
+	CHAR lpszPlayer[256]	= { 0, };
+	u_long uSize, idPlayer;
+
+	DWORD dwTickCount	= GetTickCount();
+
+	ar >> uSize; 
+	for( u_long i = 0; i < uSize; i++ )
+	{
+		ar >> idPlayer;
+		ar.ReadString( lpszPlayer );
+		prj.SetPlayerID( idPlayer, lpszPlayer );
+	}	
+}
+
+void CDPDatabaseClient::OnBaseGameSetting( CAr & ar, DPID, DPID )
+{
+#ifdef __S1108_BACK_END_SYSTEM
+	BOOL bBaseGameSetting = FALSE;
+	BOOL bFirst = FALSE;
+	ar >> bFirst;
+	ar >> bBaseGameSetting;
+	if( bBaseGameSetting )
+	{
+		ar >> prj.m_fMonsterExpRate	>> prj.m_fGoldDropRate >> prj.m_fItemDropRate >> prj.m_fMonsterHitRate;
+		ar >> prj.m_fShopCost >> prj.m_fMonsterRebirthRate >> prj.m_fMonsterHitpointRate >> prj.m_fMonsterAggressiveRate >> prj.m_fMonsterRespawnRate;
+	}
+
+	g_UserMng.AddGameRate( prj.m_fMonsterExpRate, GAME_RATE_MONSTEREXP );
+	g_UserMng.AddGameRate( prj.m_fGoldDropRate, GAME_RATE_GOLDDROP );
+	g_UserMng.AddGameRate( prj.m_fItemDropRate, GAME_RATE_ITEMDROP );	
+	g_UserMng.AddGameRate( prj.m_fMonsterHitRate, GAME_RATE_MONSTERHIT );
+	g_UserMng.AddGameRate( prj.m_fShopCost, GAME_RATE_SHOPCOST );
+	g_UserMng.AddGameRate( prj.m_fMonsterRebirthRate, GAME_RATE_REBIRTH );
+	g_UserMng.AddGameRate( prj.m_fMonsterHitpointRate, GAME_RATE_HITPOINT );
+	g_UserMng.AddGameRate( prj.m_fMonsterAggressiveRate, GAME_RATE_AGGRESSIVE );
+	g_UserMng.AddGameRate( prj.m_fMonsterRespawnRate, GAME_RATE_RESPAWN );	
+
+	if( bFirst )
+	{
+		g_WorldMng.m_AddRemoveLock.Enter( theLineFile );	// lock1
+		CWorld* pWorld;
+		pWorld	= g_WorldMng.GetFirstActive();
+		while( pWorld )
+		{
+			pWorld->LoadRegion();
+			pWorld	= pWorld->nextptr;
+		}
+		g_WorldMng.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+	}
+#endif // __S1108_BACK_END_SYSTEM
+}
+
+void CDPDatabaseClient::OnMonsterRespawnSetting( CAr & ar, DPID, DPID )
+{
+#ifdef __S1108_BACK_END_SYSTEM
+	char szMonsterName[32];
+	D3DXVECTOR3	vPos;
+	int		nAddIndex;
+	int		nQuantity;
+	int		nAggressive;
+	int		nRange;
+	int		nTime;
+
+	int nMonsterRespawnSize;
+	ar >> nMonsterRespawnSize;
+	int i = 0;
+	for( i = 0 ; i < nMonsterRespawnSize ; ++i )
+	{
+		ar >> nAddIndex;
+		ar.ReadString( szMonsterName );
+		ar >> vPos;
+		ar >> nQuantity;
+		ar >> nAggressive;
+		ar >> nRange;
+		ar >> nTime;
+
+		MoverProp* pMoverProp	= NULL;
+		pMoverProp	= prj.GetMoverProp( szMonsterName );
+		
+		if( pMoverProp )
+		{
+			g_WorldMng.m_AddRemoveLock.Enter( theLineFile );	// lock1
+
+			CWorld* pWorld	= g_WorldMng.GetWorld( WI_WORLD_MADRIGAL );
+			
+			if( pWorld == NULL )
+			{
+				g_WorldMng.m_AddRemoveLock.Leave( theLineFile );	// lock1
+				return;
+			}
+			
+			CRespawnInfo ri;
+			ri.m_dwType = OT_MOVER;
+			ri.m_dwIndex = pMoverProp->dwID;
+			ri.m_nMaxcb = nQuantity;
+			ri.m_nMaxAttackNum = nAggressive;
+			if( pMoverProp->dwFlying != 0 )
+				ri.m_vPos = vPos;
+			ri.m_rect.left = vPos.x - nRange;
+			ri.m_rect.right = vPos.x + nRange;
+			ri.m_rect.top = vPos.z - nRange;
+			ri.m_rect.bottom = vPos.z + nRange;
+			ri.m_uTime = nTime;
+			ri.m_nGMIndex = nAddIndex;
+			
+			pWorld->m_respawner.Add( ri, TRUE );
+			g_WorldMng.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+		}
+	} 
+
+	int nRemoveSize;
+	int nRemoveIndex;
+	ar >> nRemoveSize;
+	for( i = 0 ; i < nRemoveSize ; ++ i )
+	{
+		ar >> nRemoveIndex;
+		g_WorldMng.m_AddRemoveLock.Enter( theLineFile );	// lock1
+		
+		CWorld* pWorld	= g_WorldMng.GetWorld( WI_WORLD_MADRIGAL );
+		
+		if( pWorld == NULL )
+		{
+			g_WorldMng.m_AddRemoveLock.Leave( theLineFile );	// lock1
+			return;
+		}
+		pWorld->m_respawner.Remove( nRemoveIndex, TRUE );
+		g_WorldMng.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+	}
+#endif // __S1108_BACK_END_SYSTEM
+}
+
+void CDPDatabaseClient::OnMonsterPropSetting( CAr & ar, DPID, DPID )
+{
+#ifdef __S1108_BACK_END_SYSTEM
+	char	szMonsterName[32];
+	int		nHitPoint;
+	int		nAttackPower;
+	int		nDefence;
+	int		nExp;
+	int		nItemDrop;
+	int		nPenya;
+
+	int		nMonsterPropSize;
+
+	prj.m_nAddMonsterPropSize = 0;
+	prj.m_nRemoveMonsterPropSize = 0;
+
+	ar >> nMonsterPropSize;
+	int i = 0;
+	for( i = 0 ; i < nMonsterPropSize ; ++i )
+	{
+		ar.ReadString( szMonsterName );
+		ar >> nHitPoint;
+		ar >> nAttackPower;
+		ar >> nDefence;
+		ar >> nExp;
+		ar >> nItemDrop;
+		ar >> nPenya;
+		
+		MoverProp* pMoverProp	= NULL;
+		pMoverProp	= prj.GetMoverProp( szMonsterName );
+		if( pMoverProp )
+		{
+			pMoverProp->m_fHitPoint_Rate = (float)nHitPoint / 100.0f;
+			pMoverProp->m_fAttackPower_Rate = (float)nAttackPower / 100.0f;
+			pMoverProp->m_fDefence_Rate = (float)nDefence / 100.0f;
+			pMoverProp->m_fExp_Rate = (float)nExp / 100.0f;
+			pMoverProp->m_fItemDrop_Rate = (float)nItemDrop / 100.0f;
+			pMoverProp->m_fPenya_Rate = (float)nPenya / 100.0f;
+			pMoverProp->m_bRate = TRUE;
+
+			MONSTER_PROP MonsterProp;
+			strcpy( MonsterProp.szMonsterName, szMonsterName );
+			MonsterProp.nHitPoint = nHitPoint;
+			MonsterProp.nAttackPower = nAttackPower;
+			MonsterProp.nDefence = nDefence;
+			MonsterProp.nExp = nExp;
+			MonsterProp.nItemDrop = nItemDrop;
+			MonsterProp.nPenya = nPenya;
+			prj.AddMonsterProp( MonsterProp );
+		}
+	} 
+
+	int	nRemovePropSize;
+	ar >> nRemovePropSize;
+	for( i = 0 ; i < nRemovePropSize ; ++i )
+	{
+		ar.ReadString( szMonsterName );
+		MoverProp* pMoverProp	= NULL;
+		pMoverProp	= prj.GetMoverProp( szMonsterName );
+		if( pMoverProp )
+		{
+			pMoverProp->m_fHitPoint_Rate = 1.0f;
+			pMoverProp->m_fAttackPower_Rate = 1.0f;
+			pMoverProp->m_fDefence_Rate = 1.0f;
+			pMoverProp->m_fExp_Rate = 1.0f;
+			pMoverProp->m_fItemDrop_Rate = 1.0f;
+			pMoverProp->m_fPenya_Rate = 1.0f;
+			pMoverProp->m_bRate = FALSE;
+			prj.RemoveMonsterProp( szMonsterName );
+		}
+	}
+	
+	g_UserMng.AddMonsterProp();
+#endif // __S1108_BACK_END_SYSTEM
+}
+
+void CDPDatabaseClient::OnGMChat( CAr & ar, DPID, DPID )
+{
+#ifdef __S1108_BACK_END_SYSTEM
+	int nSize;
+	ar >> nSize;
+	int i = 0;
+for( i = 0 ; i < nSize ; ++i )
+	{
+		ar.ReadString( prj.m_chGMChat[i] );
+	}
+	if( 0 < nSize )
+		g_UserMng.AddGMChat( nSize );
+#endif // __S1108_BACK_END_SYSTEM
+}
+
+#ifdef __S0114_RELOADPRO
+void CDPDatabaseClient::OnReloadProject( CAr & ar, DPID dpidCache, DPID dpidUser )
+{
+	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
+	g_UserMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
+	
+	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
+	if( pUser )
+	{
+		g_DPSrvr.SendReloadProject( dpidCache, dpidUser );
+	}
+	g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
+	prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+}
+#endif // __S0114_RELOADPRO
+
+void CDPDatabaseClient::OnPlayerID( CAr & ar, DPID, DPID )
+{
+	u_long idPlayer;
+//	CHAR lpszPlayer[36]	= { 0, };
+	CHAR lpszPlayer[256]	= { 0, };
+
+	ar >> idPlayer;
+	ar.ReadString( lpszPlayer );
+	prj.SetPlayerID( idPlayer, lpszPlayer );
+}
+
+void CDPDatabaseClient::OnRemovePlayerID( CAr & ar, DPID, DPID )
+{
+	u_long idPlayer;
+
+	ar >> idPlayer;
+	prj.RemovePlayerID( idPlayer );
+}
+
+void CDPDatabaseClient::SendLogPlayDeath(CMover* pMover, CMover* pSender)
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_PLAY_DEATH, DPID_UNKNOWN, DPID_UNKNOWN );
+
+	ar.WriteString( pMover->GetName() );
+	ar << pMover->GetWorld()->GetID();
+	ar << pMover->GetPos();
+	ar << pMover->GetLevel();
+	ar << (int)0;	// MaxHitPower
+	ar << pMover->GetMaxHitPoint();
+	if( pSender )
+		ar.WriteString( pSender->GetName() );
+	else
+		ar.WriteString( "" );
+	ar << pMover->m_idPlayer;
+
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendLogLevelUp( CMover* pSender, int Action )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_LEVELUP, DPID_UNKNOWN, DPID_UNKNOWN );
+
+	ar << pSender->GetExp1();
+	ar << pSender->GetFlightLevel();
+	ar << pSender->GetLevel();
+	ar << pSender->GetJob();
+	ar << pSender->GetJobLevel();
+	ar << pSender->GetStr();
+	ar << pSender->GetDex();
+	ar << pSender->GetInt();
+	ar << pSender->GetSta();
+	ar << pSender->m_nRemainGP;
+	ar << pSender->m_nRemainLP;
+	ar << pSender->GetGold();
+	ar << ( (CUser*)pSender )->GetPlayerTime();
+	ar << Action;
+	ar << pSender->m_idPlayer;
+	
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendLogGamemaChat( CUser* pUser, LPCTSTR lpszString )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_GAMEMASTER_CHAT, DPID_UNKNOWN, DPID_UNKNOWN );
+	
+	ar << pUser->m_idPlayer;
+	ar.WriteString( lpszString );
+	
+	SEND( ar, this, DPID_SERVERPLAYER );
+
+}
+
+void CDPDatabaseClient::SendLogItem( CUser* pUser, CMover* pSender )
+{
+}
+
+#ifdef __SM_CODE_0729
+void CDPDatabaseClient::SendLogSMItemUse( const char *Action, CUser* pUser, CItemElem* pItemElem, ItemProp* pItemProp )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_ALLITEM, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar.WriteString( Action );
+	ar.WriteString( pUser->GetName() );
+	ar.WriteString( pUser->GetName() );
+	ar << pUser->GetWorld()->GetID();
+	ar << pUser->GetGold();
+	ar << pUser->GetGold();
+	
+
+	if( pItemElem == NULL )
+	{
+		ar << (DWORD)0;
+		ar << (DWORD)0;
+		ar.WriteString( pItemProp->szName );
+		ar << (DWORD)1;
+		ar << (DWORD)0;
+#ifdef __SSVRBANK
+		ar << pUser->m_dwGoldBank[pUser->m_nSlot];
+#else // __SSVRBANK
+		ar << pUser->m_dwGoldBank;
+#endif // __SSVRBANK
+#ifdef __S0910_NEWITEM_LOG
+		ar << (int)0;
+		ar << (int)0;
+		ar << (int)0;
+		ar << (int)0;
+#endif // __S0910_NEWITEM_LOG
+	}
+	else
+	{
+		ar << pItemElem->m_dwSerialNumber;
+		ar << (DWORD)( (float)pItemElem->m_nHitPoint * 100.0f / (float)pItemElem->GetProp()->dwEndurance );
+		ar.WriteString( (char*)pItemElem->GetProp()->szName );
+		ar << (DWORD)pItemElem->m_nItemNum;
+		ar << pItemElem->GetAbilityOption();
+#ifdef __SSVRBANK
+		ar << pUser->m_dwGoldBank[pUser->m_nSlot];
+#else // __SSVRBANK
+		ar << pUser->m_dwGoldBank;
+#endif // __SSVRBANK
+#ifdef __S0910_NEWITEM_LOG
+		ar << (int)0;
+		ar << (int)0;
+		ar << (int)pItemElem->m_bItemResist;
+		ar << (int)pItemElem->m_nResistAbilityOption;
+#endif // __S0910_NEWITEM_LOG
+	}
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif // __SM_CODE_0729
+
+void CDPDatabaseClient::SendChangeBankPass( const char* szName, const char *szNewPass, u_long uidPlayer )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_CHANGEBANKPASS, DPID_UNKNOWN, DPID_UNKNOWN );
+	
+	ar.WriteString( szName );
+	ar.WriteString( szNewPass );
+	ar << uidPlayer;
+
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendLogUniqueItem(CMover* pMover, CItem* pItem, int nOption )
+{
+#ifdef __NEWDROPITEM
+	SendLogUniqueItem2( pMover, pItem->GetProp(), nOption );
+#else	// __NEWDROPITEM
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_UNIQUEITEM, DPID_UNKNOWN, DPID_UNKNOWN );
+
+	ar.WriteString( pMover->GetName() );
+	ar << pMover->GetWorld()->GetID();
+	ar << pMover->GetPos();
+	char szItemName[128] = {0,};
+//	if( ( (CItemElem*) pItem->m_pItemBase )->m_szItemText[0] == '\0' )		// 이름
+		ar.WriteString( pItem->m_pItemBase->GetProp()->szName );
+//	else
+//		ar.WriteString( ( (CItemElem*)pItem->m_pItemBase)->m_szItemText );
+	ar << nOption;
+	ar << pMover->m_idPlayer;
+
+	SEND( ar, this, DPID_SERVERPLAYER );
+#endif	// __NEWDROPITEM
+}
+
+#ifdef __NEWDROPITEM
+void CDPDatabaseClient::SendLogUniqueItem2( CMover* pMover, ItemProp* pItemProp, int nOption )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_UNIQUEITEM, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar.WriteString( pMover->GetName() );
+	ar << pMover->GetWorld()->GetID();
+	ar << pMover->GetPos();
+//	if( rItemElem.m_szItemText[0] == '\0' )
+		ar.WriteString( pItemProp->szName );
+//	else
+//		ar.WriteString( rItemElem.m_szItemText );
+	ar << nOption;
+	ar << pMover->m_idPlayer;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __NEWDROPITEM
+
+#ifdef __SCHOOL0701
+void CDPDatabaseClient::SendSchoolReport( PSCHOOL_ENTRY pSchool )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_SCHOOL_REPORT, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar.Write( pSchool, sizeof(SCHOOL_ENTRY) * MAX_SCHOOL );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __SCHOOL0701
+
+#ifdef __CHARGEDITEM0728
+void CDPDatabaseClient::SendBuyingInfo( PBUYING_INFO2 pbi2, DWORD sn )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_BUYING_INFO, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar.Write( (void*)pbi2, sizeof(BUYING_INFO2) );
+	ar << sn;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __CHARGEDITEM0728
+
+void CDPDatabaseClient::SendLogQuest( CUser* pUser, int Action, int nQuest )
+{
+//  이벤트종류/캐릭터레벨/시작시간/종료시간/수행시간/취득아이템
+//	이벤트 종류는 일반 퀘스트는 인덱스, 이벤트 퀘스트는 5000대 이상 인덱스
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_QUEST, DPID_UNKNOWN, DPID_UNKNOWN );
+
+	ar << Action;
+	ar.WriteString( pUser->GetName() );
+	ar << nQuest;
+	ar << pUser->m_idPlayer;
+
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+#ifdef __J0315
+void CDPDatabaseClient::AddRespawnFrequencyLog( DWORD dwId, long lFrequency )
+{
+//	CMclAutoLock( m_mfRespawn.m_AccessLock );
+	m_mfRespawn.m_AccessLock.Enter( theLineFile );	// lock1
+
+	CMapFrequency::iterator i	= m_mfRespawn.find( dwId );
+	if( i != m_mfRespawn.end() )
+		i->second	+= lFrequency;
+	else
+		m_mfRespawn.insert( CMapFrequency::value_type( dwId, lFrequency ) );
+
+	m_mfRespawn.m_AccessLock.Leave( theLineFile );	// unlock1
+}
+
+void CDPDatabaseClient::AddSkillFrequencyLog( DWORD dwSkill )
+{
+//	CMclAutoLock( m_mfSkill.m_AccessLock );
+	m_mfSkill.m_AccessLock.Enter( theLineFile );	// lock1
+
+	CMapFrequency::iterator i	= m_mfSkill.find( dwSkill );
+	if( i != m_mfSkill.end() )
+		i->second++;
+	else
+		m_mfSkill.insert( CMapFrequency::value_type( dwSkill, 1 ) );
+
+	m_mfSkill.m_AccessLock.Leave( theLineFile );	// unlock1
+}
+
+void CDPDatabaseClient::SendRespawnFrequencyLog( void )
+{
+	static	FREQUENCY aFrequency[1024];
+	int cb	= 0;
+
+	m_mfRespawn.m_AccessLock.Enter( theLineFile );	// lock1
+
+	for( CMapFrequency::iterator i = m_mfRespawn.begin(); i != m_mfRespawn.end(); ++i )
+	{
+		aFrequency[cb].dwId		= i->first;
+		aFrequency[cb++].lFrequency		= i->second;
+	}
+	m_mfRespawn.clear();
+
+	m_mfRespawn.m_AccessLock.Leave( theLineFile );	// unlock1
+	// sort
+	int j = 0;
+	for( j = 0; j < cb - 1; j++ )
+	{
+		for( int k = j + 1; k < cb; k++ )
+		{
+			if( aFrequency[j].lFrequency < aFrequency[k].lFrequency )
+			{
+				FREQUENCY tmp;
+				memcpy( &tmp, &aFrequency[j], sizeof(FREQUENCY) );
+				memcpy( &aFrequency[j], &aFrequency[k], sizeof(FREQUENCY) );
+				memcpy( &aFrequency[k], &tmp, sizeof(FREQUENCY) );
+			}
+		}
+	}
+	// send
+	BEFORESENDDUAL( ar, PACKETTYPE_FREQUENCY_LOG, DPID_UNKNOWN, DPID_UNKNOWN );
+	if( cb > 10 )	cb	= 10;
+	ar << (BYTE)'R' << cb;
+	ar.Write( aFrequency, sizeof(FREQUENCY)*cb );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendSkillFrequencyLog( void )
+{
+	static	FREQUENCY aFrequency[1024];
+	long cb		= 0;
+
+	m_mfSkill.m_AccessLock.Enter( theLineFile );
+
+	for( CMapFrequency::iterator i = m_mfSkill.begin(); i != m_mfSkill.end(); ++i )
+	{
+		aFrequency[cb].dwId		= i->first;
+		aFrequency[cb++].lFrequency		= i->second;
+	}
+	m_mfSkill.clear();
+	m_mfSkill.m_AccessLock.Leave( theLineFile );
+	// sort
+	int j = 0;
+	for( j = 0; j < cb - 1; j++ )
+	{
+		for( int k = j + 1; k < cb; k++ )
+		{
+			if( aFrequency[j].lFrequency < aFrequency[k].lFrequency )
+			{
+				FREQUENCY tmp;
+				memcpy( &tmp, &aFrequency[j], sizeof(FREQUENCY) );
+				memcpy( &aFrequency[j], &aFrequency[k], sizeof(FREQUENCY) );
+				memcpy( &aFrequency[k], &tmp, sizeof(FREQUENCY) );
+			}
+		}
+	}
+	// send
+	BEFORESENDDUAL( ar, PACKETTYPE_FREQUENCY_LOG, DPID_UNKNOWN, DPID_UNKNOWN );
+	if( cb > 10 )	cb	= 10;
+	ar << (BYTE)'S' << cb;
+	ar.Write( aFrequency, sizeof(FREQUENCY)*cb );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __J0315
+
+void CDPDatabaseClient::SendLogPkPvp( CMover* pUser, CMover* pLose, int nPoint, char chState )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_PK_PVP, DPID_UNKNOWN, DPID_UNKNOWN );
+
+	int nSendBuf = 0;
+
+	if( pUser == NULL || pLose == NULL )
+	{
+		if( pUser == NULL )
+		{
+			nSendBuf = 1;
+		}
+		else
+		{
+			nSendBuf = 2;
+		}
+	}
+	else
+	{
+		nSendBuf = 3;
+	}
+	
+	ar << nSendBuf;
+	ar << nPoint;
+	ar << chState;
+
+	if( nSendBuf == 1 || nSendBuf == 3 )
+	{
+		ar << pLose->m_idPlayer;
+		ar << pLose->GetWorld()->GetID();
+		ar << pLose->GetLevel();
+		ar << pLose->GetPos();
+		ar << pLose->m_nSlaughter;
+		ar << pLose->m_nFame;
+		ar << pLose->m_nNumKill;
+	}
+
+	if( nSendBuf == 2 || nSendBuf == 3 )
+	{
+		ar << pUser->m_idPlayer;
+		ar << pUser->GetWorld()->GetID();
+		ar << pUser->GetLevel();
+		ar << pUser->GetPos();
+		ar << pUser->m_nSlaughter;
+		ar << pUser->m_nFame;
+		ar << pUser->m_nNumKill;
+	}
+
+	SEND( ar, this, DPID_SERVERPLAYER );		
+}
+
+#ifdef __SCHOOL0701
+void CDPDatabaseClient::SendLogSchool( u_long idPlayer, LPCTSTR szName )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_LOG_SCHOOL, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idPlayer;
+	ar.WriteString( szName );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif // __SCHOOL0701
+
+#ifdef __NEWGUILD
+
+void CDPDatabaseClient::SendGuildGetPay( u_long idGuild, DWORD nGoldGuild, DWORD dwPay )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_GUILD_DB_REALPENYA, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idGuild << nGoldGuild << dwPay;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendGuildContribution( CONTRIBUTION_CHANGED_INFO & info, BYTE nLevelUp, LONG nMemberLevel )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_WD_GUILD_CONTRIBUTION, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << info; 
+	ar << nLevelUp;	// 레벨업 1 : 0( 했으면 1 )
+	ar << nMemberLevel;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendQueryGuildBank()
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_GUILD_BANK_QUERY, DPID_UNKNOWN, DPID_UNKNOWN );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+#ifdef __H0621_GUILDRANK__
+void CDPDatabaseClient::UpdateGuildRanking()
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_UPDATE_GUILD_RANKING, DPID_UNKNOWN, DPID_UNKNOWN );
+	
+	ar << static_cast<int>(1); // 월드 서버에서 요청
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+#ifdef __H0809_GUILDRANK__
+void CDPDatabaseClient::UpdateGuildRankingUpdate()
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_UPDATE_GUILD_RANKING_DB, DPID_UNKNOWN, DPID_UNKNOWN );
+	
+	ar << static_cast<int>(1); // 월드 서버에서 요청
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif//__H0809_GUILDRANK__
+
+#endif//__H0621_GUILDRANK__
+
+/*
+void CDPDatabaseClient::UpdateGuildRankingUpdate()
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_UPDATE_GUILD_RANKING, DPID_UNKNOWN, DPID_UNKNOWN );
+	
+	ar << static_cast<int>(1); // 월드 서버에서 요청
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+//*/
+void CDPDatabaseClient::OnGuildBank( CAr & ar, DPID, DPID )
+{
+	int nCount;
+
+	// 1. 몇개의 길드 뱅크 정보가 들어왔는지 Serialize한다.
+	ar >> nCount;
+
+	// 2. 루프를 돌며 길드창고 정보를 Serialize한다.
+	for (int i=0; i<nCount; ++i)
+	{
+		int nGuildId = 0, nGoldGuild = 0;
+
+		// 2-1 길드 핸들값을 받는다.
+		ar >> nGuildId;
+		ar >> nGoldGuild;
+
+		// 2-2 핸들값으로 길드매니져에서 길드 정보를 포인트하여 창고정보를 Serialize한다.
+		g_GuildMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
+		CGuild* pGuild = g_GuildMng.GetGuild( nGuildId );
+		if( pGuild )
+		{
+			pGuild->m_nGoldGuild = nGoldGuild;
+			pGuild->m_GuildBank.Serialize( ar );
+		}
+		else
+		{
+			// 임시로 템프변수 만들어서 받기 banktmp
+			CGuild tempGuild;
+
+			tempGuild.m_GuildBank.Serialize( ar );
+
+		//	banktmp.Serialize( ar );
+		//	AfxMessageBox("Guild Find Failed!!!");
+		//	ASSERT(0);
+		}
+
+		g_GuildMng.m_AddRemoveLock.Leave( theLineFile ); // unlock
+	}
+}
+
+#if defined(__NEWGUILD) && defined(__H0621_GUILDRANK__)
+void CDPDatabaseClient::OnUpdateGuildRankingFinish( CAr & ar, DPID, DPID )
+{
+	CGuildRank::Instance()->Serialize( ar );
+}
+#endif
+
+#ifdef __GUILDQUEST0826
+void CDPDatabaseClient::SendQueryGuildQuest( void )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_QUERYGUILDQUEST, DPID_UNKNOWN, DPID_UNKNOWN );
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendInsertGuildQuest( u_long idGuild, int nId )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_INSERTGUILDQUEST, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idGuild << nId;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPDatabaseClient::SendUpdateGuildQuest( u_long idGuild, int nId, int nState )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_UPDATEGUILDQUEST, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idGuild << nId << nState;	
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+#ifdef __REMOVEGUILDQUEST0302
+void CDPDatabaseClient::SendDeleteGuildQuest( u_long idGuild, int nId )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_DELETEGUILDQUEST, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idGuild << nId;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __REMOVEGUILDQUEST0302
+
+void CDPDatabaseClient::OnQueryGuildQuest( CAr & ar, DPID, DPID )
+{
+	int nCount, nQuestSize;
+	u_long idGuild;
+	CGuild* pGuild;
+
+	ar >> nCount;
+
+	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
+	int i = 0;
+for( i = 0; i < nCount; i++ )
+	{
+		ar >> idGuild;
+		pGuild	= g_GuildMng.GetGuild( idGuild );	
+		if( pGuild )
+		{
+			ar >> pGuild->m_nQuestSize;
+			ar.Read( (void*)pGuild->m_aQuest, sizeof(GUILDQUEST) * pGuild->m_nQuestSize );
+		}
+		else
+		{
+			CGuild waste;
+			ar >> waste.m_nQuestSize;
+			ar.Read( (void*)waste.m_aQuest, sizeof(GUILDQUEST) * waste.m_nQuestSize );
+		}
+	}
+	g_GuildMng.m_AddRemoveLock.Leave( theLineFile );
+}
+#endif	// __GUILDQUEST0826
+
+#endif // __NEWGUILD
+
+#ifdef __J0519
+void CDPDatabaseClient::SendQuerySetPlayerName( u_long idPlayer, const char* lpszPlayer, DWORD dwData )
+{
+	BEFORESENDDUAL( ar, PACKETTYPE_QUERYSETPLAYERNAME, DPID_UNKNOWN, DPID_UNKNOWN );
+	ar << idPlayer;
+	ar.WriteString( lpszPlayer );
+	ar << dwData;
+	SEND( ar, this, DPID_SERVERPLAYER );
+}
+#endif	// __J0519

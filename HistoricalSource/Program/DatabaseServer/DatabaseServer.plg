@@ -1,0 +1,200 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: DatabaseServer - Win32 Release--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x412 /fo"..\..\Output\DatabaseServer\Release/DatabaseServer.res" /d "NDEBUG" "D:\Neurospace\Program\DatabaseServer\DatabaseServer.rc"" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP9.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /I "..\..\resource" /I "..\_database" /I "..\_messenger" /I "..\_Interface" /D "NDEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\DatabaseServer\Release/DatabaseServer.pch" /Yu"stdafx.h" /Fo"..\..\Output\DatabaseServer\Release/" /Fd"..\..\Output\DatabaseServer\Release/" /FD /c 
+"D:\Neurospace\Program\DatabaseServer\DatabaseServer.cpp"
+"D:\Neurospace\Program\DatabaseServer\dpaccountclient.cpp"
+"D:\Neurospace\Program\DatabaseServer\DPCoreSrvr.cpp"
+"D:\Neurospace\Program\DatabaseServer\DPDatabaseSrvr.cpp"
+"D:\Neurospace\Program\DatabaseServer\DPLoginSrvr.cpp"
+"D:\Neurospace\Program\DatabaseServer\Project.cpp"
+"D:\Neurospace\Program\_network\misc\src\ar.cpp"
+"D:\Neurospace\Program\_network\misc\src\MyTrace.cpp"
+"D:\Neurospace\Program\_network\misc\src\svrmng.cpp"
+"D:\Neurospace\Program\_network\net\src\buffer.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsock.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsocke.cpp"
+"D:\Neurospace\Program\_network\net\src\dpmng.cpp"
+"D:\Neurospace\Program\_network\net\src\dpsock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversocke.cpp"
+"D:\Neurospace\Program\_network\net\src\sock.cpp"
+"D:\Neurospace\Program\_network\objects\Obj.cpp"
+"D:\Neurospace\Program\_DirectX\dxutil.cpp"
+"D:\Neurospace\Program\_Common\scanner.cpp"
+"D:\Neurospace\Program\_Common\script.cpp"
+"D:\Neurospace\Program\_Common\ObjSerialize.cpp"
+"D:\Neurospace\Program\_common\ObjSerializeOpt.cpp"
+"D:\Neurospace\Program\_common\company.cpp"
+"D:\Neurospace\Program\_common\debug.cpp"
+"D:\Neurospace\Program\_common\eveschool.cpp"
+"D:\Neurospace\Program\_Common\file.cpp"
+"D:\Neurospace\Program\_common\guild.cpp"
+"D:\Neurospace\Program\_common\guildwar.cpp"
+"D:\Neurospace\Program\_Common\messenger.cpp"
+"D:\Neurospace\Program\_Common\ProjectCmn.cpp"
+"D:\Neurospace\Program\_Common\SkillInfluence.cpp"
+"D:\Neurospace\Program\_Common\timer.cpp"
+"D:\Neurospace\Program\_Interface\UserTaskBar.cpp"
+"D:\Neurospace\Program\_Common\path.cpp"
+"D:\Neurospace\Program\_Common\xutil.cpp"
+"D:\Neurospace\Program\_database\DbManager.cpp"
+"D:\Neurospace\Program\_database\Query.cpp"
+"D:\Neurospace\Program\DatabaseServer\ADOConvert.cpp"
+"D:\Neurospace\Program\DatabaseServer\column.cpp"
+"D:\Neurospace\Program\DatabaseServer\columns.cpp"
+"D:\Neurospace\Program\DatabaseServer\ConvertDlg.cpp"
+"D:\Neurospace\Program\DatabaseServer\dataformatdisp.cpp"
+"D:\Neurospace\Program\DatabaseServer\datagrid.cpp"
+"D:\Neurospace\Program\DatabaseServer\font.cpp"
+"D:\Neurospace\Program\DatabaseServer\picture.cpp"
+"D:\Neurospace\Program\DatabaseServer\selbookmarks.cpp"
+"D:\Neurospace\Program\DatabaseServer\split.cpp"
+"D:\Neurospace\Program\DatabaseServer\splits.cpp"
+"D:\Neurospace\Program\DatabaseServer\stddataformatsdisp.cpp"
+"D:\Neurospace\Program\_UnhandledException\exceptionhandler.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP9.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSPA.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /I "..\..\resource" /I "..\_database" /I "..\_messenger" /I "..\_Interface" /D "NDEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\DatabaseServer\Release/DatabaseServer.pch" /Yc"stdafx.h" /Fo"..\..\Output\DatabaseServer\Release/" /Fd"..\..\Output\DatabaseServer\Release/" /FD /c 
+"D:\Neurospace\Program\DatabaseServer\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSPA.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSPB.tmp" with contents
+[
+ws2_32.lib winmm.lib pdh.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib VERSION.LIB /nologo /subsystem:windows /incremental:no /pdb:"..\..\Output\DatabaseServer\Release/DatabaseServer.pdb" /map:"..\..\Output\DatabaseServer\Release/DatabaseServer.map" /debug /machine:I386 /nodefaultlib:"msvcrt.lib" /out:"..\..\Output\DatabaseServer\Release/DatabaseServer.exe" /libpath:"..\_Network\Mcl\Lib\Release" 
+\Neurospace\Output\DatabaseServer\Release\DatabaseServer.obj
+\Neurospace\Output\DatabaseServer\Release\dpaccountclient.obj
+\Neurospace\Output\DatabaseServer\Release\DPCoreSrvr.obj
+\Neurospace\Output\DatabaseServer\Release\DPDatabaseSrvr.obj
+\Neurospace\Output\DatabaseServer\Release\DPLoginSrvr.obj
+\Neurospace\Output\DatabaseServer\Release\Project.obj
+\Neurospace\Output\DatabaseServer\Release\StdAfx.obj
+\Neurospace\Output\DatabaseServer\Release\ar.obj
+\Neurospace\Output\DatabaseServer\Release\MyTrace.obj
+\Neurospace\Output\DatabaseServer\Release\svrmng.obj
+\Neurospace\Output\DatabaseServer\Release\buffer.obj
+\Neurospace\Output\DatabaseServer\Release\clientsock.obj
+\Neurospace\Output\DatabaseServer\Release\clientsocke.obj
+\Neurospace\Output\DatabaseServer\Release\dpmng.obj
+\Neurospace\Output\DatabaseServer\Release\dpsock.obj
+\Neurospace\Output\DatabaseServer\Release\serversock.obj
+\Neurospace\Output\DatabaseServer\Release\serversocke.obj
+\Neurospace\Output\DatabaseServer\Release\sock.obj
+\Neurospace\Output\DatabaseServer\Release\Obj.obj
+\Neurospace\Output\DatabaseServer\Release\dxutil.obj
+\Neurospace\Output\DatabaseServer\Release\scanner.obj
+\Neurospace\Output\DatabaseServer\Release\script.obj
+\Neurospace\Output\DatabaseServer\Release\ObjSerialize.obj
+\Neurospace\Output\DatabaseServer\Release\ObjSerializeOpt.obj
+\Neurospace\Output\DatabaseServer\Release\company.obj
+\Neurospace\Output\DatabaseServer\Release\debug.obj
+\Neurospace\Output\DatabaseServer\Release\eveschool.obj
+\Neurospace\Output\DatabaseServer\Release\file.obj
+\Neurospace\Output\DatabaseServer\Release\guild.obj
+\Neurospace\Output\DatabaseServer\Release\guildwar.obj
+\Neurospace\Output\DatabaseServer\Release\messenger.obj
+\Neurospace\Output\DatabaseServer\Release\ProjectCmn.obj
+\Neurospace\Output\DatabaseServer\Release\SkillInfluence.obj
+\Neurospace\Output\DatabaseServer\Release\timer.obj
+\Neurospace\Output\DatabaseServer\Release\UserTaskBar.obj
+\Neurospace\Output\DatabaseServer\Release\path.obj
+\Neurospace\Output\DatabaseServer\Release\xutil.obj
+\Neurospace\Output\DatabaseServer\Release\DbManager.obj
+\Neurospace\Output\DatabaseServer\Release\Query.obj
+\Neurospace\Output\DatabaseServer\Release\ADOConvert.obj
+\Neurospace\Output\DatabaseServer\Release\column.obj
+\Neurospace\Output\DatabaseServer\Release\columns.obj
+\Neurospace\Output\DatabaseServer\Release\ConvertDlg.obj
+\Neurospace\Output\DatabaseServer\Release\dataformatdisp.obj
+\Neurospace\Output\DatabaseServer\Release\datagrid.obj
+\Neurospace\Output\DatabaseServer\Release\font.obj
+\Neurospace\Output\DatabaseServer\Release\picture.obj
+\Neurospace\Output\DatabaseServer\Release\selbookmarks.obj
+\Neurospace\Output\DatabaseServer\Release\split.obj
+\Neurospace\Output\DatabaseServer\Release\splits.obj
+\Neurospace\Output\DatabaseServer\Release\stddataformatsdisp.obj
+\Neurospace\Output\DatabaseServer\Release\exceptionhandler.obj
+\Neurospace\Output\DatabaseServer\Release\DatabaseServer.res
+..\_UnhandledException\neuzd.lib
+]
+Creating command line "link.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSPB.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+DatabaseServer.cpp
+dpaccountclient.cpp
+DPCoreSrvr.cpp
+DPDatabaseSrvr.cpp
+DPLoginSrvr.cpp
+Project.cpp
+ar.cpp
+MyTrace.cpp
+svrmng.cpp
+buffer.cpp
+clientsock.cpp
+clientsocke.cpp
+dpmng.cpp
+dpsock.cpp
+serversock.cpp
+serversocke.cpp
+sock.cpp
+Obj.cpp
+dxutil.cpp
+scanner.cpp
+Generating Code...
+Compiling...
+script.cpp
+ObjSerialize.cpp
+ObjSerializeOpt.cpp
+company.cpp
+debug.cpp
+eveschool.cpp
+file.cpp
+guild.cpp
+guildwar.cpp
+messenger.cpp
+ProjectCmn.cpp
+SkillInfluence.cpp
+timer.cpp
+UserTaskBar.cpp
+path.cpp
+xutil.cpp
+DbManager.cpp
+Query.cpp
+ADOConvert.cpp
+column.cpp
+Generating Code...
+Compiling...
+columns.cpp
+ConvertDlg.cpp
+dataformatdisp.cpp
+datagrid.cpp
+font.cpp
+picture.cpp
+selbookmarks.cpp
+split.cpp
+splits.cpp
+stddataformatsdisp.cpp
+exceptionhandler.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+DatabaseServer.exe - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

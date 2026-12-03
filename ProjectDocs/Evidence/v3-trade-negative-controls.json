@@ -1,0 +1,14 @@
+[
+  {
+    "negative_control": "old_quantity_normalization",
+    "expected_test_exit": 2,
+    "actual_test_exit": 2,
+    "diagnostic": "FAIL case 1: nonpositive quantity changes nothing"
+  },
+  {
+    "negative_control": "missing_death_guards",
+    "expected_test_exit": 2,
+    "actual_test_exit": 2,
+    "diagnostic": "FAIL case 8: either death blocks offer/gold/confirmation transition without changes"
+  }
+]

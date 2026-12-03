@@ -1,0 +1,37 @@
+[
+  {
+    "file": "Run/Client/StartNeuz.bat",
+    "bytes": 75,
+    "sha256": "73f1b55c0da0194e4fb28ca05688fbc7f8b3ba20bca97444cb3bbd7f60fbe1bb"
+  },
+  {
+    "file": "Run/Server/Resource/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  },
+  {
+    "file": "Run/Server/Program/AccountServer/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  },
+  {
+    "file": "Run/Server/Program/CacheServer/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  },
+  {
+    "file": "Run/Server/Program/Certifier/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  },
+  {
+    "file": "Run/Server/Program/CoreServer/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  },
+  {
+    "file": "Run/Server/Program/LoginServer/NeuzD.dll",
+    "bytes": 32828,
+    "sha256": "21a15106da01feb043d549c852b64471f3a6ea26c98e0fe52a4cdd21f3c7daea"
+  }
+]

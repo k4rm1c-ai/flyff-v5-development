@@ -1,0 +1,246 @@
+{
+  "source": "Database/2.CHARACTER_STR.sql I1 BASE_VALUE_TBL SELECT",
+  "consumed_fields": [
+    {
+      "column": "m_vScale_x",
+      "line": 1345
+    },
+    {
+      "column": "m_dwMotion",
+      "line": 1346
+    },
+    {
+      "column": "m_fAngle",
+      "line": 1347
+    },
+    {
+      "column": "m_nHitPoint",
+      "line": 1348
+    },
+    {
+      "column": "m_nManaPoint",
+      "line": 1349
+    },
+    {
+      "column": "m_nFatiguePoint",
+      "line": 1350
+    },
+    {
+      "column": "m_dwRideItemIdx",
+      "line": 1351
+    },
+    {
+      "column": "m_dwGold",
+      "line": 1352
+    },
+    {
+      "column": "m_nJob",
+      "line": 1353
+    },
+    {
+      "column": "m_pActMover",
+      "line": 1354
+    },
+    {
+      "column": "m_nStr",
+      "line": 1355
+    },
+    {
+      "column": "m_nSta",
+      "line": 1356
+    },
+    {
+      "column": "m_nDex",
+      "line": 1357
+    },
+    {
+      "column": "m_nInt",
+      "line": 1358
+    },
+    {
+      "column": "m_nLevel",
+      "line": 1359
+    },
+    {
+      "column": "m_nExp1",
+      "line": 1360
+    },
+    {
+      "column": "m_nExp2",
+      "line": 1361
+    },
+    {
+      "column": "m_aJobSkill",
+      "line": 1362
+    },
+    {
+      "column": "m_aLicenseSkill",
+      "line": 1363
+    },
+    {
+      "column": "m_aJobLv",
+      "line": 1364
+    },
+    {
+      "column": "m_dwExpertLv",
+      "line": 1366
+    },
+    {
+      "column": "m_idMarkingWorld",
+      "line": 1367
+    },
+    {
+      "column": "m_vMarkingPos_x",
+      "line": 1368
+    },
+    {
+      "column": "m_vMarkingPos_y",
+      "line": 1369
+    },
+    {
+      "column": "m_vMarkingPos_z",
+      "line": 1370
+    },
+    {
+      "column": "m_nRemainGP",
+      "line": 1371
+    },
+    {
+      "column": "m_nRemainLP",
+      "line": 1372
+    },
+    {
+      "column": "m_nFlightLv",
+      "line": 1373
+    },
+    {
+      "column": "m_nFxp",
+      "line": 1374
+    },
+    {
+      "column": "m_nTxp",
+      "line": 1375
+    },
+    {
+      "column": "m_lpQuestCntArray",
+      "line": 1376
+    },
+    {
+      "column": "m_chAuthority",
+      "line": 1377
+    },
+    {
+      "column": "m_dwMode",
+      "line": 1378
+    },
+    {
+      "column": "m_Inventory",
+      "line": 1383
+    },
+    {
+      "column": "m_apIndex",
+      "line": 1384
+    },
+    {
+      "column": "m_adwEquipment",
+      "line": 1385
+    },
+    {
+      "column": "m_aSlotApplet",
+      "line": 1386
+    },
+    {
+      "column": "m_aSlotItem",
+      "line": 1387
+    },
+    {
+      "column": "m_aSlotQueue",
+      "line": 1388
+    },
+    {
+      "column": "m_SkillBar",
+      "line": 1389
+    },
+    {
+      "column": "m_dwObjIndex",
+      "line": 1390
+    },
+    {
+      "column": "m_Card",
+      "line": 1391
+    },
+    {
+      "column": "m_Cube",
+      "line": 1392
+    },
+    {
+      "column": "m_apIndex_Card",
+      "line": 1393
+    },
+    {
+      "column": "m_dwObjIndex_Card",
+      "line": 1394
+    },
+    {
+      "column": "m_apIndex_Cube",
+      "line": 1395
+    },
+    {
+      "column": "m_dwObjIndex_Cube",
+      "line": 1397
+    },
+    {
+      "column": "m_idparty",
+      "line": 1398
+    },
+    {
+      "column": "m_nNumKill",
+      "line": 1399
+    },
+    {
+      "column": "m_idMuerderer",
+      "line": 1400
+    },
+    {
+      "column": "m_nSlaughter",
+      "line": 1401
+    },
+    {
+      "column": "m_nFame",
+      "line": 1402
+    },
+    {
+      "column": "m_nDeathExp",
+      "line": 1403
+    },
+    {
+      "column": "m_nDeathLevel",
+      "line": 1404
+    },
+    {
+      "column": "m_dwFlyTime",
+      "line": 1405
+    },
+    {
+      "column": "m_nMessengerState",
+      "line": 1406
+    },
+    {
+      "column": "m_Bank",
+      "line": 1407
+    },
+    {
+      "column": "m_apIndex_Bank",
+      "line": 1408
+    },
+    {
+      "column": "m_dwObjIndex_Bank",
+      "line": 1409
+    },
+    {
+      "column": "m_dwGoldBank",
+      "line": 1410
+    }
+  ],
+  "authoritative_full_template_found": false
+}

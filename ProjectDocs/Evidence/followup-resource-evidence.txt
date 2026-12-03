@@ -1,0 +1,528 @@
+defineObj.h
+1170: //데카네스 던전용 퀘스트 몬스터 
+1171: #define MI_DU_DKKEAKOON1					 		691
+1172: #define MI_DU_DKKEAKOON2					 		692
+1173: #define MI_DU_DKKEAKOON3					 		693
+1174: #define MI_DU_DKKEAKOON4				 		    694
+1175: #define MI_DU_DKKEAKOON5					 		695
+1176: #define MI_DU_DKKEAKOON6					 		696
+1177: #define MI_DU_DKKEAKOON7					 		697
+1178: #define MI_DU_DKKEAKOON8					 		698
+1179: #define MI_DU_DKKEAKOON9					 		699
+1180: #define MI_DU_DKKEAKOON10					 		700
+1181: #define MI_DU_DKKEAKOON11					 		701
+1182: #define MI_DU_DKKEAKOON12					 		702
+1183: #define MI_DU_DKROACHFL1					 		703
+1184: #define MI_DU_DKROACHFL2					 		704
+1185: #define MI_DU_DKROACHFL3					 		705
+1186: #define MI_DU_DKROACHFL4					 		706
+1187: #define MI_DU_DKTRILLIPY1					 		707
+1188: #define MI_DU_DKTRILLIPY2					 		708
+1189: #define MI_DU_DKTRILLIPY3					 		709
+1190: #define MI_DU_DKTRILLIPY4					 		710
+1191: #define MI_DU_DKTRILLIPY5					 		711
+1192: #define MI_DU_DKTRILLIPY6					 		712
+1193: #define MI_DU_DKKIMERADON1					 		713
+1194: #define MI_DU_DKKIMERADON2					 		714
+1195: #define MI_DU_METEONYKER					 		715
+1196: #define MI_DU_DKROACHFL5					 		716
+1197: #define MI_DU_DKROACHFL6					 		717
+1198: #define MI_DU_DKROACHFL4					 		718
+1199: 
+1200: #define MI_PK_FEFERN					 			719
+propMover.txt
+408: MI_DU_DKKEAKOON8	"""엘리트 키쿤족장"""	"""EliteKeakoon GuardLeader"""	"""エリートキクン族長"""	"""優秀的奇昆族長"""	"""EliteKeakoon GuardLeader"""	"""優秀的奇昆族長"""	AII_MONSTER	15	20	167	142 	180	163 	=	BELLI_MELEE	=	89	=	=	RANK_BOSS	0	=	1	=	1953 	2055 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	939316 	100	145 	130	0	=	2	0	=	0.09	=	0	=	=	=	103	-0.3	0.3	0	0	0	1700	=	=	=	=	1000	1036440 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+409: MI_DU_DKKEAKOON9	"""게릴라 키쿤노동자"""	"""MutantKeakoon Worker"""	"""ゲリラキクン労働者"""	"""模範奇昆勞動者"""	"""MutantKeakoon Worker"""	"""模範奇昆勞動者"""	AII_MONSTER	15	20	161	137 	158	124 	=	BELLI_MELEE	=	91	=	=	RANK_NORMAL	0	=	1	=	1200 	1263 	II_WEA_MOB_MONSTER2_ATK1	II_WEA_MOB_MONSTER2_ATK2	II_WEA_MOB_MONSTER2_ATK3	=	=	=	=	=	=	=	=	1000	3000	54339 	100	129 	130	0	=	3	0	=	0.075	=	0	=	=	=	98	0	0	0	0.3	-0.3	853	=	=	=	=	9	265706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+410: MI_DU_DKKEAKOON10	"""게릴라 키쿤경비병"""	"""MutantKeakoon Guard"""	"""ゲリラキクン警備"""	"""模範奇昆警衛兵"""	"""MutantKeakoon Guard"""	"""模範奇昆警衛兵"""	AII_MONSTER	15	20	161	137 	160	126 	=	BELLI_MELEE	=	91	=	=	RANK_NORMAL	0	=	1	=	1205 	1268 	II_WEA_MOB_MONSTER2_ATK1	II_WEA_MOB_MONSTER2_ATK2	II_WEA_MOB_MONSTER2_ATK3	=	=	=	=	=	=	=	=	1000	3000	55339 	100	131 	130	0	=	4	0	=	0.085	=	0	=	=	=	98	0	-0.3	0	0	0.3	863	=	=	=	=	9	305706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+411: MI_DU_DKKEAKOON11	"""게릴라 키쿤작업반장"""	"""MutantKeakoon WorkerLeader"""	"""ゲリラキクン作業長"""	"""模範奇昆工頭"""	"""MutantKeakoon WorkerLeader"""	"""模範奇昆工頭"""	AII_MONSTER	15	20	161	137 	199	157 	=	BELLI_MELEE	=	93	=	=	RANK_BOSS	0	=	1	=	1800 	1950 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	1009362 	100	150 	130	0	=	3	0	=	0.08	=	0	=	=	=	99	0	0	0	0.3	-0.3	872	=	=	=	=	1000	1036440 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+412: MI_DU_DKKEAKOON12	"""비에이"""	"""MutantKeakoon GuardLeader"""	"""ビエイ"""	"""貝野"""	"""MutantKeakoon GuardLeader"""	"""貝野"""	AII_MONSTER	15	20	167	142 	210	170 	=	BELLI_MELEE	=	95	=	=	RANK_BOSS	0	=	1	=	2404 	2530 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	3557225 	100	180 	130	0	=	0	0	=	0.01	=	0	=	=	=	103	0	0	0	0	0	1758	=	=	=	=	1000	2001497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+413: MI_DU_DKROACHFL1	"""핑키로치플"""	"""Pinky RoachFl"""	"""ピンクロチフル"""	"""粉紅毒花"""	"""Pinky RoachFl"""	"""粉紅毒花"""	AII_MONSTER	15	20	161	137 	152	117 	=	BELLI_MELEE	=	87	=	=	RANK_NORMAL	0	=	1	=	1149 	1210 	II_WEA_MOB_MONSTER2_ATK1	II_WEA_MOB_MONSTER2_ATK2	II_WEA_MOB_MONSTER2_ATK3	=	=	=	=	=	=	=	=	1000	3000	49286 	100	123 	130	0	=	1	0	=	0.075	=	0	=	=	=	98	0	0	0.3	-0.3	0	1250	=	=	=	=	9	205706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+414: MI_DU_DKROACHFL2	"""블루로치플"""	"""Blue RoachFl"""	"""ブルーロチフル"""	"""藍毒花"""	"""Blue RoachFl"""	"""藍毒花"""	AII_MONSTER	15	20	161	137 	150	116 	=	BELLI_MELEE	=	87	=	=	RANK_NORMAL	0	=	1	=	1147 	1208 	II_WEA_MOB_MONSTER2_ATK1	II_WEA_MOB_MONSTER2_ATK2	II_WEA_MOB_MONSTER2_ATK3	=	=	=	=	=	=	=	=	1000	3000	48119 	100	122 	130	0	=	4	0	=	0.075	=	0	=	=	=	98	0	-0.3	0	0	0.3	1217	=	=	=	=	9	191551 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+415: MI_DU_DKROACHFL3	"""핑키로치퀸"""	"""Pinky RoachQueen"""	"""ピンクロチクイーン"""	"""粉紅毒花女王"""	"""Pinky RoachQueen"""	"""粉紅毒花女王"""	AII_MONSTER	15	20	167	142 	191	158 	=	BELLI_MELEE	=	89	=	=	RANK_BOSS	0	=	1	=	1992 	2100 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	1081995 	100	166 	130	0	=	1	0	=	0.08	=	0	=	=	=	103	0	0	0.3	-0.3	0	1912	=	=	=	=	500	1301497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+416: MI_DU_DKROACHFL4	"""블루로치퀸"""	"""Blue RoachQueen"""	"""ブルーロチクイーン"""	"""藍毒花女王"""	"""Blue RoachQueen"""	"""藍毒花女王"""	AII_MONSTER	15	20	167	142 	190	157 	=	BELLI_MELEE	=	89	=	=	RANK_BOSS	0	=	1	=	1986 	2090 	II_WEA_MOB_MONSTER3_ATK1	II_WEA_MOB_MONSTER3_ATK2	II_WEA_MOB_MONSTER3_ATK3	=	=	=	=	=	=	=	=	1000	3000	1081995 	100	164 	130	0	=	4	0	=	0.08	=	0	=	=	=	99	0	-0.3	0	0	0.3	1820	=	=	=	=	500	1201497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+417: MI_DU_DKROACHFL5	"""핑키로치플애벌레"""	"""Pinky RoachFl Larva"""	"""ピンクロチフル虫"""	"""粉紅毒花乳蟲"""	"""Pinky RoachFl Larva"""	"""粉紅毒花乳蟲"""	AII_MONSTER	15	20	161	137 	134	102 	=	BELLI_MELEE	=	85	=	=	RANK_LOW	0	=	1	=	1114 	1173 	II_WEA_MOB_MONSTER1_ATK1	II_WEA_MOB_MONSTER1_ATK2	II_WEA_MOB_MONSTER1_ATK3	=	=	=	=	=	=	=	=	1000	3000	35415 	100	108 	130	0	=	0	0	=	0.07	=	0	=	=	=	103	0	0	0	0	0	920	=	=	=	=	9	77369 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+418: MI_DU_DKROACHFL6	"""블루로치플애벌레"""	"""Blue RoachFl Larva"""	"""ブルーロチフル虫"""	"""藍毒花乳蟲 """	"""Blue RoachFl Larva"""	"""藍毒花乳蟲 """	AII_MONSTER	15	20	161	137 	134	102 	=	BELLI_MELEE	=	85	=	=	RANK_LOW	0	=	1	=	1114 	1173 	II_WEA_MOB_MONSTER1_ATK1	II_WEA_MOB_MONSTER1_ATK2	II_WEA_MOB_MONSTER1_ATK3	=	=	=	=	=	=	=	=	1000	3000	35415 	100	108 	130	0	=	0	0	=	0.07	=	0	=	=	=	99	0	0	0	0	0	901	=	=	=	=	9	75369 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+419: MI_DU_DKTRILLIPY1	"""그린트릴리피"""	"""Green Trillipy"""	"""グリーントリルピ"""	"""綠色毒甲蜈蚣"""	"""Green Trillipy"""	"""綠色毒甲蜈蚣"""	AII_MONSTER	15	20	161	137 	154	119 	=	BELLI_MELEE	=	88	=	=	RANK_CAPTAIN	0	=	1	=	1168 	1230 	II_WEA_MOB_MONSTER3_ATK1	II_WEA_MOB_MONSTER3_ATK2	II_WEA_MOB_MONSTER3_ATK3	=	=	=	=	=	=	=	=	1000	3000	51339 	100	125 	130	0	=	5	0	=	0.08	=	0	=	=	=	98	0.3	0	-0.3	0	0	1409	=	=	=	=	9	215706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+420: MI_DU_DKTRILLIPY2	"""해저드 그린트릴리피"""	"""Hazard Green Trillipy"""	"""へジャードグリーントリルピ"""	"""凶惡綠色毒甲蜈蚣"""	"""Hazard Green Trillipy"""	"""凶惡綠色毒甲蜈蚣"""	AII_MONSTER	15	20	167	142 	195	153 	=	BELLI_MELEE	=	90	=	=	RANK_BOSS	0	=	1	=	2038 	2145 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	1157225 	100	169 	130	0	=	5	0	=	0.075	=	0	=	=	=	98	0.3	0	-0.3	0	0	2002	=	=	=	=	1000	1401497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+421: MI_DU_DKTRILLIPY3	"""바이올렛트릴리피"""	"""Violet Trillipy"""	"""バイオレットトリルピ"""	"""劇毒蜈蚣"""	"""Violet Trillipy"""	"""劇毒蜈蚣"""	AII_MONSTER	15	20	161	137 	155	120 	=	BELLI_MELEE	=	89	=	=	RANK_CAPTAIN	0	=	1	=	1172 	1234 	II_WEA_MOB_MONSTER3_ATK1	II_WEA_MOB_MONSTER3_ATK2	II_WEA_MOB_MONSTER3_ATK3	=	=	=	=	=	=	=	=	1000	3000	52339 	100	127 	130	0	=	4	0	=	0.08	=	0	=	=	=	99	0	-0.3	0	0	0.3	1509	=	=	=	=	9	235706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+422: MI_DU_DKTRILLIPY4	"""해저드 바이올렛트릴리피"""	"""Hazard Violet Trillipy"""	"""へジャードバイオレットトリルピ"""	"""凶惡劇毒蜈蚣"""	"""Hazard Violet Trillipy"""	"""凶惡劇毒蜈蚣"""	AII_MONSTER	15	20	167	142 	197	155 	=	BELLI_MELEE	=	91	=	=	RANK_BOSS	0	=	1	=	2058 	2165 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	1257225 	100	171 	130	0	=	4	0	=	0.075	=	0	=	=	=	103	0	-0.3	0	0	0.3	2102	=	=	=	=	1000	1501497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+423: MI_DU_DKTRILLIPY5	"""블러드트릴리피"""	"""Blood Trillipy"""	"""血のトリルピ"""	"""噬血蜈蚣"""	"""Blood Trillipy"""	"""噬血蜈蚣"""	AII_MONSTER	15	20	161	137 	157	123 	=	BELLI_MELEE	=	90	=	=	RANK_CAPTAIN	0	=	1	=	1177 	1239 	II_WEA_MOB_MONSTER3_ATK1	II_WEA_MOB_MONSTER3_ATK2	II_WEA_MOB_MONSTER3_ATK3	=	=	=	=	=	=	=	=	1000	3000	53339 	100	129 	130	0	=	1	0	=	0.08	=	0	=	=	=	98	0	0	0.3	-0.3	0	1609	=	=	=	=	9	255706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+424: MI_DU_DKTRILLIPY6	"""해저드 블러드트릴리피"""	"""Hazard Blood Trillipy"""	"""へジャード血のトリルピ"""	"""凶惡噬血蜈蚣"""	"""Hazard Blood Trillipy"""	"""凶惡噬血蜈蚣"""	AII_MONSTER	15	20	167	142 	199	157 	=	BELLI_MELEE	=	92	=	=	RANK_BOSS	0	=	1	=	2078 	2205 	II_WEA_MOB_MONSTER4_ATK1	II_WEA_MOB_MONSTER4_ATK2	II_WEA_MOB_MONSTER4_ATK3	=	=	=	=	=	=	=	=	1000	3000	1357225 	100	173 	130	0	=	1	0	=	0.075	=	0	=	=	=	98	0	0	0.3	-0.3	0	2202	=	=	=	=	1000	1601497 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+425: MI_DU_DKKIMERADON1	"""키메라돈"""	"""Kimeradon"""	"""キメラドン"""	"""變種蝙蝠俠"""	"""Kimeradon"""	"""變種蝙蝠俠"""	AII_MONSTER	15	20	161	137 	162	128 	=	BELLI_MELEE	=	92	=	=	RANK_CAPTAIN	0	=	1	=	1231 	1296 	II_WEA_MOB_MONSTER3_ATK1	II_WEA_MOB_MONSTER3_ATK2	II_WEA_MOB_MONSTER3_ATK3	=	=	=	=	=	=	=	=	1000	3000	60339 	100	129 	130	0	=	0	0	=	0.08	=	0	=	=	=	99	0	0	0	0	0	2018	=	=	=	=	9	325706 	0	=	=	1	II_WEA_HAN_HAND	VT_ITEM	=	=	=	=	=	=	=	=	SND_ITEM_ANIMAL 	SND_PC_DMGWANB	=	=	=	""""""	""""""	""""""	""""""	""""""	""""""
+propQuest.inc
+1555: 		SetStatus
+1556: 		(
+1557: 			LANG_KOR, "",
+1558: 			LANG_ENG, "",
+1559: 			LANG_JAP, "",
+1560: 			LANG_CHI, "",
+1561: 			LANG_THA, "",
+1562: 			LANG_TWN, ""
+1563: 		);
+1564: 	}
+1565: }
+1566: 
+1567: QUEST_12
+1568: {
+1569: 	SetTitle
+1570: 	(
+1571: 		LANG_KOR, "집에 가고 싶어",
+1572: 		LANG_ENG, "Want To Go Home",
+1573: 		LANG_JAP, "家に帰りたい",
+1574: 		LANG_CHI, "我想回家",
+1575: 		LANG_THA, "อยากกลับบ้าน",
+1576: 		LANG_TWN, "我想回家"
+1577: 	);
+1578: 
+1579: 	setting
+1580: 	{
+1581: 		SetCharacter( "MaFl_Paul" );
+1582: 		SetRepeat( 1 );
+1583: 		SetBeginCondLevel( 1, 15 );
+1584: 		SetBeginCondParty( 0, 0, 0, 0 );
+1585: 		SetBeginCondJob( JOB_VAGRANT );
+1586: 		SetEndCondItem( -1, 1, -1, II_SYS_SYS_QUE_SAIBATTWING, 20 );
+1587: 		SetEndRewardGold( 100, 100 );
+1588: 		SetHeadQuest( 1997 );
+1589: 	}
+1590: 
+1591: 
+1592: 	state 0
+1593: 	{
+1594: 		QuestItem(MI_AIBATT1, II_SYS_SYS_QUE_SAIBATTWING, 1500000000, 1);
+1595: 		QuestItem(MI_AIBATT2, II_SYS_SYS_QUE_SAIBATTWING, 1500000000, 1);
+1596: 		QuestItem(MI_AIBATT3, II_SYS_SYS_QUE_SAIBATTWING, 1500000000, 1);
+1597: 
+1598: 		SetDesc
+1599: 		(
+1600: 			LANG_KOR, "플라리스 북쪽의 부랑자 폴이 집에 가고 싶어한다. 아이바트들이 무서워서 집에 못가고 있단다. 폴을 위해 종류에 상관없이 아이바트들을 사냥하여 아이바트의날개 20개를 가져다주자.",
+1601: 			LANG_ENG, "Paul want to go back to home, but affrade Aibatt. Therefor he ask me hunt Aibatt and get 20 AibattWing from any Aibatt.",
+1602: 			LANG_JAP, "フラリス北に住んでいる自称「自由人」のポールが家に帰りたがっている。何でもアイバットが怖くて家に帰れないとか…。ポールのためにアイバット達を狩り、アイバットの羽 20個を持ってきてあげよう。",
+1603: 			LANG_CHI, "困在布拉里斯北邊的潘已經流浪了好幾天，他一直?想要回家，但是?害?獨眼??所以一直被困在那裡。?了鼓勵潘能?勇敢起來，我決定去狩獵任何種類的獨眼??，?收集【20個獨眼??的翅膀】給他！",
+1604: 			LANG_THA, "ทางตอนเหนือของเมืองของเมือง Flaris Paul อยากกลับบ้านแต่ไม่สามรถกลับได้เนื่องจากกลัว Aibatt เพื่อช่วยเขาต้องล่า Aibatt และนำปีกของมันมา 20 อัน",
+1605: 			LANG_TWN, "困在布拉里斯北邊的潘已經流浪了好幾天，他一直很想要回家，但是卻害怕獨眼蝙蝠所以一直被困在那裡。為了鼓勵潘能夠勇敢起來，我決定去狩獵任何種類的獨眼蝙蝠，並收集【20個獨眼蝙蝠的翅膀】給他！"
+1606: 		);
+1607: 		SetCond
+1608: 		(
+1609: 			LANG_KOR, "",
+1610: 			LANG_ENG, "",
+1611: 			LANG_JAP, "",
+1612: 			LANG_CHI, "",
+1613: 			LANG_THA, "",
+1614: 			LANG_TWN, ""
+1615: 		);
+1616: 		SetStatus
+1617: 		(
+1618: 			LANG_KOR, "",
+1619: 			LANG_ENG, "",
+1620: 			LANG_JAP, "",
+1621: 			LANG_CHI, "",
+1622: 			LANG_THA, "",
+1623: 			LANG_TWN, ""
+1624: 		);
+1625: 	}
+1626: }
+1627: 
+1628: QUEST_13
+1629: {
+1630: 	SetTitle
+1631: 	(
+1632: 		LANG_KOR, "애주가의 부탁",
+1633: 		LANG_ENG, "Favor Form Dunkan",
+1634: 		LANG_JAP, "愛酒家の頼み",
+1635: 		LANG_CHI, "愛酒專家的委託",
+1636: 		LANG_THA, "คำขอร้องของคนชอบเหล้า",
+1637: 		LANG_TWN, "愛酒專家的委託"
+1638: 	);
+1639: 
+1640: 	setting
+1641: 	{
+1642: 		SetCharacter( "MaFl_Dunkan" );
+1643: 		SetBeginCondLevel( 5, 15 );
+1644: 		SetBeginCondParty( 0, 0, 0, 0 );
+1645: 		SetBeginCondJob( JOB_VAGRANT );
+1646: 		SetEndCondItem( -1, 1, -1, II_SYS_SYS_QUE_BLUEMILL, 25 );
+1647: 		SetEndRewardItem( 0, 0, -1, II_ARM_M_VAG_QUE_HELMET02, 1 );
+1648: 		SetEndRewardItem( 1, 0, -1, II_ARM_F_VAG_QUE_HELMET02, 1 );
+1649: 		SetEndRewardHide( 1 );
+1650: 		SetHeadQuest( 1997 );
+1651: 	}
+1652: 
+1653: 
+1654: 	state 0
+1655: 	{
+1656: 		QuestItem(MI_MUSHPANG3, II_SYS_SYS_QUE_BLUEMILL, 1500000000, 1);
+1657: 
+1658: 		SetDesc
+1659: 		(
+1660: 			LANG_KOR, "술 좋아하기로 소문난 애주가 던칸이 블루마린이라는 술의 원료인 블루밀을 애타게 찾고 있다. '두목 머슈팡'을 사냥하여 블루밀 25개를 던칸에게 전해주자. ",
+1661: 			LANG_ENG, "Dunkan need Bluemill to make liquor, and ask me to get 25 of it from Captain Mushpang.",
+1662: 			LANG_JAP, "酒好きで有名な愛酒家のダンカンが、ブルーマリンという名酒の原料であるブルーミルを探している。キャプテン・マッシュファングを狩り、ブルーミル25個をダンカンに渡してみようか。",
+1663: 			LANG_CHI, "喜歡酒而聞名的愛酒專家多肯一直?命的尋?著製作藍魔伶酒的原料【藍米】。我來替他狩獵『全熟的???』?收集25個藍米給他?！",
+1664: 			LANG_THA, "Dunkan เป็นคนที่ชอบเหล้ามากต้องล่า Captain Mushpang เพื่อนำส่วนผสมทำเหล้าที่เรียกว่า BLUEMILL นำไปให้เขา",
+1665: 			LANG_TWN, "喜歡酒而聞名的愛酒專家多肯一直拼命的尋找著製作藍魔伶酒的原料【藍米】。我來替他狩獵『全熟的咚咚菇』並收集25個藍米給他吧！"
+1666: 		);
+1667: 		SetCond
+1668: 		(
+1669: 			LANG_KOR, "",
+1670: 			LANG_ENG, "",
+1671: 			LANG_JAP, "",
+1672: 			LANG_CHI, "",
+1673: 			LANG_THA, "",
+1674: 			LANG_TWN, ""
+1675: 		);
+1676: 		SetStatus
+1677: 		(
+1678: 			LANG_KOR, "",
+1679: 			LANG_ENG, "",
+1680: 			LANG_JAP, "",
+1681: 			LANG_CHI, "",
+1682: 			LANG_THA, "",
+1683: 			LANG_TWN, ""
+1684: 		);
+1685: 	}
+1686: 	state 14
+1687: 	{
+1688: 
+1689: 		SetDesc
+1690: 		(
+1691: 			LANG_KOR, "으아.. 이렇게 독한 술을 얼굴 한 번 찡그리지 않고 마시네. 우엑~",
+1692: 			LANG_ENG, "How can he drink such strong liquor without stop!",
+1693: 			LANG_JAP, "あんなに強い酒を平気で飲めるなんて…すごいなあ。",
+1694: 			LANG_CHI, "??… 這?毒的酒，他竟然眼睛都不?一下的喝下去了！",
+1695: 			LANG_THA, "เหล้าแรงมากแต่ว่าดื่มอย่างไม่รู้สึกอะไรเลย",
+1696: 			LANG_TWN, "唔啊… 這麼毒的酒，他竟然眼睛都不眨一下的喝下去了！"
+1697: 		);
+1698: 		SetCond
+1699: 		(
+1700: 			LANG_KOR, "",
+1701: 			LANG_ENG, "",
+1702: 			LANG_JAP, "",
+1703: 			LANG_CHI, "",
+1704: 			LANG_THA, "",
+1705: 			LANG_TWN, ""
+1706: 		);
+1707: 		SetStatus
+1708: 		(
+1709: 			LANG_KOR, "",
+1710: 			LANG_ENG, "",
+1711: 			LANG_JAP, "",
+1712: 			LANG_CHI, "",
+1713: 			LANG_THA, "",
+1714: 			LANG_TWN, ""
+1715: 		);
+1716: 	}
+1717: }
+1718: 
+1719: QUEST_14_VAGRANTMIND
+1720: {
+1721: 	SetTitle
+1722: 	(
+1723: 		LANG_KOR, "방랑자의 마음가짐",
+1724: 		LANG_ENG, "Mind of Vagrant",
+1725: 		LANG_JAP, "放浪者の証",
+1726: 		LANG_CHI, "見習生的心態",
+1727: 		LANG_THA, "หัวใจของนักเดินทาง",
+1728: 		LANG_TWN, "見習生的心態"
+1729: 	);
+1730: 
+1731: 	setting
+1732: 	{
+1733: 		SetCharacter( "MaFl_Stin" );
+1734: 		SetBeginCondLevel( 8, 15 );
+1735: 		SetBeginCondParty( 0, 0, 0, 0 );
+1736: 		SetBeginCondJob( JOB_VAGRANT );
+1737: 		SetEndCondState( 2 );
+1738: 		SetEndCondItem( -1, 0, -1, II_SYS_SYS_QUE_PUKEPUKEKNIFE, 15 );
+1739: 		SetEndRewardItem( 0, 0, -1, II_ARM_M_VAG_QUE_SUIT03, 1 );
+1740: 		SetEndRewardItem( 1, 0, -1, II_ARM_F_VAG_QUE_SUIT03, 1 );
+1741: 		SetEndRewardHide( 1 );
+1742: 		SetHeadQuest( 1997 );
+1743: 	}
+1744: 
+1745: 
+jobItem.inc
+1: 
+2: job JOB_VAGRANT
+3: {
+4: 	sex SEX_FEMALE
+5: 	{
+6: 		//II_ARM_F_VAG_HELMET01  
+7: 		II_ARM_F_VAG_SUIT01    
+8: 		II_ARM_F_VAG_GAUNTLET01
+9: 		II_ARM_F_VAG_BOOTS01   
+10: 		II_WEA_SWO_PRACTICE
+11: 	}
+12: 	sex SEX_MALE
+13: 	{
+14: 		//II_ARM_M_VAG_HELMET01  
+15: 		II_ARM_M_VAG_SUIT01    
+16: 		II_ARM_M_VAG_GAUNTLET01
+17: 		II_ARM_M_VAG_BOOTS01   
+18: 		II_WEA_SWO_PRACTICE
+19: 	}
+20: 	// type       item                num // 20개가 맥스 
+21: 	item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP   3
+22: 	item ITYPE_ITEM II_GEN_FOO_INS_BISCUIT    1
+23: 	//item ITYPE_ITEM II_RID_RID_STI_MAGIC      1
+24: 	/*
+25: 	item ITYPE_ITEM II_ARM_M_MER_HELMET01     1
+26: 	item ITYPE_ITEM II_ARM_F_MER_HELMET01     1
+27: 	item ITYPE_ITEM II_ARM_M_GUA_HELMET01     1
+28: 	item ITYPE_ITEM II_ARM_F_GUA_HELMET01     1
+29: 	item ITYPE_ITEM II_ARM_M_MER_SUIT01       1
+30: 	item ITYPE_ITEM II_ARM_F_MER_SUIT01       1
+31: 	item ITYPE_ITEM II_ARM_M_GUA_SUIT01       1
+32: 	item ITYPE_ITEM II_ARM_F_GUA_SUIT01       1
+33: 	item ITYPE_ITEM II_ARM_M_MER_GAUNTLET01   1
+34: 	item ITYPE_ITEM II_ARM_F_MER_GAUNTLET01   1
+35: 	item ITYPE_ITEM II_ARM_M_GUA_GAUNTLET01   1
+36: 	item ITYPE_ITEM II_ARM_F_GUA_GAUNTLET01   1
+37: 	item ITYPE_ITEM II_ARM_M_MER_BOOTS01      1
+38: 	item ITYPE_ITEM II_ARM_F_MER_BOOTS01      1
+39: 	item ITYPE_ITEM II_ARM_M_GUA_BOOTS01      1
+40: 	item ITYPE_ITEM II_ARM_F_GUA_BOOTS01      1
+41: 
+42: 	item ITYPE_ITEM II_ARM_M_MAG_HELMET01     1
+43: 	item ITYPE_ITEM II_ARM_F_MAG_HELMET01     1
+44: 	item ITYPE_ITEM II_ARM_M_RAI_HELMET01     1
+45: 	item ITYPE_ITEM II_ARM_F_RAI_HELMET01     1
+46: 	item ITYPE_ITEM II_ARM_M_MAG_SUIT01       1
+47: 	item ITYPE_ITEM II_ARM_F_MAG_SUIT01       1
+48: 	item ITYPE_ITEM II_ARM_M_RAI_SUIT01       1
+49: 	item ITYPE_ITEM II_ARM_F_RAI_SUIT01       1
+50: 	item ITYPE_ITEM II_ARM_M_MAG_GAUNTLET01   1
+51: 	item ITYPE_ITEM II_ARM_F_MAG_GAUNTLET01   1
+52: 	item ITYPE_ITEM II_ARM_M_RAI_GAUNTLET01   1
+53: 	item ITYPE_ITEM II_ARM_F_RAI_GAUNTLET01   1
+54: 	item ITYPE_ITEM II_ARM_M_MAG_BOOTS01      1
+55: 	item ITYPE_ITEM II_ARM_F_MAG_BOOTS01      1
+56: 	item ITYPE_ITEM II_ARM_M_RAI_BOOTS01      1
+57: 	item ITYPE_ITEM II_ARM_F_RAI_BOOTS01      1
+58: 	*/
+59: 	/*
+60: 	item ITYPE_ITEM II_ARM_M_VAG_HELMET02     1
+61: 	item ITYPE_ITEM II_ARM_F_VAG_HELMET02     1
+62: 	item ITYPE_ITEM II_ARM_M_VAG_SUIT02       1
+63: 	item ITYPE_ITEM II_ARM_M_VAG_GAUNTLET02   1
+64: 	item ITYPE_ITEM II_ARM_M_VAG_BOOTS02      1
+65: 	item ITYPE_ITEM II_ARM_F_VAG_SUIT02       1
+66: 	item ITYPE_ITEM II_ARM_F_VAG_GAUNTLET02   1
+67: 	item ITYPE_ITEM II_ARM_F_VAG_BOOTS02      1
+68: 
+69: 	item ITYPE_ITEM II_WEA_SWO_PENEL          1
+70: 	item ITYPE_ITEM II_WEA_SWO_BROAD          1
+71: 	item ITYPE_ITEM II_WEA_SWO_SEED           1
+72: 	item ITYPE_ITEM II_WEA_SWO_GEMINI         1
+73: 	item ITYPE_ITEM II_WEA_WAN_MISTY          1
+74: 	item ITYPE_ITEM II_WEA_WAN_AURORA         1
+75: 	*/
+76: }
+77: /*
+78: job JOB_MERCENARY
+79: {
+80: 	sex SEX_FEMALE
+81: 	{
+82: II_ARM_F_GUA_HELMET01
+83: II_ARM_F_GUA_SUIT01
+84: II_ARM_F_GUA_GAUNTLET01        
+85: II_ARM_F_GUA_BOOTS01
+86: 	/*
+87: 		II_ARM_F_MER_HELMET01  
+88: 		II_ARM_F_MER_SUIT01    
+89: 		II_ARM_F_MER_GAUNTLET01
+90: 		II_ARM_F_MER_BOOTS01   
+91: 		*/
+92: 		II_WEA_SWO_PRACTICEWOODEN
+93: 	}
+94: 	sex SEX_MALE
+95: 	{
+96: 		II_ARM_M_GUA_HELMET01
+97: 		II_ARM_M_GUA_SUIT01
+98: 		II_ARM_M_GUA_GAUNTLET01        
+99: 		II_ARM_M_GUA_BOOTS01
+100: /*
+101: 		II_ARM_M_MER_HELMET01  
+102: 		II_ARM_M_MER_SUIT01    
+103: 		II_ARM_M_MER_GAUNTLET01
+104: 		II_ARM_M_MER_BOOTS01   
+105: */
+106: 		II_WEA_SWO_PRACTICEWOODEN
+107: 	}
+108: 	// type       item                num // 20개가 맥스 
+109: 	item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP   5
+110: 	item ITYPE_ITEM II_GEN_FOO_INS_BISCUIT    2
+111: /*
+112: item ITYPE_CARD II_CAR_CAR_BLA_BLANK          1
+113: item ITYPE_CARD II_CAR_CAR_TEM_TEMPLATE       1
+114: item ITYPE_CUBE II_CUB_CUB_NOR_CUBE         1
+115: item ITYPE_CUBE II_CUB_CUB_NOR_CUBE         1
+116: item ITYPE_ITEM II_WEA_SWO_PRACTICEWOODEN      1
+117: item ITYPE_ITEM II_RID_RID_STI_BESOM          1
+118: item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP       1
+119: item ITYPE_ITEM II_GEN_REF_REF_FIRST 1
+120: item ITYPE_ITEM	II_AMR_F_MAG_HELMET01   1
+121: item ITYPE_ITEM	II_AMR_F_MAG_SUIT01     1
+122: item ITYPE_ITEM	II_AMR_F_MAG_GAUNTLET01 1
+123: item ITYPE_ITEM	II_AMR_F_MAG_BOOTS01    1
+124: 
+125: item ITYPE_ITEM II_WEA_WAN_PRACTICEWOODEN  1
+126: item ITYPE_ITEM II_WEA_SWO_WOODEN  1
+127: item ITYPE_ITEM II_WEA_SWO_NORMAL  1
+128: item ITYPE_ITEM II_WEA_SWO_HANDSAW 1
+129: item ITYPE_ITEM II_WEA_SWO_LEAF    1
+130: item ITYPE_ITEM	II_WEA_SWO_FLOWER  1
+131: item ITYPE_ITEM	II_WEA_SWO_STAR    1
+132: 
+133: item ITYPE_ITEM	II_WEA_WAN_PRACTICEGLASS	1
+134: item ITYPE_ITEM II_WEA_WAN_GLASS  	1
+135: item ITYPE_ITEM II_WEA_WAN_CRYSTAL	1
+136: item ITYPE_ITEM II_WEA_WAN_PEARL  	1
+137: item ITYPE_ITEM II_WEA_WAN_TOPAZ  	1
+138: item ITYPE_ITEM	II_WEA_WAN_CATSEYE	1
+139: item ITYPE_ITEM	II_WEA_WAN_BLOODY 	1
+140: 
+141: item ITYPE_ITEM	II_ARM_M_MER_HELMET01	1
+142: item ITYPE_ITEM	II_ARM_F_MER_HELMET01	1
+143: item ITYPE_ITEM II_ARM_M_MAG_HELMET01	1
+144: item ITYPE_ITEM II_ARM_F_MAG_HELMET01	1
+145: item ITYPE_ITEM II_ARM_M_MER_SUIT01	1
+146: item ITYPE_ITEM II_ARM_F_MER_SUIT01	1
+147: item ITYPE_ITEM	II_ARM_M_MAG_SUIT01	1
+148: item ITYPE_ITEM	II_ARM_F_MAG_SUIT01	1
+149: item ITYPE_ITEM	II_ARM_M_MER_GAUNTLET01	1
+150: item ITYPE_ITEM	II_ARM_F_MER_GAUNTLET01	1
+151: item ITYPE_ITEM II_ARM_M_MAG_GAUNTLET01	1
+152: item ITYPE_ITEM II_ARM_F_MAG_GAUNTLET01	1
+153: item ITYPE_ITEM II_ARM_M_MER_BOOTS01	1
+154: item ITYPE_ITEM II_ARM_F_MER_BOOTS01	1
+155: item ITYPE_ITEM	II_ARM_M_MAG_BOOTS01	1
+156: item ITYPE_ITEM	II_ARM_F_MAG_BOOTS01	1
+157: item ITYPE_ITEM	II_ARM_ARM_SHI_WOODEN   1
+158: item ITYPE_ITEM	II_ARM_ARM_SHI_BUCKLER  1
+159: item ITYPE_ITEM II_ARM_ARM_SHI_GUARD    1
+160: item ITYPE_ITEM II_ARM_ARM_SHI_TURTLE 	1
+161: 
+162: item ITYPE_ITEM II_GEN_REF_REF_FIRST  1
+163: item ITYPE_ITEM	II_GEN_REF_REF_SECOND 1
+164: item ITYPE_ITEM	II_GEN_REF_REF_THIRD  1
+165: item ITYPE_ITEM	II_GEN_REF_REF_FOUTH  1
+166: item ITYPE_ITEM	II_GEN_REF_REF_FIFTH  1
+167: item ITYPE_ITEM II_GEN_REF_REF_SIXTH  1
+168: item ITYPE_ITEM II_GEN_REF_REF_SEVENTH  1
+169: item ITYPE_ITEM II_GEN_REF_REF_EIGHTH 1
+170: item ITYPE_ITEM II_GEN_REF_REF_NINTH  1
+171: item ITYPE_ITEM	II_GEN_REF_REF_TENTH  1
+172: item ITYPE_ITEM	II_GEN_POT_POT_ANTIDOTE 1
+173: item ITYPE_ITEM	II_GEN_POT_POT_CUREDISEASE  1
+174: item ITYPE_ITEM	II_GEN_POT_POT_WATER     1
+175: item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP  1
+176: item ITYPE_ITEM II_GEN_FOO_INS_BISCUIT   1
+177: item ITYPE_ITEM II_GEN_FOO_INS_CHOCOLATE 1
+178: item ITYPE_ITEM II_GEN_FOO_INS_MILK      1
+179: item ITYPE_ITEM	II_GEN_FOO_INS_BREAD     1
+180: item ITYPE_ITEM	II_GEN_FOO_INS_HOTDOG    1
+181: item ITYPE_ITEM	
+182: */
+183: 
+184: }
+185: */
+186: /*
+187: job JOB_MAGICIAN
+188: {
+189: 	sex SEX_FEMALE
+190: 	{
+191: 	/*
+192: 		II_ARM_F_MAG_HELMET01  
+193: 		II_ARM_F_MAG_SUIT01    
+194: 		II_ARM_F_MAG_GAUNTLET01
+195: 		II_ARM_F_MAG_BOOTS01   
+196: 		*/
+197: 		II_ARM_F_PYR_HELMET01
+198: 		II_ARM_F_PYR_SUIT01
+199: 		II_ARM_F_PYR_GAUNTLET01        
+200: 		II_ARM_F_PYR_BOOTS01
+201: 		II_WEA_SWO_PRACTICEWOODEN
+202: 		//II_WEA_WAN_PRACTICEGLASS
+203: 	}
+204: 	sex SEX_MALE
+205: 	{
+206: 	/*
+207: 		II_ARM_M_MAG_HELMET01  
+208: 		II_ARM_M_MAG_SUIT01    
+209: 		II_ARM_M_MAG_GAUNTLET01
+210: 		II_ARM_M_MAG_BOOTS01   
+211: 		*/
+212: 		II_ARM_M_PYR_HELMET01
+213: 		II_ARM_M_PYR_SUIT01
+214: 		II_ARM_M_PYR_GAUNTLET01        
+215: 		II_ARM_M_PYR_BOOTS01
+216: 		II_WEA_SWO_PRACTICEWOODEN
+217: 		//II_WEA_WAN_PRACTICEGLASS
+218: 	}
+219: 	// type       item                num // 20개가 맥스 
+220: 	item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP   5
+221: 	item ITYPE_ITEM II_GEN_FOO_INS_BISCUIT    2
+222: 	/*
+223: 	item ITYPE_CARD II_CAR_CAR_BLA_BLANK          1
+224: 	item ITYPE_CARD II_CAR_CAR_TEM_TEMPLATE       1
+225: 	item ITYPE_CUBE II_CUB_CUB_NOR_CUBE           1
+226: 	item ITYPE_CUBE II_CUB_CUB_NOR_CUBE           1
+227: 	item ITYPE_ITEM II_WEA_SWO_PRACTICEWOODEN 1
+228: 	item ITYPE_ITEM II_RID_RID_STI_BESOM      1
+229: 	item ITYPE_ITEM II_GEN_FOO_INS_LOLLIPOP   1
+230: 	item ITYPE_ITEM II_GEN_REF_REF_FIRST      1
+231: 	item ITYPE_ITEM	II_ARM_F_MAG_HELMET01   1
+232: 	item ITYPE_ITEM	II_ARM_F_MAG_SUIT01     1
+233: 	item ITYPE_ITEM	II_ARM_F_MAG_GAUNTLET01 1
+234: 	item ITYPE_ITEM	II_ARM_F_MAG_BOOTS01    1
+235: 	*/
+236: }
+237: */
+character.inc
+740: 		AddMenu( MMI_RANK_GUILD ); // 길드랭킹1
+741: 		AddMenu( MMI_RANK_WAR ); // 길드랭킹2
+742: 		AddMenu( MMI_RANK_INFO ); // 길드랭킹3
+743: 		m_nStructure= SRT_PUBLICOFFICE;
+744: 		SetImage
+745: 		(
+746: 		LANG_KOR, "char_Juria.tga",
+747: 		LANG_ENG, "char_Juria.tga",
+748: 		LANG_JAP, "char_Juria_JAP.tga",
+749: 		LANG_CHI, "char_Juria.tga",
+750: 		LANG_THA, "char_Juria.tga",
+751: 		LANG_TWN, "char_Juria.tga"
+752: 		);
+753: 		m_szDialog= "MaFl_Juria.txt";
+754: 	}
+755: 
+756: 	SetName
+757: 	(
+758: 	LANG_KOR, "쥬리아",
+759: 	LANG_ENG, "Juria",
+760: 	LANG_JAP, "ジュリア",
+761: 	LANG_CHI, "喬艾倫",
+762: 	LANG_THA, "Juria",
+763: 	LANG_TWN, "喬艾倫"
+764: 	);
+765: }
+766: 
+767: MaFl_Dior
+768: {
+769: 	setting
+770: 	{
+771: 		AddMenu( MMI_DIALOG );
+772: 		AddMenu( MMI_TRADE  );
+773: 		AddMenu( MMI_POST  );
+774: 		AddVendorItem( 0, IK3_STICK, -1, 1, 30, 100 );
+775: 		AddVendorItem( 1, IK3_BOARD, -1, 1, 30, 100 );
+776: 		AddVendorItem( 2, IK3_ACCEL, -1, 1, 1, 100 );
+777: 		m_nStructure= SRT_STATION;
+778: 		SetImage
+779: 		(
+780: 		LANG_KOR, "char_tina.tga",
+781: 		LANG_ENG, "char_tina.tga",
+782: 		LANG_JAP, "char_tina_JAP.tga",
+783: 		LANG_CHI, "char_tina.tga",
+784: 		LANG_THA, "char_tina.tga",
+785: 		LANG_TWN, "char_tina.tga"
