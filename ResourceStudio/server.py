@@ -64,7 +64,7 @@ GROUPED_CACHE = {}
 
 
 def grouped_document(domain):
-    if domain not in ('items', 'movers', 'skills', 'interface', 'npcs', 'quests', 'worlds', 'strings'):
+    if domain not in ('items', 'movers', 'skills', 'interface', 'npcs', 'quests', 'worlds', 'strings', 'settings'):
         raise ValueError('Unknown grouped resource domain')
     path = workspace_profile.WORK / 'ResourceStudioGroupedOriginal' / f'{domain}.json'
     if not path.is_file():
@@ -359,13 +359,25 @@ class Handler(BaseHTTPRequestHandler):
                     main = {'npcs': ('character.inc', 'character-school.inc'),
                             'quests': ('propQuest.inc', 'propQuest-RequestBox.inc',
                                        'PropQuest-DungeonandPK.inc'),
-                            'worlds': ('World.inc',), 'strings': ('textClient.inc',)}[domain]
+                            'worlds': ('World.inc',), 'strings': ('textClient.inc',),
+                            'settings': ('Constant.inc', 'expTable.inc', 'jobItem.inc', 'etc.inc')}[domain]
                     records = [{**row, 'source_file': name}
                                for name in main
                                for row in document.get('records', {}).get(f'{side}/{name}', [])]
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
+                if domain == 'settings':
+                    guidance = {
+                        'Constant.inc': 'Setting and numeric multiplier for a named language and mode. Example: itemDropRate = 1.0. Keep paired Client and Server values together.',
+                        'expTable.inc': 'Progression values by section and ordered row. expCharacter fields are experience, PXP, GP, and limit experience. Unnamed section fields stay read only.',
+                        'jobItem.inc': 'Starting equipment or item grant for a job and sex. Item IDs must match defined item symbols; quantity is numeric.',
+                        'etc.inc': 'Job display names in six languages. A translation is quoted text; symbol and job identity are locked.',
+                    }
+                    for record in page:
+                        record['fields'] = {field['name']: field['value']
+                                            for field in record.get('fields', [])}
+                        record['guide'] = guidance[record['source_file']]
                 if domain in ('items', 'movers', 'skills', 'interface'):
                     table = {'items': 'propItem.txt', 'movers': 'propMover.txt',
                              'skills': 'propSkillAdd.csv', 'interface': 'resdata.inc'}[domain]

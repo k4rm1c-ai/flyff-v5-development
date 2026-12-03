@@ -21,6 +21,7 @@ import character_tree_json
 import quest_graph_json
 import world_links_json
 import linked_text_codec
+import semantic_four
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -31,10 +32,18 @@ DOMAINS = {
     'quests': ('propQuest.inc', 'propQuest-RequestBox.inc', 'PropQuest-DungeonandPK.inc'),
     'worlds': ('defineWorld.h', 'World.inc'),
     'strings': ('defineText.h', 'textClient.inc'),
+    'settings': semantic_four.NAMES,
 }
 
 
 def other_records(name: str, raw: bytes, source_root: Path) -> list[dict] | None:
+    if name in semantic_four.NAMES:
+        return [
+            {'id': record['key'], 'line': record['line'], 'kind': record['kind'],
+             'fields': [{'name': field['name'], 'value': field['value']}
+                        for field in record['fields']]}
+            for record in semantic_four.inspect(name, raw)['records']
+        ]
     if name in character_tree_json.FILES:
         parsed = character_tree_json.parse(raw, name)
         return [{'id': npc['label'], 'line': npc['line'], **npc['overview']}
@@ -170,6 +179,15 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
 def generate(group: dict, output: Path, bundle_root: Path) -> dict:
     if group.get('schema') != 'flyff-grouped-resource-v1' or group.get('domain') not in DOMAINS:
         raise ValueError('unknown grouped resource schema or domain')
+    if group['domain'] == 'settings':
+        source_hashes = {(source['side'], source['native_path']): source['source_sha256']
+                         for source in group['sources']}
+        for name in semantic_four.NAMES:
+            if source_hashes.get(('client', name)) == source_hashes.get(('server', name)):
+                client = group.get('records', {}).get(f'client/{name}')
+                server = group.get('records', {}).get(f'server/{name}')
+                if client != server:
+                    raise ValueError(f'paired settings edit required: {name}')
     counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
     for source in group['sources']:
         side, name = source['side'], source['native_path']
@@ -214,6 +232,29 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name in semantic_four.NAMES:
+            baseline_doc = semantic_four.inspect(name, raw)
+            expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            named = group.get('records', {}).get(key)
+            if not isinstance(named, list) or len(named) != len(expected):
+                raise ValueError(f'setting record count changed: {key}')
+            changes = []
+            for actual_record, expected_record in zip(named, expected):
+                if {k: v for k, v in actual_record.items() if k != 'fields'} != \
+                   {k: v for k, v in expected_record.items() if k != 'fields'}:
+                    raise ValueError(f'setting identity changed: {key}')
+                actual_fields = actual_record.get('fields')
+                expected_fields = expected_record['fields']
+                if not isinstance(actual_fields, list) or len(actual_fields) != len(expected_fields):
+                    raise ValueError(f'setting field count changed: {key}')
+                for field, original_field in zip(actual_fields, expected_fields):
+                    if field.get('name') != original_field['name'] or set(field) != {'name', 'value'}:
+                        raise ValueError(f'setting field identity changed: {key}')
+                    if field['value'] != original_field['value']:
+                        changes.append({'record': actual_record['id'], 'field': field['name'],
+                                        'value': field['value']})
+            raw = semantic_four.export(baseline_doc, raw, changes)
+            counts['edited_fields'] += len(changes)
         elif key in group.get('records', {}):
             if name in legacy_blocks.FILES:
                 expected = legacy_blocks.parse(name, raw)['records']
@@ -237,12 +278,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('export', 'generate', 'verify'))
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--domain', choices=tuple(DOMAINS),
+                        help='Process one related resource group')
     args = parser.parse_args()
     catalog, runtime = studio_profile.selected('original')
     directory = args.output or studio_profile.WORK / 'ResourceStudioGroupedOriginal'
     directory.mkdir(parents=True, exist_ok=True)
     report = {}
-    for domain in DOMAINS:
+    for domain in ((args.domain,) if args.domain else DOMAINS):
         path = directory / f'{domain}.json'
         if args.command == 'export':
             group = make_group(domain, runtime, catalog)
