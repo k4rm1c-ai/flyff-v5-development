@@ -1,5 +1,13 @@
 # Original FlyFF v5 promotion review
 
+> Historical comparison, superseded for current release decisions. Its
+> source/runtime counts, save activation blocker, and next steps describe an
+> earlier checkpoint. The Original 10-binary build was subsequently installed
+> and restarted. Read the current status in
+> `C:\Users\jenca\FlyffOriginalV5\Source\docs\integration\ORIGINAL-TRANSFER-STATUS-2026-12-04.md`
+> and follow `FINAL-ORIGINAL-GIT-PROMOTION-RUNBOOK.md`. Gameplay acceptance and
+> a fresh Git restore remain open.
+
 Target: `C:\Users\jenca\FlyffOriginalV5`. This is a read-only comparison, not a deployment approval. The local `original-promotion-audit.json` records per-file paths, sizes, SHA-256 hashes, and states. The audit was rerun after the Original source and client promotion; rerun it if either tree changes.
 
 ## Current file sets

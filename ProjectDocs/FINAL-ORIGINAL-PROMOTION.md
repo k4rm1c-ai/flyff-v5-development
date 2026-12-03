@@ -1,5 +1,12 @@
 # Final Original promotion and restore gate
 
+> Historical planning snapshot. The 33,098-file inventory and the statement that
+> server binaries are not installed below describe an earlier checkpoint. The
+> current Original runtime and transfer state are recorded in
+> `C:\Users\jenca\FlyffOriginalV5\Source\docs\integration\ORIGINAL-TRANSFER-STATUS-2026-12-04.md`.
+> Use `FINAL-ORIGINAL-GIT-PROMOTION-RUNBOOK.md` for the final upload and restore
+> procedure. No full Git restore has passed yet.
+
 The authoritative game tree is `C:\Users\jenca\FlyffOriginalV5`. The Git checkout is `C:\Users\jenca\Documents\Codex\flyff-v5-development`. This plan is **prepared, not executed**: World, Database, Neuz, voice, and resource edits are still being coordinated. Do not freeze the manifest until the final source/resource checkpoint and the normal Original build gates finish.
 
 `ProjectTools/final_original_promotion.py` copies from these exact Original folders without removing any destination file:
@@ -11,7 +18,7 @@ The authoritative game tree is `C:\Users\jenca\FlyffOriginalV5`. The Git checkou
 | `Server` | `FinalRuntime/Server` | Seven server programs, assets, CoreJson, and native resources |
 | `Database` | `GameDatabase/Original` | SQL scripts, migration descriptions, JSON evidence, and Python tools |
 
-The 2026-12-04 dry inventory included 33,098 files / about 1.99 GB. Of these, 26,764 files / about 1.79 GB need Git LFS under the tool's extension/size policy. These counts already changed slightly while source edits continued and will be frozen only in the final SHA manifest. The existing `AssetPacks/union-2026-12-03` is an older compressed snapshot and must not be assumed to cover new Original assets; it stays untouched until a hash comparison proves coverage.
+The earlier dry inventory included 33,098 files / about 1.99 GB. A new read-only plan on 2026-12-04 counted 69,412 files / 2,330,568,739 bytes, of which 26,825 files / 1,900,618,991 bytes need Git LFS; 1,875 files were excluded. Source and Studio work is ongoing, so these are not frozen SHA manifest counts. The existing `AssetPacks/union-2026-12-03` is an older compressed snapshot and must not be assumed to cover new Original assets; it stays untouched until a hash comparison proves coverage.
 
 ## Explicit exclusions and restore gaps
 
