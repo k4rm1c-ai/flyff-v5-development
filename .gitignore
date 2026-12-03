@@ -42,3 +42,6 @@
 /CodebaseKnowledge/indexes/
 /CodebaseKnowledge/relationships/
 /CodebaseKnowledge/evidence/
+
+# Regenerable comparison against retired repair workspace, never a final release gate.
+/ProjectDocs/original-promotion-audit.json

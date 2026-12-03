@@ -20,7 +20,12 @@ DEFAULT_ORIGINAL = Path(r"C:\Users\jenca\FlyffOriginalV5")
 DEFAULT_REPO = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = DEFAULT_REPO / "ProjectDocs/final-original-manifest.json"
 PARTS = {"Source": "GameSource", "Client": "FinalRuntime/Client",
-         "Server": "FinalRuntime/Server", "Database": "GameDatabase/Original"}
+         "Server": "FinalRuntime/Server", "Database": "GameDatabase/Original",
+         "scripts": "FinalRuntime/scripts", "Deploy": "Deploy",
+         "Docs": "ProjectDocs/Original", "Tests": "GameTests",
+         "Tools": "GameTools", "ResourceStudio": "ResourceStudio"}
+ROOT_FILES = ("README.txt", "Start Game.bat", "Start Servers.bat",
+              "Start Servers and Game.bat", "Stop Servers.bat")
 BUILD_DIRS = {"build", "debug", "release", "x64", ".vs", "__pycache__",
               ".pytest_cache", "testresults", "ipch"}
 RUN_DIRS = {"backups", "backup", "logs", "log", "crashdumps"}
@@ -46,8 +51,8 @@ def sha256(path: Path) -> str:
 
 def decision(part: str, rel: Path) -> str | None:
     names = [name.casefold() for name in rel.parts]
-    if any(name in BUILD_DIRS for name in names[:-1]) and part == "Source":
-        return "source build output or cache"
+    if any(name in BUILD_DIRS for name in names[:-1]):
+        return "build output or cache"
     if any(name in RUN_DIRS for name in names[:-1]):
         return "backup, log, or crash folder"
     if rel.name.casefold() in PRIVATE_NAMES:
@@ -84,6 +89,15 @@ def enumerate_tree(original: Path, with_hash: bool) -> dict:
                          "target": f"{target_root}/{rel.as_posix()}", "bytes": size,
                          "sha256": sha256(path) if with_hash else None,
                          "lfs_required": path.suffix.casefold() in LFS_SUFFIXES or size >= LFS_SIZE})
+    for name in ROOT_FILES:
+        path = original / name
+        if not path.is_file() or path.is_symlink():
+            raise FileNotFoundError(path)
+        rows.append({"source": name, "target": f"FinalRuntime/Root/{name}",
+                     "bytes": path.stat().st_size,
+                     "sha256": sha256(path) if with_hash else None,
+                     "lfs_required": path.suffix.casefold() in LFS_SUFFIXES or
+                                     path.stat().st_size >= LFS_SIZE})
     folded = [row["target"].casefold() for row in rows]
     if len(folded) != len(set(folded)):
         raise ValueError("Case-insensitive destination collision")
