@@ -1,0 +1,44 @@
+# Build products and game runtimes
+/Run/
+/Build/
+/StabilizationBuild*/
+/StabilizationValidation*/
+**/Build/
+**/Run/
+**/BundleTest/
+*.obj
+*.pdb
+*.ilk
+*.sdf
+*.ipch
+*.pch
+*.tlog
+*.lastbuildstate
+*.dmp
+*.log
+
+# Local profiles and databases
+*.mdf
+*.ldf
+*.bak
+*.env
+*.env.*
+**/local.ini
+**/*.local.ini
+**/Create-Logins.local.sql
+/Database/3.Create-Logins.sql
+
+# Studio generated state
+**/__pycache__/
+**/.pytest_cache/
+**/ChromePreviewProfile/
+**/Drafts/
+**/studio-preview*.png
+**/catalog/files.jsonl
+**/catalog/references.jsonl
+
+# Large generated intelligence exports
+/CodebaseKnowledge/verification/
+/CodebaseKnowledge/indexes/
+/CodebaseKnowledge/relationships/
+/CodebaseKnowledge/evidence/
