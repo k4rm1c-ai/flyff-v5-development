@@ -185,13 +185,17 @@ def generic_text_source(side, name):
 
 
 def six_doc(side, name):
-    require_copied_editor()
+    if ACTIVE_PROFILE.get() != ('original' if ORIGINAL_INSTALL else 'copied'):
+        raise ValueError('This editor requires the matching resource profile')
     if side not in ('client', 'server') or name not in semantic_six.NAMES:
         raise ValueError('Unknown semantic resource')
     meta = profile_data()[2].get((side, name))
     if meta is None:
         raise ValueError('Resource is not in the current catalog')
-    doc = semantic_six.inspect(name, side.capitalize())
+    raw = (current_root(side) / name).read_bytes()
+    other_side = 'server' if side == 'client' else 'client'
+    other = (current_root(other_side) / name).read_bytes()
+    doc = semantic_six.inspect(name, side.capitalize(), data=raw, other=other)
     if doc['sha256'].casefold() != meta['sha256'].casefold():
         raise ValueError('Current file changed since catalog snapshot')
     return doc

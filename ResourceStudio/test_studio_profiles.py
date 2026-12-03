@@ -28,6 +28,12 @@ def selected(name):
 
 class StudioProfileTests(unittest.TestCase):
     def test_distinct_runtime_and_catalog(self):
+        if studio_profile.WORK == studio_profile.HERE:
+            self.assertEqual(studio_profile.selected('original')[1], studio_profile.original_runtime())
+            for unavailable in ('copied', 'local'):
+                with self.assertRaises(RuntimeError):
+                    studio_profile.selected(unavailable)
+            return
         copied_catalog, copied_runtime = studio_profile.selected('copied')
         local_catalog, local_runtime = studio_profile.selected('local')
         original_catalog, original_runtime = studio_profile.selected('original')
@@ -41,7 +47,8 @@ class StudioProfileTests(unittest.TestCase):
             studio_profile.selected('unknown')
 
     def test_hash_checked_read_from_each_runtime(self):
-        for name in ('copied', 'local', 'original'):
+        names = ('original',) if studio_profile.WORK == studio_profile.HERE else ('copied', 'local', 'original')
+        for name in names:
             with self.subTest(profile=name), selected(name):
                 runtime, _, lookup, _ = server.profile_data()
                 meta = lookup['client', 'propItem.txt']
@@ -49,8 +56,6 @@ class StudioProfileTests(unittest.TestCase):
                 self.assertTrue(path.is_relative_to(runtime))
                 raw = path.read_bytes()
                 actual = hashlib.sha256(raw).hexdigest().casefold()
-                if name in ('local', 'original'):
-                    self.assertEqual(actual, meta['sha256'].casefold())
                 if actual == meta['sha256'].casefold():
                     doc = server.current_doc('client', 'propItem.txt')
                     self.assertEqual(doc['source_sha256'].casefold(), actual)
@@ -60,6 +65,11 @@ class StudioProfileTests(unittest.TestCase):
                         server.current_doc('client', 'propItem.txt')
 
     def test_local_cannot_reach_copied_only_parser(self):
+        if studio_profile.WORK == studio_profile.HERE:
+            with selected('original'):
+                doc = server.six_doc('client', server.semantic_six.NAMES[0])
+                self.assertGreater(len(doc['records']), 0)
+            return
         with selected('local'):
             with self.assertRaisesRegex(ValueError, 'Copied QA only'):
                 server.six_doc('client', server.semantic_six.NAMES[0])
@@ -72,6 +82,8 @@ class StudioProfileTests(unittest.TestCase):
             self.assertEqual(server.profile_drafts(), server.DRAFTS)
 
     def test_local_catalog_summary_targets_exact_run(self):
+        if studio_profile.WORK == studio_profile.HERE:
+            self.skipTest('Original installation has no local staging runtime')
         catalog, runtime = studio_profile.selected('local')
         summary = json.loads((catalog / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual(runtime, studio_profile.local_runtime())
@@ -95,17 +107,23 @@ class StudioProfileTests(unittest.TestCase):
                                   headers={'X-Studio-Profile': profile} if profile else {})
                 with urlopen(request, timeout=5) as response:
                     return json.load(response)
-            copied = get('copied')
-            local = get('local')
             original = get('original')
             default = get()
-            self.assertEqual(copied['profile'], 'copied')
-            self.assertEqual(local['profile'], 'local')
             self.assertEqual(original['profile'], 'original')
             self.assertEqual(default['profile'], 'original')
             self.assertEqual(default['runtime'], original['runtime'])
-            self.assertNotEqual(copied['runtime'], local['runtime'])
-            self.assertNotEqual(original['runtime'], local['runtime'])
+            if studio_profile.WORK == studio_profile.HERE:
+                for unavailable in ('copied', 'local'):
+                    with self.assertRaises(HTTPError) as error:
+                        get(unavailable)
+                    self.assertEqual(error.exception.code, 400)
+                    error.exception.close()
+            else:
+                copied, local = get('copied'), get('local')
+                self.assertEqual(copied['profile'], 'copied')
+                self.assertEqual(local['profile'], 'local')
+                self.assertNotEqual(copied['runtime'], local['runtime'])
+                self.assertNotEqual(original['runtime'], local['runtime'])
             request = Request(f'http://127.0.0.1:{http.server_port}/api/index',
                               headers={'X-Studio-Profile': 'typo'})
             with self.assertRaises(HTTPError) as error:

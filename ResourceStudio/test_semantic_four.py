@@ -3,8 +3,10 @@ from pathlib import Path
 import tempfile
 
 import semantic_four as m
+import studio_profile
 
-BASE = Path(__file__).resolve().parent.parent / 'FullDbClone175' / 'RuntimeBase'
+BASE = studio_profile.original_runtime() if studio_profile.WORK == studio_profile.HERE else (
+    Path(__file__).resolve().parent.parent / 'FullDbClone175' / 'RuntimeBase')
 
 
 def main():

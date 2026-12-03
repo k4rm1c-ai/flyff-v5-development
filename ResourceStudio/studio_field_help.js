@@ -43,3 +43,26 @@ const studioOriginalSaveSix = saveSix;
 saveSix = async function() { if (studioReview(window.sixRecord, '#fields input', 'data-six-index')) await studioOriginalSaveSix(); };
 const studioOriginalSaveFour = saveFour;
 saveFour = async function() { if (studioReview(window.fourRecord, '#fields input', 'data-four-index')) await studioOriginalSaveFour(); };
+
+// Open a named Original record selected in Grouped Resources. All edits still use
+// the existing source-hash-checked, isolated draft routes.
+window.studioOpenDeepLink = async function() {
+  const query = new URLSearchParams(location.search);
+  const file = query.get('studio_file'), side = query.get('studio_side') || 'client';
+  if (!file || !['client','server'].includes(side)) return;
+  document.querySelector('#sourceChoice').value = 'runtime';
+  document.querySelector('#babyBrowser').style.display = 'none';
+  document.querySelector('#runtimeBrowser').style.display = 'block';
+  document.querySelector('#runtimeSide').value = side;
+  document.querySelector('#runtimeSearch').value = file;
+  await loadRuntime();
+  if (typeof fourNames !== 'undefined' && fourNames.has(file) && query.has('studio_key')) {
+    await openFour(side, file);
+    await openFourRecord(query.get('studio_key'));
+  } else if (typeof sixNames !== 'undefined' && sixNames.has(file) && query.has('studio_line')) {
+    const line = Number(query.get('studio_line'));
+    if (!Number.isSafeInteger(line) || line < 1) return;
+    await openSix(side, file);
+    await openSixRecord(line);
+  }
+};

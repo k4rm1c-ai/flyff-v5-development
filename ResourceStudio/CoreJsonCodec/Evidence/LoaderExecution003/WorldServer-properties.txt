@@ -1,0 +1,511 @@
+typedef	__int64	EXPINTEGER;
+struct ObjProp
+{
+	DWORD	dwID;
+	TCHAR	szName[64];
+	TCHAR	szNameEn[32];
+	DWORD	dwType;
+	DWORD	dwAI;
+	DWORD	dwHP;
+};
+struct CtrlProp : ObjProp
+{
+	DWORD   dwCtrlKind1;
+	DWORD   dwCtrlKind2;
+
+	DWORD   dwCtrlKind3;
+
+	DWORD   dwSfxCtrl;
+	DWORD   dwSndDamage;
+	TCHAR	szCommand [128];
+};
+struct ItemProp : CtrlProp
+{
+	DWORD	dwMotion;
+	DWORD	dwNum;
+	DWORD	dwPackMax;
+	DWORD	dwItemKind1;
+	DWORD	dwItemKind2;
+	DWORD	dwItemKind3;
+	DWORD	dwItemJob;
+	BOOL	bPermanence;
+	DWORD	dwUseable;
+	DWORD	dwItemSex;
+	DWORD	dwWeight;
+	DWORD	dwCost;
+	DWORD	dwCash;
+	DWORD	dwEndurance;
+	DWORD	dwRepairNumber;
+	BOOL	bRepairUnable;
+	BOOL	bJammed;
+	int		nLog;
+	int		nAbrasion;
+	int		nHardness;
+	DWORD	dwHanded;
+	DWORD	dwHeelH;
+	DWORD	dwParts;
+	DWORD	dwPartsub;
+	DWORD	bPartsFile;
+	DWORD	dwExclusive;
+	DWORD	dwBasePartsIgnore;
+	DWORD	dwItemLV;
+	DWORD	dwAddLV;
+	DWORD	dwItemRare;
+	DWORD   dwShopAble;
+
+	DWORD	dwSpeedPenalty;
+	DWORD	dwLinkKindBullet;
+	DWORD	dwLinkKind;
+	DWORD	dwAbilityMin;
+	DWORD	dwAbilityMax;
+	BOOL	bCharged;
+
+
+	DWORD	dwSetItem;
+
+
+
+	SAI79::ePropType	eItemType;
+	short				wItemEatk;
+
+
+
+	DWORD   dwParry;
+	DWORD   dwAtkRating;
+	DWORD   dwblockRating;
+
+
+	int		nAddSkillMin;
+	int		nAddSkillMax;
+
+	DWORD	dwAtkStyle;
+	DWORD	dwAtkType;
+	DWORD	dwWeaponType;
+	DWORD	dwItemAtkOrder1;
+	DWORD	dwItemAtkOrder2;
+	DWORD	dwItemAtkOrder3;
+	DWORD	dwItemAtkOrder4;
+	DWORD	dwItemMotion1;
+	DWORD	dwItemMotion2;
+	DWORD	dwItemMotion3;
+	DWORD	dwItemMotion4;
+    DWORD	tmContinuousPain;
+	int		nShellQuantity;
+	DWORD	dwRecoil;
+	DWORD	dwCaliber;
+	DWORD	dwBarrageRate;
+	DWORD	dwLoadingTime;
+	LONG	nAdjHitRate;
+	LONG	nAdjSpellRate;
+
+	FLOAT	fAttackSpeed;
+
+
+
+	DWORD	dwDmgShift;
+
+
+	DWORD	dwAttackRange;
+
+
+
+
+	int		nProbability;
+
+
+
+
+	DWORD	dwDestParam[2];
+	LONG	nAdjParamVal[2];
+	DWORD	dwChgParamVal[2];
+
+	int		nDestData1[3];
+	DWORD	dwActiveSkill;
+	DWORD	dwActiveSkillLv;
+	DWORD	dwActiveSkillRate;
+
+	DWORD	dwReqJob;
+	DWORD	dwReqStr;
+	DWORD	dwReqSta;
+	DWORD	dwReqDex;
+	DWORD	dwReqInt;
+	DWORD	dwReqMp;
+	DWORD	dwReqFp;
+	DWORD	dwReqJobLV;
+	DWORD	dwReqDisLV;
+
+
+	DWORD   dwReSkill1;
+	DWORD   dwReSkillLevel1;
+	DWORD   dwReSkill2;
+	DWORD   dwReSkillLevel2;
+	DWORD   dwBaseSkill;
+
+
+	DWORD	dwSkillReadyType;
+	DWORD	dwSkillReady;
+	DWORD	_dwSkillRange;
+	DWORD	dwSfxElemental;
+	DWORD	dwSfxObj;
+	DWORD	dwSfxObj2;
+
+	DWORD	dwSfxObj3;
+
+
+	DWORD	dwSfxObj4;
+
+
+	DWORD	dwSfxObj5;
+
+	DWORD	dwUseMotion;
+	DWORD	dwCircleTime;
+	DWORD	dwSkillTime;
+	DWORD	dwExeChance;
+
+	DWORD	dwExeTarget;
+
+	DWORD	dwUseChance;
+	DWORD	dwSpellRegion;
+	DWORD	dwSpellType;
+
+	DWORD   dwReferStat1;
+	DWORD   dwReferStat2;
+	DWORD   dwReferTarget1;
+	DWORD   dwReferTarget2;
+	DWORD   dwReferValue1;
+	DWORD   dwReferValue2;
+
+	DWORD	dwSkillType;
+	DWORD	dwItemResistMagic;
+
+
+	int		nItemResistElecricity;
+	int		nItemResistDark;
+	int		nItemResistFire;
+	int		nItemResistWind;
+	int		nItemResistWater;
+	int		nItemResistEarth;
+
+	BOOL	bAmplification;
+	BOOL	bFusion;
+	LONG	nEvildoing;
+	BOOL	bGrow;
+	BOOL	bCraft;
+	DWORD	dwExpertLV;
+	DWORD	dwExpertMax;
+	DWORD	dwSubDefine;
+	DWORD	dwExp;
+	DWORD	LVRatio;
+	DWORD	dwComboStyle;
+	DWORD	dwComboSkillTime;
+	DWORD	dwCardType;
+	FLOAT	fFlightSpeed;
+	FLOAT	fFlightLRAngle;
+	FLOAT	fFlightTBAngle;
+	DWORD	dwFlightLimit;
+	DWORD	dwFFuelReMax;
+	DWORD	dwFFuelSp;
+	DWORD	dwAFuelReMax;
+	DWORD   dwFuelRe;
+
+
+	DWORD	dwLimitJob1;
+	DWORD	dwLimitLevel1;
+	DWORD	dwLimitJob2;
+	DWORD	dwLimitLevel2;
+	int		nReflect;
+	TCHAR	szCommand[128];
+
+	DWORD	dwSndAttack1;
+	DWORD	dwSndAttack2;
+	DWORD	dwSndAttack3;
+	DWORD	dwSndAttack4;
+	DWORD	dwSndDefense;
+	DWORD	dwSndHit    ;
+	DWORD	dwSndDamage ;
+	DWORD   dwSndClang  ;
+
+
+
+
+
+
+
+
+
+
+
+    TCHAR	szIcon[64];
+
+
+	DWORD dwQuestId;
+	TCHAR szTextFileName[ 64 ];
+
+
+	DWORD	GetCoolTime()  { return dwSkillReady; }
+
+};
+struct MoverProp : CtrlProp
+{
+	DWORD	dwStr;
+	DWORD	dwSta;
+	DWORD	dwDex;
+	DWORD	dwInt;
+
+	DWORD	dwHR;
+	DWORD   dwER;
+
+	DWORD	dwRace;
+	DWORD	dwBelligerence;
+	DWORD	dwGender;
+	DWORD	dwLevel;
+	DWORD	dwFlightLevel;
+	DWORD	dwSize;
+	DWORD   dwClass;
+	BOOL	bIfParts;
+	int		nChaotic;
+
+	DWORD	dwUseable;
+
+
+
+	DWORD	dwActionRadius;
+	DWORD	dwAtkMin;
+	DWORD	dwAtkMax;
+	DWORD	dwAtk1;
+	DWORD	dwAtk2;
+	DWORD	dwAtk3;
+	DWORD	dwAtk4;
+	DWORD	dwVerticalRate;
+	DWORD	dwDiagonalRate;
+	DWORD	dwThrustRate;
+
+	DWORD	dwChestRate;
+	DWORD	dwHeadRate;
+	DWORD	dwArmRate;
+	DWORD	dwLegRate;
+
+	DWORD	dwAttackSpeed;
+	DWORD	dwReAttackDelay;
+	DWORD	dwAddHp;
+
+	DWORD	dwAddMp;
+
+	DWORD	dwNaturalArmor;
+	int		nAbrasion;
+	int		nHardness;
+	DWORD	dwAdjAtkDelay;
+
+
+	SAI79::ePropType	eElementType;
+	short				wElementAtk;
+
+
+
+	DWORD	dwHideLevel;
+	FLOAT	fSpeed;
+	DWORD	dwShelter;
+	DWORD	dwFlying;
+	DWORD	dwJumpIng;
+	DWORD	dwAirJump;
+	DWORD	bTaming;
+	DWORD	dwResisMgic;
+
+
+
+	int		nResistElecricity;
+	int		nResistDark;
+	int		nResistFire;
+	int		nResistWind;
+	int		nResistWater;
+	int		nResistEarth;
+
+	DWORD	dwCash;
+	DWORD	dwSourceMaterial;
+	DWORD	dwMaterialAmount;
+	DWORD	dwCohesion;
+	DWORD	dwHoldingTime;
+	DWORD	dwCorrectionValue;
+	EXPINTEGER	nExpValue;
+	int		nFxpValue;
+	DWORD	nBodyState;
+	DWORD	dwAddAbility;
+	DWORD	bKillable;
+
+	DWORD	dwVirtItem[3];
+	DWORD	bVirtType[3];
+
+
+
+
+
+
+	DWORD   dwSndAtk1  ;
+	DWORD   dwSndAtk2  ;
+	DWORD   dwSndDie1  ;
+	DWORD   dwSndDie2  ;
+	DWORD   dwSndDmg1  ;
+	DWORD   dwSndDmg2  ;
+	DWORD   dwSndDmg3  ;
+	DWORD   dwSndIdle1 ;
+	DWORD   dwSndIdle2 ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	short   m_nEvasionHP;
+	short	m_nEvasionSec;
+
+	short   m_nRunawayHP          ;
+
+
+
+
+
+
+	short   m_nCallHelperMax       ;
+	short   m_nCallHP              ;
+	short   m_nCallHelperIdx  [ 5 ];
+	short   m_nCallHelperNum  [ 5 ];
+	short   m_bCallHelperParty[ 5 ];
+
+
+
+
+
+
+	short   m_dwAttackMoveDelay;
+	short   m_dwRunawayDelay;
+	short   m_bPartyAttack;
+	short   m_nHelperNum;
+
+
+	int		m_nScanJob;
+
+	int		m_nHPCond;
+	int		m_nLvCond;
+	int		m_nRecvCondMe;
+	int		m_nRecvCondHow;
+	int		m_nRecvCondMP;
+	BYTE	m_bMeleeAttack;
+	BYTE	m_bRecvCondWho;
+	BYTE	m_bRecvCond;
+	BYTE	m_bHelpWho;
+	BYTE	m_bRangeAttack[ 16 ];
+	int		m_nSummProb;
+	int		m_nSummNum;
+	int		m_nSummID;
+	int		m_nHelpRangeMul;
+	DWORD	m_tmUnitHelp;
+	int		m_nBerserkHP;
+	float	m_fBerserkDmgMul;
+	int		m_nLoot;
+	int		m_nLootProb;
+
+	DWORD   m_dwScanQuestId;
+	DWORD   m_dwScanItemIdx;
+
+
+
+	int		m_nScanChao;
+
+
+
+
+
+	float	m_fHitPoint_Rate;
+	float	m_fAttackPower_Rate;
+	float	m_fDefence_Rate;
+	float	m_fExp_Rate;
+	float	m_fItemDrop_Rate;
+	float	m_fPenya_Rate;
+	BOOL	m_bRate;
+
+
+
+	short	m_nAttackItemNear;
+	short	m_nAttackItemFar;
+	short	m_nAttackItem1;
+	short	m_nAttackItem2;
+	short	m_nAttackItem3;
+	short	m_nAttackItem4;
+
+	short	m_nAttackItemSec;
+	short	m_nMagicReflection;
+	short	m_nImmortality;
+	BOOL 	m_bBlow;
+	short	m_nChangeTargetRand;
+
+	short   m_nAttackFirstRange;
+	RANDOM_ITEM		m_randomItem  ;
+	CDropItemGenerator	m_DropItemGenerator;
+	CQuestItemGenerator		m_QuestItemGenerator;
+	CDropKindGenerator	m_DropKindGenerator;
+};
+struct AddSkillProp
+{
+	DWORD	dwID;
+	DWORD	dwName;
+	DWORD	dwSkillLvl;
+	DWORD	dwAbilityMin;
+	DWORD	dwAbilityMax;
+	DWORD	dwAttackSpeed;
+	DWORD	dwDmgShift;
+
+	DWORD	nProbability;
+
+
+
+	DWORD	dwTaunt;
+	DWORD	dwDestParam[2];
+	DWORD	nAdjParamVal[2];
+	DWORD	dwChgParamVal[2];
+
+	int		nDestData1[3];
+
+
+	DWORD	dwActiveSkill;
+	DWORD	dwActiveSkillRate;
+
+	int		nReqMp;
+	int		nReqFp;
+	DWORD	dwSkillReady;
+
+	DWORD	dwSkillRange;
+	DWORD	dwCircleTime;
+	DWORD   dwPainTime;
+	DWORD	dwSkillTime;
+
+	int		nSkillCount;
+
+
+
+	DWORD   dwSkillExp;
+
+
+	DWORD	dwExp;
+	DWORD	dwComboSkillTime;
+	AddSkillProp()
+	{
+		dwID = dwName = 0;
+
+		nProbability = 0;
+
+
+
+		dwSkillLvl = dwAbilityMin = dwAbilityMax = dwAttackSpeed = dwDmgShift = dwTaunt = 0;
+		dwDestParam[0] = dwDestParam[1] = nAdjParamVal[0] = nAdjParamVal[1] = dwChgParamVal[0] = dwChgParamVal[1] = 0;
+		nReqMp = nReqFp = dwSkillReady = 0;
+		dwCircleTime = dwSkillTime = dwExp = dwComboSkillTime = 0;
+	}
+};
