@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 import lossless_text_json as text_codec
+from original_text_bundle import exportable
 import studio_profile
 
 
@@ -33,10 +34,27 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
     output.mkdir(parents=True, exist_ok=True)
     progress = output / 'progress.json'
     journal = output / 'events.jsonl'
-    counts = {'text': 0, 'metadata': 0, 'skipped': 0, 'missing': 0, 'errors': 0}
-    rows = list(source_rows(catalog))
+    counts = {'text': 0, 'metadata': 0, 'skipped': 0, 'private_removed': 0,
+              'missing': 0, 'errors': 0}
+    catalog_rows = list(source_rows(catalog))
+    rows = [row for row in catalog_rows if exportable(Path(row['path']))]
     if limit:
         rows = rows[:limit]
+    else:
+        # Remove only exact generated documents for blocked catalog entries.
+        # Native resources and unrelated files are never touched.
+        files_root = (output / 'files').resolve()
+        for row in catalog_rows:
+            if exportable(Path(row['path'])):
+                continue
+            if row['side'] not in {'client', 'server'}:
+                continue
+            destination = (output / 'files' / row['side'] / (row['path'] + '.json')).resolve()
+            if not destination.is_relative_to(files_root):
+                raise ValueError('blocked resource path escapes output')
+            if destination.is_file():
+                destination.unlink()
+                counts['private_removed'] += 1
     pair_index = {(row['side'], row['path'].casefold()): row for row in rows}
     references: dict[tuple[str, str], list[dict]] = {}
     with (catalog / 'references.jsonl').open(encoding='utf-8') as stream:
@@ -71,6 +89,12 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
                 try:
                     old = json.loads(destination.read_text(encoding='utf-8'))
                     if old.get('source_sha256', '').upper() == digest:
+                        if old.get('kind') == 'lossless_text':
+                            counts['text'] += 1
+                        elif old.get('kind') == 'binary_metadata':
+                            counts['metadata'] += 1
+                        else:
+                            raise ValueError('unknown cached document kind')
                         counts['skipped'] += 1
                         checkpoint(number)
                         continue
