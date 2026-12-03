@@ -6795,7 +6795,8 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 
 	if( m_bLastPK )		// 무조건 경험치 안깍는다...
 	{
-		if( expUser ) ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore);
+		if( expUser && ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore))
+            expUser->m_dwTimeout4Save=1; // save zero-loss death and retire any older box on next stable tick
 		return fRate;
 	}
 
@@ -6849,7 +6850,8 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	if( expUser )
 	{
 		const uint64_t expAfter = m_nExp1 >= 0 ? (uint64_t)m_nExp1 : 0;
-		ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter);
+		if(ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter))
+            expUser->m_dwTimeout4Save=1; // revival state is complete before the next save tick
 	}
 	return fRate;	// 부활할때 얼마의 HP를 회복할꺼냐.
 }
