@@ -40,7 +40,9 @@ provenance, not the editable grouped format.
 `grouped_original_json.py export` produces four domain documents (items,
 movers, skills, interface) under `RefactoringWorkspace001/ResourceStudioGroupedOriginal`.
 They include named records, cross-file links, asset reference results, and
-lossless source text. `verify` regenerates the 22 currently supported native
+hash-pinned provenance. The exact native baseline bytes live separately in
+`BaselineNative`, preserving comments, encoding and layout for regeneration.
+`verify` regenerates the 22 currently supported native
 client/server files into `GeneratedNative` and compares every byte against
 the current Original files. Unresolved asset references remain visible and
 are not counted as valid links. The native generator currently accepts

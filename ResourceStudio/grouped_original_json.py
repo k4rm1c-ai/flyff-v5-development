@@ -124,7 +124,7 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
     return group
 
 
-def generate(group: dict, output: Path) -> dict:
+def generate(group: dict, output: Path, bundle_root: Path) -> dict:
     if group.get('schema') != 'flyff-grouped-resource-v1' or group.get('domain') not in DOMAINS:
         raise ValueError('unknown grouped resource schema or domain')
     counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
@@ -136,7 +136,10 @@ def generate(group: dict, output: Path) -> dict:
         target = (root / name).resolve()
         if not target.is_relative_to(root):
             raise ValueError('native output escapes destination')
-        raw = text_codec.unpack(source['text'])
+        baseline = (bundle_root / source['baseline_path']).resolve()
+        if not baseline.is_relative_to(bundle_root.resolve()):
+            raise ValueError('baseline path escapes bundle')
+        raw = baseline.read_bytes()
         if sha(raw) != source['source_sha256'].upper():
             raise ValueError(f'edited native content needs review: {side}/{name}')
         key = f'{side}/{name}'
@@ -173,7 +176,7 @@ def generate(group: dict, output: Path) -> dict:
             if name in legacy_blocks.FILES:
                 expected = legacy_blocks.parse(name, raw)['records']
             elif name == 'resdata.inc':
-                text = ''.join(line[1] + line[2] for line in source['text']['lines'])
+                text = text_codec.decode(raw)[0]
                 expected = [{'id': match.group(1), 'line': number, 'declaration': line.strip()}
                             for number, line in enumerate(text.splitlines(), 1)
                             if (match := re.search(r'\b(APP_[A-Za-z0-9_]+)\b', line))]
@@ -201,13 +204,19 @@ def main() -> None:
         path = directory / f'{domain}.json'
         if args.command == 'export':
             group = make_group(domain, runtime, catalog)
+            for source in group['sources']:
+                relative = Path('BaselineNative') / source['side'] / source['native_path']
+                baseline = directory / relative
+                baseline.parent.mkdir(parents=True, exist_ok=True)
+                baseline.write_bytes(text_codec.unpack(source.pop('text')))
+                source['baseline_path'] = relative.as_posix()
             path.write_text(json.dumps(group, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
             report[domain] = {'sources': len(group['sources']),
                               'unresolved_assets': sum(r['resolution'] != 'unique'
                                                        for s in group['sources'] for r in s['asset_references'])}
         else:
             group = json.loads(path.read_text(encoding='utf-8'))
-            counts = generate(group, directory / 'GeneratedNative')
+            counts = generate(group, directory / 'GeneratedNative', directory)
             if args.command == 'verify':
                 mismatches = []
                 for s in group['sources']:
