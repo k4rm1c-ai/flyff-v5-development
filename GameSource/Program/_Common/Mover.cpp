@@ -6796,7 +6796,13 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	if( m_bLastPK )		// 무조건 경험치 안깍는다...
 	{
 		if( expUser && ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore))
-            expUser->m_dwTimeout4Save=1; // save zero-loss death and retire any older box on next stable tick
+        {
+            expUser->m_dwTimeout4Save=1; // retire any older box after zero-loss PK
+#ifdef __FV5_EXPBOX_QA_PROFILE
+            WriteLog("EXP_QA_REVIVE owner=%u level=%d before=%I64u after=%I64u box=%I64u save_tick=1",
+                expUser->m_idPlayer,GetLevel(),expBefore,expBefore,expUser->m_expDeath.amount);
+#endif
+        }
 		return fRate;
 	}
 
@@ -6851,7 +6857,13 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	{
 		const uint64_t expAfter = m_nExp1 >= 0 ? (uint64_t)m_nExp1 : 0;
 		if(ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter))
+        {
             expUser->m_dwTimeout4Save=1; // revival state is complete before the next save tick
+#ifdef __FV5_EXPBOX_QA_PROFILE
+            WriteLog("EXP_QA_REVIVE owner=%u level=%d before=%I64u after=%I64u box=%I64u save_tick=1",
+                expUser->m_idPlayer,GetLevel(),expBefore,expAfter,expUser->m_expDeath.amount);
+#endif
+        }
 	}
 	return fRate;	// 부활할때 얼마의 HP를 회복할꺼냐.
 }

@@ -43,6 +43,7 @@ try {
   $command.CommandText = @'
 SELECT CASE WHEN
   OBJECT_ID(N'dbo.SAVE_IDEMPOTENCY_V2', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.ITEM_SOCKET_V1_TBL', N'U') IS NOT NULL AND
   OBJECT_ID(N'dbo.SAVE_ID_BEGIN_V2', N'P') IS NOT NULL AND
   OBJECT_ID(N'dbo.EXP_BOX_STATE_V1', N'U') IS NOT NULL AND
   OBJECT_ID(N'dbo.EXP_BOX_EVENT_V1', N'U') IS NOT NULL AND
@@ -56,7 +57,7 @@ SELECT CASE WHEN
 THEN 1 ELSE 0 END
 '@
   if ([int]$command.ExecuteScalar() -ne 1) {
-    throw 'Original character database is missing required save or EXP Box schema objects.'
+    throw 'Original character database is missing required socket, save, or EXP Box schema objects.'
   }
 } finally { $connection.Dispose() }
 

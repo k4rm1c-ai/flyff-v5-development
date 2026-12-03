@@ -6540,6 +6540,17 @@ void CDPSrvr::OnSfxClear( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 }
 
 
+// Combat against a monster is Leveling even before EXP is earned.
+static void NoteMessengerMonsterAttack( CUser* user, CMover* target )
+{
+    if( !user || !target || !target->IsNPC() || target->IsDie() ) return;
+    MoverProp* prop = target->GetProp();
+    if( !prop || prop->dwClass == RANK_MATERIAL ) return;
+    const DWORD now = GetTickCount();
+    user->m_dwMessengerLevelingTick = now;
+    user->m_dwMessengerActivityTick = now;
+}
+
 void CDPSrvr::OnMeleeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
 	DWORD dwAtkMsg;
@@ -6579,6 +6590,7 @@ void CDPSrvr::OnMeleeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 			if( nRet != -2 )	// -2�� ���� ���� ����.
 			{
 //				g_DPCoreClient.SendMeleeAttack( pUser, dwAtkMsg, objid, nParam2, nParam3 );
+				if( nRet >= 0 ) NoteMessengerMonsterAttack( pUser, pTargetObj );
 				g_UserMng.AddMeleeAttack( pUser, dwAtkMsg, objid, nParam2, nParam3 );
 			}
 		}
@@ -6620,6 +6632,7 @@ void CDPSrvr::OnMeleeAttack2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 			pUser->Unlock( theLineFile );	// unlock2
 			
 			if( nRet != -2 )	// -2�� ���� ���� ����.
+				if( nRet >= 0 ) NoteMessengerMonsterAttack( pUser, pTargetObj );
 				g_UserMng.AddMeleeAttack2( pUser, dwAtkMsg, objid, nParam2, nParam3 );
 		}
 
@@ -6659,6 +6672,7 @@ void CDPSrvr::OnMagicAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 			int nRet = pUser->DoAttackMagic( pTargetObj, nMagicPower, idSfxHit );
 			if( nRet == 0 )
 				pUser->m_pActMover->m_qMagicAtkMsg.AddTail( (OBJMSG)dwAtkMsg, objid, nParam2, nParam3, nMagicPower, idSfxHit );
+			if( nRet >= 0 ) NoteMessengerMonsterAttack( pUser, pTargetObj );
 			pUser->Unlock( theLineFile );	// unlock2
 
 //			if( nRet != -2 )
@@ -6691,8 +6705,10 @@ void CDPSrvr::OnRangeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		if( IsValidObj( (CObj*)pTargetObj ) ) 
 		{
 			pUser->Lock( theLineFile );		// lock2
-			if( pUser->DoAttackRange( pTargetObj, dwItemID, idSfxHit ) == 0 )
+			int nRet = pUser->DoAttackRange( pTargetObj, dwItemID, idSfxHit );
+			if( nRet == 0 )
 				pUser->m_pActMover->m_qMagicAtkMsg.AddTail( (OBJMSG)dwAtkMsg, objid, 1, dwItemID, 0, idSfxHit );
+			if( nRet >= 0 ) NoteMessengerMonsterAttack( pUser, pTargetObj );
 			pUser->Unlock( theLineFile );	// unlock2
 		}
 	}
