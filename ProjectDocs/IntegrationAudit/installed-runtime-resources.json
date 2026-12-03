@@ -1,0 +1,1025 @@
+{
+  "schema": "flyff-final-runtime-resource-manifest-v1",
+  "generated_local": "2026-12-03",
+  "root": "C:\\Users\\jenca\\FlyffOriginalV5",
+  "source": "B229 accepted UI plus B233 paired resources and B233 CoreJson",
+  "entry_count": 254,
+  "entries": [
+    {
+      "path": "Client/character-etc.inc",
+      "sha256": "5C74827A45224391174412259E306902EC0D6F56F837C01F8FC57505B628D2D1"
+    },
+    {
+      "path": "Client/character-school.inc",
+      "sha256": "4D3C15D905544843182E2088D1A1413C8F5637C9135E4F6BFFD30A609F35DAD2"
+    },
+    {
+      "path": "Client/character.inc",
+      "sha256": "60A5D18047D1EEB011D28A6201366557E79D9244A998EEAD7836AFBABFE6EF4C"
+    },
+    {
+      "path": "Client/Constant.inc",
+      "sha256": "B114A79C0F4CB106FE483767C30CF59C83BE96688649EFEB7A411D17A9EA58A6"
+    },
+    {
+      "path": "Client/define.h",
+      "sha256": "E8C331E16C07F5A0B8ED271BBB983E7364034D98FA7C77ED49D12DD39F3966AD"
+    },
+    {
+      "path": "Client/defineAttribute.h",
+      "sha256": "8D473D916550EF89060F0B2434585B17CAE0D25DD2D852EFCD22E07CE07583F2"
+    },
+    {
+      "path": "Client/defineEvent.h",
+      "sha256": "E105DBAA03A5D4C1CF1F604099EB269C2C092E41C846D4F1495563E7A1A8F9D6"
+    },
+    {
+      "path": "Client/defineItem.h",
+      "sha256": "006A736C9C966F0DD6AC5EDF466226DD128931DBC8509C9FBD95E8CBE2259335"
+    },
+    {
+      "path": "Client/defineItemkind.h",
+      "sha256": "B7EA525AB2C15118A3B6494A6614EDBF0D5AC8A4023C4B6D5D84B15BA4FCE76B"
+    },
+    {
+      "path": "Client/defineJob.h",
+      "sha256": "3FBBAC26128913BEE3E0733ED427F035581C34EB4ABA6431AEEF80F0D390AFB0"
+    },
+    {
+      "path": "Client/defineNeuz.h",
+      "sha256": "E09439F26AACE8A3AB5A85AC6AD6BBDA993787D1F70F5DE15EB059DF0612C4FE"
+    },
+    {
+      "path": "Client/defineObj.h",
+      "sha256": "C893B100D9A7190C7FA123B2E4DD5FCCCE2DAC630F185891E4F6F66B60CA0FF8"
+    },
+    {
+      "path": "Client/definequest.h",
+      "sha256": "624CA7C86CCE937892F86A81491444385BA4FD3F0EA08E1F21F218A68001AB60"
+    },
+    {
+      "path": "Client/defineSkill.h",
+      "sha256": "C5CD4DEA4BB8A64F5DD6A662D612AF9CC9FB9715886E327B1436B0938A390B79"
+    },
+    {
+      "path": "Client/defineSound.h",
+      "sha256": "33FC3B903AABE9CF8FB3FF9AC26AAA44A0A9D1BCFFC505C7A0C2EB20D0692B99"
+    },
+    {
+      "path": "Client/defineText.h",
+      "sha256": "7701E844C15AC9620E16227D1EFA288BC5530FCE421B51E507A58E2E1EE458F1"
+    },
+    {
+      "path": "Client/defineWorld.h",
+      "sha256": "074C208F90213C61B14B0E068A38FA8488EE5BEF343C0E9BE07300043EAF5289"
+    },
+    {
+      "path": "Client/etc.inc",
+      "sha256": "9031291E2D08DCB0ECF27385027E39F911AF3FF0975DDD9B3B093525BC169CAA"
+    },
+    {
+      "path": "Client/expTable.inc",
+      "sha256": "FD827C48AD77DC58F52C51C0F30B5E04254C91D0E17A73EB5DD73D5E5B52ED16"
+    },
+    {
+      "path": "Client/filter_CHI.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Client/filter_ENG.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Client/filter_JAP.inc",
+      "sha256": "98F1617023308F481C7F7669FF4A9461DF936AA5350F70CB9F44C15C2411834D"
+    },
+    {
+      "path": "Client/filter_KOR.inc",
+      "sha256": "48951B3CDCC8E65A686B919FAC5909FC047FAE8BF042863D4F7C761ABD63460C"
+    },
+    {
+      "path": "Client/filter_THA.inc",
+      "sha256": "6988D239DA07C157A99B2505EAF527428EA8A650A25F2A8EE9DA65E1B031ABC2"
+    },
+    {
+      "path": "Client/filter_TWN.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Client/filter.inc",
+      "sha256": "48951B3CDCC8E65A686B919FAC5909FC047FAE8BF042863D4F7C761ABD63460C"
+    },
+    {
+      "path": "Client/InvalidName_CHI.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Client/InvalidName_ENG.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Client/InvalidName_JAP.inc",
+      "sha256": "4B291B833AA7B31D60E4162C0FED5FF5FF566BC286DC11390453A4A8AE858B18"
+    },
+    {
+      "path": "Client/InvalidName_KOR.inc",
+      "sha256": "A10F0DF86EBF26CB27A8D8467172F6028E7F7267CC81A248CBD0D8C0BBCA26DC"
+    },
+    {
+      "path": "Client/InvalidName_THA.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Client/InvalidName_TWN.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Client/InvalidName.inc",
+      "sha256": "92C131A3C614E2E608AA9DD9B2E18013C4F6B808BC3E2988A577C2FDFCA22287"
+    },
+    {
+      "path": "Client/jobItem.inc",
+      "sha256": "EDB05505C678CEF278666299D73A38DA64A4AA48E194685A394FFAD1CA41B45C"
+    },
+    {
+      "path": "Client/lang.h",
+      "sha256": "A285C1DF3A7771C2463C94359E55A4071FA9F20F32B1C31A5630B89A4CB7B7D7"
+    },
+    {
+      "path": "Client/Masquerade.prj",
+      "sha256": "074DD2B82421B321DE465EF0F2FFA9A3791241D8A248FA449BF913FDEE8E992E"
+    },
+    {
+      "path": "Client/mdlDyna.inc",
+      "sha256": "C2210F82C70E605EE8E047A8FF23C42825FFD8D8E0FC03516113741C2929F018"
+    },
+    {
+      "path": "Client/mdlObj.inc",
+      "sha256": "11723144D867A195850DFEE5D306A85D13CC3BAEE7F4C0ADD4327C5767F35F01"
+    },
+    {
+      "path": "Client/propCtrl.txt",
+      "sha256": "04DDB978F43618B41D8A62A983C493053A19B9BE745D286BC27956AD11B6DD27"
+    },
+    {
+      "path": "Client/propDropEvent.inc",
+      "sha256": "3A4236FCC416D2C3AA5307226B09078A75A602D17E81BDFE3D4800010D87D335"
+    },
+    {
+      "path": "Client/propGuildQuest.inc",
+      "sha256": "C4A463B5EEB1772F53B3A2C56888C59F3753DB8A1EC32CDB5D10281833C18F39"
+    },
+    {
+      "path": "Client/propItem.txt",
+      "sha256": "04C2123186F5F1150D9AC38BB08C5C132E6AAC54DF792FCEB107196CD7F9F192"
+    },
+    {
+      "path": "Client/propItemEtc.inc",
+      "sha256": "07D45F8EB5C69F0C87029704DE1532E73B28583F843F9CEF37F4FF49C1B21EE1"
+    },
+    {
+      "path": "Client/propJob.inc",
+      "sha256": "ED3CA23AD748739A92FD0474ED14DCF17A5E24350D27BBF96D2A75F00E4854A1"
+    },
+    {
+      "path": "Client/propKarma.txt",
+      "sha256": "2794B4D3FF459745553D99B7B56A2817C33F39F3A8284324CB9D0EBC344885D8"
+    },
+    {
+      "path": "Client/propMotion.txt",
+      "sha256": "2D93A64A4773032ABF504139A5BF45EEF9CE2BA4D33CD7F455A2B085387C4F32"
+    },
+    {
+      "path": "Client/propMover.txt",
+      "sha256": "D1D175C309B6FBAE5FBDFD744CB4F921B340BDB22B0B1F00ED2195934C1EF112"
+    },
+    {
+      "path": "Client/propMoverEx.inc",
+      "sha256": "83242480B754108F8FD3A8480A5877C78CEB5683AE9F51AE9DF4A6CC5A1D88D0"
+    },
+    {
+      "path": "Client/propObj.csv",
+      "sha256": "159844FC721D5C3A9E5D46560287D1EB5858AB113C5B7B70BBF40BD2FDA721C0"
+    },
+    {
+      "path": "Client/propPackItem.inc",
+      "sha256": "A433B28609507D35F7C585DEF98C46F6CE7374A182369A889B5B421578C2BB21"
+    },
+    {
+      "path": "Client/PropQuest-DungeonandPK.inc",
+      "sha256": "16915B6A04635E515AB6C0647A46438736E5B883378220D9C5A76CBCD8343772"
+    },
+    {
+      "path": "Client/propQuest-RequestBox.inc",
+      "sha256": "79C50AE3284BDB1E9D1A8779B0C6B00B383B570C8815AC96A15D428D66FF7092"
+    },
+    {
+      "path": "Client/PropQuest-RequestBox2.inc",
+      "sha256": "A7ED23AD543039C326AC331D4C578A4C1A8E191C3E19BAB3BE03F82A0E6445D3"
+    },
+    {
+      "path": "Client/propQuest-Scenario.inc",
+      "sha256": "CC763BED63830DEB57609B5AA75B2B9406F7C22D32176B9DEB30BD74A07E9A89"
+    },
+    {
+      "path": "Client/propQuest.inc",
+      "sha256": "7B66AC0BB3D056401124D19D38C90AA82FD7BE59B6530D88F249D098CDF16D27"
+    },
+    {
+      "path": "Client/propSkill.txt",
+      "sha256": "94266212EF0805D83643CBE8156FC923F1E9A8F3B63123BC9A378425200C0221"
+    },
+    {
+      "path": "Client/propSkillAdd.csv",
+      "sha256": "5A38A91B3075B5BB6D194C49BB9B43A0374C2458FDB5713DEF3B9E1DBA2ED87F"
+    },
+    {
+      "path": "Client/propTroupeSkill.txt",
+      "sha256": "9BBA82362FE55BC5BAF21B4C4C312B06D648359EA791966D3E1453EAE1A7781C"
+    },
+    {
+      "path": "Client/school.txt",
+      "sha256": "EC37C3FADEF0BAA7C67EC1CF454A987AE71E93F003A1D8FAA7F0AAD198C316A9"
+    },
+    {
+      "path": "Client/Terrain.inc",
+      "sha256": "6C7EF3DD2C34C4E218F61BE4E9A1C8512EA22CC96A00A0987B99BE55D7AE4B30"
+    },
+    {
+      "path": "Client/textClient.inc",
+      "sha256": "3EFE0D0A0615D0D0237F164FB712E82587CC275818E0134EE91AD0368FDB243B"
+    },
+    {
+      "path": "Client/textEmotion.txt",
+      "sha256": "68789E7317AD7D29E656D6B028528A86E6302B885ABE28E2894FF5C3745E7C88"
+    },
+    {
+      "path": "Client/WndStyle.h",
+      "sha256": "A703476CD891021ECB248FDB9AD2E4D46A46F677FD030A8471C32F455B4D5565"
+    },
+    {
+      "path": "Client/wordToolTip.inc",
+      "sha256": "6D615DFA3649DBEB3664FCBD8CAD95E7C39235E64D941C5DB9DC1A67BC452188"
+    },
+    {
+      "path": "Client/World.inc",
+      "sha256": "EAC3490CD46C7C6A296841C4FB941281ABF3F5C519DB8B9F6F9D8EA8525E7D9E"
+    },
+    {
+      "path": "Client/Item/Itm_D2PetBox.dds",
+      "sha256": "5778FAAF11CF058BEB1C1B2F4808287EA7A2DBDBFB0C69643120755344871EEE"
+    },
+    {
+      "path": "Client/Item/itm_fCloBaseball01Cap.dds",
+      "sha256": "86F4256E3743356926B019A8EA8DD65DE10EE0DDA4A41BB0CF01173FE6765304"
+    },
+    {
+      "path": "Client/Item/itm_fCloBaseball01Foot.dds",
+      "sha256": "C3A676CAB6413F3E05C0B9AFDBEDD6764E9159DAC5E5416751DADA27BB86B891"
+    },
+    {
+      "path": "Client/Item/itm_fCloBaseball01Hand.dds",
+      "sha256": "27AFCA592E163C19C318EE6867AA40018C7F78DF37C8DC18D5B561511E46C50B"
+    },
+    {
+      "path": "Client/Item/itm_fCloBaseball01Upper.dds",
+      "sha256": "E03D752565F95DCAF96D5E58C027E4749A77E5D340603AE497A9AE4A09FC7646"
+    },
+    {
+      "path": "Client/Item/Itm_GenMatEleBreezeatk.dds",
+      "sha256": "64CC7C8BF3262971CF1A2FE397275E5393DE63297DDF73FFD18B351ECC47F7A9"
+    },
+    {
+      "path": "Client/Item/Itm_GenMatEleCandle.dds",
+      "sha256": "EF10B78C47103DC7A9E715F32AC1F3C1D56E2039A8E02D4A40A3E36B96DD2F28"
+    },
+    {
+      "path": "Client/Item/Itm_GenMatEleRainatk.dds",
+      "sha256": "957BD25691BFF0DB55C5CA71793ADA1B215DFFDA14B0A38F5640A7C2EC313B79"
+    },
+    {
+      "path": "Client/Item/Itm_GenMatEleSandatk.dds",
+      "sha256": "FA1037CFD35F89A8D7B1B8E2772147838CAD91927ACB093DE433FC2AB8186097"
+    },
+    {
+      "path": "Client/Item/Itm_GenMatEleSparkatk.dds",
+      "sha256": "F858CE77DB2C664089705DCA3DD387825315D7DD6413D0F5A2DB412AF44FE8E7"
+    },
+    {
+      "path": "Client/Item/itm_mCloBaseball01Cap.dds",
+      "sha256": "2D07D5283172FF63C689083E88F6C4577442BDAEA353716CCC2A823D35D36512"
+    },
+    {
+      "path": "Client/Item/itm_mCloBaseball01Foot.dds",
+      "sha256": "A84D44CD74A3D2C4BF282C9F27BED078ECF18C409418F475ABBC4D031A456859"
+    },
+    {
+      "path": "Client/Item/itm_mCloBaseball01Hand.dds",
+      "sha256": "F902814A46C0E315F9701AD0158E83749A24B4A19B1EF2210060F6146585E2C2"
+    },
+    {
+      "path": "Client/Item/itm_mCloBaseball01Upper.dds",
+      "sha256": "CD17B146040A65B88063D0AE9A6A16712B95B40D8E96145F535BBCB1F1615BDD"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Bucrow.dds",
+      "sha256": "B1A6C727E7B165B78DA2066BAEF230A4F2B6751D93B8BFE21B39A328679279E9"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Burudeng.dds",
+      "sha256": "293A635F6AF4EB3B99ECB44857D2C3C188A1238EAF785A4A2A404BEA2AA916C2"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Demian.dds",
+      "sha256": "9C6C5E813D70C65AE2EDE9EC161044FD4D1A817A658E8B89DDEE516AF876FE51"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Fefern.dds",
+      "sha256": "7C6CA3D1EBA9230E79C30EA7E979B737469516C9ECB4C4ECE8DDBC727F1CD5EB"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Flybat.dds",
+      "sha256": "763E1B35C7DDAF83AFFDF11BA2C743F65D72F885B96DD63CC7B77A4A836C4B61"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Gigglebox.dds",
+      "sha256": "6C856CCF87140BF1A84C7BDE22B4B72027BE6053709C4C2F5087C331821EF236"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Greemong.dds",
+      "sha256": "2C812316168D8F49CD919331B030393C4CB6296608C9F0E2DEA443683A626CDC"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Grrr.dds",
+      "sha256": "F8F3E566E515F01701405A96B4FE2CA3B66C907E36B0FE1A864DFEEB386DE999"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Hoppre.dds",
+      "sha256": "AA984995568F0698A947F92CFCC689F9DF018643B1CEEEF54A4DCB9A4B081C2D"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Iren.dds",
+      "sha256": "585F1799FA438CB7B3FFA79806058D83E6574FA6B6EC3ECE31E33A958D2861C1"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Nuttywheel.dds",
+      "sha256": "A5447451746A0B89BB40DF8515BCE378EB9E89EFE27A0CA303CBB53A2D4A6446"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Peakyturtle.dds",
+      "sha256": "9A9A468E317F0884F38546F5CBA74B7CAD7F80F69A0244E8E92AFF3823466991"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Prankster.dds",
+      "sha256": "2FEB4F6258A82ECB4F73940027F2FD23CC9D916DB84B89C1EC9E6E0E1BB1236F"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Risem.dds",
+      "sha256": "279734D7F4A59261E672973E34356C36A08A1D709AE5D53866CE630EF95622F9"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Steamwalker.dds",
+      "sha256": "01EE74F0AF12FE9DDDB9B4DEC70BD4D5CD093F1995FB350EA2E1FB5E388111FC"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Steelknight.dds",
+      "sha256": "4EEF16E33DC54ACE3B33FB799B6EAAA18A3B97C7CAEDD4A8E50F37F4DD3AE917"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Syliaca.dds",
+      "sha256": "AC5AA3F0ECB9C510EED92CFD4ABD673F42B093C2E80B7AEA0F16CF088169A8F9"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Totemia.dds",
+      "sha256": "9B02EC872784795E511803A224C90A8FBBC34ABF7BFC4CB3237823E77346CE49"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Trangfoma.dds",
+      "sha256": "B4F23E44716AB9EEEBC26FB08C75F29E55238ED821A6FE14E9B6B6FBA050C1A2"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Volt.dds",
+      "sha256": "8FA9C12FDBDA4669F727CC4C45A6212384F6F72BC39EEA160D0D8D64D2071926"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Watangka.dds",
+      "sha256": "C47566C51CC54C0CE292AD3EA3E5B868285146C6C026ADA4EAC229DC9D8170E5"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Wheelem.dds",
+      "sha256": "D74E7B67A921CF4B9FE32A0D2153B14B187103F8A9134B3B15AD468998863312"
+    },
+    {
+      "path": "Client/Item/Itm_new_pet_Zombiger.dds",
+      "sha256": "63CB525CBC83340005BE9AC04F5F475954327F85161E638739270C2AB7FEE132"
+    },
+    {
+      "path": "Client/Item/Itm_PetAntiquery.dds",
+      "sha256": "2AA2186C1709F58F68D5005141B69B4E4F4DDE1C14B34EF79A4ECB6F679C9354"
+    },
+    {
+      "path": "Client/Item/Itm_PetBang1.dds",
+      "sha256": "5CB350529606BB0BA5285546747CF0247E819A252703368F107A620E403DA964"
+    },
+    {
+      "path": "Client/Item/Itm_PetBoo.dds",
+      "sha256": "CB8B86398DBCC3553053C55F62917B7CC113E86646EB903D529C0CC6E35218F9"
+    },
+    {
+      "path": "Client/Item/Itm_PetCardpuppet1.dds",
+      "sha256": "ACEDC080FD27F00EEA26AC57B04C80E923DBB115CD481061977B3249BDCED468"
+    },
+    {
+      "path": "Client/Item/Itm_PetDemian.dds",
+      "sha256": "99CD487A268E15C36E6F89B0EE1B3CA27A6D6F1F5879EF890B385AFFFC210E93"
+    },
+    {
+      "path": "Client/Item/Itm_PetDoridoma.dds",
+      "sha256": "07C952B2E12451A9965AD18E12F413CD28573856ADD0A119996D1782CE5CA536"
+    },
+    {
+      "path": "Client/Item/Itm_PetDriller.dds",
+      "sha256": "C560FB1C026425EBC68A3CE1854F0F1969AFBF2BC4D5E1B84574C32420A88068"
+    },
+    {
+      "path": "Client/Item/Itm_petdump.dds",
+      "sha256": "D5A34CAD8C307E8A6272D6C2C507E7E74794B720DBF246DE012E765B10FBAE9C"
+    },
+    {
+      "path": "Client/Item/Itm_PetGlaphan.dds",
+      "sha256": "1F9D043F2EB94E9F5A1404EE30BB0EA047375CA1C68282CEF74014795D656C6C"
+    },
+    {
+      "path": "Client/Item/Itm_PetGongury.dds",
+      "sha256": "6CDBA72CB1C96D250DA249438795CC80A346B3D26F18F3D474C179880A6ABB9F"
+    },
+    {
+      "path": "Client/Item/Itm_PetHobo.dds",
+      "sha256": "CF7D6C62186926D1B4A9315CBFDFC372203D3A75C7DD726CBF65467DE30D6E4A"
+    },
+    {
+      "path": "Client/Item/Itm_PetJackTheHammer.dds",
+      "sha256": "7BA73CB808D145BB1F272642BFEDB9766BE8904CEFC3A5F1AACC808C27F1BB80"
+    },
+    {
+      "path": "Client/Item/Itm_PetKern.dds",
+      "sha256": "724778673A39343C0199466803EC84F851F9E69AF1D222A931F7A13904897969"
+    },
+    {
+      "path": "Client/Item/Itm_PetMothbee.dds",
+      "sha256": "C4CD073C1FA8656627564E076EE86D2C650F8B8A500C76A97CFF7C8562C7662E"
+    },
+    {
+      "path": "Client/Item/Itm_PetMrPumpkin.dds",
+      "sha256": "941160FA421731D3D32FFF151A88F411AAEC2C654DCD84FFA48A47E2FE827ECE"
+    },
+    {
+      "path": "Client/Item/Itm_PetMuffrin.dds",
+      "sha256": "31DFBD5C0059D4C336B1DCEC1B48B26DDC9ABB8A0E5D4C73352BEA0741CBE7F8"
+    },
+    {
+      "path": "Client/Item/Itm_PetMushpang.dds",
+      "sha256": "8BCD736C6F3FA77F1F5305BCF9660D85BFDFA11D1EBFBAE37786A04E50F5E8F0"
+    },
+    {
+      "path": "Client/Item/Itm_PetMushPoie.dds",
+      "sha256": "304C0DABADF4386568D0DBEAC1F567461C59FEBE1A875C3E59FD168B044F3318"
+    },
+    {
+      "path": "Client/Item/Itm_PetNautrepy.dds",
+      "sha256": "2BC6A8EAC07A345160F21BCFB50F5C8D8702B00FEF5437156DFD84D079340C79"
+    },
+    {
+      "path": "Client/Item/Itm_PetNyangNyang.dds",
+      "sha256": "33976323E8209F0857DF396E1D3809D36A98E58E2EB68E06DCE06D2D80C45E7A"
+    },
+    {
+      "path": "Client/Item/Itm_PetPopCrank.dds",
+      "sha256": "F2DEDB31810633F8A0896BCAC01E5BD8D46A7F236480BC9A3730DB05F2031462"
+    },
+    {
+      "path": "Client/Item/Itm_PetPukePuke.dds",
+      "sha256": "D9FB05271B97A2153E5D2A0936B335E4275C0DD0FFBFBD1660DC6724F7A20FA4"
+    },
+    {
+      "path": "Client/Item/Itm_PetRockMuscle.dds",
+      "sha256": "846B718A3752540FA942A97D1C2BBACB9BAAC83226BAD0604A530EE420FFF19F"
+    },
+    {
+      "path": "Client/Item/Itm_PetShuhamma.dds",
+      "sha256": "F6F67BA4CB1F9198BAAA2E00338A4539E76F1881F98D15F11AAE5E2148CE41BA"
+    },
+    {
+      "path": "Client/Item/Itm_PetWagsaac.dds",
+      "sha256": "11AAF63D85110DDD572CAD7226B967407B5E995B82F7776F20A844087E44031D"
+    },
+    {
+      "path": "Client/Item/itm_RidRidBoaRCloud02.dds",
+      "sha256": "D7017B20E155C2F1AB8156255783FD499D6E8680980AD49C97E7671D4822F4F2"
+    },
+    {
+      "path": "Client/Model/Ctrl_GenGhost.o3d",
+      "sha256": "8E6205106B6BF72F31D358058531C8A9A990D8FEA92A5A8A3314B7B0B756D015"
+    },
+    {
+      "path": "Client/Model/Item_RidRidBoaRCloud02.o3d",
+      "sha256": "9A8FBBC2E7A6E45F9FE49B8EDC6930A6E970510D5539F804A258AA02911D7148"
+    },
+    {
+      "path": "Client/Model/Part_fCloBaseball01Cap.o3d",
+      "sha256": "EBCD6983FD21E4C2997F5A76D1BF1C8340BBC86A0C9C4E533FA9FAA357CF921D"
+    },
+    {
+      "path": "Client/Model/Part_fCloBaseball01Foot.o3d",
+      "sha256": "D34783AFCD90D7C01E4D146BBD2A5ABA80E582C9FE0CFAA461BFD08AFBE42DCC"
+    },
+    {
+      "path": "Client/Model/Part_fCloBaseball01Hand.o3d",
+      "sha256": "6BCD7ADA80A4FA8DC5222B611042AF805FCD12BA7B4AA42CC56D93B274BD4AD3"
+    },
+    {
+      "path": "Client/Model/Part_fCloBaseball01Upper.o3d",
+      "sha256": "2538DEB7B3789BCB87DBDAC8955B8F42B54EF160FB6EC8EF3B59749DBDAFED3C"
+    },
+    {
+      "path": "Client/Model/Part_mCloBaseball01Cap.o3d",
+      "sha256": "CB2C155C7AABD49D61A46E24A8E4FEADCA4C58E840E3AB5C9C5CED91DB508774"
+    },
+    {
+      "path": "Client/Model/Part_mCloBaseball01Foot.o3d",
+      "sha256": "9B5818D768F52622390509A281736921EE36A3F8BD9EF4DDF1FD4C52A3402857"
+    },
+    {
+      "path": "Client/Model/Part_mCloBaseball01Hand.o3d",
+      "sha256": "4CB3FC73E606FF810B017D769A54EFD3FA55D658E1917EDAC061C00290BF7408"
+    },
+    {
+      "path": "Client/Model/Part_mCloBaseball01Upper.o3d",
+      "sha256": "C08F5003BFB39D4BED2F147E40E9827580E909107CE5C66CE6B92EBB09836942"
+    },
+    {
+      "path": "Client/Model/Texture/Ctrl_GenGhost.dds",
+      "sha256": "46A637B1FEE899295E6AD11CE43A06EE693620EE8BF75450CB9101E2F2EE3EEF"
+    },
+    {
+      "path": "Client/Model/Texture/Item_RidRidBoaRCloud02.dds",
+      "sha256": "02BB9E687C00B647F64CB326B11C92F9B16FC86F4973AADA2AC3366A6A818991"
+    },
+    {
+      "path": "Client/Model/Texture/Part_fCloBaseball01Cap.dds",
+      "sha256": "22943CD5D2AACBDA7903BE3E0985407C27278B1E4697A716A1B3F346A0C03F2B"
+    },
+    {
+      "path": "Client/Model/Texture/Part_fCloBaseball01Foot.dds",
+      "sha256": "7747F3171358525068C3028F1A7118A03D73C0456D480957FF18A95C911B4674"
+    },
+    {
+      "path": "Client/Model/Texture/Part_fCloBaseball01Hand.dds",
+      "sha256": "44EC1158B44BB2EBF7A041E8F05C2C96490C6B782B7403ED987F9F5ED01833AA"
+    },
+    {
+      "path": "Client/Model/Texture/Part_fCloBaseball01Upper.dds",
+      "sha256": "443BF03EA35303F73F94BA1C279500CD4B48F2133072222BB43C22FF97C19F3A"
+    },
+    {
+      "path": "Client/Model/Texture/Part_mCloBaseball01Cap.dds",
+      "sha256": "157A23FB415FEADDD5269DE2070AF70D652CC45DCD455CB0B0ADE6AF1AE88863"
+    },
+    {
+      "path": "Client/Model/Texture/Part_mCloBaseball01Foot.dds",
+      "sha256": "056EA859F29A8132DBB018C9607F4D20454C5A17C0AD798536AACAFA907EFB79"
+    },
+    {
+      "path": "Client/Model/Texture/Part_mCloBaseball01Hand.dds",
+      "sha256": "810E36E235C9860F414889E8710C711D2B56059728D5E46FFC2F198FFADFAC3C"
+    },
+    {
+      "path": "Client/Model/Texture/Part_mCloBaseball01Upper.dds",
+      "sha256": "9C38BF8FC209C463B660832FF44BD2A2AB440D87550789F6F225E3DE398619AD"
+    },
+    {
+      "path": "Client/Model/TextureLow/Ctrl_GenGhost.dds",
+      "sha256": "46A637B1FEE899295E6AD11CE43A06EE693620EE8BF75450CB9101E2F2EE3EEF"
+    },
+    {
+      "path": "Client/Model/TextureMid/Ctrl_GenGhost.dds",
+      "sha256": "46A637B1FEE899295E6AD11CE43A06EE693620EE8BF75450CB9101E2F2EE3EEF"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatChat.BMP",
+      "sha256": "D6F9BF321BA7C3C5235B0088F1757064A309B4A3FF4E4AC37DC482832A2AAA52"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatEvent.BMP",
+      "sha256": "5785958A2552195FE9CE61913483562E691258510FF6E7936F017894E2DB3F27"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatFilter.BMP",
+      "sha256": "16AB8E43627121D30EAD4E9127F511F6573BB4B9DC6753BBDDE1A90404F11206"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatGuild.BMP",
+      "sha256": "0F3463A1EE13E9E352C1166E2AAC7DA732B6A8BD4D3766D61BE9AEA3A0B254C1"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatLock.BMP",
+      "sha256": "7A0DE6987A2DC80A7D0A995860177F9D4E195D1A77ED1CB57BEC871411CFFA97"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatShout.BMP",
+      "sha256": "15847873E1E3BCEBB8CB0FC76ABBC6CB5DF7E25D3DE9B1850D497E31C67D8180"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatSystem.bmp",
+      "sha256": "6383F4104794AF056FA126D559317683DFEC6A99EF66FBDD503087EAE4CF7969"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatTroupe.BMP",
+      "sha256": "69F5D757EA7A468B793838997F1063654F46800B846503DF406FEE57B8C2B6BD"
+    },
+    {
+      "path": "Client/Theme/Default/ButtChatWhisper.BMP",
+      "sha256": "0114441E029205E8CFA4E81693BD1BB7DF0B2ADF3CE769A09E7241EB45F1B554"
+    },
+    {
+      "path": "Client/Theme/Default/ButtWndExit.tga",
+      "sha256": "70EC199FC3A2C7DD39790A0FCCBF2506DD82634511AB445AFD387F80A16C7BE2"
+    },
+    {
+      "path": "Client/Theme/Default/ButtWndHelp.tga",
+      "sha256": "53B40B687FCCFDD0FD81F1E2D2FC7AF096729581F913BBA0BB9A3D4D3096DBE5"
+    },
+    {
+      "path": "Client/Theme/Default/ButtWndLock.tga",
+      "sha256": "EF6FFF38AB76A85AF995767C46E66670047EA0E0AD28F5227A5FA6D2EBCECDD4"
+    },
+    {
+      "path": "Client/Theme/Default/ButtWndMax.tga",
+      "sha256": "27B79C096D84C4645902637E78586ABEB64D850BAEDCEF30BADDA7662C529B66"
+    },
+    {
+      "path": "Client/Theme/Default/ButtWndMin.tga",
+      "sha256": "E860CD6D5933DDF714866A8092D0F3AC845B9215B1FF23C90C7F4E958341DC92"
+    },
+    {
+      "path": "Client/Theme/Default/WndChatEdit00_1.tga",
+      "sha256": "69A82B2005F1D95126708471784BD3D537917B85762C8BCD92B02608DC5182B1"
+    },
+    {
+      "path": "Client/Theme/Default/WndChatEdit01.tga",
+      "sha256": "E56D2F061CD0F7CCACB7E13369A717F7C87862C1E016EC387B6FFE292B7239F3"
+    },
+    {
+      "path": "Client/Theme/Default/WndChatEdit02.tga",
+      "sha256": "BE040BEDAD143647E77A0FBB560D659672E1BF1DA2C299C397FED6FF7D1BA84F"
+    },
+    {
+      "path": "Client/Theme/Default/WndEditTile00.tga",
+      "sha256": "F7A62A76840D94FCF55424CB0BFCF89789D6D60D3C4AC0FCAC7E5215C6D0913B"
+    },
+    {
+      "path": "Client/Theme/Default/WndExInventoryEquipTopV5.tga",
+      "sha256": "8B6D012A2C5D1D810816E0072404C2AFB19E52CA9EFC86587BE500CC1AD48091"
+    },
+    {
+      "path": "Client/Theme/Default/WndInventoryEquipInteriorV5.tga",
+      "sha256": "577F7355CEF3D731D81BFE9C1DF7C0BF6C5EB4C378AB74D9D8C0BBB72BA1B2C0"
+    },
+    {
+      "path": "Client/Theme/Default/WndTile308.tga",
+      "sha256": "AE074D24F22CB872FFE8A791BB8BB749C49B1C8094FE3AF78EB428B0082911C7"
+    },
+    {
+      "path": "Server/Resource/character-etc.inc",
+      "sha256": "5C74827A45224391174412259E306902EC0D6F56F837C01F8FC57505B628D2D1"
+    },
+    {
+      "path": "Server/Resource/character-school.inc",
+      "sha256": "4D3C15D905544843182E2088D1A1413C8F5637C9135E4F6BFFD30A609F35DAD2"
+    },
+    {
+      "path": "Server/Resource/character.inc",
+      "sha256": "60A5D18047D1EEB011D28A6201366557E79D9244A998EEAD7836AFBABFE6EF4C"
+    },
+    {
+      "path": "Server/Resource/Constant.inc",
+      "sha256": "B114A79C0F4CB106FE483767C30CF59C83BE96688649EFEB7A411D17A9EA58A6"
+    },
+    {
+      "path": "Server/Resource/define.h",
+      "sha256": "E8C331E16C07F5A0B8ED271BBB983E7364034D98FA7C77ED49D12DD39F3966AD"
+    },
+    {
+      "path": "Server/Resource/defineAttribute.h",
+      "sha256": "8D473D916550EF89060F0B2434585B17CAE0D25DD2D852EFCD22E07CE07583F2"
+    },
+    {
+      "path": "Server/Resource/defineEvent.h",
+      "sha256": "E105DBAA03A5D4C1CF1F604099EB269C2C092E41C846D4F1495563E7A1A8F9D6"
+    },
+    {
+      "path": "Server/Resource/defineItem.h",
+      "sha256": "006A736C9C966F0DD6AC5EDF466226DD128931DBC8509C9FBD95E8CBE2259335"
+    },
+    {
+      "path": "Server/Resource/defineItemkind.h",
+      "sha256": "B7EA525AB2C15118A3B6494A6614EDBF0D5AC8A4023C4B6D5D84B15BA4FCE76B"
+    },
+    {
+      "path": "Server/Resource/defineJob.h",
+      "sha256": "3FBBAC26128913BEE3E0733ED427F035581C34EB4ABA6431AEEF80F0D390AFB0"
+    },
+    {
+      "path": "Server/Resource/defineNeuz.h",
+      "sha256": "E09439F26AACE8A3AB5A85AC6AD6BBDA993787D1F70F5DE15EB059DF0612C4FE"
+    },
+    {
+      "path": "Server/Resource/defineObj.h",
+      "sha256": "C893B100D9A7190C7FA123B2E4DD5FCCCE2DAC630F185891E4F6F66B60CA0FF8"
+    },
+    {
+      "path": "Server/Resource/definequest.h",
+      "sha256": "624CA7C86CCE937892F86A81491444385BA4FD3F0EA08E1F21F218A68001AB60"
+    },
+    {
+      "path": "Server/Resource/defineSkill.h",
+      "sha256": "C5CD4DEA4BB8A64F5DD6A662D612AF9CC9FB9715886E327B1436B0938A390B79"
+    },
+    {
+      "path": "Server/Resource/defineSound.h",
+      "sha256": "33FC3B903AABE9CF8FB3FF9AC26AAA44A0A9D1BCFFC505C7A0C2EB20D0692B99"
+    },
+    {
+      "path": "Server/Resource/defineText.h",
+      "sha256": "7701E844C15AC9620E16227D1EFA288BC5530FCE421B51E507A58E2E1EE458F1"
+    },
+    {
+      "path": "Server/Resource/defineWorld.h",
+      "sha256": "074C208F90213C61B14B0E068A38FA8488EE5BEF343C0E9BE07300043EAF5289"
+    },
+    {
+      "path": "Server/Resource/etc.inc",
+      "sha256": "9031291E2D08DCB0ECF27385027E39F911AF3FF0975DDD9B3B093525BC169CAA"
+    },
+    {
+      "path": "Server/Resource/expTable.inc",
+      "sha256": "FD827C48AD77DC58F52C51C0F30B5E04254C91D0E17A73EB5DD73D5E5B52ED16"
+    },
+    {
+      "path": "Server/Resource/filter_CHI.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Server/Resource/filter_ENG.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Server/Resource/filter_JAP.inc",
+      "sha256": "98F1617023308F481C7F7669FF4A9461DF936AA5350F70CB9F44C15C2411834D"
+    },
+    {
+      "path": "Server/Resource/filter_KOR.inc",
+      "sha256": "48951B3CDCC8E65A686B919FAC5909FC047FAE8BF042863D4F7C761ABD63460C"
+    },
+    {
+      "path": "Server/Resource/filter_THA.inc",
+      "sha256": "6988D239DA07C157A99B2505EAF527428EA8A650A25F2A8EE9DA65E1B031ABC2"
+    },
+    {
+      "path": "Server/Resource/filter_TWN.inc",
+      "sha256": "1326C1A143332F0A1F90C8C6749B15C54B466AC4AE5385C8BF0E793469235DCB"
+    },
+    {
+      "path": "Server/Resource/filter.inc",
+      "sha256": "48951B3CDCC8E65A686B919FAC5909FC047FAE8BF042863D4F7C761ABD63460C"
+    },
+    {
+      "path": "Server/Resource/InvalidName_CHI.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Server/Resource/InvalidName_ENG.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Server/Resource/InvalidName_JAP.inc",
+      "sha256": "4B291B833AA7B31D60E4162C0FED5FF5FF566BC286DC11390453A4A8AE858B18"
+    },
+    {
+      "path": "Server/Resource/InvalidName_KOR.inc",
+      "sha256": "A10F0DF86EBF26CB27A8D8467172F6028E7F7267CC81A248CBD0D8C0BBCA26DC"
+    },
+    {
+      "path": "Server/Resource/InvalidName_THA.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Server/Resource/InvalidName_TWN.inc",
+      "sha256": "64F65F6C21EA67D084F9F57BEEFDECBAE2FCBB97EAE48CB6A8682BFAF18B84C4"
+    },
+    {
+      "path": "Server/Resource/InvalidName.inc",
+      "sha256": "92C131A3C614E2E608AA9DD9B2E18013C4F6B808BC3E2988A577C2FDFCA22287"
+    },
+    {
+      "path": "Server/Resource/jobItem.inc",
+      "sha256": "EDB05505C678CEF278666299D73A38DA64A4AA48E194685A394FFAD1CA41B45C"
+    },
+    {
+      "path": "Server/Resource/lang.h",
+      "sha256": "A285C1DF3A7771C2463C94359E55A4071FA9F20F32B1C31A5630B89A4CB7B7D7"
+    },
+    {
+      "path": "Server/Resource/Masquerade.prj",
+      "sha256": "074DD2B82421B321DE465EF0F2FFA9A3791241D8A248FA449BF913FDEE8E992E"
+    },
+    {
+      "path": "Server/Resource/mdlDyna.inc",
+      "sha256": "C2210F82C70E605EE8E047A8FF23C42825FFD8D8E0FC03516113741C2929F018"
+    },
+    {
+      "path": "Server/Resource/mdlObj.inc",
+      "sha256": "11723144D867A195850DFEE5D306A85D13CC3BAEE7F4C0ADD4327C5767F35F01"
+    },
+    {
+      "path": "Server/Resource/propCtrl.txt",
+      "sha256": "04DDB978F43618B41D8A62A983C493053A19B9BE745D286BC27956AD11B6DD27"
+    },
+    {
+      "path": "Server/Resource/propDropEvent.inc",
+      "sha256": "3A4236FCC416D2C3AA5307226B09078A75A602D17E81BDFE3D4800010D87D335"
+    },
+    {
+      "path": "Server/Resource/propGuildQuest.inc",
+      "sha256": "C4A463B5EEB1772F53B3A2C56888C59F3753DB8A1EC32CDB5D10281833C18F39"
+    },
+    {
+      "path": "Server/Resource/propItem.txt",
+      "sha256": "04C2123186F5F1150D9AC38BB08C5C132E6AAC54DF792FCEB107196CD7F9F192"
+    },
+    {
+      "path": "Server/Resource/propItemEtc.inc",
+      "sha256": "07D45F8EB5C69F0C87029704DE1532E73B28583F843F9CEF37F4FF49C1B21EE1"
+    },
+    {
+      "path": "Server/Resource/propJob.inc",
+      "sha256": "ED3CA23AD748739A92FD0474ED14DCF17A5E24350D27BBF96D2A75F00E4854A1"
+    },
+    {
+      "path": "Server/Resource/propKarma.txt",
+      "sha256": "2794B4D3FF459745553D99B7B56A2817C33F39F3A8284324CB9D0EBC344885D8"
+    },
+    {
+      "path": "Server/Resource/propMotion.txt",
+      "sha256": "2D93A64A4773032ABF504139A5BF45EEF9CE2BA4D33CD7F455A2B085387C4F32"
+    },
+    {
+      "path": "Server/Resource/propMover.txt",
+      "sha256": "D1D175C309B6FBAE5FBDFD744CB4F921B340BDB22B0B1F00ED2195934C1EF112"
+    },
+    {
+      "path": "Server/Resource/propMoverEx.inc",
+      "sha256": "83242480B754108F8FD3A8480A5877C78CEB5683AE9F51AE9DF4A6CC5A1D88D0"
+    },
+    {
+      "path": "Server/Resource/propObj.csv",
+      "sha256": "159844FC721D5C3A9E5D46560287D1EB5858AB113C5B7B70BBF40BD2FDA721C0"
+    },
+    {
+      "path": "Server/Resource/propPackItem.inc",
+      "sha256": "A433B28609507D35F7C585DEF98C46F6CE7374A182369A889B5B421578C2BB21"
+    },
+    {
+      "path": "Server/Resource/PropQuest-DungeonandPK.inc",
+      "sha256": "16915B6A04635E515AB6C0647A46438736E5B883378220D9C5A76CBCD8343772"
+    },
+    {
+      "path": "Server/Resource/propQuest-RequestBox.inc",
+      "sha256": "79C50AE3284BDB1E9D1A8779B0C6B00B383B570C8815AC96A15D428D66FF7092"
+    },
+    {
+      "path": "Server/Resource/PropQuest-RequestBox2.inc",
+      "sha256": "A7ED23AD543039C326AC331D4C578A4C1A8E191C3E19BAB3BE03F82A0E6445D3"
+    },
+    {
+      "path": "Server/Resource/propQuest-Scenario.inc",
+      "sha256": "CC763BED63830DEB57609B5AA75B2B9406F7C22D32176B9DEB30BD74A07E9A89"
+    },
+    {
+      "path": "Server/Resource/propQuest.inc",
+      "sha256": "7B66AC0BB3D056401124D19D38C90AA82FD7BE59B6530D88F249D098CDF16D27"
+    },
+    {
+      "path": "Server/Resource/propSkill.txt",
+      "sha256": "94266212EF0805D83643CBE8156FC923F1E9A8F3B63123BC9A378425200C0221"
+    },
+    {
+      "path": "Server/Resource/propSkillAdd.csv",
+      "sha256": "5A38A91B3075B5BB6D194C49BB9B43A0374C2458FDB5713DEF3B9E1DBA2ED87F"
+    },
+    {
+      "path": "Server/Resource/propTroupeSkill.txt",
+      "sha256": "9BBA82362FE55BC5BAF21B4C4C312B06D648359EA791966D3E1453EAE1A7781C"
+    },
+    {
+      "path": "Server/Resource/ResData.h",
+      "sha256": "258859061600E98239C5AB9D4279FEAE40578D4149B5C4A5393B53783C5C7C93"
+    },
+    {
+      "path": "Server/Resource/resdata.inc",
+      "sha256": "750DD1F27753C6E9712DB052CCA6515D49F394C149F6CD931929AA429EA5C9A6"
+    },
+    {
+      "path": "Server/Resource/school.txt",
+      "sha256": "EC37C3FADEF0BAA7C67EC1CF454A987AE71E93F003A1D8FAA7F0AAD198C316A9"
+    },
+    {
+      "path": "Server/Resource/Terrain.inc",
+      "sha256": "6C7EF3DD2C34C4E218F61BE4E9A1C8512EA22CC96A00A0987B99BE55D7AE4B30"
+    },
+    {
+      "path": "Server/Resource/textClient.inc",
+      "sha256": "3EFE0D0A0615D0D0237F164FB712E82587CC275818E0134EE91AD0368FDB243B"
+    },
+    {
+      "path": "Server/Resource/textEmotion.txt",
+      "sha256": "68789E7317AD7D29E656D6B028528A86E6302B885ABE28E2894FF5C3745E7C88"
+    },
+    {
+      "path": "Server/Resource/WndStyle.h",
+      "sha256": "A703476CD891021ECB248FDB9AD2E4D46A46F677FD030A8471C32F455B4D5565"
+    },
+    {
+      "path": "Server/Resource/wordToolTip.inc",
+      "sha256": "6D615DFA3649DBEB3664FCBD8CAD95E7C39235E64D941C5DB9DC1A67BC452188"
+    },
+    {
+      "path": "Server/Resource/World.inc",
+      "sha256": "EAC3490CD46C7C6A296841C4FB941281ABF3F5C519DB8B9F6F9D8EA8525E7D9E"
+    },
+    {
+      "path": "Server/Resource/Model/Ctrl_GenGhost.o3d",
+      "sha256": "8E6205106B6BF72F31D358058531C8A9A990D8FEA92A5A8A3314B7B0B756D015"
+    },
+    {
+      "path": "Client/CoreJson/manifest.json",
+      "sha256": "A0FC996C54BF963F4CB5108BE2D46C3BE55CCC64F7C9738986F7F96E2D6FB352"
+    },
+    {
+      "path": "Client/CoreJson/propItem.txt.runtime.json",
+      "sha256": "0610C334A48530F08B6D270656E4D8D719FF86131BCF452B8FF3CEB9DB60B955"
+    },
+    {
+      "path": "Client/CoreJson/propMover.txt.runtime.json",
+      "sha256": "A1AA16E8267D064BB96D246D4B4CB0CFE49008FCE482BA2E73D97CFD6B217E50"
+    },
+    {
+      "path": "Client/CoreJson/propSkill.txt.runtime.json",
+      "sha256": "DE4EA98DAD5F50337152A38FD8B9691A56CADF0C529AF1B4BCE19EA1DFA52341"
+    },
+    {
+      "path": "Client/CoreJson/propSkillAdd.csv.runtime.json",
+      "sha256": "8C2E0DC8433D3D112E9C6610CB10576C7ADAA2A2041BEF77C530BF90C3BF0A58"
+    },
+    {
+      "path": "Server/Resource/CoreJson/manifest.json",
+      "sha256": "A0FC996C54BF963F4CB5108BE2D46C3BE55CCC64F7C9738986F7F96E2D6FB352"
+    },
+    {
+      "path": "Server/Resource/CoreJson/propItem.txt.runtime.json",
+      "sha256": "0610C334A48530F08B6D270656E4D8D719FF86131BCF452B8FF3CEB9DB60B955"
+    },
+    {
+      "path": "Server/Resource/CoreJson/propMover.txt.runtime.json",
+      "sha256": "A1AA16E8267D064BB96D246D4B4CB0CFE49008FCE482BA2E73D97CFD6B217E50"
+    },
+    {
+      "path": "Server/Resource/CoreJson/propSkill.txt.runtime.json",
+      "sha256": "DE4EA98DAD5F50337152A38FD8B9691A56CADF0C529AF1B4BCE19EA1DFA52341"
+    },
+    {
+      "path": "Server/Resource/CoreJson/propSkillAdd.csv.runtime.json",
+      "sha256": "8C2E0DC8433D3D112E9C6610CB10576C7ADAA2A2041BEF77C530BF90C3BF0A58"
+    },
+    {
+      "path": "Client/Neuz.exe",
+      "sha256": "95961A07FCB336B2A78AD5072357A861573735A966A9E416646FDC6379C894C6"
+    },
+    {
+      "path": "Client/resdata.inc",
+      "sha256": "24BE9846DCD091DFB833E55B8352316A9A773A4EAF27944D5CAE208E450488FC"
+    },
+    {
+      "path": "Client/ResData.h",
+      "sha256": "0D7EB7FD5E209FE7A7C10BFD7C86F90B4A565AEA8969E3A2FA9A0301B385F8CA"
+    },
+    {
+      "path": "Server/Resource/WorldServer.exe",
+      "sha256": "BF17B975C3E9D08526B0F8DB973D337B262F8BFB8FED72CD8CD6B42BA58F39F2"
+    },
+    {
+      "path": "Server/Resource/DatabaseServer.exe",
+      "sha256": "352CCAB60A9798D80FDF7335B466AC7E5CFE97DB7F5E2739B593D170F3085399"
+    }
+  ]
+}
