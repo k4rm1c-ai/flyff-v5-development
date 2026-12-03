@@ -1,0 +1,1989 @@
+{
+  "schema": "flyff-missing-wav-source-audit-v1",
+  "scope": "static source mentions; comments and inactive branches may count",
+  "loader": "Neuz loads Client/sound.inc at startup; DirectSound resolves Sound/<filename> when Play(id) executes",
+  "counts": {
+    "missing_nonempty_wav_mappings": 328,
+    "with_direct_source_mention": 0,
+    "with_client_resource_mention": 4,
+    "without_source_or_resource_mention": 324
+  },
+  "entries": [
+    {
+      "symbol": "SND_INF_EQUIPWEAPON",
+      "filename": "InfEqujpWeapon.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_ITEM_GNEATFOOD",
+      "filename": "ItemGnEatFood.wav",
+      "source_files": [],
+      "client_resource_files": [
+        "propItem.txt"
+      ]
+    },
+    {
+      "symbol": "SND_NPC_AIBATTATK2",
+      "filename": "NpcAibattAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_AIBATTDIE2",
+      "filename": "NpcAibattDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ANTIQUERYDMGDIE1",
+      "filename": "NpcAntiqueryDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ANTIQUERYDMGFLY1",
+      "filename": "NpcAntiqueryDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ANTIQUERYDMGLIVE1",
+      "filename": "NpcAntiqueryDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ANTIQUERYGROOGY1",
+      "filename": "NpcAntiqueryGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BANGDIE2",
+      "filename": "NpcBangDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BANGIDLE2",
+      "filename": "NpcBangIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BASQUEDIE2",
+      "filename": "NpcBasqueDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BASQUEIDLE2",
+      "filename": "NpcBasqueIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BOODMGDIE1",
+      "filename": "NpcBooDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BOODMGFLY1",
+      "filename": "NpcBooDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BOODMGLIVE1",
+      "filename": "NpcBooDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BOOGROOGY1",
+      "filename": "NpcBooGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUCROWDMGDIE1",
+      "filename": "NpcBuCrowDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUCROWDMGFLY1",
+      "filename": "NpcBuCrowDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUCROWDMGLIVE1",
+      "filename": "NpcBuCrowDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUCROWGROOGY1",
+      "filename": "NpcBuCrowGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFATK1",
+      "filename": "NpcBuffAtk.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFATK2",
+      "filename": "NpcBuffAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFDIE1",
+      "filename": "NpcBuffDie.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFDIE2",
+      "filename": "NpcBuffDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFIDLE1",
+      "filename": "NpcBuffIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUFFIDLE2",
+      "filename": "NpcBuffIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTATK1",
+      "filename": "NpcBuketfootAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTATK2",
+      "filename": "NpcBuketfootAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDIE1",
+      "filename": "NpcBuketfootDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDMG1",
+      "filename": "NpcBuketfootDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDMG2",
+      "filename": "NpcBuketfootDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDMGDIE1",
+      "filename": "NpcBuketfootDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDMGFLY1",
+      "filename": "NpcBuketfootDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTDMGLIVE1",
+      "filename": "NpcBuketfootDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTGROOGY1",
+      "filename": "NpcBuketfootGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BUKETFOOTIDLE1",
+      "filename": "NpcBuketfootIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDATK1",
+      "filename": "NpcBurnBirdAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDATK2",
+      "filename": "NpcBurnBirdAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDIE1",
+      "filename": "NpcBurnBirdDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDMG1",
+      "filename": "NpcBurnBirdDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDMG2",
+      "filename": "NpcBurnBirdDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDMGDIE1",
+      "filename": "NpcBurnBirdDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDMGFLY1",
+      "filename": "NpcBurnBirdDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDDMGLIVE1",
+      "filename": "NpcBurnBirdDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDGROOGY1",
+      "filename": "NpcBurnBirdGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURNBIRDIDLE1",
+      "filename": "NpcBurnBirdIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURUDENGATK2",
+      "filename": "NpcBurudengAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURUDENGDIE2",
+      "filename": "NpcBurudengDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_BURUDENGIDLE2",
+      "filename": "NpcBurudengIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CARDPUPPETATK2",
+      "filename": "NpcCardpuppetAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CARDPUPPETDIE2",
+      "filename": "NpcCardpuppetDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CARDPUPPETIDLE2",
+      "filename": "NpcCardpuppetIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CARRIERBOMBGROOGY1",
+      "filename": "NpcCarrierbombGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARATK1",
+      "filename": "NpcCircusBearAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARATK2",
+      "filename": "NpcCircusBearAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDIE1",
+      "filename": "NpcCircusBearDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDMG1",
+      "filename": "NpcCircusBearDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDMG2",
+      "filename": "NpcCircusBearDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDMGDIE1",
+      "filename": "NpcCircusBearDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDMGFLY1",
+      "filename": "NpcCircusBearDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARDMGLIVE1",
+      "filename": "NpcCircusBearDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARGROOGY1",
+      "filename": "NpcCircusBearGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CIRCUSBEARIDLE1",
+      "filename": "NpcCircusBearIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLATK1",
+      "filename": "NpcClawdollAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLATK2",
+      "filename": "NpcClawdollAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDIE1",
+      "filename": "NpcClawdollDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDMG1",
+      "filename": "NpcClawdollDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDMG2",
+      "filename": "NpcClawdollDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDMGDIE1",
+      "filename": "NpcClawdollDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDMGFLY1",
+      "filename": "NpcClawdollDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLDMGLIVE1",
+      "filename": "NpcClawdollDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLGROOGY1",
+      "filename": "NpcClawdollGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CLAWDOLLIDLE1",
+      "filename": "NpcClawdollIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_CRANEMACHINERYGROOGY1",
+      "filename": "NpcCraneMachineryGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DEMIANDIE2",
+      "filename": "NpcDemianDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DEMIANIDLE2",
+      "filename": "NpcDemianIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DORIDOMADIE2",
+      "filename": "NpcDoridomaDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DORIDOMAIDLE2",
+      "filename": "NpcDoridomaIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DRILLERGROOGY1",
+      "filename": "NpcDrillerGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DUMBBULLGROOGY1",
+      "filename": "NpcDumbBullGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DUMPDMGDIE1",
+      "filename": "NpcDumpDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DUMPDMGFLY1",
+      "filename": "NpcDumpDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DUMPDMGLIVE1",
+      "filename": "NpcDumpDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_DUMPGROOGY1",
+      "filename": "NpcDumpGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ELDERGUARDGROOGY1",
+      "filename": "NpcElderguardGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERATK1",
+      "filename": "NpcEronsCatcherAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERATK2",
+      "filename": "NpcEronsCatcherAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERDMGDIE1",
+      "filename": "NpcEronsCatcherDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERDMGFLY1",
+      "filename": "NpcEronsCatcherDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERDMGLIVE1",
+      "filename": "NpcEronsCatcherDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ERONSCATCHERGROOGY1",
+      "filename": "NpcEronsCatcherGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FEFERNATK2",
+      "filename": "NpcFefernAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FEFERNDIE2",
+      "filename": "NpcFefernDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FEFERNIDLE2",
+      "filename": "NpcFefernIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FLBYRIGENGROOGY1",
+      "filename": "NpcFlbyrigenGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FLYBATDMGDIE1",
+      "filename": "NpcFlybatDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FLYBATDMGFLY1",
+      "filename": "NpcFlybatDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FLYBATDMGLIVE1",
+      "filename": "NpcFlybatDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FLYBATGROOGY1",
+      "filename": "NpcFlybatGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTATK1",
+      "filename": "NpcFroziestAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTATK2",
+      "filename": "NpcFroziestAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDIE1",
+      "filename": "NpcFroziestDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDMG1",
+      "filename": "NpcFroziestDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDMG2",
+      "filename": "NpcFroziestDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDMGDIE1",
+      "filename": "NpcFroziestDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDMGFLY1",
+      "filename": "NpcFroziestDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTDMGLIVE1",
+      "filename": "NpcFroziestDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTGROOGY1",
+      "filename": "NpcFroziestGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_FROZIESTIDLE1",
+      "filename": "NpcFroziestIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GARBAGEPIDERGROOGY1",
+      "filename": "NpcGarbagepiderGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GLAPHANDMGDIE1",
+      "filename": "NpcGlaphanDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GLAPHANDMGFLY1",
+      "filename": "NpcGlaphanDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GLAPHANDMGLIVE1",
+      "filename": "NpcGlaphanDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GLAPHANGROOGY1",
+      "filename": "NpcGlaphanGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GONGURYDMGDIE1",
+      "filename": "NpcGonguryDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GONGURYDMGFLY1",
+      "filename": "NpcGonguryDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GONGURYDMGLIVE1",
+      "filename": "NpcGonguryDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GONGURYGROOGY1",
+      "filename": "NpcGonguryGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GREEMONGGROOGY1",
+      "filename": "NpcGreemongGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GRRRDMGDIE1",
+      "filename": "NpcGrrrDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GRRRDMGFLY1",
+      "filename": "NpcGrrrDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GRRRDMGLIVE1",
+      "filename": "NpcGrrrDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_GRRRGROOGY1",
+      "filename": "NpcGrrrGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_HOBOGROOGY1",
+      "filename": "NpcHoboGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_HOPPREDMGDIE1",
+      "filename": "NpcHoppreDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_HOPPREDMGFLY1",
+      "filename": "NpcHoppreDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_HOPPREDMGLIVE1",
+      "filename": "NpcHoppreDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_HOPPREGROOGY1",
+      "filename": "NpcHoppreGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_IRENDMGDIE1",
+      "filename": "NpcIrenDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_IRENDMGFLY1",
+      "filename": "NpcIrenDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_IRENDMGLIVE1",
+      "filename": "NpcIrenDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_IRENGROOGY1",
+      "filename": "NpcIrenGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_JACKTHEHAMMERGROOGY1",
+      "filename": "NpcJackTheHammerGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_KERNDMGDIE1",
+      "filename": "NpcKernDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_KERNDMGFLY1",
+      "filename": "NpcKernDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_KERNDMGLIVE1",
+      "filename": "NpcKernDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_KERNGROOGY1",
+      "filename": "NpcKernGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LAWOLFATK2",
+      "filename": "NpcLawolfAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LEYENAGROOGY1",
+      "filename": "NpcLeyenaGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LUIADMGDIE1",
+      "filename": "NpcLuiaDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LUIADMGFLY1",
+      "filename": "NpcLuiaDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LUIADMGLIVE1",
+      "filename": "NpcLuiaDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_LUIAGROOGY1",
+      "filename": "NpcLuiaGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MIADMGDIE1",
+      "filename": "NpcMiaDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MIADMGFLY1",
+      "filename": "NpcMiaDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MIADMGLIVE1",
+      "filename": "NpcMiaDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MIAGROOGY1",
+      "filename": "NpcMiaGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERATK1",
+      "filename": "NpcMineCatcherAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERATK2",
+      "filename": "NpcMineCatcherAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERDMGDIE1",
+      "filename": "NpcMineCatcherDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERDMGFLY1",
+      "filename": "NpcMineCatcherDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERDMGLIVE1",
+      "filename": "NpcMineCatcherDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MINECATCHERGROOGY1",
+      "filename": "NpcMineCatcherGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MOTHBEEGROOGY1",
+      "filename": "NpcMothbeeGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MRPUMPKINDIE2",
+      "filename": "NpcMrpumpkinDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MRPUMPKINIDLE2",
+      "filename": "NpcMrpumpkinIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUFFRINDMGDIE1",
+      "filename": "NpcMuffrinDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUFFRINDMGFLY1",
+      "filename": "NpcMuffrinDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUFFRINDMGLIVE1",
+      "filename": "NpcMuffrinDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUFFRINGROOGY1",
+      "filename": "NpcMuffrinGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPANGDIE2",
+      "filename": "NpcMushpangDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPANGIDLE2",
+      "filename": "NpcMushpangIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPOIEDMGDIE1",
+      "filename": "NpcMushpoieDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPOIEDMGFLY1",
+      "filename": "NpcMushpoieDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPOIEDMGLIVE1",
+      "filename": "NpcMushpoieDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_MUSHPOIEGROOGY1",
+      "filename": "NpcMushpoieGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NAUTREPYDMGDIE1",
+      "filename": "NpcNautrepyDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NAUTREPYDMGFLY1",
+      "filename": "NpcNautrepyDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NAUTREPYDMGLIVE1",
+      "filename": "NpcNautrepyDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NAUTREPYGROOGY1",
+      "filename": "NpcNautrepyGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NUCTUVEHICLEDMGDIE1",
+      "filename": "NpcNuctuvehicledmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NUCTUVEHICLEDMGFLY1",
+      "filename": "NpcNuctuvehicledmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NUCTUVEHICLEDMGLIVE1",
+      "filename": "NpcNuctuvehicledmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NUCTUVEHICLEGROOGY1",
+      "filename": "NpcNuctuvehiclegroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NUTTYWHEELGROOGY1",
+      "filename": "NpcNuttyWheelGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NYANGNYANGATK2",
+      "filename": "NpcNyangnyangAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_NYANGNYANGDIE2",
+      "filename": "NpcNyangnyangDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PEAKYTURTLEGROOGY1",
+      "filename": "NpcPeakytutleGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREATK1",
+      "filename": "NpcPireAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREATK2",
+      "filename": "NpcPireAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDIE1",
+      "filename": "NpcPireDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDMG1",
+      "filename": "NpcPireDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDMG2",
+      "filename": "NpcPireDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDMGDIE1",
+      "filename": "NpcPireDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDMGFLY1",
+      "filename": "NpcPireDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREDMGLIVE1",
+      "filename": "NpcPireDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREGROOGY1",
+      "filename": "NpcPireGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PIREIDLE1",
+      "filename": "NpcPireIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKATK1",
+      "filename": "NpcPopcrankAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKATK2",
+      "filename": "NpcPopcrankAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDIE1",
+      "filename": "NpcPopcrankDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDMG1",
+      "filename": "NpcPopcrankDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDMG2",
+      "filename": "NpcPopcrankDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDMGDIE1",
+      "filename": "NpcPopcrankDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDMGFLY1",
+      "filename": "NpcPopcrankDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKDMGLIVE1",
+      "filename": "NpcPopcrankDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKGROOGY1",
+      "filename": "NpcPopcrankGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_POPCRANKIDLE1",
+      "filename": "NpcPopcrankIdle1.wav",
+      "source_files": [],
+      "client_resource_files": [
+        "propMover.txt"
+      ]
+    },
+    {
+      "symbol": "SND_NPC_PRANKSTERDIE2",
+      "filename": "NpcPranksterDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PRANKSTERIDLE2",
+      "filename": "NpcPranksterIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PUKEPUKEATK2",
+      "filename": "NpcPukepukeAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PUKEPUKEDIE2",
+      "filename": "NpcPukepukeDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_PUKEPUKEIDLE2",
+      "filename": "NpcPukepukeIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERATK1",
+      "filename": "NpcRampagebutcherAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERATK2",
+      "filename": "NpcRampagebutcherAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDIE1",
+      "filename": "NpcRampagebutcherDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDMG1",
+      "filename": "NpcRampagebutcherDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDMG2",
+      "filename": "NpcRampagebutcherDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDMGDIE1",
+      "filename": "NpcRampagebutcherDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDMGFLY1",
+      "filename": "NpcRampagebutcherDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERDMGLIVE1",
+      "filename": "NpcRampagebutcherDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERGROOGY1",
+      "filename": "NpcRampagebutcherGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RAMPAGEBUTCHERIDLE1",
+      "filename": "NpcRampagebutcherIdle1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_REDMANTISDIE2",
+      "filename": "NpcRedmantisDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_REDMANTISIDLE2",
+      "filename": "NpcRedmantisIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RISEMDMGDIE1",
+      "filename": "NpcRisemdmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RISEMDMGFLY1",
+      "filename": "NpcRisemdmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RISEMDMGLIVE1",
+      "filename": "NpcRisemdmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_RISEMGROOGY1",
+      "filename": "NpcRisemgroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ROCKEPELLERGROOGY1",
+      "filename": "NpcRockepellerGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ROCKMUSCLEDIE2",
+      "filename": "NpcRockmuscleDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ROCKMUSCLEIDLE2",
+      "filename": "NpcRockmuscleIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONATK1",
+      "filename": "NpcScopiconAtk1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONATK2",
+      "filename": "NpcScopiconAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDIE1",
+      "filename": "NpcScopiconDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDMG1",
+      "filename": "NpcScopiconDmg1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDMG2",
+      "filename": "NpcScopiconDmg2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDMGDIE1",
+      "filename": "NpcScopiconDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDMGFLY1",
+      "filename": "NpcScopiconDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONDMGLIVE1",
+      "filename": "NpcScopiconDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONGROOGY1",
+      "filename": "NpcScopiconGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SCOPICONIDLE1",
+      "filename": "NpcScopiconIdle1.wav",
+      "source_files": [],
+      "client_resource_files": [
+        "propMover.txt"
+      ]
+    },
+    {
+      "symbol": "SND_NPC_SHUHAMMADMGDIE1",
+      "filename": "NpcShuhammaDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SHUHAMMADMGFLY1",
+      "filename": "NpcShuhammaDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SHUHAMMADMGLIVE1",
+      "filename": "NpcShuhammaDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SHUHAMMAGROOGY1",
+      "filename": "NpcShuhammaGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_STEAMWALKERDIE2",
+      "filename": "NpcSteamWalkerDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_STEAMWALKERIDLE2",
+      "filename": "NpcSteamWalkerIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_STEELKNIGHTGROOGY1",
+      "filename": "NpcSteelKnightGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SYLIACADMGDIE1",
+      "filename": "NpcSyliacadmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SYLIACADMGFLY1",
+      "filename": "NpcSyliacadmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SYLIACADMGLIVE1",
+      "filename": "NpcSyliacadmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SYLIACAGROOGY1",
+      "filename": "NpcSyliacagroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_SYLIACAIDLE1",
+      "filename": "NpcSyliacaidle1.wav",
+      "source_files": [],
+      "client_resource_files": [
+        "propMover.txt"
+      ]
+    },
+    {
+      "symbol": "SND_NPC_TOMBSTONEBEARERDIE2",
+      "filename": "NpcTombstoneBearerDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TOMBSTONEBEARERIDLE2",
+      "filename": "NpcTombstoneBearerIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TOTEMIAATK2",
+      "filename": "NpcTotemiaAtk2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TOTEMIADIE2",
+      "filename": "NpcTotemiaDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TOTEMIAIDLE2",
+      "filename": "NpcTotemiaIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TRANGFOMADMGDIE1",
+      "filename": "NpcTrangfomaDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TRANGFOMADMGFLY1",
+      "filename": "NpcTrangfomaDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TRANGFOMADMGLIVE1",
+      "filename": "NpcTrangfomaDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_TRANGFOMAGROOGY1",
+      "filename": "NpcTrangfomaGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_VOLTDMGDIE1",
+      "filename": "NpcVoltDmgDie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_VOLTDMGFLY1",
+      "filename": "NpcVoltDmgFly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_VOLTDMGLIVE1",
+      "filename": "NpcVoltDmgLive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_VOLTGROOGY1",
+      "filename": "NpcVoltGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WAGSAACDIE2",
+      "filename": "NpcWagsaacDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WAGSAACIDLE2",
+      "filename": "NpcWagsaacIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WATANGKADMGDIE1",
+      "filename": "NpcWatangkaDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WATANGKADMGFLY1",
+      "filename": "NpcWatangkaDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WATANGKADMGLIVE1",
+      "filename": "NpcWatangkaDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WATANGKAGROOGY1",
+      "filename": "NpcWatangkaGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WHEELEMDIE2",
+      "filename": "NpcWheelemDie2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WHEELEMIDLE2",
+      "filename": "NpcWheelemIdle2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WORMVEDUQUEDMGDIE1",
+      "filename": "NpcWormveduqueDmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WORMVEDUQUEDMGFLY1",
+      "filename": "NpcWormveduqueDmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WORMVEDUQUEDMGLIVE1",
+      "filename": "NpcWormveduqueDmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_WORMVEDUQUEGROOGY1",
+      "filename": "NpcWormveduqueGroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ZOMBIGERDMGDIE1",
+      "filename": "NpcZombigerdmgdie1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ZOMBIGERDMGFLY1",
+      "filename": "NpcZombigerdmgfly1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ZOMBIGERDMGLIVE1",
+      "filename": "NpcZombigerdmglive1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_NPC_ZOMBIGERGROOGY1",
+      "filename": "NpcZombigergroogy1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_FEMGROOGY",
+      "filename": "PcFemGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_MAGICCASTING",
+      "filename": "PCMagicCasting.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_MALEGROOGY",
+      "filename": "PcMaleGroogy.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_SKILLCASTEARTH",
+      "filename": "PcSkillCastEarth.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_SKILLCASTLIGHT",
+      "filename": "PCSkillCastLight.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_SKILLCASTWATER",
+      "filename": "PcSkillCastWater.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_SKILLCASTWPN",
+      "filename": "PCSkillCastWpn.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_PC_SKILLM_FIREBOMBER1",
+      "filename": "PcSkillM-fire bomber1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_ASH",
+      "filename": "WalkAsh.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_GRASSHARD",
+      "filename": "WalkGrassHard.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_HARD",
+      "filename": "WalkLandHard.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SAND",
+      "filename": "WalkSand.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SIDEHARD",
+      "filename": "WalkSideHard.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SIDESOFT",
+      "filename": "WalkSideSoft.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SNOW",
+      "filename": "WalkSnow.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SWARM",
+      "filename": "WalkSwarm.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "SND_WALK_SWIM",
+      "filename": "WalkSwim.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_CHEER_CANNONBALL",
+      "filename": "VocSklF-Cannonball.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_CHEER_CIRCLEHEALING",
+      "filename": "VocSklF-CircleHealing.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_CHEER_HEAPUP",
+      "filename": "VocSklF-Heapup.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_FIRE_BOMB",
+      "filename": "VocSklF-firebomber2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_FIRE_BOOMERANG",
+      "filename": "VocSklF-fireboomerang1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_FIRE_HOTAIR",
+      "filename": "VocSklF-hotair1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_HEAL_HEALING",
+      "filename": "VocSklF-Heal.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_HEAL_PATIENCE",
+      "filename": "VocSklF-Patience.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_HEAL_RESURRECTION",
+      "filename": "VocSklF-Resurrsction.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_BLINDSIDE",
+      "filename": "VocSklF-blindside.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_BRANDISH",
+      "filename": "VocSklF-brandish.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_CLEANHIT",
+      "filename": "VocSklF-cleanhit.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_KEENWHEEL",
+      "filename": "VocSklF-keenwheel.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_OVERCUTTER",
+      "filename": "VocSklF-overcutter.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_ONE_SPLMASH",
+      "filename": "VocSklF-splmash.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_SHIELD_PANBARRIER",
+      "filename": "VocSklF-panbarrier.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_SHIELD_PROTECTION",
+      "filename": "VocSklF-protection.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_WIND_STRONGWIND",
+      "filename": "VocSklF-strongwind1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_F_WIND_SWORDWIND",
+      "filename": "VocSklF-swordwind1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_CHEER_CANNONBALL",
+      "filename": "VocSklM-Cannonball.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_CHEER_CIRCLEHEALING",
+      "filename": "VocSklM-CircleHealing.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_CHEER_HEAPUP",
+      "filename": "VocSklM-Heapup.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_FIRE_BOMB",
+      "filename": "VocSklM-firebomber2.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_FIRE_BOOMERANG",
+      "filename": "VocSklM-fireboomerang1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_FIRE_HOTAIR",
+      "filename": "VocSklM-hotair1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_HEAL_HEALING",
+      "filename": "VocSklM-Heal.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_HEAL_PATIENCE",
+      "filename": "VocSklM-Patience.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_HEAL_RESURRECTION",
+      "filename": "VocSklM-Resurrsction.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_BLINDSIDE",
+      "filename": "VocSklM-blindside.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_BRANDISH",
+      "filename": "VocSklM-brandish.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_CLEANHIT",
+      "filename": "VocSklM-cleanhit.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_KEENWHEEL",
+      "filename": "VocSklM-keenwheel.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_OVERCUTTER",
+      "filename": "VocSklM-overcutter.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_ONE_SPLMASH",
+      "filename": "VocSklM-splmash.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_SHIELD_PANBARRIER",
+      "filename": "VocSklM-panbarrier.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_SHIELD_PROTECTION",
+      "filename": "VocSklM-protection.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_WIND_STRONGWIND",
+      "filename": "VocSklM-strongwind1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    },
+    {
+      "symbol": "VOC_M_WIND_SWORDWIND",
+      "filename": "VocSklM-swordwind1.wav",
+      "source_files": [],
+      "client_resource_files": []
+    }
+  ]
+}

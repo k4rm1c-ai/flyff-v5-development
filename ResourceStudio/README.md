@@ -63,3 +63,8 @@ rows per side with guarded paired edits. See `GROUPED-SETTINGS.md`,
 `GROUPED-GAMEPLAY.md`, `NPC-SHOP-JSON.md`, and `GROUPED-AUDIO.md`. These authoring checks do not
 replace a native loader and live gameplay test for changed values.
 
+The `worlds` group now also offers paired English world-title drafts while
+keeping world IDs and folders fixed. See `GROUPED-WORLD-TITLES.md`. The 328
+missing WAV mappings have a static reachability inventory in
+`MISSING-SOUND-USAGE-AUDIT.md`; it does not assert live playback.
+

@@ -27,6 +27,7 @@ import npc_shop_json
 import quest_title_json
 import sound_links_json
 import audio_script_json
+import world_title_json
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -254,6 +255,12 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
             if source_hashes.get(('client', name)) == source_hashes.get(('server', name)) and \
                group.get('titles', {}).get(f'client/{name}') != group.get('titles', {}).get(f'server/{name}'):
                 raise ValueError(f'paired quest title edit required: {name}')
+    if group['domain'] == 'worlds':
+        source_hashes = {(source['side'], source['native_path']): source['source_sha256']
+                         for source in group['sources']}
+        if source_hashes.get(('client', 'World.inc')) == source_hashes.get(('server', 'World.inc')) and \
+           group.get('records', {}).get('client/World.inc') != group.get('records', {}).get('server/World.inc'):
+            raise ValueError('paired world title edit required: World.inc')
     counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
     for source in group['sources']:
         side, name = source['side'], source['native_path']
@@ -298,6 +305,15 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name == 'World.inc':
+            desired = group.get('records', {}).get(key)
+            if not isinstance(desired, list):
+                raise ValueError(f'world records missing: {key}')
+            define_raw = (bundle_root / 'BaselineNative' / side / 'defineWorld.h').read_bytes()
+            before = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            raw = world_title_json.edit_bytes(raw, define_raw, desired)
+            counts['edited_fields'] += sum(old['titles'].get('LANG_ENG') != new['titles'].get('LANG_ENG')
+                                           for old, new in zip(before, desired))
         elif name == audio_script_json.SCRIPT:
             desired = group.get('records', {}).get(key)
             if not isinstance(desired, list):

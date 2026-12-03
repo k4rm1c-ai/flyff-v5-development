@@ -386,6 +386,10 @@ class Handler(BaseHTTPRequestHandler):
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
+                if domain == 'worlds':
+                    for record in page:
+                        record['english_title'] = record.get('titles', {}).get('LANG_ENG', '')
+                        record['guide'] = 'Display title for this world. World ID and folder are locked; the Client and Server title must change together.'
                 if domain in ('settings', 'gameplay'):
                     guidance = {
                         'Constant.inc': 'Setting and numeric multiplier for a named language and mode. Example: itemDropRate = 1.0. Keep paired Client and Server values together.',
@@ -655,6 +659,58 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path == '/api/grouped-world-title-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('World title drafts require the Original profile')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 2048:
+                    raise ValueError('Invalid world title draft size')
+                data = json.loads(self.rfile.read(length))
+                symbol, title = data['id'], data['english_title']
+                if not isinstance(symbol, str) or not isinstance(title, str):
+                    raise ValueError('Unknown world record')
+                original = grouped_document('worlds')
+                draft = copy.deepcopy(original)
+                changed = 0
+                for source in draft['sources']:
+                    if source['native_path'] != 'World.inc':
+                        continue
+                    side = source['side']
+                    base = workspace_profile.original_runtime() / (
+                        'Client' if side == 'client' else 'Server/Resource')
+                    current = (base / 'World.inc').read_bytes()
+                    if hashlib.sha256(current).hexdigest().upper() != source['source_sha256'].upper():
+                        raise ValueError('Original world source changed; re-export grouped JSON')
+                    row = next((row for row in draft['records'][f'{side}/World.inc']
+                                if row['id'] == symbol), None)
+                    if row is None:
+                        raise ValueError('Unknown world record')
+                    if row['titles'].get('LANG_ENG') != title:
+                        row['titles']['LANG_ENG'] = title
+                        changed += 1
+                if changed != 2:
+                    raise ValueError('Paired Client/Server world title change required')
+                digest = hashlib.sha256(json.dumps([symbol, title, original['sources']],
+                                                 sort_keys=True).encode('utf-8')).hexdigest()[:16]
+                destination = profile_drafts() / 'GroupedWorldTitles' / digest
+                if destination.exists():
+                    raise ValueError('This world title draft already exists')
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix='world-title-', dir=destination.parent) as temporary:
+                    staged = Path(temporary)
+                    result = grouped_original_json.generate(draft, staged / 'Native',
+                                                              workspace_profile.WORK / 'ResourceStudioGroupedOriginal')
+                    if result['edited_fields'] != 2:
+                        raise ValueError('World title draft did not change both native copies')
+                    (staged / 'worlds.json').write_text(json.dumps(draft, ensure_ascii=False,
+                                                                  separators=(',', ':')), encoding='utf-8')
+                    shutil.copytree(staged, destination)
+                self.respond({'saved': str(destination), 'runtime_modified': False,
+                              'validation': 'source hashes, paired world title, native generation'})
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/grouped-audio-draft':
             try:
                 if ACTIVE_PROFILE.get() != 'original':
