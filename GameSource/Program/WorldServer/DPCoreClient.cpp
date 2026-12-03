@@ -89,6 +89,7 @@ CDPCoreClient::CDPCoreClient()
 //	ON_MSG( PACKETTYPE_SCRIPT_REMOVE_QUEST, &CDPCoreClient::OnScriptRemoveQuest );
 	ON_MSG( PACKETTYPE_MODIFYMODE, &CDPCoreClient::OnModifyMode );
     ON_MSG(PACKETTYPE_SUMMONPLAYER, &CDPCoreClient::OnTrustedSummonPlayer);
+    ON_MSG(PACKETTYPE_GM_REMOVE_BUFF, &CDPCoreClient::OnGMRemoveBuff);
     ON_MSG(PACKETTYPE_TELEPORTPLAYER, &CDPCoreClient::OnTrustedTeleportPlayer);
     ON_MSG(PACKETTYPE_GM_COMMAND_FEEDBACK,&CDPCoreClient::OnGMCommandFeedback);
 //	ON_MSG( PACKETTYPE_REVIVAL, &CDPCoreClient::OnRevival );
@@ -1116,6 +1117,20 @@ void CDPCoreClient::OnModifyMode(CAr& ar, DPID, DPID userId, OBJID)
     SendGMCommandResult(context,GMCommand::RESULT_SUCCESS,user->m_commandRevision);
 }
 
+void CDPCoreClient::OnGMRemoveBuff(CAr& ar,DPID,DPID userId,OBJID)
+{
+    u_long targetId; DWORD auth,handoff; __int64 session;
+    ar >> targetId >> auth >> session >> handoff;
+    if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
+    CMclAutoLock lock(prj.m_AddRemoveLock);
+    CUser* target=(CUser*)prj.GetUserByID(targetId);
+    if (!IsValidObj(target) || !target->GetWorld() || target->m_idPlayer!=targetId ||
+        target->m_dpidUser!=userId || g_UserMng.GetUser(target->m_dpidCache,userId)!=target ||
+        target->m_dwAuthKey!=auth || target->m_commandSession!=session ||
+        target->m_commandRevision!=handoff) return;
+    target->m_SkillState.RemoveAllSkillInfluence();
+}
+
 void CDPCoreClient::OnTrustedSummonPlayer(CAr& ar, DPID, DPID userId, OBJID)
 {
     GMCommand::Context context;
@@ -1659,7 +1674,8 @@ void CDPCoreClient::SendMessengerPresence( CUser* pUser, DWORD state )
 {
 	if( !IsValidObj( pUser ) || !pUser->m_idPlayer || pUser->m_commandSession <= 0 || !pUser->m_commandRevision ) return;
 	BEFORESENDDUAL( ar, PACKETTYPE_MESSENGER_PRESENCE, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << pUser->m_idPlayer << state << pUser->m_dwAuthKey << pUser->m_commandSession << pUser->m_commandRevision;
+	ar << pUser->m_idPlayer << state << pUser->m_nLevel << pUser->m_nJob
+       << pUser->m_dwAuthKey << pUser->m_commandSession << pUser->m_commandRevision;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -1780,6 +1796,31 @@ void CDPCoreClient::SendPlaySound( DWORD dwWorldID, u_long idsound )
 	ar << dwWorldID;
 	ar << idsound;
 	SEND( ar, this, DPID_SERVERPLAYER );
+}
+
+void CDPCoreClient::SendGMRemoveBuff(CUser* actor,u_long targetId)
+{
+    if (!IsValidObj(actor) || actor->m_dwAuthorization<AUTH_GAMEMASTER ||
+        actor->m_commandSession<=0 || !actor->m_commandRevision) return;
+    BEFORESENDDUAL(out,PACKETTYPE_GM_REMOVE_BUFF,DPID_UNKNOWN,DPID_UNKNOWN);
+    out << actor->m_idPlayer << targetId << actor->m_dwAuthKey
+        << actor->m_commandSession << actor->m_commandRevision;
+    SEND(out,this,DPID_SERVERPLAYER);
+}
+
+void CDPCoreClient::SendBatchSummon(CUser* actor,int level,int job)
+{
+    if (!IsValidObj(actor) || actor->m_dwAuthorization<AUTH_GAMEMASTER ||
+        !actor->GetWorld() || actor->m_commandSession<=0 || !actor->m_commandRevision) return;
+    BEFORESENDDUAL(out,PACKETTYPE_GM_BATCH_SUMMON,DPID_UNKNOWN,DPID_UNKNOWN);
+    out << actor->m_idPlayer << level << job << actor->GetWorld()->GetID() << actor->GetPos();
+#ifdef __MSVR
+    out << g_uIdofMulti;
+#else
+    out << (u_long)0;
+#endif
+    out << actor->m_dwAuthKey << actor->m_commandSession << actor->m_commandRevision;
+    SEND(out,this,DPID_SERVERPLAYER);
 }
 
 void CDPCoreClient::SendSummonPlayer( u_long idOperator, DWORD dwWorldID, const D3DXVECTOR3 & vPos, u_long idPlayer )

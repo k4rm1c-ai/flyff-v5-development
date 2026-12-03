@@ -85,6 +85,8 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
     m_dwMessengerMovingTick = 0;
     m_dwMessengerPublishedState = 0xffffffff;
     m_dwMessengerPresenceSentTick = 0;
+    m_nMessengerPublishedLevel = -1;
+    m_nMessengerPublishedJob = -1;
     m_dwMessengerUpgradeTick = 0;
     m_dwMessengerLevelingTick = 0;
     m_nMessengerLastExp = 0;
@@ -301,11 +303,14 @@ void CUser::Notify( void )
 		else if( IsFly() ) state = FRS_FLYING;
 		else if( m_dwMessengerMovingTick && now - m_dwMessengerMovingTick < 3000 ) state = FRS_MOVE;
 		else if( now - m_dwMessengerActivityTick >= 60000 ) state = FRS_AUTOABSENT;
-		if( state != m_dwMessengerPublishedState ||
-            !m_dwMessengerPresenceSentTick || now - m_dwMessengerPresenceSentTick >= 15000 )
+		if( state != m_dwMessengerPublishedState || m_nLevel != m_nMessengerPublishedLevel ||
+            m_nJob != m_nMessengerPublishedJob || !m_dwMessengerPresenceSentTick ||
+            now - m_dwMessengerPresenceSentTick >= 15000 )
 		{
 			g_DPCoreClient.SendMessengerPresence( this, state );
 			m_dwMessengerPublishedState = state;
+            m_nMessengerPublishedLevel = m_nLevel;
+            m_nMessengerPublishedJob = m_nJob;
             m_dwMessengerPresenceSentTick = now;
 		}
 	}

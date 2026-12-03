@@ -125,6 +125,9 @@ public:
 	void	SendPlayMusic( DWORD dwWorldID, u_long idmusic );
 	void	SendPlaySound( DWORD dwWorldID, u_long idsound );
 	void	SendSummonPlayer( u_long idOperator, DWORD dwWorldID, const D3DXVECTOR3 & vPos, u_long idPlayer );
+    void SendBatchSummon(CUser* actor,int level,int job);
+    void SendGMRemoveBuff(CUser* actor,u_long targetId);
+    void OnGMRemoveBuff(CAr& ar,DPID,DPID,OBJID);
 	void	SendTeleportPlayer( u_long idOperator, u_long idPlayer );
     void SendGMCommandResult(const GMCommand::Context&,BYTE status,DWORD committingHandoff=0);
     void OnGMCommandFeedback(CAr&,DPID,DPID,OBJID);

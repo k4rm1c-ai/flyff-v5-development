@@ -239,12 +239,8 @@ HRESULT CD3DApplication::Create( HINSTANCE hInstance )
         RegisterClass( &wndClass );
 
         // Set the window's initial style
-#ifdef __CLIENT
-	    m_dwWindowStyle = WS_OVERLAPPED | WS_CAPTION | WS_VISIBLE;
-#else
-	    m_dwWindowStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | 
+	    m_dwWindowStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME |
                           WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
-#endif
 
         // Set the window's initial width
         RECT rc;
@@ -547,8 +543,9 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
             break;
 
         case WM_GETMINMAXINFO:
-            ((MINMAXINFO*)lParam)->ptMinTrackSize.x = 100;
-            ((MINMAXINFO*)lParam)->ptMinTrackSize.y = 100;
+            // Keep the legacy interface usable at the smallest supported size.
+            ((MINMAXINFO*)lParam)->ptMinTrackSize.x = 640;
+            ((MINMAXINFO*)lParam)->ptMinTrackSize.y = 480;
             break;
 
         case WM_ENTERSIZEMOVE:
@@ -624,7 +621,7 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
             }
 #else
            // Turn off Windows cursor in fullscreen mode
-            if( m_bActive ) //&& m_bReady ) //&& !m_bWindowed )
+            if( m_bActive && ( !m_bWindowed || LOWORD(lParam) == HTCLIENT ) )
             {
 				//RECT rcWindow;
 				//GetWindowRect( m_hWnd, &rcWindow );

@@ -40,6 +40,19 @@ try {
       throw 'Connected SQL target is not the Original character database and instance.'
     }
   } finally { $reader.Close() }
+  $command.CommandText = @'
+SELECT CASE WHEN
+  OBJECT_ID(N'dbo.SAVE_IDEMPOTENCY_V2', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.SAVE_ID_BEGIN_V2', N'P') IS NOT NULL AND
+  OBJECT_ID(N'dbo.EXP_BOX_STATE_V1', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.EXP_BOX_EVENT_V1', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.EXP_BOX_APPLIED_V1', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.EXP_BOX_APPLY_V2', N'P') IS NOT NULL
+THEN 1 ELSE 0 END
+'@
+  if ([int]$command.ExecuteScalar() -ne 1) {
+    throw 'Original character database is missing required save or EXP Box schema objects.'
+  }
 } finally { $connection.Dispose() }
 
 foreach ($relativePath in $servers) {

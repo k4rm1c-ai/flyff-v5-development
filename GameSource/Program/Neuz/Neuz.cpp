@@ -981,6 +981,9 @@ HRESULT CNeuzApp::RestoreDeviceObjects()
 	CWndBase::m_Theme.RestoreDeviceObjects();
 
 	g_WndMng.RestoreDeviceObjects();
+	// A native window resize changes the backbuffer; keep the UI root in sync.
+	if( m_bWindowed )
+		 g_WndMng.SetWndRect( GetDeviceRect() );
 	if( m_pd3dDevice )
 	{
 		m_2DRender.RestoreDeviceObjects(&m_d3dsdBackBuffer);

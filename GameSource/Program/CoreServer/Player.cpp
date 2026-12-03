@@ -31,6 +31,17 @@ CPlayer::CPlayer( u_long idPlayer, const CHAR* pszPlayer, const CHAR* pszAccount
 	lstrcpy( lpszAccount, pszAccount );	// o
 	*lpAddr		= '\0';
 	m_dwWorldPresenceState = FRS_ONLINE;
+    m_nWorldLevel = 0;
+    m_nWorldJob = -1;
+    m_batchSummonIndex = 0;
+    m_batchSummonCurrent = 0;
+    m_batchSummonSucceeded = 0;
+    m_batchSummonWorld = 0;
+    m_batchSummonMulti = 0;
+    m_batchSummonPosition = D3DXVECTOR3(0,0,0);
+    m_batchSummonSession = 0;
+    m_batchSummonActive = FALSE;
+    m_batchSummonDispatching = FALSE;
 	m_uPartyId	= 0;
 #ifdef __NEWGUILD
 	m_idGuild	= 0;

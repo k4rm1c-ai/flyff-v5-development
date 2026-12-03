@@ -14,6 +14,7 @@
 #undef	theParameters
 #define theParameters	CAr & ar, DPID, DPID, DPID, u_long
 	
+class CPlayer;
 class CDPCoreSrvr : public CDPMng
 {
 #ifdef __S0420
@@ -79,6 +80,9 @@ public:
 	// Cross-component lifecycle/result callbacks must stay above the private handler map.
     void HandleGMCommandResult(CAr& ar, DPID source, BOOL fromCache);
     void RetryGMCommandResults();
+    void StartNextBatchSummon(CPlayer* actor);
+    void OnBatchSummon(CAr& ar, DPID, DPID, DPID, u_long);
+    void OnGMRemoveBuff(CAr& ar, DPID, DPID, DPID, u_long);
     void OnGMPlayerLeaving(u_long id);
 	// Handlers
 	USES_PFNENTRIES;

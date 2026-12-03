@@ -11,6 +11,7 @@
 
 #include <set>
 #include <map>
+#include <vector>
 using	namespace	std;
 
 #include "messenger.h"
@@ -34,6 +35,18 @@ public:
 	
 	CMessenger m_Messenger;
 	DWORD m_dwWorldPresenceState;
+    int m_nWorldLevel;
+    int m_nWorldJob;
+    std::vector<u_long> m_batchSummonTargets;
+    size_t m_batchSummonIndex;
+    u_long m_batchSummonCurrent;
+    u_long m_batchSummonSucceeded;
+    DWORD m_batchSummonWorld;
+    u_long m_batchSummonMulti;
+    D3DXVECTOR3 m_batchSummonPosition;
+    __int64 m_batchSummonSession;
+    BOOL m_batchSummonActive;
+    BOOL m_batchSummonDispatching;
 	map<u_long, DWORD> m_mapPendingMessengerReplies;
 
 	u_long	m_uPartyId;	

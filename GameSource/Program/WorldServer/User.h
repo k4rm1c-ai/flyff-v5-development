@@ -69,6 +69,8 @@ public:
     DWORD m_dwMessengerMovingTick;
     DWORD m_dwMessengerPublishedState;
     DWORD m_dwMessengerPresenceSentTick;
+    int m_nMessengerPublishedLevel;
+    int m_nMessengerPublishedJob;
     DWORD m_dwMessengerUpgradeTick;
     DWORD m_dwMessengerLevelingTick;
     EXPINTEGER m_nMessengerLastExp;

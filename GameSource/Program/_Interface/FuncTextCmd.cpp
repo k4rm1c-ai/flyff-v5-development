@@ -862,6 +862,69 @@ BOOL TextCmd_SuperMoon( CScanner & scanner )
     return TRUE;
 }
 
+BOOL TextCmd_KillPlayerV15( CScanner & scanner )
+{
+#ifdef __WORLDSERVER
+    CUser* operatorUser = (CUser*)scanner.dwValue;
+    scanner.GetToken();
+    CString targetName = scanner.Token;
+    if( targetName.IsEmpty() || !GMNoArguments(scanner) )
+    {
+        operatorUser->AddText("Usage: /kill <online player>");
+        return TRUE;
+    }
+    u_long playerId = prj.GetPlayerID(targetName);
+    CUser* target = playerId ? (CUser*)prj.GetUserByID(playerId) : NULL;
+    if( !IsValidObj(target) || !target->IsPlayer() || !target->GetWorld() )
+    {
+        operatorUser->AddText("Kill: player is not online in this world server.");
+        return TRUE;
+    }
+    if( target == operatorUser || target->m_dwAuthorization >= operatorUser->m_dwAuthorization )
+    {
+        operatorUser->AddText("Kill: cannot target yourself or equal/higher staff.");
+        return TRUE;
+    }
+    if( target->IsDie() )
+    {
+        operatorUser->AddText("Kill: player is already dead.");
+        return TRUE;
+    }
+    if( target->DoDie(NULL) )
+    {
+        target->SetHitPoint(0);
+        operatorUser->AddText("Kill: target player was defeated.");
+    }
+    else
+        operatorUser->AddText("Kill: target could not be defeated.");
+#endif
+    return TRUE;
+}
+
+BOOL TextCmd_PushPowerV15( CScanner & scanner )
+{
+#ifdef __WORLDSERVER
+    CUser* operatorUser = (CUser*)scanner.dwValue;
+    scanner.GetToken();
+    CString targetName = scanner.Token;
+    if( targetName.IsEmpty() || !GMNoArguments(scanner) )
+    {
+        operatorUser->AddText("Usage: /pushpower <online player>");
+        return TRUE;
+    }
+    u_long playerId = prj.GetPlayerID(targetName);
+    CUser* target = playerId ? (CUser*)prj.GetUserByID(playerId) : NULL;
+    if( !IsValidObj(target) || !target->IsPlayer() || !target->GetWorld() )
+    {
+        operatorUser->AddText("PushPower: player is not online in a world.");
+        return TRUE;
+    }
+    g_UserMng.AddPushPower(target,target->GetPos(),target->GetAngle(),target->GetAngle()+180.0f,0.5f);
+    operatorUser->AddText("PushPower: applied to target player.");
+#endif
+    return TRUE;
+}
+
 BOOL TextCmd_AroundKill( CScanner & scanner )
 {
 #ifdef __WORLDSERVER
@@ -2021,6 +2084,79 @@ static void GMLocalTeleport(CUser* user,DWORD world,const D3DXVECTOR3& position)
 }
 #endif
 
+static BOOL GMBatchNumber(const char* text,int minimum,int maximum,int& value)
+{
+    if (!text || !*text) return FALSE;
+    int number=0;
+    for (const char* p=text; *p; ++p) {
+        if (*p<'0' || *p>'9') return FALSE;
+        int digit=*p-'0';
+        if (number>(maximum-digit)/10) return FALSE;
+        number=number*10+digit;
+    }
+    if (number<minimum || number>maximum) return FALSE;
+    value=number; return TRUE;
+}
+BOOL TextCmd_RemoveBuff(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    scanner.GetToken();
+    if (!scanner.Token[0]) {
+        user->AddText("ERROR /rb: use /rb self or /rb <player>."); return TRUE; }
+    u_long target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
+    if (!target) { user->AddText("ERROR /rb: player not found."); return TRUE; }
+    g_DPCoreClient.SendGMRemoveBuff(user,target);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_RemoveBuffAll(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    g_DPCoreClient.SendGMRemoveBuff(user,0);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_SummonLevel(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    int level;
+    scanner.GetToken();
+    if (!GMBatchNumber(scanner.Token,1,200,level)) {
+        user->AddText("ERROR /sulvl: use /sulvl <level>."); return TRUE; }
+    g_DPCoreClient.SendBatchSummon(user,level,-1);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_SummonJob(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    int job;
+    scanner.GetToken();
+    if (!GMBatchNumber(scanner.Token,0,255,job)) {
+        user->AddText("ERROR /sujob: use /sujob <jobid>."); return TRUE; }
+    g_DPCoreClient.SendBatchSummon(user,0,job);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_SummonJobLevel(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    int job,level;
+    scanner.GetToken();
+    if (!GMBatchNumber(scanner.Token,0,255,job)) {
+        user->AddText("ERROR /sujoblvl: use /sujoblvl <jobid> <level>."); return TRUE; }
+    scanner.GetToken();
+    if (!GMBatchNumber(scanner.Token,1,200,level)) {
+        user->AddText("ERROR /sujoblvl: use /sujoblvl <jobid> <level>."); return TRUE; }
+    g_DPCoreClient.SendBatchSummon(user,level,job);
+#endif
+    return TRUE;
+}
 BOOL TextCmd_Summon(CScanner& scanner)
 {
 #ifdef __WORLDSERVER
@@ -3565,6 +3701,11 @@ BEGINE_TEXTCMDFUNC_MAP
  	ON_TEXTCMDFUNC( TextCmd_Music			, _T( "music"          ) , _T( "mu"        ) , _T( "음악"         ) , _T( "음악"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "배경음악" )
  	ON_TEXTCMDFUNC( TextCmd_Sound			, _T( "sound"          ) , _T( "so"        ) , _T( "소리"         ) , _T( "소리"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "사운드 효과" )
  	ON_TEXTCMDFUNC( TextCmd_Summon			, _T( "summon"         ) , _T( "su"        ) , _T( "소환"         ) , _T( "소환"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "유저소환" )
+    ON_TEXTCMDFUNC( TextCmd_RemoveBuff, _T("removebuff"), _T("rb"), _T("removebuff"), _T("rb"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from self or player" )
+    ON_TEXTCMDFUNC( TextCmd_RemoveBuffAll, _T("removebuffall"), _T("rball"), _T("removebuffall"), _T("rball"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from online players" )
+    ON_TEXTCMDFUNC( TextCmd_SummonLevel, _T("sulvl"), _T("sulvl"), _T("sulvl"), _T("sulvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players at level" )
+    ON_TEXTCMDFUNC( TextCmd_SummonJob, _T("sujob"), _T("sujob"), _T("sujob"), _T("sujob"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job ID" )
+    ON_TEXTCMDFUNC( TextCmd_SummonJobLevel, _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job and level" )
  	ON_TEXTCMDFUNC( TextCmd_Teleport		, _T( "teleport"       ) , _T( "te"        ) , _T( "텔레포트"     ) , _T( "텔레"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "텔레포트" )
  	ON_TEXTCMDFUNC( TextCmd_Out				, _T( "out"            ) , _T( "out"       ) , _T( "퇴출"         ) , _T( "퇴출"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "퇴출" )
 	ON_TEXTCMDFUNC( TextCmd_RemoveNpc		, _T( "rmvnpc"         ) , _T( "rn"        ) , _T( "삭제"         )	, _T( "삭"              ), TCM_BOTH     , AUTH_GAMEMASTER    ,	"삭제" )
@@ -3641,6 +3782,8 @@ BEGINE_TEXTCMDFUNC_MAP
 	ON_TEXTCMDFUNC( TextCmd_X3				, _T( "ex"				) , _T( "EX"		) , _T( "경험치이벤트"  ) , _T( "경이"			) , TCM_SERVER  , AUTH_ADMINISTRATOR		 , "경험치, 페냐, 아이템 드롭 배수"  )
 	ON_TEXTCMDFUNC( TextCmd_SuperMoon, _T( "supermoon" ), _T( "sm" ), _T( "supermoon" ), _T( "sm" ), TCM_SERVER, AUTH_GAMEMASTER, "Start or stop Super Moon" )
 	ON_TEXTCMDFUNC( TextCmd_BlueMoon, _T( "bluemoon" ), _T( "bm" ), _T( "bluemoon" ), _T( "bm" ), TCM_SERVER, AUTH_GAMEMASTER, "Start or stop Blue Moon" )
+	ON_TEXTCMDFUNC( TextCmd_KillPlayerV15, _T( "kill" ), _T( "kp" ), _T( "kill" ), _T( "kp" ), TCM_SERVER, AUTH_ADMINISTRATOR, "Defeat a lower-authority online player" )
+	ON_TEXTCMDFUNC( TextCmd_PushPowerV15, _T( "pushpower" ), _T( "pp" ), _T( "pushpower" ), _T( "pp" ), TCM_SERVER, AUTH_ADMINISTRATOR, "Push an online player away" )
 	ON_TEXTCMDFUNC( TextCmd_AroundKill		, _T( "aroundkill"		) , _T( "ak"		) , _T( "원샷"			) , _T( "원"			) , TCM_SERVER  , AUTH_GAMEMASTER	 , "어라운드에 있는 몬스터 죽이기"  )
 #ifdef __LPARTYLEVEL0603
 	ON_TEXTCMDFUNC( TextCmd_PartyLevel		, _T( "PartyLevel"		) , _T( "plv"		) , _T( "극단레벨"      ) , _T( "극레"          ) , TCM_SERVER  , AUTH_GAMEMASTER	 , "극단레벨 설정 하기"  )

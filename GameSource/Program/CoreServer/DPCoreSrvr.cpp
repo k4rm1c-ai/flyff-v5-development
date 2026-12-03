@@ -53,6 +53,8 @@ CDPCoreSrvr::CDPCoreSrvr()
 	ON_MSG( PACKETTYPE_PLAYMUSIC, &CDPCoreSrvr::OnPlayMusic );
 	ON_MSG( PACKETTYPE_PLAYSOUND, &CDPCoreSrvr::OnPlaySound );
 	ON_MSG( PACKETTYPE_SUMMONPLAYER, &CDPCoreSrvr::OnSummonPlayer );
+    ON_MSG(PACKETTYPE_GM_BATCH_SUMMON, &CDPCoreSrvr::OnBatchSummon);
+    ON_MSG(PACKETTYPE_GM_REMOVE_BUFF, &CDPCoreSrvr::OnGMRemoveBuff);
 	ON_MSG( PACKETTYPE_TELEPORTPLAYER, &CDPCoreSrvr::OnTeleportPlayer );
     ON_MSG(PACKETTYPE_TELEPORT_RESPONSE, &CDPCoreSrvr::OnTeleportResponse);
     ON_MSG(PACKETTYPE_GM_COMMAND_RESULT, &CDPCoreSrvr::OnGMCommandResult);
@@ -537,6 +539,11 @@ static CPlayer* GMActor(CDPCoreSrvr* core,u_long id,DWORD auth,__int64 session,
 static void GMFeedback(CDPCoreSrvr* core,CPlayer* actor,const GMCommand::Context& context,BYTE status)
 {
     GMCommand::Context c=context;
+    if (actor && actor->m_batchSummonActive && c.kind==GMCommand::SUMMON &&
+        c.subjectId==actor->m_batchSummonCurrent) {
+        if (status==GMCommand::RESULT_SUCCESS) ++actor->m_batchSummonSucceeded;
+        actor->m_batchSummonCurrent=0;
+    }
     if (actor && c.request<=0) c.request=actor->m_commandRoute.NextGMRequest();
     if (c.request<=0) return;
     if (!HasCommandSession(actor) || actor->uKey!=c.operatorId ||
@@ -559,6 +566,11 @@ static GMCommand::Context GMContext(CPlayer* actor,CPlayer* subject,BYTE kind)
 static BOOL GMBegin(CDPCoreSrvr* core,CPlayer* actor,GMCommand::Context& c,
                     BYTE stage,DPID expected,DPID recipient,DPID cache)
 {
+    if (actor->m_batchSummonActive && !actor->m_batchSummonDispatching) {
+        actor->m_batchSummonActive=FALSE;
+        actor->m_batchSummonTargets.clear();
+        actor->m_batchSummonCurrent=0;
+    }
     if (actor->m_commandRoute.gmStage)
         GMFeedback(core,actor,actor->m_commandRoute.gmPending,GMCommand::SUPERSEDED);
     c.request=actor->m_commandRoute.NextGMRequest();
@@ -774,6 +786,112 @@ void CDPCoreSrvr::OnPlaySound( CAr & ar, DPID, DPID, DPID, u_long )
 
 // Called with Player lock and World-map lock held, in that order.
 
+
+void CDPCoreSrvr::StartNextBatchSummon(CPlayer* actor)
+{
+    if (!actor || !actor->m_batchSummonActive || actor->m_batchSummonCurrent ||
+        actor->m_commandRoute.gmStage) return;
+    if (!HasCommandSession(actor) || actor->m_commandRoute.session!=actor->m_batchSummonSession) {
+        actor->m_batchSummonActive=FALSE; actor->m_batchSummonTargets.clear(); return;
+    }
+    while (actor->m_batchSummonIndex < actor->m_batchSummonTargets.size()) {
+        u_long targetId=actor->m_batchSummonTargets[actor->m_batchSummonIndex++];
+        CPlayer* target=g_PlayerMng.GetPlayer(targetId);
+        if (!HasCommandSession(target) || !m_apServer.GetAt(target->m_commandRoute.owner)) continue;
+#ifdef __MSVR
+        DPID destination=GetWorldSrvrDPID(actor->m_batchSummonMulti,actor->m_batchSummonWorld,actor->m_batchSummonPosition);
+#else
+        DPID destination=GetWorldSrvrDPID(actor->m_batchSummonWorld,actor->m_batchSummonPosition);
+#endif
+        if (destination==DPID_UNKNOWN || !m_apServer.GetAt(destination)) break;
+        GMCommand::Context c=GMContext(actor,target,GMCommand::SUMMON);
+        c.world=actor->m_batchSummonWorld; c.multi=actor->m_batchSummonMulti;
+        c.destination=actor->m_batchSummonPosition;
+        actor->m_batchSummonDispatching=TRUE;
+        BOOL started=GMBegin(this,actor,c,2,destination,target->m_commandRoute.owner,target->dpidCache);
+        actor->m_batchSummonDispatching=FALSE;
+        if (!started) continue;
+        actor->m_batchSummonCurrent=targetId;
+        BEFORESENDDUAL(out,PACKETTYPE_SUMMONPLAYER,DPID_UNKNOWN,target->dpidUser);
+        GMCommand::Write(out,c); SEND(out,this,target->m_commandRoute.owner);
+        return;
+    }
+    char text[128];
+    _snprintf(text,sizeof(text)-1,"Batch summon: %u matched, %u succeeded.",
+        (unsigned)actor->m_batchSummonTargets.size(),(unsigned)actor->m_batchSummonSucceeded);
+    text[sizeof(text)-1]=0;
+    GMInfoText(actor,text);
+    actor->m_batchSummonActive=FALSE;
+    actor->m_batchSummonTargets.clear();
+    actor->m_batchSummonCurrent=0;
+}
+
+void CDPCoreSrvr::OnGMRemoveBuff(CAr& ar,DPID source,DPID,DPID,u_long)
+{
+    u_long actorId,targetId; DWORD auth,handoff; __int64 session;
+    ar >> actorId >> targetId >> auth >> session >> handoff;
+    if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
+    CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);
+#ifdef __INSTANCE_DUNGEON
+    CMclAutoLock worlds(m_apServer.m_AddRemoveLock);
+#else
+    CMclAutoLock worlds(m_AccessLock);
+#endif
+    CPlayer* actor=GMActor(this,actorId,auth,session,handoff,source);
+    if (!actor) return;
+    u_long count=0;
+    for (ULONG2PTR::iterator it=g_PlayerMng.m_ulong2.begin();it!=g_PlayerMng.m_ulong2.end();++it) {
+        CPlayer* target=it->second;
+        if (targetId && target->uKey!=targetId) continue;
+        if (!HasCommandSession(target) || !m_apServer.GetAt(target->m_commandRoute.owner)) continue;
+        BEFORESENDDUAL(out,PACKETTYPE_GM_REMOVE_BUFF,DPID_UNKNOWN,target->dpidUser);
+        out << target->uKey << target->m_commandRoute.authKey
+            << target->m_commandRoute.session << (target->m_commandRoute.revision-1);
+        SEND(out,this,target->m_commandRoute.owner);
+        ++count;
+        if (targetId) break;
+    }
+    char text[128];
+    _snprintf(text,sizeof(text)-1,"Remove buffs: %u online player(s) requested.",(unsigned)count);
+    text[sizeof(text)-1]=0; GMInfoText(actor,text);
+}
+
+void CDPCoreSrvr::OnBatchSummon(CAr& ar,DPID source,DPID,DPID,u_long)
+{
+    u_long actorId,multi; int level,job; DWORD world,auth,handoff;
+    __int64 session; D3DXVECTOR3 position;
+    ar >> actorId >> level >> job >> world >> position >> multi >> auth >> session >> handoff;
+    if (ar.IsOverrun() || ar.GetRemaining()!=0 || (level<0 || level>200) ||
+        (job<-1 || job>255) || (level==0 && job==-1) || !world || world==NULL_ID ||
+        !GMCommand::Finite(position.x) || !GMCommand::Finite(position.y) ||
+        !GMCommand::Finite(position.z)) return;
+    CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);
+#ifdef __INSTANCE_DUNGEON
+    CMclAutoLock worlds(m_apServer.m_AddRemoveLock);
+#else
+    CMclAutoLock worlds(m_AccessLock);
+#endif
+    CPlayer* actor=GMActor(this,actorId,auth,session,handoff,source);
+    if (!actor || actor->m_batchSummonActive || actor->m_commandRoute.gmStage) return;
+    actor->m_batchSummonTargets.clear();
+    for (ULONG2PTR::iterator it=g_PlayerMng.m_ulong2.begin();it!=g_PlayerMng.m_ulong2.end();++it) {
+        CPlayer* target=it->second;
+        if (target==actor || !HasCommandSession(target) ||
+            !m_apServer.GetAt(target->m_commandRoute.owner) ||
+            target->m_nWorldLevel<=0 || (level && target->m_nWorldLevel!=level) ||
+            (job>=0 && target->m_nWorldJob!=job)) continue;
+        actor->m_batchSummonTargets.push_back(target->uKey);
+    }
+    actor->m_batchSummonIndex=0;
+    actor->m_batchSummonCurrent=0;
+    actor->m_batchSummonSucceeded=0;
+    actor->m_batchSummonWorld=world;
+    actor->m_batchSummonMulti=multi;
+    actor->m_batchSummonPosition=position;
+    actor->m_batchSummonSession=session;
+    actor->m_batchSummonActive=TRUE;
+    StartNextBatchSummon(actor);
+}
 
 void CDPCoreSrvr::OnSummonPlayer(CAr& ar,DPID source,DPID,DPID,u_long)
 {
@@ -2033,19 +2151,22 @@ void CDPCoreSrvr::OnScriptTransPenya( CAr & ar, DPID, DPID, DPID, u_long )
 
 void CDPCoreSrvr::OnMessengerPresence( CAr & ar, DPID idFrom, DPID, DPID, u_long uBufSize )
 {
-	if( !m_apServer.GetAt( idFrom ) || uBufSize > 48 ) return;
+	if( !m_apServer.GetAt( idFrom ) || uBufSize > 64 ) return;
 	u_long uidPlayer = 0;
 	DWORD state = FRS_ONLINE, auth = 0, handoff = 0;
+    int level = 0, job = -1;
     __int64 session = 0;
-	ar >> uidPlayer >> state >> auth >> session >> handoff;
-	if( ar.IsOverrun() || ar.GetRemaining() != 0 ||
-		( state != FRS_ONLINE && state != FRS_AUTOABSENT && state != FRS_MOVE &&
+	ar >> uidPlayer >> state >> level >> job >> auth >> session >> handoff;
+	if( ar.IsOverrun() || ar.GetRemaining() != 0 || level < 1 || level > 200 ||
+        job < 0 || job > 255 || ( state != FRS_ONLINE && state != FRS_AUTOABSENT && state != FRS_MOVE &&
 		  state != FRS_VENDING && state != FRS_UPGRADING && state != FRS_LEVELING &&
 		  state != FRS_DIE && state != FRS_TRADING && state != FRS_FLYING ) ) return;
 	CMclAutoLock Lock( g_PlayerMng.m_AddRemoveLock );
 	CPlayer* pPlayer = MessengerActor(uidPlayer,auth,session,handoff,idFrom);
 	if( !pPlayer ) return;
-	pPlayer->SetWorldPresence( state );
+	pPlayer->m_nWorldLevel = level;
+    pPlayer->m_nWorldJob = job;
+    pPlayer->SetWorldPresence( state );
 }
 
 void CDPCoreSrvr::OnAddFriendNameReqest( CAr & ar, DPID, DPID, DPID, u_long )
@@ -2676,6 +2797,7 @@ void CDPCoreSrvr::HandleGMCommandResult(CAr& ar,DPID source,BOOL fromCache)
     else if(c.kind==GMCommand::KICK || !m_apServer.GetAt(source) ||
         (source!=actor->m_commandRoute.gmExpectedOwner && source!=actor->m_commandRoute.gmRecipientOwner)) return;
     CompleteGMCommandResult(c.operatorId,status,handoff,worldKey,source,fromCache);
+    StartNextBatchSummon(actor);
 }
 BOOL CDPCoreSrvr::CompleteGMCommandResult(u_long actorId,BYTE status,DWORD handoff,
                                           u_long worldKey,DPID source,BOOL fromCache)
@@ -2753,6 +2875,8 @@ void CDPCoreSrvr::RetryGMCommandResults()
         } else if(route.gmStage==3) CompleteGMCommandResult(it->first,route.gmResult,route.gmCommitHandoff,
             route.gmFinalWorldKey,route.gmResultSource,route.gmResultFromCache);
     }
+    for(ULONG2PTR::iterator it=g_PlayerMng.m_ulong2.begin();it!=g_PlayerMng.m_ulong2.end();++it)
+        StartNextBatchSummon(it->second);
 }
 
 void CDPCoreSrvr::OnGMPlayerLeaving(u_long id)
@@ -2769,6 +2893,8 @@ void CDPCoreSrvr::OnGMPlayerLeaving(u_long id)
             GMFeedback(this,it->second,route.gmPending,GMCommand::OFFLINE); route.CancelGM();
         }
     }
+    for(ULONG2PTR::iterator it=g_PlayerMng.m_ulong2.begin();it!=g_PlayerMng.m_ulong2.end();++it)
+        StartNextBatchSummon(it->second);
 }
 void CDPCoreSrvr::OnGMWorldUnavailable(DPID world)
 {
@@ -2779,4 +2905,6 @@ void CDPCoreSrvr::OnGMWorldUnavailable(DPID world)
             GMFeedback(this,it->second,route.gmPending,GMCommand::UNAVAILABLE); route.CancelGM();
         }
     }
+    for(ULONG2PTR::iterator it=g_PlayerMng.m_ulong2.begin();it!=g_PlayerMng.m_ulong2.end();++it)
+        StartNextBatchSummon(it->second);
 }
