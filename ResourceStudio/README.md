@@ -49,17 +49,17 @@ hash-pinned provenance. The exact native baseline bytes live separately in
 `BaselineNative`, preserving comments, encoding and layout for regeneration.
 Shared column names are stored once per table, so record values stay compact
 while the Studio browser displays named fields.
-`verify` regenerates the 60 currently supported native
+`verify` regenerates the 63 currently supported native
 client/server files into `GeneratedNative` and compares every byte against
 the current Original files. Unresolved asset references remain visible and
 are not counted as valid links. The native generator accepts selected typed
 edits with format validation; full format coverage remains work in progress.
 
-The current grouped exporter has ten domains and 60 native Client/Server file
-copies (27,088,014 bytes) that regenerate byte for byte against the Original
+The current grouped exporter has eleven domains and 63 native Client/Server file
+copies (27,284,302 bytes) that regenerate byte for byte against the Original
 files. Added `settings` and `gameplay` groups offer paired, validated edits for
 characterized fields. The `npcs` group also exposes 2,353 source-backed vendor
 rows per side with guarded paired edits. See `GROUPED-SETTINGS.md`,
-`GROUPED-GAMEPLAY.md`, and `NPC-SHOP-JSON.md`. These authoring checks do not
+`GROUPED-GAMEPLAY.md`, `NPC-SHOP-JSON.md`, and `GROUPED-AUDIO.md`. These authoring checks do not
 replace a native loader and live gameplay test for changed values.
 

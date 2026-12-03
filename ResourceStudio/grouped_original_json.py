@@ -25,6 +25,8 @@ import semantic_four
 import semantic_six
 import npc_shop_json
 import quest_title_json
+import sound_links_json
+import audio_script_json
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -37,10 +39,15 @@ DOMAINS = {
     'strings': ('defineText.h', 'textClient.inc'),
     'settings': semantic_four.NAMES,
     'gameplay': semantic_six.NAMES,
+    'audio': ('defineSound.h', audio_script_json.SCRIPT),
 }
 
 
 def other_records(name: str, raw: bytes, source_root: Path) -> list[dict] | None:
+    if name == 'defineSound.h':
+        return [{'id': row['symbol'], **row} for row in sound_links_json.parse_defines(raw)]
+    if name == audio_script_json.SCRIPT:
+        return audio_script_json.records(raw)
     if name in semantic_six.NAMES:
         return [
             {'id': f"{record['kind']}/{record['line']}", 'line': record['line'],
@@ -176,6 +183,15 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
                  source['native_path']).read_bytes(), source['native_path'])
             for source in sources
         }
+    if domain == 'audio':
+        for side in ('client', 'server'):
+            definitions = {row['id']: row['numeric_id'] for row in
+                           records.get(f'{side}/defineSound.h', [])}
+            sound_dir = runtime / 'Client' / 'Sound'
+            group.setdefault('linked_audio', {})[side] = [
+                {**row, 'numeric_id': definitions.get(row['id']),
+                 'asset_exists': bool(row['filename']) and (sound_dir / row['filename']).is_file()}
+                for row in records.get(f'{side}/{audio_script_json.SCRIPT}', [])]
     if domain == 'items':
         for side in ('client', 'server'):
             definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineItem.h', [])}
@@ -282,6 +298,15 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name == audio_script_json.SCRIPT:
+            desired = group.get('records', {}).get(key)
+            if not isinstance(desired, list):
+                raise ValueError(f'sound records missing: {key}')
+            original_rows = audio_script_json.records(raw)
+            raw = audio_script_json.edit_bytes(raw, desired,
+                                               studio_profile.original_runtime() / 'Client' / 'Sound')
+            counts['edited_fields'] += sum(before['filename'] != after['filename']
+                                           for before, after in zip(original_rows, desired))
         elif name in quest_title_json.FILES:
             expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
             if group.get('records', {}).get(key) != expected:
