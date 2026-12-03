@@ -61,7 +61,7 @@ $('#save').onclick=async()=>{if(!current)return;let changes=current.fields.filte
 /* Additional lossless gameplay formats. Their source tokens are never rewritten here. */
 const sixNames=new Set(['propItemEtc.inc','propMoverEx.inc','propDropEvent.inc','propKarma.txt','propMotion.txt','propTroupeSkill.txt']);
 const originalSelectRuntime=selectRuntime;
-selectRuntime=async function(side,path){if(sixNames.has(path))return openSix(side,path);await originalSelectRuntime(side,path);if(!/\.(dds|tga|bmp|png|jpe?g|gif|wav|mp3|ogg)$/i.test(path))return;try{const result=await sixJson('/api/asset-preview?side='+encodeURIComponent(side)+'&path='+encodeURIComponent(path));const box=document.createElement('div');box.className='sidecard';box.innerHTML='<h3>Asset preview</h3><p>'+escape(result.width&&result.height?`${result.width} × ${result.height} pixels`:result.duration_seconds?`${result.duration_seconds} seconds · ${result.sample_rate} Hz`:(result.preview_note||result.preview_error||'Metadata available'))+'</p>';if(result.preview_data_url){const img=document.createElement('img');img.src=result.preview_data_url;img.alt='Preview of '+path;img.style.cssText='display:block;max-width:100%;max-height:384px;object-fit:contain;background:#171717';box.append(img)}$('#fields').prepend(box)}catch(error){$('#notice').textContent='Preview unavailable: '+error.message}};
+selectRuntime=async function(side,path){if(sixNames.has(path))return openSix(side,path);await originalSelectRuntime(side,path);if(!/\.(dds|tga|bmp|png|jpe?g|gif|wav|mp3|ogg|o3d)$/i.test(path))return;try{const result=await sixJson('/api/asset-preview?side='+encodeURIComponent(side)+'&path='+encodeURIComponent(path));const box=document.createElement('div');box.className='sidecard';const detail=result.kind==='model'?`${result.format} v${result.version} · ${result.embedded_name} · bounds ${result.bounds_min.join(', ')} to ${result.bounds_max.join(', ')} · ${result.animation_frames} frames`:result.width&&result.height?`${result.width} × ${result.height} pixels`:result.duration_seconds?`${result.duration_seconds} seconds · ${result.sample_rate} Hz`:(result.preview_note||result.preview_error||'Metadata available');box.innerHTML='<h3>Asset preview</h3><p>'+escape(detail)+'</p>';if(result.kind==='model'){const note=document.createElement('p');note.textContent=result.preview_note;box.append(note)}if(result.preview_data_url){const img=document.createElement('img');img.src=result.preview_data_url;img.alt='Preview of '+path;img.style.cssText='display:block;max-width:100%;max-height:384px;object-fit:contain;background:#171717';box.append(img)}$('#fields').prepend(box)}catch(error){$('#notice').textContent='Preview unavailable: '+error.message}};
 async function sixJson(url,options){const response=await fetch(url,options),result=await response.json();if(!response.ok||result.error)throw new Error(result.error||'Resource request failed');return result}
 async function openSix(side,path){
   current=null;$('#save').style.display='none';$('#notice').textContent='';$('#title').textContent=path;
@@ -114,4 +114,30 @@ async function saveFour(){const record=window.fourRecord;const changes=record.fi
   if(changes.length!==1){$('#notice').textContent='Change exactly one enabled field per draft.';return}
   const change=changes[0];try{const result=await sixJson('/api/semantic-four-draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({side:record.side,table:record.table,key:record.key,field:change.field.name,value:change.value,source_sha256:record.source_sha256})});$('#notice').textContent='Draft saved outside the runtime: '+result.saved+' · '+result.validation}catch(error){$('#notice').textContent=error.message}
 }
-</script><script src="/studio_field_help.js"></script><script src="/linked_text_ui.js"></script><script src="/generic_text_ui.js"></script></body></html>
+</script><script src="/studio_field_help.js"></script><script src="/linked_text_ui.js"></script><script src="/generic_text_ui.js"></script>
+<script>
+// Native O3D preview rotation uses the same registered, hash-checked asset route.
+const originalModelSelectRuntime = selectRuntime;
+selectRuntime = async function(side, path) {
+  await originalModelSelectRuntime(side, path);
+  if (!/\.o3d$/i.test(path)) return;
+  const box = document.querySelector('#fields .sidecard');
+  const picture = box && box.querySelector('img');
+  if (!picture) return;
+  const label = document.createElement('label');
+  label.textContent = 'Rotate model';
+  const slider = document.createElement('input');
+  slider.type = 'range'; slider.min = '-180'; slider.max = '180';
+  slider.step = '10'; slider.value = '-160';
+  slider.setAttribute('aria-label', 'Rotate model preview');
+  slider.addEventListener('change', async () => {
+    try {
+      const url = '/api/asset-preview?side=' + encodeURIComponent(side) +
+        '&path=' + encodeURIComponent(path) + '&yaw=' + encodeURIComponent(slider.value);
+      const result = await sixJson(url);
+      if (result.preview_data_url) picture.src = result.preview_data_url;
+    } catch (error) { $('#notice').textContent = 'Model preview unavailable: ' + error.message; }
+  });
+  label.append(slider); box.append(label);
+};
+</script></body></html>

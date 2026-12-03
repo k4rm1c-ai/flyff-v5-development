@@ -674,7 +674,8 @@ class Handler(BaseHTTPRequestHandler):
             if meta is None or side not in ('client', 'server'):
                 return self.respond({'error': 'Unknown registered asset'}, 404)
             try:
-                self.respond(asset_preview.preview(current_root(side) / Path(name), meta['sha256']))
+                yaw = float(q.get('yaw', ['-160'])[0])
+                self.respond(asset_preview.preview(current_root(side) / Path(name), meta['sha256'], yaw_degrees=yaw))
             except (ValueError, OSError) as exc:
                 self.respond({'error': str(exc)}, 400)
         elif uri.path == '/api/semantic-six-record':

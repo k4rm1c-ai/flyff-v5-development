@@ -12,19 +12,22 @@ import wave
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from o3d_header_preview import header_preview
+from o3d_portrait import render_portrait
 
 IMAGE_TYPES = {'.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg', '.gif'}
 AUDIO_TYPES = {'.wav', '.mp3', '.ogg'}
+MODEL_TYPES = {'.o3d'}
 MAX_INPUT_BYTES = 16 * 1024 * 1024
 MAX_PIXELS = 32_000_000
 THUMBNAIL_SIZE = (384, 384)
 
 
-def preview(path: Path, expected_sha256: str) -> dict:
+def preview(path: Path, expected_sha256: str, yaw_degrees: float = -160.0) -> dict:
     """Return safe metadata and an optional PNG data URL for one pinned asset."""
     path = Path(path)
     kind = path.suffix.lower()
-    if kind not in IMAGE_TYPES | AUDIO_TYPES:
+    if kind not in IMAGE_TYPES | AUDIO_TYPES | MODEL_TYPES:
         raise ValueError('This asset type has no specialized preview')
     size = path.stat().st_size
     if size > MAX_INPUT_BYTES:
@@ -35,7 +38,18 @@ def preview(path: Path, expected_sha256: str) -> dict:
         raise ValueError('Asset changed since the catalog scan')
     result = {'name': path.name, 'extension': kind, 'bytes': len(raw),
               'sha256': digest, 'read_only': True}
-    if kind in IMAGE_TYPES:
+    if kind in MODEL_TYPES:
+        result.update(header_preview(raw, path.name))
+        if path.parent.name.casefold() == 'model':
+            try:
+                portrait = render_portrait(path, path.parent / 'Texture', yaw_degrees=yaw_degrees)
+                result.update({'preview_width': 256, 'preview_height': 256,
+                               'preview_data_url': 'data:image/png;base64,' +
+                               base64.b64encode(portrait).decode('ascii'),
+                               'preview_note': 'Rendered from this native O3D mesh and its referenced DDS textures.'})
+            except (ValueError, OSError) as exc:
+                result['preview_error'] = str(exc)
+    elif kind in IMAGE_TYPES:
         try:
             with Image.open(io.BytesIO(raw)) as source:
                 width, height = source.size

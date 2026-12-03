@@ -1,0 +1,110 @@
+{
+  "kind": "original-native-baby-pet-icons",
+  "installed": false,
+  "rows": [
+    {
+      "symbol": "II_PET_LOOT_KEAKOON",
+      "model": "Mvr_SwKeakoon.o3d",
+      "model_sha256": "f21bb45ce879e1a834c6eae24825bad0a477c6559c3a1238fab593a6b9143565",
+      "icon": "Itm_BabyPet_SwKeakoon.dds",
+      "icon_sha256": "7f3c5300851e857b51f0101143ec95f7a730af939aab1b4a9e0e7bff8eb60cce",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_FLBYRIGEN",
+      "model": "Mvr_Flbyrigen.o3d",
+      "model_sha256": "7c79d441919ccd53ba9486aa542f4b2a1af682fe250a565c78e7a91cf77da560",
+      "icon": "Itm_BabyPet_Flbyrigen.dds",
+      "icon_sha256": "4717e82e2ad028ffc5ea52817922ecf66319bf9c8d3a29e276fdba1170d56ef7",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_SCOPICON",
+      "model": "mvr_Scopicon.o3d",
+      "model_sha256": "a652f27e973bc0f01d50e862c7d9fd7de553b6353eb70ec099fdb3318d75dd59",
+      "icon": "Itm_BabyPet_Scopicon.dds",
+      "icon_sha256": "4dd267d59afb4905e5b617f2d099a05b180591e7d179e9d47488a6bac0d30d84",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_ROCKEPELLER",
+      "model": "Mvr_Rockepeller.o3d",
+      "model_sha256": "129fc0feb73e7d277b3f98cfd527ba486f7e6212554c35824ea48960e8f0eca2",
+      "icon": "Itm_BabyPet_Rockepeller.dds",
+      "icon_sha256": "4a21fbf0ad04475f51e65ef7aba337436d4060dbc747e61dbe1eced5a063849f",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_CARRIERBOMB",
+      "model": "Mvr_carrierbomb.o3d",
+      "model_sha256": "d401d5b640dce5bf19eaf6919b4ecbec4344df98302b90cb1488e9244ccf9704",
+      "icon": "Itm_BabyPet_Carrierbomb.dds",
+      "icon_sha256": "88fa78eb290bdb53820b801f2da2fdd33858f17f84834eafad70e33e59ecfedd",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKKEAKOON",
+      "model": "Mvr_AxKeakoon.o3d",
+      "model_sha256": "b71a01d448846444afe8c5737bfa4d072bc05853a679c8ff8b717efa289ddf37",
+      "icon": "Itm_BabyPet_AxKeakoon.dds",
+      "icon_sha256": "4e19d6bad760cf1fa2f3452fb57b1f8200083d1d3ce4eaaec630cf34f141b2b0",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKROACHFL",
+      "model": "Mvr_RoachFl.o3d",
+      "model_sha256": "fe226a0cf6c1327e00ca53d46005dc1a7c093d3a5e0945cd16ca78c3778a2d6a",
+      "icon": "Itm_BabyPet_RoachFl.dds",
+      "icon_sha256": "c2e0aa66ad0d736788264666fe25351d446918a3cbde690aec79f5fa63317106",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    },
+    {
+      "symbol": "II_PET_LOOT_DU_DKTRILLIPY",
+      "model": "mvr_Trilipy.o3d",
+      "model_sha256": "2139b3d53d098b56224fa89249d62299119f256feb0f847007d823c95df4cf62",
+      "icon": "Itm_BabyPet_Trilipy.dds",
+      "icon_sha256": "ea680e0d530db287ca11eda2a9924fe0a94b63346f784ba4dbc4c6446698b929",
+      "bytes": 1152,
+      "dimensions": [
+        32,
+        32
+      ],
+      "yaw_degrees": -160
+    }
+  ]
+}
