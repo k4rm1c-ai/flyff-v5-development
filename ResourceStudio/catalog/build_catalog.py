@@ -12,9 +12,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import studio_profile as workspace_profile
 WORK = workspace_profile.WORK
-RUNTIME = WORK / "FullDbClone175" / "RuntimeBase"
+INSTALLED_ORIGINAL = WORK == HERE.parent
+RUNTIME = (workspace_profile.original_runtime() if INSTALLED_ORIGINAL
+           else WORK / "FullDbClone175" / "RuntimeBase")
 SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
-OUT = HERE
+OUT = HERE.parent / "catalog_original" if INSTALLED_ORIGINAL else HERE
 IGNORE_NAMES = {"Thumbs.db", "desktop.ini"}
 OPERATIONAL = {".exe", ".dll", ".asi", ".log", ".jsonl", ".fvs2", ".dmp", ".pdb", ".dat"}
 STRUCTURED = {
@@ -42,6 +44,23 @@ SCAN_LINKS = {
     "mdlDyna.inc", "propItem.txt", "propMover.txt", "resdata.inc",
     "propSound.inc", "propEffect.inc", "propMotion.inc", "World.inc",
 }
+
+
+def resolve_reference(side: str, target: str, basename: dict) -> tuple[str, list[str]]:
+    """Resolve Server art/audio on Client when Server has no local copy.
+
+    Preserve ambiguous and absent references; a basename match is evidence of
+    an asset location, not proof that the game loader uses that asset.
+    """
+    key = target.replace('\\', '/').rsplit('/', 1)[-1].casefold()
+    local = basename[side].get(key, [])
+    if local:
+        return side, local
+    if side == 'server':
+        client = basename['client'].get(key, [])
+        if client:
+            return 'client', client
+    return side, []
 
 
 def sha(path: Path) -> str:
@@ -159,12 +178,13 @@ def build():
             if decoded is None:
                 continue
             for target in sorted(set(m[1].replace("\\", "/") for m in REF_RE.finditer(decoded))):
-                key = target.rsplit("/", 1)[-1].casefold()
-                matches = basename[side].get(key, [])
+                match_side, matches = resolve_reference(side, target, basename)
                 refs.append({
                     "side": side, "source": source, "target_token": target,
                     "target_extension": Path(target).suffix.lower(),
                     "matches": matches[:20], "match_count": len(matches),
+                    "match_side": match_side,
+                    "cross_side": bool(matches and match_side != side),
                     "resolution": "missing" if not matches else "unique" if len(matches) == 1 else "ambiguous",
                     "source_encoding": encoding,
                 })
@@ -220,7 +240,8 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build hash-only Studio catalog for an explicit runtime profile")
-    parser.add_argument("--profile", choices=("copied", "local", "original"), default="copied")
+    parser.add_argument("--profile", choices=("copied", "local", "original"),
+                        default="original" if INSTALLED_ORIGINAL else "copied")
     args = parser.parse_args()
     if args.profile == "local":
         RUNTIME = workspace_profile.local_runtime()
@@ -232,4 +253,8 @@ if __name__ == "__main__":
         SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
         OUT = HERE.parent / "catalog_original"
         OUT.mkdir(exist_ok=True)
+    else:
+        RUNTIME = workspace_profile.copied_runtime()
+        SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
+        OUT = HERE
     build()

@@ -106,7 +106,9 @@ def reference_index(catalog: Path) -> dict:
             key = (ref['side'], ref['source'].casefold())
             index.setdefault(key, []).append({
                 'token': ref['target_token'], 'matches': ref['matches'],
-                'resolution': ref['resolution']})
+                'resolution': ref['resolution'],
+                'match_side': ref.get('match_side', ref['side']),
+                'cross_side': ref.get('cross_side', False)})
     return index
 
 

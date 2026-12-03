@@ -1,22 +1,22 @@
 {
   "runtime": "C:\\Users\\jenca\\FlyffOriginalV5",
-  "files": 27430,
-  "bytes": 1711374676,
+  "files": 27441,
+  "bytes": 1713558910,
   "sides": {
-    "client": 21373,
-    "server": 6057
+    "client": 21381,
+    "server": 6060
   },
   "pair": {
-    "missing counterpart": 15890,
+    "missing counterpart": 15899,
     "identical": 11532,
-    "different": 8
+    "different": 10
   },
-  "reference_tokens": 4916,
-  "missing_reference_tokens": 2529,
-  "ambiguous_reference_tokens": 147,
+  "reference_tokens": 4930,
+  "missing_reference_tokens": 144,
+  "ambiguous_reference_tokens": 294,
   "unsupported_files": 4,
   "stage_hint_counts": {
-    "unattributed": 27430
+    "unattributed": 27441
   },
   "by_family_pair": [
     {
@@ -35,7 +35,7 @@
       "side": "client",
       "family": "image",
       "pair": "missing counterpart",
-      "count": 13601
+      "count": 13609
     },
     {
       "side": "client",
@@ -52,6 +52,12 @@
     {
       "side": "client",
       "family": "operational",
+      "pair": "different",
+      "count": 1
+    },
+    {
+      "side": "client",
+      "family": "operational",
       "pair": "identical",
       "count": 1
     },
@@ -59,7 +65,7 @@
       "side": "client",
       "family": "operational",
       "pair": "missing counterpart",
-      "count": 10
+      "count": 9
     },
     {
       "side": "client",
@@ -118,6 +124,12 @@
     {
       "side": "server",
       "family": "operational",
+      "pair": "different",
+      "count": 1
+    },
+    {
+      "side": "server",
+      "family": "operational",
       "pair": "identical",
       "count": 1
     },
@@ -125,7 +137,7 @@
       "side": "server",
       "family": "operational",
       "pair": "missing counterpart",
-      "count": 3
+      "count": 5
     },
     {
       "side": "server",
@@ -229,7 +241,7 @@
     {
       "side": "client",
       "extension": ".dds",
-      "count": 13195
+      "count": 13203
     },
     {
       "side": "client",
@@ -379,7 +391,7 @@
     {
       "side": "server",
       "extension": ".exe",
-      "count": 2
+      "count": 4
     },
     {
       "side": "server",
@@ -405,6 +417,11 @@
       "side": "server",
       "extension": ".lnd",
       "count": 1000
+    },
+    {
+      "side": "server",
+      "extension": ".log",
+      "count": 1
     },
     {
       "side": "server",
@@ -445,6 +462,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -455,6 +474,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -465,6 +486,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -475,6 +498,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -485,6 +510,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -495,6 +522,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -505,6 +534,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -515,6 +546,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -525,6 +558,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -535,6 +570,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -545,6 +582,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -555,6 +594,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -565,6 +606,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -575,6 +618,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -585,6 +630,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -595,6 +642,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -605,6 +654,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -615,6 +666,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -625,6 +678,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -635,6 +690,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -645,6 +702,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -655,6 +714,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -665,6 +726,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -675,6 +738,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -685,6 +750,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -695,6 +762,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -705,6 +774,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -715,6 +786,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -725,6 +798,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -735,6 +810,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -745,6 +822,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -755,6 +834,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -765,6 +846,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -775,6 +858,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -785,6 +870,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -795,6 +882,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -805,6 +894,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -815,6 +906,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -825,6 +918,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -835,6 +930,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -845,6 +942,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -855,6 +954,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -865,6 +966,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -875,6 +978,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -885,6 +990,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -895,6 +1002,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -905,6 +1014,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -915,6 +1026,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -925,6 +1038,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -935,6 +1050,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -945,6 +1062,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -955,6 +1074,8 @@
       "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -965,6 +1086,8 @@
       "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -975,6 +1098,8 @@
       "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -985,6 +1110,8 @@
       "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -995,6 +1122,8 @@
       "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1005,6 +1134,8 @@
       "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1015,6 +1146,8 @@
       "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1025,6 +1158,8 @@
       "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1035,6 +1170,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1045,6 +1182,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1055,6 +1194,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1065,6 +1206,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1075,6 +1218,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1085,6 +1230,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1095,6 +1242,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1105,6 +1254,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1115,6 +1266,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1125,6 +1278,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1135,6 +1290,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1145,6 +1302,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1155,216 +1314,8 @@
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrCure.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrExchage.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrExpasion.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrHeaBomb.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrRef.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrRelease.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrRemove.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrRocBomb.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrTwiBomb.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemChrWAngel.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemFireshower.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemGnFlash.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "ItemNewyearbomb.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PCSkillCastCheer.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PCSkillCastResurr.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PCSkillM-Healing.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PCSkillM-Resurrsction.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PcSkillCastHeal.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Armorpen.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Asalraala.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Asmodeus.wav",
-      "target_extension": ".wav",
-      "matches": [],
-      "match_count": 0,
+      "match_side": "client",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1375,6 +1326,8 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
@@ -1385,56 +1338,320 @@
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
     {
       "side": "server",
       "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Baraqijal.wav",
+      "target_token": "PcSkillD-Counter01.wav",
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
     {
       "side": "server",
       "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Belialsma.wav",
+      "target_token": "PcSkillD-Counter02.wav",
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
     {
       "side": "server",
       "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Berzerke.wav",
+      "target_token": "PcSkillD-Deadlyswing01.wav",
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
     {
       "side": "server",
       "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Bladedance.wav",
+      "target_token": "PcSkillD-Deadlyswing02.wav",
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     },
     {
       "side": "server",
       "source": "mdlDyna.inc",
-      "target_token": "PcSkillD-Bloodfist.wav",
+      "target_token": "PcSkillD-HitOfPenya01.wav",
       "target_extension": ".wav",
       "matches": [],
       "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillD-HitOfPenya02.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillD-VataStab01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillD-VataStab02.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillD_Snitch.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Absoluteblock01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Absorb01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Aimedshot01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Aimedshot02.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Arrowrain01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Arrowrain02.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Autoshot01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Autoshot03.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Bleeding01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Bowmastery01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Criticalswing01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Crossline01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Crossline02.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Darkillusion01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Escape01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Fastattack.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "server",
+      "source": "mdlDyna.inc",
+      "target_token": "PcSkillM-Fastwalk01.wav",
+      "target_extension": ".wav",
+      "matches": [],
+      "match_count": 0,
+      "match_side": "server",
+      "cross_side": false,
       "resolution": "missing",
       "source_encoding": "UTF-16LE BOM"
     }

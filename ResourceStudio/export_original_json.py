@@ -61,8 +61,8 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
         for line in stream:
             ref = json.loads(line)
             for target in ref.get('matches', []):
-                references.setdefault((ref['side'], target.casefold()), []).append({
-                    'source': ref['source'], 'token': ref['target_token'],
+                references.setdefault((ref.get('match_side', ref['side']), target.casefold()), []).append({
+                    'source': f"{ref['side']}:{ref['source']}", 'token': ref['target_token'],
                     'resolution': ref['resolution']})
     started = time.time()
     def checkpoint(number: int) -> None:
@@ -83,12 +83,14 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
                 continue
             raw = source.read_bytes()
             digest = hashlib.sha256(raw).hexdigest().upper()
+            links = references.get((side, relative.casefold()), [])
             # Hash live bytes: a stale catalog is evidence, never a reason to
             # export yesterday's contents or silently skip changed resources.
             if destination.is_file():
                 try:
                     old = json.loads(destination.read_text(encoding='utf-8'))
-                    if old.get('source_sha256', '').upper() == digest:
+                    if (old.get('source_sha256', '').upper() == digest
+                            and old.get('referenced_by') == links):
                         if old.get('kind') == 'lossless_text':
                             counts['text'] += 1
                         elif old.get('kind') == 'binary_metadata':
@@ -101,7 +103,6 @@ def export(catalog: Path, runtime: Path, output: Path, *, limit: int = 0) -> dic
                 except (ValueError, OSError):
                     pass
             counterpart = pair_index.get(('server' if side == 'client' else 'client', relative.casefold()))
-            links = references.get((side, relative.casefold()), [])
             provenance = {
                 'source_root': str(base), 'side': side, 'path': relative,
                 'source_sha256': digest, 'catalog_sha256': row['sha256'],

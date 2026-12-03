@@ -47,6 +47,17 @@ class ExportPrivacyTests(unittest.TestCase):
                 doc = json.loads((files / (name + '.json')).read_text(encoding='utf-8'))
                 self.assertEqual(doc['source_sha256'], next(r['sha256'] for r in rows if r['path'] == name))
 
+            # Changed catalog links must refresh metadata even if native bytes
+            # are unchanged, including a Server reference to a Client asset.
+            (catalog / 'references.jsonl').write_text(json.dumps({
+                'side': 'server', 'source': 'propItem.txt', 'target_token': 'plain.txt',
+                'matches': ['plain.txt'], 'match_side': 'client', 'resolution': 'unique',
+            }) + '\n', encoding='utf-8')
+            again = export(catalog, runtime, output)
+            self.assertEqual(again['counts']['errors'], 0)
+            doc = json.loads((files / 'plain.txt.json').read_text(encoding='utf-8'))
+            self.assertEqual(doc['referenced_by'][0]['source'], 'server:propItem.txt')
+
 
 if __name__ == '__main__':
     unittest.main()
