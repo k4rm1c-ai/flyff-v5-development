@@ -86,6 +86,56 @@ def profile_drafts():
     return DRAFTS if profile == 'copied' else DRAFTS / ('OriginalFinal' if profile == 'original' else 'LocalStaging')
 
 
+def paired_file_view(name):
+    """Compare registered Client and Server/Resource paths without writing either side."""
+    catalog = profile_data()[2]
+    metas = {side: catalog.get((side, name)) for side in ('client', 'server')}
+    if not all(metas.values()):
+        raise ValueError('This file does not have a registered client/server pair')
+    raw = {}
+    hashes = {}
+    for side in ('client', 'server'):
+        root = current_root(side).resolve()
+        path = (root / name).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            raise ValueError('Paired resource path is unavailable')
+        digest = hashlib.sha256()
+        preview = bytearray()
+        with path.open('rb') as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b''):
+                digest.update(chunk)
+                if len(preview) <= 2_000_000:
+                    preview.extend(chunk[:max(0, 2_000_001 - len(preview))])
+        hashes[side] = digest.hexdigest().upper()
+        if hashes[side] != metas[side]['sha256'].upper():
+            raise RuntimeError('A paired file changed after indexing. Refresh the file list first.')
+        raw[side] = bytes(preview)
+    result = {'path': name, 'equal': hashes['client'] == hashes['server'],
+              'client': {'sha256': hashes['client'], 'bytes': metas['client']['bytes']},
+              'server': {'sha256': hashes['server'], 'bytes': metas['server']['bytes']},
+              'comparison': 'hashes only', 'differences': []}
+    if all(metas[side]['bytes'] <= 2_000_000 and
+           metas[side]['family'] in ('structured text', 'text or config', 'operational')
+           for side in ('client', 'server')):
+        try:
+            texts = {side: codec.decode(raw[side])[0].splitlines() for side in ('client', 'server')}
+            from itertools import zip_longest
+            differences = []
+            count = 0
+            for number, (left, right) in enumerate(zip_longest(texts['client'], texts['server']), 1):
+                if left == right:
+                    continue
+                count += 1
+                if len(differences) < 20:
+                    differences.append({'line': number, 'client': (left or '')[:180],
+                                        'server': (right or '')[:180]})
+            result.update({'comparison': 'line by line', 'difference_count': count,
+                           'differences': differences})
+        except UnicodeError:
+            pass
+    return result
+
+
 def generic_text_source(side, name):
     """Return catalog-pinned bytes for a non-specialized text resource."""
     if side not in ('client', 'server') or not isinstance(name, str):
@@ -318,6 +368,16 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond({**info, 'kind': 'text', 'encoding': encoding, 'bom_hex': bom, 'text': value})
             else:
                 self.respond({**info, 'kind': 'asset', 'preview_hex': raw[:128].hex()})
+        elif uri.path == '/api/paired-file':
+            name = q.get('path', [''])[0]
+            if not name or len(name) > 300:
+                return self.respond({'error': 'Invalid paired resource path'}, 400)
+            try:
+                self.respond(paired_file_view(name))
+            except RuntimeError as exc:
+                self.respond({'error': str(exc)}, 409)
+            except ValueError as exc:
+                self.respond({'error': str(exc)}, 404)
         elif uri.path == '/api/linked-text':
             if ACTIVE_PROFILE.get() != 'copied':
                 return self.respond({'error': 'Linked text editor is available for Copied QA only'}, 409)
