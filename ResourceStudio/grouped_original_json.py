@@ -127,7 +127,7 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
 def generate(group: dict, output: Path) -> dict:
     if group.get('schema') != 'flyff-grouped-resource-v1' or group.get('domain') not in DOMAINS:
         raise ValueError('unknown grouped resource schema or domain')
-    counts = {'files': 0, 'bytes': 0}
+    counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
     for source in group['sources']:
         side, name = source['side'], source['native_path']
         if side not in ('client', 'server') or name.casefold() not in [n.casefold() for n in DOMAINS[group['domain']]]:
@@ -139,6 +139,48 @@ def generate(group: dict, output: Path) -> dict:
         raw = text_codec.unpack(source['text'])
         if sha(raw) != source['source_sha256'].upper():
             raise ValueError(f'edited native content needs review: {side}/{name}')
+        key = f'{side}/{name}'
+        if name in legacy_resources.TABLES:
+            baseline = legacy_resources.parse(name, raw)
+            candidate = legacy_resources.parse(name, raw)
+            named = group.get('records', {}).get(key)
+            baseline_rows = {row['id']: row for row in baseline['rows'] if row['kind'] == 'record'}
+            if not isinstance(named, list) or len(named) != len(baseline_rows):
+                raise ValueError(f'named record count changed: {key}')
+            columns = baseline['columns']
+            for record in named:
+                identifier = record['id']
+                row = baseline_rows.get(identifier)
+                if row is None or record.get('line') != row['line']:
+                    raise ValueError(f'named record identity changed: {key}/{identifier}')
+                expected = {f"{column['label']}@{i}": value
+                            for i, (column, value) in enumerate(zip(columns, row['cells']))}
+                if set(record.get('fields', {})) != set(expected):
+                    raise ValueError(f'named field list changed: {key}/{identifier}')
+                for index, (field, value) in enumerate(record['fields'].items()):
+                    if field not in expected:
+                        raise ValueError(f'unknown field: {field}')
+                    if value == expected[field]:
+                        continue
+                    label = columns[int(field.rsplit('@', 1)[1])]['label']
+                    if label not in legacy_resources.EDITABLE[name] or not isinstance(value, str) or not re.fullmatch(r'\d+', value):
+                        raise ValueError(f'unsupported edit: {key}/{identifier}/{field}')
+                    legacy_resources.staged_edit(candidate, identifier, label, int(value))
+                    counts['edited_fields'] += 1
+            legacy_resources.require_baseline_compatible(baseline, candidate)
+            raw = legacy_resources.export(candidate)
+        elif key in group.get('records', {}):
+            if name in legacy_blocks.FILES:
+                expected = legacy_blocks.parse(name, raw)['records']
+            elif name == 'resdata.inc':
+                text = ''.join(line[1] + line[2] for line in source['text']['lines'])
+                expected = [{'id': match.group(1), 'line': number, 'declaration': line.strip()}
+                            for number, line in enumerate(text.splitlines(), 1)
+                            if (match := re.search(r'\b(APP_[A-Za-z0-9_]+)\b', line))]
+            else:
+                expected = group['records'][key]
+            if group['records'][key] != expected:
+                raise ValueError(f'unsupported named record edit: {key}')
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(raw)
         counts['files'] += 1
