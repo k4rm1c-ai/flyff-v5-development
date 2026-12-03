@@ -74,3 +74,7 @@ Changing a name creates matching Client and Server native drafts outside the
 game. Skill IDs, effects, level data, and other languages remain locked. See
 `GROUPED-SKILL-TITLES.md`.
 
+The `strings` group offers paired English game-text drafts for the 1,238
+`textClient.inc` entries. Text IDs and other languages stay locked; unchanged
+native files still regenerate byte for byte. See `GROUPED-ENGLISH-TEXT.md`.
+

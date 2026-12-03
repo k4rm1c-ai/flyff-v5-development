@@ -255,6 +255,12 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
            group.get('skill_titles', {}).get('client/propSkill.txt') != \
            group.get('skill_titles', {}).get('server/propSkill.txt'):
             raise ValueError('paired skill title edit required: propSkill.txt')
+    if group['domain'] == 'strings':
+        hashes = {(s['side'], s['native_path']): s['source_sha256'] for s in group['sources']}
+        if hashes.get(('client', 'textClient.inc')) == hashes.get(('server', 'textClient.inc')) and \
+           group.get('records', {}).get('client/textClient.inc') != \
+           group.get('records', {}).get('server/textClient.inc'):
+            raise ValueError('paired English text edit required: textClient.inc')
     if group['domain'] == 'npcs':
         source_hashes = {(source['side'], source['native_path']): source['source_sha256']
                          for source in group['sources']}
@@ -374,6 +380,29 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                 original_row['fields'][field] != edited_row['fields'][field]
                 for original_row, edited_row in zip(original_shops, desired)
                 for field in npc_shop_json.FIELDS)
+        elif name == 'textClient.inc':
+            before = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            desired = group.get('records', {}).get(key)
+            if not isinstance(desired, list) or len(desired) != len(before):
+                raise ValueError(f'text record count changed: {key}')
+            edits = []
+            for old, new in zip(before, desired):
+                if set(new) != set(old) or new['id'] != old['id'] or new['line'] != old['line'] or \
+                   set(new['languages']) != set(old['languages']):
+                    raise ValueError(f'text identity or language set changed: {key}')
+                for language, value in new['languages'].items():
+                    previous = old['languages'][language]
+                    if value == previous:
+                        continue
+                    if language != 'ENG' or not isinstance(value, str) or len(value) > 500 or \
+                       re.search(r'[\r\n\x00-\x08\x0b\x0c\x0e-\x1f]', value):
+                        raise ValueError(f'unsupported English text edit: {key}/{old["id"]}')
+                    edits.append({'id': old['id'], 'language': 'ENG',
+                                  'old_value': previous, 'new_value': value})
+            raw = linked_text_codec.render_text_draft(raw, sha(raw), edits)
+            if other_records(name, raw, bundle_root / 'BaselineNative' / side) != desired:
+                raise ValueError('English text native round-trip failed')
+            counts['edited_fields'] += len(edits)
         elif name in semantic_six.NAMES:
             expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
             named = group.get('records', {}).get(key)
