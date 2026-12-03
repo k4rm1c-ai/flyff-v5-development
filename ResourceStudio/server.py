@@ -1,4 +1,4 @@
-"""Local, isolated Resource Studio preview. Only Drafts/ is writable."""
+"""Local Resource Studio preview. Game runtimes are read-only."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,8 @@ import hashlib
 import os
 import re
 import sys
+import subprocess
+import threading
 from contextvars import ContextVar
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -57,6 +59,7 @@ SAFE = re.compile(r'[A-Za-z_][A-Za-z_0-9]*\Z')
 CURRENT_CACHE = {}
 ACTIVE_PROFILE = ContextVar('studio_profile', default='original')
 PROFILE_CACHE = {}
+CATALOG_REFRESH_LOCK = threading.Lock()
 
 
 def profile_data():
@@ -490,6 +493,29 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path == '/api/refresh-catalog':
+            if not CATALOG_REFRESH_LOCK.acquire(blocking=False):
+                return self.respond({'error': 'A catalog refresh is already running'}, 409)
+            try:
+                profile = ACTIVE_PROFILE.get()
+                command = [sys.executable, str(HERE / 'catalog' / 'build_catalog.py'),
+                           '--profile', profile]
+                result = subprocess.run(command, cwd=str(HERE), capture_output=True,
+                                        text=True, timeout=240, check=False)
+                if result.returncode:
+                    return self.respond({'error': 'Catalog refresh failed',
+                                         'detail': (result.stderr or result.stdout)[-1200:]}, 500)
+                PROFILE_CACHE.pop(profile, None)
+                files = profile_data()[1]
+                return self.respond({'profile': profile, 'registered': len(files),
+                                     'message': 'Catalog refreshed. Game files were not modified.'})
+            except subprocess.TimeoutExpired:
+                return self.respond({'error': 'Catalog refresh timed out'}, 504)
+            except (OSError, ValueError, RuntimeError) as exc:
+                return self.respond({'error': 'Catalog refresh could not complete',
+                                     'detail': str(exc)}, 500)
+            finally:
+                CATALOG_REFRESH_LOCK.release()
         if self.path == '/api/generic-text-draft':
             try:
                 length = int(self.headers.get('Content-Length', '0'))
