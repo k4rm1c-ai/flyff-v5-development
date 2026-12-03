@@ -21,6 +21,19 @@ SIDES = {
     'source': ROOT / 'Source' / 'resource',
 }
 EXTENSIONS = codec.EXTENSIONS
+LOCAL_CONFIG_SUFFIXES = {'.ini', '.cfg', '.config'}
+LOCAL_CONFIG_NAMES = {'voicerelayservice.json', 'local.ini'}
+SECRET_SUFFIXES = {'.pem', '.der', '.crt', '.cer', '.key', '.pfx', '.p12', '.dpapi'}
+
+
+def exportable(relative: Path) -> bool:
+    """Keep examples editable; never serialize active machine secrets to JSON."""
+    name = relative.name.casefold()
+    if relative.suffix.casefold() in SECRET_SUFFIXES or name in LOCAL_CONFIG_NAMES:
+        return False
+    if relative.suffix.casefold() in LOCAL_CONFIG_SUFFIXES:
+        return name.endswith(('.example.ini', '.example.cfg', '.example.config'))
+    return True
 
 
 def candidates():
@@ -31,10 +44,11 @@ def candidates():
         # duplicate large artifacts without adding an editable native source.
         if (row['family'] == 'text or config'
                 and not row['path'].replace('\\', '/').casefold().startswith('corejson/')
-                and Path(row['path']).suffix.lower() in EXTENSIONS):
+                and Path(row['path']).suffix.lower() in EXTENSIONS
+                and exportable(Path(row['path']))):
             yield row['side'], Path(row['path']), row['sha256']
     for path in sorted(SIDES['source'].rglob('*')):
-        if path.is_file() and path.suffix.lower() in EXTENSIONS:
+        if path.is_file() and path.suffix.lower() in EXTENSIONS and exportable(path):
             yield 'source', path.relative_to(SIDES['source']), None
 
 

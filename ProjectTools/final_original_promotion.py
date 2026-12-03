@@ -26,8 +26,10 @@ BUILD_DIRS = {"build", "debug", "release", "x64", ".vs", "__pycache__",
 RUN_DIRS = {"backups", "backup", "logs", "log", "crashdumps"}
 EXCLUDE_SUFFIXES = {".bak", ".mdf", ".ldf", ".log", ".dmp", ".tmp",
                     ".cache", ".obj", ".pdb", ".ilk", ".pch", ".tlog",
-                    ".lastbuildstate", ".pem", ".der", ".key", ".pfx", ".p12"}
-PRIVATE_NAMES = {"3.create-logins.sql", "local.ini", "create-logins.local.sql"}
+                    ".lastbuildstate", ".pem", ".der", ".key", ".pfx", ".p12",
+                    ".crt", ".cer", ".dpapi"}
+PRIVATE_NAMES = {"3.create-logins.sql", "local.ini", "create-logins.local.sql",
+                 "voicerelayservice.json"}
 LFS_SUFFIXES = {".dds", ".tga", ".bmp", ".png", ".jpg", ".jpeg", ".gif",
                 ".o3d", ".ani", ".lnd", ".sfx", ".wav", ".mp3", ".ogg",
                 ".zip", ".rar", ".7z", ".exe", ".dll", ".lib"}
@@ -53,7 +55,9 @@ def decision(part: str, rel: Path) -> str | None:
     suffix = rel.suffix.casefold()
     if suffix in EXCLUDE_SUFFIXES:
         return "backup, generated build file, diagnostic, or key material"
-    if part in ("Client", "Server", "Source") and suffix in (".ini", ".cfg", ".config"):
+    if (part in ("Client", "Server", "Source") and
+            suffix in (".ini", ".cfg", ".config") and
+            not rel.name.casefold().endswith((".example.ini", ".example.cfg", ".example.config"))):
         return "machine-specific configuration; package a reviewed template separately"
     if part == "Database" and suffix not in (".sql", ".py", ".json", ".md", ".txt"):
         return "database package non-source file"

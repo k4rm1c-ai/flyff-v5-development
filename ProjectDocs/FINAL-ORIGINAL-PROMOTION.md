@@ -16,10 +16,10 @@ The 2026-12-04 dry inventory included 33,098 files / about 1.99 GB. Of these, 26
 ## Explicit exclusions and restore gaps
 
 - SQL `.bak`, `.mdf`, `.ldf`, backup folders, logs, crash dumps, compiler objects, caches, and temporary files are excluded. The Git repository alone cannot restore live SQL data or player saves. Keep a separately verified SQL backup and its restore procedure.
-- All runtime `.ini`, `.cfg`, and `.config` files are excluded as machine-specific settings. The SQL login template `Database/Templates/3.Create-Logins.sql` is excluded pending a sanitized template review. A restored client/server needs reviewed local configuration before it can start.
-- PEM, DER, key, PFX, and P12 files are excluded. Check whether any excluded third-party test fixture is required for a separate developer test; the game build inputs remain included.
+- All active runtime `.ini`, `.cfg`, and `.config` files are excluded as machine-specific settings; explicitly named `.example` templates are included. Active `VoiceRelayService.json` is excluded while `VoiceRelayService.example.json` is included. The SQL login template `Database/Templates/3.Create-Logins.sql` is excluded pending a sanitized template review. A restored client/server needs reviewed local configuration before it can start.
+- PEM, DER, CRT, CER, key, PFX, P12, and DPAPI files are excluded. Check whether any excluded third-party test fixture is required for a separate developer test; the game build inputs remain included.
 - The script never deletes old Git candidate files. Only paths listed in the frozen manifest are part of the restore proof; an extra tracked file is not silently treated as current.
-- Git LFS availability and storage/bandwidth for roughly 1.8 GB are a release gate. Confirm capacity before promotion. The script refuses an executed sync until every LFS-listed path is covered by `.gitattributes`.
+- Git LFS availability and storage/bandwidth for roughly 1.8 GB are a release gate. GitHub publishes a 10 GiB free LFS allowance for personal Free/Pro accounts, but the current account's remaining allowance has not been retrieved. Confirm its current usage and budget before promotion. The script refuses an executed sync until every LFS-listed path is covered by `.gitattributes`.
 
 ## Release sequence
 

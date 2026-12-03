@@ -1,0 +1,1 @@
+{"schema":"flyff-lossless-text-v1","path":"server/VoiceRelay.example.ini","source_sha256":"cf561561d27bfce4262b70f7e19bf3aaa9dd038fa2106dbc48d1dae6c2d2b401","encoding":"utf-8","bom_hex":"","lines":[["content","[Voice]","\n"],["content","ControlPipe=\\\\.\\pipe\\FlyffVoiceControl","\n"],["content","ProtectedKeyFile=C:\\path\\outside-game\\voice-control.dpapi","\n"]]}
