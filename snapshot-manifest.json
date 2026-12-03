@@ -114,6 +114,18 @@
       "bytes": 33873
     },
     {
+      "target": "ResourceStudio/native_json_release_gate.py",
+      "source": "ResourceStudioCurrent231/native_json_release_gate.py",
+      "sha256": "1c1c3a278a345bd66b020de185eb2df04c5916d7040337f45fe1f8e3d1b468d1",
+      "bytes": 6370
+    },
+    {
+      "target": "ResourceStudio/NATIVE-JSON-RELEASE-GATE.md",
+      "source": "ResourceStudioCurrent231/NATIVE-JSON-RELEASE-GATE.md",
+      "sha256": "38861ce8e66376a4be871b30267cc65a8f689bb12aa8998c78e95f74101f6c02",
+      "bytes": 1293
+    },
+    {
       "target": "ResourceStudio/NEXT-SEMANTIC-FORMATS.md",
       "source": "ResourceStudioCurrent231/NEXT-SEMANTIC-FORMATS.md",
       "sha256": "89f771b1ae2951f4987fcdc6857398243d2c09a27a80769eb6b7038b6c4f0318",
