@@ -1,0 +1,73 @@
+{
+  "schema": "b229-ui-preflight-v1",
+  "mode": "read_only",
+  "donor": "B229EquipBorderUp",
+  "target": "FlyffOriginalV5\\Client",
+  "note": "UI subset only; not combined gameplay parity",
+  "files": [
+    {
+      "relative": "Neuz.exe",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\Run\\Client\\Neuz.exe",
+      "source_sha256": "8ED6F59219622B94D20D640A1AD33603A8A5E86CAB13C5C2819BF47B20654C3F",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Neuz.exe",
+      "target_existed": true,
+      "target_sha256": "45CF266E8CFCCB86BDB2FC4ED59EAE708E041A6C218AC21A37E3CA7A7211BD36"
+    },
+    {
+      "relative": "resdata.inc",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\resdata.inc",
+      "source_sha256": "CBE783FA098CE258A806DA44C028A606A1FC852AB8CBDB40ECDEA6AE28A74736",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\resdata.inc",
+      "target_existed": true,
+      "target_sha256": "F06C23E9C857439B705C18AA070CDDE984C7CA169BC7967B24016776B7622216"
+    },
+    {
+      "relative": "ResData.h",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\ResData.h",
+      "source_sha256": "258859061600E98239C5AB9D4279FEAE40578D4149B5C4A5393B53783C5C7C93",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\ResData.h",
+      "target_existed": true,
+      "target_sha256": "A49296E2ADA0D5B32D46F69B2C2F4B01F31D899328DC4616F90574F8B5CCB230"
+    },
+    {
+      "relative": "Theme\\Default\\ButtChatEvent.BMP",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\Theme\\Default\\ButtChatEvent.BMP",
+      "source_sha256": "5785958A2552195FE9CE61913483562E691258510FF6E7936F017894E2DB3F27",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Theme\\Default\\ButtChatEvent.BMP",
+      "target_existed": false,
+      "target_sha256": null
+    },
+    {
+      "relative": "Theme\\Default\\ButtChatSystem.bmp",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\Theme\\Default\\ButtChatSystem.bmp",
+      "source_sha256": "6383F4104794AF056FA126D559317683DFEC6A99EF66FBDD503087EAE4CF7969",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Theme\\Default\\ButtChatSystem.bmp",
+      "target_existed": true,
+      "target_sha256": "0839647B621497F83E8CE14FB37DB198727659FCF7E335B5618FBFA01C58F6E7"
+    },
+    {
+      "relative": "Theme\\Default\\WndChatEdit00_1.tga",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\Theme\\Default\\WndChatEdit00_1.tga",
+      "source_sha256": "69A82B2005F1D95126708471784BD3D537917B85762C8BCD92B02608DC5182B1",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Theme\\Default\\WndChatEdit00_1.tga",
+      "target_existed": false,
+      "target_sha256": null
+    },
+    {
+      "relative": "Theme\\Default\\WndExInventoryEquipTopV5.tga",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\Theme\\Default\\WndExInventoryEquipTopV5.tga",
+      "source_sha256": "8B6D012A2C5D1D810816E0072404C2AFB19E52CA9EFC86587BE500CC1AD48091",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Theme\\Default\\WndExInventoryEquipTopV5.tga",
+      "target_existed": false,
+      "target_sha256": null
+    },
+    {
+      "relative": "Theme\\Default\\WndInventoryEquipInteriorV5.tga",
+      "source": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B229EquipBorderUp\\ResourceCandidate\\Client\\Theme\\Default\\WndInventoryEquipInteriorV5.tga",
+      "source_sha256": "577F7355CEF3D731D81BFE9C1DF7C0BF6C5EB4C378AB74D9D8C0BBB72BA1B2C0",
+      "target": "C:\\Users\\jenca\\FlyffOriginalV5\\Client\\Theme\\Default\\WndInventoryEquipInteriorV5.tga",
+      "target_existed": false,
+      "target_sha256": null
+    }
+  ]
+}

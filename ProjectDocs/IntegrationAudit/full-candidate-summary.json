@@ -1,0 +1,449 @@
+[
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\CodebaseKnowledge",
+    "payloads": [],
+    "inventoried_at": "2026-12-03T20:41:14"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Database",
+    "payloads": [],
+    "inventoried_at": "2026-12-03T20:41:14"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Docs",
+    "payloads": [],
+    "inventoried_at": "2026-12-03T20:41:14"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild010",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53265992,
+        "identical": 1295,
+        "different": 139,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:41:14"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild011",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53267470,
+        "identical": 1298,
+        "different": 136,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:41:42"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild012",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53266871,
+        "identical": 1299,
+        "different": 135,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:41:59"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild013",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53265068,
+        "identical": 1300,
+        "different": 134,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:42:15"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild015",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53267766,
+        "identical": 1305,
+        "different": 129,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:42:32"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild017",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53270194,
+        "identical": 1306,
+        "different": 128,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:42:49"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild018",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53271857,
+        "identical": 1307,
+        "different": 127,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:43:07"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild020",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53274722,
+        "identical": 1310,
+        "different": 124,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:43:24"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild021",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53276353,
+        "identical": 1310,
+        "different": 124,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:43:40"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild022",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53276939,
+        "identical": 1310,
+        "different": 124,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:43:56"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild023",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53277686,
+        "identical": 1312,
+        "different": 122,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:44:13"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild024",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53278526,
+        "identical": 1313,
+        "different": 121,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:44:29"
+  },
+  {
+    "phase": "pre-refactoring",
+    "candidate": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild025",
+    "payloads": [
+      {
+        "name": "Source",
+        "files": 1440,
+        "bytes": 53278547,
+        "identical": 1313,
+        "different": 121,
+        "missing_original": 6,
+        "unmapped": 0,
+        "key_differences": [
+          {
+            "file": "resource/defineItem.h",
+            "state": "different_size",
+            "sha256": "CC1C77004D805023A6D96E4579AA64BD0D39DE775E1AF264FCFB5CC6D01D866E"
+          },
+          {
+            "file": "resource/defineObj.h",
+            "state": "different_size",
+            "sha256": "D026FF7F7538DF2B537111B98E54F9CF07524BB860B901C6C16ED7D988A90072"
+          },
+          {
+            "file": "resource/defineText.h",
+            "state": "different_size",
+            "sha256": "275E5793061A15D021E2DEB4D8B94A2FE0215B39CCA2E28CB3E938302B3CC8C2"
+          }
+        ]
+      }
+    ],
+    "inventoried_at": "2026-12-03T20:44:45"
+  }
+]
