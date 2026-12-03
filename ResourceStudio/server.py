@@ -31,6 +31,7 @@ import semantic_six
 import semantic_four
 import asset_preview
 import linked_text_codec
+import lossless_text_json
 
 DOCS = {name: json.loads((AUTHORING / (name + '.json')).read_text(encoding='utf-8')) for name in codec.TABLES}
 ROWS = {name: {r['id']: r for r in doc['rows'] if r['kind'] == 'record'} for name, doc in DOCS.items()}
@@ -62,6 +63,28 @@ for name, doc in EXTRA.items():
     INDEX[name] = [{'id': key, 'line': r['line'], 'name': r.get('model_name', r.get('numeric_id', ''))} for key, r in ROWS[name].items()]
 SAFE = re.compile(r'[A-Za-z_][A-Za-z_0-9]*\Z')
 CURRENT_CACHE = {}
+
+
+def generic_text_source(side, name):
+    """Return catalog-pinned bytes for a non-specialized text resource."""
+    if side not in ('client', 'server') or not isinstance(name, str):
+        raise ValueError('Invalid resource side or path')
+    meta = FILE_KEYS.get((side, name))
+    if (meta is None or meta.get('family') != 'text or config'
+            or Path(name).suffix.lower() not in lossless_text_json.EXTENSIONS
+            or Path(name).name.casefold() in lossless_text_json.SPECIALIZED
+            or Path(name).name.casefold() in ('textclient.inc', 'definetext.h')
+            or name.replace('\\', '/').casefold().startswith('corejson/')
+            or meta['bytes'] > lossless_text_json.MAX_BYTES):
+        raise ValueError('Use a specialized editor or choose a cataloged text resource')
+    root = current_root(side).resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError('Resource path leaves copied runtime')
+    raw = path.read_bytes()
+    if lossless_text_json.digest(raw).casefold() != meta['sha256'].casefold():
+        raise ValueError('Resource changed since catalog snapshot')
+    return raw
 
 
 def six_doc(side, name):
@@ -178,6 +201,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(data)
+        elif uri.path == '/generic_text_ui.js':
+            data = (HERE / 'generic_text_ui.js').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/javascript; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
         elif uri.path == '/server-db':
             data = (HERE / 'server-db.html').read_bytes()
             self.send_response(200)
@@ -284,6 +315,21 @@ class Handler(BaseHTTPRequestHandler):
                               'linkage': doc['linkage']})
             except (ValueError, OSError, UnicodeError) as exc:
                 self.respond({'error': str(exc)}, 409)
+        elif uri.path == '/api/generic-text':
+            side, name = q.get('side', [''])[0], q.get('path', [''])[0]
+            try:
+                offset = int(q.get('offset', ['0'])[0])
+                if offset < 0:
+                    raise ValueError('Invalid line offset')
+                doc = lossless_text_json.pack(generic_text_source(side, name), path=f'{side}/{name}')
+                lines = doc['lines']
+                self.respond({'side': side, 'path': name, 'source_sha256': doc['source_sha256'],
+                              'encoding': doc['encoding'], 'bom_hex': doc['bom_hex'],
+                              'total_lines': len(lines), 'offset': offset,
+                              'lines': [{'number': i + 1, 'kind': row[0], 'value': row[1], 'ending': row[2]}
+                                        for i, row in enumerate(lines[offset:offset+100], offset)]})
+            except (ValueError, OSError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 400)
         elif uri.path == '/api/current-records':
             side, table = q.get('side', [''])[0], q.get('table', [''])[0]
             try:
@@ -398,6 +444,43 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': 'Not found'}, 404)
 
     def do_POST(self):
+        if self.path == '/api/generic-text-draft':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 65536:
+                    raise ValueError('Invalid one-line draft size')
+                data = json.loads(self.rfile.read(length))
+                side, name = data['side'], data['path']
+                raw = generic_text_source(side, name)
+                doc = lossless_text_json.pack(raw, path=f'{side}/{name}')
+                if data['source_sha256'].casefold() != doc['source_sha256'].casefold():
+                    raise ValueError('Source changed since this line was opened')
+                number, old, new = data['line'], data['old_value'], data['new_value']
+                if type(number) is not int or not 1 <= number <= len(doc['lines']):
+                    raise ValueError('Invalid line number')
+                if not isinstance(old, str) or not isinstance(new, str) or old == new:
+                    raise ValueError('Change exactly one line value')
+                if doc['lines'][number-1][1] != old:
+                    raise ValueError('Line changed since this draft was prepared')
+                if '\r' in new or '\n' in new:
+                    raise ValueError('Only one line value may be changed')
+                doc['lines'][number-1][1] = new
+                doc['lines'][number-1][0] = lossless_text_json.line_kind(new)
+                payload = lossless_text_json.unpack(doc)
+                if payload == raw:
+                    raise ValueError('No byte change to save')
+                dest_dir = DRAFTS / 'GenericText' / side
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                safe_name = re.sub(r'[^A-Za-z0-9_.-]', '_', name)
+                dest = dest_dir / f'{safe_name}.line{number}.{lossless_text_json.digest(payload)[:12]}.draft'
+                with dest.open('xb') as out:
+                    out.write(payload)
+                self.respond({'saved': str(dest), 'source_sha256': doc['source_sha256'],
+                              'draft_sha256': lossless_text_json.digest(payload), 'runtime_modified': False,
+                              'validation': 'catalog hash, exact line, encoding and byte round-trip'})
+            except (ValueError, KeyError, TypeError, OSError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/semantic-four-draft':
             try:
                 length = int(self.headers.get('Content-Length', '0'))
