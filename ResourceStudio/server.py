@@ -39,6 +39,7 @@ import asset_preview
 import linked_text_codec
 import lossless_text_json
 import grouped_original_json
+import grouped_guidance
 import original_text_studio
 
 DOCS = ({name: codec.parse(name, (AUTHORING / name).read_bytes()) for name in codec.TABLES}
@@ -338,8 +339,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(payload)
             except (ValueError, OSError, KeyError) as exc:
                 self.respond({'error': str(exc)}, 400)
-        elif uri.path == '/studio_field_help.js':
-            data = (HERE / 'studio_field_help.js').read_bytes()
+        elif uri.path in ('/studio_field_help.js', '/grouped_guidance.js'):
+            data = (HERE / uri.path.lstrip('/')).read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/javascript; charset=utf-8')
             self.send_header('Content-Length', str(len(data)))
@@ -481,6 +482,7 @@ class Handler(BaseHTTPRequestHandler):
                             record['source_line'] = source_record.get('line')
                 self.respond({'domain': domain, 'side': side, 'total': len(records),
                               'offset': offset, 'records': page,
+                              'help': grouped_guidance.describe(domain, page, help_docs.schema_for),
                               'sources': [{'side': s['side'], 'path': s['native_path'],
                                            'sha256': s['source_sha256'], 'catalog_stale': s['catalog_stale']}
                                           for s in document['sources'] if s['side'] == side]})

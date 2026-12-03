@@ -64,5 +64,8 @@ window.studioOpenDeepLink = async function() {
     if (!Number.isSafeInteger(line) || line < 1) return;
     await openSix(side, file);
     await openSixRecord(line);
+  } else if (['propItem.txt', 'propMover.txt'].includes(file) && query.has('studio_key')) {
+    await selectRuntime(side, file);
+    await selectCurrentRecord(query.get('studio_key'));
   }
 };
