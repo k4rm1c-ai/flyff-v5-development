@@ -1,0 +1,253 @@
+{
+  "schema": "flyff-prephase-targeted-v1",
+  "roots": {
+    "pre_phase": "C:\\Users\\jenca\\FlyffOriginalV5",
+    "repair_run": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Run",
+    "b232": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\B232CombinedPromotion"
+  },
+  "files": [
+    {
+      "path": "Client/Neuz.exe",
+      "pre_phase_sha256": "689db531afe4a2cf8368b4d69ebf6ef7ab429efb86af1744638baee788bc9c06",
+      "repair_run_sha256": "689db531afe4a2cf8368b4d69ebf6ef7ab429efb86af1744638baee788bc9c06",
+      "b232_sha256": "7a30edaa2480989d95bd82622987418d0f507587f126c83ef35f439286313818",
+      "pre_phase_bytes": 7934976,
+      "repair_run_bytes": 7934976,
+      "b232_bytes": 8326144
+    },
+    {
+      "path": "Client/Flyff.exe",
+      "pre_phase_sha256": "0a2d00691208043d443fb70218abf65f78ad2781c132f294d097ad9a0b5e3ded",
+      "repair_run_sha256": "0a2d00691208043d443fb70218abf65f78ad2781c132f294d097ad9a0b5e3ded",
+      "b232_sha256": null,
+      "pre_phase_bytes": 626766,
+      "repair_run_bytes": 626766,
+      "b232_bytes": null
+    },
+    {
+      "path": "Server/Program/AccountServer/AccountServer.exe",
+      "pre_phase_sha256": "6c9af27baa589fba546006e1d9d86f5c8777d9fdf9255d3802a49b3b48830372",
+      "repair_run_sha256": "6c9af27baa589fba546006e1d9d86f5c8777d9fdf9255d3802a49b3b48830372",
+      "b232_sha256": "9cbdbb7fc92455661b4c322346cfb325b0737437a5d35a0472943b23b223f5cb",
+      "pre_phase_bytes": 3504128,
+      "repair_run_bytes": 3504128,
+      "b232_bytes": 3523072
+    },
+    {
+      "path": "Server/Program/CacheServer/CacheServer.exe",
+      "pre_phase_sha256": "27e2e7d6e5ccda4d6645e450cd1b3c43dc1b19e4c1d031b6192413250e5b9b34",
+      "repair_run_sha256": "27e2e7d6e5ccda4d6645e450cd1b3c43dc1b19e4c1d031b6192413250e5b9b34",
+      "b232_sha256": "3e1f7fdd72cbb85d9c01780f61c97e6d55696cc0ae7ea7376e13cc78eea37979",
+      "pre_phase_bytes": 3437056,
+      "repair_run_bytes": 3437056,
+      "b232_bytes": 3454976
+    },
+    {
+      "path": "Server/Program/Certifier/Certifier.exe",
+      "pre_phase_sha256": "a0621bd801cc69b612b78468bcb9ae1c5ff1e2830262df2dae07c3915a25f6fd",
+      "repair_run_sha256": "a0621bd801cc69b612b78468bcb9ae1c5ff1e2830262df2dae07c3915a25f6fd",
+      "b232_sha256": "eecab6503381dab8c0c4e0a50399bdabf6da98988aa6f0e196c786d742c0c3ea",
+      "pre_phase_bytes": 3416576,
+      "repair_run_bytes": 3416576,
+      "b232_bytes": 3435008
+    },
+    {
+      "path": "Server/Program/CoreServer/CoreServer.exe",
+      "pre_phase_sha256": "9a7d9732480ae078510789f1b0dd93406c843086c28379384e687b9728c1c378",
+      "repair_run_sha256": "9a7d9732480ae078510789f1b0dd93406c843086c28379384e687b9728c1c378",
+      "b232_sha256": "e0b0f1c2b02323e1c79de74276c49e6b1a2f44d943289b9e1f831ebb81ae01c3",
+      "pre_phase_bytes": 3681792,
+      "repair_run_bytes": 3681792,
+      "b232_bytes": 3705856
+    },
+    {
+      "path": "Server/Program/LoginServer/LoginServer.exe",
+      "pre_phase_sha256": "14b482cf1ce173140804adf5823949589cc76d5a9c08347f764fa5bfa7aaebad",
+      "repair_run_sha256": "14b482cf1ce173140804adf5823949589cc76d5a9c08347f764fa5bfa7aaebad",
+      "b232_sha256": "bf7b72c5eba4b945ac32b19ea64d858ada1b65015358320be0c5cd8e80266009",
+      "pre_phase_bytes": 3409408,
+      "repair_run_bytes": 3409408,
+      "b232_bytes": 3428352
+    },
+    {
+      "path": "Server/Resource/DatabaseServer.exe",
+      "pre_phase_sha256": "352ccab60a9798d80fdf7335b466ac7e5cfe97db7f5e2739b593d170f3085399",
+      "repair_run_sha256": "352ccab60a9798d80fdf7335b466ac7e5cfe97db7f5e2739b593d170f3085399",
+      "b232_sha256": "380bc0497f84e2699c157a6806f5a6cd773ef55f8498efccc41d729662b1e7bd",
+      "pre_phase_bytes": 3944448,
+      "repair_run_bytes": 3944448,
+      "b232_bytes": 4000256
+    },
+    {
+      "path": "Server/Resource/WorldServer.exe",
+      "pre_phase_sha256": "bf17b975c3e9d08526b0f8db973d337b262f8bfb8fed72cd8cd6b42ba58f39f2",
+      "repair_run_sha256": "bf17b975c3e9d08526b0f8db973d337b262f8bfb8fed72cd8cd6b42ba58f39f2",
+      "b232_sha256": "3030b797b0f766209a5afe6f919165f292d5c4667d6ff799dfd6e38d60a071c0",
+      "pre_phase_bytes": 6802432,
+      "repair_run_bytes": 6802432,
+      "b232_bytes": 7360512
+    },
+    {
+      "path": "Client/defineItem.h",
+      "pre_phase_sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "repair_run_sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "b232_sha256": "7acbd5d137603905494b20402f5a95b61ed27421e5d2661ea48143d20d1d4b22",
+      "pre_phase_bytes": 141362,
+      "repair_run_bytes": 141362,
+      "b232_bytes": 145964
+    },
+    {
+      "path": "Client/defineObj.h",
+      "pre_phase_sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "repair_run_sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "b232_sha256": "c893b100d9a7190c7fa123b2e4dd5fccce2dac630f185891e4f6f66b60ca0ff8",
+      "pre_phase_bytes": 48582,
+      "repair_run_bytes": 48582,
+      "b232_bytes": 51030
+    },
+    {
+      "path": "Client/mdlDyna.inc",
+      "pre_phase_sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "repair_run_sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "b232_sha256": "3130b8b8e609855c1aa01f34bbafe8d6ce71454e9d86bfce247fa9c12702ce17",
+      "pre_phase_bytes": 1509262,
+      "repair_run_bytes": 1509262,
+      "b232_bytes": 1633782
+    },
+    {
+      "path": "Client/propItem.txt",
+      "pre_phase_sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "repair_run_sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "b232_sha256": "53fe439975ff89aa1f9b96877d6ec70df4d18f72b7f2f3815f0cfde8e6437e82",
+      "pre_phase_bytes": 3827646,
+      "repair_run_bytes": 3827646,
+      "b232_bytes": 3976708
+    },
+    {
+      "path": "Client/propMover.txt",
+      "pre_phase_sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "repair_run_sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "b232_sha256": "d1d175c309b6fbae5fbdfd744cb4f921b340bdb22b0b1f00ed2195934c1ef112",
+      "pre_phase_bytes": 426416,
+      "repair_run_bytes": 426416,
+      "b232_bytes": 490426
+    },
+    {
+      "path": "Client/resdata.inc",
+      "pre_phase_sha256": "f06c23e9c857439b705c18aa070cdde984c7ca169bc7967b24016776b7622216",
+      "repair_run_sha256": "f06c23e9c857439b705c18aa070cdde984c7ca169bc7967b24016776b7622216",
+      "b232_sha256": "cbe783fa098ce258a806da44c028a606a1fc852ab8cbdb40ecdea6ae28a74736",
+      "pre_phase_bytes": 1183144,
+      "repair_run_bytes": 1183144,
+      "b232_bytes": 1234500
+    },
+    {
+      "path": "Server/Resource/defineItem.h",
+      "pre_phase_sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "repair_run_sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "b232_sha256": "7acbd5d137603905494b20402f5a95b61ed27421e5d2661ea48143d20d1d4b22",
+      "pre_phase_bytes": 141362,
+      "repair_run_bytes": 141362,
+      "b232_bytes": 145964
+    },
+    {
+      "path": "Server/Resource/defineObj.h",
+      "pre_phase_sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "repair_run_sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "b232_sha256": "c893b100d9a7190c7fa123b2e4dd5fccce2dac630f185891e4f6f66b60ca0ff8",
+      "pre_phase_bytes": 48582,
+      "repair_run_bytes": 48582,
+      "b232_bytes": 51030
+    },
+    {
+      "path": "Server/Resource/mdlDyna.inc",
+      "pre_phase_sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "repair_run_sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "b232_sha256": "3130b8b8e609855c1aa01f34bbafe8d6ce71454e9d86bfce247fa9c12702ce17",
+      "pre_phase_bytes": 1509262,
+      "repair_run_bytes": 1509262,
+      "b232_bytes": 1633782
+    },
+    {
+      "path": "Server/Resource/propItem.txt",
+      "pre_phase_sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "repair_run_sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "b232_sha256": "53fe439975ff89aa1f9b96877d6ec70df4d18f72b7f2f3815f0cfde8e6437e82",
+      "pre_phase_bytes": 3827646,
+      "repair_run_bytes": 3827646,
+      "b232_bytes": 3976708
+    },
+    {
+      "path": "Server/Resource/propMover.txt",
+      "pre_phase_sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "repair_run_sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "b232_sha256": "d1d175c309b6fbae5fbdfd744cb4f921b340bdb22b0b1f00ed2195934c1ef112",
+      "pre_phase_bytes": 426416,
+      "repair_run_bytes": 426416,
+      "b232_bytes": 490426
+    },
+    {
+      "path": "Server/Resource/resdata.inc",
+      "pre_phase_sha256": "c2ad3a736ff96b4d1d724ff4fce9fa4ee8fdf518d380e489b29f1186805d24c7",
+      "repair_run_sha256": "c2ad3a736ff96b4d1d724ff4fce9fa4ee8fdf518d380e489b29f1186805d24c7",
+      "b232_sha256": "750dd1f27753c6e9712db052cca6515d49f394c149f6cd931929aa429ea5c9a6",
+      "pre_phase_bytes": 1188914,
+      "repair_run_bytes": 1188914,
+      "b232_bytes": 1188828
+    },
+    {
+      "path": "Client/Theme/Default/WndExInventoryEquipTopV5.tga",
+      "pre_phase_sha256": null,
+      "repair_run_sha256": null,
+      "b232_sha256": "8b6d012a2c5d1d810816e0072404c2afb19e52ca9efc86587be500cc1ad48091",
+      "pre_phase_bytes": null,
+      "repair_run_bytes": null,
+      "b232_bytes": 219692
+    },
+    {
+      "path": "Client/Item/Itm_D2PetBox.dds",
+      "pre_phase_sha256": null,
+      "repair_run_sha256": null,
+      "b232_sha256": "5778faaf11cf058beb1c1b2f4808287ea7a2dbdbfb0c69643120755344871eee",
+      "pre_phase_bytes": null,
+      "repair_run_bytes": null,
+      "b232_bytes": 2112
+    },
+    {
+      "path": "Server/script/AccountServer.ini",
+      "pre_phase_sha256": null,
+      "repair_run_sha256": null,
+      "b232_sha256": null,
+      "pre_phase_bytes": null,
+      "repair_run_bytes": null,
+      "b232_bytes": null
+    },
+    {
+      "path": "Server/script/Certifier.ini",
+      "pre_phase_sha256": null,
+      "repair_run_sha256": null,
+      "b232_sha256": null,
+      "pre_phase_bytes": null,
+      "repair_run_bytes": null,
+      "b232_bytes": null
+    },
+    {
+      "path": "Server/script/DatabaseServer.ini",
+      "pre_phase_sha256": "1d5ef2806873bec826cf08b9882d70a527976a7fa9d8ea9baca15b6fded2f0fb",
+      "repair_run_sha256": "45777a0d64650ea92fc92c5272bcc3ed7256e4b7923a8dfe086fb54fd665c07d",
+      "b232_sha256": null,
+      "pre_phase_bytes": 619,
+      "repair_run_bytes": 605,
+      "b232_bytes": null
+    },
+    {
+      "path": "Server/Resource/WorldServer.ini",
+      "pre_phase_sha256": "ab13ccf90a0a11182cc86bc3cd4db1cabc04711d4727ff3a877cc0825cbf73bc",
+      "repair_run_sha256": "ab13ccf90a0a11182cc86bc3cd4db1cabc04711d4727ff3a877cc0825cbf73bc",
+      "b232_sha256": null,
+      "pre_phase_bytes": 953,
+      "repair_run_bytes": 953,
+      "b232_bytes": null
+    }
+  ]
+}

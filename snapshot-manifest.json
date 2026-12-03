@@ -10,70 +10,10 @@
       "bytes": 3170
     },
     {
-      "target": "ResourceStudio/ASSET-PREVIEW.md",
-      "source": "ResourceStudioCurrent231/ASSET-PREVIEW.md",
-      "sha256": "0331a21b3863fa423d49155a4ed5484b83896fb6f1dec432d65915e21dcad900",
-      "bytes": 1154
-    },
-    {
-      "target": "ResourceStudio/CLIENT-CENTER.md",
-      "source": "ResourceStudioCurrent231/CLIENT-CENTER.md",
-      "sha256": "8eb72fe8827ae113cc67bc6072ce2e889cc948996cb43366718b399a2a9cffe2",
-      "bytes": 1109
-    },
-    {
-      "target": "ResourceStudio/DRAFT-REVIEW.md",
-      "source": "ResourceStudioCurrent231/DRAFT-REVIEW.md",
-      "sha256": "b7df7d3de7959b4e581d68267df552d863a3bebee863733637faa164820265c0",
-      "bytes": 1890
-    },
-    {
-      "target": "ResourceStudio/NEXT-SEMANTIC-FORMATS.md",
-      "source": "ResourceStudioCurrent231/NEXT-SEMANTIC-FORMATS.md",
-      "sha256": "89f771b1ae2951f4987fcdc6857398243d2c09a27a80769eb6b7038b6c4f0318",
-      "bytes": 5790
-    },
-    {
-      "target": "ResourceStudio/PHASE-EVIDENCE-AUDIT-2026-12-03.md",
-      "source": "ResourceStudioCurrent231/PHASE-EVIDENCE-AUDIT-2026-12-03.md",
-      "sha256": "fb7886760bc2a6179d0ccd458c1aec414609558dfd86ee7540d6301301d24daa",
-      "bytes": 4207
-    },
-    {
-      "target": "ResourceStudio/README.md",
-      "source": "ResourceStudioCurrent231/README.md",
-      "sha256": "8feb8c116bd08db59d7d726fa12d82502314766d274b7425b430ad682de1723e",
-      "bytes": 5275
-    },
-    {
-      "target": "ResourceStudio/RESOURCE-STUDIO-SCOPE.md",
-      "source": "ResourceStudioCurrent231/RESOURCE-STUDIO-SCOPE.md",
-      "sha256": "22347a3b24baae5d2b78d81bce512dedbfd204f75d2ca01d771921f30f3e22d7",
-      "bytes": 4175
-    },
-    {
-      "target": "ResourceStudio/SEMANTIC-FOUR.md",
-      "source": "ResourceStudioCurrent231/SEMANTIC-FOUR.md",
-      "sha256": "51c0d6ada4bb487b8e5e8c3da39a4b19341b052728b0b88ec3cfee0cdd9f4a2c",
-      "bytes": 1244
-    },
-    {
-      "target": "ResourceStudio/SEMANTIC-SIX.md",
-      "source": "ResourceStudioCurrent231/SEMANTIC-SIX.md",
-      "sha256": "b1f867a9f97c1ea590adcd5df98213afd81afb2a73daa5124b9ee5010bba8213",
-      "bytes": 2018
-    },
-    {
-      "target": "ResourceStudio/SOURCE-CENTER.md",
-      "source": "ResourceStudioCurrent231/SOURCE-CENTER.md",
-      "sha256": "6027cf6ac8c89e5839b52a75cea0b5ccaded445ceccfce2f7063a1e55bc86961",
-      "bytes": 1768
-    },
-    {
-      "target": "ResourceStudio/STUDIO-SUITE-MAP.md",
-      "source": "ResourceStudioCurrent231/STUDIO-SUITE-MAP.md",
-      "sha256": "19d552cf9a9c62ba84d32096dd0b81014cad40301bed6d28078620755cf2a4b4",
-      "bytes": 3284
+      "target": "ResourceStudio/asset_bundle.py",
+      "source": "ResourceStudioCurrent231/asset_bundle.py",
+      "sha256": "b0c720a2f9e4e72ed2097382dd69f1a6283730bdf975f38eee5ba5f38fdccbbb",
+      "bytes": 7391
     },
     {
       "target": "ResourceStudio/asset_preview.py",
@@ -82,10 +22,28 @@
       "bytes": 3241
     },
     {
-      "target": "ResourceStudio/catalog/README.md",
-      "source": "ResourceStudioCurrent231/catalog/README.md",
-      "sha256": "52b2370db2654367bfa4dcaae1582203dc53b6e578d26a93ab76d4015480a7f1",
-      "bytes": 2454
+      "target": "ResourceStudio/ASSET-PREVIEW.md",
+      "source": "ResourceStudioCurrent231/ASSET-PREVIEW.md",
+      "sha256": "0331a21b3863fa423d49155a4ed5484b83896fb6f1dec432d65915e21dcad900",
+      "bytes": 1154
+    },
+    {
+      "target": "ResourceStudio/ASSET-STORAGE-PLAN.md",
+      "source": "ResourceStudioCurrent231/ASSET-STORAGE-PLAN.md",
+      "sha256": "2adcfbf7928e6def026cf4019d472a400e257f700757b435311ce52c55fecd4d",
+      "bytes": 5090
+    },
+    {
+      "target": "ResourceStudio/CANONICAL-DATABASE-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/CANONICAL-DATABASE-AUDIT-2026-12-03.md",
+      "sha256": "a30d1e1726627618dfe9561514b6f9a39192eec86b92d9a1387246acea76e2e2",
+      "bytes": 6359
+    },
+    {
+      "target": "ResourceStudio/CANONICAL-SOURCE-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/CANONICAL-SOURCE-AUDIT-2026-12-03.md",
+      "sha256": "1c0d444520906fcac33be73fffebc6d47d2b7820423153053aafb44b64929667",
+      "bytes": 5294
     },
     {
       "target": "ResourceStudio/catalog/build_catalog.py",
@@ -100,16 +58,24 @@
       "bytes": 1645
     },
     {
+      "target": "ResourceStudio/catalog/README.md",
+      "source": "ResourceStudioCurrent231/catalog/README.md",
+      "sha256": "52b2370db2654367bfa4dcaae1582203dc53b6e578d26a93ab76d4015480a7f1",
+      "bytes": 2454
+    },
+    {
       "target": "ResourceStudio/catalog/verify_catalog.py",
       "source": "ResourceStudioCurrent231/catalog/verify_catalog.py",
       "sha256": "c99df6c0a75b0d04b759c37d98c5f1f4a0284f9d166dbe97d807eb4a70a846fc",
       "bytes": 1205
     },
     {
-      "target": "ResourceStudio/client-center.html",
-      "source": "ResourceStudioCurrent231/client-center.html",
-      "sha256": "adcbf1fd09618af4910fa9265877d337d664ca893ce96557642cdc9fc6381430",
-      "bytes": 4476
+      "target": "ResourceStudio/CLEANUP-RESCAN-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/CLEANUP-RESCAN-2026-12-03.md",
+      "sha256": "7ed255d21e85cfa6a42b2064db6450637f4ea5508fa702c33822fe53c304bcbd",
+      "bytes": 2545,
+      "source_sha256": "bbc7b84606c5c3980ca096782158ff786926637a89a4c49ee5062577502f2317",
+      "transform": "local-path placeholders"
     },
     {
       "target": "ResourceStudio/client_center.py",
@@ -118,16 +84,90 @@
       "bytes": 3766
     },
     {
+      "target": "ResourceStudio/client-center.html",
+      "source": "ResourceStudioCurrent231/client-center.html",
+      "sha256": "adcbf1fd09618af4910fa9265877d337d664ca893ce96557642cdc9fc6381430",
+      "bytes": 4476
+    },
+    {
+      "target": "ResourceStudio/CLIENT-CENTER.md",
+      "source": "ResourceStudioCurrent231/CLIENT-CENTER.md",
+      "sha256": "8eb72fe8827ae113cc67bc6072ce2e889cc948996cb43366718b399a2a9cffe2",
+      "bytes": 1109
+    },
+    {
       "target": "ResourceStudio/draft_review.py",
       "source": "ResourceStudioCurrent231/draft_review.py",
       "sha256": "6168d3d33cc76a1524ab6f8564f94277bc0ad56bceb505881d3c18d1645f5f54",
       "bytes": 6379
     },
     {
+      "target": "ResourceStudio/DRAFT-REVIEW.md",
+      "source": "ResourceStudioCurrent231/DRAFT-REVIEW.md",
+      "sha256": "b7df7d3de7959b4e581d68267df552d863a3bebee863733637faa164820265c0",
+      "bytes": 1890
+    },
+    {
       "target": "ResourceStudio/index.html",
       "source": "ResourceStudioCurrent231/index.html",
       "sha256": "3a55d06e3b950412968e9dbb538c67cf502abf96589e561ad169a79cdd5cd83e",
       "bytes": 33873
+    },
+    {
+      "target": "ResourceStudio/NEXT-SEMANTIC-FORMATS.md",
+      "source": "ResourceStudioCurrent231/NEXT-SEMANTIC-FORMATS.md",
+      "sha256": "89f771b1ae2951f4987fcdc6857398243d2c09a27a80769eb6b7038b6c4f0318",
+      "bytes": 5790
+    },
+    {
+      "target": "ResourceStudio/PHASE-EVIDENCE-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/PHASE-EVIDENCE-AUDIT-2026-12-03.md",
+      "sha256": "fb7886760bc2a6179d0ccd458c1aec414609558dfd86ee7540d6301301d24daa",
+      "bytes": 4207
+    },
+    {
+      "target": "ResourceStudio/PREPHASE-BASELINE-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/PREPHASE-BASELINE-AUDIT-2026-12-03.md",
+      "sha256": "2b8a40222fea8eb904dc0357e2438f646dbb166ca7f9818c0c26528c1f327cf7",
+      "bytes": 3345,
+      "source_sha256": "01b51efdc10c0e0af52b583966c418b87fdf0c55b8969b71f90bf5f3b8aeb5d5",
+      "transform": "local-path placeholders"
+    },
+    {
+      "target": "ResourceStudio/PREPHASE-BASELINE-TARGETED-HASHES.json",
+      "source": "ResourceStudioCurrent231/PREPHASE-BASELINE-TARGETED-HASHES.json",
+      "sha256": "53c0f1ec8fe52d1f06750123ac6c6820361bbcd98731b542b00f0885c1617953",
+      "bytes": 11462
+    },
+    {
+      "target": "ResourceStudio/PROMOTION-CONTRACT.md",
+      "source": "ResourceStudioCurrent231/PROMOTION-CONTRACT.md",
+      "sha256": "b3f307699a8c4e535c79907041d37a0244ec404b033ae303e20d6a1742f7cac0",
+      "bytes": 3048
+    },
+    {
+      "target": "ResourceStudio/README.md",
+      "source": "ResourceStudioCurrent231/README.md",
+      "sha256": "8feb8c116bd08db59d7d726fa12d82502314766d274b7425b430ad682de1723e",
+      "bytes": 5275
+    },
+    {
+      "target": "ResourceStudio/RESOURCE-PROMOTION-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/RESOURCE-PROMOTION-AUDIT-2026-12-03.md",
+      "sha256": "7cbf1c53381b09a40849a8b4f60368f32cb8edb15f2fd45775955a4332a0c793",
+      "bytes": 5084
+    },
+    {
+      "target": "ResourceStudio/RESOURCE-STUDIO-SCOPE.md",
+      "source": "ResourceStudioCurrent231/RESOURCE-STUDIO-SCOPE.md",
+      "sha256": "22347a3b24baae5d2b78d81bce512dedbfd204f75d2ca01d771921f30f3e22d7",
+      "bytes": 4175
+    },
+    {
+      "target": "ResourceStudio/SAVE-GATE-AUDIT-2026-12-03.md",
+      "source": "ResourceStudioCurrent231/SAVE-GATE-AUDIT-2026-12-03.md",
+      "sha256": "f1caa35ad7ab583508cc83b52f3b2bbb42f455e33ed2f2b84f28b18b52655f77",
+      "bytes": 5704
     },
     {
       "target": "ResourceStudio/semantic_four.py",
@@ -148,6 +188,24 @@
       "bytes": 10533
     },
     {
+      "target": "ResourceStudio/SEMANTIC-FOUR.md",
+      "source": "ResourceStudioCurrent231/SEMANTIC-FOUR.md",
+      "sha256": "51c0d6ada4bb487b8e5e8c3da39a4b19341b052728b0b88ec3cfee0cdd9f4a2c",
+      "bytes": 1244
+    },
+    {
+      "target": "ResourceStudio/SEMANTIC-SIX.md",
+      "source": "ResourceStudioCurrent231/SEMANTIC-SIX.md",
+      "sha256": "b1f867a9f97c1ea590adcd5df98213afd81afb2a73daa5124b9ee5010bba8213",
+      "bytes": 2018
+    },
+    {
+      "target": "ResourceStudio/server_db_snapshot.py",
+      "source": "ResourceStudioCurrent231/server_db_snapshot.py",
+      "sha256": "f9a5109f13fbefc08e695ed46c18f2c45622f04be414ea0f43cf40c8f67c9ed5",
+      "bytes": 5228
+    },
+    {
       "target": "ResourceStudio/server-db.html",
       "source": "ResourceStudioCurrent231/server-db.html",
       "sha256": "d7de7d41a7aae8d815d897f2f8583ebb568d53c0fcc91ccf4f551f30ef5d42db",
@@ -160,10 +218,10 @@
       "bytes": 32491
     },
     {
-      "target": "ResourceStudio/server_db_snapshot.py",
-      "source": "ResourceStudioCurrent231/server_db_snapshot.py",
-      "sha256": "f9a5109f13fbefc08e695ed46c18f2c45622f04be414ea0f43cf40c8f67c9ed5",
-      "bytes": 5228
+      "target": "ResourceStudio/source_center.py",
+      "source": "ResourceStudioCurrent231/source_center.py",
+      "sha256": "64f95261ef90f548971d43da60198d546aee4b531565dff58082ef141e157c2e",
+      "bytes": 9001
     },
     {
       "target": "ResourceStudio/source-center.html",
@@ -172,16 +230,30 @@
       "bytes": 5690
     },
     {
-      "target": "ResourceStudio/source_center.py",
-      "source": "ResourceStudioCurrent231/source_center.py",
-      "sha256": "cd40468597c8a35c9726beaccd1786c8e1630b499e7b4193965a62fe141f2a72",
-      "bytes": 8167
+      "target": "ResourceStudio/SOURCE-CENTER.md",
+      "source": "ResourceStudioCurrent231/SOURCE-CENTER.md",
+      "sha256": "6027cf6ac8c89e5839b52a75cea0b5ccaded445ceccfce2f7063a1e55bc86961",
+      "bytes": 1768
     },
     {
       "target": "ResourceStudio/studio_profile.py",
       "source": "ResourceStudioCurrent231/studio_profile.py",
       "sha256": "a91e32d361bf96100ec20e5b05ab50f8c4831cd2fdc0bb04f9c335ad8a12dac2",
       "bytes": 1774
+    },
+    {
+      "target": "ResourceStudio/STUDIO-SUITE-MAP.md",
+      "source": "ResourceStudioCurrent231/STUDIO-SUITE-MAP.md",
+      "sha256": "9cd2f0956a98d13f3cc6b54be6589b6bed12a46787778e5039eb396c62fd0a30",
+      "bytes": 3646,
+      "source_sha256": "1ccf7b974a5bab65f9c4c46af0222b88c79e674cc9c8a4094d202c51ef6ea720",
+      "transform": "local-path placeholders"
+    },
+    {
+      "target": "ResourceStudio/test_asset_bundle.py",
+      "source": "ResourceStudioCurrent231/test_asset_bundle.py",
+      "sha256": "7c28e3649762e106c9304fcc411dfb982dcf05849b6fcf4945bc7a8c58f2600f",
+      "bytes": 1951
     },
     {
       "target": "ResourceStudio/test_draft_review.py",
@@ -220,16 +292,16 @@
       "bytes": 10783
     },
     {
-      "target": "Tools/resource_help.py",
-      "source": "Tools/resource_help.py",
-      "sha256": "43c1cf8b250b57ed3a565ebc942d4019675b3bb549ad34deb3d985dd1f3257ad",
-      "bytes": 13682
-    },
-    {
       "target": "Tools/resource_help_cli.py",
       "source": "Tools/resource_help_cli.py",
       "sha256": "711d31db3ce0da8240d20be91d4c64b0f0e0dc4fad18ac50b1c22ef97d8989e1",
       "bytes": 1293
+    },
+    {
+      "target": "Tools/resource_help.py",
+      "source": "Tools/resource_help.py",
+      "sha256": "43c1cf8b250b57ed3a565ebc942d4019675b3bb549ad34deb3d985dd1f3257ad",
+      "bytes": 13682
     },
     {
       "target": "Tools/resource_import_catalog.py",
@@ -244,16 +316,16 @@
       "bytes": 3783
     },
     {
-      "target": "Tools/resource_studio.py",
-      "source": "Tools/resource_studio.py",
-      "sha256": "05a29f0d72fb25185819196d2f4dbd29bd2864966108c63fe049ab34bb1a8f9e",
-      "bytes": 11622
-    },
-    {
       "target": "Tools/resource_studio_v2.py",
       "source": "Tools/resource_studio_v2.py",
       "sha256": "09346afbfcd189224429f4847c23f59a01b9ae27f9c5dbe12c1cc4aaa5ae5a46",
       "bytes": 3536
+    },
+    {
+      "target": "Tools/resource_studio.py",
+      "source": "Tools/resource_studio.py",
+      "sha256": "05a29f0d72fb25185819196d2f4dbd29bd2864966108c63fe049ab34bb1a8f9e",
+      "bytes": 11622
     },
     {
       "target": "Tools/test_resource_help.py",

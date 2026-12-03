@@ -2,6 +2,8 @@
 
 Goal: every game-file folder has a discoverable home in one Studio suite. A center may begin as a read-only inventory, but it must say when editing, validation, build, or live control is unavailable. All views use an explicit source profile: original project, copied QA runtime, isolated candidate, or donor package.
 
+The user identified `<ORIGINAL_V5_ROOT>` as the **pre-Phase-00 original game files**. It contains Client (19,228 files), Server (6,072 files), scripts (2 files), and launcher/readme files, about 1.44 GiB in Client+Server. Keep it immutable and label it separately from `repair/Run`, `repair/Source`, and copied QA. Its detailed path/hash comparison is pending.
+
 | Domain | Owning folders in this project | Center | Current coverage | Next capability |
 | --- | --- | --- | --- | --- |
 | Resource definitions and assets | `Source/resource`, copied `Client` and `Server/Resource`, staged resource candidates | Resource Studio | 24,665 copied resource files indexed; 8 field editors, 6 gameplay record editors, 4 more table readers/editors; bounded image/WAV preview; isolated drafts | Typed references, validation and reviewed paired export |

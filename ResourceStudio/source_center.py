@@ -38,6 +38,13 @@ SOURCES = [
     (HERE / "WORKSPACE-INVENTORY-2026-12-03.md", "Whole-project folder inventory", "metadata scan", "2026-12-03"),
     (HERE / "PRIVATE-GIT-BOUNDARY-2026-12-03.md", "Private Git boundary audit", "current working plan", "2026-12-03"),
     (HERE / "PHASE-EVIDENCE-AUDIT-2026-12-03.md", "Phase evidence audit", "current evidence comparison", "2026-12-03"),
+    (HERE / "PREPHASE-BASELINE-AUDIT-2026-12-03.md", "Pre-Phase-00 runtime baseline", "current provenance audit", "2026-12-03"),
+    (HERE / "CANONICAL-SOURCE-AUDIT-2026-12-03.md", "Canonical source comparison", "current promotion audit", "2026-12-03"),
+    (HERE / "RESOURCE-PROMOTION-AUDIT-2026-12-03.md", "Canonical resource comparison", "current promotion audit", "2026-12-03"),
+    (HERE / "CANONICAL-DATABASE-AUDIT-2026-12-03.md", "Canonical database comparison", "current promotion audit", "2026-12-03"),
+    (HERE / "SAVE-GATE-AUDIT-2026-12-03.md", "FVS2 save gate audit", "current release gate", "2026-12-03"),
+    (HERE / "PROMOTION-CONTRACT.md", "Canonical promotion gates", "current release contract", "2026-12-03"),
+    (HERE / "ASSET-STORAGE-PLAN.md", "Binary asset storage plan", "current release plan", "2026-12-03"),
 ]
 
 CURRENT_PHASE_NOTES = {
