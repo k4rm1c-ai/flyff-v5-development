@@ -146,7 +146,9 @@ def parse(raw: bytes, name: str) -> dict:
             if len(names) != 1:
                 raise ValueError(f'Unrecognized block header at {name}:{_line(text, start)}')
             label = names[0]
-            block = {'label': label, 'line': _line(text, start), 'children': [], 'statements': []}
+            block = {'label': label, 'line': _line(text, start),
+                     'start_offset': start + len(text[start:i]) - len(text[start:i].lstrip()),
+                     'children': [], 'statements': []}
             stack[-1]['children'].append(block)
             stack.append(block)
         elif ch == '}':
@@ -154,7 +156,7 @@ def parse(raw: bytes, name: str) -> dict:
                 raise ValueError(f'Unterminated statement before block end at {name}:{_line(text, start)}')
             if len(stack) == 1:
                 raise ValueError(f'Unmatched closing brace at {name}:{_line(text, i)}')
-            stack.pop()
+            stack.pop()['end_offset'] = i + 1
         elif active:
             match = IDENT.match(active)
             command = match.group() if match else '<unparsed>'

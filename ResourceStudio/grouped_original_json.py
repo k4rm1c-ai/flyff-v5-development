@@ -23,6 +23,7 @@ import world_links_json
 import linked_text_codec
 import semantic_four
 import semantic_six
+import npc_shop_json
 
 DOMAINS = {
     'items': ('defineItem.h', 'propItem.txt', 'propPackItem.inc'),
@@ -152,6 +153,13 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
              'editable_format': 'named records for review; native edits require specialized validation',
              'source_root': str(runtime), 'sources': sources,
              'columns': columns, 'records': records}
+    if domain == 'npcs':
+        group['shops'] = {
+            f"{source['side']}/{source['native_path']}": npc_shop_json.records(
+                (runtime / ('Client' if source['side'] == 'client' else 'Server/Resource') /
+                 source['native_path']).read_bytes(), source['native_path'])
+            for source in sources
+        }
     if domain == 'items':
         for side in ('client', 'server'):
             definitions = {r['id']: r['numeric_id'] for r in records.get(f'{side}/defineItem.h', [])}
@@ -200,6 +208,13 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                 server = group.get('records', {}).get(f'server/{name}')
                 if client != server:
                     raise ValueError(f'paired settings edit required: {name}')
+    if group['domain'] == 'npcs':
+        source_hashes = {(source['side'], source['native_path']): source['source_sha256']
+                         for source in group['sources']}
+        for name in npc_shop_json.FILES:
+            if source_hashes.get(('client', name)) == source_hashes.get(('server', name)) and \
+               group.get('shops', {}).get(f'client/{name}') != group.get('shops', {}).get(f'server/{name}'):
+                raise ValueError(f'paired NPC shop edit required: {name}')
     counts = {'files': 0, 'bytes': 0, 'edited_fields': 0}
     for source in group['sources']:
         side, name = source['side'], source['native_path']
@@ -244,6 +259,19 @@ def generate(group: dict, output: Path, bundle_root: Path) -> dict:
                     counts['edited_fields'] += 1
             legacy_resources.require_baseline_compatible(baseline, candidate)
             raw = legacy_resources.export(candidate)
+        elif name in npc_shop_json.FILES:
+            expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
+            if group.get('records', {}).get(key) != expected:
+                raise ValueError(f'unsupported NPC overview edit: {key}')
+            desired = group.get('shops', {}).get(key)
+            if not isinstance(desired, list):
+                raise ValueError(f'NPC shop records missing: {key}')
+            original_shops = npc_shop_json.records(raw, name)
+            raw = npc_shop_json.edit_bytes(raw, name, desired)
+            counts['edited_fields'] += sum(
+                original_row['fields'][field] != edited_row['fields'][field]
+                for original_row, edited_row in zip(original_shops, desired)
+                for field in npc_shop_json.FIELDS)
         elif name in semantic_six.NAMES:
             expected = other_records(name, raw, bundle_root / 'BaselineNative' / side)
             named = group.get('records', {}).get(key)

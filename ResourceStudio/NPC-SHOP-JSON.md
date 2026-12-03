@@ -1,0 +1,9 @@
+# NPC shop rows in grouped resources
+
+The Studio's existing `npcs` JSON domain now includes every recognized `AddVendorItem` and `AddVenderItem` row from Original `character.inc` and `character-school.inc`. It found 263 and 2,090 vendor rows per side. The browser shows each row under its NPC's identifier and English name. The native scripts remain the authority, with exact bytes in `BaselineNative` sidecars.
+
+A row has six loader-backed fields: `vendor_slot` (which named shop section holds the row), `item_kind3` (an item category such as `IK3_SWD`), `item_job` (job filter), `unique_min` and `unique_max` (level range), and `total_number` (quantity). For example, Boboku's first `IK3_SWD` row has slot `0`, job `1`, level range `15`–`27`, and quantity `50`. The category is **not an exact item ID**; the engine selects matching items from that category. The Studio does not imply that a specific sword has been added to the shop.
+
+Only values within an existing row can change. The generator preserves NPC block structure, menus, comments, translations, encoding, and line endings. It requires Client/Server paired edits when the source copies match, and rejects invalid symbols, negative slots, reversed level ranges, deleted rows, or identity changes. Editing shop slot names or adding new rows needs a separate reviewed schema extension.
+
+Run `python ResourceStudio/grouped_original_json.py export --domain npcs`, followed by `verify --domain npcs`. The generated native files remain outside Original. At this checkpoint all four NPC script copies, totaling 949,044 bytes, regenerate byte for byte. Three focused tests check row coverage, a paired quantity edit, a unilateral edit rejection, and an invalid range rejection. This confirms the authoring format, not a live NPC shop transaction.

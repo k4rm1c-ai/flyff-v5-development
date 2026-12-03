@@ -366,6 +366,11 @@ class Handler(BaseHTTPRequestHandler):
                     records = [{**row, 'source_file': name}
                                for name in main
                                for row in document.get('records', {}).get(f'{side}/{name}', [])]
+                    if domain == 'npcs':
+                        records += [{**row, 'source_file': name,
+                                     'guide': 'NPC vendor row: slot, item category, job, level range, and quantity. Edit paired Client/Server values together; item category is a kind, not an exact item ID.'}
+                                    for name in main
+                                    for row in document.get('shops', {}).get(f'{side}/{name}', [])]
                 if needle:
                     records = [row for row in records if needle in json.dumps(row, ensure_ascii=False).casefold()]
                 page = [dict(row) for row in records[offset:offset + 50]]
