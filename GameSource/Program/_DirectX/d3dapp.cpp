@@ -917,11 +917,16 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
         // desktop.
         if( m_bWindowed )
         {
+            UINT showFlags = SWP_SHOWWINDOW;
+#ifdef __CLIENT
+            extern bool g_bNeuzDeferMainWindow;
+            if( g_bNeuzDeferMainWindow ) showFlags = SWP_NOACTIVATE;
+#endif
             SetWindowPos( m_hWnd, HWND_NOTOPMOST,
                           m_rcWindowBounds.left, m_rcWindowBounds.top,
                           ( m_rcWindowBounds.right - m_rcWindowBounds.left ),
                           ( m_rcWindowBounds.bottom - m_rcWindowBounds.top ),
-                          SWP_SHOWWINDOW );
+                          showFlags );
         }
 
         // Store device Caps

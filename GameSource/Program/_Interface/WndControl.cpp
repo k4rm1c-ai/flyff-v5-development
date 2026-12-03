@@ -2113,7 +2113,7 @@ int CWndListBox::SetItemDataPtr(int nIndex,void* pData)
 	if(nIndex < 0 || nIndex >= m_listItemArray.GetSize())
 		return LB_ERR;
 	LPLISTITEM lpListItem = (LPLISTITEM)m_listItemArray.GetAt(nIndex);
-	lpListItem->m_dwData = (DWORD) pData;
+	lpListItem->m_dwData = (DWORD_PTR) pData;
 	return 0;
 }
 

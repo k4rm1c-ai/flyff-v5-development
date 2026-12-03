@@ -746,7 +746,7 @@ void CWndSelectServer::OnInitialUpdate()
 			if( g_dpCertified.m_aServerset[j].lEnable != 0L || g_Neuz.m_bDeveloper )
 			{
 				int nIndex	= pWndList->AddString( g_dpCertified.m_aServerset[j].lpName );
-				pWndList->SetItemData( nIndex, (DWORD)&g_dpCertified.m_aServerset[j] );
+				pWndList->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
 				
 #ifdef __S0602
 				if( nIndex == g_Option.m_nSer )
@@ -758,7 +758,7 @@ void CWndSelectServer::OnInitialUpdate()
 			}
 #else	// __J0227
 			int nIndex	= pWndList->AddString( g_dpCertified.m_aServerset[j].lpName );
-			pWndList->SetItemData( nIndex, (DWORD)&g_dpCertified.m_aServerset[j] );
+			pWndList->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
 
 #ifdef __S0602
 			if( nIndex == g_Option.m_nSer )
@@ -778,14 +778,14 @@ void CWndSelectServer::OnInitialUpdate()
 				LPSERVER_DESC pServerDesc;
 				if( bSeveServer )
 				{
-					pServerDesc = (LPSERVER_DESC)pWndList->GetItemData( g_Option.m_nSer );
+					pServerDesc = (LPSERVER_DESC)pWndList->GetItemDataPtr( g_Option.m_nSer );
 				}
 				else
 				{
-					pServerDesc	= (LPSERVER_DESC)pWndList->GetItemData( 0 );
+					pServerDesc	= (LPSERVER_DESC)pWndList->GetItemDataPtr( 0 );
 				}
 #else // __S0602
-				LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndList->GetItemData( 0 );
+				LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndList->GetItemDataPtr( 0 );
 #endif // __S0602
 				if( g_dpCertified.m_aServerset[j].dwParent == pServerDesc->dwID )
 				{
@@ -822,7 +822,7 @@ void CWndSelectServer::OnInitialUpdate()
 					sprintf( lpString, "%s(%s)", g_dpCertified.m_aServerset[j].lpName, lpStrtmp );
 //					sprintf( lpString, "%s(%d)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].lCount );
 					int nIndex	= pWndListMulti->AddString( lpString );
-					pWndListMulti->SetItemData( nIndex, (DWORD)&g_dpCertified.m_aServerset[j] );
+					pWndListMulti->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
 				}
 			}
 		}
@@ -993,7 +993,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 					CWndListBox* pWndListMulti	= (CWndListBox*)GetDlgItem( WIDC_CONTROL1 );
 
 					pWndListMulti->ResetContent();
-					LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndListServer->GetItemData( pWndListServer->GetCurSel() );
+					LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndListServer->GetItemDataPtr( pWndListServer->GetCurSel() );
 					int j = 0;
 	for( j = 0; j < g_dpCertified.m_dwSizeofServerset; j++ )
 					{
@@ -1019,7 +1019,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 							sprintf( lpString, "%s(%s)", g_dpCertified.m_aServerset[j].lpName, lpStrtmp );
 //							sprintf( lpString, "%s(%d)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].lCount );
 							int nIndex	= pWndListMulti->AddString( lpString );
-							pWndListMulti->SetItemData( nIndex, (DWORD)&g_dpCertified.m_aServerset[j] );
+							pWndListMulti->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
 						}
 					}
 					if( pWndListMulti->GetCount() )
@@ -1047,7 +1047,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 				CWndListBox* pWnd	= (CWndListBox*)GetDlgItem( WIDC_CONTROL1 );
 				if( pWnd->GetCount() <= 0 )
 					break;
-				LPSERVER_DESC pDesc		= (LPSERVER_DESC)pWnd->GetItemData( pWnd->GetCurSel() );
+				LPSERVER_DESC pDesc		= (LPSERVER_DESC)pWnd->GetItemDataPtr( pWnd->GetCurSel() );
 				if( pDesc )
 				{
 #ifdef __SCHOOL0701
@@ -1072,7 +1072,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 
 			{
 				CWndListBox* pWnd	= (CWndListBox*)GetDlgItem( WIDC_CONTROL1 );
-				LPSERVER_DESC pDesc		= (LPSERVER_DESC)pWnd->GetItemData( pWnd->GetCurSel() );
+				LPSERVER_DESC pDesc		= (LPSERVER_DESC)pWnd->GetItemDataPtr( pWnd->GetCurSel() );
 				if( pDesc )
 				{
 					if( pDesc->b18 && !( g_Neuz.m_cbAccountFlag & ACCOUNT_FLAG_18 ) )
@@ -1097,7 +1097,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 
 #ifdef __MSVR
 			CWndListBox* pWndList	= (CWndListBox*)GetDlgItem( WIDC_CONTROL0 );
-			LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndList->GetItemData( pWndList->GetCurSel() );
+			LPSERVER_DESC pServerDesc	= (LPSERVER_DESC)pWndList->GetItemDataPtr( pWndList->GetCurSel() );
 
 #ifdef __S0602
 			g_Option.m_nSer = pWndList->GetCurSel();
@@ -1105,7 +1105,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 			g_Neuz.m_dwSys	= pServerDesc->dwID;
 			LPCSTR lpAddr	= pServerDesc->lpAddr;
 			pWndList	= (CWndListBox*)GetDlgItem( WIDC_CONTROL1 );
-			pServerDesc	= (LPSERVER_DESC)pWndList->GetItemData( pWndList->GetCurSel() );
+			pServerDesc	= (LPSERVER_DESC)pWndList->GetItemDataPtr( pWndList->GetCurSel() );
 #ifdef __S0602
 			g_Option.m_nMSer = pWndList->GetCurSel();
 #endif // __S0602
@@ -1120,7 +1120,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 				int i = 0;
 for( i = 0; i < pWndListBox->GetCount(); i++ )
 				{
-					LPSERVER_DESC ptr	= (LPSERVER_DESC)pWndListBox->GetItemData( i );
+					LPSERVER_DESC ptr	= (LPSERVER_DESC)pWndListBox->GetItemDataPtr( i );
 					if( ptr && ptr->dwID == pServerDesc->dwParent )
 					{
 						pWndListBox->SetCurSel( i );

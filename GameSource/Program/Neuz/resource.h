@@ -36,6 +36,7 @@
 #define IDC_GATE                        194
 #define IDC_LEVER                       195
 #define IDR_DATA3                       196
+#define IDR_STARTUP_LOGO                197
 #define IDC_DEVICE_COMBO                1000
 #define IDC_MODE_COMBO                  1001
 #define IDC_ADAPTER_COMBO               1002

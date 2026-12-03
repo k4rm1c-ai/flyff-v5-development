@@ -6,6 +6,8 @@
 #include "webbox.h"
 #endif //#ifdef __CHARGEDITEM0728
 #include <winuser.h>
+#pragma comment(lib, "Msimg32.lib")
+#include "resource.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -14,6 +16,174 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 HANDLE g_hMutex = NULL;
+
+// Keep the Direct3D window hidden until resources and the login UI are ready.
+// d3dapp.cpp consults this only while creating Neuz's first window.
+bool g_bNeuzDeferMainWindow = false;
+
+namespace
+{
+const char kStartupSplashClass[] = "FlyffV5StartupSplash";
+const int kSplashLogoWidth = 269;
+const int kSplashLogoHeight = 180;
+DWORD g_splashFadeStartedAt = 0;
+DWORD g_splashFadeOutAt = 0;
+HBITMAP g_splashLogoBitmap = NULL;
+
+HBITMAP LoadSplashLogoBitmap()
+{
+    HRSRC resource = FindResourceA(GetModuleHandleA(NULL),
+        MAKEINTRESOURCEA(IDR_STARTUP_LOGO), RT_RCDATA);
+    if (!resource || SizeofResource(GetModuleHandleA(NULL), resource) !=
+        kSplashLogoWidth * kSplashLogoHeight * 4)
+        return NULL;
+    HGLOBAL loaded = LoadResource(GetModuleHandleA(NULL), resource);
+    const void* pixels = loaded ? LockResource(loaded) : NULL;
+    if (!pixels)
+        return NULL;
+    BITMAPINFO info = {};
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = kSplashLogoWidth;
+    info.bmiHeader.biHeight = -kSplashLogoHeight;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biCompression = BI_RGB;
+    void* destination = NULL;
+    HBITMAP bitmap = CreateDIBSection(NULL, &info, DIB_RGB_COLORS,
+        &destination, NULL, 0);
+    if (bitmap && destination)
+        memcpy(destination, pixels, kSplashLogoWidth * kSplashLogoHeight * 4);
+    return bitmap;
+}
+
+LRESULT CALLBACK StartupSplashProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_ERASEBKGND)
+        return 1;
+    if (message == WM_TIMER) {
+        const DWORD age = GetTickCount() - g_splashFadeStartedAt;
+        BYTE alpha = age >= 500 ? 255 : (BYTE)(age * 255 / 500);
+        if (g_splashFadeOutAt) {
+            const DWORD fadeAge = GetTickCount() - g_splashFadeOutAt;
+            alpha = fadeAge >= 500 ? 0 : (BYTE)(255 - fadeAge * 255 / 500);
+        }
+        SetLayeredWindowAttributes(hWnd, 0, alpha, LWA_ALPHA);
+        return 0;
+    }
+    if (message != WM_PAINT)
+        return DefWindowProcA(hWnd, message, wParam, lParam);
+
+    PAINTSTRUCT paint;
+    HDC dc = BeginPaint(hWnd, &paint);
+    RECT bounds;
+    GetClientRect(hWnd, &bounds);
+    HBRUSH background = CreateSolidBrush(RGB(25, 27, 32));
+    FillRect(dc, &bounds, background);
+    DeleteObject(background);
+    RECT accent = {0, bounds.bottom - 5, bounds.right, bounds.bottom};
+    HBRUSH accentBrush = CreateSolidBrush(RGB(229, 158, 122));
+    FillRect(dc, &accent, accentBrush);
+    DeleteObject(accentBrush);
+
+    if (g_splashLogoBitmap) {
+        HDC logoDc = CreateCompatibleDC(dc);
+        HGDIOBJ previousLogo = SelectObject(logoDc, g_splashLogoBitmap);
+        BLENDFUNCTION blend = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+        AlphaBlend(dc, (bounds.right - kSplashLogoWidth) / 2, 9,
+            kSplashLogoWidth, kSplashLogoHeight, logoDc, 0, 0,
+            kSplashLogoWidth, kSplashLogoHeight, blend);
+        SelectObject(logoDc, previousLogo);
+        DeleteDC(logoDc);
+    }
+    HFONT detailFont = CreateFontA(17, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH, "Segoe UI");
+    SetBkMode(dc, TRANSPARENT);
+    HFONT previous = (HFONT)SelectObject(dc, detailFont);
+    SetTextColor(dc, RGB(178, 182, 190));
+    RECT detail = {0, 192, bounds.right, 224};
+    DrawTextA(dc, "Loading game resources...", -1, &detail,
+        DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+    SelectObject(dc, previous);
+    DeleteObject(detailFont);
+    EndPaint(hWnd, &paint);
+    return 0;
+}
+
+HWND CreateStartupSplash(HINSTANCE instance)
+{
+    WNDCLASSA splashClass = {};
+    splashClass.lpfnWndProc = StartupSplashProc;
+    splashClass.hInstance = instance;
+    splashClass.hCursor = LoadCursor(NULL, IDC_WAIT);
+    splashClass.lpszClassName = kStartupSplashClass;
+    if (!RegisterClassA(&splashClass) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
+        return NULL;
+
+    RECT workArea;
+    if (!SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0))
+        SetRect(&workArea, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+    const int width = 480, height = 240;
+    const int x = workArea.left + (workArea.right - workArea.left - width) / 2;
+    const int y = workArea.top + (workArea.bottom - workArea.top - height) / 2;
+    g_splashFadeStartedAt = GetTickCount();
+    g_splashFadeOutAt = 0;
+    g_splashLogoBitmap = LoadSplashLogoBitmap();
+    HWND splash = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_LAYERED,
+        kStartupSplashClass, "FlyFF v5", WS_POPUP,
+        x, y, width, height, NULL, NULL, instance, NULL);
+    if (splash) {
+        SetLayeredWindowAttributes(splash, 0, 0, LWA_ALPHA);
+        ShowWindow(splash, SW_SHOWNOACTIVATE);
+        SetTimer(splash, 1, 30, NULL);
+        UpdateWindow(splash);
+    }
+    return splash;
+}
+
+// Keep the splash responsive until the minimum display time has elapsed.
+// Return false if startup has already been asked to quit.
+bool WaitForStartupSplash(HWND splash, DWORD startedAt, DWORD minimumMs)
+{
+    if (!splash)
+        return true;
+    const DWORD ageAtStart = GetTickCount() - startedAt;
+    const DWORD finalAge = minimumMs > 500 && ageAtStart > minimumMs - 500
+        ? ageAtStart + 500 : minimumMs;
+    while (GetTickCount() - startedAt < finalAge) {
+        if (minimumMs > 500 && !g_splashFadeOutAt &&
+            GetTickCount() - startedAt >= finalAge - 500)
+            g_splashFadeOutAt = GetTickCount();
+        const DWORD remaining = finalAge - (GetTickCount() - startedAt);
+        MsgWaitForMultipleObjects(0, NULL, FALSE,
+            remaining < 50 ? remaining : 50, QS_ALLINPUT);
+        MSG message;
+        while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
+            if (message.message == WM_QUIT) {
+                PostQuitMessage((int)message.wParam);
+                return false;
+            }
+            TranslateMessage(&message);
+            DispatchMessage(&message);
+        }
+    }
+    return true;
+}
+
+void CloseStartupSplash(HWND splash, HINSTANCE instance)
+{
+    if (splash) {
+        KillTimer(splash, 1);
+        DestroyWindow(splash);
+    }
+    if (g_splashLogoBitmap) {
+        DeleteObject(g_splashLogoBitmap);
+        g_splashLogoBitmap = NULL;
+    }
+    UnregisterClassA(kStartupSplashClass, instance);
+}
+} // namespace
+
 
 
 class AA
@@ -270,8 +440,19 @@ int APIENTRY WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
 #endif
 
 
-	if( FAILED( g_Neuz.Create( hInstance ) ) )
+	HWND startupSplash = CreateStartupSplash(hInstance);
+    const DWORD splashStartedAt = g_splashFadeStartedAt;
+    if (!WaitForStartupSplash(startupSplash, splashStartedAt, 500)) {
+        CloseStartupSplash(startupSplash, hInstance);
+        return 0;
+    }
+	g_bNeuzDeferMainWindow = startupSplash != NULL;
+	const HRESULT createResult = g_Neuz.Create(hInstance);
+	g_bNeuzDeferMainWindow = false;
+	if (FAILED(createResult)) {
+		CloseStartupSplash(startupSplash, hInstance);
 		return 0;
+	}
 	//g_Neuz.m_hCursor = LoadCursor( hInstance, MAKEINTRESOURCE( IDC_CURSOR8 ) );
 //	D3DUtil_SetDeviceCursor( g_Neuz.m_pd3dDevice, g_Neuz.m_hCursor, FALSE );
 	//return 1;
@@ -320,6 +501,15 @@ int APIENTRY WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
 		rKey.Close();
 	}
 #endif
+	}
+	if (!WaitForStartupSplash(startupSplash, splashStartedAt, 4000)) {
+        CloseStartupSplash(startupSplash, hInstance);
+        return 0;
+    }
+    CloseStartupSplash(startupSplash, hInstance);
+	if (startupSplash) {
+		ShowWindow(g_Neuz.GetSafeHwnd(), nCmdShow == SW_HIDE ? SW_SHOWNORMAL : nCmdShow);
+		UpdateWindow(g_Neuz.GetSafeHwnd());
 	}
 	return g_Neuz.Run();
 }

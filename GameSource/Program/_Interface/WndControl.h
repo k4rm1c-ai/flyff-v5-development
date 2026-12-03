@@ -585,7 +585,7 @@ public:
 		CRect      m_rect;
 		BOOL       m_bButton;
 		CString    m_strWord;
-		DWORD      m_dwData;
+		DWORD_PTR  m_dwData;
 	} LISTITEM,* LPLISTITEM;
 
 protected:

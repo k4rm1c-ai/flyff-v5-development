@@ -1623,6 +1623,19 @@ DWORD g_dwMoonEventEndTick = 0;
 
 HRESULT CNeuzApp::FrameMove()
 {
+    // Reflect the active character in the native window title; reset on logout.
+    static CString previousWindowTitle;
+    CString windowTitle = _T("FLYFF");
+    if( g_pPlayer && g_pPlayer->GetName() && g_pPlayer->GetName()[0] )
+    {
+        windowTitle += _T(" - ");
+        windowTitle += g_pPlayer->GetName();
+    }
+    if( windowTitle != previousWindowTitle )
+    {
+        ::SetWindowText( GetSafeHwnd(), windowTitle );
+        previousWindowTitle = windowTitle;
+    }
 //	if( CObject3D::IsAnimateFile( MakePath(DIR_MODEL, "Obj_MaFlHo01.o3d") ) )
 //	{
 //		int a = 0;
