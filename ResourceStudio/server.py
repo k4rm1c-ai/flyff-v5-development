@@ -20,7 +20,9 @@ from urllib.parse import parse_qs, urlsplit
 HERE = Path(__file__).resolve().parent
 import studio_profile as workspace_profile
 WORK = workspace_profile.WORK
-AUTHORING = WORK / 'B230BabyPetFamilies' / 'AuthoringBaby'
+ORIGINAL_INSTALL = WORK == HERE
+AUTHORING = (HERE.parent / 'Server' / 'Resource' if ORIGINAL_INSTALL
+             else WORK / 'B230BabyPetFamilies' / 'AuthoringBaby')
 PETS = WORK / 'B231PetStudioCatalog' / 'catalog.json'
 DRAFTS = HERE / 'Drafts'
 TOOLS = HERE.parent / 'Tools'
@@ -37,13 +39,18 @@ import asset_preview
 import linked_text_codec
 import lossless_text_json
 import grouped_original_json
+import original_text_studio
 
-DOCS = {name: json.loads((AUTHORING / (name + '.json')).read_text(encoding='utf-8')) for name in codec.TABLES}
+DOCS = ({name: codec.parse(name, (AUTHORING / name).read_bytes()) for name in codec.TABLES}
+        if ORIGINAL_INSTALL else
+        {name: json.loads((AUTHORING / (name + '.json')).read_text(encoding='utf-8'))
+         for name in codec.TABLES})
 ROWS = {name: {r['id']: r for r in doc['rows'] if r['kind'] == 'record'} for name, doc in DOCS.items()}
-PETS_DATA = json.loads(PETS.read_text(encoding='utf-8'))
+PETS_DATA = json.loads(PETS.read_text(encoding='utf-8')) if PETS.is_file() else []
 INDEX = {name: [{'id': r['id'], 'line': r['line'], 'name': r['cells'][2].strip('"') if len(r['cells']) > 2 else ''}
                 for r in rows.values()] for name, rows in ROWS.items()}
-SOURCE = WORK / 'B230BabyPetFamilies' / 'Source' / 'resource'
+SOURCE = (HERE.parent / 'Source' / 'resource' if ORIGINAL_INSTALL
+          else WORK / 'B230BabyPetFamilies' / 'Source' / 'resource')
 OTHER_FILES = sorted(p.name for p in SOURCE.iterdir() if p.is_file() and p.name not in DOCS and p.name not in blocks.FILES)
 EXTRA = {}
 for name in blocks.FILES:
@@ -288,6 +295,45 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+        elif uri.path == '/original-text':
+            data = (HERE / 'original-text.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+        elif uri.path == '/api/original-text-files':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final for this editor')
+                self.respond(original_text_studio.entries(q.get('side', [''])[0],
+                                                          q.get('q', [''])[0]))
+            except (ValueError, OSError) as exc:
+                self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/original-text':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final for this editor')
+                self.respond(original_text_studio.inspect(q.get('side', [''])[0],
+                                                          q.get('path', [''])[0],
+                                                          int(q.get('offset', ['0'])[0])))
+            except (ValueError, OSError, KeyError, TypeError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/original-text-draft-download':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final for this editor')
+                side, name, digest = (q.get(key, [''])[0] for key in ('side', 'path', 'sha256'))
+                payload = original_text_studio.draft_native(side, name, digest)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Disposition', 'attachment; filename="' + Path(name).name + '"')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, OSError, KeyError) as exc:
+                self.respond({'error': str(exc)}, 400)
         elif uri.path == '/studio_field_help.js':
             data = (HERE / 'studio_field_help.js').read_bytes()
             self.send_response(200)
@@ -535,13 +581,42 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Invalid line offset')
                 doc = lossless_text_json.pack(generic_text_source(side, name), path=f'{side}/{name}')
                 lines = doc['lines']
+                other_side = 'server' if side == 'client' else 'client'
+                pair = None
+                try:
+                    other = lossless_text_json.pack(generic_text_source(other_side, name),
+                                                    path=f'{other_side}/{name}')
+                    pair = {'side': other_side, 'source_sha256': other['source_sha256'],
+                            'total_lines': len(other['lines']),
+                            'same_native_bytes': other['source_sha256'] == doc['source_sha256'],
+                            'preview': [row[1] for row in other['lines'][:8]]}
+                except (ValueError, OSError, UnicodeError):
+                    pass
                 self.respond({'side': side, 'path': name, 'source_sha256': doc['source_sha256'],
                               'encoding': doc['encoding'], 'bom_hex': doc['bom_hex'],
                               'total_lines': len(lines), 'offset': offset,
+                              'pair': pair, 'native_preview': [row[1] for row in lines[:8]],
                               'lines': [{'number': i + 1, 'kind': row[0], 'value': row[1], 'ending': row[2]}
                                         for i, row in enumerate(lines[offset:offset+100], offset)]})
             except (ValueError, OSError, UnicodeError) as exc:
                 self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/generic-text-draft-download':
+            side, digest = q.get('side', [''])[0], q.get('sha256', [''])[0]
+            if side not in ('client', 'server') or not re.fullmatch(r'[0-9a-fA-F]{64}', digest):
+                return self.respond({'error': 'Invalid draft identity'}, 400)
+            draft_dir = profile_drafts() / 'GenericText' / side
+            matches = list(draft_dir.glob(f'*.{digest[:12]}.draft')) if draft_dir.is_dir() else []
+            for draft in matches:
+                payload = draft.read_bytes()
+                if lossless_text_json.digest(payload).casefold() == digest.casefold():
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/octet-stream')
+                    self.send_header('Content-Disposition', f'attachment; filename="{draft.name}"')
+                    self.send_header('Content-Length', str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+            self.respond({'error': 'Draft unavailable for this profile'}, 404)
         elif uri.path == '/api/current-records':
             side, table = q.get('side', [''])[0], q.get('table', [''])[0]
             try:
@@ -668,6 +743,18 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path == '/api/original-text-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final for this editor')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 65536:
+                    raise ValueError('Invalid draft size')
+                data = json.loads(self.rfile.read(length))
+                self.respond(original_text_studio.save(data))
+            except (ValueError, OSError, KeyError, TypeError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/grouped-world-title-draft':
             try:
                 if ACTIVE_PROFILE.get() != 'original':
@@ -1204,7 +1291,7 @@ def studio_port():
 
 
 if __name__ == '__main__':
-    codec.validate_bundle(DOCS, codec.numeric_definitions(WORK / 'B230BabyPetFamilies' / 'Source' / 'resource'))
+    codec.validate_bundle(DOCS, codec.numeric_definitions(SOURCE))
     port = studio_port()
     print(f'Resource Studio preview: http://127.0.0.1:{port}', flush=True)
     ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()

@@ -112,7 +112,9 @@ def unpack(envelope: dict) -> bytes:
 
 
 def catalog_rows():
-    catalog = studio_profile.CATALOG / 'files.jsonl'
+    catalog_dir = (studio_profile.HERE / 'catalog_original' if studio_profile.WORK == studio_profile.HERE
+                   else studio_profile.CATALOG)
+    catalog = catalog_dir / 'files.jsonl'
     with catalog.open(encoding='utf-8') as stream:
         for line in stream:
             row = json.loads(line)
@@ -123,7 +125,8 @@ def catalog_rows():
 
 
 def scan() -> dict:
-    runtime = studio_profile.copied_runtime()
+    runtime = (studio_profile.original_runtime() if studio_profile.WORK == studio_profile.HERE
+               else studio_profile.copied_runtime())
     roots = {'client': runtime / 'Client', 'server': runtime / 'Server' / 'Resource'}
     status = Counter()
     bytes_by_status = Counter()
@@ -158,7 +161,8 @@ def scan() -> dict:
             examples[outcome].append(label)
     return {
         'schema': 'flyff-lossless-text-coverage-v1',
-        'catalog': str(studio_profile.CATALOG / 'files.jsonl'),
+        'catalog': str((studio_profile.HERE / 'catalog_original' if studio_profile.WORK == studio_profile.HERE
+                        else studio_profile.CATALOG) / 'files.jsonl'),
         'max_bytes': MAX_BYTES,
         'files_by_status': dict(sorted(status.items())),
         'bytes_by_status': dict(sorted(bytes_by_status.items())),
@@ -184,7 +188,9 @@ def main() -> None:
         row = matches[0]
         if Path(row['path']).name.casefold() in SPECIALIZED:
             raise ValueError('use the existing specialized editor')
-        root = studio_profile.copied_runtime() / ('Client' if args.side == 'client' else 'Server/Resource')
+        runtime = (studio_profile.original_runtime() if studio_profile.WORK == studio_profile.HERE
+                   else studio_profile.copied_runtime())
+        root = runtime / ('Client' if args.side == 'client' else 'Server/Resource')
         raw = (root / row['path']).read_bytes()
         if digest(raw).upper() != row['sha256'].upper():
             raise ValueError('catalog hash drift')

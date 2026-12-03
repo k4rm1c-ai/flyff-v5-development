@@ -1,22 +1,22 @@
 {
   "runtime": "C:\\Users\\jenca\\FlyffOriginalV5",
-  "files": 25273,
-  "bytes": 1535884925,
+  "files": 27421,
+  "bytes": 1711180268,
   "sides": {
-    "client": 19227,
-    "server": 6046
+    "client": 21368,
+    "server": 6053
   },
   "pair": {
-    "missing counterpart": 13751,
-    "identical": 11518,
+    "missing counterpart": 15885,
+    "identical": 11532,
     "different": 4
   },
-  "reference_tokens": 3466,
-  "missing_reference_tokens": 1797,
-  "ambiguous_reference_tokens": 143,
-  "unsupported_files": 2,
+  "reference_tokens": 4928,
+  "missing_reference_tokens": 2535,
+  "ambiguous_reference_tokens": 147,
+  "unsupported_files": 4,
   "stage_hint_counts": {
-    "unattributed": 25273
+    "unattributed": 27421
   },
   "by_family_pair": [
     {
@@ -35,19 +35,19 @@
       "side": "client",
       "family": "image",
       "pair": "missing counterpart",
-      "count": 12152
+      "count": 13599
     },
     {
       "side": "client",
       "family": "model or animation",
       "pair": "identical",
-      "count": 4010
+      "count": 4011
     },
     {
       "side": "client",
       "family": "model or animation",
       "pair": "missing counterpart",
-      "count": 1
+      "count": 685
     },
     {
       "side": "client",
@@ -59,7 +59,7 @@
       "side": "client",
       "family": "operational",
       "pair": "missing counterpart",
-      "count": 8
+      "count": 10
     },
     {
       "side": "client",
@@ -83,7 +83,7 @@
       "side": "client",
       "family": "text or config",
       "pair": "identical",
-      "count": 55
+      "count": 61
     },
     {
       "side": "client",
@@ -95,7 +95,7 @@
       "side": "client",
       "family": "unknown",
       "pair": "missing counterpart",
-      "count": 1
+      "count": 2
     },
     {
       "side": "client",
@@ -113,7 +113,7 @@
       "side": "server",
       "family": "model or animation",
       "pair": "identical",
-      "count": 4010
+      "count": 4011
     },
     {
       "side": "server",
@@ -149,19 +149,19 @@
       "side": "server",
       "family": "text or config",
       "pair": "identical",
-      "count": 55
+      "count": 61
     },
     {
       "side": "server",
       "family": "text or config",
       "pair": "missing counterpart",
-      "count": 281
+      "count": 280
     },
     {
       "side": "server",
       "family": "unknown",
       "pair": "missing counterpart",
-      "count": 1
+      "count": 2
     },
     {
       "side": "server",
@@ -179,7 +179,7 @@
     {
       "side": "client",
       "extension": ".ani",
-      "count": 1734
+      "count": 1742
     },
     {
       "side": "client",
@@ -189,6 +189,11 @@
     {
       "side": "client",
       "extension": ".asi",
+      "count": 1
+    },
+    {
+      "side": "client",
+      "extension": ".bak",
       "count": 1
     },
     {
@@ -204,12 +209,12 @@
     {
       "side": "client",
       "extension": ".bmp",
-      "count": 293
+      "count": 294
     },
     {
       "side": "client",
       "extension": ".chr",
-      "count": 121
+      "count": 123
     },
     {
       "side": "client",
@@ -224,7 +229,7 @@
     {
       "side": "client",
       "extension": ".dds",
-      "count": 11909
+      "count": 13193
     },
     {
       "side": "client",
@@ -263,13 +268,18 @@
     },
     {
       "side": "client",
+      "extension": ".json",
+      "count": 5
+    },
+    {
+      "side": "client",
       "extension": ".lnd",
       "count": 1000
     },
     {
       "side": "client",
       "extension": ".log",
-      "count": 1
+      "count": 3
     },
     {
       "side": "client",
@@ -279,7 +289,12 @@
     {
       "side": "client",
       "extension": ".o3d",
-      "count": 2155
+      "count": 2830
+    },
+    {
+      "side": "client",
+      "extension": ".png",
+      "count": 159
     },
     {
       "side": "client",
@@ -299,7 +314,7 @@
     {
       "side": "client",
       "extension": ".tga",
-      "count": 597
+      "count": 600
     },
     {
       "side": "client",
@@ -309,7 +324,7 @@
     {
       "side": "client",
       "extension": ".txt",
-      "count": 13
+      "count": 14
     },
     {
       "side": "client",
@@ -329,6 +344,11 @@
     {
       "side": "server",
       "extension": ".ase",
+      "count": 1
+    },
+    {
+      "side": "server",
+      "extension": ".bak",
       "count": 1
     },
     {
@@ -378,13 +398,18 @@
     },
     {
       "side": "server",
+      "extension": ".json",
+      "count": 5
+    },
+    {
+      "side": "server",
       "extension": ".lnd",
       "count": 1000
     },
     {
       "side": "server",
       "extension": ".o3d",
-      "count": 2154
+      "count": 2155
     },
     {
       "side": "server",
@@ -413,56 +438,6 @@
     }
   ],
   "missing_examples": [
-    {
-      "side": "client",
-      "source": "propItem.txt",
-      "target_token": "Itm_SysSysQueLemeat.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "client",
-      "source": "propItem.txt",
-      "target_token": "Itm_SysSysQueLeygall.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "client",
-      "source": "propItem.txt",
-      "target_token": "Itm_SysSysQueRadora.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "client",
-      "source": "propItem.txt",
-      "target_token": "Itm_SysSysQueSteamT.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "client",
-      "source": "propItem.txt",
-      "target_token": "Itm_SysSysQueSteamW.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
     {
       "side": "client",
       "source": "resdata.inc",
@@ -1054,9 +1029,129 @@
       "source_encoding": "UTF-16LE BOM"
     },
     {
-      "side": "server",
+      "side": "client",
       "source": "propItem.txt",
-      "target_token": "Itm_ArmCloCloAccord.dds",
+      "target_token": "Itm_SysSysQueLemeat.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "Itm_SysSysQueLeygall.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "Itm_SysSysQueRadora.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "Itm_SysSysQueSteamT.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "Itm_SysSysQueSteamW.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_fCloAstronaut01Cap.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_fCloAstronaut01Foot.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_fCloAstronaut01Hand.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_fCloAstronaut01Upper.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_mCloAstronaut01Cap.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_mCloAstronaut01Foot.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_mCloAstronaut01Hand.dds",
+      "target_extension": ".dds",
+      "matches": [],
+      "match_count": 0,
+      "resolution": "missing",
+      "source_encoding": "UTF-16LE BOM"
+    },
+    {
+      "side": "client",
+      "source": "propItem.txt",
+      "target_token": "itm_mCloAstronaut01Upper.dds",
       "target_extension": ".dds",
       "matches": [],
       "match_count": 0,
@@ -1065,9 +1160,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmCloCloQuick.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButCancel2.bmp",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1075,9 +1170,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmCloCloStrong.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemChat.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1085,9 +1180,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmCloCloWisdom.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemDivid.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1095,9 +1190,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmShiCataco.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemEqua.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1105,9 +1200,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmShiCoivel.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemMax.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1115,9 +1210,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmShiHillra.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemMin.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1125,9 +1220,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmShiRukhoa.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemMinus.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1135,9 +1230,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ArmShiTowrie.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemMulti.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1145,9 +1240,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrFooCooBullHa.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum0.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1155,9 +1250,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrFooCooGrille.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum00.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1165,9 +1260,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrFooCooRemant.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum000.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1175,9 +1270,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrMagTriHeart.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum1.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1185,9 +1280,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrMagTriRocket.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum2.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1195,9 +1290,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrMagTriTwiste.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum3.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1205,9 +1300,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrMagTriWingAn.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum4.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1215,9 +1310,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrPotDriVitX.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum5.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1225,9 +1320,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrPotRefrHo.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum6.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1235,9 +1330,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrActive.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum7.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1245,9 +1340,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrComBan.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum8.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1255,9 +1350,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrDeFirea.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemNum9.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1265,9 +1360,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrDeLighti.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButItemPlus.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1275,9 +1370,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrDeWateil.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButOk2.bmp",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1285,9 +1380,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrDeWindyo.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtAboutFlyff.bmp",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1295,9 +1390,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrDeearthy.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtAccept.tga",
+      "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1305,9 +1400,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrEarthy.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtBack.tga",
+      "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1315,9 +1410,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrFfrill.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtCancel.tga",
+      "target_extension": ".tga",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1325,9 +1420,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrFirea.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtChange.bmp",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1335,79 +1430,9 @@
     },
     {
       "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrLighti.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrLiriff.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrPaSklF.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrRestat.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrShoutF.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrTinein.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrTransy.dds",
-      "target_extension": ".dds",
-      "matches": [],
-      "match_count": 0,
-      "resolution": "missing",
-      "source_encoding": "UTF-16LE BOM"
-    },
-    {
-      "side": "server",
-      "source": "propItem.txt",
-      "target_token": "Itm_ChrSysScrUpcut.dds",
-      "target_extension": ".dds",
+      "source": "resdata.inc",
+      "target_token": "ButtChatChat.BMP",
+      "target_extension": ".bmp",
       "matches": [],
       "match_count": 0,
       "resolution": "missing",
@@ -1417,6 +1442,11 @@
   "unsupported_examples": [
     {
       "side": "client",
+      "path": "Neuz.exe.pre-pet-menu-20261203.bak",
+      "extension": ".bak"
+    },
+    {
+      "side": "client",
       "path": "StartNeuz.bat",
       "extension": ".bat"
     },
@@ -1424,6 +1454,11 @@
       "side": "server",
       "path": "Dialog/English/vssver.scc",
       "extension": ".scc"
+    },
+    {
+      "side": "server",
+      "path": "WorldServer.exe.pre-pet-menu-20261203.bak",
+      "extension": ".bak"
     }
   ]
 }

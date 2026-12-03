@@ -1,0 +1,1 @@
+{"schema":"flyff-lossless-text-v1","path":"client/Icon/icon_FlightTargetArrow.inc","source_sha256":"0ce24e12f43abf28fe06b1021ac84215175807f9707517d5a54c1f6475687ff7","encoding":"utf-8","bom_hex":"","lines":[["content","number 1","\r\n"],["content","texture \"icon\\Icon_FlightTargetA1.DDS\" 0xffff00ff","\r\n"],["blank","","\r\n"],["content","pos 64 64 0 0 n","\r\n"]]}

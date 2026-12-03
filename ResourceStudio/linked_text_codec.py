@@ -11,7 +11,8 @@ from pathlib import Path
 
 import studio_profile
 
-RUNTIME = studio_profile.copied_runtime()
+RUNTIME = (studio_profile.original_runtime() if studio_profile.WORK == studio_profile.HERE
+           else studio_profile.copied_runtime())
 TEXT_NAME = "textClient.inc"
 DEFINE_NAME = "defineText.h"
 LANGUAGES = ("KOR", "ENG", "JAP", "CHI", "THA", "TWN")

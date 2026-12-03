@@ -9,6 +9,9 @@ HERE = Path(__file__).resolve().parent
 
 
 def repair_root() -> Path:
+    # Installed beside the final game tree: Original is the only implicit profile.
+    if HERE.parent.name == 'FlyffOriginalV5' and (HERE.parent / 'Client').is_dir():
+        return HERE.parent
     configured = os.environ.get('FLYFF_REPAIR_ROOT', '').strip()
     if configured:
         root = Path(configured).expanduser().resolve()
@@ -23,13 +26,15 @@ def repair_root() -> Path:
 
 
 REPAIR = repair_root()
-WORK = REPAIR / 'RefactoringWorkspace001'
+WORK = HERE if REPAIR == HERE.parent else REPAIR / 'RefactoringWorkspace001'
 LOCAL_CATALOG = HERE / 'catalog'
 CATALOG = (LOCAL_CATALOG if (LOCAL_CATALOG / 'summary.json').is_file()
            else WORK / 'ResourceStudioCurrent231' / 'catalog')
 
 
 def copied_runtime() -> Path:
+    if WORK == HERE:
+        raise RuntimeError('Copied QA profile is unavailable in the installed Original Studio')
     summary = CATALOG / 'summary.json'
     if not summary.is_file():
         raise RuntimeError(f'Copied resource catalog is missing: {summary}; generate it in the isolated repair workspace')
@@ -42,6 +47,8 @@ def copied_runtime() -> Path:
 
 
 def local_runtime() -> Path:
+    if WORK == HERE:
+        raise RuntimeError('Local staging profile is unavailable in the installed Original Studio')
     runtime = (REPAIR / 'Run').resolve()
     if not runtime.is_relative_to(REPAIR) or runtime.name != 'Run' or not (runtime / 'Client').is_dir() or not (runtime / 'Server' / 'Resource').is_dir():
         raise RuntimeError(f'Local staging resource folders are missing: {runtime}')
@@ -50,7 +57,7 @@ def local_runtime() -> Path:
 
 def original_runtime() -> Path:
     configured = os.environ.get('FLYFF_ORIGINAL_ROOT', '').strip()
-    runtime = Path(configured).expanduser().resolve() if configured else (Path.home() / 'FlyffOriginalV5').resolve()
+    runtime = Path(configured).expanduser().resolve() if configured else (HERE.parent if WORK == HERE else Path.home() / 'FlyffOriginalV5').resolve()
     if not (runtime / 'Client').is_dir() or not (runtime / 'Server' / 'Resource').is_dir():
         raise RuntimeError(f'Original final resource folders are missing: {runtime}')
     return runtime
