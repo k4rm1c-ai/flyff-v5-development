@@ -174,8 +174,8 @@ public:
 #endif
 	
 #ifdef __UPGRADEBASE
-	BYTE	m_bItemResist;	// ¾î´À ¼Ó¼º ÀÎ°¡?
-	int		m_nResistAbilityOption ;	// ¼Ó¼º Ãß°¡ ´É·ÂÄ¡ °¡º¯ ¿É¼Ç
+	BYTE	m_bItemResist;	// ï¿½ï¿½ï¿½ ï¿½Ó¼ï¿½ ï¿½Î°ï¿½?
+	int		m_nResistAbilityOption ;	// ï¿½Ó¼ï¿½ ï¿½ß°ï¿½ ï¿½É·ï¿½Ä¡ ï¿½ï¿½ï¿½ï¿½ ï¿½É¼ï¿½
 #endif // __UPGRADEBASE
 	
 #ifdef __S1201_NEW_SM_CODE
@@ -389,7 +389,7 @@ template <class T> BOOL CItemContainer<T>::Add( DWORD dwItemId, BYTE nNum, int n
 		if( bPackItem )
 		{
 			int i = 0;
-for( i = 0; i < m_dwIndexNum; i++ )	// ÇÕÃÄÁú¼ö ÀÖÀ¸¸é ÇÕÄ¡±â
+for( i = 0; i < m_dwIndexNum; i++ )	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½
 			{
 				nId	= m_apIndex[i];
 				pElemtmp	= (CItemElem*)&m_apItem[nId];
@@ -971,7 +971,7 @@ typedef struct tagQuest
 	BYTE		m_nState;
 	WORD		m_wTime;
 	WORD		m_wId;
-	// Ãß°¡ 
+	// ï¿½ß°ï¿½ 
 #ifdef __V050322_CACHEQUEST
 	BYTE		m_nKillNPCNum[ 2 ];
 	BYTE		m_bPatrol   : 1;
@@ -1063,7 +1063,7 @@ public:
 #endif // __SM_CODE_0729
 
 #ifdef __SSKILLINFLUENCE
-	CSkillInfluence m_SkillState;				// Áö¼Ó¼ºÀ» °®´Â ½ºÅ³ÀÇ »óÅÂ Ã³¸®(¿¹:ÇÁ·ÎÅØ¼Ç ??ÃÊµ¿¾È ¹æ¾î·Â ¾ó¸¶ Áõ°¡)
+	CSkillInfluence m_SkillState;				// ï¿½ï¿½ï¿½Ó¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å³ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½(ï¿½ï¿½:ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½ ??ï¿½Êµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½)
 #endif // __SSKILLINFLUENCE
 
 	char	m_szBankPass[5];
@@ -1090,7 +1090,7 @@ public:
 	DWORD	m_dwMode;
 #ifdef __S0504_FLY
 	DWORD	m_dwStateMode;
-	OBJID	m_dwUseItemId;					// ºñÇà ½ÃÀü ½Ã°£
+	OBJID	m_dwUseItemId;					// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ã°ï¿½
 #endif // __S0504_FLY
 
 #ifdef __V050322_CACHEQUEST
@@ -1127,9 +1127,9 @@ public:
 	int		m_nFame;
 	u_long	m_idMurderer;
 
-	int		m_nDuel;			// µà¾óÁßÀÎ°¡.( 0:¾øÀ½ 1:°³ÀÎµà¾óÁß 2:ÆÄÆ¼µà¾óÁß.
-	OBJID	m_idDuelOther;		// µà¾ó »ó´ëÀÇ ¾ÆÀÌµð
-	u_long	m_idDuelParty;		// ÆÄÆ¼µà¾óÁßÀÌ¸é »ó´ë¹æ ÆÄÆ¼ÀÇ id
+	int		m_nDuel;			// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î°ï¿½.( 0:ï¿½ï¿½ï¿½ï¿½ 1:ï¿½ï¿½ï¿½Îµï¿½ï¿½ï¿½ï¿½ 2:ï¿½ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½.
+	OBJID	m_idDuelOther;		// ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½
+	u_long	m_idDuelParty;		// ï¿½ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¸ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Æ¼ï¿½ï¿½ id
 #ifdef __XFLYAI0524
 	int		m_nMovePattern;
 	int		m_nMoveEvent;

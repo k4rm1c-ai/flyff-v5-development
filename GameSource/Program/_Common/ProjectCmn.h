@@ -34,7 +34,7 @@
 #define MAX_ADDEXPPARTY 16
 #ifdef __S0420
 #define MAX_RENEWEVENT 8000
-#define MAX_REALITEM 8 // └╠║е╞о ╗є╟░ ╛╞└╠┼█
+#define MAX_REALITEM 8 // я┐╜╠║я┐╜╞о я┐╜я┐╜╟░ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
 #define MAX_EVENTREALITEM 4096
 #endif // __S0420
 
@@ -53,7 +53,7 @@
 #endif
 //*/
 
-// __XITEM0914 └╠╚─║╬┼═ ╣ш┐н╖╬ ╣┘▓ё.
+// __XITEM0914 я┐╜я┐╜я┐╜─║я┐╜я┐╜я┐╜ я┐╜ш┐ня┐╜я┐╜ я┐╜┘▓я┐╜.
 #define dwDestParam1	dwDestParam[0]
 #define dwDestParam2	dwDestParam[1]
 #define nAdjParamVal1	nAdjParamVal[0]
@@ -63,9 +63,9 @@
 
 struct ObjProp
 {
-	DWORD	dwID;		// ║п╝Ў╕э	
-	TCHAR	szName[64];	// ╟╤▒█╕э─к 
-	TCHAR	szNameEn[32];		// ┐╡╣о╕э─к	
+	DWORD	dwID;		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	TCHAR	szName[64];	// я┐╜╤▒█╕я┐╜─к 
+	TCHAR	szNameEn[32];		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─к	
 	DWORD	dwType; 
 	DWORD	dwAI;		// AIInterface
 	DWORD	dwHP;
@@ -85,47 +85,47 @@ struct CtrlProp : ObjProp
 
 struct AddSkillProp
 {
-	DWORD	dwID;				// ║п╝Ў╕э	
-	DWORD	dwName;				// ╕э─к
-	DWORD	dwSkillLvl;			// ╜║┼│╖╣║з
-	DWORD	dwAbilityMin;		// ├╓╝╥┤╔╖┬
-	DWORD	dwAbilityMax;	// ├╓┤ы┤╔╖┬
-	DWORD	dwAttackSpeed;		// ░°░▌╝╙╡╡
-	DWORD	dwDmgShift;			// ┼╕░▌╜├ ╣▌╡┐
+	DWORD	dwID;				// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwName;				// я┐╜я┐╜─к
+	DWORD	dwSkillLvl;			// я┐╜я┐╜┼│я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwAbilityMin;		// я┐╜╓╝╥┤╔╖я┐╜
+	DWORD	dwAbilityMax;	// я┐╜╓┤я┐╜╔╖я┐╜
+	DWORD	dwAttackSpeed;		// я┐╜я┐╜я┐╜▌╝╙╡я┐╜
+	DWORD	dwDmgShift;			// ┼╕я┐╜▌╜я┐╜ я┐╜▌╡я┐╜
 #ifdef __XSKILL1206
-	DWORD	nProbability;		// ╣▀╡┐ ╚о╖№
+	DWORD	nProbability;		// я┐╜▀╡я┐╜ ╚оя┐╜я┐╜
 #else
-	DWORD	dwGroggy;			// ▒╫╖╬┼░
+	DWORD	dwGroggy;			// я┐╜╫╖я┐╜┼░
 #endif
-	DWORD	dwTaunt;			// ┼╕┐ю╞о
-	DWORD	dwDestParam[2];		// └√┐ы┤ы╗є1
-	DWORD	nAdjParamVal[2];	// └√┐ы░к1;
-	DWORD	dwChgParamVal[2];		//└√┐ы║п╚н░к1
+	DWORD	dwTaunt;			// ┼╕я┐╜я┐╜╞о
+	DWORD	dwDestParam[2];		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1
+	DWORD	nAdjParamVal[2];	// я┐╜я┐╜я┐╜ы░к1;
+	DWORD	dwChgParamVal[2];		//я┐╜я┐╜я┐╜ы║п╚ня┐╜я┐╜1
 #ifdef __XITEM0914
-	int		nDestData1[3];		// └√┐ы╡е└╠┼╕3░│, DestParam[0]┐б ╟╪┤ч.
+	int		nDestData1[3];		// я┐╜я┐╜я┐╜ы╡ея┐╜я┐╜┼╕3я┐╜я┐╜, DestParam[0]я┐╜я┐╜ я┐╜╪┤я┐╜.
 #endif
 #ifdef __XSKILL0425
-	DWORD	dwActiveSkill;		// ╣▀╡┐ ╕╢╣¤
-	DWORD	dwActiveSkillRate;	// ╣▀╡┐ ╕╢╣¤ ╚о╖№.
+	DWORD	dwActiveSkill;		// я┐╜▀╡я┐╜ я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwActiveSkillRate;	// я┐╜▀╡я┐╜ я┐╜я┐╜я┐╜я┐╜ ╚оя┐╜я┐╜.
 #endif
-	int		nReqMp;				//╟╩┐фMP
-	int		nReqFp;				//╟╩┐фFP
-	DWORD	dwSkillReady;		//▒т╝· ┴╪║ё╜├░г
-//	DWORD	dwUseMotion;		//╗ч┐ы ╕Ё╝╟
-	DWORD	dwSkillRange;		// ▒т╝· ╜├└№░┼╕о	
-	DWORD	dwCircleTime;		//└п┴Ў╜├░г
-	DWORD   dwPainTime;         // ┴Ў╝╙ ╟╟╟╪╜├░г
-	DWORD	dwSkillTime;		//┴Ў╝╙╜├░г
+	int		nReqMp;				//я┐╜╩┐я┐╜MP
+	int		nReqFp;				//я┐╜╩┐я┐╜FP
+	DWORD	dwSkillReady;		//я┐╜я┐╜я┐╜ я┐╜╪║я┐╜├░я┐╜
+//	DWORD	dwUseMotion;		//я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜
+	DWORD	dwSkillRange;		// я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜┼╕я┐╜	
+	DWORD	dwCircleTime;		//я┐╜я┐╜я┐╜я┐╜я┐╜├░я┐╜
+	DWORD   dwPainTime;         // я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜╪╜├░я┐╜
+	DWORD	dwSkillTime;		//я┐╜я┐╜я┐╜╙╜├░я┐╜
 #ifdef __11_MONTH_JOB_PRO
-	int		nSkillCount;		// ╣▀╗ч├╝ ╣▀╗ч ░│╝Ў. ░│┤ч░°░▌╖┬ = ├╤░°░▌╖┬ / nSkillCount;
+	int		nSkillCount;		// я┐╜▀╗я┐╜├╝ я┐╜▀╗я┐╜ я┐╜я┐╜я┐╜я┐╜. я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜▌╖я┐╜ = я┐╜╤░я┐╜я┐╜▌╖я┐╜ / nSkillCount;
 #endif
 
 #ifdef __Y0603_SKILL_LVUP    
-	DWORD   dwSkillExp;         //╜║┼│ ░ц╟ш─б
+	DWORD   dwSkillExp;         //я┐╜я┐╜┼│ я┐╜я┐╜я┐╜я┐╜─б
 #endif	
 
-	DWORD	dwExp;				//╟Ў└ч░ц╟ш─б
-	DWORD	dwComboSkillTime;	//─▐║╕╜║┼│┼╕└╙
+	DWORD	dwExp;				//я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б
+	DWORD	dwComboSkillTime;	//я┐╜▐║я┐╜я┐╜я┐╜┼│┼╕я┐╜я┐╜
 	AddSkillProp()
 	{
 		dwID = dwName = 0;
@@ -143,26 +143,26 @@ struct AddSkillProp
 
 struct PartySkillProp
 {
-	DWORD	dwID;				// ║п╝Ў╕э	
-	DWORD	dwName;				// ╕э─к
-	DWORD	dwSkillLvl;			// ╜║┼│╖╣║з
-	DWORD	dwAbilityMin;		// ├╓╝╥┤╔╖┬
-	DWORD	dwAtkAbilityMax;	// ├╓┤ы┤╔╖┬
-	DWORD	dwAttackSpeed;		// ░°░▌╝╙╡╡
-	DWORD	dwDmgShift;			// ┼╕░▌╜├ ╣▌╡┐
-	DWORD	dwGroggy;			// ▒╫╖╬┼░
-	DWORD	dwTaunt;			// ┼╕┐ю╞о
-	DWORD	dwDestParam[2];		// └√┐ы┤ы╗є1
-	DWORD	nAdjParamVal[2];		// └√┐ы░к1;
-	DWORD	dwChgParamVal[2];		//└√┐ы║п╚н░к1
-	DWORD	dwReqMp;			//╟╩┐фMP
-	DWORD	dwReqFp;			//╟╩┐фFP
-	DWORD	dwSkillReady;		//▒т╝· ┴╪║ё╜├░г
-	//	DWORD	dwUseMotion;		//╗ч┐ы ╕Ё╝╟
-	DWORD	dwCircleTime;		//└п┴Ў╜├░г
-	DWORD	dwSkillTime;		//┴Ў╝╙╜├░г
-	DWORD	dwExp;				//╟Ў└ч░ц╟ш─б
-	DWORD	dwComboSkillTime;	//─▐║╕╜║┼│┼╕└╙
+	DWORD	dwID;				// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwName;				// я┐╜я┐╜─к
+	DWORD	dwSkillLvl;			// я┐╜я┐╜┼│я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwAbilityMin;		// я┐╜╓╝╥┤╔╖я┐╜
+	DWORD	dwAtkAbilityMax;	// я┐╜╓┤я┐╜╔╖я┐╜
+	DWORD	dwAttackSpeed;		// я┐╜я┐╜я┐╜▌╝╙╡я┐╜
+	DWORD	dwDmgShift;			// ┼╕я┐╜▌╜я┐╜ я┐╜▌╡я┐╜
+	DWORD	dwGroggy;			// я┐╜╫╖я┐╜┼░
+	DWORD	dwTaunt;			// ┼╕я┐╜я┐╜╞о
+	DWORD	dwDestParam[2];		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1
+	DWORD	nAdjParamVal[2];		// я┐╜я┐╜я┐╜ы░к1;
+	DWORD	dwChgParamVal[2];		//я┐╜я┐╜я┐╜ы║п╚ня┐╜я┐╜1
+	DWORD	dwReqMp;			//я┐╜╩┐я┐╜MP
+	DWORD	dwReqFp;			//я┐╜╩┐я┐╜FP
+	DWORD	dwSkillReady;		//я┐╜я┐╜я┐╜ я┐╜╪║я┐╜├░я┐╜
+	//	DWORD	dwUseMotion;		//я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜
+	DWORD	dwCircleTime;		//я┐╜я┐╜я┐╜я┐╜я┐╜├░я┐╜
+	DWORD	dwSkillTime;		//я┐╜я┐╜я┐╜╙╜├░я┐╜
+	DWORD	dwExp;				//я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б
+	DWORD	dwComboSkillTime;	//я┐╜▐║я┐╜я┐╜я┐╜┼│┼╕я┐╜я┐╜
 	PartySkillProp()
 	{
 		dwID = dwName = 0;
@@ -173,121 +173,121 @@ struct PartySkillProp
 	}
 };
 
-#define		nCOLLECT_SPEED		dwLoadingTime		// IK3_COLLECT┐б╝н┤┬ ├д┴¤╝╙╡╡╖╬ ╛╕
-#define		nCOLLECT_MAX		nShellQuantity		// IK3_COLLECT┐б╝н┤┬ ├д┴¤┼ы┼й▒т╖╬ ╛╕.
+#define		nCOLLECT_SPEED		dwLoadingTime		// IK3_COLLECTя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ ├дя┐╜я┐╜я┐╜╙╡я┐╜я┐╜я┐╜ я┐╜я┐╜
+#define		nCOLLECT_MAX		nShellQuantity		// IK3_COLLECTя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ ├дя┐╜я┐╜я┐╜я┐╜┼йя┐╜я┐╜я┐╜ я┐╜я┐╜.
 
 struct ItemProp : CtrlProp
 {
-	DWORD	dwMotion;		// ╡┐└█ 
-	DWORD	dwNum;	// ▒т║╗╗¤╝║░│╝Ў	
-	DWORD	dwPackMax;	// ├╓┤ыБ╚─з░│╝Ў	
-	DWORD	dwItemKind1;	// 1┬ў╛╞└╠┼█┴╛╖∙	
-	DWORD	dwItemKind2;	// 2┬ў╛╞└╠┼█┴╛╖∙	
-	DWORD	dwItemKind3;	// 3┬ў╛╞└╠┼█┴╛╖∙	
-	DWORD	dwItemJob;	// ╛╞└╠┼█┴ў╛ў╝╥╝╙ 
-	BOOL	bPermanence;	// ╝╥║ё║╥░б	
-	DWORD	dwUseable;	// ╗ч┐ы╜├┴б	
-	DWORD	dwItemSex;	// ╗ч┐ы╝║║░	
-	DWORD	dwWeight;		// ╣л░╘	 
-	DWORD	dwCost;	// ░б░▌	 
-	DWORD	dwCash;	// ░╘└╙╕╙┤╧	
-	DWORD	dwEndurance;	// │╗▒╕╖┬	
-	DWORD	dwRepairNumber;	// ╝Ў╕о╚╜╝Ў
-	BOOL	bRepairUnable;	// ╝Ў╕о║╥░б┤╔	
-	BOOL	bJammed;	// ░э└х└п╣л
-	int		nLog;	// ╖╬▒╫
-	int		nAbrasion;	// ╕╢╕Ё└▓
-	int		nHardness;	// ░ц╡╡
-	DWORD	dwHanded;		// └т┤┬╟№╜─	
-	DWORD	dwHeelH;	// ▒┴ │Ї└╠ (2005/05/23║╬┼═ ─л╕г╕╢ ╝Ў─б ╚╕║╣ ░к)  
-	DWORD	dwParts;	// └х┬°└з─б	
-	DWORD	dwPartsub;	// └х┬°└з─б	
-	DWORD	bPartsFile;	// ╞─├ў╞─└╧ ╗ч┐ы┐й║╬ 
-	DWORD	dwExclusive;	// ┴ж░┼╡╔└з─б	
+	DWORD	dwMotion;		// я┐╜я┐╜я┐╜я┐╜ 
+	DWORD	dwNum;	// я┐╜т║╗я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwPackMax;	// я┐╜╓┤я┐╜я┐╜─зя┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwItemKind1;	// 1я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwItemKind2;	// 2я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwItemKind3;	// 3я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwItemJob;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╥╝я┐╜ 
+	BOOL	bPermanence;	// я┐╜╥║я┐╜╥░я┐╜	
+	DWORD	dwUseable;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwItemSex;	// я┐╜я┐╜ы╝║я┐╜я┐╜	
+	DWORD	dwWeight;		// я┐╜я┐╜я┐╜я┐╜	 
+	DWORD	dwCost;	// я┐╜я┐╜я┐╜я┐╜	 
+	DWORD	dwCash;	// я┐╜я┐╜я┐╜╙╕╙┤я┐╜	
+	DWORD	dwEndurance;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwRepairNumber;	// я┐╜я┐╜я┐╜я┐╜╚╜я┐╜я┐╜
+	BOOL	bRepairUnable;	// я┐╜я┐╜я┐╜я┐╜я┐╜╥░я┐╜я┐╜я┐╜	
+	BOOL	bJammed;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	int		nLog;	// я┐╜╬▒я┐╜
+	int		nAbrasion;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	int		nHardness;	// я┐╜ц╡╡
+	DWORD	dwHanded;		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwHeelH;	// я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ (2005/05/23я┐╜я┐╜я┐╜я┐╜ ─ля┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜─б ╚╕я┐╜я┐╜ я┐╜я┐╜)  
+	DWORD	dwParts;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б	
+	DWORD	dwPartsub;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б	
+	DWORD	bPartsFile;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ы┐йя┐╜я┐╜ 
+	DWORD	dwExclusive;	// я┐╜я┐╜я┐╜┼╡я┐╜я┐╜я┐╜─б	
 	DWORD	dwBasePartsIgnore;
-	DWORD	dwItemLV;		// ╛╞└╠┼█╖╣║з	
-	DWORD	dwAddLV;	// ├▀░б╖╣║з 
-	DWORD	dwItemRare;	// ╚ё▒═╝║	
+	DWORD	dwItemLV;		// я┐╜я┐╜я┐╜я┐╜я┐╜█╖я┐╜я┐╜я┐╜	
+	DWORD	dwAddLV;	// я┐╜▀░я┐╜я┐╜я┐╜я┐╜я┐╜ 
+	DWORD	dwItemRare;	// я┐╜я┐╜═╝я┐╜	
 	DWORD   dwShopAble;
 
-	DWORD	dwSpeedPenalty;	// ░°░▌╝╙╡╡ ░и╝╥	
-	DWORD	dwLinkKindBullet;	// ╟╩┐ф ╝╥╕Ё└х║ё ╛╞└╠┼█	
-	DWORD	dwLinkKind;	// ╟╩┐ф ╛╞└╠┼█┴╛╖∙
-	DWORD	dwAbilityMin;		// ├╓╝╥┤╔╖┬─б - ░°░▌╖┬, ╣ц╛ю╖┬, ╝║┤╔ ▒т┼╕╡ю╡ю 
-	DWORD	dwAbilityMax;		// ├╓┤ы┤╔╖┬─б - ░°░▌╖┬, ╣ц╛ю╖┬, ╝║┤╔ ▒т┼╕╡ю╡ю 
+	DWORD	dwSpeedPenalty;	// я┐╜я┐╜я┐╜▌╝╙╡я┐╜ я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwLinkKindBullet;	// я┐╜╩┐я┐╜ я┐╜╥╕я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwLinkKind;	// я┐╜╩┐я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwAbilityMin;		// я┐╜╓╝╥┤╔╖я┐╜─б - я┐╜я┐╜я┐╜▌╖я┐╜, я┐╜я┐╜я┐╜я┐╜, я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜┼╕я┐╜я┐╜я┐╜ 
+	DWORD	dwAbilityMax;		// я┐╜╓┤я┐╜╔╖я┐╜─б - я┐╜я┐╜я┐╜▌╖я┐╜, я┐╜я┐╜я┐╜я┐╜, я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜┼╕я┐╜я┐╜я┐╜ 
 	BOOL	bCharged;		
 	
 #ifdef __XITEM0914
-	DWORD	dwSetItem;			// ╝╝╞о╛╞└╠┼█ ╜─║░.
+	DWORD	dwSetItem;			// я┐╜я┐╜╞оя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜─║я┐╜.
 #endif
 	
 #ifdef __X0617_PROP
 	SAI79::ePropType	eItemType;
-	short				wItemEatk;	// ╝╙╝║ ╡е╣╠┴Ў( └з ╝╙╝║ ┼╕└╘└╕╖╬ ░°░▌╖┬└╗ ╝│┴д╟╤┤┘. )
+	short				wItemEatk;	// я┐╜╙╝я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜( я┐╜я┐╜ я┐╜╙╝я┐╜ ┼╕я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜▌╖я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜╤┤я┐╜. )
 #endif
 	
 #ifdef __NEWATTACK0922
-	DWORD   dwParry;				// ╚╕╟╟└▓ 
-	DWORD   dwAtkRating;			// ╗ч┐ы╟╧┴Ў ╛╩┤┬┤┘.(04/11/22╟Ў└ч)
-	DWORD   dwblockRating;			// ║э╖░ ╝Ў─б 
+	DWORD   dwParry;				// ╚╕я┐╜я┐╜я┐╜я┐╜ 
+	DWORD   dwAtkRating;			// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜╩┤┬┤я┐╜.(04/11/22я┐╜я┐╜я┐╜я┐╜)
+	DWORD   dwblockRating;			// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜─б 
 #endif //__NEWATTACK0922
 	
-	int		nAddSkillMin;		// ├╓╝╥ ├▀░б ╜║┼│
-	int		nAddSkillMax;		// ├╓┤ы ├▀░б ╜║┼│.
+	int		nAddSkillMin;		// я┐╜╓╝я┐╜ я┐╜▀░я┐╜ я┐╜я┐╜┼│
+	int		nAddSkillMax;		// я┐╜╓┤я┐╜ я┐╜▀░я┐╜ я┐╜я┐╜┼│.
 //	DWORD	dwAtkStyleDmg;
-	DWORD	dwAtkStyle;	// ░°░▌ ╜║┼╕└╧ 
-	DWORD	dwAtkType;	// ┼╕░▌╣ц╜─	
-	DWORD	dwWeaponType;		// ╣л▒т┴╛╖∙ 
-	DWORD	dwItemAtkOrder1;	// ╛╞└╠┼█1┬ў░°░▌╝°╝н
-	DWORD	dwItemAtkOrder2;	// ╛╞└╠┼█2┬ў░°░▌╝°╝н
-	DWORD	dwItemAtkOrder3;	// ╛╞└╠┼█3┬ў░°░▌╝°╝н
-	DWORD	dwItemAtkOrder4;	// ╛╞└╠┼█4┬ў░°░▌╝°╝н
-	DWORD	dwItemMotion1;	// ╛╞└╠┼█1┬ў░°░▌╡┐└█
-	DWORD	dwItemMotion2;	// ╛╞└╠┼█2┬ў░°░▌╡┐└█
-	DWORD	dwItemMotion3;	// ╛╞└╠┼█3┬ў░°░▌╡┐└█
-	DWORD	dwItemMotion4;	// ╛╞└╠┼█4┬ў░°░▌╡┐└█
-    DWORD	tmContinuousPain;	// ┴Ў╝╙ ╟╟╟╪ 
-	int		nShellQuantity;	// ├╓┤ы└х└№░│╝Ў	- IK░б ├д┴¤╡╡▒╕└╧╢з┤┬ ├╓┤ы ├д┴¤╖о└╠ ╡╚┤┘.
-	DWORD	dwRecoil;		// ╣▌╡┐	
-	DWORD	dwCaliber;	// ▒╕░ц	
-	DWORD	dwBarrageRate;	// ┐м╣▀╖№	
-	DWORD	dwLoadingTime;	// └х└№╜├░г	- IK░б ├д┴¤╡╡▒╕└╧╢з┤┬ ├д┴¤╝╙╡╡(┤╔╖┬)└╠ ╡╚┤┘.
-	LONG	nAdjHitRate;	// ├▀░б░°░▌╝║░°╖№	
-	LONG	nAdjSpellRate;	// ├▀░б ╕╢╣¤╝║░°╖№
+	DWORD	dwAtkStyle;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜┼╕я┐╜я┐╜ 
+	DWORD	dwAtkType;	// ┼╕я┐╜▌╣я┐╜я┐╜	
+	DWORD	dwWeaponType;		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
+	DWORD	dwItemAtkOrder1;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1я┐╜я┐╜я┐╜я┐╜я┐╜▌╝я┐╜я┐╜я┐╜
+	DWORD	dwItemAtkOrder2;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜2я┐╜я┐╜я┐╜я┐╜я┐╜▌╝я┐╜я┐╜я┐╜
+	DWORD	dwItemAtkOrder3;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜3я┐╜я┐╜я┐╜я┐╜я┐╜▌╝я┐╜я┐╜я┐╜
+	DWORD	dwItemAtkOrder4;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜4я┐╜я┐╜я┐╜я┐╜я┐╜▌╝я┐╜я┐╜я┐╜
+	DWORD	dwItemMotion1;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1я┐╜я┐╜я┐╜я┐╜я┐╜▌╡я┐╜я┐╜я┐╜
+	DWORD	dwItemMotion2;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜2я┐╜я┐╜я┐╜я┐╜я┐╜▌╡я┐╜я┐╜я┐╜
+	DWORD	dwItemMotion3;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜3я┐╜я┐╜я┐╜я┐╜я┐╜▌╡я┐╜я┐╜я┐╜
+	DWORD	dwItemMotion4;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜4я┐╜я┐╜я┐╜я┐╜я┐╜▌╡я┐╜я┐╜я┐╜
+    DWORD	tmContinuousPain;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	int		nShellQuantity;	// я┐╜╓┤я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	- IKя┐╜я┐╜ ├дя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╧╢я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ ├дя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜╚┤я┐╜.
+	DWORD	dwRecoil;		// я┐╜▌╡я┐╜	
+	DWORD	dwCaliber;	// я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwBarrageRate;	// я┐╜я┐╜я┐╜▀╖я┐╜	
+	DWORD	dwLoadingTime;	// я┐╜я┐╜я┐╜я┐╜я┐╜├░я┐╜	- IKя┐╜я┐╜ ├дя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╧╢я┐╜я┐╜я┐╜ ├дя┐╜я┐╜я┐╜╙╡я┐╜(я┐╜╔╖я┐╜)я┐╜я┐╜ я┐╜╚┤я┐╜.
+	LONG	nAdjHitRate;	// я┐╜▀░я┐╜я┐╜я┐╜я┐╜▌╝я┐╜я┐╜я┐╜я┐╜я┐╜	
+	LONG	nAdjSpellRate;	// я┐╜▀░я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
 #ifdef __XITEM0914
-	FLOAT	fAttackSpeed;	// ░°░▌╝╙╡╡	
+	FLOAT	fAttackSpeed;	// я┐╜я┐╜я┐╜▌╝╙╡я┐╜	
 #else
-	DWORD	dwAttackSpeed;	// ░°░▌╝╙╡╡	
+	DWORD	dwAttackSpeed;	// я┐╜я┐╜я┐╜▌╝╙╡я┐╜	
 #endif
-	DWORD	dwDmgShift;	// ┼╕░▌╜├ ╣▌╡┐	
+	DWORD	dwDmgShift;	// ┼╕я┐╜▌╜я┐╜ я┐╜▌╡я┐╜	
 //	DWORD	dwGroggy;
 //	DWORD	dwTaunt;
-	DWORD	dwAttackRange;	// ░°░▌╣№└з	
+	DWORD	dwAttackRange;	// я┐╜я┐╜я┐╜▌╣я┐╜я┐╜я┐╜	
 #ifndef __XSKILL0806	
-   	DWORD	dwConnaturalSkill;	// ░э└п▒т╝· 
+   	DWORD	dwConnaturalSkill;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
 #endif // not xSkill0806
 #ifdef __XSKILL1206
-	int		nProbability;	// └√┐ы╚о╖№
+	int		nProbability;	// я┐╜я┐╜я┐╜я┐╜╚оя┐╜я┐╜
 #else
-	DWORD	dwAdjRoll;	// ├▀░б╞╟┴д─б 
+	DWORD	dwAdjRoll;	// я┐╜▀░я┐╜я┐╜я┐╜я┐╜я┐╜─б 
 #endif
 	
-	DWORD	dwDestParam[2];		// └√┐ы┤ы╗є1	
-	LONG	nAdjParamVal[2];	// └√┐ы░к1	
-	DWORD	dwChgParamVal[2];	// └√┐ы║п╚н░к1	
+	DWORD	dwDestParam[2];		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1	
+	LONG	nAdjParamVal[2];	// я┐╜я┐╜я┐╜ы░к1	
+	DWORD	dwChgParamVal[2];	// я┐╜я┐╜я┐╜ы║п╚ня┐╜я┐╜1	
 #ifdef __XITEM0914
-	int		nDestData1[3];		// └√┐ы╡е└╠┼╕░к 3░│, destParam1┐б╕╕ ╟╪┤ч╡╩.
-	DWORD	dwActiveSkill;		// ╣▀╡┐ ╕╢╣¤
+	int		nDestData1[3];		// я┐╜я┐╜я┐╜ы╡ея┐╜я┐╜┼╕я┐╜я┐╜ 3я┐╜я┐╜, destParam1я┐╜я┐╜я┐╜я┐╜ я┐╜╪┤я┐╜я┐╜.
+	DWORD	dwActiveSkill;		// я┐╜▀╡я┐╜ я┐╜я┐╜я┐╜я┐╜
 	DWORD	dwActiveSkillLv;
-	DWORD	dwActiveSkillRate;	// ╣▀╡┐ ╕╢╣¤ ╚о╖№.
+	DWORD	dwActiveSkillRate;	// я┐╜▀╡я┐╜ я┐╜я┐╜я┐╜я┐╜ ╚оя┐╜я┐╜.
 #endif
 	DWORD	dwReqJob;
-	DWORD	dwReqStr;		// ╟╩┐ф╚√	
-	DWORD	dwReqSta;		// ╟╩┐ф├╝╖┬	
-	DWORD	dwReqDex;		// ╟╩┐ф╣╬├╕	
-	DWORD	dwReqInt;		// ╟╩┐ф┴Ў┤╔	
-	DWORD	dwReqMp;	// ╟╩┐фMP	
-	DWORD	dwReqFp;	// ╟╩┐фFP	
+	DWORD	dwReqStr;		// я┐╜╩┐я┐╜я┐╜я┐╜	
+	DWORD	dwReqSta;		// я┐╜╩┐я┐╜├╝я┐╜я┐╜	
+	DWORD	dwReqDex;		// я┐╜╩┐я┐╜я┐╜├╕	
+	DWORD	dwReqInt;		// я┐╜╩┐я┐╜я┐╜я┐╜я┐╜я┐╜	
+	DWORD	dwReqMp;	// я┐╜╩┐я┐╜MP	
+	DWORD	dwReqFp;	// я┐╜╩┐я┐╜FP	
 	DWORD	dwReqJobLV;
 	DWORD	dwReqDisLV;
 
@@ -300,30 +300,30 @@ struct ItemProp : CtrlProp
 #endif //__11_MONTH_JOB_PRO
 
 	DWORD	dwSkillReadyType;
-	DWORD	dwSkillReady;		// ▒т╝· ┴╪║ё╜├░г	
-	DWORD	_dwSkillRange;		// ▒т╝· ╜├└№░┼╕о	
+	DWORD	dwSkillReady;		// я┐╜я┐╜я┐╜ я┐╜╪║я┐╜├░я┐╜	
+	DWORD	_dwSkillRange;		// я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜┼╕я┐╜	
 	DWORD	dwSfxElemental;
-	DWORD	dwSfxObj;	// ╗¤╝║╟╥ ╚┐░· ┐└║ъ┴з╞о 
-	DWORD	dwSfxObj2;	// ╗¤╝║╟╥ ╚┐░· ┐└║ъ┴з╞о 
+	DWORD	dwSfxObj;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ ╚┐я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╞о 
+	DWORD	dwSfxObj2;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ ╚┐я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╞о 
 #ifdef __XSKILL0806	
-	DWORD	dwSfxObj3;	// ╣▀╡┐╚┐░·, ┼╕░┘
+	DWORD	dwSfxObj3;	// я┐╜▀╡я┐╜╚┐я┐╜я┐╜, ┼╕я┐╜я┐╜
 #endif // xSkill0806
 #ifdef __11_MONTH_JOB_PRO
-	DWORD	dwSfxObj4;	// ┴Ў╝╙╡╟┤┬ ╚┐░· └╠╞х╞о.
+	DWORD	dwSfxObj4;	// я┐╜я┐╜я┐╜╙╡╟┤я┐╜ ╚┐я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜╞о.
 #endif
 #ifdef __XSKILL1206
-	DWORD	dwSfxObj5;	// ╣▀╡┐╚┐░·, ╜├└№└┌ 
+	DWORD	dwSfxObj5;	// я┐╜▀╡я┐╜╚┐я┐╜я┐╜, я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
 #endif
-	DWORD	dwUseMotion;	// ╗ч┐ы ╕Ё╝╟
-	DWORD	dwCircleTime;		// └п┴Ў╜├░г 
-	DWORD	dwSkillTime;	// ┴Ў╝╙╜├░г	
+	DWORD	dwUseMotion;	// я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜
+	DWORD	dwCircleTime;		// я┐╜я┐╜я┐╜я┐╜я┐╜├░я┐╜ 
+	DWORD	dwSkillTime;	// я┐╜я┐╜я┐╜╙╜├░я┐╜	
 	DWORD	dwExeChance;
 //	DWORD	dwExeDetail;
 	DWORD	dwExeTarget;
-//	DWORD	dwSkillTarget;	// ▒т╝·╗ч┐ы┤ы╗є	
+//	DWORD	dwSkillTarget;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
 	DWORD	dwUseChance;
-	DWORD	dwSpellRegion;	// ╕╢╣¤ ╣№└з 
-	DWORD	dwSpellType;	// ╕╢╣¤╝╙╝║	
+	DWORD	dwSpellRegion;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	DWORD	dwSpellType;	// я┐╜я┐╜я┐╜я┐╜я┐╜╙╝я┐╜	
 	
 	DWORD   dwReferStat1;
 	DWORD   dwReferStat2;
@@ -332,8 +332,8 @@ struct ItemProp : CtrlProp
 	DWORD   dwReferValue1;
 	DWORD   dwReferValue2;
 
-	DWORD	dwSkillType;	// ▒т╝·╝╙╝║	
-	DWORD	dwItemResistMagic;	// ╕╢╣¤ └·╟╫
+	DWORD	dwSkillType;	// я┐╜я┐╜я┐╜я┐╜╙╝я┐╜	
+	DWORD	dwItemResistMagic;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜
 	
 
 	int		nItemResistElecricity;
@@ -343,56 +343,56 @@ struct ItemProp : CtrlProp
 	int		nItemResistWater;
 	int		nItemResistEarth;
 
-	BOOL	bAmplification;	// ╕╢╣¤┴ї╞°	
-	BOOL	bFusion;	// ╕╢╣¤╟╗└№	
-	LONG	nEvildoing;	// ╛╟╟р	
-	BOOL	bGrow;	// ╝║└х└п╣л	
-	BOOL	bCraft;	// ╗¤╗ъ└п╣л 
+	BOOL	bAmplification;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	BOOL	bFusion;	// я┐╜я┐╜я┐╜я┐╜╟╗я┐╜я┐╜	
+	LONG	nEvildoing;	// я┐╜я┐╜я┐╜я┐╜	
+	BOOL	bGrow;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜	
+	BOOL	bCraft;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
 	DWORD	dwExpertLV;	
-	DWORD	dwExpertMax;	// ├╓┤ы╝ў╖├╖╣║з 
+	DWORD	dwExpertMax;	// я┐╜╓┤я┐╜я┐╜я┐╜├╖я┐╜я┐╜я┐╜ 
 	DWORD	dwSubDefine;
-	DWORD	dwExp;	// ╟Ў└ч░ц╟ш─б	
-	DWORD	LVRatio;	// ▒т╝· ╝ў╖├─б 
+	DWORD	dwExp;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б	
+	DWORD	LVRatio;	// я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜─б 
 	DWORD	dwComboStyle;
 	DWORD	dwComboSkillTime;
-	DWORD	dwCardType;	// ─л╡х┼╕└╘	
-	FLOAT	fFlightSpeed;	// ║ё╟р├▀┴°╖┬(╝╙╡╡)
-	FLOAT	fFlightLRAngle;	// ┴┬┐ь ┼╧ ░в╡╡.
-	FLOAT	fFlightTBAngle;	// ╗є╟╧ ┼╧ ░в╡╡.
-	DWORD	dwFlightLimit;	// ║ё╟р┴ж╟╤╖╣║з
-	DWORD	dwFFuelReMax;   // ║ё╟р┐м╖с├ц└№╖о
-	DWORD	dwFFuelSp;      // ║ё╟р┐м╖с╝╥║ё╖о
-	DWORD	dwAFuelReMax;   // ░б╝╙┐м╖с├ц└№╖о
-	DWORD   dwFuelRe;    // ╞╤┤ч┐м╖с├ц└№╖о
+	DWORD	dwCardType;	// ─ля┐╜я┐╜┼╕я┐╜я┐╜	
+	FLOAT	fFlightSpeed;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜(я┐╜╙╡я┐╜)
+	FLOAT	fFlightLRAngle;	// я┐╜┬┐я┐╜ я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜.
+	FLOAT	fFlightTBAngle;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜.
+	DWORD	dwFlightLimit;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╤╖я┐╜я┐╜я┐╜
+	DWORD	dwFFuelReMax;   // я┐╜я┐╜я┐╜р┐мя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwFFuelSp;      // я┐╜я┐╜я┐╜р┐мя┐╜я┐╜╥║я┐╜
+	DWORD	dwAFuelReMax;   // я┐╜я┐╜я┐╜╙┐я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	DWORD   dwFuelRe;    // я┐╜╤┤ч┐мя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
 
 
-	DWORD	dwLimitJob1;	// ┴ў╛ў┴ж╟╤1
-	DWORD	dwLimitLevel1;	// ┴ж╟╤╖╣║з1
-	DWORD	dwLimitJob2;	// ┴ў╛ў┴ж╟╤2
-	DWORD	dwLimitLevel2;	// ┴ж╟╤╖╣║з2
-	int		nReflect;		// ╕о╟├╖║╝╟ ┐╔╝╟.
-	TCHAR	szCommand[128];	 // ╝│╕э╣о 
+	DWORD	dwLimitJob1;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜1
+	DWORD	dwLimitLevel1;	// я┐╜я┐╜я┐╜╤╖я┐╜я┐╜я┐╜1
+	DWORD	dwLimitJob2;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜2
+	DWORD	dwLimitLevel2;	// я┐╜я┐╜я┐╜╤╖я┐╜я┐╜я┐╜2
+	int		nReflect;		// я┐╜я┐╜я┐╜├╖я┐╜я┐╜я┐╜ я┐╜╔╝я┐╜.
+	TCHAR	szCommand[128];	 // я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
 
-	DWORD	dwSndAttack1;		// ╚┐░·└╜ : ░°░▌ 1
-	DWORD	dwSndAttack2;		// ╚┐░·└╜ : ░°░▌ 2
-	DWORD	dwSndAttack3;		// ╚┐░·└╜ : ░°░▌ 3
-	DWORD	dwSndAttack4;		// ╚┐░·└╜ : ░°░▌ 4
-	DWORD	dwSndDefense;		// ╚┐░·└╜ : ╣ц╛ю
-	DWORD	dwSndHit    ;		// ╚┐░·└╜ : ╣ц╛ю
-	DWORD	dwSndDamage ;	// ╚┐░·└╜ : ╟╟╟╪ 
-	DWORD   dwSndClang  ;	// ╚┐░·└╜ : ╚ч╡щ╕▓ 
+	DWORD	dwSndAttack1;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 1
+	DWORD	dwSndAttack2;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 2
+	DWORD	dwSndAttack3;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 3
+	DWORD	dwSndAttack4;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 4
+	DWORD	dwSndDefense;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜
+	DWORD	dwSndHit    ;		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜
+	DWORD	dwSndDamage ;	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 
+	DWORD   dwSndClang  ;	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜щ╕▓ 
 
 /*
-	TCHAR	szSndAttack1[64];		// ╚┐░·└╜ : ░°░▌ 1
-	TCHAR	szSndAttack2[64];		// ╚┐░·└╜ : ░°░▌ 2
-	TCHAR	szSndAttack3[64];		// ╚┐░·└╜ : ░°░▌ 3
-	TCHAR	szSndAttack4[64];		// ╚┐░·└╜ : ░°░▌ 4
-	TCHAR	szSndDefense[64];		// ╚┐░·└╜ : ╣ц╛ю
-	TCHAR	szSndHit[64];		// ╚┐░·└╜ : ╣ц╛ю
-	TCHAR	szSndDamage[64];	// ╚┐░·└╜ : ╟╟╟╪ 
-	TCHAR	szSndClang[64];	// ╚┐░·└╜ : ╚ч╡щ╕▓ 
+	TCHAR	szSndAttack1[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 1
+	TCHAR	szSndAttack2[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 2
+	TCHAR	szSndAttack3[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 3
+	TCHAR	szSndAttack4[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 4
+	TCHAR	szSndDefense[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜
+	TCHAR	szSndHit[64];		// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜
+	TCHAR	szSndDamage[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 
+	TCHAR	szSndClang[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜щ╕▓ 
 	*/
-    TCHAR	szIcon[64];	// ╚┐░·└╜ : ╟╟╟╪ 
+    TCHAR	szIcon[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 
 
 #ifdef __V050322_CACHEQUEST
 	DWORD dwQuestId;
@@ -404,7 +404,7 @@ struct ItemProp : CtrlProp
 };
 
 
-// ┴ў╛ў┐б ╡√╕е factor ENUM
+// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ factor ENUM
 enum JOB_PROP_TYPE
 {
 	JOB_PROP_SWD,
@@ -418,26 +418,26 @@ enum JOB_PROP_TYPE
 	JOB_PROP_CRITICAL,
 };
 
-// ┴ў╛ў┐б ╡√╕е ╟┴╖╬╞█╞╝ ( propJob.inc┐б╝н └╨╛ю╡щ└╙ )
+// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╞╝ ( propJob.incя┐╜я┐╜я┐╜я┐╜ я┐╜╨╛я┐╜я┐╜я┐╜я┐╜ )
 struct JobProp
 {
-	float	fAttackSpeed;			//░°╝╙ 
-	float	fFactorMaxHP;			//├╓┤ы HP ░ш╗ъ┐б ╗ч┐ы╡╟┤┬ factor
-	float	fFactorMaxMP;			//├╓┤ы MP ░ш╗ъ┐б ╗ч┐ы╡╟┤┬ factor
-	float	fFactorMaxFP;			//├╓┤ы FP ░ш╗ъ┐б ╗ч┐ы╡╟┤┬ factor
-	float   fFactorDef;				//╣░╕о ╣ц╛ю╖┬ ░ш╗ъ┐б ╗ч┐ы╡╟┤┬ factor
-	float	fFactorHPRecovery;		//HP╚╕║╣ factor
-	float	fFactorMPRecovery;		//MP╚╕║╣ factor
-	float	fFactorFPRecovery;		//FP╚╕║╣ factor
-	float	fMeleeSWD;				//WT_MELEE_SWD└╟ ATK factor
-	float	fMeleeAXE;				//WT_MELEE_AXE└╟ ATK factor
-	float   fMeleeSTAFF; 			//WT_MELEE_STAFF└╟ ATK factor
-	float   fMeleeSTICK;			//WT_MELEE_STICK└╟ ATK factor
-	float   fMeleeKNUCKLE;			//WT_MELEE_KNUCKLE└╟ ATK factor
-	float   fMagicWAND;				//WT_MAGIC_WAND└╟ ATK factor 
-	float   fBlocking;				//║э╖╧┼╖ factor
-	float	fMeleeYOYO;				//┐ф┐ф└╟ ATK factor 
-	float   fCritical;				//┼й╕о╞╝─├ ├│╕о
+	float	fAttackSpeed;			//я┐╜я┐╜я┐╜я┐╜ 
+	float	fFactorMaxHP;			//я┐╜╓┤я┐╜ HP я┐╜я┐╜ъ┐б я┐╜я┐╜я┐╜╟┤я┐╜ factor
+	float	fFactorMaxMP;			//я┐╜╓┤я┐╜ MP я┐╜я┐╜ъ┐б я┐╜я┐╜я┐╜╟┤я┐╜ factor
+	float	fFactorMaxFP;			//я┐╜╓┤я┐╜ FP я┐╜я┐╜ъ┐б я┐╜я┐╜я┐╜╟┤я┐╜ factor
+	float   fFactorDef;				//я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ъ┐б я┐╜я┐╜я┐╜╟┤я┐╜ factor
+	float	fFactorHPRecovery;		//HP╚╕я┐╜я┐╜ factor
+	float	fFactorMPRecovery;		//MP╚╕я┐╜я┐╜ factor
+	float	fFactorFPRecovery;		//FP╚╕я┐╜я┐╜ factor
+	float	fMeleeSWD;				//WT_MELEE_SWDя┐╜я┐╜ ATK factor
+	float	fMeleeAXE;				//WT_MELEE_AXEя┐╜я┐╜ ATK factor
+	float   fMeleeSTAFF; 			//WT_MELEE_STAFFя┐╜я┐╜ ATK factor
+	float   fMeleeSTICK;			//WT_MELEE_STICKя┐╜я┐╜ ATK factor
+	float   fMeleeKNUCKLE;			//WT_MELEE_KNUCKLEя┐╜я┐╜ ATK factor
+	float   fMagicWAND;				//WT_MAGIC_WANDя┐╜я┐╜ ATK factor 
+	float   fBlocking;				//я┐╜я┐╜я┐╜я┐╜┼╖ factor
+	float	fMeleeYOYO;				//я┐╜я┐╜я┐╜я┐╜я┐╜ ATK factor 
+	float   fCritical;				//┼йя┐╜я┐╜╞╝я┐╜я┐╜ ├│я┐╜я┐╜
 };
 
 typedef	struct	tagRANDOM_ITEM
@@ -447,15 +447,15 @@ typedef	struct	tagRANDOM_ITEM
 	void	SetItemKind( int nItemKind,BOOL bBool );
 	BOOL	IsItemKind( int nItemKind );
 
-	BYTE	m_nTotalNum;	// ╣▀╗¤ ╛╞└╠┼█ ░╣╝Ў 
-	BYTE	m_nUniqueMax;	// └п┤╧┼й ╛╞└╠┼█ ├╓┤ы 
-	BYTE	m_nUniqueMin;	// └п┤╧┼й ╛╞└╠┼█ ├╓╝╥  
-	WORD	m_nGoldMax;		// ░ё╡х ╕╞╜║ 
-	WORD	m_nAmmoMax;		// ├╤╛╦ ╕╞╜║ 
-	WORD	m_nDartMax;		// ╟е├в ╕╞╜║ 
-	WORD	m_nGoldMin;		// ░ё╡х ╕╞╜║ 
-	WORD	m_nAmmoMin;	// ├╤╛╦ ╕╞╜║ 
-	WORD	m_nDartMin;	// ╟е├в ╕╞╜║ 
+	BYTE	m_nTotalNum;	// я┐╜▀╗я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	BYTE	m_nUniqueMax;	// я┐╜я┐╜я┐╜я┐╜┼й я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ 
+	BYTE	m_nUniqueMin;	// я┐╜я┐╜я┐╜я┐╜┼й я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜╓╝я┐╜  
+	WORD	m_nGoldMax;		// я┐╜я┐╜я┐╜ я┐╜╞╜я┐╜ 
+	WORD	m_nAmmoMax;		// я┐╜╤╛я┐╜ я┐╜╞╜я┐╜ 
+	WORD	m_nDartMax;		// ╟е├в я┐╜╞╜я┐╜ 
+	WORD	m_nGoldMin;		// я┐╜я┐╜я┐╜ я┐╜╞╜я┐╜ 
+	WORD	m_nAmmoMin;	// я┐╜╤╛я┐╜ я┐╜╞╜я┐╜ 
+	WORD	m_nDartMin;	// ╟е├в я┐╜╞╜я┐╜ 
 }
 RANDOM_ITEM,* LPRANDOM_ITEM;
 
@@ -473,7 +473,7 @@ typedef struct	tagDROPITEM
 	DWORD	dwProbability;
 	DWORD	dwLevel;
 	DWORD	dwNumber;
-	DWORD	dwNumber2;	// Min, Max┴▀ Max╖╬ ╛╕.
+	DWORD	dwNumber2;	// Min, Maxя┐╜я┐╜ Maxя┐╜я┐╜ я┐╜я┐╜.
 //#ifdef __DROPEVENT0318
 //	DWORD	dwMinLevel;
 //	DWORD	dwMaxLevel;
@@ -566,69 +566,69 @@ public:
 
 struct MoverProp : CtrlProp
 {
-	DWORD	dwStr;	// ╚√,                  
-	DWORD	dwSta;	// ├╝╖┬,
-	DWORD	dwDex;	// ╣╬├╕,
-	DWORD	dwInt;	// ┴Ў┤╔,
+	DWORD	dwStr;	// я┐╜я┐╜,                  
+	DWORD	dwSta;	// ├╝я┐╜я┐╜,
+	DWORD	dwDex;	// я┐╜я┐╜├╕,
+	DWORD	dwInt;	// я┐╜я┐╜я┐╜я┐╜,
 #ifdef __NEWATTACK0922
 	DWORD	dwHR;
 	DWORD   dwER;
 #endif //__NEWATTACK0922
-	DWORD	dwRace;		// ┴╛┴╖,
-	DWORD	dwBelligerence;		// ╚г└№╝║,
-	DWORD	dwGender;	// ╝║║░,
-	DWORD	dwLevel;	// ╖╣║з,
-	DWORD	dwFlightLevel;	// ║ё╟р╖╣║з
-	DWORD	dwSize;		// ┼й▒т,
+	DWORD	dwRace;		// я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwBelligerence;		// ╚гя┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwGender;	// я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwLevel;	// я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwFlightLevel;	// я┐╜я┐╜я┐╜р╖╣я┐╜я┐╜
+	DWORD	dwSize;		// ┼йя┐╜я┐╜,
 	DWORD   dwClass;
-	BOOL	bIfParts;	// ╞─├ў│─?
-	int		nChaotic;	// │к╗█│Ё ╕╢└╠│╩╜║/ ┴┴└║│╤ ╟├╖п╜║
+	BOOL	bIfParts;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜?
+	int		nChaotic;	// я┐╜я┐╜я┐╜█│я┐╜ я┐╜я┐╜я┐╜╠│╩╜я┐╜/ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜├╖я┐╜я┐╜я┐╜
 #ifdef __S1108_BACK_END_SYSTEM
-	DWORD	dwUseable;	// ╣ц╛ю ─│╕п╝Ў,
+	DWORD	dwUseable;	// я┐╜я┐╜я┐╜ ─│я┐╜я┐╜я┐╜я┐╜,
 #else // __S1108_BACK_END_SYSTEM
-	DWORD	dwDefExtent;	// ╣ц╛ю ─│╕п╝Ў,
+	DWORD	dwDefExtent;	// я┐╜я┐╜я┐╜ ─│я┐╜я┐╜я┐╜я┐╜,
 #endif // __S1108_BACK_END_SYSTEM
-	DWORD	dwActionRadius;		// └№┼ї╟р╡┐╣°░ц,
-	DWORD	dwAtkMin;	// ├╓╝╥┼╕░▌─б,
-	DWORD	dwAtkMax;	// ├╓┤ы┼╕░▌─б,
+	DWORD	dwActionRadius;		// я┐╜я┐╜я┐╜я┐╜я┐╜р╡┐я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwAtkMin;	// я┐╜╓╝я┐╜┼╕я┐╜я┐╜─б,
+	DWORD	dwAtkMax;	// я┐╜╓┤я┐╜┼╕я┐╜я┐╜─б,
 	DWORD	dwAtk1;
 	DWORD	dwAtk2;
 	DWORD	dwAtk3;
-	DWORD	dwAtk4;		// dwHorizontalRate░б └╠░╔╖╬ ╣┘▓ё.
-	DWORD	dwVerticalRate;		// ╝╝╖╬║ё└▓,
-	DWORD	dwDiagonalRate;		// ╗ч╝▒║ё└▓,
-	DWORD	dwThrustRate;	// ┬ю╕г▒т║ё└▓,
+	DWORD	dwAtk4;		// dwHorizontalRateя┐╜я┐╜ я┐╜╠░╔╖я┐╜ я┐╜┘▓я┐╜.
+	DWORD	dwVerticalRate;		// я┐╜я┐╜я┐╜╬║я┐╜я┐╜я┐╜,
+	DWORD	dwDiagonalRate;		// я┐╜ч╝▒я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwThrustRate;	// я┐╜ю╕гя┐╜я┐╜я┐╜я┐╜я┐╜,
 
 	DWORD	dwChestRate;
 	DWORD	dwHeadRate;  
 	DWORD	dwArmRate;
 	DWORD	dwLegRate;
 
-	DWORD	dwAttackSpeed;	// ░°░▌╝╙╡╡,
+	DWORD	dwAttackSpeed;	// я┐╜я┐╜я┐╜▌╝╙╡я┐╜,
 	DWORD	dwReAttackDelay;
 	DWORD	dwAddHp;		// ,
 #ifdef __X1014_PROP
 	DWORD	dwAddMp;		// ,
 #endif
-	DWORD	dwNaturalArmor;	// └┌┐м╣ц╛ю╖┬ 
-	int		nAbrasion;	// ╕╢╕Ё╡╡
-	int		nHardness;	// ░ц╡╡
-	DWORD	dwAdjAtkDelay;	// ├▀░б░°░▌╝╙╡╡└·╟╧,
+	DWORD	dwNaturalArmor;	// я┐╜┌┐я┐╜я┐╜я┐╜я┐╜я┐╜ 
+	int		nAbrasion;	// я┐╜я┐╜я┐╜я┐╜
+	int		nHardness;	// я┐╜ц╡╡
+	DWORD	dwAdjAtkDelay;	// я┐╜▀░я┐╜я┐╜я┐╜я┐╜▌╝╙╡я┐╜я┐╜я┐╜я┐╜я┐╜,
 
 #ifdef __X0617_PROP
 	SAI79::ePropType	eElementType;
-	short				wElementAtk;		// ╝╙╝║ ╡е╣╠┴Ў( └з ╝╙╝║ ┼╕└╘└╕╖╬ ░°░▌╖┬└╗ ╝│┴д╟╤┤┘. )
+	short				wElementAtk;		// я┐╜╙╝я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜( я┐╜я┐╜ я┐╜╙╝я┐╜ ┼╕я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜▌╖я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜╤┤я┐╜. )
 #endif
 
-//	DWORD	dwBloodColor;	// ╟╟╗Ў,
-	DWORD	dwHideLevel;	// ╖╣║з ╛╚║╕└╠┤┬│╤└╠│─..
-	FLOAT	fSpeed;	// └╠╡┐╝╙╡╡,
-	DWORD	dwShelter;	// ░┼┴╓┴Ў┐к,
-	DWORD	dwFlying;	// ║ё╟р└п╣л,
-	DWORD	dwJumpIng;	// │Ї└╠╢┘▒т 
-	DWORD	dwAirJump;	// ╕╓╕о╢┘▒т
-	DWORD	bTaming;	// ┴╢╖├└п╣л 
-	DWORD	dwResisMgic;	//╕╢╣¤└·╟╫ 
+//	DWORD	dwBloodColor;	// я┐╜╟╗я┐╜,
+	DWORD	dwHideLevel;	// я┐╜я┐╜я┐╜я┐╜ я┐╜╚║я┐╜я┐╜╠┤┬│я┐╜я┐╜╠│я┐╜..
+	FLOAT	fSpeed;	// я┐╜╠╡я┐╜я┐╜╙╡я┐╜,
+	DWORD	dwShelter;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwFlying;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwJumpIng;	// я┐╜я┐╜я┐╜╠╢┘▒я┐╜ 
+	DWORD	dwAirJump;	// я┐╜╓╕я┐╜я┐╜┘▒я┐╜
+	DWORD	bTaming;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
+	DWORD	dwResisMgic;	//я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 
 
 	
 
@@ -639,25 +639,25 @@ struct MoverProp : CtrlProp
 	int		nResistWater;
 	int		nResistEarth;
 	
-	DWORD	dwCash;		// ┴ж░°▒▌╛╫
-	DWORD	dwSourceMaterial;	// ┴ж░°└ч╖с
-	DWORD	dwMaterialAmount;	// └ч╖с╛ч
-	DWORD	dwCohesion;	// └ч╖с└└┴¤╡╡
-	DWORD	dwHoldingTime;	// ╜├├╝└п┴Ў╜├░г
-	DWORD	dwCorrectionValue;	// ╛╞└╠┼█╗¤╝║║╕┴д░к
+	DWORD	dwCash;		// я┐╜я┐╜я┐╜я┐╜я┐╜▌╛я┐╜
+	DWORD	dwSourceMaterial;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwMaterialAmount;	// я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwCohesion;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+	DWORD	dwHoldingTime;	// я┐╜я┐╜├╝я┐╜я┐╜я┐╜я┐╜я┐╜├░я┐╜
+	DWORD	dwCorrectionValue;	// я┐╜я┐╜я┐╜я┐╜я┐╜█╗я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
 	EXPINTEGER	nExpValue;
-	int		nFxpValue;		// ║ё╟р░ц╟ш─б.
-	DWORD	nBodyState;		// ╕Ў╗є┼┬,
-	DWORD	dwAddAbility;	// ├▀░б┤╔╖┬,
-	DWORD	bKillable;	// ┴╫└╜└п╣л,
+	int		nFxpValue;		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜─б.
+	DWORD	nBodyState;		// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜,
+	DWORD	dwAddAbility;	// я┐╜▀░я┐╜я┐╜╔╖я┐╜,
+	DWORD	bKillable;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜,
 
 	DWORD	dwVirtItem[3];
 	DWORD	bVirtType[3]; 
 
-	//TCHAR	szSndAttack[64];	// ╚┐░·└╜ : ░°░▌ 
-	//TCHAR	szSndDamage[64];	// ╚┐░·└╜ : ╟╟╟╪
-	//TCHAR	szSndDie[64];	// ╚┐░·└╜ : ┴╫└╜ 
-	//TCHAR	szSndRoar[64];	// ╚┐░·└╜ : ┐я║╬┬в└╜ 
+	//TCHAR	szSndAttack[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 
+	//TCHAR	szSndDamage[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜
+	//TCHAR	szSndDie[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜я┐╜ 
+	//TCHAR	szSndRoar[64];	// ╚┐я┐╜я┐╜я┐╜я┐╜ : я┐╜я┐╜я┐╜┬вя┐╜я┐╜ 
 
 	DWORD   dwSndAtk1  ;
 	DWORD   dwSndAtk2  ;
@@ -685,18 +685,18 @@ struct MoverProp : CtrlProp
 	short   m_nEvasionHP;
 	short	m_nEvasionSec;
 
-	short   m_nRunawayHP          ; // HP░б 10 └╠╟╧╕щ ╡╡┴╓ 
+	short   m_nRunawayHP          ; // HPя┐╜я┐╜ 10 я┐╜я┐╜я┐╜╧╕я┐╜ я┐╜я┐╜я┐╜я┐╜ 
 
 #ifndef __VAISETCALLHELPER
-	short   m_nRunawayHelperIdx   ; // ╡╡╕┴─е ╢з ╡╡┐Є└╗ ┐ф├╗╟╥ ╕є╜║┼═ idx
-	short   m_nRunawayHelperNum   ; // HP░б 10 └╠╟╧╕щ ╡╡┴╓ 
-	short   m_bRunawayHelperParty ; // HP░б 10 └╠╟╧╕щ ╡╡┴╓ 
+	short   m_nRunawayHelperIdx   ; // я┐╜я┐╜я┐╜я┐╜─е я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜├╗я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ idx
+	short   m_nRunawayHelperNum   ; // HPя┐╜я┐╜ 10 я┐╜я┐╜я┐╜╧╕я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	short   m_bRunawayHelperParty ; // HPя┐╜я┐╜ 10 я┐╜я┐╜я┐╜╧╕я┐╜ я┐╜я┐╜я┐╜я┐╜ 
 #endif	
-	short   m_nCallHelperMax       ; // ├╤ ░╣╝Ў 
-	short   m_nCallHP              ; // ╡╡┐Є┐ф├╗╟╧▒т └з╟╤ HP
-	short   m_nCallHelperIdx  [ 5 ]; // ╡╡┐Є┐ф├╗╟╧▒т Id
-	short   m_nCallHelperNum  [ 5 ]; // ╡╡┐Є┐ф├╗╟╧▒т Id
-	short   m_bCallHelperParty[ 5 ]; // ╡╡┐Є┐ф├╗╟╧▒т Id
+	short   m_nCallHelperMax       ; // я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	short   m_nCallHP              ; // я┐╜я┐╜я┐╜я┐╜я┐╜├╗я┐╜╧▒я┐╜ я┐╜я┐╜я┐╜я┐╜ HP
+	short   m_nCallHelperIdx  [ 5 ]; // я┐╜я┐╜я┐╜я┐╜я┐╜├╗я┐╜╧▒я┐╜ Id
+	short   m_nCallHelperNum  [ 5 ]; // я┐╜я┐╜я┐╜я┐╜я┐╜├╗я┐╜╧▒я┐╜ Id
+	short   m_bCallHelperParty[ 5 ]; // я┐╜я┐╜я┐╜я┐╜я┐╜├╗я┐╜╧▒я┐╜ Id
 
 	//DWORD	m_nRunawayHP;
 	//DWORD	m_bRunawayToHelper;
@@ -709,45 +709,45 @@ struct MoverProp : CtrlProp
 	short   m_nHelperNum;
 
 #ifdef __XAI1013
-	int		m_nScanJob;		// ┼╕░┘└╗ ░╦╗Ў╟╥╢з ╞п┴д ┴ў╛ў└╕╖╬ ░╦╗Ў╟╧┤┬░б. 0 └╠╕щ ALL
-	// ░°░▌┴╢░╟╡щ└║ ║ё╜║╞о┐б╝н ╝▒░°└╕╖╬ ┴Ў┴д╡╟╛ю └╓└╗╢з ╛ъ▒т┤┘.
-	int		m_nHPCond;		// ┼╕░┘└╠ hp% └╠╟╧└╧╢з ░°░▌└╗ ╟╘.
-	int		m_nLvCond;		// ┼╕░┘░· ╖╣║з║ё▒│╟╧┐й │╖└╕╕щ ░°░▌└╗ ╟╘.
-	int		m_nRecvCondMe;	// ╚╕║╣ ┴╢░╟.  │╗hp░б ╕ю%└╠╟╧╖╬ ╢│╛ю┴│└╗╢з?
-	int		m_nRecvCondHow;	// ╚╕║╣╟╥╢з ╚╕║╣╟╥ ╛ч %┤▄└з
-	int		m_nRecvCondMP;	// ╚╕║╣╟╥╢з MP╝╥╕Ё╖о %┤▄└з
-	BYTE	m_bMeleeAttack;	// ▒┘┴в ░°░▌ AI░б └╓┤┬░б?
-	BYTE	m_bRecvCondWho;	// ┤й▒╕╕ж ─б╖с╟╥▓и│─. 0:┴Ў┴д╛╚╡╩ 1:┤┘╕е│Ё 2:│к 3:╕Ё╡╬.
-	BYTE	m_bRecvCond;	// ─б╖с╟╧│─? 0:─б╖с╛╚╟╘ 1:└№┼ї┴▀┐б╕╕ ─б╖с╟╘ 2:└№┼ї/║ё└№┼ї ╕Ё╡╬ ─б╖с
-	BYTE	m_bHelpWho;		// ╡╡┐Є┐ф├╗╜├ - 0:║╬╕г┴Ў╛╩└╜ 1:╛╞╣л│к  2:░░└║┴╛┴╖╕╕.
-	BYTE	m_bRangeAttack[ MAX_JOB ];		// ░в ┴ў╛ў║░ ┐°░┼╕о ░°░▌ ░┼╕о.
-	int		m_nSummProb;	// ╝╥╚п ╚о╖№ : 0└╠╕щ ╝╥╚п┤╔╖┬ ╛°└╜.
-	int		m_nSummNum;		// ╟╤╣°┐б ╕ю╕╢╕о│к ╝╥╚п╟╧│─.
-	int		m_nSummID;		// ╛ю╢▓ ╕є╜║┼═?
-	int		m_nHelpRangeMul;	// ╡╡┐Є┐ф├╗ ░┼╕о. ╜├╛▀└╟ ╣ш╝Ў
-	DWORD	m_tmUnitHelp;			// ╟я╟┴ ┼╕└╠╕╙.
-	int		m_nBerserkHP;		// ╣Ў╝н─┐░б ╡╟▒т └з╟╤ HP%
-	float	m_fBerserkDmgMul;	// ╣Ў╝н─┐░б ╡╟╛·└╗╢з ╡е╣╠┴Ў ╣ш╝Ў.
-	int		m_nLoot;			// ╖ч╞├╕ў└╬░б.
-	int		m_nLootProb;		// ╖ч╞├ ╚о╖№
+	int		m_nScanJob;		// ┼╕я┐╜я┐╜я┐╜я┐╜ я┐╜╦╗я┐╜я┐╜╥╢я┐╜ ╞пя┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜╦╗я┐╜я┐╜╧┤┬░я┐╜. 0 я┐╜╠╕я┐╜ ALL
+	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╟╡я┐╜я┐╜я┐╜ я┐╜я┐╜╞оя┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜╟╛я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜.
+	int		m_nHPCond;		// ┼╕я┐╜я┐╜я┐╜я┐╜ hp% я┐╜я┐╜я┐╜я┐╜я┐╜╧╢я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜.
+	int		m_nLvCond;		// ┼╕я┐╜┘░я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╧┐я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜.
+	int		m_nRecvCondMe;	// ╚╕я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜.  я┐╜я┐╜hpя┐╜я┐╜ я┐╜я┐╜%я┐╜я┐╜я┐╜╧╖я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜?
+	int		m_nRecvCondHow;	// ╚╕я┐╜я┐╜я┐╜╥╢я┐╜ ╚╕я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ %я┐╜я┐╜я┐╜я┐╜
+	int		m_nRecvCondMP;	// ╚╕я┐╜я┐╜я┐╜╥╢я┐╜ MPя┐╜╥╕я┐╜ %я┐╜я┐╜я┐╜я┐╜
+	BYTE	m_bMeleeAttack;	// я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ AIя┐╜я┐╜ я┐╜╓┤┬░я┐╜?
+	BYTE	m_bRecvCondWho;	// я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ ─бя┐╜я┐╜я┐╜╥▓я┐╜я┐╜я┐╜. 0:я┐╜я┐╜я┐╜я┐╜я┐╜╚╡я┐╜ 1:я┐╜┘╕я┐╜я┐╜я┐╜ 2:я┐╜я┐╜ 3:я┐╜я┐╜я┐╜.
+	BYTE	m_bRecvCond;	// ─бя┐╜я┐╜я┐╜╧│я┐╜? 0:─бя┐╜я┐╜я┐╜я┐╜я┐╜ 1:я┐╜я┐╜я┐╜я┐╜я┐╜▀┐я┐╜я┐╜я┐╜ ─бя┐╜я┐╜я┐╜я┐╜ 2:я┐╜я┐╜я┐╜я┐╜/я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜ ─бя┐╜я┐╜
+	BYTE	m_bHelpWho;		// я┐╜я┐╜я┐╜я┐╜я┐╜├╗я┐╜я┐╜ - 0:я┐╜╬╕я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ 1:я┐╜╞╣я┐╜я┐╜я┐╜  2:я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜.
+	BYTE	m_bRangeAttack[ MAX_JOB ];		// я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜┼╕я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜┼╕я┐╜.
+	int		m_nSummProb;	// я┐╜я┐╜╚п ╚оя┐╜я┐╜ : 0я┐╜╠╕я┐╜ я┐╜я┐╜╚пя┐╜╔╖я┐╜ я┐╜я┐╜я┐╜я┐╜.
+	int		m_nSummNum;		// я┐╜╤╣я┐╜я┐╜я┐╜ я┐╜ю╕╢я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜╚пя┐╜╧│я┐╜.
+	int		m_nSummID;		// я┐╜ю╢▓ я┐╜я┐╜я┐╜я┐╜?
+	int		m_nHelpRangeMul;	// я┐╜я┐╜я┐╜я┐╜я┐╜├╗ я┐╜┼╕я┐╜. я┐╜├╛я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜
+	DWORD	m_tmUnitHelp;			// я┐╜я┐╜я┐╜я┐╜ ┼╕я┐╜╠╕я┐╜.
+	int		m_nBerserkHP;		// я┐╜я┐╜я┐╜я┐╜─┐я┐╜я┐╜ я┐╜╟▒я┐╜ я┐╜я┐╜я┐╜я┐╜ HP%
+	float	m_fBerserkDmgMul;	// я┐╜я┐╜я┐╜я┐╜─┐я┐╜я┐╜ я┐╜╟╛я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜.
+	int		m_nLoot;			// я┐╜я┐╜я┐╜├╕я┐╜я┐╜╬░я┐╜.
+	int		m_nLootProb;		// я┐╜я┐╜я┐╜я┐╜ ╚оя┐╜я┐╜
 #ifdef __V050324_AISCAN
 	DWORD   m_dwScanQuestId; 
 	DWORD   m_dwScanItemIdx; 
 #endif
 	
 #ifdef __NPP_050308
-	int		m_nScanChao;		// ─л┐└, ║ё─л┐└ ░╦╗Ў
+	int		m_nScanChao;		// ─ля┐╜я┐╜, я┐╜я┐╜─ля┐╜я┐╜ я┐╜╦╗я┐╜
 #endif //__NPP_050308
 	
 #endif // xAI1013
 
 #ifdef __S1108_BACK_END_SYSTEM
-	float	m_fHitPoint_Rate;		// ╕є╜║┼═ ├╓┤ы HP╖№ // dwAddHp * m_nHitPoint_Rate
-	float	m_fAttackPower_Rate;	// ╕є╜║┼═ ├╓┤ы ░°░▌╖№ // dwAtkMin * m_nAttackPower_Rate
-	float	m_fDefence_Rate;		// ╕є╜║┼═ ├╓┤ы ╣ц╛ю╖№ // dwAddHp * m_nDefence_Rate
-	float	m_fExp_Rate;			// ╕є╜║┼═ ├╓┤ы ░ц╟ш─б╖№ // dwAddHp * m_nExp_Rate
-	float	m_fItemDrop_Rate;		// ╕є╜║┼═ ├╓┤ы ╛╞└╠┼█ ╡х╖╙╖№ // dwAddHp * m_nItemDrop_Rate
-	float	m_fPenya_Rate;			// ╕є╜║┼═ ├╓┤ы ╞ф│─╖№ // dwAddHp * m_nPenya_Rate
+	float	m_fHitPoint_Rate;		// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ HPя┐╜я┐╜ // dwAddHp * m_nHitPoint_Rate
+	float	m_fAttackPower_Rate;	// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ я┐╜я┐╜я┐╜▌╖я┐╜ // dwAtkMin * m_nAttackPower_Rate
+	float	m_fDefence_Rate;		// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ я┐╜я┐╜я┐╜я┐╜ // dwAddHp * m_nDefence_Rate
+	float	m_fExp_Rate;			// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ я┐╜я┐╜я┐╜я┐╜─бя┐╜я┐╜ // dwAddHp * m_nExp_Rate
+	float	m_fItemDrop_Rate;		// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜╙╖я┐╜ // dwAddHp * m_nItemDrop_Rate
+	float	m_fPenya_Rate;			// я┐╜я┐╜я┐╜я┐╜ я┐╜╓┤я┐╜ я┐╜я┐╜─╖я┐╜ // dwAddHp * m_nPenya_Rate
 	BOOL	m_bRate;
 #endif // __S1108_BACK_END_SYSTEM
 
@@ -853,9 +853,9 @@ typedef struct tagSHORTCUT
 	DWORD     m_dwUserId   ; 
 	DWORD     m_dwData     ; 
 #ifdef __DAISY
-	TCHAR     m_szString[128]; // daisy└╧ ░ц┐ь┤┬ ░э┴д ░к└╕╖╬
+	TCHAR     m_szString[128]; // daisyя┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
 #else
-	TCHAR     m_szString[MAX_SHORTCUT_STRING]; // SHORTCUT_CHAT└╧ ░ц┐ь └·└х.
+	TCHAR     m_szString[MAX_SHORTCUT_STRING]; // SHORTCUT_CHATя┐╜я┐╜ я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜.
 #endif
 	BOOL IsEmpty() { return m_dwShortcut == SHORTCUT_NONE; }
 	void Empty() { m_dwShortcut = SHORTCUT_NONE; }
@@ -916,9 +916,9 @@ struct QuestProp
 	TCHAR	m_szLinkChar[ 64 ];
 	WORD	m_nHeadQuest;
 	CHAR	m_nQuestType;
-	bool	m_bNoRemove; // TRUE└╧ ░ц┐ь ╗ш┴ж ║╥░б 
+	bool	m_bNoRemove; // TRUEя┐╜я┐╜ я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜╥░я┐╜ 
 	int		m_nTime;
-	// ╜├└█ - ┴╢░╟ 
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜я┐╜я┐╜ 
 #ifndef __V050322_CACHEQUEST
 //{{AFX
 	int		m_nParam1;
@@ -938,7 +938,7 @@ struct QuestProp
 	int		m_nBeginCondItemNum1;
 	int		m_nBeginCondItemNum2;
 	int		m_nBeginCondItemNum3;
-	// ╜├└█ - ├▀░б 
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜▀░я┐╜ 
 	int		m_nBeginAddItem1;
 	int		m_nBeginAddItem2;
 	int		m_nBeginAddItem3;
@@ -946,14 +946,14 @@ struct QuestProp
 	int		m_nBeginAddItemNum2;
 	int		m_nBeginAddItemNum3;
 	int		m_nBeginAddGold;
-	// ┴╛╖с - ┴╢░╟  
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜я┐╜я┐╜  
 	int		m_nEndCondItem1;
 	int		m_nEndCondItem2;
 	int		m_nEndCondItem3;
 	int		m_nEndCondItemNum1;
 	int		m_nEndCondItemNum2;
 	int		m_nEndCondItemNum3;
-	// ┴╛╖с - ┴ж░┼ 
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜я┐╜я┐╜ 
 	int		m_nEndRemoveItem1;
 	int		m_nEndRemoveItem2;
 	int		m_nEndRemoveItem3;
@@ -974,25 +974,25 @@ struct QuestProp
 	int		m_nBeginCondGroupNum;
 	int  	m_nBeginCondItemIdx[ 4 ];
 	int		m_nBeginCondItemNum[ 4 ];
-	// ╜├└█ - ├▀░б 
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜▀░я┐╜ 
 	int  	m_nBeginAddItemIdx[ 4 ];
 	int		m_nBeginAddItemNum[ 4 ];
 	int		m_nBeginAddGold;
-	// ┴╛╖с - ┴╢░╟  
-	int     m_nEndCondLimitTime; //  ─∙╜║╞о ╝Ў╟р ┴ж╟╤ ╜├░г 
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜я┐╜я┐╜  
+	int     m_nEndCondLimitTime; //  я┐╜я┐╜я┐╜я┐╜╞о я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜├░я┐╜ 
 	int		m_nEndCondItemIdx[ 4 ];
 	int		m_nEndCondItemNum[ 4 ];
-	int     m_nEndCondKillNPCIdx[ 2 ]; // ┴╫┐й╛▀╟╥ NPC └╬╡ж╜║ - ├╤ 2░│ 
-	int     m_nEndCondKillNPCNum[ 2 ]; // ┴╫┐й╛▀╟╥ NPC ░╣╝Ў - ├╤ 2░│    
-	DWORD   m_dwEndCondPatrolWorld; // ┴д┬√╟╪╛▀╡╔ ╕╩ 
-	CRect   m_rectEndCondPatrol; // ┴д┬√╟╪╛▀╡╔ └х╝╥ ┐╡┐к 
-	CHAR    m_szEndCondCharacter[64]; // ─∙╜║╞о╕ж ┐╧╝Ў╕ж ╞╟┤▄╟╥ ─│╕п┼═ ┼░(NULL└╠╕щ └┌╜┼)
-	// ┴╛╖с - ┴ж░┼ 
+	int     m_nEndCondKillNPCIdx[ 2 ]; // я┐╜╫┐я┐╜я┐╜я┐╜я┐╜я┐╜ NPC я┐╜╬╡я┐╜я┐╜я┐╜ - я┐╜я┐╜ 2я┐╜я┐╜ 
+	int     m_nEndCondKillNPCNum[ 2 ]; // я┐╜╫┐я┐╜я┐╜я┐╜я┐╜я┐╜ NPC я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜ 2я┐╜я┐╜    
+	DWORD   m_dwEndCondPatrolWorld; // я┐╜я┐╜я┐╜я┐╜я┐╜╪╛▀╡я┐╜ я┐╜я┐╜ 
+	CRect   m_rectEndCondPatrol; // я┐╜я┐╜я┐╜я┐╜я┐╜╪╛▀╡я┐╜ я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ 
+	CHAR    m_szEndCondCharacter[64]; // я┐╜я┐╜я┐╜я┐╜╞оя┐╜я┐╜ я┐╜╧╝я┐╜я┐╜я┐╜ я┐╜╟┤я┐╜я┐╜я┐╜ ─│я┐╜я┐╜я┐╜я┐╜ ┼░(NULLя┐╜╠╕я┐╜ я┐╜┌╜я┐╜)
+	// я┐╜я┐╜я┐╜я┐╜ - я┐╜я┐╜я┐╜я┐╜ 
 	int		m_nEndRemoveItemIdx[ 4 ];
 	int		m_nEndRemoveItemNum[ 4 ];
 	int		m_nEndRemoveGold;
 #endif // __V050322_CACHEQUEST
-	// ┴╛╖с -║╕╗є 
+	// я┐╜я┐╜я┐╜я┐╜ -я┐╜я┐╜я┐╜я┐╜ 
 	int		m_nRewardItemIdx;
 	int		m_nRewardItemMin;
 	int		m_nRewardItemMax;

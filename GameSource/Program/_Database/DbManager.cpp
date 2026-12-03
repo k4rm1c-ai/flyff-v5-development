@@ -3496,7 +3496,7 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 #endif
 #ifdef __FV5_SAVE_PAIR179
     if(job.hasSaveFence) {
-        if(job.hasExpBoxTag) return SAVE_RETRY; // tagged mapping not paired
+        if(job.hasExpBoxTag && job.fvs2Kind!=UnifiedJournal176::PK_DROP) return SAVE_RETRY;
         char saveIdentitySql[256];
         if(!SavePair179::BeginSql(job,saveIdentitySql,sizeof(saveIdentitySql)) ||
            !query.Exec(saveIdentitySql) || !query.Fetch()) return SAVE_RETRY;
@@ -3507,6 +3507,39 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
         if(identityOutcome!=SAVE_APPLIED) return SAVE_RETRY;
     }
 #endif
+    if(job.fvs2Kind==UnifiedJournal176::PK_DROP || job.fvs2Kind==UnifiedJournal176::PK_CLAIM)
+    {
+        // One transaction: exact stage, absolute U1, V2 socket rows, revision advance.
+        const bool drop=job.fvs2Kind==UnifiedJournal176::PK_DROP;
+        const char* stage=drop ? "EXEC dbo.PK_FVS2_DROP_STAGE_V1 " :
+                                 "EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 ";
+        const char* u1="CHARACTER_STR 'U1'";
+        const char* advance=job.hasExpBoxTag ? "EXEC dbo.EXP_BOX_APPLY_V2 " : "EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 ";
+        const char* socketDelete="DELETE FROM dbo.ITEM_SOCKET_V2_TBL ";
+        const char* socketInsert="INSERT INTO dbo.ITEM_SOCKET_V2_TBL ";
+        if(!job.hasSaveFence || (job.hasExpBoxTag && (!drop || !ExpBox125::Valid(job.expBoxTag) || job.expBoxTag.kind!=ExpBox125::DEATH_LOSS || job.expBoxTag.owner!=job.playerId || job.expBoxTag.revision!=job.expectedRevision || job.expBoxTag.expBefore!=job.expBefore || job.expBoxTag.expAfter!=job.expAfter)) || job.statements.size()<4 ||
+           job.statements[0].compare(0,strlen(stage),stage)!=0 ||
+           job.statements[1].compare(0,strlen(u1),u1)!=0 ||
+           job.statements.back().compare(0,strlen(advance),advance)!=0)
+            return SAVE_STALE;
+        if(!query.Exec(job.statements[0].c_str()) || !query.Fetch())return SAVE_RETRY;
+        const int stageOutcome=query.GetInt("PkOutcome");
+        if(!query.DrainResults())return SAVE_RETRY;
+        if(stageOutcome!=SAVE_APPLIED)return stageOutcome==SAVE_DUPLICATE ? SAVE_DUPLICATE : SAVE_STALE;
+        for(size_t i=1;i<job.statements.size();++i)
+        {
+            const bool last=i+1==job.statements.size();
+            if(i>1 && !last &&
+               job.statements[i].compare(0,strlen(socketDelete),socketDelete)!=0 &&
+               job.statements[i].compare(0,strlen(socketInsert),socketInsert)!=0)
+                return SAVE_STALE;
+            if(!query.Exec(job.statements[i].c_str()))return SAVE_RETRY;
+            if(i==1 && (!query.Fetch() || query.GetInt("fError")!=1))return SAVE_RETRY;
+            if(last && (!query.Fetch() || query.GetInt(job.hasExpBoxTag ? "ExpBoxOutcome" : "SaveFenceOutcome")!=SAVE_APPLIED))return SAVE_RETRY;
+            if(!query.DrainResults())return SAVE_RETRY;
+        }
+        return transaction.Commit() ? SAVE_APPLIED : SAVE_RETRY;
+    }
     if (job.hasExpBoxTag && (job.expBoxTag.owner != job.playerId ||
         (job.expBoxTag.kind != ExpBox125::DEATH_LOSS && job.expBoxTag.kind != ExpBox125::CLAIM))) return SAVE_RETRY;
     if (job.hasSaveFence && (job.statements.size() < 3 ||
@@ -3636,7 +3669,7 @@ void CDbManager::UpdateThread(void)
             Sleep(1000);
         }
         SaveAudit069::Record(job->serverId, job->playerId, failures + 1, "journal_retired", job->journalPath.c_str());
-        if(job->hasSaveFence && job->routeServer)
+        if(job->hasSaveFence && job->routeServer && job->fvs2Kind==UnifiedJournal176::EXP_ORDINARY)
         {
             LONGLONG currentRevision=-1,currentExp=-1;
             if(saveResult==SAVE_STALE)
@@ -3662,6 +3695,11 @@ void CDbManager::UpdateThread(void)
                 g_DPDBSrvr.SendExpBoxClaimResultV1(job->routeServer,job->routeCache,job->routeUser,claim);
             }
         }
+        if(job->routeServer && (job->fvs2Kind==UnifiedJournal176::PK_DROP ||
+           job->fvs2Kind==UnifiedJournal176::PK_CLAIM))
+            g_DPDBSrvr.SendPkGroundResultV1(job->routeServer,job->routeCache,job->routeUser,
+                job->pkEventId,job->pkClaimId,job->fvs2Kind,(DWORD)saveResult,
+                job->expectedRevision+1,saveResult!=SAVE_STALE,TRUE);
 #ifdef __PERIODIC_0513
         // Telemetry is deliberately outside state retries and not replayed twice.
         if (!job->expLog.empty() && !log.Exec(job->expLog.c_str()))

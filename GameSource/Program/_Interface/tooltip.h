@@ -3,10 +3,11 @@
 
 class CToolTip
 {
+	static_assert( sizeof( DWORD_PTR ) >= sizeof( void* ), "Tooltip identity must retain the full process pointer" );
 	BOOL        m_bEnable       ;
 	BOOL        m_bPutToolTip   ;
 	BOOL        m_bReadyToopTip ;
-	DWORD       m_dwToolTipId   ;
+	DWORD_PTR   m_dwToolTipId   ;
 	CEditString m_strToolTip    ;
 	CTimer      m_timerToopTip  ;
 	CPoint      m_ptToolTip     ;
@@ -23,9 +24,9 @@ public:
 	void SetEnable( BOOL bEnable ) { m_bEnable = bEnable; }
 	BOOL GetEnable() { return m_bEnable; }
 	void CancelToolTip();
-	void PutToolTip( DWORD dwToolTipId, CEditString& string, CRect rect, CPoint pt, int nToolTipPos = 0 );
-	void PutToolTip( DWORD dwToolTipId, CString& string, CRect rect, CPoint pt, int nToolTipPos = 0 );
-	void PutToolTip( DWORD dwToolTipId, LPCTSTR lpszString, CRect rect, CPoint pt, int nToolTipPos = 0 );
+	void PutToolTip( DWORD_PTR dwToolTipId, CEditString& string, CRect rect, CPoint pt, int nToolTipPos = 0 );
+	void PutToolTip( DWORD_PTR dwToolTipId, CString& string, CRect rect, CPoint pt, int nToolTipPos = 0 );
+	void PutToolTip( DWORD_PTR dwToolTipId, LPCTSTR lpszString, CRect rect, CPoint pt, int nToolTipPos = 0 );
 	void Process( CPoint pt, C2DRender* p2DRender );
 	void Paint( C2DRender* p2DRender );
 };

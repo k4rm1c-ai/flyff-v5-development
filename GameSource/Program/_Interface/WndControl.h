@@ -587,6 +587,7 @@ public:
 		CString    m_strWord;
 		DWORD_PTR  m_dwData;
 	} LISTITEM,* LPLISTITEM;
+	static_assert( sizeof( DWORD_PTR ) >= sizeof( void* ), "List item pointer data must retain the full process pointer" );
 
 protected:
 	CPtrArray m_listItemArray;

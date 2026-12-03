@@ -15,7 +15,9 @@ static const BOOL ACTIVATION_READY=TRUE;
 static const BOOL ACTIVATION_READY=FALSE;
 #endif
 inline bool IdPath(const UnifiedJournal176::Record& r,ULONGLONG order,std::string& path) {
-    if (!UnifiedJournal176::Valid(r) || r.kind!=UnifiedJournal176::EXP_ORDINARY) return false;
+    if (!UnifiedJournal176::Valid(r) ||
+        (r.kind!=UnifiedJournal176::EXP_ORDINARY && r.kind!=UnifiedJournal176::PK_DROP &&
+         r.kind!=UnifiedJournal176::PK_CLAIM)) return false;
     char name[128];
     const unsigned char* id=r.saveId;
     sprintf_s(name,sizeof(name),"PendingSavesV2\\%016I64x-%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x.fvs2",
@@ -45,7 +47,7 @@ inline bool ReadExact(const std::string& path,std::vector<uint8_t>& bytes) {
 inline bool Persist(PLAYER_SAVE_JOB& job) {
     job.alreadyQueued=FALSE;
     std::vector<uint8_t> bytes; UnifiedJournal176::Record record;
-    if (!SavePair179::EncodeOrdinary(job,bytes) || !UnifiedJournal176::Decode(bytes,record) || !Directory()) return false;
+    if (!SavePair179::EncodeJob(job,bytes) || !UnifiedJournal176::Decode(bytes,record) || !Directory()) return false;
     // Never mix an older FVS1 pending queue with the FVS2 worker.
     WIN32_FIND_DATAA oldData;
     HANDLE oldScan=FindFirstFileA("PendingSaves\\*.save",&oldData);
@@ -141,6 +143,16 @@ inline bool Recover(std::vector<PLAYER_SAVE_JOB*>& jobs,DWORD server) {
         job->playerId=record.player;job->serverId=record.server;
         job->hasSaveFence=TRUE;job->expectedRevision=record.revision;
         job->expBefore=record.expBefore;job->expAfter=record.expAfter;job->sessionId=record.session;
+        job->fvs2Kind=record.kind;
+        if(record.kind==UnifiedJournal176::PK_DROP && record.expEvent) {
+            job->hasExpBoxTag=TRUE;
+            job->expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,record.player,
+                record.expEvent,record.revision,record.world,record.layer,
+                record.x,record.y,record.z,record.amount,
+                record.expBefore,record.expAfter);
+            if(!ExpBox125::Valid(job->expBoxTag)) { delete job; return false; }
+        }
+        memcpy(job->pkEventId,record.eventId,16);memcpy(job->pkClaimId,record.claimId,16);
         memcpy(job->saveId,record.saveId,16);
         job->statements=record.statements;job->expLog=record.log;job->journalPath=paths[i];
         jobs.push_back(job);

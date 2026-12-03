@@ -2,6 +2,7 @@
 //
 #include "stdafx.h"
 #include "2DRender.h"
+#include "../_DirectX/RendererDrawResourceAdapter.h"
 #include "targa.h"
 #include "..\_UnhandledException\ExceptionHandler.h"
 
@@ -143,23 +144,23 @@ HRESULT C2DRender::RestoreDeviceObjects( D3DSURFACE_DESC*  pd3dsdBackBuffer )
 	m_clipRect.SetRect( 0, 0, pd3dsdBackBuffer->Width, pd3dsdBackBuffer->Height );
 	HRESULT hr = S_OK;
 	/*
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBFillRect     , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*5, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBRect         , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*8, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBRoundRect    , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBLine         , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBPixel        , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*3, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBFillTriangle , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBTriangle     , NULL);
-	m_pd3dDevice->CreateVertexBuffer( sizeof(TEXTUREVERTEX)*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_TEXTUREVERTEX, D3DPOOL_SYSTEMMEM, &m_pVBTexture      , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBFillRect     , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*5, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBRect         , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*8, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBRoundRect    , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBLine         , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBPixel        , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*3, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBFillTriangle , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_SYSTEMMEM, &m_pVBTriangle     , NULL);
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(TEXTUREVERTEX)*4, D3DUSAGE_WRITEONLY| D3DUSAGE_DYNAMIC, D3DFVF_TEXTUREVERTEX, D3DPOOL_SYSTEMMEM, &m_pVBTexture      , NULL);
 */
 	
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBFillRect, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*5, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBRect, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*8, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBRoundRect, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBLine, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBPixel, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*3, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBFillTriangle, NULL );
-	m_pd3dDevice->CreateVertexBuffer( sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBTriangle, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBFillRect, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*5, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBRect, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*8, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBRoundRect, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBLine, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*2, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBPixel, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*3, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBFillTriangle, NULL );
+	RendererDrawResourceAdapter::CreateVertexBuffer( m_pd3dDevice,  sizeof(DRAWVERTEX   )*4, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX   , D3DPOOL_DEFAULT, &m_pVBTriangle, NULL );
 	//m_pd3dDevice->CreateVertexBuffer( sizeof(TEXTUREVERTEX)*4, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_TEXTUREVERTEX, D3DPOOL_DEFAULT, &m_pVBTexture, NULL );
 
 
@@ -295,7 +296,7 @@ BOOL C2DRender::RenderFillRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DW
 	m_pd3dDevice->SetTexture( 0, m_pTexture );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBFillRect, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_TRIANGLESTRIP, 0, 2);
 	return TRUE;
 }
 BOOL C2DRender::RenderResizeRect( CRect rect, int nThick )
@@ -380,7 +381,7 @@ BOOL C2DRender::RenderRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD 
 	m_pd3dDevice->SetTexture( 0, NULL );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBRect, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_LINESTRIP, 0, 4);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_LINESTRIP, 0, 4);
 	return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -454,7 +455,7 @@ BOOL C2DRender::RenderRoundRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, D
 	m_pd3dDevice->SetTexture( 0, m_pTexture );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBRoundRect, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_LINELIST, 0, 4);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_LINELIST, 0, 4);
 	return TRUE;
 }
 BOOL C2DRender::RenderLine( CPoint pt1, CPoint pt2, DWORD dwColor1, DWORD dwColor2 )
@@ -482,7 +483,7 @@ BOOL C2DRender::RenderLine( CPoint pt1, CPoint pt2, DWORD dwColor1, DWORD dwColo
 	m_pd3dDevice->SetTexture( 0, NULL );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBLine, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_LINELIST, 0, 1);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_LINELIST, 0, 1);
 	return TRUE;
 }
 #if defined( __CLIENT) || defined( __DAISY )
@@ -994,7 +995,7 @@ BOOL C2DRender::RenderFillTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dw
 	m_pd3dDevice->SetTexture( 0, NULL );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBFillTriangle, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 1);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_TRIANGLESTRIP, 0, 1);
 	return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -1035,7 +1036,7 @@ BOOL C2DRender::RenderTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dwColo
 	m_pd3dDevice->SetTexture( 0, NULL );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
 	m_pd3dDevice->SetStreamSource( 0, m_pVBTriangle, 0,sizeof( DRAWVERTEX ) );
-	m_pd3dDevice->DrawPrimitive( D3DPT_LINESTRIP, 0, 3);
+	RendererDrawResourceAdapter::DrawPrimitive( m_pd3dDevice,  D3DPT_LINESTRIP, 0, 3);
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -1075,7 +1076,7 @@ BOOL CTexture::CreateTexture( LPDIRECT3DDEVICE9 pd3dDevice,
 		int a = 0;
 	}
 
-	HRESULT hr = pd3dDevice->CreateTexture( nWidth, nHeight, 1, Usage, Format, Pool, &m_pTexture, NULL );
+	HRESULT hr = RendererDrawResourceAdapter::CreateTexture( pd3dDevice,  nWidth, nHeight, 1, Usage, Format, Pool, &m_pTexture, NULL );
 	
 	if( hr != D3D_OK )	
 	{

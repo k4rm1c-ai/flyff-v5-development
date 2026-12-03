@@ -2,6 +2,13 @@ GameSource/** -text
 HistoricalSource/** -text
 AssetPacks/union-2026-12-03/assets-*.zip filter=lfs diff=lfs merge=lfs -text
 ResourceProfiles/** -text
+FinalRuntime/** -text
+GameDatabase/Original/** -text
+Deploy/** -text
+ProjectDocs/Original/** -text
+GameTests/** -text
+GameTools/** -text
+ResourceStudio/** -text
 
 # Final Original promotion: scoped native binaries and assets (no upload until final gate).
 GameSource/**/*.ani filter=lfs diff=lfs merge=lfs -text
@@ -84,3 +91,6 @@ GameTools/**/*.qch filter=lfs diff=lfs merge=lfs -text
 ResourceStudio/catalog_original/files.jsonl filter=lfs diff=lfs merge=lfs -text
 ResourceStudio/CoreJsonAuthoring/propItem.txt.json filter=lfs diff=lfs merge=lfs -text
 ResourceStudio/ResourceStudioGroupedOriginal/items.json filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/**/*.png filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/**/*.dds filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/ResourceStudioJsonOriginal/events.jsonl filter=lfs diff=lfs merge=lfs -text

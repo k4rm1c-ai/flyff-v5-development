@@ -21,6 +21,8 @@ extern	CGuildMng	g_GuildMng;
 extern	CDPClient	g_DPlay;
 
 // The pet cage already toggles its summoned pet on the server.
+#include "OriginalLooterPetCatalog129.h"
+
 static const UINT MMI_HIDE_LOOTER_PET = 10000;
 
 static CItemElem* FindLooterCageForMover(CMover* pMover)
@@ -33,8 +35,10 @@ static CItemElem* FindLooterCageForMover(CMover* pMover)
         if (!pItem || pItem->IsEmpty())
             continue;
         ItemProp* pProp = pItem->GetProp();
+        DWORD petMoverId = 0;
         if (pProp && pProp->dwItemKind3 == IK3_PET &&
-            lstrcmpi(pProp->szName, pMover->GetName()) == 0)
+            GetOriginalPetMover129(pItem->m_dwItemId, &petMoverId) &&
+            petMoverId == pMover->GetIndex())
             return pItem;
     }
     return NULL;
@@ -787,7 +791,9 @@ void CWndWorld::Projection( LPDIRECT3DDEVICE9 pd3dDevice )
 void CWndWorld::SetDeathFadePacketState( unsigned int player, bool dead )
 {
 	m_deathFade.SetPacketState( player, dead, GetTickCount() );
-	WriteLog( "B111 death fade event player=%u dead=%d duration=3000 alpha=128", player, dead ? 1 : 0 );
+	WriteLog( "death fade event player=%u dead=%d hold=%u fade=%u alpha=%u", player, dead ? 1 : 0,
+		(unsigned int)CDeathFade::DeathHoldMs, (unsigned int)CDeathFade::DeathFadeMs,
+		(unsigned int)CDeathFade::MaxAlpha );
 }
 
 void CWndWorld::RenderDeathFade( C2DRender* p2DRender )

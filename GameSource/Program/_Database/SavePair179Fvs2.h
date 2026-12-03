@@ -7,20 +7,48 @@
 #pragma comment(lib,"bcrypt.lib")
 
 namespace SavePair179 {
-// Narrow ordinary-save mapping only. Tagged death/claim and PK kinds require
-// the paired worker and SQL replay design before they can use this writer.
-inline bool EncodeOrdinary(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
-    if (!job.hasSaveFence || job.hasExpBoxTag || !job.playerId || !job.serverId ||
-        !job.sessionId || !UnifiedJournal176::Has(job.saveId,16)) return false;
+inline bool EncodeJob(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
+    if (!job.hasSaveFence || !job.playerId || !job.serverId ||
+        !UnifiedJournal176::Has(job.saveId,16) ||
+        (job.fvs2Kind!=UnifiedJournal176::EXP_ORDINARY &&
+         job.fvs2Kind!=UnifiedJournal176::PK_DROP && job.fvs2Kind!=UnifiedJournal176::PK_CLAIM)) return false;
     UnifiedJournal176::Record record;
-    record.kind=UnifiedJournal176::EXP_ORDINARY;
+    record.kind=job.fvs2Kind;
     record.player=job.playerId; record.server=job.serverId;
     record.revision=job.expectedRevision;
-    record.expBefore=job.expBefore; record.expAfter=job.expAfter;
-    record.session=job.sessionId;
+    if(record.kind==UnifiedJournal176::EXP_ORDINARY) {
+        if(job.hasExpBoxTag || !job.sessionId || UnifiedJournal176::Has(job.pkEventId,16) ||
+           UnifiedJournal176::Has(job.pkClaimId,16))return false;
+        record.expBefore=job.expBefore;record.expAfter=job.expAfter;record.session=job.sessionId;
+    } else {
+        if(!UnifiedJournal176::Has(job.pkEventId,16) ||
+           (record.kind==UnifiedJournal176::PK_DROP && UnifiedJournal176::Has(job.pkClaimId,16)) ||
+           (record.kind==UnifiedJournal176::PK_CLAIM && !UnifiedJournal176::Has(job.pkClaimId,16)))return false;
+        record.expBefore=job.expBefore;record.expAfter=job.expAfter;
+        if(job.hasExpBoxTag) {
+            const ExpBox125::Tag& tag=job.expBoxTag;
+            if(record.kind!=UnifiedJournal176::PK_DROP || !ExpBox125::Valid(tag) ||
+               tag.kind!=ExpBox125::DEATH_LOSS || tag.owner!=job.playerId ||
+               tag.revision!=job.expectedRevision || tag.expBefore!=job.expBefore ||
+               tag.expAfter!=job.expAfter || !job.sessionId)return false;
+            record.session=job.sessionId;record.expEvent=tag.event;record.amount=tag.amount;
+            record.world=tag.world;record.layer=tag.layer;
+            record.x=tag.x;record.y=tag.y;record.z=tag.z;
+        } else {
+            if((record.kind==UnifiedJournal176::PK_DROP && job.expAfter<job.expBefore) ||
+               (record.kind==UnifiedJournal176::PK_CLAIM && job.expBefore!=job.expAfter))
+                return false;
+            record.session=job.sessionId;
+        }
+        memcpy(record.eventId,job.pkEventId,16);
+        memcpy(record.claimId,job.pkClaimId,16);
+    }
     memcpy(record.saveId,job.saveId,16);
     record.statements=job.statements; record.log=job.expLog;
     return UnifiedJournal176::Encode(record,bytes);
+}
+inline bool EncodeOrdinary(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
+    return job.fvs2Kind==UnifiedJournal176::EXP_ORDINARY && EncodeJob(job,bytes);
 }
 inline bool HashBytes(const std::vector<uint8_t>& bytes,unsigned char hash[32]) {
     if(bytes.empty() || bytes.size()>0xffffffffu || !hash) return false;
@@ -33,7 +61,7 @@ inline bool HashBytes(const std::vector<uint8_t>& bytes,unsigned char hash[32]) 
 }
 inline bool BeginSql(const PLAYER_SAVE_JOB& job,char* text,size_t capacity) {
     std::vector<uint8_t> bytes;unsigned char hash[32];
-    if(!text || capacity<256 || !EncodeOrdinary(job,bytes) || !HashBytes(bytes,hash)) return false;
+    if(!text || capacity<256 || !EncodeJob(job,bytes) || !HashBytes(bytes,hash)) return false;
     char idHex[33],hashHex[65];
     for(unsigned i=0;i<16;++i) sprintf_s(idHex+2*i,sizeof(idHex)-2*i,"%02x",job.saveId[i]);
     for(unsigned i=0;i<32;++i) sprintf_s(hashHex+2*i,sizeof(hashHex)-2*i,"%02x",hash[i]);

@@ -117,6 +117,9 @@ DECLAREAPPLET( AppMain_WndSearchShop   , new CWndSearchShop  );
 DECLAREAPPLET( AppMain_WndOptVideo     , new CWndOptVideo    );
 #endif//__N_OPTIONUNITY_041209
 DECLAREAPPLET( AppMain_WndOptTheme     , new CWndOptTheme    );
+#ifdef __VOICE_CONTROL_V1
+DECLAREAPPLET( AppMain_WndVoiceChat, new CWndVoiceChat );
+#endif
 DECLAREAPPLET( AppMain_WndOptSound     , new CWndOptSound    );
 DECLAREAPPLET( AppMain_WndOptMusic     , new CWndOptMusic    );
 DECLAREAPPLET( AppMain_WndOptWindow    , new CWndOptWindow   );
@@ -246,6 +249,9 @@ void CWndMgr::AddAllApplet()
 #ifndef __N_OPTIONUNITY_041209
 	AddAppletFunc( AppMain_WndOptVideo     , APP_OPTION_VIDEO            , _T( "WndOptVideo" )     , _T( "Icon_OptVideo.dds" )     , GETTEXT( TID_TIP_OPTION_VIDEO          ),  0  );
 #endif// __N_OPTIONUNITY_041209
+#ifdef __VOICE_CONTROL_V1
+	AddAppletFunc( AppMain_WndVoiceChat, APP_VOICE_CHAT, _T("WndVoiceChat"), _T("Icon_OptSound.dds"), _T("Voice Chat"), 0 );
+#endif
 	AddAppletFunc( AppMain_WndOptSound     , APP_OPTION_SOUND            , _T( "WndOptSound" )     , _T( "Icon_OptSound.dds" )     , GETTEXT( TID_TIP_OPTION_SOUND          ),  0  );
 	AddAppletFunc( AppMain_WndOptMusic     , APP_OPTION_MUSIC            , _T( "WndOptMusic" )     , _T( "Icon_OptMusic.dds" )     , GETTEXT( TID_TIP_OPTION_MUSIC          ),  0  );
 	AddAppletFunc( AppMain_WndOptPassword  , APP_OPTION_PASSWORD         , _T( "WndOptPassword" )  , _T( "Icon_Applet.dds"      )  , GETTEXT( TID_TIP_OPTION_PASSWORD       ),  0  );

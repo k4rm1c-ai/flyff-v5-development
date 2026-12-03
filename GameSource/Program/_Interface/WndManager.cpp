@@ -3147,14 +3147,17 @@ for( i = 0; i < pa.nSize; i++ )
 			// 내구력 나는 나오게 하고 상점 인터페이스에서는 안나오게함 56은 나의 Invantory 개수
 			if(flag != 1 )
 			{	// 내구력
-				if( pItemProp->dwEndurance != 0xffffffff )
+				if( pItemProp->dwEndurance > 0 && pItemProp->dwEndurance <= INT_MAX )
 				{
 					if( dwColor	!= 0xffffffff )
 					{
 						strEdit += strEnter;
 						strTemp.Format( prj.GetText(TID_GAME_TOOLTIP_DURABILITY) );
 						strEdit += strTemp;
-						strTemp.Format( " %d%%", int((float)((CItemElem*)pItemBase)->m_nHitPoint * 100 / (float)pItemProp->dwEndurance ) );
+						const int durability = ((CItemElem*)pItemBase)->m_nHitPoint;
+						const int percent = durability == -1 ? 100 : durability < 0 ? 0 :
+							(int)min( 100LL, ((long long)durability * 100) / pItemProp->dwEndurance );
+						strTemp.Format( " %d%%", percent );
 						strEdit.AddString( strTemp, dwColor );
 					}
 				}

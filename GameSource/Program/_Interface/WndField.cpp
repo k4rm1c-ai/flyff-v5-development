@@ -592,7 +592,10 @@ void CWndQueryEquip::OnDraw( C2DRender* p2DRender )
     CMover* target = prj.GetMover( m_targetId );
     if( !g_pPlayer || !IsValidObj( target ) || !target->IsPlayer() ||
         target->GetWorld() != g_pPlayer->GetWorld() ||
-        !g_pPlayer->IsRangeObj( target->GetPos(), 30 ) )
+
+        !target->GetWorld()->m_pCamera ||
+        !IsPointInViewFrustum( target->GetPos() + D3DXVECTOR3( 0.0f, 1.0f, 0.0f ),
+            target->GetWorld()->m_pCamera->m_matView, target->GetWorld()->m_matProj ) )
     {
         Destroy();
         return;

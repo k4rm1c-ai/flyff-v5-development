@@ -1,0 +1,62 @@
+{
+  "layout": "inventory88-v2",
+  "socketLayout": "socket-v2",
+  "voice": "voice-control-v1",
+  "builtUtc": "2026-12-03T20:33:30.367659Z",
+  "binaries": [
+    {
+      "path": "Server\\Program\\AccountServer\\AccountServer.exe",
+      "sha256": "1293354DFE2D7B2ECBD83CB5DA52E4F8AC7D981DF3744982C9D3FA294A1400E7"
+    },
+    {
+      "path": "Server\\Program\\Certifier\\Certifier.exe",
+      "sha256": "C68E6A73A42A1C241A3EBF0A0C6782F52C0429FE6494C3815D918B50110D7AE0"
+    },
+    {
+      "path": "Server\\Resource\\DatabaseServer.exe",
+      "sha256": "7F8B676C1E9DA3076C7EAB261E07D9180DEC93EF6E1024FC1793443EFEA9DC34"
+    },
+    {
+      "path": "Server\\Program\\CoreServer\\CoreServer.exe",
+      "sha256": "7302237AB72037AA21AE2EB2C2D5FA63AADA7405913845C2B71D65C9FD427BB5"
+    },
+    {
+      "path": "Server\\Program\\CacheServer\\CacheServer.exe",
+      "sha256": "42368EA8DD639EBCEE9741DE1252466728971A2AE2F6329CD58F89586F0DB046"
+    },
+    {
+      "path": "Server\\Program\\LoginServer\\LoginServer.exe",
+      "sha256": "F493640C07C363F035AA779DD21EBBE00ACBC9D4FEC2EE10E31E9BAEE89EB562"
+    },
+    {
+      "path": "Server\\Resource\\WorldServer.exe",
+      "sha256": "E91B23217811AFA0260182B9C33AD545594B426233B85C4CB4EF92E68DAB2697"
+    },
+    {
+      "path": "Client\\Neuz.exe",
+      "sha256": "8A231E918C2D95C78B6E840A0E491BAB0A8A9DA8CF7BC876A4046AF346A23FB9"
+    },
+    {
+      "path": "Server\\Resource\\VoiceRelayServer.exe",
+      "sha256": "CBBA16A81324CD6F3F0B5CAC1493AF503A1B3C965751365BB0C09B4728B9337B"
+    },
+    {
+      "path": "Server\\Resource\\VoiceKeyTool.exe",
+      "sha256": "07B5B9B1008D05A5177FDB989ED7DA450553107AC947231F173E467E5D59B092"
+    }
+  ],
+  "voiceConfigs": [
+    {
+      "path": "Server\\Resource\\VoiceRelay.ini",
+      "sha256": "B14EAC7212EAF744C4E80F79C64AB4E6474E45F70296C38A0CEA6A4B77D232BA"
+    },
+    {
+      "path": "Server\\Resource\\VoiceRelayService.json",
+      "sha256": "57A073ECDC9E3D76FEF808141AE459875AB1203EDE0982E95191F6510FBA1714"
+    },
+    {
+      "path": "Client\\VoiceRelay.ini",
+      "sha256": "997DA90B50D3FCD4AE1162F7A169AFAD0141A90C14F1DCDA27DFEDF36988D86A"
+    }
+  ]
+}

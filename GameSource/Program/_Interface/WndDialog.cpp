@@ -174,7 +174,7 @@ for( i = 0; i < m_nWordButtonNum; i++ )
 				CPoint point2 = point;
 				ClientToScreen( &point2 );
 				rect.InflateRect( 2, 2);
-				g_toolTip.PutToolTip( (DWORD)pKeyButton, string, &rect, point2 );
+				g_toolTip.PutToolTip( (DWORD_PTR)pKeyButton, string, &rect, point2 );
 			}
 			return;
 		}

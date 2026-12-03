@@ -6,7 +6,6 @@
 #include "webbox.h"
 #endif //#ifdef __CHARGEDITEM0728
 #include <winuser.h>
-#pragma comment(lib, "Msimg32.lib")
 #include "resource.h"
 
 #ifdef _DEBUG
@@ -56,10 +55,36 @@ HBITMAP LoadSplashLogoBitmap()
     return bitmap;
 }
 
+void UpdateSplashOpacity(HWND splash, BYTE alpha)
+{
+    if (!splash || !g_splashLogoBitmap)
+        return;
+    HDC screenDc = GetDC(NULL);
+    HDC logoDc = CreateCompatibleDC(screenDc);
+    HGDIOBJ previous = SelectObject(logoDc, g_splashLogoBitmap);
+    RECT bounds;
+    GetWindowRect(splash, &bounds);
+    POINT destination = {bounds.left, bounds.top};
+    POINT source = {0, 0};
+    SIZE size = {kSplashLogoWidth, kSplashLogoHeight};
+    BLENDFUNCTION blend = {AC_SRC_OVER, 0, alpha, AC_SRC_ALPHA};
+    UpdateLayeredWindow(splash, screenDc, &destination, &size,
+        logoDc, &source, 0, &blend, ULW_ALPHA);
+    SelectObject(logoDc, previous);
+    DeleteDC(logoDc);
+    ReleaseDC(NULL, screenDc);
+}
+
 LRESULT CALLBACK StartupSplashProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_ERASEBKGND)
         return 1;
+    if (message == WM_PAINT) {
+        PAINTSTRUCT paint;
+        BeginPaint(hWnd, &paint);
+        EndPaint(hWnd, &paint);
+        return 0;
+    }
     if (message == WM_TIMER) {
         const DWORD age = GetTickCount() - g_splashFadeStartedAt;
         BYTE alpha = age >= 500 ? 255 : (BYTE)(age * 255 / 500);
@@ -67,49 +92,11 @@ LRESULT CALLBACK StartupSplashProc(HWND hWnd, UINT message, WPARAM wParam, LPARA
             const DWORD fadeAge = GetTickCount() - g_splashFadeOutAt;
             alpha = fadeAge >= 500 ? 0 : (BYTE)(255 - fadeAge * 255 / 500);
         }
-        SetLayeredWindowAttributes(hWnd, 0, alpha, LWA_ALPHA);
+        UpdateSplashOpacity(hWnd, alpha);
         return 0;
     }
-    if (message != WM_PAINT)
-        return DefWindowProcA(hWnd, message, wParam, lParam);
-
-    PAINTSTRUCT paint;
-    HDC dc = BeginPaint(hWnd, &paint);
-    RECT bounds;
-    GetClientRect(hWnd, &bounds);
-    HBRUSH background = CreateSolidBrush(RGB(25, 27, 32));
-    FillRect(dc, &bounds, background);
-    DeleteObject(background);
-    RECT accent = {0, bounds.bottom - 5, bounds.right, bounds.bottom};
-    HBRUSH accentBrush = CreateSolidBrush(RGB(229, 158, 122));
-    FillRect(dc, &accent, accentBrush);
-    DeleteObject(accentBrush);
-
-    if (g_splashLogoBitmap) {
-        HDC logoDc = CreateCompatibleDC(dc);
-        HGDIOBJ previousLogo = SelectObject(logoDc, g_splashLogoBitmap);
-        BLENDFUNCTION blend = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
-        AlphaBlend(dc, (bounds.right - kSplashLogoWidth) / 2, 9,
-            kSplashLogoWidth, kSplashLogoHeight, logoDc, 0, 0,
-            kSplashLogoWidth, kSplashLogoHeight, blend);
-        SelectObject(logoDc, previousLogo);
-        DeleteDC(logoDc);
-    }
-    HFONT detailFont = CreateFontA(17, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        CLEARTYPE_QUALITY, DEFAULT_PITCH, "Segoe UI");
-    SetBkMode(dc, TRANSPARENT);
-    HFONT previous = (HFONT)SelectObject(dc, detailFont);
-    SetTextColor(dc, RGB(178, 182, 190));
-    RECT detail = {0, 192, bounds.right, 224};
-    DrawTextA(dc, "Loading game resources...", -1, &detail,
-        DT_CENTER | DT_SINGLELINE | DT_VCENTER);
-    SelectObject(dc, previous);
-    DeleteObject(detailFont);
-    EndPaint(hWnd, &paint);
-    return 0;
+    return DefWindowProcA(hWnd, message, wParam, lParam);
 }
-
 HWND CreateStartupSplash(HINSTANCE instance)
 {
     WNDCLASSA splashClass = {};
@@ -123,17 +110,19 @@ HWND CreateStartupSplash(HINSTANCE instance)
     RECT workArea;
     if (!SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0))
         SetRect(&workArea, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
-    const int width = 480, height = 240;
+    const int width = kSplashLogoWidth, height = kSplashLogoHeight;
     const int x = workArea.left + (workArea.right - workArea.left - width) / 2;
     const int y = workArea.top + (workArea.bottom - workArea.top - height) / 2;
     g_splashFadeStartedAt = GetTickCount();
     g_splashFadeOutAt = 0;
     g_splashLogoBitmap = LoadSplashLogoBitmap();
+    if (!g_splashLogoBitmap)
+        return NULL;
     HWND splash = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_LAYERED,
         kStartupSplashClass, "FlyFF v5", WS_POPUP,
         x, y, width, height, NULL, NULL, instance, NULL);
     if (splash) {
-        SetLayeredWindowAttributes(splash, 0, 0, LWA_ALPHA);
+        UpdateSplashOpacity(splash, 0);
         ShowWindow(splash, SW_SHOWNOACTIVATE);
         SetTimer(splash, 1, 30, NULL);
         UpdateWindow(splash);

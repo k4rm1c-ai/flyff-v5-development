@@ -1,0 +1,4314 @@
+{
+  "schema": "flyff-v5-ride-import-audit-v1",
+  "source": "Original defineItem.h plus V15/V21 donor audits; no runtime activation",
+  "summary": {
+    "total_unique": 174,
+    "v15_subset_count": 99,
+    "v21_count": 174,
+    "already_in_original": 30,
+    "built_pending_gameplay": 28,
+    "blocked": 116
+  },
+  "rides": [
+    {
+      "symbol": "II_RID_RID_ANI_PIYOKO01",
+      "key": "ride/ani/piyoko01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6022,
+      "v21_id": 20928,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidAnipiyoco01.dds",
+          "sha256": "f9a8b6eb502c0a7c2e16bd9bd595938912f202fdefe9e4d1bcfeb2f66fccdf3b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidAnipiyoco01.o3d",
+          "sha256": "103da900da95f593e74b15525e639f2e8abc6b882fd5530d2b03312edf8a8690"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidAnipiyoco01.dds",
+          "sha256": "0b17b41d8b24d6c35a889867993c732e725b15f954847d5d6f2aceca18a6d6ac"
+        }
+      ],
+      "blockers": [
+        "v5_missing_motion_symbol:MTI_FSTAND1_F",
+        "native_projection_rejected_unresolved_v5_symbol"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": false
+    },
+    {
+      "symbol": "II_RID_RID_ANI_PIYOKO02",
+      "key": "ride/ani/piyoko02",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27065,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_ANI_PIYOKO30",
+      "key": "ride/ani/piyoko30",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6497,
+      "v21_id": 23421,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_BOARD",
+        "model_mapping": "     \"RidRidAnipiyoco01\"\tII_RID_RID_ANI_PIYOKO30\t\t\t\t\tMODELTYPE_ANIMATED_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1",
+        "icon": "Itm_RidRidAnipiyoco01.dds",
+        "assets": [
+          {
+            "relative": "Item/Itm_RidRidAnipiyoco01.dds",
+            "sha256": "f9a8b6eb502c0a7c2e16bd9bd595938912f202fdefe9e4d1bcfeb2f66fccdf3b"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01.chr",
+            "sha256": "7545e2a9fa156be65904e0463ee76839d2f07530bfc2740df34789636fc76a99"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01.o3d",
+            "sha256": "103da900da95f593e74b15525e639f2e8abc6b882fd5530d2b03312edf8a8690"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01_LTurn.ani",
+            "sha256": "8dd94dfba082f8123e68365348170dc02e5b41a58cfdbc2fbea7b53aa5d5b517"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01_RTurn.ani",
+            "sha256": "17fafe3f04c288875e762b6b8ef2f48b99c1f2bb35d985a88acc5afb68cf243e"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01_stand.ani",
+            "sha256": "28b1bf5e32abce805baf1e3d412b5a49bf345c2297fb27a15d7c692def0b399c"
+          },
+          {
+            "relative": "Model/Item_RidRidAnipiyoco01_walk.ani",
+            "sha256": "daff4b4920aca0711d02e7d5186068c2400c760ad6cc47b980c35b6ed17d784b"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidAnipiyoco01.dds",
+            "sha256": "0b17b41d8b24d6c35a889867993c732e725b15f954847d5d6f2aceca18a6d6ac"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "assets_installed_original": true,
+        "unresolved": [
+          "V15 dwFlag=8 needs v5 ride semantics",
+          "V15 133-field prop schema needs translation",
+          "V15 animated model .chr/.ani references need native loader and flight QA"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_ANI_PIYOKO90",
+      "key": "ride/ani/piyoko90",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27061,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE01",
+      "key": "ride/boa/nescafe01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5036,
+      "v21_id": 30144,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaNescafe01.dds",
+          "sha256": "774e6d8aef0e2e64742813ad0fd1afe35ca68ddf6dc9fcb8110688f705099917"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaNescafe01.o3d",
+          "sha256": "0381e3d21cb743e18c07cbe5e0c3ad97d6bf5bdee8b2f9205a0aa21347aa2bf1"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaNescafe01.dds",
+          "sha256": "78e799670dff41a8f4082e03fa2e5cbe30273b83ed9b0add61b29bf274ea1b8b"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE02",
+      "key": "ride/boa/nescafe02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5037,
+      "v21_id": 30145,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaNescafe02.dds",
+          "sha256": "47280fb457ee2ddfa5d83c4f7213bec252379556e8f005d55aeadd775b524153"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaNescafe02.o3d",
+          "sha256": "409845290d4c7d2866db85cb4c304d5d57aaf2211d0a0d4fe7d724c7e7e6e3c7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaNescafe02.dds",
+          "sha256": "e99c99f3d16d41c5fdccbe904ae0fe8bc772a82a201985c2e23f10d8ed0bffcf"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE03",
+      "key": "ride/boa/nescafe03",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5038,
+      "v21_id": 30146,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaNescafe03.dds",
+          "sha256": "57e6376016ffb2e5304600e7d8cb418a4e792e61d7a8b001352e098b2f7b4dc2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaNescafe03.o3d",
+          "sha256": "8b2671cd89045c76784a7f75ae8645df5d642358f0ea060165920013995350b2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaNescafe03.dds",
+          "sha256": "9a18aaee47c57809c6a53a103509a5536d55b30baf626fac5c84039fd2485b65"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_AERO",
+      "key": "ride/bor/aero",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1414,
+      "v21_id": 5102,
+      "original_id": 5102,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_ANGEL",
+      "key": "ride/bor/angel",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4490,
+      "v21_id": 26533,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaAngelFlyff.dds",
+          "sha256": "b5702a8c233994216adb5d5f2324d0492025e17137bd1f8c1837a06afc0ebb30"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaAngelFlyff.o3d",
+          "sha256": "41f654fc46333477493dfc1975ab06c7f4e37e7d21145a97c7ea0a8ca07f6941"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaAngelFlyff.dds",
+          "sha256": "d2521b135b724ec2ec0798f3fc3dadcf00e89c147675abb7dfec916e55fdad11"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_BORED_2015",
+      "key": "ride/bor/bored/2015",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24554,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_BUDDY",
+      "key": "ride/bor/buddy",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4491,
+      "v21_id": 26534,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaBuddyFlyff.dds",
+          "sha256": "a661a6660f840fbf784f33a9e9177bf5af723a4fd0bae816f5541f291d3a6241"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaBuddyFlyff.o3d",
+          "sha256": "19d2b04f7062419f5bc849f3962c083484bd898ae1502112150f5b81ad06fcf4"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaBuddyFlyff.dds",
+          "sha256": "665e5e6f22d30c8756f0acd6ef110a054ffbe949d8f681a699c013b15c94255a"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE00",
+      "key": "ride/bor/eveignice00",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1425,
+      "v21_id": 5804,
+      "original_id": 5804,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE01",
+      "key": "ride/bor/eveignice01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1426,
+      "v21_id": 5805,
+      "original_id": 5805,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE02",
+      "key": "ride/bor/eveignice02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1427,
+      "v21_id": 5806,
+      "original_id": 5806,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE03",
+      "key": "ride/bor/eveignice03",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1428,
+      "v21_id": 5807,
+      "original_id": 5807,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE04",
+      "key": "ride/bor/eveignice04",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1429,
+      "v21_id": 5808,
+      "original_id": 5808,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE05",
+      "key": "ride/bor/eveignice05",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1430,
+      "v21_id": 5809,
+      "original_id": 5809,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE06",
+      "key": "ride/bor/eveignice06",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1431,
+      "v21_id": 5810,
+      "original_id": 5810,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE07",
+      "key": "ride/bor/eveignice07",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1432,
+      "v21_id": 5811,
+      "original_id": 5811,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE08",
+      "key": "ride/bor/eveignice08",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1433,
+      "v21_id": 5812,
+      "original_id": 5812,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE09",
+      "key": "ride/bor/eveignice09",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1434,
+      "v21_id": 5813,
+      "original_id": 5813,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEIGNICE10",
+      "key": "ride/bor/eveignice10",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1435,
+      "v21_id": 5814,
+      "original_id": 5814,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEINSHOVER",
+      "key": "ride/bor/eveinshover",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1569,
+      "v21_id": 6315,
+      "original_id": 6315,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_EVEINSHOVER_S",
+      "key": "ride/bor/eveinshover/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5016,
+      "v21_id": 30123,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_Model/Texture/Item_RidRidBoaHover.dds"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYFF",
+      "key": "ride/bor/flyff",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4489,
+      "v21_id": 26532,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaFlyFlyff.dds",
+          "sha256": "29c51edc22a5268ff48343e31c9641e3d07a47db8df1294ee51af202f9a19c08"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaFlyFlyff.o3d",
+          "sha256": "f8c5f5a383faf41c9c847f0cfa688b7ab190f57231f227d4e7d9af6c910d4ba0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaFlyFlyff.dds",
+          "sha256": "edbc26164ff00a4761a82690ec8b75f4c9d1b5b4c7cacb4ce795448e525dc5a9"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYFFGER",
+      "key": "ride/bor/flyffger",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5258,
+      "v21_id": 20130,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidflyffger01.dds",
+          "sha256": "d320817ca4896d95f47548e7303c5e3f816848d8529ea9fca99a28f7fc7b2df4"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidflyffger01.o3d",
+          "sha256": "2a3152e6237f89efe187b5b4cf12e5114281bfe5391de5053512614a3c408d6d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidflyffger01.dds",
+          "sha256": "90126b2cc48840c31ac02e7cd3a8ddc4ac3d097b493c16899d1d8271d5d29207"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYFF_1",
+      "key": "ride/bor/flyff/1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4727,
+      "v21_id": 26788,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaFlyFlyff.dds",
+          "sha256": "29c51edc22a5268ff48343e31c9641e3d07a47db8df1294ee51af202f9a19c08"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaFlyFlyff.o3d",
+          "sha256": "f8c5f5a383faf41c9c847f0cfa688b7ab190f57231f227d4e7d9af6c910d4ba0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaFlyFlyff.dds",
+          "sha256": "edbc26164ff00a4761a82690ec8b75f4c9d1b5b4c7cacb4ce795448e525dc5a9"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYSWORD",
+      "key": "ride/bor/flysword",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1424,
+      "v21_id": 5803,
+      "original_id": 5803,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYSWORD_1",
+      "key": "ride/bor/flysword/1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1439,
+      "v21_id": 5818,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_SysEveFlysword.DDS",
+          "sha256": "853abb4ce986e9bcd68cb17dab79724b6ef71b21bcadc59d49a0ce48ea70f1a1"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_SysEveFlysword.o3d",
+          "sha256": "7d1437ab1481c540d8a85587b23505e96dec2156c49718ed93f3d5e15190ff11"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_SysEveFlysword.dds",
+          "sha256": "370137ae0ea58c870bb317303e2d1a9e5bbc2a39a3b04b4f4aadc0971ae1803c"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYSWORD_JP",
+      "key": "ride/bor/flysword/jp",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11408,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYSWORD_S",
+      "key": "ride/bor/flysword/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5019,
+      "v21_id": 30126,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_SysEveFlysword.DDS",
+          "sha256": "853abb4ce986e9bcd68cb17dab79724b6ef71b21bcadc59d49a0ce48ea70f1a1"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_SysEveFlysword.o3d",
+          "sha256": "7d1437ab1481c540d8a85587b23505e96dec2156c49718ed93f3d5e15190ff11"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_SysEveFlysword.dds",
+          "sha256": "370137ae0ea58c870bb317303e2d1a9e5bbc2a39a3b04b4f4aadc0971ae1803c"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FPLANET",
+      "key": "ride/bor/fplanet",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4209,
+      "v21_id": 26100,
+      "original_id": 26100,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_HOVER",
+      "key": "ride/bor/hover",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1413,
+      "v21_id": 5101,
+      "original_id": 5101,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_IGNICE",
+      "key": "ride/bor/ignice",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1416,
+      "v21_id": 5104,
+      "original_id": 5104,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_JLADOLF",
+      "key": "ride/bor/jladolf",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1423,
+      "v21_id": 5802,
+      "original_id": 5802,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_JLADOLF_2020",
+      "key": "ride/bor/jladolf/2020",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29461,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_JLADOLF_PH",
+      "key": "ride/bor/jladolf/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27686,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_JLADOLF_PH_1",
+      "key": "ride/bor/jladolf/ph/1",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27700,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_JLADOLF_S",
+      "key": "ride/bor/jladolf/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5018,
+      "v21_id": 30125,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_Model/Texture/Item_SysEveSled.dds"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_LADOLF",
+      "key": "ride/bor/ladolf",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1422,
+      "v21_id": 5801,
+      "original_id": 5801,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_LADOLF_S",
+      "key": "ride/bor/ladolf/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5017,
+      "v21_id": 30124,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_Model/Texture/Item_SysEveSled.dds"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_MAGICCARPET",
+      "key": "ride/bor/magiccarpet",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 2735,
+      "v21_id": 16320,
+      "original_id": 16320,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_MAGICCARPET_S",
+      "key": "ride/bor/magiccarpet/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5022,
+      "v21_id": 30129,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiCarpet.dds",
+          "sha256": "761186fe6138d2ac9dc57024bd1b174e27f0e38d1a490e8201c98a98056a721f"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiCarpet.o3d",
+          "sha256": "5bba9d6d9de42a0c2ce3eadcd7c25bf146717ec85e3f209880cb80f85642538e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiCarpet.dds",
+          "sha256": "b23943a58a5b90fda9ea4cfbe5483c695ff085bffd0ccbd2c454fa6a6607b958"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_MAGICCARPET_TH",
+      "key": "ride/bor/magiccarpet/th",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27043,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_OMGCAMELEON01",
+      "key": "ride/bor/omgcameleon01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6765,
+      "v21_id": 23721,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_BOARD",
+        "model_mapping": "\t\t\"RidRidAniCameleon01\"    II_RID_RID_BOR_OMGCAMELEON01\t\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1",
+        "icon": "item_RidRidAniCameleon01.dds",
+        "assets": [
+          {
+            "relative": "Item/item_RidRidAniCameleon01.dds",
+            "sha256": "517af62c25b6a3511bf4443ffaec7d6107aa3f6084a59da0de1e90c4894100cb"
+          },
+          {
+            "relative": "Model/Item_RidRidAniCameleon01.o3d",
+            "sha256": "b7dc3333b10c6c25d027f47c49e4e18fe4ff4393a4d19e3b0a761e5c8675d821"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidAniCameleon01.dds",
+            "sha256": "72c766c32d1c35a8d9ddacab5f6669697c5b712b5bfa342ca20dda9ab84286a6"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "assets_installed_original": true,
+        "unresolved": [
+          "V15 133-field prop schema needs translation",
+          "V15 nLog→v5 bLog and motion/icon field mapping need native loader QA"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD",
+      "key": "ride/bor/ridingcloud",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1421,
+      "v21_id": 5800,
+      "original_id": 5800,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD02",
+      "key": "ride/bor/ridingcloud02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5006,
+      "v21_id": 30113,
+      "original_id": 30113,
+      "proposed_name_suffix": null,
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaRCloud02.dds",
+          "sha256": "d7017b20e155c2f1ab8156255783fd499d6e8680980ad49c97e7671d4822f4f2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaRCloud02.o3d",
+          "sha256": "9a8fbbc2e7a6e45f9fe49b8edc6930a6e970510d5539f804a258aa02911d7148"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaRCloud02.dds",
+          "sha256": "02bb9e687c00b647f64cb326b11c92f9b16fc86f4973aada2ac3366a6a818991"
+        }
+      ],
+      "blockers": [],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD03",
+      "key": "ride/bor/ridingcloud03",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5007,
+      "v21_id": 30114,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaRCloud03.dds",
+          "sha256": "a8741d9c49880bee99aa0d496de8107726f9e65abd8f8c690856b02b145de5bf"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaRCloud03.o3d",
+          "sha256": "a4df5530b15c844311b6b6116038199dbf5b34cec812baec4604fb08d590bda0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaRCloud03.dds",
+          "sha256": "9c4e7f93559443f8d715ca7c4c31ed521575071d26ad2f9655ccc4d03a0b53c0"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD03_TW",
+      "key": "ride/bor/ridingcloud03/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 28816,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD04",
+      "key": "ride/bor/ridingcloud04",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5010,
+      "v21_id": 30117,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaRCloud04.dds",
+          "sha256": "a57d7ef04af25850233bd42eeb41379caf1677aca3519af4296ae2e520cca873"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaRCloud04.o3d",
+          "sha256": "f66a9a71a3827d169c5e6fd85cae279c2ab38665437bf48c88dfea02abce16c5"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaRCloud04.dds",
+          "sha256": "4c42f2f05b7937d2e0f97676884235792a72efaa20b278158020ca0788db2979"
+        }
+      ],
+      "blockers": [
+        "v5_missing_sound_symbol:SND_ITEM_DROPDING1",
+        "native_projection_rejected_unresolved_v5_symbol"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": false
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD_1",
+      "key": "ride/bor/ridingcloud/1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1438,
+      "v21_id": 5817,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_Model/Texture/Item_RidRidBoaRCloud.dds"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD_PH",
+      "key": "ride/bor/ridingcloud/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27527,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD_S",
+      "key": "ride/bor/ridingcloud/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5015,
+      "v21_id": 30122,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_Model/Texture/Item_RidRidBoaRCloud.dds"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD_TW",
+      "key": "ride/bor/ridingcloud/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 28815,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SANTABOAT",
+      "key": "ride/bor/santaboat",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11624,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SHARK",
+      "key": "ride/bor/shark",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1444,
+      "v21_id": 5823,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaShark.dds",
+          "sha256": "37e17dbe874dad92e89395925a3fae8620b3bd3e097f358c13aa0e4f6bc44767"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaShark.o3d",
+          "sha256": "8276ffc9dfa9a8075a0a2d039b616b6c622fd74c4b097022d41a5f4be43fa520"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaShark.dds",
+          "sha256": "126ee838dc5dc701efec72678807be5b538eb13ab2196622514e6be4478c40f5"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SMILE",
+      "key": "ride/bor/smile",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1445,
+      "v21_id": 5824,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaSmile.dds",
+          "sha256": "d2b2ef074648566e8a5a42c2a01fdd8e1802da7e36a62255e3b3fefe9a5ce8b7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaSmile.o3d",
+          "sha256": "fa75cbb4edf2846ea672aa18fd3aec573d47338ba2f127b9ed4b4d8094e17fb0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaSmile.dds",
+          "sha256": "ccb65a13de685eeb866e64adccfaad34086650b2295dd3a118cb60c30c852511"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SNOWBOARD",
+      "key": "ride/bor/snowboard",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 2734,
+      "v21_id": 16319,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaSnow.dds",
+          "sha256": "f855eb972d3d499ea0353ed8314c7c1ded41c0144687cef808f08f944ae0f22e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaSnow.o3d",
+          "sha256": "dd850b7fcaacba880eb0c9c476fe3c49fade8254d4dcd0339d4a1a74d156036c"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaSnow.dds",
+          "sha256": "ef0fd957786af74cff2fefbd67c8e76f0826f66ccc7e3374c56c26a2ae3445e6"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SNOWBOARD_S",
+      "key": "ride/bor/snowboard/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5021,
+      "v21_id": 30128,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaSnow.dds",
+          "sha256": "f855eb972d3d499ea0353ed8314c7c1ded41c0144687cef808f08f944ae0f22e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaSnow.o3d",
+          "sha256": "dd850b7fcaacba880eb0c9c476fe3c49fade8254d4dcd0339d4a1a74d156036c"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaSnow.dds",
+          "sha256": "ef0fd957786af74cff2fefbd67c8e76f0826f66ccc7e3374c56c26a2ae3445e6"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SUPERCAMELEON_2015",
+      "key": "ride/bor/supercameleon/2015",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24574,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER",
+      "key": "ride/bor/tiger",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1417,
+      "v21_id": 5105,
+      "original_id": 5105,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER_1",
+      "key": "ride/bor/tiger/1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1418,
+      "v21_id": 5106,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaTiger.dds",
+          "sha256": "b9d7cbb063669c7f874f6efab8e896264dc713f8aa9269ad4e1d52265002b295"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaTiger.o3d",
+          "sha256": "bab76203e53a285cf4f34438e5e638712817f39fcb64cde5bfa18f53974691af"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaTiger.dds",
+          "sha256": "831b710d0d7b67229cca82b716c2e3a55f6f8b838e7f78ce67f21716a89fce9e"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"1\"}"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER_2022",
+      "key": "ride/bor/tiger/2022",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 12050,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER_S",
+      "key": "ride/bor/tiger/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5013,
+      "v21_id": 30120,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidBoaTiger.dds",
+          "sha256": "b9d7cbb063669c7f874f6efab8e896264dc713f8aa9269ad4e1d52265002b295"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBoaTiger.o3d",
+          "sha256": "bab76203e53a285cf4f34438e5e638712817f39fcb64cde5bfa18f53974691af"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBoaTiger.dds",
+          "sha256": "831b710d0d7b67229cca82b716c2e3a55f6f8b838e7f78ce67f21716a89fce9e"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_BOARD",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER_TW",
+      "key": "ride/bor/tiger/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 28817,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_BOR_WILDUCK",
+      "key": "ride/bor/wilduck",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1415,
+      "v21_id": 5103,
+      "original_id": 5103,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_BOARD"
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_BRONZE",
+      "key": "ride/fwcvictorywing/bronze",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24213,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_BRONZE_TW",
+      "key": "ride/fwcvictorywing/bronze/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11540,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_CLOAK",
+      "key": "ride/fwcvictorywing/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29782,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_GOLD",
+      "key": "ride/fwcvictorywing/gold",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24211,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_GOLD_TW",
+      "key": "ride/fwcvictorywing/gold/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11538,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_SILVER",
+      "key": "ride/fwcvictorywing/silver",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24212,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_FWCVICTORYWING_SILVER_TW",
+      "key": "ride/fwcvictorywing/silver/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11539,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_REDCADILAC",
+      "key": "ride/redcadilac",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27665,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE",
+      "key": "ride/sti/bike",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1411,
+      "v21_id": 5004,
+      "original_id": 5004,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE1",
+      "key": "ride/sti/bike1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1412,
+      "v21_id": 5005,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiBike01.dds",
+          "sha256": "dbb317ab4fac695f58990fed8787254b63b6546d75611a79301834c496ab0611"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike01.o3d",
+          "sha256": "18a702f66f907cbfaf9f0240cd99dec079e5fcc9c6f2e5132e30a8f2c61f6ce0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike01.dds",
+          "sha256": "c48711d522b79c851ea638c3821fc7d6669117b42b9bd2dc1d021f1411cd261d"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE1_JP",
+      "key": "ride/sti/bike1/jp",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11407,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE2",
+      "key": "ride/sti/bike2",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1420,
+      "v21_id": 5201,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiBike2.dds",
+          "sha256": "85976cda45c0864963d886f91e623a22666f87fe90de7b173350e5e1b81ba14e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike02.o3d",
+          "sha256": "b88c30f57f1670ae9e1d987d185509af5a30a096d64d750420cd7b84b7b75742"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike02.dds",
+          "sha256": "977708ad729aa315fa45bfc2621fec5a3eb9a56321f55049020dcdc2ed4f8313"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE2_PH",
+      "key": "ride/sti/bike2/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27526,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE2_S",
+      "key": "ride/sti/bike2/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5012,
+      "v21_id": 30119,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiBike2.dds",
+          "sha256": "85976cda45c0864963d886f91e623a22666f87fe90de7b173350e5e1b81ba14e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike02.o3d",
+          "sha256": "b88c30f57f1670ae9e1d987d185509af5a30a096d64d750420cd7b84b7b75742"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike02.dds",
+          "sha256": "977708ad729aa315fa45bfc2621fec5a3eb9a56321f55049020dcdc2ed4f8313"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE3",
+      "key": "ride/sti/bike3",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4546,
+      "v21_id": 26588,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike03.dds",
+          "sha256": "05ab8de3ecd930146eed3e93103c6553356bc21ac958145af58eaac426ece800"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike03.o3d",
+          "sha256": "5d4fa327abeac1c35c9cf187c15d752573b42bd34852e0ecf4ee3ecc4ffadbe2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike03.dds",
+          "sha256": "11484aaea881608dee563ef1a2d737ed5f848c5afd40d8d1768814703a84aaae"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE4",
+      "key": "ride/sti/bike4",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4547,
+      "v21_id": 26589,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike04.dds",
+          "sha256": "8b47fe9bad4502ecce8e5d0400199a39fc3890c9c8ce292419b678c352a0431c"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike04.o3d",
+          "sha256": "a155aec18da5bf270a3172d607391a63da510e88e26a35b795597d8d4f129ff2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike04.dds",
+          "sha256": "1246b9b1f46942ba9e7101703fc8a04eead2c675ff8335c149b9f2f8bb865877"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE4_MERGE",
+      "key": "ride/sti/bike4/merge",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11031,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE4_N",
+      "key": "ride/sti/bike4/n",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10892,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE5",
+      "key": "ride/sti/bike5",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4548,
+      "v21_id": 26590,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike05.dds",
+          "sha256": "0b95c5e4024025ecf09bbd9456d3c1b2fde2dbd7ae4abd3c148422f9be76804a"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike05.o3d",
+          "sha256": "59f9337b4ed2897e6047e256400de9afafc30a686af1241d713dfcd2ee29c06b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike05.dds",
+          "sha256": "c7e02ee8d07d942f20ae37d6b73403d41b2f82a152c0913352295f8ae8b5a77f"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE6",
+      "key": "ride/sti/bike6",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4549,
+      "v21_id": 26591,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike06.dds",
+          "sha256": "7120a052294b0fc16cf6c47fd951c69b8dccf48c4f57a41118ee9fc80c22e08f"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike06.o3d",
+          "sha256": "ab6c0d7041c0c83559b7a1d538317f65a459af8709ba2db71ce06ea77c713be1"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike06.dds",
+          "sha256": "3f018dc8906dec518421f6ad4e212e08ead4b910441d067020e26b8491020644"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE6_BIND",
+      "key": "ride/sti/bike6/bind",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11107,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE7",
+      "key": "ride/sti/bike7",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4550,
+      "v21_id": 26592,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike07.dds",
+          "sha256": "12dab57e070e2f6093e0a0fd3ec0009baa2ef6787998efd7c279b3e23a3e7374"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike07.o3d",
+          "sha256": "de03cd2c1a6993bdca6bffe0ac09a7cde3a6e6896fc9b44acf0b950a1850955d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike07.dds",
+          "sha256": "0b47339cc8ceecc3c886a32162b728949cb05c408d76015dab76d5c3cdfb74c4"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE7_BIND",
+      "key": "ride/sti/bike7/bind",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11108,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE8",
+      "key": "ride/sti/bike8",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4551,
+      "v21_id": 26593,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiBike08.dds",
+          "sha256": "d2aaba33af752855f27264da68f6fa3dd2aa692724f495b344f408018b3957d5"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike08.o3d",
+          "sha256": "189f4d7caa1cb68e0933fda9d7ebcc4873c86c114a7ec50f2f825e9de4c6dc86"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike08.dds",
+          "sha256": "c3ff4e11246c3075a45b477b0cb95417d3ed1722ad49b2c4f84bf9036b968505"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE8_BIND",
+      "key": "ride/sti/bike8/bind",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11109,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKELECT",
+      "key": "ride/sti/bikelect",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 2563,
+      "v21_id": 15169,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidBikelect.dds",
+          "sha256": "67260c5bcb3174767521b4263dac49a3686035453db49a751626750ada193e2d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidBikelect.o3d",
+          "sha256": "81bb100820fe8cad7cb4c9794430e4f441beffc60538c1b852b2807d0906b522"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidBikelect.dds",
+          "sha256": "48152c54d5e1177a61e032e98a45c56b67f7c20bb73f989033108bb6d2a15f15"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE_JP",
+      "key": "ride/sti/bike/jp",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11406,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE_S",
+      "key": "ride/sti/bike/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5011,
+      "v21_id": 30118,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiBike1.dds",
+          "sha256": "663cd201a13d861aa3abe2ce2a30290d6eefed29553a1c1ea0d44d149ca068b7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiBike.o3d",
+          "sha256": "937e89257b055cfd07514607124048255c0fedc3531a18d8ddf31bff7971e6bf"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiBike.dds",
+          "sha256": "38c918562e52463837fa9efb992f90f1972db16dca8ca5100459acff37596c40"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_BRUSH",
+      "key": "ride/sti/brush",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11766,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_BRUSH_TW",
+      "key": "ride/sti/brush/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10893,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_CARFIRE",
+      "key": "ride/sti/carfire",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 2562,
+      "v21_id": 15168,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidCarfire.dds",
+          "sha256": "2897cc70ab3aaa56e145f3205156f3b16bc543d49b404e11d37c0814c2b24abb"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidCarfire.o3d",
+          "sha256": "171e2bfde0da8fbb7b2f55574b10a00e400834f327d0096851c83cded5f8d392"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidCarfire.dds",
+          "sha256": "00e67380c7dea149ee28047134d3fd04477374c7264b6c5d164fded2ebf1fd80"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_CAR"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_CAR"
+    },
+    {
+      "symbol": "II_RID_RID_STI_CARFIRE_BLUE",
+      "key": "ride/sti/carfire/blue",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29114,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_CARFIRE_RED",
+      "key": "ride/sti/carfire/red",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29115,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_CARFIRE_WHITE",
+      "key": "ride/sti/carfire/white",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29116,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_DRAGON",
+      "key": "ride/sti/dragon",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1436,
+      "v21_id": 5815,
+      "original_id": 5815,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_DRAGON_JP",
+      "key": "ride/sti/dragon/jp",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11409,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_DRAGON_S",
+      "key": "ride/sti/dragon/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5020,
+      "v21_id": 30127,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidStiDragon.dds",
+          "sha256": "cdcb15f45c00eae63af79512e2dbb2e0a912cadf98cf0d6bfaf406c713679fe8"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiDragon.o3d",
+          "sha256": "3371229e1c3089df33493eaf4e2753b93ed4f555c92e953c885a2e283db80db2"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiDragon.dds",
+          "sha256": "6a0b6fbc2b7d099767780de904d2772bb12aef97e4646fd2e2785ff61256f93f"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_FLICKER",
+      "key": "ride/sti/flicker",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1409,
+      "v21_id": 5002,
+      "original_id": 5002,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_HARLYBIKE",
+      "key": "ride/sti/harlybike",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6501,
+      "v21_id": 23425,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_STICK",
+        "model_mapping": "     \"RidRidRSBike01\"\t\tII_RID_RID_STI_HARLYBIKE\t\t\t   MODELTYPE_ANIMATED_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1",
+        "icon": "Itm_RidRidRSBike01_32.dds",
+        "assets": [
+          {
+            "relative": "Item/Itm_RidRidRSBike01_32.dds",
+            "sha256": "644be1ae8b2923821397d4bc3f4eac103c787466ec4c219eddb0eaff80978137"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01.chr",
+            "sha256": "46f5acd6ce7233c9585c502254ea358716fe046468a198d2bb141a986ed82046"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01.o3d",
+            "sha256": "d1f120897fcb486f9b8cd1a649a6aefdf6d3477109090179332d17a01c71c27e"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01_LTurn.ani",
+            "sha256": "e8bb25ec4dd6586b10526e3685671f3af969256ba6c7f225a46052125ae16baf"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01_RTurn.ani",
+            "sha256": "637ecd5330d8e2b58528248ba3a564104dac4ad2ab6e19bf123d8c1d218a8f86"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01_stand.ani",
+            "sha256": "0013c0330f045de1e75b0bdc985dbc7c0a450f9eeb18c73920436fab1733c473"
+          },
+          {
+            "relative": "Model/Item_RidRidRSBike01_walk.ani",
+            "sha256": "047e76b0d9b10029cf45385292dfd1d3cb1b90ff2da7c471612fa80da161ee0d"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidRSBike01.dds",
+            "sha256": "d92039d91e10da973c04ca95b9cbbd682a5c3d90b2094b4b9bd0ecfafd8f4197"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "assets_installed_original": true,
+        "unresolved": [
+          "V15 133-field prop schema needs translation",
+          "V15 nLog→v5 bLog and motion/icon field mapping need native loader QA"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_STI_HARLYBIKE_5DAY",
+      "key": "ride/sti/harlybike/5day",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10528,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_HARLYBIKE_BLUE",
+      "key": "ride/sti/harlybike/blue",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27269,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_KESTREL",
+      "key": "ride/sti/kestrel",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1408,
+      "v21_id": 5001,
+      "original_id": 5001,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_MAGIC",
+      "key": "ride/sti/magic",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1407,
+      "v21_id": 5000,
+      "original_id": 5000,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_MAGIC01",
+      "key": "ride/sti/magic01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 4471,
+      "v21_id": 26514,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiMagic.dds",
+          "sha256": "4efa6940efd0c5c623666fe7cf741b810566c7fbd75a802ccc271352545e1821"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiMagic.o3d",
+          "sha256": "8fd403026f9f65d74453d4ed8ccb366f8e23fd8656ea79ebe7da13668c26d28a"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiMagic.dds",
+          "sha256": "ea457a732fc5faa01281d2bf32f109469b792fd1fb48ad6693c0c2c71a033605"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_MAJESTYBIKE",
+      "key": "ride/sti/majestybike",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1437,
+      "v21_id": 5816,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiMajestyBike.dds",
+          "sha256": "18a81ae1f7e12ab8a0608729b3c819d613e51866e6da08662079bcbdefa2cb3b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiKingBike.o3d",
+          "sha256": "b5ba23e7c22d1939e8f197ae8abe8a2c247b72c8a7d788d20e8a69fb5ad3045e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiKingBike.dds",
+          "sha256": "958936f4c757eeb211422420faf293b5d6dd3b2db00380ea11c44e435638387c"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_NESCAFE01",
+      "key": "ride/sti/nescafe01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5039,
+      "v21_id": 30147,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiNescafe01.dds",
+          "sha256": "9afc545ce4f22bf5b12f518bfac9e212eb6f6c9be4cb2e1090cf1841b1a2ad4b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiNescafe01.o3d",
+          "sha256": "3c1b2cd924ff2bff9a9d38267d125dbc6530e8636351728c33609a5ee2b9a6d6"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiNescafe01.dds",
+          "sha256": "a72be6c6d5a3d1f55a135812083c4d1c4f67bb8ffcfcb91ced0ec0f308805079"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_PROJAN",
+      "key": "ride/sti/projan",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1410,
+      "v21_id": 5003,
+      "original_id": 5003,
+      "proposed_name_suffix": null,
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "asset_audit_missing"
+      ],
+      "status": "already_in_original",
+      "donor_item_kind": "IK3_STICK"
+    },
+    {
+      "symbol": "II_RID_RID_STI_SPEEDMAGIC",
+      "key": "ride/sti/speedmagic",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24239,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_WINGPROANGEL",
+      "key": "ride/sti/wingproangel",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5880,
+      "v21_id": 20781,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinFeather01.dds",
+          "sha256": "43dbe1429b0870e72ef278fd4fb5e3509931ab2bebe71bc80ccbf1cfb802a276"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinProangel01.o3d",
+          "sha256": "5fbdfb63e9d757cc2f5fdf852abad5d8211fa6713e14ee00e8196c1376d6594e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinProangel01.dds",
+          "sha256": "368baa50c0f1d5961935faf8542c7317a28d296bda02f7ba897e7a1be6f60e26"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_STI_WINGPROANGEL07",
+      "key": "ride/sti/wingproangel07",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6331,
+      "v21_id": 23246,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_WING",
+        "model_mapping": "\t\"RidRidWinProangel01\"\t   II_RID_RID_STI_WINGPROANGEL07\t\t\tMODELTYPE_ANIMATED_MESH \"\" 0 MD_FAR 0 1.0f 0 1 ATEX_NONE 1",
+        "icon": "Itm_RidRidWinFeather01.dds",
+        "assets": [
+          {
+            "relative": "Item/Itm_RidRidWinFeather01.dds",
+            "sha256": "43dbe1429b0870e72ef278fd4fb5e3509931ab2bebe71bc80ccbf1cfb802a276"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProangel01.chr",
+            "sha256": "9d047384a0b2dbc9a31afba98a6ae1831c16b48f722f92ca1a89afd57062faf4"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProangel01.o3d",
+            "sha256": "5fbdfb63e9d757cc2f5fdf852abad5d8211fa6713e14ee00e8196c1376d6594e"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProangel01_stand.ani",
+            "sha256": "bf96f00a18c083ce0a3502097db8c83e6b3cbb1c43766fcca266c4f3d7116421"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProangel01_walk.ani",
+            "sha256": "043007ed30c071774027e9418981272162c50b65c3b6841fb97c1df37c7adb02"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidWinProangel01.dds",
+            "sha256": "368baa50c0f1d5961935faf8542c7317a28d296bda02f7ba897e7a1be6f60e26"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "unresolved": [
+          "IK3_WING unsupported by Original",
+          "V15 133-field prop schema needs translation"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_STI_WINGPRODEVIL",
+      "key": "ride/sti/wingprodevil",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5881,
+      "v21_id": 20782,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinFeather02.dds",
+          "sha256": "f92ccfbf3aee952d9662ec7c8fcb643dd8d200acbcb48e5b181d9194577b1d2d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinProdevil01.o3d",
+          "sha256": "3da8e1be0e97e31bd0285bfcc7a17f2013f839ca83b15e8e65bff9242bab807b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinProdevil01.dds",
+          "sha256": "d867717a1128805d6c186d7352778f35c5e34201feab09a1574ef1d7b166b4ba"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_STI_WINGPRODEVIL07",
+      "key": "ride/sti/wingprodevil07",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6332,
+      "v21_id": 23247,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_WING",
+        "model_mapping": "\t\"RidRidWinProdevil01\"\t   II_RID_RID_STI_WINGPRODEVIL07\t\t\tMODELTYPE_ANIMATED_MESH \"\" 0 MD_FAR 0 1.0f 0 1 ATEX_NONE 1",
+        "icon": "Itm_RidRidWinFeather02.dds",
+        "assets": [
+          {
+            "relative": "Item/Itm_RidRidWinFeather02.dds",
+            "sha256": "f92ccfbf3aee952d9662ec7c8fcb643dd8d200acbcb48e5b181d9194577b1d2d"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProdevil01.chr",
+            "sha256": "cba274017ce0310228ef5d9f1924d16a1a1f96366a4f028b435b8da4bffbc26a"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProdevil01.o3d",
+            "sha256": "3da8e1be0e97e31bd0285bfcc7a17f2013f839ca83b15e8e65bff9242bab807b"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProdevil01_stand.ani",
+            "sha256": "db756b0b1fe1e989274f5af97309c7a3039d4b08b6df3d69d55cf24697dddf35"
+          },
+          {
+            "relative": "Model/Item_RidRidWinProdevil01_walk.ani",
+            "sha256": "80c1a846e5acd51b73d6a12a8106773feb142b1e1c23ecbd06b174e4fff03182"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidWinProdevil01.dds",
+            "sha256": "d867717a1128805d6c186d7352778f35c5e34201feab09a1574ef1d7b166b4ba"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "unresolved": [
+          "IK3_WING unsupported by Original",
+          "V15 133-field prop schema needs translation"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_STI_WINGPRODEVIL_CLOAK",
+      "key": "ride/sti/wingprodevil/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29238,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE",
+      "key": "ride/sti/woodhorse",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1419,
+      "v21_id": 5200,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiWoodHorse.dds",
+          "sha256": "91ec4025f9ad11f25ebfb6fab9a90d60b1fd63647f90b07f98a81176f2b282ea"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiWoodenhorse.o3d",
+          "sha256": "c63186570aa05db26b0f75603f1f903fcd911d8eb5b434282d735d967adc1d78"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiWoodenhorse.dds",
+          "sha256": "c05301e9be109730a9dda2f0fc349157a8d29af0f0be635fcbfc2cfe9ad7a5c3"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE1",
+      "key": "ride/sti/woodhorse1",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25094,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE1_S",
+      "key": "ride/sti/woodhorse1/s",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25093,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE1_S_2020",
+      "key": "ride/sti/woodhorse1/s/2020",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29080,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE_S",
+      "key": "ride/sti/woodhorse/s",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5014,
+      "v21_id": 30121,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\itm_RidRidStiWoodHorse.dds",
+          "sha256": "91ec4025f9ad11f25ebfb6fab9a90d60b1fd63647f90b07f98a81176f2b282ea"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidStiWoodenhorse.o3d",
+          "sha256": "c63186570aa05db26b0f75603f1f903fcd911d8eb5b434282d735d967adc1d78"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidStiWoodenhorse.dds",
+          "sha256": "c05301e9be109730a9dda2f0fc349157a8d29af0f0be635fcbfc2cfe9ad7a5c3"
+        }
+      ],
+      "blockers": [],
+      "status": "built_pending_gameplay",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_STICK",
+      "installed_in_original_loose_resources": true,
+      "corejson_native_parity_passed": true
+    },
+    {
+      "symbol": "II_RID_RID_VICTORYWING_BLACK_CLOAK",
+      "key": "ride/victorywing/black/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29479,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_VICTORYWING_BLACK_CLOAK_2",
+      "key": "ride/victorywing/black/cloak/2",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29480,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_VICTORYWING_BLACK_PH",
+      "key": "ride/victorywing/black/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 12827,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_VICTORYWING_GOLD_CLOAK",
+      "key": "ride/victorywing/gold/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29457,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_VICTORYWING_GOLD_CLOAK_TW",
+      "key": "ride/victorywing/gold/cloak/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10779,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_ANGEL01",
+      "key": "ride/win/angel01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1442,
+      "v21_id": 5821,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinAngel01.dds",
+          "sha256": "c8b92566b9cfe59f95bb939e819b04e2102f3bbe81b76c662dd6ca84bbad1677"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinAngel01.o3d",
+          "sha256": "058ae9fac8a7d2d5fccb8e8d0f8742556f867a2f590a9090ab1a66c6c4dea3d9"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinAngel01.dds",
+          "sha256": "2f94bdb0925e0350bea4c4c4f92a016864632e4a61b11a0aee1bd48bf0ce5227"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_ANGEL01_CLOAK",
+      "key": "ride/win/angel01/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10654,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_ANGEL01_PH",
+      "key": "ride/win/angel01/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25790,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_ANGEL01_TW",
+      "key": "ride/win/angel01/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27932,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_ANGEL02",
+      "key": "ride/win/angel02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5231,
+      "v21_id": 20103,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinAngel01.dds",
+          "sha256": "c8b92566b9cfe59f95bb939e819b04e2102f3bbe81b76c662dd6ca84bbad1677"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinAngel02.o3d",
+          "sha256": "da0b8d0e8689aff0d0a0c06d9ba9d17ecaae65ade7a53640add9b777ddf1eb83"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinAngel02.dds",
+          "sha256": "8cdce5c8f8234531f0b6ffeaf9dfd32cb043509164baf00d1f89a05a88b80671"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY01",
+      "key": "ride/win/butterfly01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5253,
+      "v21_id": 20125,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidButterPeaCock01.dds",
+          "sha256": "63c2f855b58e283cd982324336308dc8c84c5baa3fdbec3f8dbf66ef59f3771e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidButterPeaCock01.o3d",
+          "sha256": "5284d9d57a979c91b2dd71e8a31d041e4602f14b293b793bb436c3817b022cb7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidButterPeaCock01.dds",
+          "sha256": "38fed7fd297ab80116eed5f2f2a8dfbf1070c76256ed280fd6fcc264889d2c54"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY01_PH",
+      "key": "ride/win/butterfly01/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25791,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY02",
+      "key": "ride/win/butterfly02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5254,
+      "v21_id": 20126,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidButterBuJun01.dds",
+          "sha256": "53b25d26659d5408ee043389e7dbcb9b1fdf8bfb6af7d20862c3c3c6c229418a"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidButterBuJun01.o3d",
+          "sha256": "6f45ae5e6fba9701cde9b9b2aaf1ce68a6030f612acd2c4aaed1fc90bad309e5"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidButterBuJun01.dds",
+          "sha256": "25f657ee8c51a4ced965ca8d77305eb7f2a0cc91e82a2439a8c2c22bc0955c00"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY02_TH",
+      "key": "ride/win/butterfly02/th",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27040,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY02_TH_30",
+      "key": "ride/win/butterfly02/th/30",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27050,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY03",
+      "key": "ride/win/butterfly03",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5255,
+      "v21_id": 20127,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidButterMolPo01.dds",
+          "sha256": "6b1bdc1c9f4807faec70ebbbcb11a054aa15bf0de835f8fd7b4cfabb97acbd35"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidButterMolPo01.o3d",
+          "sha256": "2492863161fb174f74451ab580fa4a836835b13d992606912c41aab71d3f86bd"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidButterMolPo01.dds",
+          "sha256": "2c907a6016ab3839ea20c3e3021fc30b6d32b60df5c71464a788cbf189a75561"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY03_PRINCESS",
+      "key": "ride/win/butterfly03/princess",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29823,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY03_PRINCESS_EU",
+      "key": "ride/win/butterfly03/princess/eu",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29852,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY04",
+      "key": "ride/win/butterfly04",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5256,
+      "v21_id": 20128,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidButterTrans01.dds",
+          "sha256": "11b9e8f6f4979407b2a840c9d826aaff6b815dccf2574b7213f0279d8cafcc1f"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidButterTrans01.o3d",
+          "sha256": "be15207c1ae934044222ed942950d3123b4d60c43b84615a5bfe65c3ffb2e4b7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidButterTrans01.dds",
+          "sha256": "43a72e0afaf214c832920875a0147d6fb857bcdc59533caa3b4b035a84a990d1"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY05",
+      "key": "ride/win/butterfly05",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5257,
+      "v21_id": 20129,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidDragonfly01.dds",
+          "sha256": "c3c3f03add418b02583f25fe4cc1d22ed0c1e469bd3c6807c2fd8f4a5045e1de"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidDragonfly01.o3d",
+          "sha256": "ccc57d58dc202737100bd9765d69674704d5378e7ff7f9527418907fca997faa"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidDragonfly01.dds",
+          "sha256": "ed250305a32d1ad24b7e13931311f099820497d3b24239caae4791133bbc8be4"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY05_1",
+      "key": "ride/win/butterfly05/1",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 6842,
+      "v21_id": 23804,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null,
+      "v15_fallback": {
+        "prop_row_found": true,
+        "schema_fields": 133,
+        "item_kind": "IK3_WING",
+        "model_mapping": "\t\t\"RidRidDragonfly01\"\t\tII_RID_RID_WIN_BUTTERFLY05_1\tMODELTYPE_ANIMATED_MESH \"\" 0 MD_FAR 0 1.0f 0 1 ATEX_NONE 1",
+        "icon": "Itm_RidRidDragonfly01.dds",
+        "assets": [
+          {
+            "relative": "Item/Itm_RidRidDragonfly01.dds",
+            "sha256": "c3c3f03add418b02583f25fe4cc1d22ed0c1e469bd3c6807c2fd8f4a5045e1de"
+          },
+          {
+            "relative": "Model/Item_RidRidDragonfly01.chr",
+            "sha256": "4c635fdf535a0462921c6f4d19e4ff613e6cf82c05f79971a37452fadc9f66eb"
+          },
+          {
+            "relative": "Model/Item_RidRidDragonfly01.o3d",
+            "sha256": "ccc57d58dc202737100bd9765d69674704d5378e7ff7f9527418907fca997faa"
+          },
+          {
+            "relative": "Model/Item_RidRidDragonfly01_stand.ani",
+            "sha256": "610d8c13e9bc2691f52bd2ca3aab88bdf3c31c80f93c1b8c2ec512dd698cf848"
+          },
+          {
+            "relative": "Model/Item_RidRidDragonfly01_walk.ani",
+            "sha256": "11debc2c140c25ae42d895587a87c0415533fa43ff35025f43c2f9193ff81562"
+          },
+          {
+            "relative": "Model/Texture/Item_RidRidDragonfly01.dds",
+            "sha256": "ed250305a32d1ad24b7e13931311f099820497d3b24239caae4791133bbc8be4"
+          }
+        ],
+        "source_version_suffix": "(v15)",
+        "requires_schema_translation": true,
+        "unresolved": [
+          "IK3_WING unsupported by Original",
+          "V15 133-field prop schema needs translation"
+        ]
+      }
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY_CLOAK_01",
+      "key": "ride/win/butterfly/cloak/01",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29780,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY_CLOAK_02",
+      "key": "ride/win/butterfly/cloak/02",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29781,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY_PRINCE",
+      "key": "ride/win/butterfly/prince",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29816,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_BUTTERFLY_PRINCE_EU",
+      "key": "ride/win/butterfly/prince/eu",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29845,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_DRAGON01",
+      "key": "ride/win/dragon01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5474,
+      "v21_id": 20346,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinDragon01.dds",
+          "sha256": "4b8b20e8b280fd57133d4e0ce623201461926eeae9e8b16afcb4ff15fe7d668a"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinDragon01.o3d",
+          "sha256": "c3463fedaef9e71fc1a9b2df30841bc62f343c129dd5010ede39b66fd879021b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinDragon01.dds",
+          "sha256": "b3133c79742f9036ee8f1155735e5611bdc272d17c278f25db3bfb5c2c8d1b4a"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_DRAGON01_NEWBIE",
+      "key": "ride/win/dragon01/newbie",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27997,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_EVEANGEL",
+      "key": "ride/win/eveangel",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5882,
+      "v21_id": 20783,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinAngel01.dds",
+          "sha256": "c8b92566b9cfe59f95bb939e819b04e2102f3bbe81b76c662dd6ca84bbad1677"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinAngel01.o3d",
+          "sha256": "058ae9fac8a7d2d5fccb8e8d0f8742556f867a2f590a9090ab1a66c6c4dea3d9"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinAngel01.dds",
+          "sha256": "2f94bdb0925e0350bea4c4c4f92a016864632e4a61b11a0aee1bd48bf0ce5227"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"9\"}",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_EVEBUTTERFLY01",
+      "key": "ride/win/evebutterfly01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5885,
+      "v21_id": 20786,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidButterPeaCock01.dds",
+          "sha256": "63c2f855b58e283cd982324336308dc8c84c5baa3fdbec3f8dbf66ef59f3771e"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidButterPeaCock01.o3d",
+          "sha256": "5284d9d57a979c91b2dd71e8a31d041e4602f14b293b793bb436c3817b022cb7"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidButterPeaCock01.dds",
+          "sha256": "38fed7fd297ab80116eed5f2f2a8dfbf1070c76256ed280fd6fcc264889d2c54"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"9\"}",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_EVEBUTTERFLY05",
+      "key": "ride/win/evebutterfly05",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5884,
+      "v21_id": 20785,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidDragonfly01.dds",
+          "sha256": "c3c3f03add418b02583f25fe4cc1d22ed0c1e469bd3c6807c2fd8f4a5045e1de"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidDragonfly01.o3d",
+          "sha256": "ccc57d58dc202737100bd9765d69674704d5378e7ff7f9527418907fca997faa"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidDragonfly01.dds",
+          "sha256": "ed250305a32d1ad24b7e13931311f099820497d3b24239caae4791133bbc8be4"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"9\"}",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_EVEDRAGON",
+      "key": "ride/win/evedragon",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5883,
+      "v21_id": 20784,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinDragon01.dds",
+          "sha256": "4b8b20e8b280fd57133d4e0ce623201461926eeae9e8b16afcb4ff15fe7d668a"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinDragon01.o3d",
+          "sha256": "c3463fedaef9e71fc1a9b2df30841bc62f343c129dd5010ede39b66fd879021b"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinDragon01.dds",
+          "sha256": "b3133c79742f9036ee8f1155735e5611bdc272d17c278f25db3bfb5c2c8d1b4a"
+        }
+      ],
+      "blockers": [
+        "schema:{\"field\": \"dwFlag\", \"value\": \"9\"}",
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER01",
+      "key": "ride/win/feather01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1440,
+      "v21_id": 5819,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinFeather01.dds",
+          "sha256": "43dbe1429b0870e72ef278fd4fb5e3509931ab2bebe71bc80ccbf1cfb802a276"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinFeather01.o3d",
+          "sha256": "b696bb0cc91de3b8ca9527562d3768ee97a233808393127be8f89b14ec1fcd32"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinFeather01.dds",
+          "sha256": "aca00a42a552e4b9cfcc8be83ca28202dfdb51398b1962934e870ad7a70f815e"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER01_TW",
+      "key": "ride/win/feather01/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 10780,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER02",
+      "key": "ride/win/feather02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1441,
+      "v21_id": 5820,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinFeather02.dds",
+          "sha256": "f92ccfbf3aee952d9662ec7c8fcb643dd8d200acbcb48e5b181d9194577b1d2d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinFeather02.o3d",
+          "sha256": "c6c69a82b35409c093341f67a7e34db525a24c80ddb955d13c2661c14e55648d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinFeather02.dds",
+          "sha256": "81799f98da5cddc27063ce2694a289fb7b9906904e80fec12c12ee7798c53c47"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER02_CLOAK",
+      "key": "ride/win/feather02/cloak",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 29357,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER02_TW",
+      "key": "ride/win/feather02/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27931,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FEATHER02_TW_NEW",
+      "key": "ride/win/feather02/tw/new",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 11251,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FPC",
+      "key": "ride/win/fpc",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25890,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FairieWingsB",
+      "key": "ride/win/fairiewingsb",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5828,
+      "v21_id": 20721,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinMSylvia01.dds",
+          "sha256": "af8f890b2229dcbd2dfd722e8bfe5fd40b1f67edb22d98ec9f7171aed6aba7b0"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinMSylvia01.o3d",
+          "sha256": "e7b13deaa6d0b37db323626fd95b72481b66d8c96077caa408c2e404c3e77647"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinMSylvia01.dds",
+          "sha256": "2f96a23bddf18851ac075b23bb27c3dc0ceabf95f8b2a10973c3d67ef809d5c4"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FairieWingsB_TW",
+      "key": "ride/win/fairiewingsb/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27929,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FairieWingsP",
+      "key": "ride/win/fairiewingsp",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5829,
+      "v21_id": 20722,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinFSylvia01.dds",
+          "sha256": "1517cad05a3e89458e411c8bef51baa2affa9d92c8c4093e27799b21cffb6a39"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinFSylvia01.o3d",
+          "sha256": "6039884022f38ae34e4d99790cdb63782f9ec07ea82651b1154845bac3b6f81d"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinFSylvia01.dds",
+          "sha256": "dd6d8f8103f06753e8d82dffde8923c50487d2e3db26e8fda88e5b8f1dcceee8"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_FairieWingsP_TW",
+      "key": "ride/win/fairiewingsp/tw",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27930,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_METEONYKER01",
+      "key": "ride/win/meteonyker01",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25105,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_METEONYKER01_PH",
+      "key": "ride/win/meteonyker01/ph",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27360,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_METEONYKER02",
+      "key": "ride/win/meteonyker02",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 25106,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_PROPHET01",
+      "key": "ride/win/prophet01",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 1443,
+      "v21_id": 5822,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinProphet01.dds",
+          "sha256": "770253a9dcb72e269d7983289f47608491e0669a190c054591d16f4148601151"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinProphet01.o3d",
+          "sha256": "81b2f262d91b7d9cd319f22b48276dcf5058d746504527d4ad5454b39301ebad"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinProphet01.dds",
+          "sha256": "3b3e182d2c1d2583fe79e30f77bfd1b2b6ab2c61c303c95bc52c5ddaf78fe5fc"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_PROPHET01_TH",
+      "key": "ride/win/prophet01/th",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27044,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_PROPHET02",
+      "key": "ride/win/prophet02",
+      "source_versions": [
+        "v15",
+        "v21"
+      ],
+      "v15_id": 5232,
+      "v21_id": 20104,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 3,
+      "assets": [
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Item\\Itm_RidRidWinProphet01.dds",
+          "sha256": "770253a9dcb72e269d7983289f47608491e0669a190c054591d16f4148601151"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Item_RidRidWinProphet02.o3d",
+          "sha256": "ed2e15b587b5c3768145020e7ae6469d71b846edde2b56561495c9be83507e36"
+        },
+        {
+          "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Client\\Model\\Texture\\Item_RidRidWinProphet02.dds",
+          "sha256": "0dc6b414493444e265608e3d5a760343104fdb03ea6f10c3695debcf8285728a"
+        }
+      ],
+      "blockers": [
+        "v5_missing_ride_item_kind_support:IK3_WING"
+      ],
+      "status": "blocked",
+      "assets_installed_original": true,
+      "donor_item_kind": "IK3_WING"
+    },
+    {
+      "symbol": "II_RID_RID_WIN_PROPHET02_TH",
+      "key": "ride/win/prophet02/th",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 27045,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    },
+    {
+      "symbol": "II_RID_RID_WIN_PROPHET03",
+      "key": "ride/win/prophet03",
+      "source_versions": [
+        "v21"
+      ],
+      "v15_id": null,
+      "v21_id": 24592,
+      "original_id": null,
+      "proposed_name_suffix": "(v21)",
+      "asset_count": 0,
+      "assets": [],
+      "blockers": [
+        "missing_prop_row"
+      ],
+      "status": "blocked",
+      "donor_item_kind": null
+    }
+  ],
+  "native_corejson_result": {
+    "item_rows": 3553,
+    "client_server_numeric_sha256": "01739f0a6af094fc7f552773b5655c45d58b7560f427211312a2b79ed0a37789"
+  }
+}

@@ -247,6 +247,7 @@ void CCommonCtrl::_ProcessWall( void )
 								pAttacker->m_nAtkCnt = 0;					// 타겟을 죽였으면 공격자의 어택카운트 클리어
 								pTarget->DoDie( pAttacker );				// pTarget 죽어라. 
 								pTarget->m_nHitPoint = 0;
+
 							}
 						}
 						m_nLife ++;		// 부딪힐때마다 카운트 올라감

@@ -2103,9 +2103,9 @@ BOOL TextCmd_RemoveBuff(CScanner& scanner)
     CUser* user=(CUser*)scanner.dwValue;
     scanner.GetToken();
     if (!scanner.Token[0]) {
-        user->AddText("ERROR /rb: use /rb self or /rb <player>."); return TRUE; }
+        user->AddText("ERROR /removebuff: use /removebuff self or /rb <player>."); return TRUE; }
     u_long target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
-    if (!target) { user->AddText("ERROR /rb: player not found."); return TRUE; }
+    if (!target) { user->AddText("ERROR /removebuff: player not found."); return TRUE; }
     g_DPCoreClient.SendGMRemoveBuff(user,target);
 #endif
     return TRUE;
@@ -2118,14 +2118,41 @@ BOOL TextCmd_RemoveBuffAll(CScanner& scanner)
 #endif
     return TRUE;
 }
+BOOL TextCmd_Rebuff(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    scanner.GetToken();
+    if (!scanner.Token[0]) {
+        user->AddText("ERROR /rb: use /rb self or /rb <online player>."); return TRUE; }
+    u_long target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
+    if (!target) { user->AddText("ERROR /rb: player not found."); return TRUE; }
+    scanner.GetToken();
+    if (scanner.tok!=FINISHED) { user->AddText("ERROR /rb: too many arguments."); return TRUE; }
+    g_DPCoreClient.SendGMRemoveBuff(user,target,TRUE);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_RebuffAll(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    scanner.GetToken();
+    if (scanner.tok!=FINISHED) { user->AddText("ERROR /rball: no arguments expected."); return TRUE; }
+    g_DPCoreClient.SendGMRemoveBuff(user,0,TRUE);
+#endif
+    return TRUE;
+}
 BOOL TextCmd_SummonLevel(CScanner& scanner)
 {
 #ifdef __WORLDSERVER
     CUser* user=(CUser*)scanner.dwValue;
     int level;
     scanner.GetToken();
-    if (!GMBatchNumber(scanner.Token,1,200,level)) {
+    if (!GMBatchNumber(scanner.Token,1,MAX_LEVEL,level)) {
         user->AddText("ERROR /sulvl: use /sulvl <level>."); return TRUE; }
+    scanner.GetToken();
+    if (scanner.tok!=FINISHED) { user->AddText("ERROR /sulvl: too many arguments."); return TRUE; }
     g_DPCoreClient.SendBatchSummon(user,level,-1);
 #endif
     return TRUE;
@@ -2136,8 +2163,10 @@ BOOL TextCmd_SummonJob(CScanner& scanner)
     CUser* user=(CUser*)scanner.dwValue;
     int job;
     scanner.GetToken();
-    if (!GMBatchNumber(scanner.Token,0,255,job)) {
+    if (!GMBatchNumber(scanner.Token,0,MAX_JOB-1,job)) {
         user->AddText("ERROR /sujob: use /sujob <jobid>."); return TRUE; }
+    scanner.GetToken();
+    if (scanner.tok!=FINISHED) { user->AddText("ERROR /sujob: too many arguments."); return TRUE; }
     g_DPCoreClient.SendBatchSummon(user,0,job);
 #endif
     return TRUE;
@@ -2148,11 +2177,13 @@ BOOL TextCmd_SummonJobLevel(CScanner& scanner)
     CUser* user=(CUser*)scanner.dwValue;
     int job,level;
     scanner.GetToken();
-    if (!GMBatchNumber(scanner.Token,0,255,job)) {
+    if (!GMBatchNumber(scanner.Token,0,MAX_JOB-1,job)) {
         user->AddText("ERROR /sujoblvl: use /sujoblvl <jobid> <level>."); return TRUE; }
     scanner.GetToken();
-    if (!GMBatchNumber(scanner.Token,1,200,level)) {
+    if (!GMBatchNumber(scanner.Token,1,MAX_LEVEL,level)) {
         user->AddText("ERROR /sujoblvl: use /sujoblvl <jobid> <level>."); return TRUE; }
+    scanner.GetToken();
+    if (scanner.tok!=FINISHED) { user->AddText("ERROR /sujoblvl: too many arguments."); return TRUE; }
     g_DPCoreClient.SendBatchSummon(user,level,job);
 #endif
     return TRUE;
@@ -2666,6 +2697,32 @@ BOOL TextCmd_Undying2( CScanner& scanner )
 #endif
 #endif
 	return TRUE;
+}
+
+BOOL TextCmd_SaveAll(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* caller=(CUser*)scanner.dwValue;
+    if(!IsValidObj(caller)) return TRUE;
+    if(!GMNoArguments(scanner)) { caller->AddText("ERROR SaveAll: use /saveall with no arguments."); return TRUE; }
+    CMclAutoLock lock(prj.m_AddRemoveLock);
+    int count=0;
+    for(CWorld* world=g_WorldMng.GetFirstActive();world;world=world->nextptr)
+        for(DWORD index=0;index<world->m_dwObjNum;++index)
+        {
+            CObj* object=world->m_apObject[index];
+            if(!object || object->IsDelete() || object->GetType()!=OT_MOVER ||
+               object->GetWorld()!=world || !((CMover*)object)->IsPlayer()) continue;
+            CUser* user=(CUser*)object;
+            g_dpDBClient.SavePlayer(user,world->GetID(),user->GetPos(),FALSE);
+            ++count;
+        }
+    char text[160];
+    _snprintf(text,sizeof(text)-1,"REQUESTED SaveAll: %d player save%s sent to the database.",count,count==1?"":"s");
+    text[sizeof(text)-1]=0;
+    caller->AddText(text);
+#endif
+    return TRUE;
 }
 
 BOOL TextCmd_Save(CScanner& scanner)
@@ -3701,8 +3758,10 @@ BEGINE_TEXTCMDFUNC_MAP
  	ON_TEXTCMDFUNC( TextCmd_Music			, _T( "music"          ) , _T( "mu"        ) , _T( "澜厩"         ) , _T( "澜厩"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "硅版澜厩" )
  	ON_TEXTCMDFUNC( TextCmd_Sound			, _T( "sound"          ) , _T( "so"        ) , _T( "家府"         ) , _T( "家府"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "荤款靛 瓤苞" )
  	ON_TEXTCMDFUNC( TextCmd_Summon			, _T( "summon"         ) , _T( "su"        ) , _T( "家券"         ) , _T( "家券"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "蜡历家券" )
-    ON_TEXTCMDFUNC( TextCmd_RemoveBuff, _T("removebuff"), _T("rb"), _T("removebuff"), _T("rb"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from self or player" )
-    ON_TEXTCMDFUNC( TextCmd_RemoveBuffAll, _T("removebuffall"), _T("rball"), _T("removebuffall"), _T("rball"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from online players" )
+    ON_TEXTCMDFUNC( TextCmd_RemoveBuff, _T("removebuff"), _T("rmb"), _T("removebuff"), _T("rmb"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from self or player" )
+    ON_TEXTCMDFUNC( TextCmd_RemoveBuffAll, _T("removebuffall"), _T("rmba"), _T("removebuffall"), _T("rmba"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from online players" )
+    ON_TEXTCMDFUNC( TextCmd_Rebuff, _T("rebuff"), _T("rb"), _T("rebuff"), _T("rb"), TCM_SERVER, AUTH_GAMEMASTER, "Apply full Assist/Ringmaster buffs to self or online player" )
+    ON_TEXTCMDFUNC( TextCmd_RebuffAll, _T("rebuffall"), _T("rball"), _T("rebuffall"), _T("rball"), TCM_SERVER, AUTH_GAMEMASTER, "Apply full Assist/Ringmaster buffs to all online players" )
     ON_TEXTCMDFUNC( TextCmd_SummonLevel, _T("sulvl"), _T("sulvl"), _T("sulvl"), _T("sulvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players at level" )
     ON_TEXTCMDFUNC( TextCmd_SummonJob, _T("sujob"), _T("sujob"), _T("sujob"), _T("sujob"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job ID" )
     ON_TEXTCMDFUNC( TextCmd_SummonJobLevel, _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job and level" )
@@ -3737,6 +3796,7 @@ BEGINE_TEXTCMDFUNC_MAP
 	ON_TEXTCMDFUNC( TextCmd_NoUndying		, _T( "noundying"      ) , _T( "noud"      ) , _T( "公利秦力"     ) , _T( "公秦"			), TCM_BOTH     , AUTH_GAMEMASTER    ,  "公利 秦力" )
 	//ON_TEXTCMDFUNC( TextCmd_NoUndying2		, _T( "noundying2"     ) , _T( "noud2"     ) , _T( "公利秦力2"    ) , _T( "公秦2"			), TCM_BOTH     , AUTH_GAMEMASTER    ,  "公利 秦力2" )
  	ON_TEXTCMDFUNC( TextCmd_Save			, _T( "save"           ) , _T( "save"      ) , _T( "历厘"         ) , _T( "历厘"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "技捞宏" )
+	ON_TEXTCMDFUNC( TextCmd_SaveAll, _T( "saveall" ), _T( "saveall" ), _T( "" ), _T( "" ), TCM_SERVER, AUTH_ADMINISTRATOR, "Save all online players using the ordinary save path." )
 #ifdef __VOPTEQUIP
 	ON_TEXTCMDFUNC( TextCmd_CreateChar		, _T( "createchar"     ) , _T( "cc"        ) , _T( "某腐磐积己"   ) , _T( "某积"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "某腐磐积己" )
 #endif

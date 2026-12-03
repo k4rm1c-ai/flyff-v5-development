@@ -798,8 +798,8 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
-      <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\..\ThirdParty\mbedtls-4.1.1\include;..\..\ThirdParty\mbedtls-4.1.1\tf-psa-crypto\include;..\..\ThirdParty\mbedtls-4.1.1\tf-psa-crypto\drivers\builtin\include;..\..\..\Run\mbedtls-build\tf-psa-crypto\include;.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__VOICE_CONTROL_V1;__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>NoListing</AssemblerOutput>
       <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Neuz\Release\</AssemblerListingLocation>
       <BrowseInformation>false</BrowseInformation>
@@ -811,14 +811,14 @@
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>__VOICE_CONTROL_V1;__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <TypeLibraryName>$(ProjectDir)..\..\..\Build\Neuz\Release\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
     <ResourceCompile>
       <Culture>0x0412</Culture>
-      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>__VOICE_CONTROL_V1;__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -830,7 +830,7 @@
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <OutputFile>$(ProjectDir)..\..\..\Run\Client\Neuz.exe</OutputFile>
-      <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\Run\mbedtls-build\library\Release\mbedtls.lib;..\..\..\Run\mbedtls-build\library\Release\mbedx509.lib;..\..\..\Run\mbedtls-build\tf-psa-crypto\core\Release\tfpsacrypto.lib;..\..\..\Run\opus-build\Release\opus.lib;legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
   </ItemDefinitionGroup>

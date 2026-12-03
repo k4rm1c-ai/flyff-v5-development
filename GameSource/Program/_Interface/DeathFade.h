@@ -17,21 +17,28 @@ class CDeathFade
 	{
 		const unsigned int elapsed = now - m_startedAt;
 		const float target = m_dead ? (float)MaxAlpha : 0.0f;
-		if( elapsed >= DurationMs )
+		const unsigned int delay = m_dead ? DeathHoldMs : 0;
+		const unsigned int duration = m_dead ? DeathFadeMs : RevivalFadeMs;
+		if( elapsed <= delay )
+		{
+			m_alpha = m_fromAlpha;
+			return;
+		}
+		if( elapsed - delay >= duration )
 		{
 			m_alpha = m_fromAlpha = target;
 			m_startedAt = now;
 		}
 		else
 		{
-			const float t = (float)elapsed / DurationMs;
+			const float t = (float)( elapsed - delay ) / duration;
 			const float blend = t * t * ( 3.0f - 2.0f * t );
 			m_alpha = m_fromAlpha + ( target - m_fromAlpha ) * blend;
 		}
 	}
 
 public:
-	enum { DurationMs = 3000, MaxAlpha = 166 };
+	enum { DeathHoldMs = 3000, DeathFadeMs = 2000, RevivalFadeMs = 800, MaxAlpha = 191 };
 	CDeathFade() { Reset(); }
 	void Reset()
 	{

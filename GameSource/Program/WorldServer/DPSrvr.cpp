@@ -1,4 +1,26 @@
 #include "stdafx.h"
+#ifdef __VOICE_CONTROL_V1
+#include "..\VoiceRelay\VoiceBindToken.h"
+#include "..\VoiceRelay\VoiceWorldControlWorker.h"
+VoiceBindRegistry g_voiceBindRegistry;
+VoiceWorldControlWorker g_voiceWorldControlWorker;
+bool StartVoiceWorldControl()
+{
+    wchar_t pipe[256]={0},key[512]={0};
+    wchar_t ini[MAX_PATH]={0};
+    const DWORD length=GetCurrentDirectoryW(MAX_PATH,ini);
+    if(!length || length>=MAX_PATH-16) return false;
+    wcscat_s(ini,L"\\VoiceRelay.ini");
+    if(!GetPrivateProfileStringW(L"Voice",L"ControlPipe",L"",pipe,256,ini) ||
+       !GetPrivateProfileStringW(L"Voice",L"ProtectedKeyFile",L"",key,512,ini)) return false;
+    return g_voiceWorldControlWorker.Start(pipe,key);
+}
+void StopVoiceWorldControl() { g_voiceWorldControlWorker.Stop(); }
+#endif
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+#include "SocketPolicy172.h"
+#include "SocketInsertion174.h"
+#endif
 #include "JobScrollEligibility148.h"
 #include "JobScrollRefund148.h"
 #include "defineText.h"
@@ -105,6 +127,9 @@ CDPSrvr::CDPSrvr()
 	/*________________________________________________________________________________*/
 	ON_MSG( PACKETTYPE_CHAT, &CDPSrvr::OnChat );
 	ON_MSG( PACKETTYPE_MESSENGER_TYPING, &CDPSrvr::OnMessengerTyping );
+#ifdef __VOICE_CONTROL_V1
+    ON_MSG(PACKETTYPE_VOICE_OPT_IN_V1,&CDPSrvr::OnVoiceOptIn);
+#endif
 	ON_MSG( PACKETTYPE_DOEQUIP, &CDPSrvr::OnDoEquip );
 	ON_MSG( PACKETTYPE_MOVEITEM, &CDPSrvr::OnMoveItem );
 	ON_MSG( PACKETTYPE_SNAPSHOT, &CDPSrvr::OnSnapshot );
@@ -573,6 +598,83 @@ void CDPSrvr::OnControl( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long
 */
 }
 
+#ifdef __VOICE_CONTROL_V1
+static bool VoiceBuildState(CUser* user,VoiceControlWire140::Event& state)
+{
+    if(!user || !user->m_idPlayer || user->m_commandSession<=0 ||
+       !user->m_commandRevision || !user->GetWorld()) return false;
+    const D3DXVECTOR3 position=user->GetPos();
+    if(!(position.x>=-1000000.0f && position.x<=1000000.0f &&
+         position.z>=-1000000.0f && position.z<=1000000.0f)) return false;
+    state.version=1;state.kind=1;state.character=user->m_idPlayer;
+    state.owner=g_uKey;state.world=user->GetWorld()->GetID();
+    state.party=user->m_idparty;state.revision=user->m_commandRevision;
+    state.session=static_cast<uint64_t>(user->m_commandSession);
+    state.xCentimeters=static_cast<int32_t>(position.x*100.0f);
+    state.zCentimeters=static_cast<int32_t>(position.z*100.0f);
+    return true;
+}
+void VoicePublishUserState(CUser* user)
+{
+    if(!user || !user->m_voiceOptIn) return;
+    const ULONGLONG now=GetTickCount64();
+    if(user->m_voiceLastPublishedParty==user->m_idparty &&
+       now-user->m_voiceLastPublishedTick<500) return;
+    VoiceControlWire140::Event state{};
+    if(!VoiceBuildState(user,state) || !g_voiceWorldControlWorker.Publish(state)) {
+        user->m_voiceOptIn=false;
+        VoiceSessionKey key={user->m_idPlayer,g_uKey,
+            static_cast<uint64_t>(user->m_commandSession),user->m_commandRevision};
+        g_voiceBindRegistry.RevokeIfMatches(key);
+        g_voiceWorldControlWorker.Revoke(key);
+        return;
+    }
+    user->m_voiceLastPublishedTick=now;
+    user->m_voiceLastPublishedParty=user->m_idparty;
+}
+void CDPSrvr::OnVoiceOptIn(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
+{
+    BYTE enabled=0;
+    ar >> enabled;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || enabled>1) return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj((CObj*)user) || !user->m_idPlayer ||
+       user->m_commandSession<=0 || !user->m_commandRevision || !user->GetWorld())
+        return;
+    const VoiceSessionKey key={user->m_idPlayer,g_uKey,
+        static_cast<uint64_t>(user->m_commandSession),user->m_commandRevision};
+    if(!enabled) {
+        user->m_voiceOptIn=false;
+        g_voiceBindRegistry.RevokeIfMatches(key);
+        g_voiceWorldControlWorker.Revoke(key);
+        return;
+    }
+    VoiceBindToken token{};
+    if(!g_voiceBindRegistry.Issue(key,GetTickCount64(),token)) return;
+    VoiceControlWire140::Event state{};
+    if(!VoiceBuildState(user,state)) {
+        g_voiceBindRegistry.RevokeIfMatches(key);
+        return;
+    }
+    VoiceBindControl::Event bind{};
+    bind.version=2;bind.kind=1;bind.character=key.character;
+    bind.owner=key.owner;bind.revision=key.revision;bind.session=key.session;
+    bind.expiresMs=token.expiresMs;
+    memcpy(bind.token,token.bytes.data(),sizeof(bind.token));
+    if(!g_voiceWorldControlWorker.SendPair(state,bind)) {
+        g_voiceBindRegistry.RevokeIfMatches(key);
+        return;
+    }
+    user->m_voiceOptIn=true;
+    user->m_voiceLastPublishedTick=GetTickCount64();
+    user->m_voiceLastPublishedParty=user->m_idparty;
+    BEFORESENDSOLE(out,PACKETTYPE_VOICE_BIND_GRANT_V1,user->m_dpidUser);
+    out << user->m_idPlayer;
+    out.Write(token.bytes.data(),static_cast<u_int>(token.bytes.size()));
+    out << static_cast<DWORD>(30000);
+    SEND(out,&g_DPSrvr,user->m_dpidCache);
+}
+#endif
 void CDPSrvr::OnMessengerTyping( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long uBufSize )
 {
     if( uBufSize > MAX_NAME + 8 ) return;
@@ -3662,6 +3764,9 @@ void CDPSrvr::OnPlayerBehavior( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
 	g_UserMng.AddMoverBehavior
 		( pUser, v, vd, f, dwState, dwStateFlag, dwMotion,  nMotionEx, nLoop, dwMotionOption, nTickCount );
 #endif	// __J0520
+#ifdef __VOICE_CONTROL_V1
+    VoicePublishUserState(pUser);
+#endif
 }
 
 void CDPSrvr::OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
@@ -3839,6 +3944,9 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
 //		DeliverBuffer( pUser, lpBuf, uBufSize );
 		g_UserMng.AddMoverBehavior2
 			( pUser, v, vd, f, fAngleX, fAccPower, fTurnAngle, dwState, dwStateFlag, dwMotion,  nMotionEx, nLoop, dwMotionOption, nTickCount );
+#ifdef __VOICE_CONTROL_V1
+        VoicePublishUserState(pUser);
+#endif
 	}
 }
 
@@ -8028,7 +8136,15 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 			return;
 		}
 		// ��Ʈ�� �ƴϸ� �Ǿ�� �Ұ���
-		if( pItemElem0->GetProp()->dwItemKind3 != IK3_SUIT )
+		#ifdef __SOCKET_V2_GAMEPLAY_READY
+        if(!pItemElem0->GetProp() || !pItemElem1->GetProp() || (pItemElem2 && !pItemElem2->GetProp()))
+        { pUser->Unlock(theLineFile); return; }
+        const ItemProp* targetProp = pItemElem0->GetProp();
+        const int socketCapacity = SocketPolicy172::Capacity(targetProp->dwItemKind3, targetProp->dwHanded, targetProp->dwParts);
+        if(socketCapacity == 0 || socketCapacity > MAX_PIERCING)
+#else
+        if( pItemElem0->GetProp()->dwItemKind3 != IK3_SUIT )
+#endif
 		{
 			pUser->AddDefinedText( TID_PIERCING_POSSIBLE_ITEM, "" );
 			pUser->Unlock( theLineFile );	// unlock1
@@ -8044,7 +8160,11 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		
 		
 		if( pItemElem0->m_piercingInfo.nPiercedSize < 0 ||
-			pItemElem0->m_piercingInfo.nPiercedSize >= MAX_PIERCING )
+			#ifdef __SOCKET_V2_GAMEPLAY_READY
+            pItemElem0->m_piercingInfo.nPiercedSize >= socketCapacity )
+#else
+            pItemElem0->m_piercingInfo.nPiercedSize >= 4 )
+#endif
 		{
 			pUser->AddDefinedText( TID_PIERCING_POSSIBLE, "" );
 			pUser->Unlock( theLineFile );	// unlock1
@@ -8075,7 +8195,8 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 			return;
 		}
 		
-		int n8DicePersent[4] = { 80, 50, 20, 5 };
+		#ifndef __SOCKET_V2_GAMEPLAY_READY
+        int n8DicePersent[4] = { 80, 50, 20, 5 };
 		int n10DicePersent[4] = { 85, 55, 25, 10 };
 		
 		int nPersent = 0;
@@ -8090,12 +8211,22 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		}
 		
 		//�������� ���� Ȯ�� �÷��ش�.
-		// nPersent += ??;
+		#else
+        int nPersent = 0;
+        const int dice = pItemElem1->GetProp()->dwID == II_GEN_MAT_DIE_EIGHT ? 8 : 10;
+        if(!SocketPolicy172::Chance(dice, socketCapacity, pItemElem0->m_piercingInfo.nPiercedSize, nPersent))
+        { pUser->Unlock(theLineFile); return; }
+#endif
+        // nPersent += ??;
 		
 		// ����
 		pUser->m_dwMessengerUpgradeTick = GetTickCount();
 		const int nPiercedBefore = pItemElem0->m_piercingInfo.nPiercedSize;
-		if( xRandom( 100 ) > nPersent )
+		#ifdef __SOCKET_V2_GAMEPLAY_READY
+        if( xRandom(100) >= nPersent )
+#else
+        if( xRandom( 100 ) > nPersent )
+#endif
 		{
 			// �������ۻ��ÿ��� ��������~~
 			SendUpgradeResult139( pUser, FALSE, nPiercedBefore + 1, 2, 0, nPiercedBefore );
@@ -8134,6 +8265,7 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 	
 	ar >> dwId1;
 	ar >> dwId2;
+        if(ar.IsOverrun() || dwId1 == dwId2) return;
 	
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	if( IsValidObj( (CObj*)pUser ) && UpgradeNpcSessionValid(pUser,2) )
@@ -8157,7 +8289,14 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 			return;
 		}			
 
-		if( pItemElem1->GetProp()->dwItemKind3 != IK3_SOCKETCARD )
+		#ifdef __SOCKET_V2_GAMEPLAY_READY
+        if(!pItemElem0->GetProp() || !pItemElem1->GetProp() || pItemElem1->m_nItemNum <= 0 ||
+           !SocketInsertion174::Accept(pItemElem0->GetProp()->dwItemKind3,
+              pItemElem0->GetProp()->dwHanded, pItemElem0->GetProp()->dwParts,
+              pItemElem1->GetProp()->dwItemKind3, pItemElem0->m_piercingInfo.nPiercedSize, MAX_PIERCING))
+#else
+        if( pItemElem1->GetProp()->dwItemKind3 != IK3_SOCKETCARD )
+#endif
 		{
 			pUser->AddDefinedText( TID_UPGRADE_ERROR_WRONGUPLEVEL , "" );			
 			pUser->Unlock( theLineFile );	// unlock1
@@ -8189,6 +8328,7 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 			return;
 		}
 				
+		#ifndef __SOCKET_V2_GAMEPLAY_READY
 		if( pItemElem0->GetProp()->dwItemKind3 != IK3_SUIT )
 		{
 			pUser->AddDefinedText(  TID_PIERCING_POSSIBLE_ITEM, "" );
@@ -8196,6 +8336,7 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 			return;
 		}
 		
+#endif // __SOCKET_V2_GAMEPLAY_READY
 		if( pUser->Pierce( pItemElem0, pItemElem1->m_dwItemId ) )
 		{
 			pUser->m_dwMessengerUpgradeTick = GetTickCount();
@@ -8225,7 +8366,7 @@ void CDPSrvr::OnEnchant( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 		return;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pUser ) && UpgradeNpcSessionValid(pUser,3) )
 	{
 		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
 		pUser->Lock( theLineFile );	// lock1
@@ -8363,7 +8504,9 @@ void CDPSrvr::OnEnchant( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 		{
 			// ����
 			// �޼��� ���
-			pUser->AddDefinedText( TID_UPGRADE_FAIL, "" );
+			SendUpgradeResult139( pUser, FALSE, *pAbilityOption + 1,
+				pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ? 1 : 0,
+				pItemElem1->GetProp()->eItemType, 0 );
 			pUser->AddPlaySound( SND_INF_UPGRADEFAIL );
 			g_UserMng.AddCreateSfxObj((CMover *)pUser, XI_GEN_MONSTER_SPAWN01, pUser->GetPos().x, pUser->GetPos().y, pUser->GetPos().z);
 
@@ -8385,7 +8528,9 @@ void CDPSrvr::OnEnchant( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 		else
 		// ����
 		{
-			pUser->AddDefinedText( TID_UPGRADE_SUCCEEFUL, "" );
+			SendUpgradeResult139( pUser, TRUE, *pAbilityOption + 1,
+				pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ? 1 : 0,
+				pItemElem1->GetProp()->eItemType, 0 );
 			pUser->AddPlaySound( SND_INF_UPGRADESUCCESS );
 			g_UserMng.AddCreateSfxObj((CMover *)pUser, XI_GEN_CURE01, pUser->GetPos().x, pUser->GetPos().y, pUser->GetPos().z);
 			

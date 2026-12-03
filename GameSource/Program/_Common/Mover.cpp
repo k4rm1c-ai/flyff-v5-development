@@ -35,6 +35,7 @@
   #include "DPSrvr.h"
   #include "DPCoreClient.h"
   #include "dpdatabaseclient.h"
+  #include "../_PendingPk/PKDeathDropGate156.h"
   extern	CUserMng	g_UserMng;
   extern	CWorldMng	g_WorldMng;
   extern	CDPSrvr		g_DPSrvr;
@@ -1896,8 +1897,16 @@ void CMover::UpdateItem( CHAR cType, BYTE nId, CHAR cParam, DWORD dwValue )
 				if( cType == ITYPE_ITEM )
 				{
 					CItemElem* socketItem = (CItemElem*)pItemBase;
-					if( socketItem->m_piercingInfo.nPiercedSize < 0 || socketItem->m_piercingInfo.nPiercedSize >= MAX_PIERCING ) return;
-					socketItem->m_piercingInfo.nPiercedSize++;
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+                    const int before = socketItem->m_piercingInfo.nPiercedSize;
+                    if(before < 0 || before > MAX_PIERCING || dwValue > MAX_PIERCING ||
+                       (int)dwValue > before + 1 || (int)dwValue < before - 1) return;
+                    if((int)dwValue < before && socketItem->m_piercingInfo.adwItemId[before - 1] != 0) return;
+                    socketItem->m_piercingInfo.nPiercedSize = (int)dwValue;
+#else
+                    if(socketItem->m_piercingInfo.nPiercedSize < 0 || socketItem->m_piercingInfo.nPiercedSize >= MAX_PIERCING) return;
+                    socketItem->m_piercingInfo.nPiercedSize++;
+#endif
 				}
 				else
 				{
@@ -1980,6 +1989,20 @@ void CMover::UpdateItemBank( int nSlot, BYTE nId, CHAR cParam, DWORD dwValue )
 // 인벤토리내에서 1개 아이템을 떨어트린다.
 int	CMover::DoDropItemRandom( BOOL bExcludeEquip, CMover* pAttacker )
 {
+    if(IsPlayer() && PKDeathDropLedger156Ready())
+    {
+        // Every actual inventory item is eligible. The durable path either
+        // reserves one exact item or returns without a legacy ground drop.
+        DWORD slots[MAX_INVENTORY+MAX_EQUIPMENT];int count=0;
+        for(DWORD slot=0;slot<m_Inventory.m_dwItemMax && count<MAX_INVENTORY+MAX_EQUIPMENT;++slot)
+            if(m_Inventory.m_apItem[slot].m_dwItemId &&
+               m_Inventory.m_apItem[slot].m_nItemNum>0)slots[count++]=slot;
+        UNUSED_ALWAYS(bExcludeEquip);UNUSED_ALWAYS(pAttacker);
+        if(!count)return 0;
+        CItemElem* selected=m_Inventory.GetAtId(slots[xRandom(count)]);
+        return pAttacker && pAttacker->IsPlayer() && pAttacker!=this &&
+            g_dpDBClient.StagePkDeathDrop179((CUser*)this,selected,pAttacker->m_idPlayer)?1:0;
+    }
 	int i, nMax, nRealMax, nVal, nDropCnt;
 	CItemElem* pItemElem;
 	CItemElem *pElemBuff[ MAX_INVENTORY + MAX_EQUIPMENT ] = { NULL, };

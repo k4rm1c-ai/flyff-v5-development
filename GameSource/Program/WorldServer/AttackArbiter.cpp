@@ -5,12 +5,14 @@
 #include "User.h"
 #include "defineitem.h"
 #include "AttackArbiter.h"
+#include "DPDatabaseClient.h"
 #ifdef __SCHOOL0719
 	#include "guild.h"
 	extern	CGuildMng			g_GuildMng;
 #endif	// __SCHOOL0719
 
 extern	CUserMng			g_UserMng;
+extern CDPDatabaseClient g_dpDBClient;
 
 #include "party.h"
 extern	CPartyMng	g_PartyMng;
@@ -166,6 +168,7 @@ int CAttackArbiter::OnDamageMsgW()
 		OnDied();											// 경험치, 아이템 드랍 
 	
 	m_pDefender->m_nHitPoint = nHP;
+
 	nDamage = max( nDamage, 1 );
 	return nDamage;
 }

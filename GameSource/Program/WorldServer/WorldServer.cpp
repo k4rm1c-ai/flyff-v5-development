@@ -11,6 +11,10 @@
 #include "MyTrace.h"
 #include "ThreadMng.h"
 #include "Fvs2TestProfile236.h"
+#ifdef __VOICE_CONTROL_V1
+extern bool StartVoiceWorldControl();
+extern void StopVoiceWorldControl();
+#endif
 //#include "MySplashWnd.h"
 
 #ifdef __NEWGUILD
@@ -295,6 +299,9 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	if( Script( "WorldServer.ini" ) == TRUE )
 #endif	// __IDC
 	{
+#ifdef __VOICE_CONTROL_V1
+        StartVoiceWorldControl(); // Missing protected config leaves voice disabled.
+#endif
 		if( FALSE == g_DPSrvr.StartServer( (u_short)( g_uKey + PN_WORLDSRVR ) ) )
 		{
 			AfxMessageBox( "Can't start server." );
@@ -399,6 +406,9 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
 void ExitInstance( void )
 {
+#ifdef __VOICE_CONTROL_V1
+    StopVoiceWorldControl();
+#endif
 	KillTimer( hMainWnd, 0 );
 
 	g_ThreadMng.Cleanup();

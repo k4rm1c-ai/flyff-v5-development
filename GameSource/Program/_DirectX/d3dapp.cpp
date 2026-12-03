@@ -21,6 +21,7 @@
 #include "D3DEnumeration.h"
 #include "D3DSettings.h"
 #include "D3DApp.h"
+#include "RendererDeviceLifecycle.h"
 #include "D3DRes.h"
 #ifndef __SFXEDITOR
 #include "lang.h"
@@ -206,7 +207,7 @@ HRESULT CD3DApplication::Create( HINSTANCE hInstance )
 	m_hInstance = hInstance;
 
     // Create the Direct3D object
-    m_pD3D = Direct3DCreate9( D3D_SDK_VERSION );
+    m_pD3D = RendererDeviceLifecycle::CreateApi( Direct3DCreate9 );
     if( m_pD3D == NULL )
         return DisplayErrorMsg( D3DAPPERR_NODIRECT3D, MSGERR_APPMUSTEXIT );
 
@@ -891,16 +892,16 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
 #ifdef __XUZHU
  #if 0
     // Create the device
-    hr = m_pD3D->CreateDevice( m_pD3D->GetAdapterCount()-1, D3DDEVTYPE_REF,
+    hr = RendererDeviceLifecycle::CreateDevice( m_pD3D,  m_pD3D->GetAdapterCount()-1, D3DDEVTYPE_REF,
 		m_hWndFocus, behaviorFlags, &m_d3dpp,
 		&m_pd3dDevice );
  #else
-	hr = m_pD3D->CreateDevice( m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DevType,
+	hr = RendererDeviceLifecycle::CreateDevice( m_pD3D,  m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DevType,
 								m_hWndFocus, behaviorFlags, &m_d3dpp,
 								&m_pd3dDevice );
 #endif
 #else
-	hr = m_pD3D->CreateDevice( m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DevType,
+	hr = RendererDeviceLifecycle::CreateDevice( m_pD3D,  m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DevType,
 								m_hWndFocus, behaviorFlags, &m_d3dpp,
 								&m_pd3dDevice );
 #endif
@@ -1164,7 +1165,7 @@ HRESULT CD3DApplication::Reset3DEnvironment()
         InvalidateDeviceObjects();
     }
     // Reset the device
-    if( FAILED( hr = m_pd3dDevice->Reset( &m_d3dpp ) ) )
+    if( FAILED( hr = RendererDeviceLifecycle::ResetDevice( m_pd3dDevice, &m_d3dpp ) ) )
 	{
 		if(D3DERR_DEVICELOST == hr)
 		{

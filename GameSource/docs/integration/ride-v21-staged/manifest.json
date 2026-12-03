@@ -1,0 +1,216 @@
+{
+  "stage": "not installed into runtime resource tables",
+  "count": 30,
+  "items": [
+    {
+      "symbol": "II_RID_RID_ANI_PIYOKO01",
+      "id": 20928,
+      "display_name": "Piyoko (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "\t\"RidRidAnipiyoco01\"\t\t\tII_RID_RID_ANI_PIYOKO01\t\t\t\t\tMODELTYPE_ANIMATED_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE01",
+      "id": 30144,
+      "display_name": "NESCAFE Original Board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaNescafe01\"\t\tII_RID_RID_BOA_NESCAFE01\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE02",
+      "id": 30145,
+      "display_name": "NESCAFE Sweet Board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaNescafe02\"\t\tII_RID_RID_BOA_NESCAFE02\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOA_NESCAFE03",
+      "id": 30146,
+      "display_name": "NESCAFE Intense Board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaNescafe03\"\t\tII_RID_RID_BOA_NESCAFE03\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_FLYSWORD_S",
+      "id": 30126,
+      "display_name": "Sword Board S (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"SysEveFlysword\"             II_RID_RID_BOR_FLYSWORD_S\t\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_MAGICCARPET_S",
+      "id": 30129,
+      "display_name": "Magic Carpet S (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidStiCarpet\"   \t\tII_RID_RID_BOR_MAGICCARPET_S \tMODELTYPE_MESH\t\"\"\t0 MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD03",
+      "id": 30114,
+      "display_name": "Riding Cloud (Orange) (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaRCloud03\"          II_RID_RID_BOR_RIDINGCLOUD03     MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_RIDINGCLOUD04",
+      "id": 30117,
+      "display_name": "Riding Cloud (Blood Red) (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaRCloud04\"          II_RID_RID_BOR_RIDINGCLOUD04     MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SHARK",
+      "id": 5823,
+      "display_name": "Air Shark Board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaShark\"             II_RID_RID_BOR_SHARK            MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SMILE",
+      "id": 5824,
+      "display_name": "Smile Board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaSmile\"             II_RID_RID_BOR_SMILE \t       MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SNOWBOARD",
+      "id": 16319,
+      "display_name": "Snowboard (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaSnow\"   \t\tII_RID_RID_BOR_SNOWBOARD \tMODELTYPE_MESH\t\"\"\t0 MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_SNOWBOARD_S",
+      "id": 30128,
+      "display_name": "Snowboard S (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaSnow\"   \t\tII_RID_RID_BOR_SNOWBOARD_S \tMODELTYPE_MESH\t\"\"\t0 MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_BOR_TIGER_S",
+      "id": 30120,
+      "display_name": "Tiger board (v21)",
+      "template": "II_RID_RID_BOR_IGNICE",
+      "model_mapping": "  \"RidRidBoaTiger\"             II_RID_RID_BOR_TIGER_S             MODELTYPE_ANIMATED_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE1",
+      "id": 5005,
+      "display_name": "Hera Hoverbike (Black) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike01\"            II_RID_RID_STI_BIKE1             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE2",
+      "id": 5201,
+      "display_name": "Syila Hoverbike (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike02\"            II_RID_RID_STI_BIKE2             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE2_S",
+      "id": 30119,
+      "display_name": "Syila Hoverbike S (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike02\"            II_RID_RID_STI_BIKE2_S             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE3",
+      "id": 26588,
+      "display_name": "Clock Bike (Orange) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike03\"            II_RID_RID_STI_BIKE3             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE4",
+      "id": 26589,
+      "display_name": "Clock Bike (White) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike04\"            II_RID_RID_STI_BIKE4             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE5",
+      "id": 26590,
+      "display_name": "Clock Bike (Violet) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike05\"            II_RID_RID_STI_BIKE5             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE6",
+      "id": 26591,
+      "display_name": "Meteo Bike (Yellow) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike06\"            II_RID_RID_STI_BIKE6             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE7",
+      "id": 26592,
+      "display_name": "Meteo Bike (Red) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike07\"            II_RID_RID_STI_BIKE7             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE8",
+      "id": 26593,
+      "display_name": "Meteo Bike (Green) (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike08\"            II_RID_RID_STI_BIKE8             MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKELECT",
+      "id": 15169,
+      "display_name": "Model TR-ex (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "\t\"RidRidBikelect\"      II_RID_RID_STI_BIKELECT\t\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1 "
+    },
+    {
+      "symbol": "II_RID_RID_STI_BIKE_S",
+      "id": 30118,
+      "display_name": "Hera Hoverbike S (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiBike\"              II_RID_RID_STI_BIKE_S              MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_DRAGON_S",
+      "id": 30127,
+      "display_name": "Dragon Stick S (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiDragon\"             II_RID_RID_STI_DRAGON_S\t\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_MAGIC01",
+      "id": 26514,
+      "display_name": "Beginner Magic Broom (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiMagic\"             II_RID_RID_STI_MAGIC01           MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_MAJESTYBIKE",
+      "id": 5816,
+      "display_name": "Limousine Bike (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiKingBike\"          II_RID_RID_STI_MAJESTYBIKE       MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_NESCAFE01",
+      "id": 30147,
+      "display_name": "NESCAFE Hoverbike (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiNescafe01\"\t\tII_RID_RID_STI_NESCAFE01\tMODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE",
+      "id": 5200,
+      "display_name": "Wooden Rocking Horse (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiWoodenhorse\"       II_RID_RID_STI_WOODHORSE         MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    },
+    {
+      "symbol": "II_RID_RID_STI_WOODHORSE_S",
+      "id": 30121,
+      "display_name": "Wood Horse S (v21)",
+      "template": "II_RID_RID_STI_MAGIC",
+      "model_mapping": "  \"RidRidStiWoodenhorse\"       II_RID_RID_STI_WOODHORSE_S         MODELTYPE_MESH \"\" 0  MD_NEAR 0  1.0f 0 1 ATEX_NONE 1"
+    }
+  ]
+}

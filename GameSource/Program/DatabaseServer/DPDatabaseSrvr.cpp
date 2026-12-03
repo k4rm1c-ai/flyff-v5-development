@@ -1,6 +1,10 @@
 #include "stdafx.h"
 #include "ExpBoxProtocol125.h"
 #include "SaveRetryOwnership187.h"
+#include "../_Database/UnifiedSaveJournal176.h"
+#include "../_PendingPk/PKDeathDropGate156.h"
+#include "../_PendingPk/Database/PkFvs2StageSql179.h"
+#include "../_PendingPk/Database/PkGroundRecovery180.h"
 #include <float.h>
 #include "dpaccountclient.h"
 extern	CDPAccountClient	g_dpAccountClient;
@@ -21,6 +25,9 @@ CDPDatabaseSrvr::CDPDatabaseSrvr()
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX, &CDPDatabaseSrvr::OnSavePlayerTagged );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_V3, &CDPDatabaseSrvr::OnSavePlayerV3 );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX_V3, &CDPDatabaseSrvr::OnSavePlayerTaggedV3 );
+	ON_MSG( PACKETTYPE_PK_GROUND_DROP_V1, &CDPDatabaseSrvr::OnPkGroundDrop179 );
+	ON_MSG( PACKETTYPE_PK_GROUND_CLAIM_V1, &CDPDatabaseSrvr::OnPkGroundClaim180 );
+	ON_MSG( PACKETTYPE_PK_GROUND_RECOVER_V1, &CDPDatabaseSrvr::OnPkGroundRecover180 );
 	ON_MSG( PACKETTYPE_SAVE_CONCURRENT_USER_NUMBER, &CDPDatabaseSrvr::OnSaveConcurrentUserNumber );
 	ON_MSG( PACKETTYPE_LOG_PLAY_CONNECT, &CDPDatabaseSrvr::OnLogPlayConnect );
 	ON_MSG( PACKETTYPE_LOG_PLAY_DEATH, &CDPDatabaseSrvr::OnLogPlayDeath );
@@ -362,6 +369,24 @@ void CDPDatabaseSrvr::SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpid
     BEFORESENDDUAL(ar,PACKETTYPE_EXP_BOX_CLAIM_RESULT_V1,dpidCache,dpidUser);
     ar.Write(&result,sizeof(result));
     SEND(ar,this,dpid);
+}
+void CDPDatabaseSrvr::SendPkGroundResultV1(DPID route,DPID cache,DPID user,
+    const BYTE eventId[16],const BYTE claimId[16],DWORD kind,DWORD outcome,
+    ULONGLONG revision,BOOL committed,BOOL retired)
+{
+    if(!route || !eventId || (kind!=UnifiedJournal176::PK_DROP && kind!=UnifiedJournal176::PK_CLAIM))return;
+    if(kind==UnifiedJournal176::PK_DROP) {
+        BEFORESENDDUAL(reply,PACKETTYPE_PK_GROUND_DROP_RESULT_V1,cache,user);
+        reply.Write(eventId,16);reply<<outcome;
+        reply.Write(&revision,sizeof(revision));reply<<committed<<retired;
+        SEND(reply,this,route);
+    } else {
+        if(!claimId)return;
+        BEFORESENDDUAL(reply,PACKETTYPE_PK_GROUND_CLAIM_RESULT_V1,cache,user);
+        reply.Write(eventId,16);reply.Write(claimId,16);reply<<outcome;
+        reply.Write(&revision,sizeof(revision));reply<<committed<<retired;
+        SEND(reply,this,route);
+    }
 }
 void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced )
 {
@@ -966,3 +991,5 @@ void CDPDatabaseSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpid, DPID dpidCache,
 
 
 CDPDatabaseSrvr	g_DPDBSrvr;
+#include "../_PendingPk/Database/PkDropAdmission179.inl"
+#include "../_PendingPk/Database/PkRecoveryAdmission180.inl"

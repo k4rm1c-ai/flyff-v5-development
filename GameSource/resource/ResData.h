@@ -898,4 +898,15 @@
 
 #define WIDC_MESSENGER_STATUS           1161
 
+#define APP_VOICE_CHAT                  2100
+#define WIDC_VOICE_ENABLE               2101
+#define WIDC_VOICE_DISABLE              2102
+#define WIDC_VOICE_PARTY                2103
+#define WIDC_VOICE_NEARBY               2104
+#define WIDC_VOICE_PTT                  2105
+#define WIDC_VOICE_MUTE                 2106
+#define WIDC_VOICE_UNMUTE               2107
+#define WIDC_VOICE_STATUS               2108
+#define WIDC_VOICE_CLOSE                2109
+
 #endif

@@ -118,6 +118,7 @@ void CBackCamera::Unlock()
 CBackCamera::CBackCamera()
 {
 	m_killCamTarget = NULL_ID;
+	m_killCamHasView = FALSE;
 	m_fZoom = 0;
 	m_fZoom = 6.0f;
 	m_bLock = FALSE;
@@ -130,6 +131,15 @@ CBackCamera::CBackCamera()
 	m_bStart   = FALSE;
 #endif //__YCAMERA_EX
 	
+}
+void CBackCamera::BeginKillCam( OBJID id, CWorld* world )
+{
+    EndKillCam();
+    if( !world ) return;
+    m_killCamView = m_matView;
+    m_killCamProjection = world->m_matProj;
+    m_killCamHasView = TRUE;
+    m_killCamTarget = id;
 }
 D3DXVECTOR3 m_vPosVal; 
 void CBackCamera::ControlCamera( DWORD dwStyle )
@@ -159,7 +169,9 @@ void CBackCamera::Process( LPDIRECT3DDEVICE9 pd3dDevice ,float fFactor )
 		CMover* killer = prj.GetMover( m_killCamTarget );
 		if( !pMover || !IsValidObj( killer ) ||
 			killer == pMover || killer->GetWorld() != pMover->GetWorld() ||
-			!pMover->IsRangeObj( killer->GetPos(), 30 ) )
+			!m_killCamHasView ||
+            !IsPointInViewFrustum( killer->GetPos() + D3DXVECTOR3( 0.0f, 1.0f, 0.0f ),
+                                   m_killCamView, m_killCamProjection ) )
 			EndKillCam();
 		else
 			pMover = killer;

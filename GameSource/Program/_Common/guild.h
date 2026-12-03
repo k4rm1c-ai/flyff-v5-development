@@ -507,7 +507,7 @@ public:
 
 		for ( int i=R1; i<RANK_END; ++i )
 		{
-			#ifdef __FV5_ISOLATED_PORTS
+			#if defined(__FV5_ISOLATED_PORTS) && !defined(__FV5_FINAL_FVS2)
 		sprintf(const_cast<char*>(p_strQuery), "FV5ISO175_13427826_RANK.dbo.RANKING_STR 'R%d','%02d'", i+1, g_appInfo.dwSys );
 #else
 		sprintf(const_cast<char*>(p_strQuery), "RANKING_DBF.dbo.RANKING_STR 'R%d','%02d'", i+1, g_appInfo.dwSys );

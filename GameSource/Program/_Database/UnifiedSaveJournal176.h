@@ -24,13 +24,19 @@ inline bool Valid(const Record& r){
  if(r.kind<EXP_ORDINARY||r.kind>EXP_CLAIM||!r.player||!r.server||r.revision>0x7fffffffffffffffULL||!Has(r.saveId,16)||
     r.statements.empty()||r.statements.size()>MAX_STATEMENTS||r.log.size()>MAX_LOG_BYTES_176||r.log.find('\0')!=std::string::npos)return false;
  for(size_t i=0;i<r.statements.size();++i)if(r.statements[i].empty()||r.statements[i].size()>MAX_SQL||r.statements[i].find('\0')!=std::string::npos)return false;
- if(r.kind==PK_SAVE||r.kind==PK_DROP||r.kind==PK_CLAIM)
-  return Has(r.eventId,16)&&(r.kind!=PK_SAVE||Has(r.snapshotHash,32))&&
-         (r.kind!=PK_CLAIM||Has(r.claimId,16))&&
-         (r.kind==PK_CLAIM||Zero(r.claimId,16))&&
-         (r.kind==PK_SAVE||Zero(r.snapshotHash,32))&&
-         !r.session&&!r.expEvent&&!r.amount&&r.expBefore==0&&r.expAfter==0&&
+ if(r.kind==PK_SAVE||r.kind==PK_DROP||r.kind==PK_CLAIM) {
+  if(!Has(r.eventId,16)||(r.kind==PK_SAVE&&!Has(r.snapshotHash,32))||
+     (r.kind==PK_CLAIM&&!Has(r.claimId,16))||
+     (r.kind!=PK_CLAIM&&!Zero(r.claimId,16))||
+     (r.kind!=PK_SAVE&&!Zero(r.snapshotHash,32))||
+     r.expBefore>0x7fffffffffffffffULL||r.expAfter>0x7fffffffffffffffULL)return false;
+  if(r.kind==PK_DROP && r.expEvent) return r.session && r.world && r.amount &&
+     Finite(r.x)&&Finite(r.y)&&Finite(r.z)&&r.expBefore>=r.expAfter&&
+     r.amount==((r.expBefore-r.expAfter)/10)*3+(((r.expBefore-r.expAfter)%10)*3)/10;
+  return !r.expEvent&&!r.amount&&
+         (r.kind==PK_DROP ? r.expAfter>=r.expBefore : r.expBefore==r.expAfter)&&
          !r.world&&!r.layer&&r.x==0&&r.y==0&&r.z==0;
+ }
  if(!Zero(r.eventId,16)||!Zero(r.claimId,16)||!Zero(r.snapshotHash,32)||!r.session||
     r.expBefore>0x7fffffffffffffffULL||r.expAfter>0x7fffffffffffffffULL)return false;
  if(r.kind==EXP_ORDINARY)return !r.expEvent&&!r.amount&&!r.world&&!r.layer&&r.x==0&&r.y==0&&r.z==0;

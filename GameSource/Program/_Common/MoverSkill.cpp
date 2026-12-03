@@ -3098,8 +3098,8 @@ int		CMover::DoAttackMelee( CMover *pTarget, OBJMSG dwMsg, DWORD dwItemID )
 			if( pWeapon )
 			{
 				ItemProp* pItemProp		= pWeapon->GetProp();
-				if( pItemProp )
-					if( ( ( pWeapon->m_nHitPoint * 100 ) / pItemProp->dwEndurance ) == 0 )
+				if( pItemProp && pItemProp->dwEndurance > 0 && pItemProp->dwEndurance <= INT_MAX )
+					if( pWeapon->m_nHitPoint >= 0 && ( ( (long long)pWeapon->m_nHitPoint * 100 ) / pItemProp->dwEndurance ) == 0 )
 						g_WndMng.PutString( prj.GetText( TID_GAME_WASTEENDURANCE ), NULL, prj.GetTextColor( TID_GAME_WASTEENDURANCE ) );
 			}
 		}

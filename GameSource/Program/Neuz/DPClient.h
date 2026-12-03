@@ -5,6 +5,9 @@
 #include "Ar.h"
 //#include "MsgHdr.h"		// 이거 include 시키지 말것. 빌드 느려짐.
 #include "Obj.h"
+#ifdef __VOICE_CONTROL_V1
+#include "..\VoiceRelay\VoiceNeuzRelayWorker.h"
+#endif
 
 #undef	theClass
 #define	theClass	CDPClient
@@ -89,6 +92,12 @@ public:
 	DWORD m_expBoxMarkerWorld;
 	DWORD m_expBoxMarkerOwner;
 	D3DXVECTOR3 m_expBoxMarkerPos;
+#ifdef __VOICE_CONTROL_V1
+    BYTE m_voiceBindToken[16];
+    DWORD m_voiceBindLifetimeMs;
+    BOOL m_voiceBindAvailable;
+    VoiceNeuzRelayWorker m_voiceRelay;
+#endif
 
 #ifdef __NEWGUILD
 	int		m_nMaxLoginGuild;
@@ -131,6 +140,13 @@ public:
 	void	SendSkillFlag( int nSkill );
 	void	SendChat( LPCSTR lpszChat );
 	void	SendMessengerTyping( LPCSTR target, BOOL active );
+#ifdef __VOICE_CONTROL_V1
+    void SendVoiceOptIn(BOOL enabled);
+    void SetVoicePartyMode(BOOL party);
+    void SetVoicePushToTalk(BOOL held);
+    void SetVoiceMuted(DWORD character,BOOL mute);
+    VoiceNeuzRelayWorker::State GetVoiceState() const;
+#endif
 	void	SendActMsg( CMover* pMover, DWORD dwMsg, int nParam1 = 0, int nParam2 = 0 );
 	void	SendDoEquip( CItemElem* pItemElem, int nPart = -1, BOOL bResult = TRUE );
 	void	SendError( int nCode, int nData );
@@ -465,6 +481,9 @@ public:
 	void	OnReplace( CAr & ar );
 	void	OnWhisper( CAr & ar );
 	void	OnMessengerTyping( CAr & ar );
+#ifdef __VOICE_CONTROL_V1
+    void OnVoiceBindGrant(CAr& ar);
+#endif
 
 	void	OnSay( CAr & ar );
 	void	OnGMSay( CAr & ar );

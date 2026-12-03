@@ -44,6 +44,16 @@ public:
 	virtual void OnLButtonUp( UINT nFlags, CPoint point ); 
 	virtual void OnLButtonDown( UINT nFlags, CPoint point ); 
 }; 
+#ifdef __VOICE_CONTROL_V1
+class CWndVoiceChat : public CWndNeuz
+{
+public:
+    virtual BOOL Initialize(CWndBase* parent=NULL,DWORD type=MB_OK);
+    virtual void OnInitialUpdate();
+    virtual void OnDraw(C2DRender* render);
+    virtual BOOL OnChildNotify(UINT message,UINT id,LRESULT* result);
+};
+#endif
 class CWndOptVideo : public CWndNeuz 
 { 
 public: 

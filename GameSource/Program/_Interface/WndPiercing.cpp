@@ -3,6 +3,9 @@
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndPiercing.h"
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+#include "SocketPolicy172.h"
+#endif
 #include "DPClient.h"
 extern	CDPClient	g_DPlay;
 
@@ -209,14 +212,24 @@ BOOL CWndPiercing::OnDropIcon( LPSHORTCUT pShortcut, CPoint point )
 	// 아이템( 방어구, 무기구 )
 	if( PtInRect(&m_Rect[0], point) )
 	{
-		if( pItemElem->GetProp()->dwItemKind3 != IK3_SUIT )
+		#ifdef __SOCKET_V2_GAMEPLAY_READY
+        const ItemProp* targetProp = pItemElem->GetProp();
+        const int socketCapacity = targetProp ? SocketPolicy172::Capacity(targetProp->dwItemKind3, targetProp->dwHanded, targetProp->dwParts) : 0;
+        if(socketCapacity == 0 || socketCapacity > MAX_PIERCING)
+#else
+        if( pItemElem->GetProp()->dwItemKind3 != IK3_SUIT )
+#endif
 		{
 			g_WndMng.PutString( prj.GetText(TID_PIERCING_POSSIBLE_ITEM), NULL, prj.GetTextColor(TID_PIERCING_POSSIBLE_ITEM) );
 			return FALSE;
 		}
 
 		// 4개 초과로 피어싱 할수 없음
-		if( pItemElem->m_piercingInfo.nPiercedSize >= MAX_PIERCING )
+		#ifdef __SOCKET_V2_GAMEPLAY_READY
+        if(pItemElem->m_piercingInfo.nPiercedSize < 0 || pItemElem->m_piercingInfo.nPiercedSize >= socketCapacity)
+#else
+        if( pItemElem->m_piercingInfo.nPiercedSize >= 4 )
+#endif
 		{
 			g_WndMng.PutString( prj.GetText(TID_PIERCING_POSSIBLE), NULL, prj.GetTextColor(TID_PIERCING_POSSIBLE) );
 			return FALSE;

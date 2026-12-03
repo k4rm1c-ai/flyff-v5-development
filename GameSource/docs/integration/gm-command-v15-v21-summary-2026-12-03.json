@@ -1,0 +1,32 @@
+{
+  "schema": "flyff-v5-v15-v21-gm-command-audit-v1",
+  "sources": {
+    "v5": {
+      "path": "C:\\Users\\jenca\\FlyffOriginalV5\\Source\\Program\\_Interface\\FuncTextCmd.cpp",
+      "sha256": "db7d054d7b99435cf84b99bcca7c6b2fcd4bb98f20c3c3d32f017958666c6e10",
+      "registrations": 134
+    },
+    "v15": {
+      "path": "C:\\Users\\jenca\\Downloads\\FlyFF V15 Game Files\\FlyFF V15\\Source\\_Interface\\FuncTextCmd.cpp",
+      "sha256": "06b3ac44cbdc5a49e05f5a6b40e7db0c59f922416fa20ec86f339572e9ef1870",
+      "registrations": 212
+    },
+    "v21": {
+      "path": "C:\\Users\\jenca\\Downloads\\FlyFF V21 Game Files\\Source\\GameSource\\_Interface\\FuncTextCmd.cpp",
+      "sha256": "491d2322513dbc9b89c5ecd41834c5432420d5231ab0100f9a66d153728ca8b6",
+      "registrations": 235
+    }
+  },
+  "unique_names": 325,
+  "v15_missing_from_v5": 122,
+  "v21_missing_from_v5": 142,
+  "shared_donor_missing_from_v5": 73,
+  "status_counts": {
+    "candidate: feature guard and dependencies need source review": 64,
+    "candidate: unguarded handler needs dependency and permission review": 115,
+    "not_a_GM_command; separate player-feature review": 12,
+    "present_in_original; gameplay QA may remain": 134
+  },
+  "matrix": "C:\\Users\\jenca\\FlyffOriginalV5\\Source\\docs\\integration\\gm-command-v15-v21-matrix-2026-12-03.csv",
+  "limits": "Registry/guard inventory, not handler behavior or gameplay proof. Feature guards may be conditional on parent project macros; source review required before port."
+}

@@ -49,10 +49,25 @@ virtual	void Transform( LPDIRECT3DDEVICE9 pd3dDevice, CWorld* pWorld );
 virtual void ControlCamera( DWORD dwStyle );
 };
 
+// Test a world-space point against the existing D3D view/projection matrices.
+// The clip-space test also rejects targets behind the camera.
+inline BOOL IsPointInViewFrustum( const D3DXVECTOR3& point, const D3DXMATRIX& view, const D3DXMATRIX& projection )
+{
+    D3DXMATRIX viewProjection;
+    D3DXMatrixMultiply( &viewProjection, &view, &projection );
+    D3DXVECTOR4 clip;
+    D3DXVec3Transform( &clip, &point, &viewProjection );
+    return clip.w > 0.0f && clip.x >= -clip.w && clip.x <= clip.w &&
+        clip.y >= -clip.w && clip.y <= clip.w && clip.z >= 0.0f && clip.z <= clip.w;
+}
+
 class CBackCamera : public CCamera
 {
 	BOOL m_bLock;
 	OBJID m_killCamTarget;
+	D3DXMATRIX m_killCamView;
+	D3DXMATRIX m_killCamProjection;
+	BOOL m_killCamHasView;
 
 public:
 	
@@ -70,8 +85,8 @@ public:
 
 	CBackCamera();
 	
-	void BeginKillCam( OBJID id ) { m_killCamTarget = id; }
-	void EndKillCam() { m_killCamTarget = NULL_ID; }
+	void BeginKillCam( OBJID id, CWorld* world );
+	void EndKillCam() { m_killCamTarget = NULL_ID; m_killCamHasView = FALSE; }
 	BOOL IsKillCam() const { return m_killCamTarget != NULL_ID; }
 	BOOL IsLock() { return m_bLock; }
 	void Lock();

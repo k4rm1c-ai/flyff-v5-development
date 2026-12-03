@@ -1160,7 +1160,7 @@ LRESULT CWndBase::WindowProc( UINT message, WPARAM wParam, LPARAM lParam )
 		// 툴립 출력 
 #ifdef __CLIENT
 		if( m_pWndOnMouseMove == this && m_strToolTip.IsEmpty() == FALSE )
-			g_toolTip.PutToolTip((DWORD)this,m_strToolTip,m_rectCurrentClient,point,m_nToolTipPos);
+			g_toolTip.PutToolTip((DWORD_PTR)this,m_strToolTip,m_rectCurrentClient,point,m_nToolTipPos);
 #endif
 		// 포커스 윈도이거나 || 패어런트가 포커스 윈도일 경우
 		//if(m_pWndFocus == this || IsWndRoot() || (IsParentWnd(m_pWndFocus) && m_pParentWnd->m_pWndFocusChild == this))// && (m_rectWindow.PtInRect(point) || m_bCapture))

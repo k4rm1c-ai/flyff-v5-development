@@ -2872,6 +2872,9 @@ for( i = 0; i < m_awndMenuItem.GetSize(); i++)
 	pMenu4->CreateMenu( this );
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_VIDEO    , GETTEXT( TID_APP_OPTION_VIDEO    ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_ETC      , GETTEXT( TID_APP_OPTION_ETC      ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
+#ifdef __VOICE_CONTROL_V1
+	pWndButton = AppendMenu( pMenu4, 0, APP_VOICE_CHAT, _T("Voice Chat") );
+#endif
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_GAME      , GETTEXT( TID_APP_OPTION_GAME      ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	//pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_SOUND    , GETTEXT( TID_APP_OPTION_SOUND    ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	//pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_MUSIC    , GETTEXT( TID_APP_OPTION_MUSIC    ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );

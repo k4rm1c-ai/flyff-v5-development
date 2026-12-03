@@ -44,6 +44,12 @@ extern	CChattingMng	g_ChattingMng;
 
 /*----------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 extern	CDPSrvr		g_DPSrvr;
+#ifdef __VOICE_CONTROL_V1
+#include "..\VoiceRelay\VoiceBindToken.h"
+extern VoiceBindRegistry g_voiceBindRegistry;
+#include "..\VoiceRelay\VoiceWorldControlWorker.h"
+extern VoiceWorldControlWorker g_voiceWorldControlWorker;
+#endif
 extern	CWorldMng	g_WorldMng;
 extern	CUserMng	g_UserMng;
 /*----------------------------------------------------------------------------------------------------------------------------------------------------------------*/
@@ -76,6 +82,11 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
 	m_dwAuthKey		= 0;
     m_commandSession=0;
     m_commandRevision=0;
+#ifdef __VOICE_CONTROL_V1
+    m_voiceOptIn=false;
+    m_voiceLastPublishedTick=0;
+    m_voiceLastPublishedParty=0;
+#endif
     m_hasPendingGMCommand=FALSE;
     m_pendingGMCommand.Clear();
     m_lastGMFeedbackRequest=0;
@@ -2547,6 +2558,12 @@ BOOL CUserMng::RemoveUser( DPID dpidCache, DPID dpidUser, BOOL bFromCache )
 	
 	if( ( uIndex = GetCache( dpidCache ) ) != INVALID_CACHE_SERVER && m_mapUser[uIndex].Lookup( dpidUser, pUser ) )
 	{
+#ifdef __VOICE_CONTROL_V1
+        VoiceSessionKey voiceKey={pUser->m_idPlayer,g_uKey,static_cast<uint64_t>(pUser->m_commandSession),pUser->m_commandRevision};
+        g_voiceBindRegistry.RevokeIfMatches(voiceKey);
+        if(pUser->m_voiceOptIn) g_voiceWorldControlWorker.Revoke(voiceKey);
+        pUser->m_voiceOptIn=false;
+#endif
 #ifdef __NPP_050308
 		m_mapUser[uIndex].RemoveKey( dpidUser );
 		InterlockedDecrement( &m_lCount );

@@ -981,9 +981,30 @@ HRESULT CNeuzApp::RestoreDeviceObjects()
 	CWndBase::m_Theme.RestoreDeviceObjects();
 
 	g_WndMng.RestoreDeviceObjects();
-	// A native window resize changes the backbuffer; keep the UI root in sync.
+	// A native resize changes both the backbuffer and the UI layout. The
+	// root rectangle alone does not resize its child world or taskbar panels.
 	if( m_bWindowed )
-		 g_WndMng.SetWndRect( GetDeviceRect() );
+	{
+		const CRect oldViewport = g_WndMng.GetWndRect();
+		const CRect newViewport = GetDeviceRect();
+		if( oldViewport != newViewport )
+		{
+			g_WndMng.SetWndRect( newViewport );
+			g_WndMng.AlighWindow( oldViewport, newViewport );
+			if( g_WndMng.m_pWndWorld )
+				g_WndMng.m_pWndWorld->SetWndRect( newViewport );
+			if( g_WndMng.m_pWndTaskBar )
+			{
+				CRect taskbarRect = g_WndMng.m_pWndTaskBar->GetWindowRect( TRUE );
+				if( taskbarRect.bottom == oldViewport.bottom )
+					taskbarRect.OffsetRect( 0, newViewport.bottom - oldViewport.bottom );
+				if( taskbarRect.left == oldViewport.left &&
+					taskbarRect.right == oldViewport.right )
+					taskbarRect.right = newViewport.right;
+				g_WndMng.m_pWndTaskBar->SetWndRect( taskbarRect );
+			}
+		}
+	}
 	if( m_pd3dDevice )
 	{
 		m_2DRender.RestoreDeviceObjects(&m_d3dsdBackBuffer);
@@ -1623,6 +1644,10 @@ DWORD g_dwMoonEventEndTick = 0;
 
 HRESULT CNeuzApp::FrameMove()
 {
+#ifdef __VOICE_CONTROL_V1
+    g_DPlay.SetVoicePushToTalk(g_pPlayer && GetForegroundWindow()==GetSafeHwnd() &&
+        (GetAsyncKeyState(VK_RCONTROL)&0x8000));
+#endif
     // Reflect the active character in the native window title; reset on logout.
     static CString previousWindowTitle;
     CString windowTitle = _T("FLYFF");

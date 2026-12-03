@@ -46,11 +46,11 @@ void CToolTip::CancelToolTip()
 // Remarks    :
 //   툴팁을 입력한다. 0.5초가 지나면 알아서 출력한다.
 //
-void CToolTip::PutToolTip( DWORD dwToolTipId, CString& string, CRect rect, CPoint pt, int nToolTipPos )
+void CToolTip::PutToolTip( DWORD_PTR dwToolTipId, CString& string, CRect rect, CPoint pt, int nToolTipPos )
 {
 	PutToolTip( dwToolTipId, (LPCTSTR)string, rect, pt, nToolTipPos );
 }	
-void CToolTip::PutToolTip( DWORD dwToolTipId, LPCTSTR lpszString, CRect rect, CPoint pt, int nToolTipPos )
+void CToolTip::PutToolTip( DWORD_PTR dwToolTipId, LPCTSTR lpszString, CRect rect, CPoint pt, int nToolTipPos )
 {
 	if(m_bEnable == FALSE)
 		return;
@@ -107,7 +107,7 @@ void CToolTip::PutToolTip( DWORD dwToolTipId, LPCTSTR lpszString, CRect rect, CP
 	m_nPosition = nToolTipPos;
 	m_bPutToolTip = TRUE;
 }
-void CToolTip::PutToolTip( DWORD dwToolTipId, CEditString& string, CRect rect, CPoint pt, int nToolTipPos )
+void CToolTip::PutToolTip( DWORD_PTR dwToolTipId, CEditString& string, CRect rect, CPoint pt, int nToolTipPos )
 {
 	if(m_bEnable == FALSE)
 		return;

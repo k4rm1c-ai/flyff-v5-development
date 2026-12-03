@@ -1,0 +1,10 @@
+{
+  "npc_row": "MaFl_Boboku/1",
+  "source_file": "character.inc",
+  "field": "unique_max",
+  "label": "Maximum rarity index",
+  "before": "27",
+  "after": "28",
+  "client_server_edits": 2,
+  "runtime_modified": false
+}

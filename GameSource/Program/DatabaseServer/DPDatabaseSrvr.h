@@ -36,6 +36,7 @@ public:
 	void	SendGMChat( int nCount );
 	void SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16]);
     void SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpidUser,const ExpBoxClaim174::Result& result);
+    void SendPkGroundResultV1(DPID route,DPID cache,DPID user,const BYTE eventId[16],const BYTE claimId[16],DWORD kind,DWORD outcome,ULONGLONG revision,BOOL committed,BOOL retired);
 
 	// 나중에 USES_PFNENTRIES; 밑으로 옮기자 
 	void	OnSaveConcurrentUserNumber( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
@@ -48,6 +49,9 @@ public:
 	void OnSavePlayerTagged( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void OnSavePlayerV3( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void OnSavePlayerTaggedV3( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+    void OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
+    void OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
+    void OnPkGroundRecover180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
 	void HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced );
 	void SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16]);
 //

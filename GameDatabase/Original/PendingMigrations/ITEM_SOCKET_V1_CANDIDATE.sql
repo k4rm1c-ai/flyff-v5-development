@@ -1,0 +1,17 @@
+-- B129 isolated schema candidate. Apply only after backup and paired binary validation.
+CREATE TABLE dbo.ITEM_SOCKET_V1_TBL (
+ owner_player_id BIGINT NOT NULL,
+ container_kind TINYINT NOT NULL,
+ bank_slot TINYINT NOT NULL,
+ item_slot SMALLINT NOT NULL,
+ item_id BIGINT NOT NULL,
+ item_serial BIGINT NOT NULL,
+ socket_count TINYINT NOT NULL,
+ card0 INT NOT NULL, card1 INT NOT NULL, card2 INT NOT NULL, card3 INT NOT NULL,
+ schema_version TINYINT NOT NULL CONSTRAINT DF_ITEM_SOCKET_V1_VERSION DEFAULT (1),
+ CONSTRAINT PK_ITEM_SOCKET_V1 PRIMARY KEY (owner_player_id,container_kind,bank_slot,item_slot),
+ CONSTRAINT CK_ITEM_SOCKET_V1_VERSION CHECK (schema_version=1),
+ CONSTRAINT CK_ITEM_SOCKET_V1_LOCATION CHECK (container_kind IN (0,1) AND bank_slot BETWEEN 0 AND 2 AND item_slot>=0),
+ CONSTRAINT CK_ITEM_SOCKET_V1_COUNT CHECK (socket_count BETWEEN 1 AND 4),
+ CONSTRAINT CK_ITEM_SOCKET_V1_CARDS CHECK (card0 BETWEEN 0 AND 65535 AND card1 BETWEEN 0 AND 65535 AND card2 BETWEEN 0 AND 65535 AND card3 BETWEEN 0 AND 65535)
+);

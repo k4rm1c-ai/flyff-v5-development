@@ -5,6 +5,16 @@
 #include "DPSrvr.h"
 #include "DPCoreClient.h"
 #include "User.h"
+#ifdef __VOICE_CONTROL_V1
+extern void VoicePublishUserState(CUser* user);
+#endif
+static void SetPartyAndPublishVoice(CUser* user,DWORD party)
+{
+    user->m_idparty=party;
+#ifdef __VOICE_CONTROL_V1
+    VoicePublishUserState(user);
+#endif
+}
 #include "RequestValidation.h"
 #include "ServerDesc.h"
 #include "WorldMng.h"
@@ -1119,16 +1129,31 @@ void CDPCoreClient::OnModifyMode(CAr& ar, DPID, DPID userId, OBJID)
 
 void CDPCoreClient::OnGMRemoveBuff(CAr& ar,DPID,DPID userId,OBJID)
 {
-    u_long targetId; DWORD auth,handoff; __int64 session;
-    ar >> targetId >> auth >> session >> handoff;
-    if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
+    u_long targetId; DWORD auth,handoff; __int64 session; BYTE rebuff;
+    ar >> targetId >> auth >> session >> handoff >> rebuff;
+    if (ar.IsOverrun() || ar.GetRemaining()!=0 || rebuff>1) return;
     CMclAutoLock lock(prj.m_AddRemoveLock);
     CUser* target=(CUser*)prj.GetUserByID(targetId);
     if (!IsValidObj(target) || !target->GetWorld() || target->m_idPlayer!=targetId ||
         target->m_dpidUser!=userId || g_UserMng.GetUser(target->m_dpidCache,userId)!=target ||
         target->m_dwAuthKey!=auth || target->m_commandSession!=session ||
         target->m_commandRevision!=handoff) return;
-    target->m_SkillState.RemoveAllSkillInfluence();
+    if (!rebuff) { target->m_SkillState.RemoveAllSkillInfluence(); return; }
+    struct GMBuffSkill { DWORD skill; int level; };
+    static const GMBuffSkill buffs[] = {
+        {SI_ASS_HEAL_PATIENCE,20}, {SI_ASS_CHEER_QUICKSTEP,20},
+        {SI_ASS_CHEER_HASTE,20}, {SI_ASS_CHEER_CATSREFLEX,20},
+        {SI_ASS_CHEER_CANNONBALL,20}, {SI_ASS_CHEER_MENTALSIGN,20},
+        {SI_ASS_CHEER_HEAPUP,20}, {SI_ASS_CHEER_BEEFUP,20},
+        {SI_ASS_CHEER_ACCURACY,20}, {SI_RIN_SUP_PROTECT,10},
+        {SI_RIN_SUP_HOLYGUARD,10}, {SI_RIN_SUP_SPIRITUREFORTUNE,10}
+    };
+    for (size_t i=0;i<sizeof(buffs)/sizeof(buffs[0]);++i) {
+        if (target->m_SkillState.HasSkill(0,buffs[i].skill)) continue;
+        ItemProp* prop=NULL; AddSkillProp* add=NULL;
+        if (!target->GetSkillProp(&prop,&add,buffs[i].skill,buffs[i].level,"GM rebuff") || !prop || !add) continue;
+        target->DoApplySkill(target,prop,add);
+    }
 }
 
 void CDPCoreClient::OnTrustedSummonPlayer(CAr& ar, DPID, DPID userId, OBJID)
@@ -1798,13 +1823,13 @@ void CDPCoreClient::SendPlaySound( DWORD dwWorldID, u_long idsound )
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
-void CDPCoreClient::SendGMRemoveBuff(CUser* actor,u_long targetId)
+void CDPCoreClient::SendGMRemoveBuff(CUser* actor,u_long targetId,BOOL rebuff)
 {
     if (!IsValidObj(actor) || actor->m_dwAuthorization<AUTH_GAMEMASTER ||
         actor->m_commandSession<=0 || !actor->m_commandRevision) return;
     BEFORESENDDUAL(out,PACKETTYPE_GM_REMOVE_BUFF,DPID_UNKNOWN,DPID_UNKNOWN);
     out << actor->m_idPlayer << targetId << actor->m_dwAuthKey
-        << actor->m_commandSession << actor->m_commandRevision;
+        << actor->m_commandSession << actor->m_commandRevision << (BYTE)(rebuff?1:0);
     SEND(out,this,DPID_SERVERPLAYER);
 }
 
@@ -2062,7 +2087,7 @@ for( i = 0; i < pParty->m_nSizeofMember; i++ )
 					pMember->AddPartyMember( pParty, idMember );
 			}
 			if( IsValidObj( (CObj*)pMember ) )
-				pMember->m_idparty	= idParty;
+				SetPartyAndPublishVoice(pMember,idParty);
 		}
 		else
 		{
@@ -2083,7 +2108,7 @@ for( i = 0; i < pParty->m_nSizeofMember; i++ )
 					pMember	= g_UserMng.GetUserByPlayerID( pParty->m_aMember[i].m_uPlayerId );
 					if( IsValidObj( (CObj*)pMember ) )
 					{
-						pMember->m_idparty	= idParty;
+						SetPartyAndPublishVoice(pMember,idParty);
 						pMember->AddPartyMember( pParty, idMember );
 					}
 				}
@@ -2125,7 +2150,7 @@ void CDPCoreClient::OnRemovePartyMember( CAr & ar, DPID, DPID, OBJID )
 				if( IsValidObj( pMember ) )
 				{
 					pMember->AddPartyMember( NULL );
-					pMember->m_idparty	= 0;
+					SetPartyAndPublishVoice(pMember,0);
 				}
 				pMember	= g_UserMng.GetUserByPlayerID( idMember );	// 먼저 삭제됐던 넘의 포인터.
 				if( IsValidObj( pMember ) && pMember->m_nDuel )
@@ -2161,7 +2186,7 @@ for( i = 0; i < pParty->m_nSizeofMember; i++ )
 			CUser* pRemovd	= g_UserMng.GetUserByPlayerID( idMember ); 
 			if( IsValidObj( (CObj*)pRemovd ) )
 			{
-				pRemovd->m_idparty	= 0;
+				SetPartyAndPublishVoice(pRemovd,0);
 				pRemovd->AddPartyMember( NULL, idMember );
 			}
 		}
@@ -2279,7 +2304,7 @@ void CDPCoreClient::OnRemovePlayerParty( CAr & ar, DPID, DPID, OBJID )
 				{
 					pMember		= g_UserMng.GetUserByPlayerID( pParty->GetPlayerId( j ) );
 					if( IsValidObj( (CObj*)pMember ) )
-						pMember->m_idparty = 0;
+						SetPartyAndPublishVoice(pMember,0);
 				}
 				g_PartyMng.DeleteParty( pParty->m_uPartyId );
 			}

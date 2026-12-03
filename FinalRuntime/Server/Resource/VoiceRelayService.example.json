@@ -1,0 +1,8 @@
+{
+  "listenHost": "127.0.0.1",
+  "port": 44999,
+  "controlPipe": "\\\\.\\pipe\\FlyffVoiceControl",
+  "serverCertificate": "C:\\path\\outside-game\\voice-server.crt",
+  "serverPrivateKey": "C:\\path\\outside-game\\voice-server.key",
+  "protectedControlKey": "C:\\path\\outside-game\\voice-control.dpapi"
+}

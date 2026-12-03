@@ -1,9 +1,10 @@
 # Inventory 88 transfer state
 
-The Original source contains a **disabled** `__INVENTORY_88_SLOTS` build switch
-in all three `MAX_INVENTORY` definitions. Normal builds still use 42 bag slots.
-Do not enable the switch or run the converter against the live character
-database yet.
+The Original source now enables `__INVENTORY_88_SLOTS` in all eight normal
+`Release|Win32` projects. The live character database now uses the 88+26
+layout, and the launcher verifies it. Installed Original binaries still use
+the legacy 42+26 layout. Do not start the installed runtime until the
+coordinated 88-slot binary installation is complete.
 
 ## Verified preparation
 
@@ -18,8 +19,9 @@ database yet.
   `varchar(512)`; the 114-entry strings fit when values are constrained to
   valid slot indices or `-1`. The saved `m_adwEquipment` values are visual
   item IDs in this build and are deliberately unchanged by slot migration.
-- `scripts/inventory88/Invoke-Inventory88Migration.ps1` accepts only a
-  restored `INV88_QA_` database. It adds `inventory_format_version`, keeps a
+- `scripts/inventory88/Invoke-Inventory88Migration.ps1` accepts restored
+  `INV88_QA_` databases and a guarded Original cutover. It adds
+  `inventory_format_version`, keeps a
   complete V1 inventory snapshot table, and converts all rows atomically.
   On restored `INV88_QA_20261203`, all four rows migrated to version 2, all
   equipment display IDs remained identical, and an independent Python
@@ -30,7 +32,7 @@ database yet.
   version 2 for U1 saves, and sets new inventory rows to version 2.
 - The active bounded FVS2 read and save buffers in `DbManagerFun.cpp` and
   `DbManager.cpp` and five legacy buffers in `NewDbManager.cpp` now hold 32,768
-  bytes. DatabaseServer Release Win32 builds with the normal 42-slot switch.
+  bytes.
 - Isolated Release Win32 builds with `__INVENTORY_88_SLOTS` passed for
   DatabaseServer, CoreServer, WorldServer, and Neuz. Their outputs are under
   `Build/Inventory88QA`; the installed `Server/Resource/DatabaseServer.exe`
@@ -40,6 +42,54 @@ database yet.
   `E5CE278F32651AF5E5D4E143D1D5A2EA8D69F1DFFCFF885AC160969D363A3764`.
 
 ## Required for activation
+
+### 2026-12-04 Original source cutover preparation
+
+- All eight normal projects now carry the same 88-slot compile definition.
+  XML checks passed; these projects have not yet received a final coordinated
+  build after this change.
+- The Original launcher checks that every inventory row is format version 2
+  and that `CHARACTER_STR` has the 32,767-byte bound and version guard. It also
+  requires `Server/inventory88-activation.json` with matching SHA-256 hashes
+  for all seven installed servers and Neuz. The file is absent until final
+  installation, so the installed legacy binaries cannot start via this launcher.
+- `scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1` audits all eight
+  normal Release Win32 profiles, builds them only into their normal `Run`
+  outputs, fingerprints source, backs up all eight installed binaries, verifies
+  each copied hash, writes the activation manifest, and checks launcher
+  preflight. It restores the backed-up binaries if installation fails. Its
+  read-only `-AuditOnly` mode passed; `-BuildOnly` and `-Install` have not run.
+- The controlled migration script now accepts the exact Original character
+  database only with `-OriginalCutover` and a new absolute backup path. It
+  refuses a running Original game process, creates a `COPY_ONLY, CHECKSUM`
+  backup in SQL Server's writable backup directory, runs `RESTORE VERIFYONLY`,
+  copies it to the requested Original backup path, checks both SHA-256 values,
+  and then converts the rows in one transaction.
+- Precutover read-only checks showed four legacy inventory rows and no version
+  column. `CHARACTER_STR` had the required old bound and insertion marker.
+  Its header has one space after `CREATE`, so the cutover SQL now accepts that
+  exact header as well as the older three-space QA fixture. A read-only
+  transformation check of the live procedure passed.
+- A fresh `INV88_QA_20261204` clone restored from the verified Original
+  pre-socket backup passed the row migration and procedure cutover: four
+  version-2 rows, equipment strings unchanged, and 68-to-114 vector lengths.
+- On 2026-12-04, with no game servers or Neuz processes running, the same
+  controlled migration ran on live `CHARACTER_01_DBF`. The new `COPY_ONLY`
+  backup passed `CHECKSUM` and `RESTORE VERIFYONLY`; its hash-identical copy is
+  `Database/Backups/CHARACTER_01_DBF_before_inventory88_20261204.bak`, SHA-256
+  `C6EE2862F004246C3C966C94EE5FFA9A79EC1E11F0DBB5AFA6B92390A0CEDDA1`.
+  The procedure cutover passed. An independent postcheck matched every old
+  item record and slot reference against the remapped row, preserved all four
+  equipment strings, and confirmed four version-2 rows. Item-record counts
+  are 4, 13, 9, and 16. Original launcher `-PreflightOnly -NoClient` passed.
+  No runtime binary has been installed or started after this migration.
+- `DBConvert.cpp` and `NewDbManager.cpp` contain optional, disabled legacy
+  maintenance writers with unbounded string concatenation. An 88-slot build
+  that enables those maintenance macros now fails compilation instead of
+  allowing an oversized maintenance save. The normal FVS2 save path already
+  uses bounded buffers.
+
+### Final coordinated steps
 
 1. Review all remaining inventory readers and maintenance paths for slot
    bounds, especially `NewDbManager.cpp` and `DBConvert.cpp`. The old

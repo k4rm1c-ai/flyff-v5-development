@@ -4,6 +4,9 @@
 #include "DPMng.h"
 #include "MsgHdr.h"
 #include "ExpBoxProtocol125.h"
+#include "../_PendingPk/World/PkItemReservation161.h"
+#include "../_PendingPk/World/PkGroundWire160.h"
+#include "../_PendingPk/World/PkGroundRegistry178.h"
 #ifdef __NEWGUILD
 #include "guild.h"
 #endif	// __NEWGUILD
@@ -36,6 +39,10 @@ class CUser;
 class CDPDatabaseClient : public CDPMng
 {
 private:
+    CMclCritSec m_pkReservationLock;
+    PkItemReservation161::Book m_pkReservations;
+    CMclCritSec m_pkGroundLock;
+    PkGroundRegistry178::Book m_pkGround;
 
 public:
 //	Constructions
@@ -55,6 +62,17 @@ public:
     void OnSaveReceiptV3(CAr& ar,DPID dpidCache,DPID dpidUser);
     void OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser);
     void OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUser);
+    BOOL StagePkDeathDrop179(CUser* owner,const CItemElem* item,DWORD killerId);
+    BOOL DispatchPkDeathDrop179(CUser* owner);
+    BOOL HasPkReservation179(DWORD owner);
+    void OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpidUser);
+    BOOL BeginPkGroundClaim180(CUser* owner,CItem* ground);
+    BOOL HasPkClaim180(DWORD owner);
+    void ForcePkRejoin180(CUser* owner);
+    void FlushDeferredPkSave180(CUser* owner);
+    void OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpidUser);
+    void RequestPkGroundRecovery180(CUser* owner,const BYTE* cursor=NULL);
+    void OnPkGroundRecoverResult180(CAr& ar,DPID dpidCache,DPID dpidUser);
 
 	void	SaveConcurrentUserNumber( long nNum ); // 시각마다 총 접속 유저 수 저장
 	void	SaveConcurrentFieldUserNumber( char *szFieldName, long nNum ); // 특정 시각마다 총 필드 유저 수 저장

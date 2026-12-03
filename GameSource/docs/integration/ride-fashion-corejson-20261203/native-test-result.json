@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "side": "Neuz",
+      "rows": 3553,
+      "numeric_sha256": "01739f0a6af094fc7f552773b5655c45d58b7560f427211312a2b79ed0a37789"
+    },
+    {
+      "side": "WorldServer",
+      "rows": 3553,
+      "numeric_sha256": "01739f0a6af094fc7f552773b5655c45d58b7560f427211312a2b79ed0a37789"
+    }
+  ]
+}

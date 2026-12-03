@@ -21,8 +21,10 @@ struct PLAYER_SAVE_JOB
     BOOL hasSaveFence;
     ULONGLONG expectedRevision, expBefore, expAfter, sessionId;
     BYTE saveId[16]; // B179: carried from World, not inferred from journal filename
+    DWORD fvs2Kind; // UnifiedJournal176::Kind; legacy FVS1 never accepts PK jobs.
+    BYTE pkEventId[16], pkClaimId[16];
     PLAYER_SAVE_JOB() : playerId(0), serverId(0), hasExpBoxTag(FALSE), hasSaveFence(FALSE),
-        expectedRevision(0), expBefore(0), expAfter(0), sessionId(0), alreadyQueued(FALSE), routeServer(0),routeCache(0),routeUser(0) { memset(&expBoxTag, 0, sizeof(expBoxTag)); memset(saveId,0,sizeof(saveId)); }
+        expectedRevision(0), expBefore(0), expAfter(0), sessionId(0), alreadyQueued(FALSE), routeServer(0),routeCache(0),routeUser(0), fvs2Kind(1) { memset(&expBoxTag, 0, sizeof(expBoxTag)); memset(saveId,0,sizeof(saveId)); memset(pkEventId,0,16); memset(pkClaimId,0,16); }
 };
 
 namespace SaveJournal
@@ -67,6 +69,7 @@ namespace SaveJournal
     }
     inline BOOL Encode(const PLAYER_SAVE_JOB& job, std::vector<BYTE>& bytes)
     {
+        if (job.fvs2Kind != 1) return FALSE;
         if (!job.playerId || job.statements.empty() || job.statements.size() > MAX_STATEMENTS
             || job.expLog.size() > 4096) return FALSE;
         if (job.hasExpBoxTag && (!ExpBox125::Valid(job.expBoxTag) || job.expBoxTag.owner != job.playerId ||

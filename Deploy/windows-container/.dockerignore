@@ -1,0 +1,6 @@
+**/*.log
+**/*.dmp
+**/*.bak
+**/PendingSaves*/**
+vendor/*.exe
+*.env

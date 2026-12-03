@@ -23,6 +23,8 @@ extern	CDPClient	g_DPlay;
 #include "User.h"
 #include "WorldMng.h"
 #include "DPSrvr.h"
+#include "DPDatabaseClient.h"
+extern CDPDatabaseClient g_dpDBClient;
 #include "DPCoreClient.h"
 extern	CUserMng	g_UserMng;
 extern	CWorldMng	g_WorldMng;
@@ -123,10 +125,11 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i )
 				// Durable PK drops cannot enter the legacy CreateItem/Delete path.
 				// Leave the object untouched until its committed claim result arrives.
 				if( pItem->IsPkLedgerGround() )
-				{
-					pItem->Unlock( theLineFile );
-					return TRUE;
-				}
+                {
+                    g_dpDBClient.BeginPkGroundClaim180((CUser*)pMover,pItem);
+                    pItem->Unlock(theLineFile);
+                    return TRUE;
+                }
 #endif
 
 				ADDERRORSEQ( _i, 1005 );

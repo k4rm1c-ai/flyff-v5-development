@@ -61,7 +61,7 @@ void CWndMessenger::OnMouseWndSurface( CPoint point )
 		CPoint point2 = point;
 		ClientToScreen( &point2 );
 		ClientToScreen( &rectHittest );
-		g_toolTip.PutToolTip( (DWORD)this, m_strTooltip, rectHittest, point2, 0 );
+		g_toolTip.PutToolTip( (DWORD_PTR)this, m_strTooltip, rectHittest, point2, 0 );
 	}
 }
 #endif

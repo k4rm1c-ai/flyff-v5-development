@@ -1,0 +1,82 @@
+{
+  "runtime_schema_version": 1,
+  "scope": "Isolated typed runtime prototype; full source text remains in lossless authoring JSON. No engine deployment.",
+  "macro_snapshot_sha256": "3faeeac80626c0d48c5e948de69a61614b54c02cd106fbe7ce625648d027ba20",
+  "schema_sha256": "f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a",
+  "tables": {
+    "propItem.txt": {
+      "file": "propItem.txt.runtime.json",
+      "records": 3818,
+      "numeric_fields": 159,
+      "bytes": 14689163,
+      "sha256": "4f73194225f698d4849b023f389b3aae3ac6c294521540d3cdff83f7cb136c2c",
+      "schema_summary": {
+        "records": 3818,
+        "mapped_cells": 660514,
+        "extra_whitespace_cells": 24,
+        "kinds": {
+          "symbol": 39250,
+          "legacy_string_group": 53452,
+          "integer": 90070,
+          "sentinel": 476985,
+          "decimal_text": 757
+        }
+      }
+    },
+    "propSkill.txt": {
+      "file": "propSkill.txt.runtime.json",
+      "records": 157,
+      "numeric_fields": 159,
+      "bytes": 625296,
+      "sha256": "de4ea98dad5f50337152a38fd8b9691a56cadf0c529af1b4bce19ea1dfa52341",
+      "schema_summary": {
+        "records": 157,
+        "mapped_cells": 27161,
+        "extra_whitespace_cells": 0,
+        "kinds": {
+          "symbol": 3406,
+          "legacy_string_group": 2198,
+          "integer": 4214,
+          "sentinel": 17343
+        }
+      }
+    },
+    "propSkillAdd.csv": {
+      "file": "propSkillAdd.csv.runtime.json",
+      "records": 2176,
+      "numeric_fields": 31,
+      "bytes": 1548827,
+      "sha256": "8c2e0dc8433d3d112e9c6610cb10576c7adaa2a2041bef77c530bf90c3bf0a58",
+      "schema_summary": {
+        "records": 2176,
+        "mapped_cells": 67456,
+        "extra_whitespace_cells": 0,
+        "kinds": {
+          "symbol": 6252,
+          "integer": 18266,
+          "sentinel": 42936,
+          "empty_csv": 2
+        }
+      }
+    },
+    "propMover.txt": {
+      "file": "propMover.txt.runtime.json",
+      "records": 467,
+      "numeric_fields": 81,
+      "bytes": 822314,
+      "sha256": "a1aa16e8267d064bb96d246d4b4cb0cfe49008fce482ba2e73d97cfd6b217e50",
+      "schema_summary": {
+        "records": 467,
+        "mapped_cells": 43431,
+        "extra_whitespace_cells": 0,
+        "kinds": {
+          "symbol": 4844,
+          "legacy_string_group": 5604,
+          "integer": 13713,
+          "sentinel": 18054,
+          "decimal_text": 1216
+        }
+      }
+    }
+  }
+}

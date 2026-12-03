@@ -81,6 +81,10 @@ BOOL fJoin	= FALSE;
 CDPClient::CDPClient()
 {
 	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0; m_expBoxMarkerPos=D3DXVECTOR3(0,0,0);
+#ifdef __VOICE_CONTROL_V1
+    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+    m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
+#endif
 
 	BEGIN_MSG;
 	ON_MSG( PACKETTYPE_JOIN, &CDPClient::OnJoin );
@@ -89,6 +93,9 @@ CDPClient::CDPClient()
 	ON_MSG( PACKETTYPE_ERROR, &CDPClient::OnError );
 	ON_MSG( PACKETTYPE_WHISPER, &CDPClient::OnWhisper );
 	ON_MSG( PACKETTYPE_MESSENGER_TYPING, &CDPClient::OnMessengerTyping );
+#ifdef __VOICE_CONTROL_V1
+    ON_MSG(PACKETTYPE_VOICE_BIND_GRANT_V1,&CDPClient::OnVoiceBindGrant);
+#endif
 	ON_MSG( PACKETTYPE_SAY, &CDPClient::OnSay );
 	ON_MSG( PACKETTYPE_GMSAY, &CDPClient::OnGMSay );
 	ON_MSG( PACKETTYPE_GETPLAYERADDR, &CDPClient::OnGetPlayerAddr );
@@ -195,7 +202,10 @@ CDPClient::CDPClient()
 }
 
 CDPClient::~CDPClient()
-{ 
+{
+#ifdef __VOICE_CONTROL_V1
+    m_voiceRelay.Stop();
+#endif 
 
 }
 
@@ -640,6 +650,11 @@ void CDPClient::OnWorldMsg( OBJID objid, CAr & ar )
 #endif
 void CDPClient::OnJoin( CAr & ar )
 {
+#ifdef __VOICE_CONTROL_V1
+    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+    m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
+    m_voiceRelay.Stop();
+#endif
 	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0;
 	// ata2k - (2)시간 해제
 #ifdef __LOGIN_DISCONNECT
@@ -1493,7 +1508,7 @@ void CDPClient::OnMoverDeath( OBJID objid, CAr & ar )
 			g_Neuz.m_camera.EndKillCam();
 			if( IsValidObj( pAttacker ) && pAttacker != pMover &&
 				pAttacker->GetWorld() == pMover->GetWorld() )
-				g_Neuz.m_camera.BeginKillCam( objidAttacker );
+				g_Neuz.m_camera.BeginKillCam( objidAttacker, pMover->GetWorld() );
 			if( g_WndMng.m_pWndWorld )
 				g_WndMng.m_pWndWorld->SetDeathFadePacketState( pMover->m_idPlayer, true );
 			WriteLog( "B111 death killer=%lu followed=%d", (unsigned long)objidAttacker, g_Neuz.m_camera.IsKillCam() ? 1 : 0 );
@@ -1791,6 +1806,11 @@ void CDPClient::OnSetPosAngle( OBJID objid, CAr & ar )
 
 void CDPClient::OnReplace( CAr & ar )
 {
+#ifdef __VOICE_CONTROL_V1
+    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+    m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
+    m_voiceRelay.Stop();
+#endif
 	DWORD dwWorldID;
 	D3DXVECTOR3 vPos;
 
@@ -7081,6 +7101,20 @@ void CDPClient::SendJoin( BYTE nSlot, DWORD dwWorldID, const D3DXVECTOR3 & vPos,
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
+#ifdef __VOICE_CONTROL_V1
+void CDPClient::SendVoiceOptIn(BOOL enabled)
+{
+    if(!g_pPlayer) return;
+    if(!enabled) {
+        m_voiceRelay.Stop();
+        ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+        m_voiceBindAvailable=FALSE; m_voiceBindLifetimeMs=0;
+    }
+    BEFORESENDSOLE(ar,PACKETTYPE_VOICE_OPT_IN_V1,DPID_UNKNOWN);
+    ar << static_cast<BYTE>(enabled ? 1 : 0);
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+#endif
 void CDPClient::SendMessengerTyping( LPCSTR target, BOOL active )
 {
     if( !target || !target[0] || strlen(target) >= MAX_NAME ) return;
@@ -8842,6 +8876,62 @@ void CDPClient::OnPlaySound( CAr & ar )
 #endif	// __VSND
 }
 
+#ifdef __VOICE_CONTROL_V1
+void CDPClient::OnVoiceBindGrant(CAr& ar)
+{
+    DWORD character=0,lifetime=0; BYTE token[16]={0};
+    ar >> character; ar.Read(token,sizeof(token)); ar >> lifetime;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !g_pPlayer ||
+       character!=g_pPlayer->m_idPlayer || lifetime==0 || lifetime>30000)
+        return;
+    CopyMemory(m_voiceBindToken,token,sizeof(token));
+    m_voiceBindLifetimeMs=lifetime;
+    m_voiceBindAvailable=TRUE;
+    char modulePath[MAX_PATH]={0};
+    if(!GetModuleFileNameA(NULL,modulePath,MAX_PATH)) { SendVoiceOptIn(FALSE);return; }
+    char* slash=strrchr(modulePath,'\\');
+    if(!slash) { SendVoiceOptIn(FALSE);return; }
+    *(slash+1)=0;
+    const std::string root(modulePath);
+    const std::string ini=root+"VoiceRelay.ini";
+    char host[256]={0},port[16]={0},serverName[256]={0},caFile[MAX_PATH]={0};
+    GetPrivateProfileStringA("Voice","Host","",host,sizeof(host),ini.c_str());
+    GetPrivateProfileStringA("Voice","Port","",port,sizeof(port),ini.c_str());
+    GetPrivateProfileStringA("Voice","ServerName","",serverName,sizeof(serverName),ini.c_str());
+    GetPrivateProfileStringA("Voice","CaFile","",caFile,sizeof(caFile),ini.c_str());
+    if(!host[0] || !port[0] || !serverName[0] || !caFile[0]) {
+        SendVoiceOptIn(FALSE);return;
+    }
+    VoiceNeuzRelayWorker::Config config;
+    config.host=host;config.port=port;config.serverName=serverName;
+    config.caFile=caFile;
+    if(config.caFile.find(':')==std::string::npos &&
+       config.caFile[0]!='\\' && config.caFile[0]!='/')
+        config.caFile=root+config.caFile;
+    config.character=character;
+    CopyMemory(config.token.data(),token,sizeof(token));
+    if(!m_voiceRelay.Start(config)) SendVoiceOptIn(FALSE);
+    SecureZeroMemory(config.token.data(),config.token.size());
+    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+    ZeroMemory(token,sizeof(token));
+}
+void CDPClient::SetVoicePartyMode(BOOL party)
+{
+    m_voiceRelay.SetPartyMode(party!=FALSE);
+}
+void CDPClient::SetVoicePushToTalk(BOOL held)
+{
+    m_voiceRelay.SetPushToTalk(held!=FALSE);
+}
+void CDPClient::SetVoiceMuted(DWORD character,BOOL mute)
+{
+    if(character) m_voiceRelay.SetMuted(character,mute!=FALSE);
+}
+VoiceNeuzRelayWorker::State CDPClient::GetVoiceState() const
+{
+    return m_voiceRelay.GetState();
+}
+#endif
 void CDPClient::OnMessengerTyping( CAr & ar )
 {
     char sender[MAX_NAME] = {0}; BYTE active = 0; u_long senderId = 0;

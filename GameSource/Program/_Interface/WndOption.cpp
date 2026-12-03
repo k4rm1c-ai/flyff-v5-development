@@ -6,6 +6,10 @@
 #include "AppDefine.h"
 #include "Resdata.h"
 #include "defineSound.h"
+#ifdef __VOICE_CONTROL_V1
+#include "DPClient.h"
+extern CDPClient g_DPlay;
+#endif
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -1029,3 +1033,45 @@ EMPTY_WNDCLASSMEMBER( CWndOptMusic, _T( "배경음악 옵션" ) )
 
 EMPTY_WNDCLASSMEMBER( CWndOptMouse, _T( "마우스 감도 조절" ) )
 
+
+#ifdef __VOICE_CONTROL_V1
+BOOL CWndVoiceChat::Initialize(CWndBase* parent,DWORD)
+{
+    return CWndNeuz::InitDialog(g_Neuz.GetSafeHwnd(),APP_VOICE_CHAT,0,CPoint(0,0),parent);
+}
+void CWndVoiceChat::OnInitialUpdate()
+{
+    CWndNeuz::OnInitialUpdate();
+    MoveParentCenter();
+}
+void CWndVoiceChat::OnDraw(C2DRender* render)
+{
+    CWndNeuz::OnDraw(render);
+    CWndStatic* status=(CWndStatic*)GetDlgItem(WIDC_VOICE_STATUS);
+    if(!status) return;
+    const VoiceNeuzRelayWorker::State state=g_DPlay.GetVoiceState();
+    const char* label=state==VoiceNeuzRelayWorker::Active ? "Voice connected - hold Right Ctrl to speak" :
+        state==VoiceNeuzRelayWorker::Connecting ? "Connecting to voice..." :
+        state==VoiceNeuzRelayWorker::Failed ? "Voice unavailable" : "Voice off";
+    status->SetTitle(label);
+}
+BOOL CWndVoiceChat::OnChildNotify(UINT message,UINT id,LRESULT* result)
+{
+    switch(id) {
+    case WIDC_VOICE_ENABLE: g_DPlay.SendVoiceOptIn(TRUE); break;
+    case WIDC_VOICE_DISABLE: g_DPlay.SendVoiceOptIn(FALSE); break;
+    case WIDC_VOICE_PARTY: g_DPlay.SetVoicePartyMode(TRUE); break;
+    case WIDC_VOICE_NEARBY: g_DPlay.SetVoicePartyMode(FALSE); break;
+    case WIDC_VOICE_MUTE:
+    case WIDC_VOICE_UNMUTE: {
+        CObj* focus=g_WorldMng()->GetObjFocus();
+        if(focus && focus->GetType()==OT_MOVER && ((CMover*)focus)->IsPlayer())
+            g_DPlay.SetVoiceMuted(((CMover*)focus)->m_idPlayer,id==WIDC_VOICE_MUTE);
+        break;
+    }
+    case WIDC_VOICE_CLOSE: Destroy(); break;
+    default: break;
+    }
+    return CWndNeuz::OnChildNotify(message,id,result);
+}
+#endif

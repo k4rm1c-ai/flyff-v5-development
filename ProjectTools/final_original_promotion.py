@@ -202,6 +202,10 @@ def checked_path(root: Path, relative: str) -> Path:
     path = (root / Path(*PurePosixPath(relative).parts)).resolve()
     if not path.is_relative_to(root.resolve()):
         raise ValueError(f"Path leaves selected root: {relative}")
+    if os.name == "nt" and len(str(path)) >= 248:
+        # Python can read the source, but Windows rename/stat calls on long
+        # checkout paths still need the extended-length namespace.
+        return Path("\\\\?\\" + str(path))
     return path
 
 
@@ -237,7 +241,10 @@ def copy_manifest(doc: dict, source_root: Path, target_root: Path, direction: st
         planned["replace" if target.exists() else "add"] += 1
         if execute:
             target.parent.mkdir(parents=True, exist_ok=True)
-            temporary = target.with_name(target.name + ".promotion-tmp")
+            # Keep the temporary name short: some original third-party filenames
+            # are already at the Windows path-length boundary.
+            token = hashlib.sha256(row["target"].encode("utf-8")).hexdigest()[:16]
+            temporary = target.parent / (".prom-" + token)
             if temporary.exists():
                 raise ValueError(f"Temporary path already exists: {temporary}")
             try:

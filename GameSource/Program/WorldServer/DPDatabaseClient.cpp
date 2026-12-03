@@ -2,10 +2,14 @@
 #include "ExpBoxProtocol125.h"
 #include "SaveId178.h"
 #include "ExpBoxJoin173.h"
+#include "../_PendingPk/PKDeathDropGate156.h"
 #include "DPSrvr.h"
 #include "DPCoreClient.h"
 #include "DPDatabaseClient.h"
 #include "User.h"
+#include "../_PendingPk/World/PkWorldProjection179.h"
+#include "../_PendingPk/World/PkWorldClaimProjection180.h"
+#include "../_PendingPk/World/PkGroundRecovery164.h"
 #include "WorldMng.h"
 #include "MyTrace.h"
 #include "misc.h"
@@ -47,6 +51,9 @@ CDPDatabaseClient::CDPDatabaseClient()
 	ON_MSG( PACKETTYPE_SAVE_RECEIPT_V3, &CDPDatabaseClient::OnSaveReceiptV3 );
 	ON_MSG( PACKETTYPE_SAVE_COMMIT_V3, &CDPDatabaseClient::OnSaveCommitV3 );
 	ON_MSG( PACKETTYPE_EXP_BOX_CLAIM_RESULT_V1, &CDPDatabaseClient::OnExpBoxClaimResultV1 );
+	ON_MSG( PACKETTYPE_PK_GROUND_DROP_RESULT_V1, &CDPDatabaseClient::OnPkGroundDropResult179 );
+	ON_MSG( PACKETTYPE_PK_GROUND_CLAIM_RESULT_V1, &CDPDatabaseClient::OnPkGroundClaimResult180 );
+	ON_MSG( PACKETTYPE_PK_GROUND_RECOVER_RESULT_V1, &CDPDatabaseClient::OnPkGroundRecoverResult180 );
 	ON_MSG( PACKETTYPE_ALLPLAYERID, &CDPDatabaseClient::OnAllPlayerID );
 	ON_MSG( PACKETTYPE_PLAYERID, &CDPDatabaseClient::OnPlayerID );
 	ON_MSG( PACKETTYPE_REMOVEPLAYERID, &CDPDatabaseClient::OnRemovePlayerID );
@@ -178,6 +185,15 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
 {
     chASSERT(IsValidObj(pUser));
     chASSERT(pUser->GetWorld());
+    if(PKDeathDropLedger156Ready() && (HasPkClaim180(pUser->m_idPlayer) ||
+        (HasPkReservation179(pUser->m_idPlayer) &&
+         !(pUser->m_expDeath.resolved &&
+           pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation)))) {
+        pUser->Lock(theLineFile);
+        pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=dwWorldId;
+        pUser->m_expDirtyPos=vPos;pUser->m_expDirtyLogout=bLogout;
+        pUser->Unlock(theLineFile);return;
+    }
     pUser->Lock(theLineFile);
     pUser->m_dwTimeout4Save=SEC_SAVEPLAYER;
     if(!pUser->m_expStateReady)
@@ -332,6 +348,16 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
 void CDPDatabaseClient::RetryPendingSave(CUser* pUser)
 {
     if(!pUser) return;
+    if(PKDeathDropLedger156Ready()) {
+        std::vector<BYTE> claimPacket;
+        m_pkGroundLock.Enter();
+        m_pkGround.DueClaimPacket(pUser->m_idPlayer,GetTickCount(),claimPacket);
+        m_pkGroundLock.Leave();
+        if(!claimPacket.empty()) {
+            Send(&claimPacket[0],(DWORD)claimPacket.size(),DPID_SERVERPLAYER);
+            return;
+        }
+    }
     std::vector<BYTE> packet;
     pUser->Lock(theLineFile);
     const DWORD now=GetTickCount();
@@ -342,7 +368,15 @@ void CDPDatabaseClient::RetryPendingSave(CUser* pUser)
         pUser->m_expRetryTick=now+2000;
     }
     pUser->Unlock(theLineFile);
-    if(!packet.empty()) Send(&packet[0],(int)packet.size(),DPID_SERVERPLAYER);
+    if(!packet.empty()) { Send(&packet[0],(int)packet.size(),DPID_SERVERPLAYER); return; }
+    if(PKDeathDropLedger156Ready() && (HasPkReservation179(pUser->m_idPlayer) || HasPkClaim180(pUser->m_idPlayer))) {
+        std::vector<BYTE> pkPacket;
+        m_pkReservationLock.Enter();
+        m_pkReservations.DuePacket(pUser->m_idPlayer,GetTickCount(),pkPacket);
+        m_pkReservationLock.Leave();
+        if(!pkPacket.empty())Send(&pkPacket[0],(DWORD)pkPacket.size(),DPID_SERVERPLAYER);
+        return;
+    }
 }
 
 void CDPDatabaseClient::OnSaveReceiptV3(CAr& ar,DPID dpidCache,DPID dpidUser)
@@ -411,6 +445,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     BYTE saveId[16]={0}; ar.Read(saveId,sizeof(saveId));
     if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner || outcome<1 || outcome>3) return;
     DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN;DWORD kickAuth=0;
+    BOOL dispatchPkAfterDeath=FALSE,abortPkAfterStale=FALSE;
     {
     CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
     CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
@@ -439,6 +474,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
             row.z=death.site.z; row.amount=death.amount;
         }
         if(ExpBoxJoin173::Valid(row,owner,revision+1)) { user->m_expActiveBox=row; syncExpBox=TRUE; }
+        dispatchPkAfterDeath=TRUE;
         user->m_expDeath=ExpBoxDeath170::Pending();
         user->m_expDeathTaggedGeneration=0; user->m_expDeathTaggedRevision=0;
     }
@@ -446,6 +482,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     {
         // Equal EXP cannot rebase inventory/bank. A matching session nonce
         // must be echoed by DB before automatic discard is enabled.
+        abortPkAfterStale=TRUE;
         user->m_expStateReady=FALSE;
         if((g_expStaleDiscardEnabled172 || (user->m_expPendingClaim.active &&
             user->m_expPendingClaim.revision==revision)) && !user->m_expStaleDiscard){
@@ -456,6 +493,33 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
             owner,revision,currentRevision,currentExp);
     }
     user->Unlock(theLineFile);
+    if(dispatchPkAfterDeath && PKDeathDropLedger156Ready()) {
+        BOOL rebased=FALSE;
+        m_pkReservationLock.Enter();
+        rebased=m_pkReservations.RebasePending(owner,revision+1)?TRUE:FALSE;
+        m_pkReservationLock.Leave();
+        if(rebased) {
+            const BOOL exact=user->m_expStateReady &&
+                user->m_expRevision==revision+1 &&
+                user->m_expBaseline==expAfter;
+            if(!exact || !DispatchPkDeathDrop179(user)) {
+                PkItemReservation161::Entry pendingPk;
+                m_pkReservationLock.Enter();
+                if(m_pkReservations.FindOwnerCopy(owner,pendingPk))
+                    m_pkReservations.ReleaseRejected(pendingPk.eventId);
+                m_pkReservationLock.Leave();
+                ForcePkRejoin180(user);
+            }
+        }
+    }
+    if(abortPkAfterStale && PKDeathDropLedger156Ready()) {
+        PkItemReservation161::Entry pendingPk;
+        m_pkReservationLock.Enter();
+        const BOOL held=m_pkReservations.FindOwnerCopy(owner,pendingPk)?TRUE:FALSE;
+        if(held)m_pkReservations.ReleaseRejected(pendingPk.eventId);
+        m_pkReservationLock.Leave();
+        if(held)ForcePkRejoin180(user);
+    }
     if(syncExpBox) user->SyncExpBoxObject();
     }
     if(kickCache!=DPID_UNKNOWN)g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth);
@@ -879,6 +943,8 @@ for( i = 0 ; i < ( MAX_JOB_SKILL + MAX_EXPERT_SKILL ) ; ++i )
 
 	g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
 	prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
+    if(PKDeathDropLedger156Ready())
+        RequestPkGroundRecovery180(g_UserMng.GetUser(dpidCache,dpidUser));
 }
 
 void CDPDatabaseClient::OnAllPlayerID( CAr & ar, DPID, DPID )
@@ -1675,3 +1741,4 @@ void CDPDatabaseClient::SendQuerySetPlayerName( u_long idPlayer, const char* lps
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 #endif	// __J0519
+#include "../_PendingPk/World/PkWorldStage179.inl"

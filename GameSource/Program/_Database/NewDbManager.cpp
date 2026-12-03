@@ -8,6 +8,12 @@
 #include "..\_Network\Objects\Obj.h"
 #include "misc.h"
 #include "mytrace.h"
+// Optional legacy maintenance writers use unchecked inventory concatenation.
+// They must not be compiled with the 88-slot on-disk layout.
+#if defined(__INVENTORY_88_SLOTS) && (defined(__INITITEMHITPOINT) || defined(__PROVIDE) || defined(__VERIFY_PLAYER) || defined(__S0707_ITEM_CONV) || defined(__RECOVER0816))
+#error Legacy inventory maintenance writer is incompatible with 88 slots; use the versioned inventory migration.
+#endif
+
 
 #ifdef __J1216
 #include "company.h"

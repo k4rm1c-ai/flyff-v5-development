@@ -54,6 +54,11 @@ public:
 	DWORD			m_dwAuthKey;
     __int64 m_commandSession;
     DWORD m_commandRevision;
+#ifdef __VOICE_CONTROL_V1
+    bool m_voiceOptIn;
+    ULONGLONG m_voiceLastPublishedTick;
+    DWORD m_voiceLastPublishedParty;
+#endif
     void SendCommandWorldReady();
     BOOL m_hasPendingGMCommand;
     GMCommand::Context m_pendingGMCommand;

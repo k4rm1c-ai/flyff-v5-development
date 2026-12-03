@@ -1,0 +1,55 @@
+BGM_TITLE      "music\BgmDu1Mystery.mp3" // "music\BgmTitle.mp3"
+
+BGM_TO_FLARIS        "music\BgmTo1Flaris.mp3" // "music\BgmTo1Flaris.mp3" 
+BGM_TO_SAINTMORNING  "music\BgmTo2Music.mp3" // saintmonring
+BGM_TO_DARKON        "music\BgmTo3Music.mp3"
+
+BGM_DU_MYSTERY    "music\BgmDu1Mystery.mp3"
+BGM_DU_CREEP      "music\BgmDu2Creep.mp3"
+BGM_DU_TERROR     "music\BgmDu3Terror.mp3"
+
+BGM_TH_GENERAL    "music\BgmTh1General.mp3" 
+BGM_TH_LACHRYMOSE "music\BgmTh2Lachrymose.mp3"
+BGM_TH_RETURN     "music\BgmTh3Return.mp3"
+BGM_TH_TEMPLE     "music\BgmTh4Temple.mp3"
+BGM_TH_PLAYGROUND "music\BgmTh5Playground.mp3"
+BGM_TH_FLYING     "music\BgmTh6Flying.mp3"
+BGM_TH_MASKBALL   "music\BgmTh7Maskball.mp3"
+ 
+BGM_BA_FLARIS     "music\BgmBaGeneral.mp3"
+BGM_BA_CRISIS     "music\BgmBaCrisis.mp3"
+
+BGM_EV_LIGHTWING  "music\BgmEvLightwing.mp3"
+BGM_EV_HEAVYWING  "music\BgmEvHeavywing.mp3"
+BGM_EV_START      "music\BgmEvStart.mp3"
+BGM_EV_END        "music\BgmEvEnd.mp3"
+
+BGM_IN_BOSS       "music\BgmInBoss.mp3"
+BGM_IN_DEATH      "music\BgmInDeath.mp3"
+BGM_IN_LEVELUP    "music\BgmInLevelUp.mp3"
+BGM_IN_LEVEL      "music\BgmInLevelUp.mp3" //"music\BgmInProfession.mp3"
+BGM_IN_FITUP      "music\BgmInFitup.mp3"
+BGM_IN_COMPANY    "music\BgmInCompany.mp3"
+
+// 추가 전투 음악 
+BGM_BA_SAINTMORNING "music\BgmBa3Saintmorning.mp3"
+BGM_BA_DARKON       "music\BgmBa4Darkon.mp3"
+
+// 추가 던젼 음악
+BGM_DU_INVISIBLE  "music\Bgm4DuDarkon.mp3"
+
+// 추가 필드 뮤직 
+BGM_FI_FLARIS        "music\BgmFi1Flaris.mp3"
+BGM_FI_SAINTMORNING  "music\BgmTh3Return.mp3"
+BGM_FI_DARKON1       "music\BgmFi3Darkon1.mp3" 
+BGM_FI_DARKON2       "music\BgmFi4Darkon2.mp3" 
+
+// 추가 npc 음악 
+BGM_NPC_HORROR         "music\BgmNPCHorror.mp3" 
+BGM_NPC_HORROR2        "music\BgmNPCHorror2.mp3" 
+BGM_NPC_MILD           "music\BgmNPCFiMild.mp3" 
+BGM_NPC_SAD            "music\BgmNPCFiSad.mp3" 
+BGM_NPC_SECRET         "music\BgmNPCFiSecret.mp3" 
+BGM_NPC_SOLEMN         "music\BgmNPCFiSolemn.mp3" 
+BGM_NPC_SOLEMN2        "music\BgmNPCFiSolemn2.mp3" 
+BGM_NPC_ACCOMPLISH     "music\BgmNPCAccomplish.mp3" 

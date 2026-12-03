@@ -828,9 +828,9 @@ void CDPCoreSrvr::StartNextBatchSummon(CPlayer* actor)
 
 void CDPCoreSrvr::OnGMRemoveBuff(CAr& ar,DPID source,DPID,DPID,u_long)
 {
-    u_long actorId,targetId; DWORD auth,handoff; __int64 session;
-    ar >> actorId >> targetId >> auth >> session >> handoff;
-    if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
+    u_long actorId,targetId; DWORD auth,handoff; __int64 session; BYTE rebuff;
+    ar >> actorId >> targetId >> auth >> session >> handoff >> rebuff;
+    if (ar.IsOverrun() || ar.GetRemaining()!=0 || rebuff>1) return;
     CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);
 #ifdef __INSTANCE_DUNGEON
     CMclAutoLock worlds(m_apServer.m_AddRemoveLock);
@@ -846,13 +846,13 @@ void CDPCoreSrvr::OnGMRemoveBuff(CAr& ar,DPID source,DPID,DPID,u_long)
         if (!HasCommandSession(target) || !m_apServer.GetAt(target->m_commandRoute.owner)) continue;
         BEFORESENDDUAL(out,PACKETTYPE_GM_REMOVE_BUFF,DPID_UNKNOWN,target->dpidUser);
         out << target->uKey << target->m_commandRoute.authKey
-            << target->m_commandRoute.session << (target->m_commandRoute.revision-1);
+            << target->m_commandRoute.session << (target->m_commandRoute.revision-1) << rebuff;
         SEND(out,this,target->m_commandRoute.owner);
         ++count;
         if (targetId) break;
     }
     char text[128];
-    _snprintf(text,sizeof(text)-1,"Remove buffs: %u online player(s) requested.",(unsigned)count);
+    _snprintf(text,sizeof(text)-1,"%s: %u online player(s) requested.",rebuff?"Rebuff":"Remove buffs",(unsigned)count);
     text[sizeof(text)-1]=0; GMInfoText(actor,text);
 }
 
@@ -861,8 +861,8 @@ void CDPCoreSrvr::OnBatchSummon(CAr& ar,DPID source,DPID,DPID,u_long)
     u_long actorId,multi; int level,job; DWORD world,auth,handoff;
     __int64 session; D3DXVECTOR3 position;
     ar >> actorId >> level >> job >> world >> position >> multi >> auth >> session >> handoff;
-    if (ar.IsOverrun() || ar.GetRemaining()!=0 || (level<0 || level>200) ||
-        (job<-1 || job>255) || (level==0 && job==-1) || !world || world==NULL_ID ||
+    if (ar.IsOverrun() || ar.GetRemaining()!=0 || (level<0 || level>MAX_LEVEL) ||
+        (job<-1 || job>=MAX_JOB) || (level==0 && job==-1) || !world || world==NULL_ID ||
         !GMCommand::Finite(position.x) || !GMCommand::Finite(position.y) ||
         !GMCommand::Finite(position.z)) return;
     CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);

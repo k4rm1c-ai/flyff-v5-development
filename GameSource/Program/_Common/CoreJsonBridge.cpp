@@ -467,7 +467,7 @@ static const HeaderPin Headers[]={
     {"defineText.h","bcf6c8d7f7a82ccee40b08ab3628a669deee06d2977b98a090c60e15d769a117"},
     {"defineSound.h","33fc3b903aabe9cf8fb3ff9ac26aaa44a0a9d1bcffc505c7a0c2eb20d0692b99"},
 };
-static const char* ManifestPin="5e29a69b56711bec9d3d2841b64d855df1dd502a6a3a2e3e4c214f516495bd1d";
+static const char* ManifestPin="916bdbbb3b224b4b3caa3edae90ad2f8656012c68ca7fe2b56dd63e810ce27a8";
 static const char* ProjectPin="074dd2b82421b321de465ef0f2ffa9a3791241d8a248fa449bf913fdee8e992e";
 int64_t integerValue(const Json& v, Kind k)
 {

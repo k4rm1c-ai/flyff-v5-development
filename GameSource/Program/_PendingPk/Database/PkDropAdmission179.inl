@@ -1,0 +1,343 @@
+// Compiled in DPDatabaseSrvr.cpp. SQL and World activation remain closed.
+static CMover* FindPkOwner179(DWORD player)
+{
+#ifdef __S0105_ACCOUNT_CACHE
+    ULONG2STRING::iterator name=g_DbManager.m_2AccountPtr.find(player);
+    if(name==g_DbManager.m_2AccountPtr.end())return NULL;
+    map<string,ACCOUNT_CACHE*>::iterator account=g_DbManager.m_2Account.find(name->second);
+    if(account==g_DbManager.m_2Account.end())return NULL;
+    for(int slot=0;slot<3;++slot)
+        if(account->second->pMover[slot] &&
+           account->second->pMover[slot]->m_idPlayer==player)
+            return account->second->pMover[slot];
+#endif
+    return NULL;
+}
+
+static BOOL SamePkInventory179(CMover& cached,CMover& pending,
+    const PkGroundWire161::Drop& request)
+{
+    if(request.slot>=cached.m_Inventory.m_dwItemMax ||
+       pending.m_Inventory.m_dwItemMax!=cached.m_Inventory.m_dwItemMax ||
+       pending.m_nExp1<cached.m_nExp1 || pending.m_nExp1<0 ||
+       (ULONGLONG)pending.m_nExp1!=request.expAfter)return FALSE;
+    CItemElem* source=cached.m_Inventory.GetAtId(request.slot);
+    if(!source) {
+        // The same immutable packet may be retried after its journal was
+        // published and the cache already accepted the projection.
+        CAr current,proposed;
+        cached.m_Inventory.Serialize(current);
+        pending.m_Inventory.Serialize(proposed);
+        int nCurrent=0,nProposed=0;
+        LPBYTE a=current.GetBuffer(&nCurrent),b=proposed.GetBuffer(&nProposed);
+        return a && b && nCurrent==nProposed && !memcmp(a,b,nCurrent);
+    }
+    if(source->m_dwItemId!=request.itemId ||
+       source->m_dwSerialNumber!=request.itemSerial ||
+       pending.m_Inventory.GetAtId(request.slot)!=NULL)return FALSE;
+    CItemElem ground=*source;ground.m_bEquip=FALSE;
+    CAr itemOut;ground.Serialize(itemOut);
+    int itemSize=0;LPBYTE itemBytes=itemOut.GetBuffer(&itemSize);
+    if(!itemBytes || itemSize!=(int)request.item.size() ||
+       memcmp(itemBytes,&request.item[0],itemSize))return FALSE;
+#ifdef __PIERCING_SM_TIME
+    if(ground.m_piercingInfo.nPiercedSize!=request.socketCount)return FALSE;
+    for(int i=0;i<request.socketCount;++i)
+        if(ground.m_piercingInfo.adwItemId[i]!=request.cards[i])return FALSE;
+#else
+    if(request.socketCount)return FALSE;
+#endif
+    CItemContainer<CItemElem> expected;
+    expected.Copy(cached.m_Inventory);
+    CItemElem* planned=expected.GetAtId(request.slot);
+    if(!planned)return FALSE;
+    int removedPart=-1;
+    for(int part=0;part<MAX_HUMAN_PARTS;++part)
+        if(expected.GetEquip(part)==planned){removedPart=part;break;}
+    const bool shiftLeft=removedPart==PARTS_RWEAPON &&
+        expected.GetEquip(PARTS_LWEAPON)!=NULL;
+    const DWORD index=planned->m_dwObjIndex;
+    if(index>=expected.m_dwItemMax || expected.m_apIndex[index]!=request.slot)return FALSE;
+    expected.RemoveAt(index);
+    if(index>=expected.m_dwIndexNum) {
+        expected.m_apIndex[index]=NULL_ID;
+        expected.m_apItem[request.slot].m_dwObjIndex=NULL_ID;
+    }
+#ifdef __XDUALEQUIP
+    if(shiftLeft)expected.Swap(expected.GetSize()+PARTS_LWEAPON,
+                               expected.GetSize()+PARTS_RWEAPON);
+#endif
+    CAr left,right;expected.Serialize(left);pending.m_Inventory.Serialize(right);
+    int leftSize=0,rightSize=0;
+    LPBYTE leftBytes=left.GetBuffer(&leftSize),rightBytes=right.GetBuffer(&rightSize);
+    return leftBytes && rightBytes && leftSize==rightSize &&
+           !memcmp(leftBytes,rightBytes,leftSize);
+}
+
+static BOOL ExactCommittedPk179(const PkGroundWire161::Drop& request)
+{
+    char event[37];BYTE payloadHash[32];
+    if(!PkFvs2StageSql179::Guid(request.eventId,event) ||
+       !SavePair179::HashBytes(request.item,payloadHash))return FALSE;
+    std::ostringstream sql;sql.imbue(std::locale::classic());
+    sql<<"SELECT CASE WHEN EXISTS(SELECT 1 FROM dbo.SAVE_IDEMPOTENCY_V2 s "
+       <<"JOIN dbo.PK_GROUND_FVS2_V1 g ON g.owner_player_id=s.owner_player_id "
+       <<"JOIN dbo.EXP_BOX_STATE_V1 x ON x.owner_player_id=s.owner_player_id "
+       <<"WHERE s.save_id=0x"<<PkFvs2StageSql179::Hex(request.saveId,16)
+       <<" AND s.owner_player_id="<<request.ownerId
+       <<" AND s.revision="<<request.expectedRevision
+       <<" AND g.event_id='"<<event<<"'"
+       <<" AND g.owner_revision_before="<<request.expectedRevision
+       <<" AND g.item_id="<<request.itemId
+       <<" AND g.item_serial="<<request.itemSerial
+       <<" AND g.payload_sha256=0x"<<PkFvs2StageSql179::Hex(payloadHash,32)
+       <<" AND g.item_payload=0x"<<PkFvs2StageSql179::Hex(&request.item[0],request.item.size())
+       <<" AND g.state IN (1,2) AND x.revision>="<<(request.expectedRevision+1)
+       <<") THEN 1 ELSE 0 END AS ExactPk";
+    const std::string text=sql.str();
+    if(text.size()>65535)return FALSE;
+    CQuery query;
+    if(!query.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,
+                      DB_ADMIN_PASS_CHARACTER01) || !query.Exec(text.c_str()) ||
+       !query.Fetch())return FALSE;
+    const BOOL exact=query.GetInt("ExactPk")==1 && query.DrainResults();
+    if(!exact)return FALSE;
+    const std::string pattern=std::string("PendingSavesV2\\*-")+
+        PkFvs2StageSql179::Hex(request.saveId,16)+".fvs2";
+    WIN32_FIND_DATAA data;HANDLE scan=FindFirstFileA(pattern.c_str(),&data);
+    if(scan!=INVALID_HANDLE_VALUE){FindClose(scan);return FALSE;}
+    return GetLastError()==ERROR_FILE_NOT_FOUND ||
+           GetLastError()==ERROR_PATH_NOT_FOUND;
+}
+
+void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
+    DPID dpidUser,LPBYTE,u_long)
+{
+    PkGroundWire161::Drop request={0};
+    const BOOL parsed=PkGroundWire161::Read(ar,request);
+    BYTE noClaim[16]={0};
+    if(!parsed || !PKDeathDropLedger156Ready() ||
+       CObj::GetMethod()!=METHOD_NONE) {
+        if(parsed)SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,
+            noClaim,UnifiedJournal176::PK_DROP,5,~0ULL,FALSE,FALSE);
+        return;
+    }
+    BOOL published=FALSE;
+    BOOL duplicateCommitted=FALSE;
+    {
+    CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
+    CMover* cached=FindPkOwner179(request.ownerId);
+    if(cached && !g_DbManager.m_retiredPlayerIds.count(request.ownerId)) {
+        CMclAutoLock moverLock(cached->m_AccessLock);
+        CMover projected;
+        CAr snapshot(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
+        const BOOL cacheProjected=cached->m_Inventory.GetAtId(request.slot)==NULL;
+        if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
+#ifdef __SSVRBANK
+            ,cached->m_nSlot
+#endif
+            ) && SamePkInventory179(*cached,projected,request) &&
+           (cacheProjected ? request.expAfter==(ULONGLONG)cached->m_nExp1 :
+             request.expBefore==(ULONGLONG)cached->m_nExp1) &&
+           !g_DbManager.m_pendingExpBoxTags.count(request.ownerId)) {
+            if(cacheProjected) {
+                duplicateCommitted=ExactCommittedPk179(request);
+            } else {
+            ExpBox125::SaveEnvelope envelope={0};
+            envelope.magic=ExpBox125::SAVE_ENVELOPE_MAGIC;
+            envelope.version=5;envelope.bytes=(uint16_t)sizeof(envelope);
+            envelope.owner=request.ownerId;
+            envelope.revision=request.expectedRevision;
+            envelope.expBefore=request.expBefore;envelope.expAfter=request.expAfter;
+            envelope.sessionId=request.sessionId;
+            memcpy(envelope.saveId,request.saveId,16);
+            PLAYER_SAVE_JOB* job=new PLAYER_SAVE_JOB;
+            char query[65536];std::string stage;
+            projected.m_dwWorldID=request.worldId;
+            projected.m_vPos=D3DXVECTOR3(request.x,request.y,request.z);
+            if(PkFvs2StageSql179::Drop(request,stage) &&
+               g_DbManager.BuildFencedSave(&projected,envelope,*job) &&
+               !job->hasExpBoxTag && !job->statements.empty()) {
+                job->statements[0]=stage;
+                job->fvs2Kind=UnifiedJournal176::PK_DROP;
+                memcpy(job->pkEventId,request.eventId,16);
+                job->routeServer=dpid;job->routeCache=dpidCache;job->routeUser=dpidUser;
+                published=g_DbManager.TryPublishImmutableSave(job);
+                if(published) {
+                    CAr replay(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
+                    if(!ReadSaveSnapshot(replay,*cached,request.ownerId,cached->m_szName
+#ifdef __SSVRBANK
+                        ,cached->m_nSlot
+#endif
+                        ))WriteLog("PK durable snapshot accepted but cache replay failed: owner=%u",
+                            request.ownerId);
+                }
+            }
+            if(!published)delete job;
+            }
+        }
+    }
+    }
+    if(duplicateCommitted)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
+        request.eventId,noClaim,UnifiedJournal176::PK_DROP,2,
+        request.expectedRevision+1,TRUE,TRUE);
+    else if(!published)SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,
+        noClaim,UnifiedJournal176::PK_DROP,5,~0ULL,FALSE,FALSE);
+}
+
+static BOOL SamePkClaimInventory180(CMover& cached,CMover& pending,
+    const PkGroundWire161::Claim& request)
+{
+    if(cached.m_idPlayer!=request.claimantId||
+       cached.m_Inventory.m_dwItemMax!=pending.m_Inventory.m_dwItemMax||
+       cached.m_nExp1!=pending.m_nExp1)return FALSE;
+    BYTE digest[32];
+    if(!SavePair179::HashBytes(request.item,digest)||
+       memcmp(digest,request.payloadSha256,32))return FALSE;
+    CAr itemAr(const_cast<BYTE*>(&request.item[0]),(u_int)request.item.size());
+    CItemElem ground;ground.Serialize(itemAr);
+    if(itemAr.IsOverrun()||itemAr.GetRemaining()!=0||ground.m_bEquip||
+       ground.m_nItemNum<=0||!ground.m_dwItemId)return FALSE;
+    DWORD freeSlot=NULL_ID,freeIndex=NULL_ID;
+    for(DWORD i=0;i<cached.m_Inventory.m_dwIndexNum;++i) {
+        DWORD slot=cached.m_Inventory.m_apIndex[i];
+        if(slot<cached.m_Inventory.m_dwItemMax&&
+           cached.m_Inventory.m_apItem[slot].IsEmpty()) {
+            freeSlot=slot;freeIndex=i;break;
+        }
+    }
+    if(freeSlot==NULL_ID||freeIndex==NULL_ID)return FALSE;
+    CItemContainer<CItemElem> expected;
+    expected.Copy(cached.m_Inventory);
+    ground.m_dwObjIndex=freeIndex;
+    expected.m_apItem[freeSlot]=ground;
+    expected.m_apItem[freeSlot].m_dwObjId=freeSlot;
+    CAr left,right;expected.Serialize(left);pending.m_Inventory.Serialize(right);
+    int leftSize=0,rightSize=0;
+    LPBYTE a=left.GetBuffer(&leftSize),b=right.GetBuffer(&rightSize);
+    return a&&b&&leftSize==rightSize&&!memcmp(a,b,leftSize);
+}
+
+static BOOL ExactPkClaimRow180(const PkGroundWire161::Claim& request,
+                              BOOL committed)
+{
+    char event[37],claim[37];
+    if(!PkFvs2StageSql179::Guid(request.eventId,event)||
+       !PkFvs2StageSql179::Guid(request.claimId,claim))return FALSE;
+    BYTE snapshotHash[32]={0};
+    if(committed&&!SavePair179::HashBytes(request.recipientSnapshot,snapshotHash))
+        return FALSE;
+    std::ostringstream sql;sql.imbue(std::locale::classic());
+    sql<<"SELECT CASE WHEN EXISTS(SELECT 1 FROM dbo.PK_GROUND_FVS2_V1 g ";
+    if(committed)
+        sql<<"JOIN dbo.SAVE_IDEMPOTENCY_V2 s ON s.owner_player_id=g.claimant_player_id "
+           <<"JOIN dbo.EXP_BOX_STATE_V1 x ON x.owner_player_id=s.owner_player_id ";
+    sql
+       <<"WHERE g.event_id='"<<event<<"' AND g.owner_player_id="<<request.claimantId
+       <<" AND g.payload_sha256=0x"<<PkFvs2StageSql179::Hex(request.payloadSha256,32)
+       <<" AND g.item_payload=0x"<<PkFvs2StageSql179::Hex(&request.item[0],request.item.size());
+    if(committed)sql<<" AND g.state=2 AND g.claim_id='"<<claim<<"'"
+                    <<" AND g.claimant_player_id="<<request.claimantId
+                    <<" AND g.claimant_revision_before="<<request.expectedRevision
+                    <<" AND g.claim_snapshot_sha256=0x"
+                    <<PkFvs2StageSql179::Hex(snapshotHash,32)
+                    <<" AND s.save_id=0x"
+                    <<PkFvs2StageSql179::Hex(request.claimId,16)
+                    <<" AND s.revision="<<request.expectedRevision
+                    <<" AND x.revision>="<<(request.expectedRevision+1);
+    else sql<<" AND g.state=1 AND g.expires_utc>SYSUTCDATETIME()";
+    sql<<") THEN 1 ELSE 0 END AS ExactPkClaim";
+    const std::string text=sql.str();if(text.size()>65535)return FALSE;
+    CQuery query;
+    if(!query.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,
+                      DB_ADMIN_PASS_CHARACTER01)||!query.Exec(text.c_str())||
+       !query.Fetch())return FALSE;
+    const BOOL exact=query.GetInt("ExactPkClaim")==1;
+    if(!query.DrainResults()||!exact)return FALSE;
+    if(!committed)return TRUE;
+    const std::string pattern=std::string("PendingSavesV2\\*-")+
+        PkFvs2StageSql179::Hex(request.claimId,16)+".fvs2";
+    WIN32_FIND_DATAA data;HANDLE scan=FindFirstFileA(pattern.c_str(),&data);
+    if(scan!=INVALID_HANDLE_VALUE){FindClose(scan);return FALSE;}
+    const DWORD error=GetLastError();
+    return error==ERROR_FILE_NOT_FOUND||error==ERROR_PATH_NOT_FOUND;
+}
+
+void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
+    DPID dpidUser,LPBYTE,u_long)
+{
+    PkGroundWire161::Claim request={0};
+    const BOOL parsed=PkGroundWire161::Read(ar,request);
+    if(!parsed||!PKDeathDropLedger156Ready()||
+       CObj::GetMethod()!=METHOD_NONE)return;
+    BOOL published=FALSE,duplicate=FALSE;
+    {
+    CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
+    CMover* cached=FindPkOwner179(request.claimantId);
+    if(cached&&!g_DbManager.m_retiredPlayerIds.count(request.claimantId)) {
+        CMclAutoLock moverLock(cached->m_AccessLock);
+        CMover projected;
+        CAr snapshot(&request.recipientSnapshot[0],(u_int)request.recipientSnapshot.size());
+        if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
+#ifdef __SSVRBANK
+            ,cached->m_nSlot
+#endif
+            )&&!g_DbManager.m_pendingExpBoxTags.count(request.claimantId)) {
+            // The cached projection may already be applied after a lost reply.
+            // A duplicate is accepted only when the exact SQL claim exists.
+            CAr cachedInv,projectedInv;
+            cached->m_Inventory.Serialize(cachedInv);
+            projected.m_Inventory.Serialize(projectedInv);
+            int cachedSize=0,projectedSize=0;
+            LPBYTE cachedBytes=cachedInv.GetBuffer(&cachedSize);
+            LPBYTE projectedBytes=projectedInv.GetBuffer(&projectedSize);
+            duplicate=cachedBytes&&projectedBytes&&cachedSize==projectedSize&&
+                !memcmp(cachedBytes,projectedBytes,cachedSize)&&
+                ExactPkClaimRow180(request,TRUE);
+            if(!duplicate&&SamePkClaimInventory180(*cached,projected,request)&&
+               ExactPkClaimRow180(request,FALSE)) {
+                ExpBox125::SaveEnvelope envelope={0};
+                envelope.magic=ExpBox125::SAVE_ENVELOPE_MAGIC;
+                envelope.version=5;envelope.bytes=(uint16_t)sizeof(envelope);
+                envelope.owner=request.claimantId;
+                envelope.revision=request.expectedRevision;
+                envelope.expBefore=(ULONGLONG)cached->m_nExp1;
+                envelope.expAfter=(ULONGLONG)projected.m_nExp1;
+                envelope.sessionId=request.sessionId;
+                memcpy(envelope.saveId,request.claimId,16);
+                PLAYER_SAVE_JOB* job=new PLAYER_SAVE_JOB;
+                std::string stage;
+                if(PkFvs2StageSql179::Claim(request,stage)&&
+                   g_DbManager.BuildFencedSave(&projected,envelope,*job)&&
+                   !job->hasExpBoxTag&&!job->statements.empty()) {
+                    job->statements[0]=stage;
+                    job->fvs2Kind=UnifiedJournal176::PK_CLAIM;
+                    memcpy(job->pkEventId,request.eventId,16);
+                    memcpy(job->pkClaimId,request.claimId,16);
+                    job->routeServer=dpid;job->routeCache=dpidCache;
+                    job->routeUser=dpidUser;
+                    published=g_DbManager.TryPublishImmutableSave(job);
+                    if(published) {
+                        CAr replay(&request.recipientSnapshot[0],
+                                   (u_int)request.recipientSnapshot.size());
+                        if(!ReadSaveSnapshot(replay,*cached,request.claimantId,
+                                             cached->m_szName
+#ifdef __SSVRBANK
+                            ,cached->m_nSlot
+#endif
+                            ))WriteLog("PK claim journal accepted but cache replay failed: owner=%u",
+                                request.claimantId);
+                    }
+                }
+                if(!published)delete job;
+            }
+        }
+    }
+    }
+    if(duplicate)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
+        request.eventId,request.claimId,UnifiedJournal176::PK_CLAIM,2,
+        request.expectedRevision+1,TRUE,TRUE);
+    else if(!published)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
+        request.eventId,request.claimId,UnifiedJournal176::PK_CLAIM,5,
+        ~0ULL,FALSE,FALSE);
+}

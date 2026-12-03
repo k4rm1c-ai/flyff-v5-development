@@ -3527,7 +3527,7 @@ UINT CWndMenu::EnableMenuItem(UINT nIDEnableItem, UINT nEnable)
 }
 UINT CWndMenu::GetMenuItemCount() const
 {
-	return TRUE;
+	return (UINT)m_awndMenuItem.GetSize();
 }
 UINT CWndMenu::GetMenuItemID(int nPos) const
 {

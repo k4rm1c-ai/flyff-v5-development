@@ -1,0 +1,5492 @@
+{
+  "source": "V21",
+  "full_pair_sets_available": 48,
+  "new_full_pair_sets": 41,
+  "new_clothing_rows": 328,
+  "new_boxes": 82,
+  "boxes": [
+    {
+      "id": 31032,
+      "symbol": "II_SYS_SYS_SCR_BXMBEAR01CHR",
+      "label": "Teddy Bear Set (M) (v21)",
+      "family": "bear01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_BEAR01HAT",
+        "II_ARM_M_CHR_BEAR01SUIT",
+        "II_ARM_M_CHR_BEAR01GLOVES",
+        "II_ARM_M_CHR_BEAR01SHOES"
+      ],
+      "part_ids": [
+        16351,
+        16352,
+        16353,
+        16354
+      ]
+    },
+    {
+      "id": 31033,
+      "symbol": "II_SYS_SYS_SCR_BXFBEAR01CHR",
+      "label": "Teddy Bear Set (F) (v21)",
+      "family": "bear01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_BEAR01HAT",
+        "II_ARM_F_CHR_BEAR01SUIT",
+        "II_ARM_F_CHR_BEAR01GLOVES",
+        "II_ARM_F_CHR_BEAR01SHOES"
+      ],
+      "part_ids": [
+        16356,
+        16357,
+        16358,
+        16359
+      ]
+    },
+    {
+      "id": 31034,
+      "symbol": "II_SYS_SYS_SCR_BXMCASUAL01CHR",
+      "label": "Casual 1 Set (M) (v21)",
+      "family": "casual01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_CASUAL01HAT",
+        "II_ARM_M_CHR_CASUAL01SUIT",
+        "II_ARM_M_CHR_CASUAL01GLOVES",
+        "II_ARM_M_CHR_CASUAL01SHOES"
+      ],
+      "part_ids": [
+        16592,
+        16593,
+        16594,
+        16595
+      ]
+    },
+    {
+      "id": 31035,
+      "symbol": "II_SYS_SYS_SCR_BXFCASUAL01CHR",
+      "label": "Casual 1 Set (F) (v21)",
+      "family": "casual01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_CASUAL01HAT",
+        "II_ARM_F_CHR_CASUAL01SUIT",
+        "II_ARM_F_CHR_CASUAL01GLOVES",
+        "II_ARM_F_CHR_CASUAL01SHOES"
+      ],
+      "part_ids": [
+        16597,
+        16598,
+        16599,
+        16600
+      ]
+    },
+    {
+      "id": 31036,
+      "symbol": "II_SYS_SYS_SCR_BXMCASUAL02CHR",
+      "label": "Casual 2 Set (M) (v21)",
+      "family": "casual02",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_CASUAL02HAT",
+        "II_ARM_M_CHR_CASUAL02SUIT",
+        "II_ARM_M_CHR_CASUAL02GLOVES",
+        "II_ARM_M_CHR_CASUAL02SHOES"
+      ],
+      "part_ids": [
+        16602,
+        16603,
+        16604,
+        16605
+      ]
+    },
+    {
+      "id": 31037,
+      "symbol": "II_SYS_SYS_SCR_BXFCASUAL02CHR",
+      "label": "Casual 2 Set (F) (v21)",
+      "family": "casual02",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_CASUAL02HAT",
+        "II_ARM_F_CHR_CASUAL02SUIT",
+        "II_ARM_F_CHR_CASUAL02GLOVES",
+        "II_ARM_F_CHR_CASUAL02SHOES"
+      ],
+      "part_ids": [
+        16607,
+        16608,
+        16609,
+        16610
+      ]
+    },
+    {
+      "id": 31038,
+      "symbol": "II_SYS_SYS_SCR_BXMCHILE01CHR",
+      "label": "Traditional Chile Set (M) (v21)",
+      "family": "chile01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_CHILE01HAT",
+        "II_ARM_M_CHR_CHILE01SUIT",
+        "II_ARM_M_CHR_CHILE01GLOVES",
+        "II_ARM_M_CHR_CHILE01SHOES"
+      ],
+      "part_ids": [
+        16728,
+        16729,
+        16730,
+        16731
+      ]
+    },
+    {
+      "id": 31039,
+      "symbol": "II_SYS_SYS_SCR_BXFCHILE01CHR",
+      "label": "Traditional Chile Set (F) (v21)",
+      "family": "chile01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_CHILE01HAT",
+        "II_ARM_F_CHR_CHILE01SUIT",
+        "II_ARM_F_CHR_CHILE01GLOVES",
+        "II_ARM_F_CHR_CHILE01SHOES"
+      ],
+      "part_ids": [
+        16733,
+        16734,
+        16735,
+        16736
+      ]
+    },
+    {
+      "id": 31040,
+      "symbol": "II_SYS_SYS_SCR_BXMCOOK01CHR",
+      "label": "Cook Set (M) (v21)",
+      "family": "cook01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_COOK01HAT",
+        "II_ARM_M_CHR_COOK01SUIT",
+        "II_ARM_M_CHR_COOK01GLOVES",
+        "II_ARM_M_CHR_COOK01SHOES"
+      ],
+      "part_ids": [
+        16785,
+        16786,
+        16787,
+        16788
+      ]
+    },
+    {
+      "id": 31041,
+      "symbol": "II_SYS_SYS_SCR_BXFCOOK01CHR",
+      "label": "Cook Set (F) (v21)",
+      "family": "cook01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_COOK01HAT",
+        "II_ARM_F_CHR_COOK01SUIT",
+        "II_ARM_F_CHR_COOK01GLOVES",
+        "II_ARM_F_CHR_COOK01SHOES"
+      ],
+      "part_ids": [
+        16790,
+        16791,
+        16792,
+        16793
+      ]
+    },
+    {
+      "id": 31042,
+      "symbol": "II_SYS_SYS_SCR_BXMCOWBOY01CHR",
+      "label": "Cowboy Set (M) (v21)",
+      "family": "cowboy01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_COWBOY01HAT",
+        "II_ARM_M_CHR_COWBOY01SUIT",
+        "II_ARM_M_CHR_COWBOY01GLOVES",
+        "II_ARM_M_CHR_COWBOY01SHOES"
+      ],
+      "part_ids": [
+        16686,
+        16687,
+        16688,
+        16689
+      ]
+    },
+    {
+      "id": 31043,
+      "symbol": "II_SYS_SYS_SCR_BXFCOWBOY01CHR",
+      "label": "Cowboy Set (F) (v21)",
+      "family": "cowboy01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_COWBOY01HAT",
+        "II_ARM_F_CHR_COWBOY01SUIT",
+        "II_ARM_F_CHR_COWBOY01GLOVES",
+        "II_ARM_F_CHR_COWBOY01SHOES"
+      ],
+      "part_ids": [
+        16691,
+        16692,
+        16693,
+        16694
+      ]
+    },
+    {
+      "id": 31044,
+      "symbol": "II_SYS_SYS_SCR_BXMCRUSINCHR",
+      "label": "Skipper Set (M) (v21)",
+      "family": "crusin",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_CRUSINHAT",
+        "II_ARM_M_CHR_CRUSINSUIT",
+        "II_ARM_M_CHR_CRUSINGLOVES",
+        "II_ARM_M_CHR_CRUSINSHOES"
+      ],
+      "part_ids": [
+        16995,
+        16996,
+        16997,
+        16998
+      ]
+    },
+    {
+      "id": 31045,
+      "symbol": "II_SYS_SYS_SCR_BXFCRUSINCHR",
+      "label": "Harbor Set (F) (v21)",
+      "family": "crusin",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_CRUSINHAT",
+        "II_ARM_F_CHR_CRUSINSUIT",
+        "II_ARM_F_CHR_CRUSINGLOVES",
+        "II_ARM_F_CHR_CRUSINSHOES"
+      ],
+      "part_ids": [
+        17000,
+        17001,
+        17002,
+        17003
+      ]
+    },
+    {
+      "id": 31046,
+      "symbol": "II_SYS_SYS_SCR_BXMDETECTIVECHR",
+      "label": "Detective Set (M) (v21)",
+      "family": "detective",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_DETECTIVEHAT",
+        "II_ARM_M_CHR_DETECTIVESUIT",
+        "II_ARM_M_CHR_DETECTIVEGLOVES",
+        "II_ARM_M_CHR_DETECTIVESHOES"
+      ],
+      "part_ids": [
+        17025,
+        17026,
+        17027,
+        17028
+      ]
+    },
+    {
+      "id": 31047,
+      "symbol": "II_SYS_SYS_SCR_BXFDETECTIVECHR",
+      "label": "Detective Set (F) (v21)",
+      "family": "detective",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_DETECTIVEHAT",
+        "II_ARM_F_CHR_DETECTIVESUIT",
+        "II_ARM_F_CHR_DETECTIVEGLOVES",
+        "II_ARM_F_CHR_DETECTIVESHOES"
+      ],
+      "part_ids": [
+        17030,
+        17031,
+        17032,
+        17033
+      ]
+    },
+    {
+      "id": 31048,
+      "symbol": "II_SYS_SYS_SCR_BXMDEVIL01CHR",
+      "label": "Demon Set (M) (v21)",
+      "family": "devil01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_DEVIL01HAT",
+        "II_ARM_M_CHR_DEVIL01SUIT",
+        "II_ARM_M_CHR_DEVIL01GLOVES",
+        "II_ARM_M_CHR_DEVIL01SHOES"
+      ],
+      "part_ids": [
+        20336,
+        20337,
+        20338,
+        20339
+      ]
+    },
+    {
+      "id": 31049,
+      "symbol": "II_SYS_SYS_SCR_BXFDEVIL01CHR",
+      "label": "Enchantress Set (F) (v21)",
+      "family": "devil01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_DEVIL01HAT",
+        "II_ARM_F_CHR_DEVIL01SUIT",
+        "II_ARM_F_CHR_DEVIL01GLOVES",
+        "II_ARM_F_CHR_DEVIL01SHOES"
+      ],
+      "part_ids": [
+        20341,
+        20342,
+        20343,
+        20344
+      ]
+    },
+    {
+      "id": 31050,
+      "symbol": "II_SYS_SYS_SCR_BXMFAIRYTALE01CHR",
+      "label": "Big Bad Wolf Set (M) (v21)",
+      "family": "fairytale01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_FAIRYTALE01HAT",
+        "II_ARM_M_CHR_FAIRYTALE01SUIT",
+        "II_ARM_M_CHR_FAIRYTALE01GLOVES",
+        "II_ARM_M_CHR_FAIRYTALE01SHOES"
+      ],
+      "part_ids": [
+        16935,
+        16936,
+        16937,
+        16938
+      ]
+    },
+    {
+      "id": 31051,
+      "symbol": "II_SYS_SYS_SCR_BXFFAIRYTALE01CHR",
+      "label": "Red Riding Hood Set (F) (v21)",
+      "family": "fairytale01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_FAIRYTALE01HAT",
+        "II_ARM_F_CHR_FAIRYTALE01SUIT",
+        "II_ARM_F_CHR_FAIRYTALE01GLOVES",
+        "II_ARM_F_CHR_FAIRYTALE01SHOES"
+      ],
+      "part_ids": [
+        16940,
+        16941,
+        16942,
+        16943
+      ]
+    },
+    {
+      "id": 31052,
+      "symbol": "II_SYS_SYS_SCR_BXMFOOTBALL01CHR",
+      "label": "Football Set (M) (v21)",
+      "family": "football01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_FOOTBALL01HAT",
+        "II_ARM_M_CHR_FOOTBALL01SUIT",
+        "II_ARM_M_CHR_FOOTBALL01GLOVES",
+        "II_ARM_M_CHR_FOOTBALL01SHOES"
+      ],
+      "part_ids": [
+        16752,
+        16753,
+        16754,
+        16755
+      ]
+    },
+    {
+      "id": 31053,
+      "symbol": "II_SYS_SYS_SCR_BXFFOOTBALL01CHR",
+      "label": "Football Set (F) (v21)",
+      "family": "football01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_FOOTBALL01HAT",
+        "II_ARM_F_CHR_FOOTBALL01SUIT",
+        "II_ARM_F_CHR_FOOTBALL01GLOVES",
+        "II_ARM_F_CHR_FOOTBALL01SHOES"
+      ],
+      "part_ids": [
+        16757,
+        16758,
+        16759,
+        16760
+      ]
+    },
+    {
+      "id": 31054,
+      "symbol": "II_SYS_SYS_SCR_BXMFROG01CHR",
+      "label": "Frog Set (M) (v21)",
+      "family": "frog01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_FROG01HAT",
+        "II_ARM_M_CHR_FROG01SUIT",
+        "II_ARM_M_CHR_FROG01GLOVES",
+        "II_ARM_M_CHR_FROG01SHOES"
+      ],
+      "part_ids": [
+        16331,
+        16332,
+        16333,
+        16334
+      ]
+    },
+    {
+      "id": 31055,
+      "symbol": "II_SYS_SYS_SCR_BXFFROG01CHR",
+      "label": "Frog Set (F) (v21)",
+      "family": "frog01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_FROG01HAT",
+        "II_ARM_F_CHR_FROG01SUIT",
+        "II_ARM_F_CHR_FROG01GLOVES",
+        "II_ARM_F_CHR_FROG01SHOES"
+      ],
+      "part_ids": [
+        16336,
+        16337,
+        16338,
+        16339
+      ]
+    },
+    {
+      "id": 31056,
+      "symbol": "II_SYS_SYS_SCR_BXMGERMAN01CHR",
+      "label": "German Set (M) (v21)",
+      "family": "german01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_GERMAN01HAT",
+        "II_ARM_M_CHR_GERMAN01SUIT",
+        "II_ARM_M_CHR_GERMAN01GLOVES",
+        "II_ARM_M_CHR_GERMAN01SHOES"
+      ],
+      "part_ids": [
+        16676,
+        16677,
+        16678,
+        16679
+      ]
+    },
+    {
+      "id": 31057,
+      "symbol": "II_SYS_SYS_SCR_BXFGERMAN01CHR",
+      "label": "German Set (F) (v21)",
+      "family": "german01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_GERMAN01HAT",
+        "II_ARM_F_CHR_GERMAN01SUIT",
+        "II_ARM_F_CHR_GERMAN01GLOVES",
+        "II_ARM_F_CHR_GERMAN01SHOES"
+      ],
+      "part_ids": [
+        16681,
+        16682,
+        16683,
+        16684
+      ]
+    },
+    {
+      "id": 31058,
+      "symbol": "II_SYS_SYS_SCR_BXMGOTH01CHR",
+      "label": "Gothic Set (M) (v21)",
+      "family": "goth01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_GOTH01HAT",
+        "II_ARM_M_CHR_GOTH01SUIT",
+        "II_ARM_M_CHR_GOTH01GLOVES",
+        "II_ARM_M_CHR_GOTH01SHOES"
+      ],
+      "part_ids": [
+        16795,
+        16796,
+        16797,
+        16798
+      ]
+    },
+    {
+      "id": 31059,
+      "symbol": "II_SYS_SYS_SCR_BXFGOTH01CHR",
+      "label": "Gothic Set (F) (v21)",
+      "family": "goth01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_GOTH01HAT",
+        "II_ARM_F_CHR_GOTH01SUIT",
+        "II_ARM_F_CHR_GOTH01GLOVES",
+        "II_ARM_F_CHR_GOTH01SHOES"
+      ],
+      "part_ids": [
+        16800,
+        16801,
+        16802,
+        16803
+      ]
+    },
+    {
+      "id": 31060,
+      "symbol": "II_SYS_SYS_SCR_BXMINDIAN01CHR",
+      "label": "Native American Set (M) (v21)",
+      "family": "indian01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_INDIAN01HAT",
+        "II_ARM_M_CHR_INDIAN01SUIT",
+        "II_ARM_M_CHR_INDIAN01GLOVES",
+        "II_ARM_M_CHR_INDIAN01SHOES"
+      ],
+      "part_ids": [
+        16945,
+        16946,
+        16947,
+        16948
+      ]
+    },
+    {
+      "id": 31061,
+      "symbol": "II_SYS_SYS_SCR_BXFINDIAN01CHR",
+      "label": "Native American Set (F) (v21)",
+      "family": "indian01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_INDIAN01HAT",
+        "II_ARM_F_CHR_INDIAN01SUIT",
+        "II_ARM_F_CHR_INDIAN01GLOVES",
+        "II_ARM_F_CHR_INDIAN01SHOES"
+      ],
+      "part_ids": [
+        16950,
+        16951,
+        16952,
+        16953
+      ]
+    },
+    {
+      "id": 31062,
+      "symbol": "II_SYS_SYS_SCR_BXMKOREAN04CHR",
+      "label": "Korean Set (M) (v21)",
+      "family": "korean04",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_KOREAN04HAT",
+        "II_ARM_M_CHR_KOREAN04SUIT",
+        "II_ARM_M_CHR_KOREAN04GLOVES",
+        "II_ARM_M_CHR_KOREAN04SHOES"
+      ],
+      "part_ids": [
+        17035,
+        17036,
+        17037,
+        17038
+      ]
+    },
+    {
+      "id": 31063,
+      "symbol": "II_SYS_SYS_SCR_BXFKOREAN04CHR",
+      "label": "Sul Bim Set (F) (v21)",
+      "family": "korean04",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_KOREAN04HAT",
+        "II_ARM_F_CHR_KOREAN04SUIT",
+        "II_ARM_F_CHR_KOREAN04GLOVES",
+        "II_ARM_F_CHR_KOREAN04SHOES"
+      ],
+      "part_ids": [
+        17040,
+        17041,
+        17042,
+        17043
+      ]
+    },
+    {
+      "id": 31064,
+      "symbol": "II_SYS_SYS_SCR_BXMKUNGFU01CHR",
+      "label": "Kung Fu Set (M) (v21)",
+      "family": "kungfu01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_KUNGFU01HAT",
+        "II_ARM_M_CHR_KUNGFU01SUIT",
+        "II_ARM_M_CHR_KUNGFU01GLOVES",
+        "II_ARM_M_CHR_KUNGFU01SHOES"
+      ],
+      "part_ids": [
+        16666,
+        16667,
+        16668,
+        16669
+      ]
+    },
+    {
+      "id": 31065,
+      "symbol": "II_SYS_SYS_SCR_BXFKUNGFU01CHR",
+      "label": "Kung Fu Set (F) (v21)",
+      "family": "kungfu01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_KUNGFU01HAT",
+        "II_ARM_F_CHR_KUNGFU01SUIT",
+        "II_ARM_F_CHR_KUNGFU01GLOVES",
+        "II_ARM_F_CHR_KUNGFU01SHOES"
+      ],
+      "part_ids": [
+        16671,
+        16672,
+        16673,
+        16674
+      ]
+    },
+    {
+      "id": 31066,
+      "symbol": "II_SYS_SYS_SCR_BXMLAMP01CHR",
+      "label": "Lamb Set (M) (v21)",
+      "family": "lamp01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_LAMP01HAT",
+        "II_ARM_M_CHR_LAMP01SUIT",
+        "II_ARM_M_CHR_LAMP01GLOVES",
+        "II_ARM_M_CHR_LAMP01SHOES"
+      ],
+      "part_ids": [
+        16341,
+        16342,
+        16343,
+        16344
+      ]
+    },
+    {
+      "id": 31067,
+      "symbol": "II_SYS_SYS_SCR_BXFLAMP01CHR",
+      "label": "Lamb Suit (F) Set (F) (v21)",
+      "family": "lamp01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_LAMP01HAT",
+        "II_ARM_F_CHR_LAMP01SUIT",
+        "II_ARM_F_CHR_LAMP01GLOVES",
+        "II_ARM_F_CHR_LAMP01SHOES"
+      ],
+      "part_ids": [
+        16346,
+        16347,
+        16348,
+        16349
+      ]
+    },
+    {
+      "id": 31068,
+      "symbol": "II_SYS_SYS_SCR_BXMLEPRECHAUN01CHR",
+      "label": "Leprechaun Set (M) (v21)",
+      "family": "leprechaun01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_LEPRECHAUN01HAT",
+        "II_ARM_M_CHR_LEPRECHAUN01SUIT",
+        "II_ARM_M_CHR_LEPRECHAUN01GLOVES",
+        "II_ARM_M_CHR_LEPRECHAUN01SHOES"
+      ],
+      "part_ids": [
+        17065,
+        17066,
+        17067,
+        17068
+      ]
+    },
+    {
+      "id": 31069,
+      "symbol": "II_SYS_SYS_SCR_BXFLEPRECHAUN01CHR",
+      "label": "Leprechaun Set (F) (v21)",
+      "family": "leprechaun01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_LEPRECHAUN01HAT",
+        "II_ARM_F_CHR_LEPRECHAUN01SUIT",
+        "II_ARM_F_CHR_LEPRECHAUN01GLOVES",
+        "II_ARM_F_CHR_LEPRECHAUN01SHOES"
+      ],
+      "part_ids": [
+        17070,
+        17071,
+        17072,
+        17073
+      ]
+    },
+    {
+      "id": 31070,
+      "symbol": "II_SYS_SYS_SCR_BXMMAJESTY01CHR",
+      "label": "Majesty Set (M) (v21)",
+      "family": "majesty01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_MAJESTY01HAT",
+        "II_ARM_M_CHR_MAJESTY01SUIT",
+        "II_ARM_M_CHR_MAJESTY01GLOVES",
+        "II_ARM_M_CHR_MAJESTY01SHOES"
+      ],
+      "part_ids": [
+        20026,
+        20027,
+        20028,
+        20029
+      ]
+    },
+    {
+      "id": 31071,
+      "symbol": "II_SYS_SYS_SCR_BXFMAJESTY01CHR",
+      "label": "Majesty Set (F) (v21)",
+      "family": "majesty01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_MAJESTY01HAT",
+        "II_ARM_F_CHR_MAJESTY01SUIT",
+        "II_ARM_F_CHR_MAJESTY01GLOVES",
+        "II_ARM_F_CHR_MAJESTY01SHOES"
+      ],
+      "part_ids": [
+        20031,
+        20032,
+        20033,
+        20034
+      ]
+    },
+    {
+      "id": 31072,
+      "symbol": "II_SYS_SYS_SCR_BXMMARTIAL01CHR",
+      "label": "Martial artist Set (M) (v21)",
+      "family": "martial01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_MARTIAL01HAT",
+        "II_ARM_M_CHR_MARTIAL01SUIT",
+        "II_ARM_M_CHR_MARTIAL01GLOVES",
+        "II_ARM_M_CHR_MARTIAL01SHOES"
+      ],
+      "part_ids": [
+        16630,
+        16631,
+        16632,
+        16633
+      ]
+    },
+    {
+      "id": 31073,
+      "symbol": "II_SYS_SYS_SCR_BXFMARTIAL01CHR",
+      "label": "Martial artist Set (F) (v21)",
+      "family": "martial01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_MARTIAL01HAT",
+        "II_ARM_F_CHR_MARTIAL01SUIT",
+        "II_ARM_F_CHR_MARTIAL01GLOVES",
+        "II_ARM_F_CHR_MARTIAL01SHOES"
+      ],
+      "part_ids": [
+        16635,
+        16636,
+        16637,
+        16638
+      ]
+    },
+    {
+      "id": 31074,
+      "symbol": "II_SYS_SYS_SCR_BXMMUAYTHAI01CHR",
+      "label": "Muaythai (M) Set (M) (v21)",
+      "family": "muaythai01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_MUAYTHAI01HAT",
+        "II_ARM_M_CHR_MUAYTHAI01SUIT",
+        "II_ARM_M_CHR_MUAYTHAI01GLOVES",
+        "II_ARM_M_CHR_MUAYTHAI01SHOES"
+      ],
+      "part_ids": [
+        16381,
+        16382,
+        16383,
+        16384
+      ]
+    },
+    {
+      "id": 31075,
+      "symbol": "II_SYS_SYS_SCR_BXFMUAYTHAI01CHR",
+      "label": "Muaythai (F) Set (F) (v21)",
+      "family": "muaythai01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_MUAYTHAI01HAT",
+        "II_ARM_F_CHR_MUAYTHAI01SUIT",
+        "II_ARM_F_CHR_MUAYTHAI01GLOVES",
+        "II_ARM_F_CHR_MUAYTHAI01SHOES"
+      ],
+      "part_ids": [
+        16386,
+        16387,
+        16388,
+        16389
+      ]
+    },
+    {
+      "id": 31076,
+      "symbol": "II_SYS_SYS_SCR_BXMMUMMY01CHR",
+      "label": "Mummy (M) Set (M) (v21)",
+      "family": "mummy01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_MUMMY01HAT",
+        "II_ARM_M_CHR_MUMMY01SUIT",
+        "II_ARM_M_CHR_MUMMY01GLOVES",
+        "II_ARM_M_CHR_MUMMY01SHOES"
+      ],
+      "part_ids": [
+        16575,
+        16576,
+        16577,
+        16578
+      ]
+    },
+    {
+      "id": 31077,
+      "symbol": "II_SYS_SYS_SCR_BXFMUMMY01CHR",
+      "label": "Mummy (F) Set (F) (v21)",
+      "family": "mummy01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_MUMMY01HAT",
+        "II_ARM_F_CHR_MUMMY01SUIT",
+        "II_ARM_F_CHR_MUMMY01GLOVES",
+        "II_ARM_F_CHR_MUMMY01SHOES"
+      ],
+      "part_ids": [
+        16580,
+        16581,
+        16582,
+        16583
+      ]
+    },
+    {
+      "id": 31078,
+      "symbol": "II_SYS_SYS_SCR_BXMNINJA01CHR",
+      "label": "Ninja Set (M) (v21)",
+      "family": "ninja01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_NINJA01HAT",
+        "II_ARM_M_CHR_NINJA01SUIT",
+        "II_ARM_M_CHR_NINJA01GLOVES",
+        "II_ARM_M_CHR_NINJA01SHOES"
+      ],
+      "part_ids": [
+        16195,
+        16196,
+        16197,
+        16198
+      ]
+    },
+    {
+      "id": 31079,
+      "symbol": "II_SYS_SYS_SCR_BXFNINJA01CHR",
+      "label": "Ninja Set (F) (v21)",
+      "family": "ninja01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_NINJA01HAT",
+        "II_ARM_F_CHR_NINJA01SUIT",
+        "II_ARM_F_CHR_NINJA01GLOVES",
+        "II_ARM_F_CHR_NINJA01SHOES"
+      ],
+      "part_ids": [
+        16190,
+        16191,
+        16192,
+        16193
+      ]
+    },
+    {
+      "id": 31080,
+      "symbol": "II_SYS_SYS_SCR_BXMPANDA01CHR",
+      "label": "Panda Set (M) (v21)",
+      "family": "panda01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_PANDA01HAT",
+        "II_ARM_M_CHR_PANDA01SUIT",
+        "II_ARM_M_CHR_PANDA01GLOVES",
+        "II_ARM_M_CHR_PANDA01SHOES"
+      ],
+      "part_ids": [
+        16742,
+        16743,
+        16744,
+        16745
+      ]
+    },
+    {
+      "id": 31081,
+      "symbol": "II_SYS_SYS_SCR_BXFPANDA01CHR",
+      "label": "Panda Set (F) (v21)",
+      "family": "panda01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_PANDA01HAT",
+        "II_ARM_F_CHR_PANDA01SUIT",
+        "II_ARM_F_CHR_PANDA01GLOVES",
+        "II_ARM_F_CHR_PANDA01SHOES"
+      ],
+      "part_ids": [
+        16747,
+        16748,
+        16749,
+        16750
+      ]
+    },
+    {
+      "id": 31082,
+      "symbol": "II_SYS_SYS_SCR_BXMPANDA02CHR",
+      "label": "Chipao Panda Set (M) (v21)",
+      "family": "panda02",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_PANDA02HAT",
+        "II_ARM_M_CHR_PANDA02SUIT",
+        "II_ARM_M_CHR_PANDA02GLOVES",
+        "II_ARM_M_CHR_PANDA02SHOES"
+      ],
+      "part_ids": [
+        16762,
+        16763,
+        16764,
+        16765
+      ]
+    },
+    {
+      "id": 31083,
+      "symbol": "II_SYS_SYS_SCR_BXFPANDA02CHR",
+      "label": "Chipao Panda Set (F) (v21)",
+      "family": "panda02",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_PANDA02HAT",
+        "II_ARM_F_CHR_PANDA02SUIT",
+        "II_ARM_F_CHR_PANDA02GLOVES",
+        "II_ARM_F_CHR_PANDA02SHOES"
+      ],
+      "part_ids": [
+        16767,
+        16768,
+        16769,
+        16770
+      ]
+    },
+    {
+      "id": 31084,
+      "symbol": "II_SYS_SYS_SCR_BXMPHILIPPINES01CHR",
+      "label": "Philippine Set (M) (v21)",
+      "family": "philippines01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_PHILIPPINES01HAT",
+        "II_ARM_M_CHR_PHILIPPINES01SUIT",
+        "II_ARM_M_CHR_PHILIPPINES01GLOVES",
+        "II_ARM_M_CHR_PHILIPPINES01SHOES"
+      ],
+      "part_ids": [
+        16706,
+        16707,
+        16708,
+        16709
+      ]
+    },
+    {
+      "id": 31085,
+      "symbol": "II_SYS_SYS_SCR_BXFPHILIPPINES01CHR",
+      "label": "Philippine Set (F) (v21)",
+      "family": "philippines01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_PHILIPPINES01HAT",
+        "II_ARM_F_CHR_PHILIPPINES01SUIT",
+        "II_ARM_F_CHR_PHILIPPINES01GLOVES",
+        "II_ARM_F_CHR_PHILIPPINES01SHOES"
+      ],
+      "part_ids": [
+        16711,
+        16712,
+        16713,
+        16714
+      ]
+    },
+    {
+      "id": 31086,
+      "symbol": "II_SYS_SYS_SCR_BXMPOLICE01CHR",
+      "label": "Police Set (M) (v21)",
+      "family": "police01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_POLICE01HAT",
+        "II_ARM_M_CHR_POLICE01SUIT",
+        "II_ARM_M_CHR_POLICE01GLOVES",
+        "II_ARM_M_CHR_POLICE01SHOES"
+      ],
+      "part_ids": [
+        15160,
+        15161,
+        15162,
+        15163
+      ]
+    },
+    {
+      "id": 31087,
+      "symbol": "II_SYS_SYS_SCR_BXFPOLICE01CHR",
+      "label": "Police Set (F) (v21)",
+      "family": "police01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_POLICE01HAT",
+        "II_ARM_F_CHR_POLICE01SUIT",
+        "II_ARM_F_CHR_POLICE01GLOVES",
+        "II_ARM_F_CHR_POLICE01SHOES"
+      ],
+      "part_ids": [
+        15164,
+        15165,
+        15166,
+        15167
+      ]
+    },
+    {
+      "id": 31088,
+      "symbol": "II_SYS_SYS_SCR_BXMRABBIT03CHR",
+      "label": "Rabbit Set (M) (v21)",
+      "family": "rabbit03",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_RABBIT03HAT",
+        "II_ARM_M_CHR_RABBIT03SUIT",
+        "II_ARM_M_CHR_RABBIT03GLOVES",
+        "II_ARM_M_CHR_RABBIT03SHOES"
+      ],
+      "part_ids": [
+        16716,
+        16717,
+        16718,
+        16719
+      ]
+    },
+    {
+      "id": 31089,
+      "symbol": "II_SYS_SYS_SCR_BXFRABBIT03CHR",
+      "label": "Rabbit Set (F) (v21)",
+      "family": "rabbit03",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_RABBIT03HAT",
+        "II_ARM_F_CHR_RABBIT03SUIT",
+        "II_ARM_F_CHR_RABBIT03GLOVES",
+        "II_ARM_F_CHR_RABBIT03SHOES"
+      ],
+      "part_ids": [
+        16721,
+        16722,
+        16723,
+        16724
+      ]
+    },
+    {
+      "id": 31090,
+      "symbol": "II_SYS_SYS_SCR_BXMSAMURAI01CHR",
+      "label": "Samurai (M) Set (M) (v21)",
+      "family": "samurai01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_SAMURAI01HAT",
+        "II_ARM_M_CHR_SAMURAI01SUIT",
+        "II_ARM_M_CHR_SAMURAI01GLOVES",
+        "II_ARM_M_CHR_SAMURAI01SHOES"
+      ],
+      "part_ids": [
+        16367,
+        16368,
+        16369,
+        16370
+      ]
+    },
+    {
+      "id": 31091,
+      "symbol": "II_SYS_SYS_SCR_BXFSAMURAI01CHR",
+      "label": "Samurai (F) Set (F) (v21)",
+      "family": "samurai01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_SAMURAI01HAT",
+        "II_ARM_F_CHR_SAMURAI01SUIT",
+        "II_ARM_F_CHR_SAMURAI01GLOVES",
+        "II_ARM_F_CHR_SAMURAI01SHOES"
+      ],
+      "part_ids": [
+        16372,
+        16373,
+        16374,
+        16375
+      ]
+    },
+    {
+      "id": 31092,
+      "symbol": "II_SYS_SYS_SCR_BXMSHOWERCHR",
+      "label": "Shower Set (M) (v21)",
+      "family": "shower",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_SHOWERHAT",
+        "II_ARM_M_CHR_SHOWERSUIT",
+        "II_ARM_M_CHR_SHOWERGLOVES",
+        "II_ARM_M_CHR_SHOWERSHOES"
+      ],
+      "part_ids": [
+        20068,
+        20069,
+        20070,
+        20071
+      ]
+    },
+    {
+      "id": 31093,
+      "symbol": "II_SYS_SYS_SCR_BXFSHOWERCHR",
+      "label": "Shower Set (F) (v21)",
+      "family": "shower",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_SHOWERHAT",
+        "II_ARM_F_CHR_SHOWERSUIT",
+        "II_ARM_F_CHR_SHOWERGLOVES",
+        "II_ARM_F_CHR_SHOWERSHOES"
+      ],
+      "part_ids": [
+        20073,
+        20074,
+        20075,
+        20076
+      ]
+    },
+    {
+      "id": 31094,
+      "symbol": "II_SYS_SYS_SCR_BXMSKULL01CHR",
+      "label": "Skeleton Set (M) (v21)",
+      "family": "skull01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_SKULL01HAT",
+        "II_ARM_M_CHR_SKULL01SUIT",
+        "II_ARM_M_CHR_SKULL01GLOVES",
+        "II_ARM_M_CHR_SKULL01SHOES"
+      ],
+      "part_ids": [
+        16275,
+        16276,
+        16283,
+        16277
+      ]
+    },
+    {
+      "id": 31095,
+      "symbol": "II_SYS_SYS_SCR_BXFSKULL01CHR",
+      "label": "Skeleton Set (F) (v21)",
+      "family": "skull01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_SKULL01HAT",
+        "II_ARM_F_CHR_SKULL01SUIT",
+        "II_ARM_F_CHR_SKULL01GLOVES",
+        "II_ARM_F_CHR_SKULL01SHOES"
+      ],
+      "part_ids": [
+        16279,
+        16280,
+        16284,
+        16281
+      ]
+    },
+    {
+      "id": 31096,
+      "symbol": "II_SYS_SYS_SCR_BXMSNOWMAN01CHR",
+      "label": "Snowman Set (M) (v21)",
+      "family": "snowman01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_SNOWMAN01HAT",
+        "II_ARM_M_CHR_SNOWMAN01SUIT",
+        "II_ARM_M_CHR_SNOWMAN01GLOVES",
+        "II_ARM_M_CHR_SNOWMAN01SHOES"
+      ],
+      "part_ids": [
+        16321,
+        16322,
+        16323,
+        16324
+      ]
+    },
+    {
+      "id": 31097,
+      "symbol": "II_SYS_SYS_SCR_BXFSNOWMAN01CHR",
+      "label": "Snowman Set (F) (v21)",
+      "family": "snowman01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_SNOWMAN01HAT",
+        "II_ARM_F_CHR_SNOWMAN01SUIT",
+        "II_ARM_F_CHR_SNOWMAN01GLOVES",
+        "II_ARM_F_CHR_SNOWMAN01SHOES"
+      ],
+      "part_ids": [
+        16326,
+        16327,
+        16328,
+        16329
+      ]
+    },
+    {
+      "id": 31098,
+      "symbol": "II_SYS_SYS_SCR_BXMSPY01CHR",
+      "label": "Spy Set (M) (v21)",
+      "family": "spy01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_SPY01HAT",
+        "II_ARM_M_CHR_SPY01SUIT",
+        "II_ARM_M_CHR_SPY01GLOVES",
+        "II_ARM_M_CHR_SPY01SHOES"
+      ],
+      "part_ids": [
+        16213,
+        16214,
+        16215,
+        16216
+      ]
+    },
+    {
+      "id": 31099,
+      "symbol": "II_SYS_SYS_SCR_BXFSPY01CHR",
+      "label": "Spy Set (F) (v21)",
+      "family": "spy01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_SPY01HAT",
+        "II_ARM_F_CHR_SPY01SUIT",
+        "II_ARM_F_CHR_SPY01GLOVES",
+        "II_ARM_F_CHR_SPY01SHOES"
+      ],
+      "part_ids": [
+        16218,
+        16219,
+        16220,
+        16221
+      ]
+    },
+    {
+      "id": 31100,
+      "symbol": "II_SYS_SYS_SCR_BXMSTEELCHR",
+      "label": "FV-13 Power Armor Set (M) (v21)",
+      "family": "steel",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_STEELHAT",
+        "II_ARM_M_CHR_STEELSUIT",
+        "II_ARM_M_CHR_STEELGLOVES",
+        "II_ARM_M_CHR_STEELSHOES"
+      ],
+      "part_ids": [
+        17015,
+        17016,
+        17017,
+        17018
+      ]
+    },
+    {
+      "id": 31101,
+      "symbol": "II_SYS_SYS_SCR_BXFSTEELCHR",
+      "label": "FV-13 Power Armor Set (F) (v21)",
+      "family": "steel",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_STEELHAT",
+        "II_ARM_F_CHR_STEELSUIT",
+        "II_ARM_F_CHR_STEELGLOVES",
+        "II_ARM_F_CHR_STEELSHOES"
+      ],
+      "part_ids": [
+        17020,
+        17021,
+        17022,
+        17023
+      ]
+    },
+    {
+      "id": 31102,
+      "symbol": "II_SYS_SYS_SCR_BXMSTREETSMARTCHR",
+      "label": "Cyber Punk Set (M) (v21)",
+      "family": "streetsmart",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_STREETSMARTHAT",
+        "II_ARM_M_CHR_STREETSMARTSUIT",
+        "II_ARM_M_CHR_STREETSMARTGLOVES",
+        "II_ARM_M_CHR_STREETSMARTSHOES"
+      ],
+      "part_ids": [
+        16975,
+        16976,
+        16977,
+        16978
+      ]
+    },
+    {
+      "id": 31103,
+      "symbol": "II_SYS_SYS_SCR_BXFSTREETSMARTCHR",
+      "label": "Cyber Punk Set (F) (v21)",
+      "family": "streetsmart",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_STREETSMARTHAT",
+        "II_ARM_F_CHR_STREETSMARTSUIT",
+        "II_ARM_F_CHR_STREETSMARTGLOVES",
+        "II_ARM_F_CHR_STREETSMARTSHOES"
+      ],
+      "part_ids": [
+        16980,
+        16981,
+        16982,
+        16983
+      ]
+    },
+    {
+      "id": 31104,
+      "symbol": "II_SYS_SYS_SCR_BXMTHAILAND01CHR",
+      "label": "Thai Set (M) (v21)",
+      "family": "thailand01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_THAILAND01HAT",
+        "II_ARM_M_CHR_THAILAND01SUIT",
+        "II_ARM_M_CHR_THAILAND01GLOVES",
+        "II_ARM_M_CHR_THAILAND01SHOES"
+      ],
+      "part_ids": [
+        16696,
+        16697,
+        16698,
+        16699
+      ]
+    },
+    {
+      "id": 31105,
+      "symbol": "II_SYS_SYS_SCR_BXFTHAILAND01CHR",
+      "label": "Thai Set (F) (v21)",
+      "family": "thailand01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_THAILAND01HAT",
+        "II_ARM_F_CHR_THAILAND01SUIT",
+        "II_ARM_F_CHR_THAILAND01GLOVES",
+        "II_ARM_F_CHR_THAILAND01SHOES"
+      ],
+      "part_ids": [
+        16701,
+        16702,
+        16703,
+        16704
+      ]
+    },
+    {
+      "id": 31106,
+      "symbol": "II_SYS_SYS_SCR_BXMUNIFORM02CHR",
+      "label": "Uniform Set (M) (v21)",
+      "family": "uniform02",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_UNIFORM02HAT",
+        "II_ARM_M_CHR_UNIFORM02SUIT",
+        "II_ARM_M_CHR_UNIFORM02GLOVES",
+        "II_ARM_M_CHR_UNIFORM02SHOES"
+      ],
+      "part_ids": [
+        17005,
+        17006,
+        17007,
+        17008
+      ]
+    },
+    {
+      "id": 31107,
+      "symbol": "II_SYS_SYS_SCR_BXFUNIFORM02CHR",
+      "label": "Uniform Set (F) (v21)",
+      "family": "uniform02",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_UNIFORM02HAT",
+        "II_ARM_F_CHR_UNIFORM02SUIT",
+        "II_ARM_F_CHR_UNIFORM02GLOVES",
+        "II_ARM_F_CHR_UNIFORM02SHOES"
+      ],
+      "part_ids": [
+        17010,
+        17011,
+        17012,
+        17013
+      ]
+    },
+    {
+      "id": 31108,
+      "symbol": "II_SYS_SYS_SCR_BXMVAMPIRE01CHR",
+      "label": "Vampire (M) Set (M) (v21)",
+      "family": "vampire01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_VAMPIRE01HAT",
+        "II_ARM_M_CHR_VAMPIRE01SUIT",
+        "II_ARM_M_CHR_VAMPIRE01GLOVES",
+        "II_ARM_M_CHR_VAMPIRE01SHOES"
+      ],
+      "part_ids": [
+        16499,
+        16500,
+        16501,
+        16502
+      ]
+    },
+    {
+      "id": 31109,
+      "symbol": "II_SYS_SYS_SCR_BXFVAMPIRE01CHR",
+      "label": "Vampire (F) Set (F) (v21)",
+      "family": "vampire01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_VAMPIRE01HAT",
+        "II_ARM_F_CHR_VAMPIRE01SUIT",
+        "II_ARM_F_CHR_VAMPIRE01GLOVES",
+        "II_ARM_F_CHR_VAMPIRE01SHOES"
+      ],
+      "part_ids": [
+        16504,
+        16505,
+        16506,
+        16507
+      ]
+    },
+    {
+      "id": 31110,
+      "symbol": "II_SYS_SYS_SCR_BXMWARLORDCHR",
+      "label": "Warlord Set (M) (v21)",
+      "family": "warlord",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_WARLORDHAT",
+        "II_ARM_M_CHR_WARLORDSUIT",
+        "II_ARM_M_CHR_WARLORDGLOVES",
+        "II_ARM_M_CHR_WARLORDSHOES"
+      ],
+      "part_ids": [
+        16985,
+        16986,
+        16987,
+        16988
+      ]
+    },
+    {
+      "id": 31111,
+      "symbol": "II_SYS_SYS_SCR_BXFWARLORDCHR",
+      "label": "Warlord Set (F) (v21)",
+      "family": "warlord",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_WARLORDHAT",
+        "II_ARM_F_CHR_WARLORDSUIT",
+        "II_ARM_F_CHR_WARLORDGLOVES",
+        "II_ARM_F_CHR_WARLORDSHOES"
+      ],
+      "part_ids": [
+        16990,
+        16991,
+        16992,
+        16993
+      ]
+    },
+    {
+      "id": 31112,
+      "symbol": "II_SYS_SYS_SCR_BXMWED01CHR",
+      "label": "Wed Set (M) (v21)",
+      "family": "wed01",
+      "sex": "M",
+      "parts": [
+        "II_ARM_M_CHR_WED01HAT",
+        "II_ARM_M_CHR_WED01SUIT",
+        "II_ARM_M_CHR_WED01GLOVES",
+        "II_ARM_M_CHR_WED01SHOES"
+      ],
+      "part_ids": [
+        16612,
+        16613,
+        16614,
+        16615
+      ]
+    },
+    {
+      "id": 31113,
+      "symbol": "II_SYS_SYS_SCR_BXFWED01CHR",
+      "label": "Wedding Set (F) (v21)",
+      "family": "wed01",
+      "sex": "F",
+      "parts": [
+        "II_ARM_F_CHR_WED01HAT",
+        "II_ARM_F_CHR_WED01SUIT",
+        "II_ARM_F_CHR_WED01GLOVES",
+        "II_ARM_F_CHR_WED01SHOES"
+      ],
+      "part_ids": [
+        16617,
+        16618,
+        16619,
+        16620
+      ]
+    }
+  ],
+  "donor_assets": [
+    {
+      "path": "Client\\Item\\itm_fCloBear01Boots.dds",
+      "sha256": "d49d50ea0789df4721b64f8b6bd014f793b57620dbdb23762c972c5bf7722c51"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloBear01Gloves.dds",
+      "sha256": "8f9e7ddab61798992d0d98b7fc9f5063b3d468248afc5adeb6c64b672bb4c632"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloBear01Hat.dds",
+      "sha256": "9bcdfe707bc85a1b02f96813c637020181a631c049f54c0cbc5afb2028d94c12"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloBear01Suit.dds",
+      "sha256": "d67487d56b0437c68c30cbdd9cc50cd48854113b4d794a3a1a81105004ace502"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual01Cap.dds",
+      "sha256": "165a90bb47a157ab40853949eff9b9bcdd5b484cfb2dcdcafd014c263d28a1a4"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual01Foot.dds",
+      "sha256": "d180f43edf5a76769f68916b1c163d3d7289a0a069116d3d53fea66cc9d22d3c"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual01Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual01Upper.dds",
+      "sha256": "9f6468143a18538b8afaaa0aeca3d21f885b4909c8f5e8e65f2dc92618a4b35d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual02Cap.dds",
+      "sha256": "4d043a0092ee7572c7024f3d35089e9d3466518a0f75022f2260104c48126687"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual02Foot.dds",
+      "sha256": "b75fd565bc9734b5bf64dda977c2caa7a6f6065cca78c3eb0647cf436e9ee559"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual02Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCasual02Upper.dds",
+      "sha256": "ef4aa9b8bcf06f412e6c60baf7676a58d6d4d1af1ac6dd6a3e27aca1a78a2416"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloChile01Cap.dds",
+      "sha256": "3bc38425b0dd1863da0855abd0e9c5783692bf2eeb4967ddd957eae48af18ba9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloChile01Foot.dds",
+      "sha256": "b6a2280325f0afc50ff5bd78652aa2812435bd62addd3ed7bc9b05ad77724279"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloChile01Hand.dds",
+      "sha256": "f5bcc5948e2936ad475f15d70e9cb2da2ee27e00a95fa132226f15a08c7c9693"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloChile01Upper.dds",
+      "sha256": "8fa1c7c95e586b6cf9a7b9773930371c8b87e0b49e8030d855bbf3ca3f80e332"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCook01Cap.dds",
+      "sha256": "56fb2fe7362b879d7bab6449586d44e08396056852484bcbd749311b42ab7b2b"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCook01Foot.dds",
+      "sha256": "d09aba39893a6cee90075e18dfcc761550c0384318cd084659bac86b35f0ad0e"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCook01Hand.dds",
+      "sha256": "6e205c8974eb4d8a895c1861425ce776d559407459a98d84644b10c295a9b376"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCook01Upper.dds",
+      "sha256": "d23fd558e0590933643a9d453d1ea23187eeeedd3fab1f8dfe0ec02ebd884599"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCowboy01Cap.dds",
+      "sha256": "941f52f66fa8c8615b5d51304931a043212ec62aeef9426c3528177aee8e29cc"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCowboy01Foot.dds",
+      "sha256": "8a2187acf9aa585c7828e3e08bffe6c97a2a7bd68e21bb001ca30fc7d00f302c"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCowboy01Hand.dds",
+      "sha256": "38653cd4c7eb5ba0e945c99b3e0c7ac0918eed571775229cdc21da25b5920ed4"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCowboy01Upper.dds",
+      "sha256": "3af51fcf835fa41baccdb0ad2d5bf5452fa314096a58e7a1bae0c3cfb3803c2f"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCruSinCap.dds",
+      "sha256": "abd7c8f1f6f8630a1c71b438ef522071bbb0d22c2e4a5cb147239852cb63bd87"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCruSinFoot.dds",
+      "sha256": "cd0feb1d65be46e600edd840fa9a560dce5dd8d1236916ba1bdef54e13794023"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCruSinHand.dds",
+      "sha256": "75f64963d7fcd4c2d06e1a31dba293a829451d7dcf52a98e512901295d2781b7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloCruSinUpper.dds",
+      "sha256": "65a590c9d9b7546ea8c5920df67b5b35dcbaf88d37be8b6d3ba07ae60cd1f552"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloDetectiveCap.dds",
+      "sha256": "7f9b1b80ef81cd621d8ae73249eb4e889eb4bccf4a3fa5ce068c7a2672d8fd33"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloDetectiveFoot.dds",
+      "sha256": "bb5dc6d4e3c4e2846303212be849942e79bb2ada3077bfa9754432b4c150b87e"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloDetectiveHand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloDetectiveUpper.dds",
+      "sha256": "cf7f7cbee13ee056bcf91af6f0d883719a2e6771a74fe60279c894a4a5b90a44"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloDevil01Cap.dds",
+      "sha256": "30995d31d309c480ca65d4494513cb4fb00d40dde996571d7c428d1650400351"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloDevil01Foot.dds",
+      "sha256": "c13bd35be9d104c1b0d2d5ebb6b2259aa73fc8cb8fc05e392a05727c602a63d9"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloDevil01Hand.dds",
+      "sha256": "8597f8da17fe550a621ae0636570cb4f73617f38631d2a4aa43afee2741f8ff3"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloDevil01Upper.dds",
+      "sha256": "4ef86e5b43adc885188766fd2946e71d5b38cf699ee426c7e9120c015c637123"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFairytale01Cap.dds",
+      "sha256": "dcd4a453c83cba51f7d1916009133c72201523f8ffabfeb8dc604acd6abee2db"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFairytale01Foot.dds",
+      "sha256": "fba145d0b2afc25783cdcff24985b466f9341782ce86e70a48b5cfd07c413ea0"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFairytale01Hand.dds",
+      "sha256": "30e8fcbe17f5277d68b903a63834744ea66582ef452a2e42b2b898b63acc6790"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFairytale01Upper.dds",
+      "sha256": "30dad2182f42db1c34af24e30361def75b005def04dda4ca335380c4ed82a585"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFootball01Cap.dds",
+      "sha256": "51aa6f58092cb4b7668c9d6e60dfadfb3d2bb17c2781a51636b434122cf2bb8e"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFootball01Foot.dds",
+      "sha256": "7080487b4edd46672488ac12c40ea81e08e4629f615437c95ccc14849350c20a"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFootball01Hand.dds",
+      "sha256": "036156f4aa9f2be63a31495dd591fc85bff4949f42bce3c06715c206ac3dde89"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFootball01Upper.dds",
+      "sha256": "7a07502ff7902a8770317332d3bcd82cb597f8010b179a0120f3dfcdc7d53a25"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFrog01Boots.dds",
+      "sha256": "54b07bc81c79c380eb83134a53b564b871cd72e3616bd69f0590dde6a917d00d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFrog01Gloves.dds",
+      "sha256": "f12c2ff822172e19820a6bc9029098f6ffc0975a15a23e3323d41d2208eea339"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFrog01Hat.dds",
+      "sha256": "98d265cd93595ae2e68e62a70d092d3572089fe7bf3650e5238ef3f3a899fb5c"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloFrog01Suit.dds",
+      "sha256": "b0d10caf7a6f82392273579df2dfea042b8040b0e39727dda5bb6b2e6424db1a"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGerman01Cap.dds",
+      "sha256": "8c5a3b1245b7ae3b276739cf47c8f48ba5a16c7ebebf06a311cb5f62711cf7fc"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGerman01Foot.dds",
+      "sha256": "9f02d732d487cceba9d5c06dca8d29d4b9890401f97893868ecf05b528f09c48"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGerman01Hand.dds",
+      "sha256": "38653cd4c7eb5ba0e945c99b3e0c7ac0918eed571775229cdc21da25b5920ed4"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGerman01Upper.dds",
+      "sha256": "1605bd3e0f3e51d062d8afb53c3497d1bde5e9e586e6b78fedb1da74ac7a8217"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGoth01Cap.dds",
+      "sha256": "12e64b8bc5e750973859d205a5cb174dd7c5ff548cd0212b58413b99a05e26f9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGoth01Foot.dds",
+      "sha256": "00b8b16f56ec277e831c99c26efcebc4d6b7f7253972dfd2063d1d91d5439d5d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGoth01Hand.dds",
+      "sha256": "30e8fcbe17f5277d68b903a63834744ea66582ef452a2e42b2b898b63acc6790"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloGoth01Upper.dds",
+      "sha256": "cf216f88d921d959f67065e932cf033ffced1f12df43d57553e1289f77839ab3"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloIndian01Cap.dds",
+      "sha256": "6fc0e7cd6d00cb47a3623d5e206a225b389f7dc645ab7e5bcfdc7d8398d0ddfd"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloIndian01Foot.dds",
+      "sha256": "8ea156dd60e20e53fe8e037717bd2dfde8496a86f53cf0b16873f196549e5a8d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloIndian01Hand.dds",
+      "sha256": "cb80d75469f48141d4bf568df2a64927a8caddbfe3d6814238c9716236c98f54"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloIndian01Upper.dds",
+      "sha256": "dfa919cdd155513df6b2500688d982c4693b896458a48779f1afea61cb7b204e"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKorean04Cap.dds",
+      "sha256": "bd949b5bb837aef1a09ef6b8a9c9e1fc430f6c6dfe8aae52f0f08c6f894d9786"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKorean04Foot.dds",
+      "sha256": "b5bc64aa70e53ff4376b14445ef6756667782bb83db218c1d204ea6041061c56"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKorean04Hand.dds",
+      "sha256": "6f140e2c9701e0be406f4e83581c99e56aa047710c3cc605945ebeebc4a56090"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKorean04Upper.dds",
+      "sha256": "c52a2fd798c98e2c657f2f5f65b5c96bb9416b6c491dd3e172ee437a045849ea"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKungfu01Cap.dds",
+      "sha256": "45f85ef08ac2551707d0e10f95336fac5bcf7bcde62ddca4256b842c120b1bc0"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKungfu01Foot.dds",
+      "sha256": "d92a6e2b0529b326d94b3f642c27903b3c77a9eca4a0d54b870d347126952b95"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKungfu01Hand.dds",
+      "sha256": "f5bcc5948e2936ad475f15d70e9cb2da2ee27e00a95fa132226f15a08c7c9693"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloKungfu01Upper.dds",
+      "sha256": "f984a902a16261932514b78fbf625dd9a961aaa07d2a9e92f9c9f4ab0dce74ba"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloLamb01Boots.dds",
+      "sha256": "084dcc52c361f588a526a27fcc240cb2fb3af96d1a38064c22a00f29ecdb359d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloLamb01Gloves.dds",
+      "sha256": "27057e09d687d0105a93891c6d12f72df76e0989133d2f78580432a2eb4a598c"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloLamb01Hat.dds",
+      "sha256": "2e1929f00bec5e37d6903b6a95c7eaeb4f75ba770f3b47a05227ef92060b5089"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloLamb01Suit.dds",
+      "sha256": "6e578f86a0640eca8205f1c7f8233639db98a0ce60ee16e208dfeb860203a3fc"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloLeprechaun01Cap.dds",
+      "sha256": "a7e7eb73ab2c1405538dddc0509624a37bc272025ebc390be30f702438b60094"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloLeprechaun01Foot.dds",
+      "sha256": "5056248fe5b4cd7bb40dde3e21b88ff6e5b72a9b348a3b0c2c14cde23f237f13"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloLeprechaun01Hand.dds",
+      "sha256": "14c0ee11194f57fe66dcf7a745268779fcaef8ae0f1d60900922d5719c31cba4"
+    },
+    {
+      "path": "Client\\Item\\Itm_fCloLeprechaun01Upper.dds",
+      "sha256": "589c7501c87ecf7898c39f80b4ff0347b25245e7b8027272d5530e2f5e635b34"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMartial01Cap.dds",
+      "sha256": "7a6e62a4eb862e816d2c572e7fa896011b331e0fe8ff68c4e0d8a38957448725"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMartial01Foot.dds",
+      "sha256": "dea766ab4958954880c55d61b0230cf30b3fa651371500ecbcb24c32d64c2cfe"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMartial01Hand.dds",
+      "sha256": "acdc53200709b8ee216c92c9b7580d6af8ecf8e43d313c93106d06e2804b8ccd"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMartial01Upper.dds",
+      "sha256": "2605134350cb733de414355768a7bb6b6698bbfbfb8a386fef535206f1513fc9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMuaythai01Cap.dds",
+      "sha256": "1e5627aaa81f2939380b8a05cc8e23c6a24d485b381892a3178943397c4de3d1"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMuaythai01Foot.dds",
+      "sha256": "4847dd2de09be3d362acfdcedd5a65e374f898bb7ed6b76f25da809d4811c3f0"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMuaythai01Hand.dds",
+      "sha256": "e4aa9a4d17238e8c3b47c746218dd1ca81160a9fcfdd736f96a1083768ee20b3"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMuaythai01Upper.dds",
+      "sha256": "3589f96738beb715ebb1e2555624841e42fd5d7f50ec22ed5e023614fdc20e60"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMummy01Cap.dds",
+      "sha256": "378207cfb84297f64abb9ae44b206325655050e3d7141c7ee2e7a7fb97d8d885"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMummy01Foot.dds",
+      "sha256": "efb12baa96e470cd8896d5bde8ea3d2a023fc9d5211aa7c513cb15e2530e8211"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMummy01Hand.dds",
+      "sha256": "c762af8a252e8055469e45098f4a271af2360409b0acfba17cc3e13bc985d2ae"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloMummy01Upper.dds",
+      "sha256": "7d2759134b8becc96579816373ce9413f258b591667975607196c111f554cb41"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloNinjaBoots.dds",
+      "sha256": "99c965d0283f11a3eb10d5c56be93a24ce6d961fe7393d86ce49c8369d83fbfa"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloNinjaGloves.dds",
+      "sha256": "264d20d65019ba538c98f69ef5b643bf789249c2407f9239678f81e4278380bf"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloNinjaHat.dds",
+      "sha256": "3bcd477a6693e6711a682e8f05fe774b6b30d0afcf15d84a429c0d4739ddd044"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloNinjaSuit.dds",
+      "sha256": "6c264913fe1e7ccb54d59b257f0f14ce0dee5ea8c0b91e6463c2562e20f22439"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda01Cap.dds",
+      "sha256": "6bc0afc24d7a9d2851fedaca398b302871507564aa1f06855be0b4374c9587b8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda01Foot.dds",
+      "sha256": "4212d4125cff207e470b5eee146da55d111a74fe9ef4ddab102011b48033d712"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda01Hand.dds",
+      "sha256": "c79883227f8d41050828c65aa2aa46a2df70c7faee7e9859564f3881f6afd714"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda01Upper.dds",
+      "sha256": "fd27972ce208a2e9bc0a4695a16b1c1fcdade34cb15a3f9b2c680b6ebbf8af27"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda02Cap.dds",
+      "sha256": "20fe7a01d0e26fbf153fe9707ea66b82f39507326c59e59629790b675656d1c6"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda02Foot.dds",
+      "sha256": "c701541cdb58f3d93fe83713822c22d1c65556ad547eac55dd0f8b64bac4b42a"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda02Hand.dds",
+      "sha256": "d400bab83acc4515a3a012eb23736d0e3db8d83e2fc01cc9504e5c2808ab6a17"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPanda02Upper.dds",
+      "sha256": "b03346f22b9f2177c6824b9436f217af6c1f8cf0a67bcce2d51bd854d2b07cbe"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPhilippines01Cap.dds",
+      "sha256": "be5638f2d7af37eb162099cc63249f51992938b9eb36949bde4509014e9b2161"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPhilippines01Foot.dds",
+      "sha256": "948ca3ca47d787133883f7d0a4a2ea80e7b2da327c0f4dbaefc90b456d1ac3cf"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPhilippines01Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPhilippines01Upper.dds",
+      "sha256": "5472a1fb5aef015fe464b63a238fa08efb1d78a6efa28e3550fe54c8174ce004"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPoliceGloves.dds",
+      "sha256": "8b60d0de54e4518e7a1f03fc69c9b26d0c0aa5176f809c459ef8a92748f49fec"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPoliceHat.dds",
+      "sha256": "b740c47fd2e800107835e67ffa47a11f3bce1f6f8119d9d8ec6cda9b1abdc287"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPoliceShoes.dds",
+      "sha256": "eb8bcdb3f561389e6c4f858171e2ccc172167449be5df134ae34d617441f19d9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloPoliceSuit.dds",
+      "sha256": "d3c15f0a9ef6822e1e35c358631c1de9cc30ca18087026e3cd6b19285fbcb9e6"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloRabbit03Cap.dds",
+      "sha256": "44646a80d876260bca216fc764d021036d04109010ab9106258a3b8bf44e4917"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloRabbit03Foot.dds",
+      "sha256": "6e6434671891ce14f9933258ed5893eefad7721f4f78a779679f659e27769f88"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloRabbit03Hand.dds",
+      "sha256": "0f0cdb9b116b2d4f98a3f9922d4807ff06a2733dc1eb35f4e8c7438a6b897287"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloRabbit03Upper.dds",
+      "sha256": "d6d2775d68174f76d7abd6a5126d85530b3bfd64882ee78536fc2a9633fb545c"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSamurai01Cap.dds",
+      "sha256": "b03e594e85969bde9e4f52b4126482c0fdf0ece1df5aec0dfcbbbb028c4792b7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSamurai01Foot.dds",
+      "sha256": "de607b243ed17aa93a66a0ffc30929544fc0c2ae822a1f61da3c5548ac796c89"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSamurai01Hand.dds",
+      "sha256": "18f876fc0b2cc52cae432a55f6490eaa203854994cc4ca3ed11492903593f5f7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSamurai01Upper.dds",
+      "sha256": "f5c368f20c7915c8dfe6489f0964b6e225036dbd83d5b381deb21a85c9973920"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloShowerCap.dds",
+      "sha256": "44f02101d886e2b2c9b478c9fe2d3464c1c9ddf36f7022fa6102bb34423b1be9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloShowerFoot.dds",
+      "sha256": "9d75c167c85b3b5fc81fdbc96f16f5f6ecb095d179366ac3db5bc5d35f6ddce7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloShowerUpper.dds",
+      "sha256": "aedc71878dfc0c183ecb96c19887ccc7b2a64c2a421ecfd63b9caf3022a6cac1"
+    },
+    {
+      "path": "Client\\Item\\itm_fcloskullFoot01.dds",
+      "sha256": "88cf70ce0ee8a21e453b898f99a3d9fb691afeb96eb6945f5d12b851801abbfa"
+    },
+    {
+      "path": "Client\\Item\\itm_fcloskullHand01.dds",
+      "sha256": "31f5bf42082455c80a8e1099833a6a9848c5576753a1801c08f32af587227947"
+    },
+    {
+      "path": "Client\\Item\\itm_fcloskullMask01.dds",
+      "sha256": "16da1222bb1ea4f52e8db56b480dc272fd462a290ef8fec0bfc804ff99c2225b"
+    },
+    {
+      "path": "Client\\Item\\itm_fcloskullUpper01.dds",
+      "sha256": "299c5f748ccb3b73e6b587062d20b3ddea32a2e4eaddef7dc0284f265b62e662"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSnowman01Boots.dds",
+      "sha256": "6105a47480293914570ae6454a27839526f7838718da8eff0d7e3065e46812c8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSnowman01Gloves.dds",
+      "sha256": "c64a64884a84534b8f044610311386cc48e6d4292d4fef9ee721e0c14bbad3f8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSnowman01Hat.dds",
+      "sha256": "2bfb80df9f1290582dddafc41b6f44ad53c672294eacf42f13dc184e52e42048"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSnowman01Suit.dds",
+      "sha256": "f173e9aa87caa47f9d8f3829e278801adbae0c67e83a70eb3ec7d55cc862c55b"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSpyBoots.dds",
+      "sha256": "660c57b7d650cd455274155649fdd288c70d2138fcd4b1bf45f0396bb9e39908"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSpyGloves.dds",
+      "sha256": "afa57b89599a262de7443898b01137397576aeeea9d80a608d9b477341c5e0b4"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSpyHat.dds",
+      "sha256": "c0a32bbe043f979eb2ccd03515d0b7c98ffdc1ed9d9a753ce28365006600d03d"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSpySuit.dds",
+      "sha256": "57765039b8a3e40cc02c8fe2a434747afdf03b12ff178b14c60488cab1d1e008"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSteelCap.dds",
+      "sha256": "c44e9e0933be13357e2f9d35001efd80147ef5f4178bb5e97438848dded7e316"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSteelFoot.dds",
+      "sha256": "62bb7aaa53bbb5199c46338d6b323049c6634ba3d47a1dc38245ba4ccf0d6476"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSteelHand.dds",
+      "sha256": "93cc58832154ccb05b91876af808994575f613013958db0d05dd2f35db5ef9b4"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloSteelUpper.dds",
+      "sha256": "ee2c3ae51d3d53a7357f03d73ece0032092d564f73c66d4706deb8b17f5082f9"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloStreetSmartCap.dds",
+      "sha256": "679a683e702083694c1c81e3e73d708247155496a4577ba154febf0604c74120"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloStreetSmartFoot.dds",
+      "sha256": "04de35bea3ac3245460793420ebd04fe1712c5e9e8063543d4fd77e90c0bff59"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloStreetSmartHand.dds",
+      "sha256": "cf2d001acacb2810c261a1b61206cc5b2c83de92da8619bde185a92d2ebcd2ba"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloStreetSmartUpper.dds",
+      "sha256": "c664789f5b4269743c358eba01e7e8401a697aee45456d830da0f31bf9f0c6ac"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloThailand01Cap.dds",
+      "sha256": "e82317f9949e287daff4ce10c95099d1338c80a933628ba7ff54c86e4a524fa8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloThailand01Foot.dds",
+      "sha256": "a4ea955be3ef12ed45c618dfc79f309112121f18ec5a7e978677aed91a18c468"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloThailand01Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloThailand01Upper.dds",
+      "sha256": "62ba0c8c7780aa090586f7c46181484008c7fd173ff4142c696aca4952a97c69"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloUniform02Cap.dds",
+      "sha256": "580f043a31fa82e30018da7c26fed89f99dd36c40cfc4886edf302d59e77d454"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloUniform02Foot.dds",
+      "sha256": "4064f9dc70dbed3727288e73e07f2017f75465195adcb8f5704dc35ba5a90f09"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloUniform02Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloUniform02Upper.dds",
+      "sha256": "96b709f9285e097371c36316960543b48da0a7f9558a145566dfaa6f778dda31"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloVampire01Cap.dds",
+      "sha256": "f842bd91d50b2ffe515207dd105cbc7e64e6f26fee18431d6757dd47d675d164"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloVampire01Foot.dds",
+      "sha256": "1dd615d74503ce68626d51a482920ce22d5f0005ce919dc308ebae1f24009d69"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloVampire01Hand.dds",
+      "sha256": "2c313fd287400bc1b6f47abec121ac3d609d9c3641213e5598b059e250089515"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloVampire01Upper.dds",
+      "sha256": "220ee5a7595636594fd077fa815e7b52c38a21480bae92d1dde3621cd77536d7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWarLordCap.dds",
+      "sha256": "3441358c3d98d7a79616075e544fc867b316de0f67d2d7908ba63682bb2f1963"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWarLordFoot.dds",
+      "sha256": "e2cf951f8fba506545601a1c20726742b861c6a35988fb0a12eb49a3b6868d01"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWarLordHand.dds",
+      "sha256": "a82f1e1b22a535aacdfe537948c54ea8615c23d600b5fe1671a596c4bd428b2f"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWarLordUpper.dds",
+      "sha256": "2a2c717f87516bc68c3d713751d1e83583521d4819f95c6a375473bbd84ba024"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWED01Cap.dds",
+      "sha256": "44153c4ba7d06d69ba9d64ee4d33da05523cd3324c34b6f94bc9b62ec5995ac7"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWED01Foot.dds",
+      "sha256": "c4cda65b8503cf4f1b610e5c520cd3b7ced50bd090eacdb555bb3b047ce58430"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWED01Hand.dds",
+      "sha256": "1d85b1347f3a20cadebe7abf14daf13a9ba8e2b821d65654caa985de98f512a5"
+    },
+    {
+      "path": "Client\\Item\\itm_fCloWED01Upper.dds",
+      "sha256": "ac70d93915adb3e903c1da9fb474728b7b69160574e00d9682d6b9dc7ba6f8a2"
+    },
+    {
+      "path": "Client\\Item\\Itm_fMajestyFoot.dds",
+      "sha256": "c918d8709e70fe695a5ce2bba0706a53a4d8dbb806cbdac2db0dbcb20f368016"
+    },
+    {
+      "path": "Client\\Item\\Itm_fMajestyHand.dds",
+      "sha256": "e5534bdf4c1cabbcc8e781f403145c47d6e58b76e7c13cb5945f0ef1c7ad3d18"
+    },
+    {
+      "path": "Client\\Item\\Itm_fMajestyUpper.dds",
+      "sha256": "6b7d8893ded566d64da4f8c12cc05aea021d67b4c0517905a5f4aa804e7752e4"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloBear01Boots.dds",
+      "sha256": "4b8dd4b082d9a1e3bbbc3599f16ed13166f341f77863d43742eb4b30789fd2ec"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloBear01Gloves.dds",
+      "sha256": "bb4caaf32c44382874be4510fb982035d0230ac4528c5b6d5678f0110318a67a"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloBear01Hat.dds",
+      "sha256": "4c01ef504a66f0ff3bdf7bb9266de8047f89433624ef87560174dfa8be629136"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloBear01Suit.dds",
+      "sha256": "a368a3f2b4e3e12d601cf5b8117572cd5c3fc0ad7484e42dc0caabdd1184e506"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual01Cap.dds",
+      "sha256": "630a58bb1257b101b60cb45222a253629cce5f593465c16d4d31d1a08aaf7109"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual01Foot.dds",
+      "sha256": "34d3adac2962e35203faa9e76a6ad29cbd281981499a32676e939ed3edc3f16f"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual01Hand.dds",
+      "sha256": "9d6fb06156412aad48eb5cdaa2b952a34b49850befbc698f997268bfb0bf2c68"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual01Upper.dds",
+      "sha256": "34633fe67c468553f7ec0bfc42dc24151d4cc92633d875d1fcbfd34fd4eba8a4"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual02Cap.dds",
+      "sha256": "7e4dcb2b98ae0784fa931b00d262823eeabac2d75fcc9eb02955684e7b2ef96a"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual02Foot.dds",
+      "sha256": "c931abe20b945c4f0e6f52ff7a4649437116ce483c48095d577f92ad024f44ee"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual02Hand.dds",
+      "sha256": "9d6fb06156412aad48eb5cdaa2b952a34b49850befbc698f997268bfb0bf2c68"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCasual02Upper.dds",
+      "sha256": "5ced7574cb3cf2ebe528ff07829c8bafaf7feecc867f3f2d6977f9a02318455c"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloChile01Cap.dds",
+      "sha256": "1c805d71980137625bd4ce1b88daca0ed842b9b75a350d2b6ef2f625cfe5ce9f"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloChile01Foot.dds",
+      "sha256": "54113596d41f0779b98477ab8e658175f4e6cf0ecb366f062dd4dd4372e0b170"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloChile01Hand.dds",
+      "sha256": "02d558bb0159b9699c08caa1277a11b3bec937611751d8f4309f81b780d88fb1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloChile01Upper.dds",
+      "sha256": "521a051d812e4c034bf4a448b826b61425f4b65b86e0f2cbc447343bd4b25845"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCook01Cap.dds",
+      "sha256": "56fb2fe7362b879d7bab6449586d44e08396056852484bcbd749311b42ab7b2b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCook01Foot.dds",
+      "sha256": "81afcb17edaf61551501af5835ff5fe02874ca5498d65f788ca17af0886a4f4b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCook01Hand.dds",
+      "sha256": "2bbb4bfdb0d7ad9857bcc6918a7676dd397bc0a24f5cc9710c4256554c37bf25"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCook01Upper.dds",
+      "sha256": "b447f76323a8f088571fb48c363c5b59b49a94531ac6b8d76f6fac95d8980218"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCowboy01Cap.dds",
+      "sha256": "375919a397523571b8fc9aa4a448eaac640e2d4f8b99ec1af651d80d1ea9a36e"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCowboy01Foot.dds",
+      "sha256": "17d2de866c3433062a3e6f39823cc775f869e5e3496b83e1e88a38d741d040e5"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCowboy01Hand.dds",
+      "sha256": "f902814a46c0e315f9701ad0158e83749a24b4a19b1ef2210060f6146585e2c2"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCowboy01Upper.dds",
+      "sha256": "db47e96b613131b99c0b6f0373d43b76a69b35389e0562cd2dbd14a1a46e5d70"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCruSinCap.dds",
+      "sha256": "62f5663d6eb0de2464638fffcc671965ef1aa2011780714d09befb9edc35420e"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCruSinFoot.dds",
+      "sha256": "2e23ea1b85740b9ec2bd0f0fe93b74d7416dd726169f0543f282a2e2d96ce70a"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCruSinHand.dds",
+      "sha256": "319836a8f999a0fe274b430cfb33cdbc67b5cce41529a23b7349c004229a3229"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloCruSinUpper.dds",
+      "sha256": "4a903f961d21e8a3048f7bc68b078ccbdb2b08ec735b7bbe740a7ea9dcffa95a"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloDetectiveCap.dds",
+      "sha256": "f32dc282249fae406581549ec85177ce5c4c6503a47c796989a2e5377c18bf58"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloDetectiveFoot.dds",
+      "sha256": "49cb7b6716fbdc727f5ffd32c80c7ad817c821a25840e83a98c66dc58a0bbd63"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloDetectiveHand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloDetectiveUpper.dds",
+      "sha256": "f141b119c92543801adfd1ba580e9871071272b6ba215cc6a378044018bb18d9"
+    },
+    {
+      "path": "Client\\Item\\Itm_mCloDevil01Cap.dds",
+      "sha256": "e6d01813f9cfe82765006a258239dc0abccad8bf9ee95670091d2c70df369ddb"
+    },
+    {
+      "path": "Client\\Item\\Itm_mCloDevil01Foot.dds",
+      "sha256": "d7b0a64fa6923e2c0fc8842ee53baea09303f29bae955c63adf1610dcbd9f642"
+    },
+    {
+      "path": "Client\\Item\\Itm_mCloDevil01Hand.dds",
+      "sha256": "70224ae6a9bc630a7beebb2dea2ad8d331fa7536f2ace50ac0d33c71432215c0"
+    },
+    {
+      "path": "Client\\Item\\Itm_mCloDevil01Upper.dds",
+      "sha256": "48a164a833f03d015bd14563b754f1a84296d42ef808a4de53674e2b92222e52"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFairytale01Cap.dds",
+      "sha256": "49906afdc0f2d0acbd1f51aec823420d98ba1c568aaf155419e218b795a13a78"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFairytale01Foot.dds",
+      "sha256": "e1efb79e2cb50b66ed9972fe51a954dca578abe7eaf04997e7dd5b77987a7307"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFairytale01Hand.dds",
+      "sha256": "5fdf61e06a280f011713b77fcddfdae19ad25b07e7ee865ce748624d24b4ac11"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFairytale01Upper.dds",
+      "sha256": "8125206e48b5351c43a0648eb1a35d295567673aed51e4aafba6ca874861d5e3"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFootball01Cap.dds",
+      "sha256": "1e1260860487685c648e074975bd342171abc60b66523fc96f5db453f6e7a032"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFootball01Foot.dds",
+      "sha256": "04d9edf8a4f306f6ab2ef528e9ac84b8327b098737ef1e3e489f29b485543f9b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFootball01Hand.dds",
+      "sha256": "8d4ac1627d3226dec168adb029c4928fb37f19215b18a6230d143c500b370c20"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFootball01Upper.dds",
+      "sha256": "d9a24d84bae458c4abc37e148c637898ffcecd8eaec1867b1e580197686711b0"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFrog01Boots.dds",
+      "sha256": "54b07bc81c79c380eb83134a53b564b871cd72e3616bd69f0590dde6a917d00d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFrog01Gloves.dds",
+      "sha256": "f12c2ff822172e19820a6bc9029098f6ffc0975a15a23e3323d41d2208eea339"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFrog01Hat.dds",
+      "sha256": "6e2f45be8933d223ad903c45fad1a852b9e59aa047e668d1e085dcdde5d6cb5d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloFrog01Suit.dds",
+      "sha256": "b10d4cde80b21cdcfb86ef78ea04942d15d67fd8642fe1c3ff441b91d0c9ab41"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGerman01Cap.dds",
+      "sha256": "6568eceb5b854ba5764a46759a9ed0effce36493a3e2e6771a0963978fec770b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGerman01Foot.dds",
+      "sha256": "15ba35a2de1b29343343c127ed1b72e58481cda9af91efcf85257ad8b39d0e10"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGerman01Hand.dds",
+      "sha256": "f902814a46c0e315f9701ad0158e83749a24b4a19b1ef2210060f6146585e2c2"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGerman01Upper.dds",
+      "sha256": "7ab05726ac94d960e5174b4644fa1a4ff4db29e4d5c6ff0d5f036404ce1bc50b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGoth01Cap.dds",
+      "sha256": "aa1b08e74b89606336534a6ef4c5914eb5dace26b9c31637f293305386a486ca"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGoth01Foot.dds",
+      "sha256": "19eaea0ec12ebfc912d7c79cb65555e196a102015636b1c73f340febe5855585"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGoth01Hand.dds",
+      "sha256": "30e8fcbe17f5277d68b903a63834744ea66582ef452a2e42b2b898b63acc6790"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloGoth01Upper.dds",
+      "sha256": "7c6f589aee910c3e1f444d6bc6361b9522c5ca7467a1adb71205914d1418ba93"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloIndian01Cap.dds",
+      "sha256": "46de2027ddf9fcc622c27193cb2c6d4ed800b48effd947438d10f5270d9550b0"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloIndian01Foot.dds",
+      "sha256": "eb3be559db73df5940bcbd9760e41a7fecbbfc94c95174bf346a10af28c54948"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloIndian01Hand.dds",
+      "sha256": "607f13dc17c8deaa05b76ff271b9e7a8e978eb19f09195935ad96ab284765ea1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloIndian01Upper.dds",
+      "sha256": "2130e2966ad29928198665a269674be3d0eb22c0d6ba6dda175c5552fbf44fa5"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKorean04Cap.dds",
+      "sha256": "989638f725c3a67574d6fc5aa3bebfd39b32a1653405bb8f156a09fe9f5b684d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKorean04Foot.dds",
+      "sha256": "71e04e04703c26ea96ab1799dbe2df563f7588e2392e9a98b6f6f3c2f033d331"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKorean04Hand.dds",
+      "sha256": "2acc35d58f74e412f85fad625b6bda1a8116d494edb3f41507853fd587493199"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKorean04Upper.dds",
+      "sha256": "223d97e4c6e0349f4502df4b60d6093d5fff17609d7d4e1e28db2c38ba5000be"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKungfu01Cap.dds",
+      "sha256": "cf3854f219e99a5c5e4c24635447dab87e2af90e6cbdad6d9005d68196451330"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKungfu01Foot.dds",
+      "sha256": "ac14721e7f2e5a9ca460ed6691037a457bb5c89971563051dd1028adcb84a227"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKungfu01Hand.dds",
+      "sha256": "f902814a46c0e315f9701ad0158e83749a24b4a19b1ef2210060f6146585e2c2"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloKungfu01Upper.dds",
+      "sha256": "eb9283fbc1f5c8ccb4bcf4bedfab0895c11746d3f12400f12c80d88634a9db2d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLamb01Boots.dds",
+      "sha256": "d740e360affc126b13b055c87daa72cb08f45d7f4a7118b56aa7f4d81289d909"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLamb01Gloves.dds",
+      "sha256": "e957c95ae89d6287bc2b82d8de8ce38bb5752466ffb7973c39cb41f8204177cf"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLamb01Hat.dds",
+      "sha256": "428f996781fdd8f292d37468df54baee6ea644612371a8cf331166f3aa94864d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLamb01Suit.dds",
+      "sha256": "2af5e6f0274e1baadaae995df306ab6bca6d2f30d203cc56ff5eee2f8717eb15"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLeprechaun01Cap.dds",
+      "sha256": "a60313c80a85cb608868e55ecf74b4db1a682b012d939dd451bd708248f0bbf9"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLeprechaun01Foot.dds",
+      "sha256": "9f345301742096f0ad4fd3bde6f5e7eab3a366bb95daebffbe09ef26c6e66a82"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLeprechaun01Hand_.dds",
+      "sha256": "196a158fbf1f9dfe58c10086c679b6008565618219f0245a07f0349527e764ce"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloLeprechaun01Upper.dds",
+      "sha256": "9cb1c7e6295953193d160e204c11c7b7416a92dd2cc64a90e7043df832f7a852"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMartial01Cap.dds",
+      "sha256": "182ff9ce1e954fbe80feb72cbcdc3a420dfd89750ddc8e3705eb7061213453a1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMartial01Foot.dds",
+      "sha256": "246878d8afaf4ba0766f959aec853751902bed17b5f46b54a4ab419b240c3669"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMartial01Hand.dds",
+      "sha256": "5b0cff53249f6c52ae4850453fe98a6690004d931729387da98fbad9112728e1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMartial01Upper.dds",
+      "sha256": "cae60576054c4b0fdcfc488c9a878201a336311a036b3e4665f80dbb103f6fbf"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMuaythai01Cap.dds",
+      "sha256": "0a8c3147507ff41684a9b595f8edc213de0d738601a51c556190c3fc260e1680"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMuaythai01Foot.dds",
+      "sha256": "f068838249578e49b9d15e515b207c4189bccf94d072f345fa69897daaf15907"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMuaythai01Hand.dds",
+      "sha256": "0324d1d219bc2462b58fd7df323b01ffccee0c88f0ef9b020a483f5572f4aa1d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMuaythai01Upper.dds",
+      "sha256": "d5aeceb1b005f4d45cb3d9b547ffb5045863a5303a059f581bfdf9c512d1a5ee"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMummy01Cap.dds",
+      "sha256": "81bc87395b57f9d540d85d0ec7a25275fd716405494c6d827a743ce4bd1fb0d8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMummy01Foot.dds",
+      "sha256": "bcff09548bcdf5c7d6f14cb72a4d56c414bafdfd005b31eab64452d46d4f2597"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMummy01Hand.dds",
+      "sha256": "781849e2fa999525d6db30fcc7eda694eade667474f5f7e42f193716dba4045c"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloMummy01Upper.dds",
+      "sha256": "37985ebd35683feba0d35e8bdfee06db2fe78ffbeab1523bd2917b616ad372a2"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloNinjaBoots.dds",
+      "sha256": "948bb732f5900b01bfb1174960f7e5a5cd194831afc5686b018fe967bdc1b648"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloNinjaGloves.dds",
+      "sha256": "8e5bb7485036b886178385c725ce493502d00242ba238a2a657c20c5aea1ac60"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloNinjaHat.dds",
+      "sha256": "a0ad902dd8604a71972867071c9c8982ba198e4ca45b38193cb30941b087adad"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloNinjaSuit.dds",
+      "sha256": "a91bdce0d32dbe13d997a65dc4b5cfa0f3f758318c66d90848fc1283f32b5017"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda01Cap.dds",
+      "sha256": "874da142916636e6d01cee5f575067895880028e6434c473c4b5055f5067bc39"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda01Foot.dds",
+      "sha256": "b6cc45b656d96af8f632d8362a5e265865b962029c4891e7c7cf86acbb93a365"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda01Hand.dds",
+      "sha256": "d42e538f261f4341c0efafedcf729fad0a20e7428bff238a056a427a2b827f39"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda01Upper.dds",
+      "sha256": "a7dbf0d94ee398c02847796aac62d97b4630770f917af07581934b29d98055e8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda02Cap.dds",
+      "sha256": "60bd13ceb6f51bdf93b88c37ea2b05892df9d02e6412ddfa73d7b7e69f370bcf"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda02Foot.dds",
+      "sha256": "c701541cdb58f3d93fe83713822c22d1c65556ad547eac55dd0f8b64bac4b42a"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda02Hand.dds",
+      "sha256": "d400bab83acc4515a3a012eb23736d0e3db8d83e2fc01cc9504e5c2808ab6a17"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPanda02Upper.dds",
+      "sha256": "2904b63666f7c87325e0fdd4d85372656afcd99007d45cf5243abb894c8fdd71"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPhilippines01Cap.dds",
+      "sha256": "86d9eeded7ef7d8b3e5076e3195c7fff9808940af1ff1acaa5f1f5c8f3605ed8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPhilippines01Foot.dds",
+      "sha256": "d030e9a6fada54b57ee456babb3a66780f0aeec1282d10c03beb2c1d2566247e"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPhilippines01Hand.dds",
+      "sha256": "02d558bb0159b9699c08caa1277a11b3bec937611751d8f4309f81b780d88fb1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPhilippines01Upper.dds",
+      "sha256": "a61d7b49e3598bcf5c64c3c212cd8f084fc8156b0887cd62a7cdd39f207b64fc"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPoliceGloves.dds",
+      "sha256": "8b60d0de54e4518e7a1f03fc69c9b26d0c0aa5176f809c459ef8a92748f49fec"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPoliceHat.dds",
+      "sha256": "5ff4debd8fe3da2b5028f045b5e66bbb20bb27e869aa9f16d616a30ad8bec6aa"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPoliceShoes.dds",
+      "sha256": "eb8bcdb3f561389e6c4f858171e2ccc172167449be5df134ae34d617441f19d9"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloPoliceSuit.dds",
+      "sha256": "a0477e641841e70b4d4ffdc961c3e93a82dcbc965d98aca299d7a77177513249"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloRabbit03Cap.dds",
+      "sha256": "44646a80d876260bca216fc764d021036d04109010ab9106258a3b8bf44e4917"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloRabbit03Foot.dds",
+      "sha256": "6e6434671891ce14f9933258ed5893eefad7721f4f78a779679f659e27769f88"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloRabbit03Hand.dds",
+      "sha256": "0f0cdb9b116b2d4f98a3f9922d4807ff06a2733dc1eb35f4e8c7438a6b897287"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloRabbit03Upper.dds",
+      "sha256": "3f1e31e2f66ba372c993f7f1e89fe49c25e225fbf9bbab01ea597094416c08c4"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSamurai01Cap.dds",
+      "sha256": "e41596bcbb1288656524aa296ac57895a33517ccaf982de6322c4e7c664a6e36"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSamurai01Foot.dds",
+      "sha256": "0120c149c68777df96d28d71ea6b139d8b2001060c6b900edaec796ded216ccd"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSamurai01Hand.dds",
+      "sha256": "223985e43c05648ec122bee67551c8cbd7a890307f8706b172b84a4f5a62d5d4"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSamurai01Upper.dds",
+      "sha256": "1466de2dfed45cd28184c750152561d0a75bcaa812aeeb95184d368f6e579f52"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloShowerCap.dds",
+      "sha256": "1058a3a2debde7e16bc7bd41df1eca9fd52241c877bd81ea3f226032d89d3f99"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloShowerFoot.dds",
+      "sha256": "9dd70879eaf4de574e1201b42911955ef25c6876d9c3b373b6771ae6ee664202"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloShowerUpper.dds",
+      "sha256": "e86369c6c926202c9db4db6cf0e08b80d7c821494df70b5ff77c332591de503a"
+    },
+    {
+      "path": "Client\\Item\\itm_mcloskullFoot01.dds",
+      "sha256": "88cf70ce0ee8a21e453b898f99a3d9fb691afeb96eb6945f5d12b851801abbfa"
+    },
+    {
+      "path": "Client\\Item\\itm_mcloskullHand01.dds",
+      "sha256": "31f5bf42082455c80a8e1099833a6a9848c5576753a1801c08f32af587227947"
+    },
+    {
+      "path": "Client\\Item\\itm_mcloskullMask01.dds",
+      "sha256": "16da1222bb1ea4f52e8db56b480dc272fd462a290ef8fec0bfc804ff99c2225b"
+    },
+    {
+      "path": "Client\\Item\\itm_mcloskullUpper01.dds",
+      "sha256": "299c5f748ccb3b73e6b587062d20b3ddea32a2e4eaddef7dc0284f265b62e662"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSnowman01Boots.dds",
+      "sha256": "c46223d9f89720441d9de8d64988f20bd9e9a5d7c8f32833b8b5e808030f1d15"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSnowman01Gloves.dds",
+      "sha256": "c64a64884a84534b8f044610311386cc48e6d4292d4fef9ee721e0c14bbad3f8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSnowman01Hat.dds",
+      "sha256": "2bfb80df9f1290582dddafc41b6f44ad53c672294eacf42f13dc184e52e42048"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSnowman01Suit.dds",
+      "sha256": "9e6ddb1f593a88cd0af04d0d0c47c4978c6c9487827eed86ab091f63fa7e6ad2"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSpyBoots.dds",
+      "sha256": "56cefbd625daa0b59903e4307045b34e7c9022196934395872fadf4a5e2aaf36"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSpyGloves.dds",
+      "sha256": "b29f5bf5ad13b0ee568e85a7d1b8572a2aabb50626c83efc0f07ae57633d3b45"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSpyHat.dds",
+      "sha256": "91daee6504a92b2838bb8d9c26d8316dad806fcd00ad04c5b196154b8e5361d1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSpySuit.dds",
+      "sha256": "a8dcabeece9694f2e02eb463ebc543beed693ba9f77510951d0450afb90a36a8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSteelCap.dds",
+      "sha256": "38c9d9c8671b067eb3e05d4954960ce613d20b2cc1be07962054f917aa40f6ff"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSteelFoot.dds",
+      "sha256": "c99dcfca063f8d24a8f4c80380128f48a224ab857d4e544f9bf79541275e220b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSteelHand.dds",
+      "sha256": "20c7b1dd60406b08a0c0a036fb687dcd32fa2586533f96e261f22cbd61839b37"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloSteelUpper.dds",
+      "sha256": "ecfa48db54c9d0b822ad56087e925b8dce784252bb18c221bef8c192eb7e35a3"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloStreetSmartCap.dds",
+      "sha256": "75177becd4c9ceec8fc42dd088e4d1dbdb72b09523835393c5fe71efb4b5b6b9"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloStreetSmartFoot.dds",
+      "sha256": "04de35bea3ac3245460793420ebd04fe1712c5e9e8063543d4fd77e90c0bff59"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloStreetSmartHand.dds",
+      "sha256": "cf2d001acacb2810c261a1b61206cc5b2c83de92da8619bde185a92d2ebcd2ba"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloStreetSmartUpper.dds",
+      "sha256": "461edde25c4e2f851f1d15c7a92a09e488090104fb7709fc4fd1e8e6495a0117"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloThailand01Cap.dds",
+      "sha256": "42e74b8adb4697b94728d7abf4074b634e1b217ed307c2b36718f95f548f36d0"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloThailand01Foot.dds",
+      "sha256": "97ac145b7007cf4e07484621eaa2b7317b66cb624a3dd679483f3b21ee946e46"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloThailand01Hand.dds",
+      "sha256": "02d558bb0159b9699c08caa1277a11b3bec937611751d8f4309f81b780d88fb1"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloThailand01Upper.dds",
+      "sha256": "fcdea89e6552e84dad95d61cccf2e332a3f5b33c3a9babe4f42215dac57cf125"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloUniform02Cap.dds",
+      "sha256": "ac92ddacd7f9457242337ace9286a9e8dca47240f4c385475e6f714c6e06d6a4"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloUniform02Foot.dds",
+      "sha256": "59b463e4ea84a718497d120911b79a484c0be15b9a95cedebebfa93e105e8502"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloUniform02Hand.dds",
+      "sha256": "92674914c3bca937ce31154050fe5e1d33b175365d75caa8f0960bc01a0d95a8"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloUniform02Upper.dds",
+      "sha256": "63ba37cb79c09216b96c14bc45475f56ef66974098bad8e20cbb753f32e823c0"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloVampire01Cap.dds",
+      "sha256": "b8c82cb18e3c2de50878f05fc4b8349ee0b3aa0e643c36c2e2dd6953fa815a8d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloVampire01Foot.dds",
+      "sha256": "d1a20ca3d1cbd0b3b13aa147e0d17f264f5e922e2dac5a0156c3a090df5f5040"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloVampire01Hand.dds",
+      "sha256": "5820ec7b546ce6af75547e57edfdde3d0640c65420f22598df0ce711f2d5a1df"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloVampire01Upper.dds",
+      "sha256": "5ff6ae487ab95c0fd14014859d154d0e4e9b0abd444c2b6a99085c7184d83ce5"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWarLordCap.dds",
+      "sha256": "c8213993cb1f30c38364f6f17da3049b5d873521aba17502fac1a5ba87040ae5"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWarLordFoot.dds",
+      "sha256": "561fe77dd534d9735969ebfdcdb8057d567eda66e0d9bd01f827a9844f593f3b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWarLordHand.dds",
+      "sha256": "d764dcceb03a7080caec73aee0db8d9c65992c8aea0a41b78d7ee9580ae01a95"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWarLordUpper.dds",
+      "sha256": "d9af84eeb5dd378006c60d94df7dbb8c53bf995b9b33b452c2babb88da0f9322"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWED01Cap.dds",
+      "sha256": "db1d37de3ac29aa30885cee8d6e30a2ecd6f5d0de91e604e0badf6dd601c2faf"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWED01Foot.dds",
+      "sha256": "685f3138ea0ca3b97bdc33fba5808ec2da0b40401f5b980d293e9fbad2d9126b"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWED01Hand.dds",
+      "sha256": "512c5b45e7cc22e2c708b516bfd0c05c2c1a8e3b308977481ddbb25410b9b08d"
+    },
+    {
+      "path": "Client\\Item\\itm_mCloWED01Upper.dds",
+      "sha256": "ed9cf16d2c87ac2203b209ae52ab60117d120b00b94b88abe90eb252eecd4bc3"
+    },
+    {
+      "path": "Client\\Item\\Itm_mMajestyCap.dds",
+      "sha256": "994ca196063139198d5dbe5d6c46d3645ed0e3184a98796600af3f867b730732"
+    },
+    {
+      "path": "Client\\Item\\Itm_mMajestyFoot.dds",
+      "sha256": "341d844393a4595443a3cccde6dd644930b5fb0bfce54cd57da8534a978fbdc3"
+    },
+    {
+      "path": "Client\\Item\\Itm_mMajestyHand.dds",
+      "sha256": "e5534bdf4c1cabbcc8e781f403145c47d6e58b76e7c13cb5945f0ef1c7ad3d18"
+    },
+    {
+      "path": "Client\\Item\\Itm_mMajestyUpper.dds",
+      "sha256": "cfcefe5a05f7fb959f09588cae5872df39a950c638e79acb58f5cccec1666a0c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloBear01Cap.o3d",
+      "sha256": "0d803e721e12032816c39d07e2e7c714117c03b80e675fc24cc97149be785a5f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloBear01Foot.o3d",
+      "sha256": "7821b8c231437473ce73c0bbd7dab193018a1fd050bb51d97938e03086b17254"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloBear01Hand.o3d",
+      "sha256": "ead3b2a20829f70a5db8b1e95c3c698144d06dc752566a3d0f7100b9559074db"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloBear01Upper.o3d",
+      "sha256": "5917453edecdea00c8877a5d55ea1ec899de58b54bdd3e0ff73a406fc8b5e2ae"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual01Cap.o3d",
+      "sha256": "28a6862d853bc98a7baf04233ba0deb5f22c0cf5d1fe46073f82eb74fede5565"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual01Foot.o3d",
+      "sha256": "e116974b786f6e806fd2676b82f107016bf2698aeefd1414f49ee898a75988e1"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual01Hand.o3d",
+      "sha256": "c0f7dbc333e9c56c3a4d22a6ad0f06f4ba3397270c5f7b87d3cb7f3918149eb1"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual01Upper.o3d",
+      "sha256": "19125c52ad0ac2736e5c2aef1e360d4ab89f72c7ce586bfc78382f8a39653ab9"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual02Cap.o3d",
+      "sha256": "da7ffa93c36bb9dc7290bb80055140fe786df89e7b0196b48a705c2553463600"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual02Foot.o3d",
+      "sha256": "5ea411c7811f6d3a146d5dac0b5874bc01ca9b7490d896fb71063afc2675b798"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual02Hand.o3d",
+      "sha256": "26f5c2e7bb249246ffb38b5268abd7ba8b600c30c9f42d8f323f3d77cd173463"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCasual02Upper.o3d",
+      "sha256": "f0eae9b58339699a2643a93920f2f5d01331fe6935886d2b8839dba259c14c3f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloChile01Cap.o3d",
+      "sha256": "3a0aaa68b691dd990b32b33ef65bf93dc41700eca0887d405fe7b212ddef26ec"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloChile01Foot.o3d",
+      "sha256": "a84753d2e361d5dc1cbbb6f017471ece80460c826bbb6ec364fc8dadfc8dd83c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloChile01Hand.o3d",
+      "sha256": "eb9058c12793ce1eb6fb48b36170ccabc599532bdeee4df65fb0241a8666952b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloChile01Upper.o3d",
+      "sha256": "74865ebfbef40ec3ffd824d4069d363092ceebcc4b2afb72d79511ceeae96503"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCook01Cap.o3d",
+      "sha256": "7d211c83e1d652101033b12cce2d1db0a16748ea5a36ca0c4745b17a3d420998"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCook01Foot.o3d",
+      "sha256": "fd84b3b3ac93d3debd60d281e39c250474a67cb19363811d0e1a141508a91501"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCook01Hand.o3d",
+      "sha256": "1b6ee3d85fa7907d9526ac10ab81a4dac119b8e02844d59c868a26a742b90cfc"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCook01Upper.o3d",
+      "sha256": "de30deab1b4e18f644e16e020605d539cd958be2e1a9c9434536d5155ae77e32"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCowboy01Cap.o3d",
+      "sha256": "4f71debdf649166462b093091c0c9e0ded87ff4f82d20415276f418689624388"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCowboy01Foot.o3d",
+      "sha256": "0a731399437e88b3126e04c3ac16bbdfcd72dc9ec97e420ae4a94c8c1ceb15c1"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCowboy01Hand.o3d",
+      "sha256": "656d8a4f3db488c291b2ac98137a6e0a8fe4b0ea1450620fe56e217f071e5fd0"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCowboy01Upper.o3d",
+      "sha256": "87043b90fc895b016104f540983e40552af1f69414e39fc9823c971e5e68a826"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCruSinCap.o3d",
+      "sha256": "b5d5a0bfd4332870b5c00423720faaf4024805f14c463a04070b61d26065d60c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCruSinFoot.o3d",
+      "sha256": "aae4bd28b3c76651571d23fb56a7e3ccf3799cdc7d47c4954c662822a543c678"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCruSinHand.o3d",
+      "sha256": "5d4c4504473fd843d9e2f0de8cf21546f45bcb74c605f88ff42e1299768b9ec6"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloCruSinUpper.o3d",
+      "sha256": "5538b81443541cffa682992fde796f211ce7729e87e50fc48008f2b576113697"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDetectiveCap.o3d",
+      "sha256": "4ef9a9008139a174c0e877975d8856e9d194f0d9269ad44a47909eb8f4297e0f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDetectiveFoot.o3d",
+      "sha256": "838ac7c47572a74980c47c1e150db11df3d7964be4d28c426dd013225ce027fb"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDetectiveHand.o3d",
+      "sha256": "ee2bbc1ef8fe05fd4b713f68cfc3199caab5d8f969836e721fc3017c4390d19b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDetectiveUpper.o3d",
+      "sha256": "eef872dfdcfc66f92ca77a6874a0812803452aa18fca13e1432558f51757713d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDevil01Cap.o3d",
+      "sha256": "2de94c4ca17592aa1f8ce2dd70d53e5123fb6e89d4ff27100e38ea90371652ac"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDevil01Foot.o3d",
+      "sha256": "eeeacf8fa8e812a42b47af2c17060ea35993acad09e1dfd71c067641e66e143f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDevil01Hand.o3d",
+      "sha256": "a0deac8ffe26d512f3fc81fb9ba2ec0b0adc906c2b286283f0cb6018ccc82686"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloDevil01Upper.o3d",
+      "sha256": "eaf7d8cc4e1c1584f39b0794b82f29ab300343ca05abaec2412c000b7fd74051"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFairytale01Cap.o3d",
+      "sha256": "f2ae59bf2cf6c4dd7f7e58e40b9b04e939fc81c2fd39501cfadfafd5500e37cf"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFairytale01Foot.o3d",
+      "sha256": "4581db2d0a5f6041804afafbd019f2d86b3af45d7346703d6ceb12c1c37d29b7"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFairytale01Hand.o3d",
+      "sha256": "cb60493b657f4a6ba88a02f2e38ed52e36675e00e811d5a4ba1aa5e7dcfa2291"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFairytale01Upper.o3d",
+      "sha256": "2f023161beaced3cc3dee585e8886b486ec6608236ff027b95009731ef4e5465"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFootball01Cap.o3d",
+      "sha256": "149a1659008f62b8b89484ba657bf0132d55712f520224e78f0b5e8e080113fa"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFootball01Foot.o3d",
+      "sha256": "452ce21f200e50995d0f1ed8b80b97b0114274413b51f3c10f361fe76e9c61f1"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFootball01Hand.o3d",
+      "sha256": "b1d27a5cd09a05db6d131d58a9bc1b246127dc0e7ef770a9064241076a6f206c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFootball01Upper.o3d",
+      "sha256": "c693820b6b5f432d90b0531c76bc736d993894dcf32482a9c65dfced7d08b134"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFrog01Cap.o3d",
+      "sha256": "c2f8dc0ec3440c2c5b30fcc074685d615b9dba08a9b026506d449b2f7a1acb08"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFrog01Foot.o3d",
+      "sha256": "a94fb2c452bde25e19023ed56e7dd2ebc584d1a01ceb0403adbe04dfd6cc5134"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFrog01Hand.o3d",
+      "sha256": "c515dda3e2d16b227f1974e4eb4c6cfa581e27c6c91a9f4314ef9098843089ed"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloFrog01Upper.o3d",
+      "sha256": "68b4cefe180460815e51cb74c6de2ea0c5257927dcdade7dcb457a9e4b621d5c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGerman01Cap.o3d",
+      "sha256": "144542890a1ad83455d54314991942c027b37ec7c3e76d5433f604fa3c60e41b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGerman01Foot.o3d",
+      "sha256": "97fd43bc98f62993b7c99e5ecd8355a1e3b0c379d4cf704ba16c9c2abc8cc5af"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGerman01Hand.o3d",
+      "sha256": "f8cc2f90c42fe2adfda2806018bd5e2821f74f5848c3b5c5e88a52052bb26dcc"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGerman01Upper.o3d",
+      "sha256": "62440ceb94b7117de7977260a10288168cc664916e3dd7fe62b3461c273810a5"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGoth01Cap.o3d",
+      "sha256": "6d88bc79b5da07e13bf5c66737def022cc1c6f3fd31516c2e51dd4b5492e4722"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGoth01Foot.o3d",
+      "sha256": "f055ba62d497588cb3c08be03f93167c29e49a48b660c4348d65fe4ff2dc4b34"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGoth01Hand.o3d",
+      "sha256": "7091ebcd8ef47bc863f3e6479ace1f7b5c054c85f9aec50bc37754269a7fce57"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloGoth01Upper.o3d",
+      "sha256": "5cffeb2ff6941a8e7265f98acdd789b4ed1d16c4cc416d2c4d0fc48fd621446d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloIndian01Cap.o3d",
+      "sha256": "f9a51a265fe8abb4f5508c56520b3a04b2619fb43f414d72276f75aff471fc45"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloIndian01Foot.o3d",
+      "sha256": "4a24e2c7c35f2a5d8e5bbc7044e3c70c192d63043ffc5647a38cce308b435dae"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloIndian01Hand.o3d",
+      "sha256": "8422d31954be179afc026c32b46f2b9ad415a499460557ee11fa404801168774"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloIndian01Upper.o3d",
+      "sha256": "2a51b27d82b4030a3ad4d77d90a7f27b3139b10ea299d541d13b29e86b090830"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKorean04Cap.o3d",
+      "sha256": "2dd1ad5b75ed40d9d9ba082d26e2641bd08d8f20bb6249609017810e8426f9c1"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKorean04Foot.o3d",
+      "sha256": "db933080d49ae6d03026faa2b21ddf23ffc92e9a65b9d64956e9b6ba01e69c0a"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKorean04Hand.o3d",
+      "sha256": "4913000b6232b09e0c296e397b07748229070114709e78c10976f637d9b74c3e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKorean04Upper.o3d",
+      "sha256": "3737e1ec9fc579da1de0ee252d33507745d563525c6aad498ede79d5b9d92c96"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKungfu01Cap.o3d",
+      "sha256": "d9cf9a6b09e8dcf97b0a0d36b94de47b50d1d5c86bdba46695787d6431ac689c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKungfu01Foot.o3d",
+      "sha256": "521e095604073f79d00fd485a395210aaef4b5e4b2929d7295f98d604d879f95"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKungfu01Hand.o3d",
+      "sha256": "c70e8832d6e7773605ddc6729bb0fd96ff11c9a9ef144ee5ace64467117654f7"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloKungfu01Upper.o3d",
+      "sha256": "655e0000191b776fb2aad5bd3dbcaa8110550ca26e2fa6bc92fccc6914da5c3d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLamb01Cap.o3d",
+      "sha256": "81aa7ade1935ed8605ae07fd36e3989deac1745b8b8d3b07724d16c68aeb8ee3"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLamb01Foot.o3d",
+      "sha256": "1989d38ff45b65657d1d3b45eb1ac36a62b80e25835164d026b3a97184f4392f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLamb01Hand.o3d",
+      "sha256": "c4d6be0c931af488fb33c522f299815f4274a646d05efb23928f369d4d82d3e7"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLamb01Upper.o3d",
+      "sha256": "525918dde2b20562f8be3b9441f3769699bef1b496f83dc8b808e59c1d6313d6"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLeprechaun01Cap.o3d",
+      "sha256": "1c4ee7ed271b3280ea3908ffa0303da5c76ce5c7c0b8f250b1afb75bf71d91ad"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLeprechaun01Foot.o3d",
+      "sha256": "dc90b7153f54a9e18979394204e48ab66b9e5afed9d3928beb713ff4c4e37a0e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLeprechaun01Hand.o3d",
+      "sha256": "a14de21cfe0b3ed87f00a5c40fa835d6e8edee1ca6936c37123cbf25509c2212"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloLeprechaun01Upper.o3d",
+      "sha256": "e1c21b0df085856516015497a5d13a10679e40e4c566d7abe243f02388369b4e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMartial01Cap.o3d",
+      "sha256": "4a87c3798637cc266c64df09dd108734dbf8b325230886c65fc67886a071916d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMartial01Foot.o3d",
+      "sha256": "605e0410cf2dc4cc0271ff474f0b28d20bc55d3f5029edf03f5c30e0aca39968"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMartial01Hand.o3d",
+      "sha256": "db0ee3284a3111b86923c1a2b082266a738ff79f22fe4a14cd0d325960d07204"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMartial01Upper.o3d",
+      "sha256": "e4cc63a1b84f8201e2645c6bdb1dbb04560b8844d74996d25c089b498993fef4"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMuaythai01Cap.o3d",
+      "sha256": "7b34af65d5a75e80da6282394f788d38b16494035dc238d8b23f7b8806c0673f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMuaythai01Foot.o3d",
+      "sha256": "a426b5efe2600091c23dc629e8f03df1cec0f29162721fe3bc1b5a8501b2d944"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMuaythai01Hand.o3d",
+      "sha256": "d3ea37b1e81b60033895137c73960331d82e57cba3040cb5dac3255857eafd7a"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMuaythai01Upper.o3d",
+      "sha256": "8322706ebf7038b1f2be9c91bd65ada7d3792d0d6c5dd554e3c7f00028939a79"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMummy01Cap.o3d",
+      "sha256": "d88cfc1468b9424bcf6fb480364bde69f6ae701b1a04bd222eca5c8d1c8c6004"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMummy01Foot.o3d",
+      "sha256": "c43f6cc2e02c4ec8ee3eaee4b052c6e0b405324fc9edc17391a7bd37c1875e37"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMummy01Hand.o3d",
+      "sha256": "72814689e42e0d9abd32b88b8b1db56a77d47d23e40311127b34cf35422fcc94"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloMummy01Upper.o3d",
+      "sha256": "f30a9dd2f2c4ee0f898da63046dee91a00fe2870fd4f4f94dde0d6955d28704d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloNinja01Cap.o3d",
+      "sha256": "ad6e3887a7d58e54fdbf716f289d0959ae4d0c12aba080edf8b297f2108f81bf"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloNinja01Foot.o3d",
+      "sha256": "0d154052e8f57b91f4b94f114d12989a12aa9d92d29ea619de45e6941b3cde1c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloNinja01Hand.o3d",
+      "sha256": "721b2a6de8fc5ac139d7f478200ec46271a1302d6c65b5df9ce54874e3e79ff4"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloNinja01Upper.o3d",
+      "sha256": "97b77d56cceb4caf704231f8bf07be1e303e244ddc8d82db023d065cd7be7c7f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda01Cap.o3d",
+      "sha256": "2c24a9ceef4d9fc74ce0c49d2c381bfb0972e21fb48fa99f6c6c25bd5fbec532"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda01Foot.o3d",
+      "sha256": "7b73ff09bb17c57b746a72384cf6c8a3d97a263af9436f70c3d4639fcefb8b7c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda01Hand.o3d",
+      "sha256": "981a108c554fa6385eab94d16851903636bdc587a1342eca06c66187d9862e78"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda01Upper.o3d",
+      "sha256": "da8ccacda1edc8c1f041610ac99bc63b7943ef21230ebb34d16a8030ece04f31"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda02Cap.o3d",
+      "sha256": "5bd1d55d25755690d7cc3b605cfcd66d800d9d6bdff7b01cf2a1b9a9c2012dd2"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda02Foot.o3d",
+      "sha256": "5de043908eee827a7bf6ea6d5019097c214534a679a8c4216c502013ce30bb72"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda02Hand.o3d",
+      "sha256": "19c55ab79da36cadc05380c0df2fbb8d746eaf58f70f54e6dd8396a03d473c9b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPanda02Upper.o3d",
+      "sha256": "2c48e1f4a6501dce1ca13dd424fe742a10c5f6b545c8a643e3857f677e02d86d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPhilippines01Cap.o3d",
+      "sha256": "24fec0b8eb81d166acdefa5bce382a2980756ad17342d18cf11275ae372d2b5e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPhilippines01Foot.o3d",
+      "sha256": "523ed6c4370df85929de4837e4cbd643e4c45245783268b8699dda7a976f352d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPhilippines01Hand.o3d",
+      "sha256": "fc9a86b42e7add93a5d03da9c06c16876ec974250f4d9cc5e5866238447bfa1e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPhilippines01Upper.o3d",
+      "sha256": "dc814a056918ee804e78738f8e2f96095eb530df462f8d61495c7f81c1c75898"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPolice01Cap.o3d",
+      "sha256": "62a271b21aa6a32cb0b242ea45f1cf27acb66f8f2076fee75d81bdb1f7fcea7a"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPolice01Foot.o3d",
+      "sha256": "25ba77f1b745029e286a762740e9c2a6252cecbdbc7cec90213c054ef64fcae0"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPolice01Hand.o3d",
+      "sha256": "b766e3ca1c0b26ed7f5e2d0d7f80a7df150057c4473722bcf9b0a4500d3ae13d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloPolice01Upper.o3d",
+      "sha256": "8b24f8611ed2e3c4a87eecba3b0db8c971049b0a8ecdc6cb5201e6f02a461a3f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloRabbit03Cap.o3d",
+      "sha256": "c2f1447374330c0173a1b4f90aa497b288c6d83b496ff2d221e40d97f1221b2a"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloRabbit03Foot.o3d",
+      "sha256": "1fdcf5d4f9fc0b9c54547704467fca31b97e7320825d74476705443636b276a9"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloRabbit03Hand.o3d",
+      "sha256": "ccd42f885d75026c336fa6f072fdd379358ded5f35bc7c3aa40022350e3fa9a7"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloRabbit03Upper.o3d",
+      "sha256": "145352e7cd79cd79bc4b062f0f39f8296e8923e7247a7271b427990793dea154"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSamurai01Cap.o3d",
+      "sha256": "f4b0038f01f2c428cae8ed68c87759cb35fc8e9ab489361ef400d27f5cbc0f9f"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSamurai01Foot.o3d",
+      "sha256": "aabf11ab51f6a67bd04a23c7c85948e3c14d608b8a47dafc9e0e4eb8231f98da"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSamurai01Hand.o3d",
+      "sha256": "4562228e4f3128f4e72461d63af9abb6210c62459c1785e794a1cb15f801d157"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSamurai01Upper.o3d",
+      "sha256": "ea54fff1c8781a7cdcd6c6095db459c74cd3ec0eaa5459ce0a077109325aa06b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSHOWERCap.o3d",
+      "sha256": "51cb3a3c136dcfed5cac48a44b61ea67a4e0429e8f554b832ef72e045898f84c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSHOWERFoot.o3d",
+      "sha256": "a9b6180582fc7809213b11e3469420dd1d696fc04351f2a720d0b87538665da5"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSHOWERUpper.o3d",
+      "sha256": "9677dd48177e208806c5743b8c6b71b198caa79bd239fd1ffe8724c6bc015e4e"
+    },
+    {
+      "path": "Client\\Model\\Part_fcloskull01Foot.o3d",
+      "sha256": "69ab877e1499161136e416f21f0bc56a29bbbd8f9fb638f2e8cddf0bf246e87f"
+    },
+    {
+      "path": "Client\\Model\\Part_fcloskull01Hand.o3d",
+      "sha256": "3f06c6a8fc7a00316c67b35bd9360f26e7a612965dfff53d65f1bcf2f7add2d3"
+    },
+    {
+      "path": "Client\\Model\\Part_fcloskull01mask.o3d",
+      "sha256": "8f2f9a71457b42b862ef94d640fef1ad4de782f6b6814cdcf47600f65b14b9f4"
+    },
+    {
+      "path": "Client\\Model\\Part_fcloskull01Upper.o3d",
+      "sha256": "6a99c265677c3814c54d2f4f94e7c4c0fc0ba2f4530ca4c74f263e8d7feae7bc"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSnowman01Cap.o3d",
+      "sha256": "23eb8fa85fc2dc72865da2c53cc91a9ed2bebe5ebda09a9f8827c60142597381"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSnowman01Foot.o3d",
+      "sha256": "47952443f22996d9eabfc89df0705f84c57eeead0454068cf116fa8195dcf1bd"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSnowman01Hand.o3d",
+      "sha256": "9fa7ad19a996d4c6d863b49cf27e979fef403eb0b4a2ef51e6b016eebc1b9955"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSnowman01Upper.o3d",
+      "sha256": "facbd38271cfcf6d0b1c2b7010d40dc5bdf7aa5ded8dcbf435f3d5992e139406"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSpyCap.o3d",
+      "sha256": "b5c9da653f524ba21cbf061f43e22d9770f9afc0e9c2566c47e71e75d18e81c7"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSpyFoot.o3d",
+      "sha256": "4aa668e6e25f273d6cbbf3fca6af6c96bec6cf27dea581740cb86efdd4fe708d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSpyHand.o3d",
+      "sha256": "2ea269b7b1f063d42da30029c40721fdfcefe414c206b8758cd7822992792707"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSpyUpper.o3d",
+      "sha256": "c59102ca537691517923cfb23da7bdb1db4bea752523495a01a7779992ccfd17"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSteelCap.o3d",
+      "sha256": "44deabba57bc6fe8fe844c2979b462f22a75c3b1a282712db71c7efcf0a8e922"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSteelFoot.o3d",
+      "sha256": "2ea137c239163d9401351ebe09712d460b61256dd52b6167ae4aeb6e7e7b9ced"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSteelHand.o3d",
+      "sha256": "bbc97387de458142c9897bfcc900f063204ea2d963de23f5787b3435999ff5ed"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloSteelUpper.o3d",
+      "sha256": "45c920ff7e3f10f08f1e0ee0da871ec4e6dae817953a174973f9711ebb70894d"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloStreetSmartCap.o3d",
+      "sha256": "c07961d87f4e53dfc1dc3df526cb9ec4ebca22930c9403dfc225cfc81a288777"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloStreetSmartFoot.o3d",
+      "sha256": "f22c351ad0160a23ec05e8bb8c05d3e6b0307913b5acc6b9d7dda7935e870883"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloStreetSmartHand.o3d",
+      "sha256": "7b4cddaaeb99562b7ae8cf2c696e17978ce307768fb6e848dbc0ad9fce12a7b8"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloStreetSmartUpper.o3d",
+      "sha256": "2edcf898cf708136bfd300f0332a028eb423b4cb284b119570ad8f2e9a08a54a"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloThailand01Cap.o3d",
+      "sha256": "cf98180b1975ed95da57e9d70c98646ee63ff4d16c56421d26b89aafe63ccb2b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloThailand01Foot.o3d",
+      "sha256": "e70f983c041aafa0bf8168ca9d959d386eeea8deb539c0a96c4c7920a2ca6e99"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloThailand01Hand.o3d",
+      "sha256": "46feb0c277c1b85e7cd2322ba925aecadb34d34b04b37a9912642698c2e69e06"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloThailand01Upper.o3d",
+      "sha256": "c83f3e90de1d4954c71297aba42764bb485d063db0ed2ab8e7bc6af41f6e8818"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloUniform02Cap.o3d",
+      "sha256": "96e711d668826a8d649c8c52388157bb20cf89e585c3ee2ab6482acf7ad44fff"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloUniform02Foot.o3d",
+      "sha256": "8c4c6cc789e8608ee79cfeb21c104f06415e78b4428b33e0cf924f499367cd09"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloUniform02Hand.o3d",
+      "sha256": "d1e1fad675d72a05ec0d3a04fbff78010c9360ad974fd3e1e824f9364bd3feb8"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloUniform02Upper.o3d",
+      "sha256": "876fae930c6af107c2445f5642f56cf294ab226a1772b85a7d520992839d75b9"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloVampire01Cap.o3d",
+      "sha256": "15f2a45b9d47a770b8fe3eba1240a639a9ec20f6ca3602344f2b005b5f59db0c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloVampire01Foot.o3d",
+      "sha256": "e4dc35615f423f51fdb6affb9ee23402f8c4183e0fbb676e422812f706b6e495"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloVampire01Hand.o3d",
+      "sha256": "d470eecc0270736aa3f9a492592aefcbc5e730def7bb63ad9b45529e2b726e1b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloVampire01Upper.o3d",
+      "sha256": "3a20656d84db0e7089259085b077f628c8af1de1e3f942931e6f8422b8b12cb5"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWarLordCap.o3d",
+      "sha256": "54e77508cafa724dba64474716ffaf3bec66074318509226af7ed128c255975b"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWarLordFoot.o3d",
+      "sha256": "d8b4010e751cf6b82463f9f64db0305a6dd2f369e7cc142cf42653c2363ad06e"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWarLordHand.o3d",
+      "sha256": "d0c60ea81067f092a00ef9852e07ba07dfc44300096247d817c5840ca7ff3045"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWarLordUpper.o3d",
+      "sha256": "7c1f7bf90b02375f310b7b718ab665fad56e8e1208dcab24774835880238c21c"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWed01Cap.o3d",
+      "sha256": "239ee1a04cf18bc7dc5dee3cb8ffaa3d43a91c7121577e8256b4ca3a970f03c8"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWed01Foot.o3d",
+      "sha256": "319e387f923aca6cff4001a964ccd8c29afe2e18f9ae64f1b2c8137810dd9cfd"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWed01Hand.o3d",
+      "sha256": "7726ed6cdf1e7c825699d5aef553653e4b835bfe320f937ba8842bbad96d3eac"
+    },
+    {
+      "path": "Client\\Model\\Part_fCloWed01Upper.o3d",
+      "sha256": "05c17e5465f4976cd9b198966f66e12ca3758b82ca6e679bb336701a407fc161"
+    },
+    {
+      "path": "Client\\Model\\Part_fMajestyCap.o3d",
+      "sha256": "c98487329891c6a71d685bc72c584b75205f6734f1ee77bacbe8ed282c2fa733"
+    },
+    {
+      "path": "Client\\Model\\Part_fMajestyFoot.o3d",
+      "sha256": "57e9087873b3ac6eadac21743b040c0c79e54f19b78ef7065a071174c7b985df"
+    },
+    {
+      "path": "Client\\Model\\Part_fMajestyHand.o3d",
+      "sha256": "6ecb56bd3ac81266b098034ed6d074af4d423a7975cda0a89f5335e8c5bae59b"
+    },
+    {
+      "path": "Client\\Model\\Part_fMajestyUpper.o3d",
+      "sha256": "f47968325be8e05aba7b848878b18e35607d3b340ef8e25f4474f8ce0ab4c1fb"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloBear01Cap.o3d",
+      "sha256": "05f78473b46fc33a54fd7daca31c4ec6bf4c2e8351829aed2843dfc3bea762f8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloBear01Foot.o3d",
+      "sha256": "677008235fa3342def3c3357451057b119de9d94960611e6d4f08f102d799d1f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloBear01Hand.o3d",
+      "sha256": "b486699cfa10e244a9a988fa85af0737a3f851f14100f6a60ecd11ea82ff6c85"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloBear01Upper.o3d",
+      "sha256": "369a7e4beaf66f41fb5186806b9dd8ca173a0a0571ab317095e641f0a0074f61"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual01Cap.o3d",
+      "sha256": "3bcc5e1da72b5e03e7086ef4c9857e1ba8a7444e3046fa5a6308587855c8a0d5"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual01Foot.o3d",
+      "sha256": "8731da901cba52dac999a42625d579910d6fde0515b6cfef56b68087bcc2105a"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual01Hand.o3d",
+      "sha256": "6abed9ab7aa1560f3c6135404c1029cb175d4272dfe4bd3bb50f3824cd5d770e"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual01Upper.o3d",
+      "sha256": "69d7c10baef53809ac8010e2d65f6b148ffa15b803d68e1b0102750312356811"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual02Cap.o3d",
+      "sha256": "8b21136147bcf99ec39b8270db5f622d0dc60e6d5845b5f15c4d68fe4e2f5119"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual02Foot.o3d",
+      "sha256": "2b6bf829b138ac294b24ef76fa61d96d8c38cd1a80be89f4651e1e6a7dfd1d26"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual02Hand.o3d",
+      "sha256": "eb69bfad7770d40b00640d7dfdfa382ef66bb88b2f185d505e0ef8ee930617e6"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCasual02Upper.o3d",
+      "sha256": "4de61b3b876697f6ece56cdeb859017796ed0a05442f1421a444927de51cc5ac"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloChile01Cap.o3d",
+      "sha256": "84f4a275da2a35150465eeee450414d4d91782b0fc8ff95a5cd7ef2e58fddc56"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloChile01Foot.o3d",
+      "sha256": "24eaf6b5ee37aa4ba05d86d78f1fd8ef071d5df46dbf387eb3a03163a443bdb6"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloChile01Hand.o3d",
+      "sha256": "919941e6ba786ad0c46e9bb1401eb4b858d530411d967b714b0982a3c3df8ffb"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloChile01Upper.o3d",
+      "sha256": "3fd73173c4576722c29bd824950ded4b942b3c7bbe1ad3baaf8ad37103f6f5ef"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCook01Cap.o3d",
+      "sha256": "528340a560f821e42e720ab2ac5a9efb55a79d1075c190be9a8940d52dd84c7f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCook01Foot.o3d",
+      "sha256": "4f96cf85e546964d577dcabcfc83034a1548b620beb5f40c03fadab9013b9753"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCook01Hand.o3d",
+      "sha256": "29f19aba73ae1d5a7072ad1462439263dd09835666f0618f76eb180d05a1d0e8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCook01Upper.o3d",
+      "sha256": "1a56ebccbd6177163602ebd05583eeda96e529862845f72ad419abe77bd3a557"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCowboy01Cap.o3d",
+      "sha256": "c3af4ce92da5c294ae7e523cd02a56ba290417b5357b20bd519d06e0b41b78cd"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCowboy01Foot.o3d",
+      "sha256": "2dc6ae4b748f6c73bd201edcc0765f3fb8b48e68cc588eb45e3abebb1f1f8b62"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCowboy01Hand.o3d",
+      "sha256": "ecff1948ccb5766e2e5315ca3a2149fe9c5fe053f1b2eca25713734e2cf766ad"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCowboy01Upper.o3d",
+      "sha256": "90fae07f6996608139f2e9ed40ab6b503896074e15acd13abdd8ca4e3ca79660"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCruSinCap.o3d",
+      "sha256": "e95deaa31bfc5d01de873ea515c6317752d43cde829dd187672e1a6b5933c24e"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCruSinFoot.o3d",
+      "sha256": "787a42a1847291c73fba822f9691d1492f90cca803f8ab6af94367da540a8fc4"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCruSinHand.o3d",
+      "sha256": "cfab569972a89c84d9e0bec2f0e95449cd1735530d5e4a99a082217f6aa70d93"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloCruSinUpper.o3d",
+      "sha256": "e623bd32fa5bb067edbe337efdd4fcf4fdf5c7866a8e9811e747fafe7890a5a1"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDetectiveCap.o3d",
+      "sha256": "e416b046a0b3a57f221cf49bbf471104d289e4f3ce79a4e73d645a0b29d13615"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDetectiveFoot.o3d",
+      "sha256": "c0020a062a620971f41ed433b233cd87fa041b35f8e504e75ad9009cb712e973"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDetectiveHand.o3d",
+      "sha256": "043d10962f86b5caf0d0bdb19340b271b90682dfb4d6739c796d41cb6d24c6f3"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDetectiveUpper.o3d",
+      "sha256": "e489bcb804b24b99e9a033f8587b4b6dbaf75865e8f6dc7b3fae22dd04563a7e"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDevil01Cap.o3d",
+      "sha256": "e2c8502e054911f6932cfe9731a937965587260fc68d24b5731b043fb8234934"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDevil01Foot.o3d",
+      "sha256": "48ba25365c34cb37a641d0bf5eaeb6b64b809743013f01c1ec352935e1d814e1"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDevil01Hand.o3d",
+      "sha256": "e06fb6c03f3cec45a1e9710fdac65d8def678ef0daf7f172ba7cdc231759b411"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloDevil01Upper.o3d",
+      "sha256": "fbd3657322a559e71a0dbc2bb9700509d05da58bbfdae395d703701bf03bd471"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFairytale01Cap.o3d",
+      "sha256": "bfeb4b318f66f184569db3be836b375b436b6dc8f6d9953e9c6ea1ba5937fcbf"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFairytale01Foot.o3d",
+      "sha256": "282d71034003f8b329920589894165ef72f3f584044a9dcb1979f79e4e64b326"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFairytale01Hand.o3d",
+      "sha256": "bfed5665f3c3f3193936903250e4b109251895ddfe3c50631c4a0f2cb1ae510a"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFairytale01Upper.o3d",
+      "sha256": "5f830c7f1d43a50f56d8adf3cff3193fd8ce003a416dd93a621b1131c43d7273"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFootball01Cap.o3d",
+      "sha256": "f8ae060e83e61573ddc8dfec7bc7470c8ee0be1b721cf1fede9571bd498ee816"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFootball01Foot.o3d",
+      "sha256": "e1eaa93e65978f7bc1ec1509fa5b329de27c31cd58204d143a08c64ae048ce55"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFootball01Hand.o3d",
+      "sha256": "b1b9432d972026f3167d7e17f77fa0cc706f7c75433b3b80c2f2649edc8dd7f9"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFootball01Upper.o3d",
+      "sha256": "bddb5c8a343290987fd3f97437e9b5294480ac5325e52991d1a14b819dd64069"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFrog01Cap.o3d",
+      "sha256": "94aad82c38b198a5b20afd6fb71adeb334a36db8bbbe5605837f3c0ab09c30ba"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFrog01Foot.o3d",
+      "sha256": "513e90433d018ce23b8c3928110c49a62e80b4ad1afec943804bf3ee14c012a8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFrog01Hand.o3d",
+      "sha256": "1a06cbb01406de253bf14d22675c7870f538773ef55e46e9ca927ec633871024"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloFrog01Upper.o3d",
+      "sha256": "32126ca94d895cb1e8a5a8360cfa2c2fde823a6baa205764824b6ab960e92782"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGerman01Cap.o3d",
+      "sha256": "8d7e3d171b58073db6c7e228584f2584c2dcc05d1109fe83f1178987300b019c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGerman01Foot.o3d",
+      "sha256": "619d71ab57e93c750e939e2c42877c3d98299d14dbb2b7c2542cc71964ea1ef4"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGerman01Hand.o3d",
+      "sha256": "bccebf9ba64c7154c277440aa1abf3da3d8756dc27b4943fc429fa9321d893b0"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGerman01Upper.o3d",
+      "sha256": "373c9c64711c9759dc2133b303e58a01c4ce01ab4ad1503ce80ba0c40c0ba616"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGoth01Cap.o3d",
+      "sha256": "f2a7d415364d04c9de286c133186e3f55186ccce0a666b02854b3153519d2202"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGoth01Foot.o3d",
+      "sha256": "72d1974b4b4baea419964b127768c46f05e5e577786b8b86df29e1dc327d8d9c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGoth01Hand.o3d",
+      "sha256": "6f47a38bad9173331f6b08f2ff08b921b215163f789fd9dc4a36f769b67ecfd8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloGoth01Upper.o3d",
+      "sha256": "5f6274d700f47506936914f61899852fea5669487b003576eb996340fd5dfb84"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloIndian01Cap.o3d",
+      "sha256": "5dfeef8fee1f7156875cdf84b453e46b8d5dd7650ad1c621deb653b76a02fea4"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloIndian01Foot.o3d",
+      "sha256": "2f3ddf12f1aed185f90db493269754056db3ec5172fce4cc237a7c5dc2dff713"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloIndian01Hand.o3d",
+      "sha256": "9cd1defbad36c2f2bc980b4b2aaf49f31496b67d7db62445ecd83f659b0ceab8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloIndian01Upper.o3d",
+      "sha256": "f3f52fc815e5746f78b8d04c55df9f1bdc34b2d4f2f332e6bf8e35f9a04c4e01"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKorean04Cap.o3d",
+      "sha256": "fa4792e69de4b40f55bc031d1593977648b4aa4db2132ea18f53387a72880028"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKorean04Foot.o3d",
+      "sha256": "2be16cca737e59e0304ac49d2395e246ff94ee3409d6896f44e279d5376bd319"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKorean04Hand.o3d",
+      "sha256": "f992b7c4ddec420b4bc186ff4446f265ad754878a81e28382a3dc7f36642ab6f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKorean04Upper.o3d",
+      "sha256": "77eb250d9d895b25e294fb608eb25c8e7547de995bc8e8c4afae2a8c5b383c99"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKungfu01Cap.o3d",
+      "sha256": "18be53c57a9d8194610e722846cd1fb1e8c26eba437a9d914bbdc0c918bfa983"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKungfu01Foot.o3d",
+      "sha256": "f1a474c5ad7c324a8481c87a67f43992eee3102f7ffdc1ff54afbe4b36dc0d9d"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKungfu01Hand.o3d",
+      "sha256": "e9cc28b55a98a09a427095d36119b65f361e70420bb56eb3299f67ff44b6d375"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloKungfu01Upper.o3d",
+      "sha256": "c2c1944395ddb2099c6ff69fbeae0cf7d6d0c9ca3fb1024515945974c38468ae"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLamb01Cap.o3d",
+      "sha256": "c89d36d00f4c5c2548bbced13968c97ead8733a9798fbbfcc5f09ebe6aafdf28"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLamb01Foot.o3d",
+      "sha256": "3804db7ea66431dd93de4777748900d64a062b9f106ea34cc0829a1425571424"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLamb01Hand.o3d",
+      "sha256": "d66955d9d55878fad73097d1b4d06602518b07fa2bb6b4ecbe49725b006f8117"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLamb01Upper.o3d",
+      "sha256": "00cc28f397ebe9cbea9ffffc8775c4d9e41100b9223a543854262b52764c7747"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLeprechaun01Cap.o3d",
+      "sha256": "2c4dc732d8f1916a65e6ddfdaf74601e1744353c6dbe221931afffde41a4ebed"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLeprechaun01Foot.o3d",
+      "sha256": "54e671b7bdc6ebdc34c6d61bbb0a94d73cd75864cf32404a2d2b2dd714515dbf"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLeprechaun01Hand.o3d",
+      "sha256": "05ff30d4947250feb86a6a2fa063e3ee6d45c9bdf9143b2afd6bb107771de20e"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloLeprechaun01Upper.o3d",
+      "sha256": "5c9a09593b4db7c779e1b6ff80e681cfe620688f7b7eb84f207e8cc7990efd84"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMartial01Cap.o3d",
+      "sha256": "dcefdb41526e963a55521016ba24a20022b1fed2b00f6b858744fb608dca8655"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMartial01Foot.o3d",
+      "sha256": "aa819f798818ca9127eb7e82012df06b914c185413ec722603b6751572ffeaac"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMartial01Hand.o3d",
+      "sha256": "0b294aabf30267cbecec7fb94eb68981915324bbc158ec68e52a2d3baba33a54"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMartial01Upper.o3d",
+      "sha256": "5818c08539cb9fde055a4c662e16795251f5ee8bacccd0a6dd555d65e79bfcb1"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMuaythai01Cap.o3d",
+      "sha256": "cd2a654aefa0c8910f7dc259d8a38d3fa022845b9a9e582a60f69970dea772f9"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMuaythai01Foot.o3d",
+      "sha256": "fae97ccf04f8e40fa87cffe971cccae56263db411ad36a67a7d73fcd9955103f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMuaythai01Hand.o3d",
+      "sha256": "d42498257f330ae5e682a6c7c54328d6b21b1a7796774211a626fb7db70dda8c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMuaythai01Upper.o3d",
+      "sha256": "c25ca40bf11c32191d972d5f8ddbdce5c8478cc17952488b1514bf0bb13d9ba4"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMummy01Cap.o3d",
+      "sha256": "2e18aac05c9f0e393ceab87fd358029a16d6f54ba5eacb844f5618cb42927e23"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMummy01Foot.o3d",
+      "sha256": "13898b1369b97f236a9e5bbe6f65399a31bdc858d7c44a48dfe79252af5dd0d8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMummy01Hand.o3d",
+      "sha256": "2af5f77128eac783fda8502ac6b887590ad58171ea26ba54dc074d1963cd7725"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloMummy01Upper.o3d",
+      "sha256": "b9373619d28b61ee5ada628d2e3ec1d35ce69d1f4b22084a8139973a9be82a22"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda01Cap.o3d",
+      "sha256": "d40b8c6907894e10d7b379dc4823a302962105e5144b5073df0e116ec8242821"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda01Foot.o3d",
+      "sha256": "d7db0c77a37b016c4e97f280ad4413ac575d0125545184647d3d8c53b045b0f6"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda01Hand.o3d",
+      "sha256": "61e226d9a6fa5fb23cc3a406c92bf1d47f0aa6d779ca7235a7abb07e0f194cd0"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda01Upper.o3d",
+      "sha256": "708ee145530ddbddb84bca3566562c78d55ea1dc15cd3fb9b306686e0c4186d8"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda02Cap.o3d",
+      "sha256": "5576285e306c104181dc35df34da900f317a33a38d7ce998d75c7a7555954b4f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda02Foot.o3d",
+      "sha256": "a3eaef281f35bc7383b758c79cc4eccb485b1bcc42d9573e8cecb1ccc0394781"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda02Hand.o3d",
+      "sha256": "ec7b8250efdff6c4f1d0dbce88eaa1efe938e4aed84b3bd7521bc02a40e05082"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPanda02Upper.o3d",
+      "sha256": "28527360990c2831790a0d030eeaa57913fd1dda446f36c721f03efc45e64384"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPhilippines01Cap.o3d",
+      "sha256": "a201fb9f26728ffaffda7f3cdccfcf27423029d63553b03463122a7c63fa5352"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPhilippines01Foot.o3d",
+      "sha256": "d222a586fa8f79546d441032a060335119702b8d1cdb88e3a622eff7985efc83"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPhilippines01Hand.o3d",
+      "sha256": "355d56b38cc6a67a29dfc3055ee314294faa19857b86d6b22a72c844b72f431c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPhilippines01Upper.o3d",
+      "sha256": "a200801636a0dfa0b36474ec1f231aa15e76c12b14d634d063a707210fa0b21f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPolice01Cap.o3d",
+      "sha256": "6b6087c36c30a440cc1e494b5017a888c52fee42f31f113453c0b56a7ea2f844"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPolice01Foot.o3d",
+      "sha256": "7b18fde62207960faf9e5b33001f4cceee7c4ef5dc733cb40e40cfd4398e84d0"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPolice01Hand.o3d",
+      "sha256": "7cf13e0ad8ae0e86f6f4b2263c3d708a90a9b453079d50670822c3e6c73a3bed"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloPolice01Upper.o3d",
+      "sha256": "602cfabf53a4066b423e6d89f54a5f9360fe7bed21acb9314411979723dc8f03"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloRabbit03Cap.o3d",
+      "sha256": "ddce751ed221677cddbac3eebd56becb47e7a9910774af03cb8d47c78a589487"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloRabbit03Foot.o3d",
+      "sha256": "224a3461ee347d7dd1576b795f978488f5a78b6d585d481766a64b1b0a6d93f9"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloRabbit03Hand.o3d",
+      "sha256": "d0a0a5ff68aa5ed2189e2ce137f2bf478937b8953100e5f458095703aab70cb4"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloRabbit03Upper.o3d",
+      "sha256": "cd31b82cc728cdd6caa728493d34889f9bc0db7bd0930147c6645887af1c90ca"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSamurai01Cap.o3d",
+      "sha256": "1e70c2880ff3a7c257b463dce58999a9b4404ab32e7dd31c47945501c7210a8f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSamurai01Foot.o3d",
+      "sha256": "dd1306203b9b1e7994b3928856ddf47cb161f74ec0a3ae28b3ebdc5fde0d9c04"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSamurai01Hand.o3d",
+      "sha256": "57fd3b5d31b8cb9499ceec09e539c3fe874876d709bfe7432c4110022989dd79"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSamurai01Upper.o3d",
+      "sha256": "7440ec6e707e753b3830d98c0c0b544d0cce110f9a7a8e939ff3ef7154f8b3a7"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSHOWERCap.o3d",
+      "sha256": "c6442022d7f24f3b6db1ad362f1729f2f2a24858786cbf9c575ce003273a37ce"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSHOWERFoot.o3d",
+      "sha256": "15ff269b54d6a7aeb9afa4cc5c38a03cdac65bf37d314fcc6f6575da4ac81594"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSHOWERUpper.o3d",
+      "sha256": "7e1727c73292fe41dfda57792736e6edefb29c0039f4bc2460a14ee3a2e52052"
+    },
+    {
+      "path": "Client\\Model\\Part_mcloskull01Foot.o3d",
+      "sha256": "ec04a4049bee1782493d1e0874780e0de108134f047fd3daf32c85b41cbf17b7"
+    },
+    {
+      "path": "Client\\Model\\Part_mcloskull01Hand.o3d",
+      "sha256": "b21a0ab299177ef31362fb3eb36e53822557aab945c9d33f00c480117dd89518"
+    },
+    {
+      "path": "Client\\Model\\Part_mcloskull01mask.o3d",
+      "sha256": "4ab21bd31ef3687a030c48d19955662f29aa05aa5a5eefc84852d7e44f64bdb9"
+    },
+    {
+      "path": "Client\\Model\\Part_mcloskull01Upper.o3d",
+      "sha256": "766c92bea5f28b5660ae71fffec4ce9a9546670db8de6155cf8d6c456b8ac93a"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSnowman01Cap.o3d",
+      "sha256": "da3e04ea6ba2af98856bfd4cb9d9938323d73b0434a89f204b72646717f97016"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSnowman01Foot.o3d",
+      "sha256": "89ed6016ac862fcc4676a8f3cd449153ae0c602eef36d9e64cb28572ee421ebe"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSnowman01Hand.o3d",
+      "sha256": "090b5548d867f3ffbb13d9d973f7853f421fa39757d587aaa526ec2ccf5a0f30"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSnowman01Upper.o3d",
+      "sha256": "1e1fea6f8e586fc615e67079f67c5fc76540e0786146b9d3de8240426f46689a"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSpyCap.o3d",
+      "sha256": "d37c1c407833cc0712ed88c84e54ae0ca937b010b82df04a9d8b6c353aacd86f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSpyFoot.o3d",
+      "sha256": "6e0c24e0d0bd12955394eaeb0df4a480ea62b4bebdb1ce7f3cc1ea94706199f2"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSpyHand.o3d",
+      "sha256": "c565c27bcdc428baea820f543a1e3dd0f840d828ac2cd919141d25b71ffc4c7b"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSpyUpper.o3d",
+      "sha256": "a9392842cd1e7f9e7ee2ac2d881968fd7526cd4d109420c57b03536c9ebcf566"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSteelCap.o3d",
+      "sha256": "7f7b72702db8feb5519ca87192bd698f01a6eb6d19c72cd29881730d6a6ef3cd"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSteelFoot.o3d",
+      "sha256": "cb77d3f0d930765f7e446cbe0d68dea382f31fed5e21602be975a245c2afa66b"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSteelHand.o3d",
+      "sha256": "d7278ebfe53f569e6cbc6550d67f7b52a589fcf3dea8ae6ce2fe2b34bff838df"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloSteelUpper.o3d",
+      "sha256": "d2780efcef3ac500de3ae01fda4f1be1db9f56e265eb8958bfd9a4b312f0f68a"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloStreetSmartCap.o3d",
+      "sha256": "c4103c18fc821afb21ca19a1fc2b1b243042cc996836a804654fe4acff4e1fd0"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloStreetSmartFoot.o3d",
+      "sha256": "549207439746b3fc27cbd09a9d43e0438de920c6dd9852654a02e0e8f9d04d4f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloStreetSmartHand.o3d",
+      "sha256": "404379b072d4b58e8b169b07015ebac97719a743a5ad5075e838b79da1d5c9c5"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloStreetSmartUpper.o3d",
+      "sha256": "4c0d393ab3893f8b1e0ca9d331cf5486dc2bbcf8be63f8a0a49aca251667729d"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloThailand01Cap.o3d",
+      "sha256": "e03a192ef29df80cc68547462183e35a6e4f15fd2e3f8354a86cc7006dc8e6ad"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloThailand01Foot.o3d",
+      "sha256": "b7669668e499983c14d14d00fc2689c925b76f4990e0bf25b48c32ad2d4f3406"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloThailand01Hand.o3d",
+      "sha256": "0dca01a2d54e44eada11cf6af85cce88dea86d5759130d5aba6f71a4cf012ecb"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloThailand01Upper.o3d",
+      "sha256": "5ff6786f4b1e91012655c1267a67aac7aa3652b4bac580f68a98c7372aa24baa"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloUniform02Cap.o3d",
+      "sha256": "fadd935ffbdae8e6e789d2a6034da2d946b432ede51a9d1d90b1ae93d8c81bbb"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloUniform02Foot.o3d",
+      "sha256": "6f6694fd556e3af759adf9150c347eb2aaaf87d869c4f50c4cfdfcc1c9abf477"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloUniform02Hand.o3d",
+      "sha256": "f6166c4a1d4e9c9fa18307bfc7cb7d3cae0c05bb09fc4b15c2c1d9373f424f4c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloUniform02Upper.o3d",
+      "sha256": "d0168cb30c982cc19b8e8cdafc2c62bb6f48ce116c0ad38a21b3c5602949ad98"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloVampire01Cap.o3d",
+      "sha256": "7fb3bf92ffdc853f6fc334102741eb8f8db3bcab6e9dc407c7aeb7176816af5b"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloVampire01Foot.o3d",
+      "sha256": "1ac4bbc4761fb34798fb4bea307cd7bfece038ecc947703f11dd3989c12a2502"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloVampire01Hand.o3d",
+      "sha256": "bd85568c511f2b249c935c9102f3cf355e804ff63d4acdbcc51d73a550809509"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloVampire01Upper.o3d",
+      "sha256": "b8def0680f9ef81335e0c1a8ded64f74628c9cab6e5f7d06a7507ff1d9d0ad3f"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWarLordCap.o3d",
+      "sha256": "91ddd66770c9466089bd0ee0a70c301b01e14fc27ee229b448e02d30a363dbfb"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWarLordFoot.o3d",
+      "sha256": "58ed2bcb37d62ae49cffff656fa1a504ad8ffd5b390331f348098467d15ba5ab"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWarLordHand.o3d",
+      "sha256": "6e0b91c12fedbef408196334a9d7dcf0ef1b8e91db0418904e82d84362cc450c"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWarLordUpper.o3d",
+      "sha256": "8ef4f3c7ce173ef374387a530e3c0eea11d80443bb071ddd5f331752cd84fa87"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWed01Cap.o3d",
+      "sha256": "9fd502ae50fc5c98a48ba5f6ed91230f2c37e55f932d50601592563cb8c4b526"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWed01Foot.o3d",
+      "sha256": "aeb7b8fbaa23d60a506dd38faf295abfee6324bb0581e1c9a284ac4c57358e5b"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWed01Hand.o3d",
+      "sha256": "ef3d26e7c894f3c0e1786e6b8b7418cde9c140ec6483fa2b88a82a60e528fdd5"
+    },
+    {
+      "path": "Client\\Model\\Part_mCloWed01Upper.o3d",
+      "sha256": "abdbc42e32b172205d5b5fa761e8c8fc5c3ac8f4733198217df76b3e8ea6b186"
+    },
+    {
+      "path": "Client\\Model\\Part_mMajestyCap.o3d",
+      "sha256": "c3075b0b754d58bc09a12bf294c416b5c86927da40b8b1c4fb8312627243248d"
+    },
+    {
+      "path": "Client\\Model\\Part_mMajestyFoot.o3d",
+      "sha256": "9eb3f681a95e1215de6c97b0ab9235c2ef0e406df126db8e5e53a4a666bda2a1"
+    },
+    {
+      "path": "Client\\Model\\Part_mMajestyHand.o3d",
+      "sha256": "b52fa19caa1ab894655efd703153ce9c90bcd249ef32d5447c92fe0698e0f4c0"
+    },
+    {
+      "path": "Client\\Model\\Part_mMajestyUpper.o3d",
+      "sha256": "40359cc7a522f3311d14e78790fb18063bf0d8b614e4142d46e9ace2a10e3db8"
+    },
+    {
+      "path": "Client\\Model\\Part_mNinja01Cap.o3d",
+      "sha256": "a188d804e24fef157325115bcf3db72f6f0fe97cad5c326a88fd4f9acb286c94"
+    },
+    {
+      "path": "Client\\Model\\Part_mNinja01Foot.o3d",
+      "sha256": "677954212020f620022051ba72f763af4fd2ef75715bada0beee4f8ee49b46cb"
+    },
+    {
+      "path": "Client\\Model\\Part_mNinja01Hand.o3d",
+      "sha256": "321b19fb0f4f5753d8cd86b1ca04d80e918eaf6fd674c9db6b02b039a7c74ec2"
+    },
+    {
+      "path": "Client\\Model\\Part_mNinja01Upper.o3d",
+      "sha256": "995942ae2058f3750f1d92c25c80e221621c9dc6586b33d18b27122179c13f35"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloBear01Cap.dds",
+      "sha256": "e19d424f639ff6bc4796615fa8e3faa920fb294a6f4a2d55c3c036cdff9ccea1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloBear01Foot.dds",
+      "sha256": "2d334f571b80b64a15693511d4f4b6015f0c44da21b30aa5bb98c1f4677f9e17"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloBear01Hand.dds",
+      "sha256": "c598bdcfd318c6e2a7ac3c3d07e06b85e90a9ce4399d371ea659456a0732b577"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloBear01Upper.dds",
+      "sha256": "b9b40b41b643085d85197bebbb508d2204ab954e3412f25084c8b90356f6e3ee"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual01Cap.dds",
+      "sha256": "7bd887bf47fc1a04ee0e5392fca48636e9461f087a6590914fcd29b0b0bae7c7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual01Foot.dds",
+      "sha256": "4f379709f2b6dcbc4d40155da514fbdf4cc1ebda5bb29ad6c9f6a8830da02964"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual01Hand.dds",
+      "sha256": "eec80fda0b616dac16d923afe0baaa9a788e38c36d71af0cccb58574b57e5c4c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual01Upper.dds",
+      "sha256": "608f98114c35ffe9e76e37c03d65eaaa894ca00c719961dc5007de906b08032f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual02Cap.dds",
+      "sha256": "dda958892eeb61e3ded212e066e8b56e2ceb7990c94f2cef1372a1919e6f620f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual02Foot.dds",
+      "sha256": "c4d00252b14983009226db9ca93416a5ee8c58d636d7b276f367ac7a88790fbb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual02Hand.dds",
+      "sha256": "5fe68602c44cd233b593f6bedd566820365c466b7549518964212014984bc461"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCasual02Upper.dds",
+      "sha256": "730390e3b3b2b7672359d29f044f3b9a21c32f5eab887a82ebd19d360b637a97"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloChile01Cap.dds",
+      "sha256": "2211f9f12fde353136d6ca9d4a25946e9c65a3ead8c32e69a59a70759eb0804c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloChile01Foot.dds",
+      "sha256": "f1e2c91da40c1ce1429c8920d16290cd651a05d3d90f7a5f931934bd126788dd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloChile01Hand.dds",
+      "sha256": "db5cd79a06836f56f97f87818e8187b1fb05718cc8b015163f74684cbf15ccd2"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloChile01Upper.dds",
+      "sha256": "72058ed064d5c6863bd6d8de139e9d960b76f61e04f102c0afe6cdc7df7c9b86"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCook01Cap.dds",
+      "sha256": "5c8993d1059027a95448bd1ffb0c0f78a6504bd8c91c34fe351e90fb62ea7736"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCook01Foot.dds",
+      "sha256": "cbc94204b8cc17a6448c87fae1f17e72580862ae63d370498e11f9acf62ab888"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCook01Hand.dds",
+      "sha256": "d53a20952b1163b08ceccdc6989326da708eb57e74803e71c36b26c82a453992"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCook01Upper.dds",
+      "sha256": "bf3f4d5352bd5e17ba0abb57464a5de335bd78c40bbb84ba94bfb64a15e257ae"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCowboy01Cap.dds",
+      "sha256": "cc94b6ce5f1da6024416ef3f2a3e09db4791cc14e817149a2b11c44127272e47"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCowboy01Foot.dds",
+      "sha256": "1b7d11f6a436f51d71650f7f3219f07926293d91c8be5186cf0e560107e23466"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCowboy01Hand.dds",
+      "sha256": "ef151b06ead8f078e771f55a306b5ecc87af7921bdf5026573cd8cc2d07c833c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCowboy01Upper.dds",
+      "sha256": "8e01ae2648815030af8fd53f63fcd1f4254dbf9832c60b60596b1b99d0b239fa"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCruSinCap.dds",
+      "sha256": "1f00f0e816d4a90842f280962bb1a43e98507a13cacb7aceb72a4578bb008c1e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCruSinFoot.dds",
+      "sha256": "cc4480527fa85384fcfb37d3e78fd370eac060ae2ecdd39b9debc47375f9a887"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCruSinHand.dds",
+      "sha256": "f7b7d43714d0d9ce03fcd64a95ecb1cd08452cca2061b3a087a7133e76d80a4e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloCruSinUpper.dds",
+      "sha256": "e7b76da36baeeb3a11b12a7bd3c1e7440a2c6fb90b54d5c638346bbd6c33d14b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDetectiveCap.dds",
+      "sha256": "1175e061b927c40b7932d0f7b1fb9059d3d39def763f38236dbf9477bfe1e405"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDetectiveFoot.dds",
+      "sha256": "6c2f858cd42c5e6489e168641b7edebee196425935c8d511710f273d0a6b2abd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDetectiveHand.dds",
+      "sha256": "ef151b06ead8f078e771f55a306b5ecc87af7921bdf5026573cd8cc2d07c833c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDetectiveUpper.dds",
+      "sha256": "b91c90e0f36f9b8686e0b8b1695be6db71ff82a1c5fc88f45b56a379e1efc9f3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDevil01Cap.dds",
+      "sha256": "8bcd220cf0bff5ac8a6157b61d42d336c43837af0bd9a877bf6eb1769b68b591"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDevil01Foot.dds",
+      "sha256": "5d320ca387eb0aef2b97362ec659d8da06265c9be159e150b29eb8f112783af8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDevil01Hand.dds",
+      "sha256": "2c91a81533c23828915b61e3197534958db8b45b4c1becb0b1eaa2964b3a1fa7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloDevil01Upper.dds",
+      "sha256": "5b5473ed94970d4aa4a804de541d724d2065cfe62afa20adce6b1b0755c83272"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFairytale01Cap.dds",
+      "sha256": "58dcd31a0fe6db1a857f5fd496cb99e25e5d69626e958bb777c6a797898d8ab9"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFairytale01Foot.dds",
+      "sha256": "f59099c1e8371d82453c6b6a5d97d31d6b2cb76411519f0970604de4fdb9635e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFairytale01Hand.dds",
+      "sha256": "bd8e730d7b30fa5ca765a49062ec87519724f394db374ba267c55d07667b6ca5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFairytale01Upper.dds",
+      "sha256": "97ef945b193ce6594bdd959b865ea373af7316494a529baeff7885f0ed4bf9b7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFootball01Cap.dds",
+      "sha256": "f7f3b3f26d43b8771214dc8ee41ba7548a6d07e02d47fb00b15a8fffa69e3bef"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFootball01Foot.dds",
+      "sha256": "b672a572e032a278eaa525a78d496f18fc009c7562756ea07177a8b4f6625e14"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFootball01Hand.dds",
+      "sha256": "65991be10415b965ab801f0d5981887412b28ab13f01ed812b5100773424d042"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFootball01Upper.dds",
+      "sha256": "7e188574340c4b03d647743e8ec4b10f8466fb0a9d95f73921a44c53904d8f41"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFrog01Cap.dds",
+      "sha256": "6ca6cd06bf36326c19b8bc0b05e230323904538688b18c41471fe212cbd19b2e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFrog01Foot.dds",
+      "sha256": "e96d522804001a1f7d03ffcbf495f1bf1f55316e698ec684a076349a4d39baa9"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFrog01Hand.dds",
+      "sha256": "1e0695b840168d94063228d56cbfcb34959725df4ef4a5312fb3c4d987fff2ad"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloFrog01Upper.dds",
+      "sha256": "ed874e46c9e7a7e5c68f920100ddcdee040c1739e388fe81991584f413a29e2a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGerman01Cap.dds",
+      "sha256": "485ef8733c8f5f00349cb09d22a80fc6f8c91db4fedadd0f60de8983ca19a853"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGerman01Foot.dds",
+      "sha256": "da733d8774697a453c135445df491d09c98d2df14502aa3cf54cb638e9ebe26b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGerman01Hand.dds",
+      "sha256": "eec80fda0b616dac16d923afe0baaa9a788e38c36d71af0cccb58574b57e5c4c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGerman01Upper.dds",
+      "sha256": "e3cd8103f3c05fa375d5b41a77a4a93146431d85dac7358b4766c75734d50859"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGoth01Cap.dds",
+      "sha256": "d28ace2b3bc8a7a8f9510a5b1b281c96aecb671810ac2d2da0556244294a1b2a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGoth01Foot.dds",
+      "sha256": "cba6c3016427bd255fef71ec99821d1dd01069d37f0318dd7ab2bc208983167c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGoth01Hand.dds",
+      "sha256": "ef151b06ead8f078e771f55a306b5ecc87af7921bdf5026573cd8cc2d07c833c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloGoth01Upper.dds",
+      "sha256": "7977cb8346771795e4780df1185229fefc6f1c9a8005c5d632f77418b93c8812"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloIndian01Cap.dds",
+      "sha256": "6b1f1f1a6e755e4218b6000b62fc057404da865365d6df53bad9d73c05f4a111"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloIndian01Foot.dds",
+      "sha256": "914f994de3b1f6f000f004f2df69628dc9ecb1acec813241fd7f5ca8bbcd796c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloIndian01Hand.dds",
+      "sha256": "742493274f6ad79b61d09c7b200f5f83dc2b6b0defba288fe2112aa37ed637ec"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloIndian01Upper.dds",
+      "sha256": "25d203967f2a246922825bed5d4909d5dad74df0bded180f092609b3a9440fdb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKorean04Cap.dds",
+      "sha256": "9039eec446f1447ba49ea9771f31478e4b7a36486b14369a971a82c06faf17a1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKorean04Foot.dds",
+      "sha256": "a684dfeb17001185a9547a766c18f5d5651e5dfb01d58c17d8b1f53ac3c2dfbf"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKorean04Hand.dds",
+      "sha256": "71258e54e97fd1d9a8bf655b0d06dd1f5b9fa2d0556c861f0a159a9adad71099"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKorean04Upper.dds",
+      "sha256": "76d0e1e5e11c3ee0f86ca531d46babc10c3ce18fdff5bb117ea5143c4ea41f18"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKungfu01Cap.dds",
+      "sha256": "28de628e2c59012f1ac09e7e5f7354f2ea46ddd5e493e93a99efc48bfecda7c8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKungfu01Foot.dds",
+      "sha256": "29d2de6059b504e24233898b5993212d3a4b081700d004fff2995fdc20248a64"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKungfu01Hand.dds",
+      "sha256": "ef151b06ead8f078e771f55a306b5ecc87af7921bdf5026573cd8cc2d07c833c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloKungfu01Upper.dds",
+      "sha256": "6ba3bf9390dd9218449612001be6069ea714ced8cc360db07bc7d6a31151dfb4"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLamb01Cap.dds",
+      "sha256": "53323cd61fb5eaadf8cca1a78181489ee877542bade67526c790ac281d3fd9d4"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLamb01Foot.dds",
+      "sha256": "19f83fe063e803fbb47466e5c5618c524b660ce21ae5bcbd0f648bbbddf6606c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLamb01Hand.dds",
+      "sha256": "f36953d9c7915ceec917cc8bdd60790c9a6bc15d78f62f9b2bf5536b7c960007"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLamb01Upper.dds",
+      "sha256": "02adc7e193bd540573e01114db743445ac72ef6f53de78d2be19589d9bdf6882"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLeprechaun01Cap.dds",
+      "sha256": "e0b14f5ac984243c93e21709d1fc43cde296656d1fe70974f58df701c3f9aaaf"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLeprechaun01Foot.dds",
+      "sha256": "e8569331d3398be5076d90f5cc8134fa330f9dc47e88f98570c13ee195d8d7a4"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLeprechaun01Hand.dds",
+      "sha256": "f914d45ec8fbab4025618280f0e1a216c59a57852b3b6562d15addc61b8c63ca"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloLeprechaun01Upper.dds",
+      "sha256": "854f9e6852bef08c74fc138d834cbc84bc81d856954a36caa1be1241565e5925"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMartial01Cap.dds",
+      "sha256": "018e3a925b9c7000d5f0734219115d156d923afb49849cbc69bd82e7f6e01eff"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMartial01Foot.dds",
+      "sha256": "ba33f95e2adefe5948b3356cd7a868f91f0917b624704d67c80392b725ef5651"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMartial01Hand.dds",
+      "sha256": "f3a0ee2e9ce1ce97a101f27fcf32790371ee828e934566057b9f9640dabbed85"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMartial01Upper.dds",
+      "sha256": "6c4a5d8286374a56d5597bd8204c8322a7471457bfe4fb8085039accf48d353f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMuaythai01Cap.dds",
+      "sha256": "0c0cea0ec524fbbd1c9b15d1e35c19dcc0cd032012b5938cf76153c30beccd46"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMuaythai01Foot.dds",
+      "sha256": "b3d0418913765789a503374e6f4cc1740f5ca1852c57d7e82031ca048e5f3e4e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMuaythai01Hand.dds",
+      "sha256": "437eedb855c5f71fe306604afa1d17171b9743f044eaad38419c7d021a219e68"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMuaythai01Upper.dds",
+      "sha256": "3d4dd23c5f33ba9f8bfad48f159490e29adb91cc46af3039fb690a6cd68a185b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMummy01Cap.dds",
+      "sha256": "9477f208dbd5595defbbe8770c7d9b15173091cfc2594cdbb6fe6ad7a906dc34"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMummy01Foot.dds",
+      "sha256": "733b710ddba26bc2cac602a5508ab46c4fdccedec0fa1e2929f58bd815237355"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMummy01Hand.dds",
+      "sha256": "514e19ed0451270d140210815713fda2282494d5dc296035a61581d4655f3a47"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloMummy01Upper.dds",
+      "sha256": "4b2b1087f08cc1d8f14ab9145939884b0df13a288c60d344959b250e85b8ae07"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloNinja01Cap.dds",
+      "sha256": "2bd15de788c46abaf554bfa187905dfedc5385b7aadd3608a56693922af4ceb7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloNinja01Foot.dds",
+      "sha256": "10391a7623666191f04c0b6adcf1da1114687bd5e16413e6e49c9b62f7bdb554"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloNinja01Hand.dds",
+      "sha256": "575399f2dfd2df4c8cd646db26b4c7e076d71c058dd2c98723c26d79d8cc6333"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloNinja01Upper.dds",
+      "sha256": "4d0e1d213416528fb1c8c317c6ee46cdc2a0d4f505161e75d8cc80398084f798"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda01Cap.dds",
+      "sha256": "7b236ef122512f49fdc89eae4a75d540d89a6cbc044663d8686ce448fe1ebcc5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda01Foot.dds",
+      "sha256": "7a07f975e1875926c257131966c341a206d45885130557a2a44bf14306df549a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda01Hand.dds",
+      "sha256": "5f8540b6340e44d01e001fce37df456c7b1a50b15ed0353549c69ad206a417a8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda01Upper.dds",
+      "sha256": "45f2e55fda83fd251365b91110a2d86626786846a62d08a17c3251754f8f9124"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda02Cap.dds",
+      "sha256": "559ea62a05ee5ce65ff5dead4ce461925655621b603b934ed0250ef21b17cf94"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda02Foot.dds",
+      "sha256": "28b0cf2d0a86c034800c80b427ad7910dbb4818244905578f5dda2a44f753c72"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda02Hand.dds",
+      "sha256": "cc790825618862b1046f2a08b1ce7ebc72cc83f6b964b712403ee7975dfaf2b5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPanda02Upper.dds",
+      "sha256": "c3c16ca31f663c197187d1ba421b53ef9f0d76f0d5f221c312014639bb105500"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPhilippines01Cap.dds",
+      "sha256": "90a102b3cf8c3b074e2422ade93326415004032aadb6090f619f05e9a05a7db7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPhilippines01Foot.dds",
+      "sha256": "dc4caacb564eb2b0fcdb95d677dd4b71082515ad91e953ef2636b5d653035a46"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPhilippines01Hand.dds",
+      "sha256": "5a9007d914b76bec5319ac0990c338881caf5ffa855c6ef30d385bbc03d5b2dd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPhilippines01Upper.dds",
+      "sha256": "521c4c1caa70f8ba7c371dc09d540da196ca98580449c373d7f0495acb5e6ed0"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPolice01Cap.dds",
+      "sha256": "a92c5ebbac40b8a81fb7f2c1497c4c6a317078837a64e99d8ba2928ae5850dc7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPolice01Foot.dds",
+      "sha256": "d596720021fc7fa87d36899a03b583ed6e0cef030681f96f8d75e32e22be8984"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPolice01Hand.dds",
+      "sha256": "a5831ca604ffa7bd0517d57d9038f06c65d7d918a79df11d2663b02b6c2818a8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloPolice01Upper.dds",
+      "sha256": "ddf111f98c34d8da2fa3f60f2189566ba9d5b549eb8d610f809991dab0e72054"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloRabbit03Cap.dds",
+      "sha256": "c603d445374ba77f58202f2863dd717128ef2d7655d4b6dda516fefeb0170354"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloRabbit03Foot.dds",
+      "sha256": "f1b3293994db040e9f6d82520e402a12a62995129a0ea4d83534c3b572b15d81"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloRabbit03Hand.dds",
+      "sha256": "5b0143cf780b6d6d1fe4a2b2eea686cb1b42fd69196f89781b02a0c1ebf8ae80"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloRabbit03Upper.dds",
+      "sha256": "c7f1864d448011a0bcb2584195dc91b99b9c7f4c1be5a3f88d25e4b9b9beaee3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSamurai01Cap.dds",
+      "sha256": "bfdcea9048cd215b945edfbe4ab5e5c755df63552f7107c0373068ca377c4ca1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSamurai01Foot.dds",
+      "sha256": "e4fbad7851eb10a7b91afc20f66d3155d81a7dcb4c735ddcab3270999638eb5e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSamurai01Hand.dds",
+      "sha256": "c73ef8b5107245267884f5787b93388c0539a9a6f46ddb02dcaf2d26d6a207f6"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSamurai01Upper.dds",
+      "sha256": "17bb5aa096352ec8825bd2978af13c7f416450bbbde64e8f7db32e568a62dd74"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSHOWERCap.dds",
+      "sha256": "c8bb68ad217c1e1de4e6e8b7632f490b24da9c9f9b491883470437800c32cb00"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSHOWERFoot.dds",
+      "sha256": "17b8d3aabac82e318f8b0aedbca706348029258fd4d227da6225dbcf8474ed5b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSHOWERUpper.dds",
+      "sha256": "5cb17d9fd5e8398457de2e126a47554994e9e7bf748b4019a8b1f015f6589d6f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fcloskull01Foot.dds",
+      "sha256": "50cc538bfdad5064503cffe3e71efc40d78a0c85690c54086037eba805f8f59f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fcloskull01Hand.dds",
+      "sha256": "25c514ef399f6216e6a0e1d3fb43f62868ead3a05ca32ec742185d269749804a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fcloskull01mask.dds",
+      "sha256": "62d0339efb785174849631be5206ef75d22e1161f029aa9fbad48d5e3b64c95e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fcloskull01Upper.dds",
+      "sha256": "2d8db03ee527f291aa10f1984889560bcbb2c128a6a045a69aa7f622532134c8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSnowman01Cap.dds",
+      "sha256": "b021ff3efc4a5deeb40476fac0d5278ee56fe4eb308826f21df42c874e0c252c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSnowman01Foot.dds",
+      "sha256": "ae2855adc48ac8fa0c63c2da582647e7e7cab80572641dc40aad24facd8e27f5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSnowman01Hand.dds",
+      "sha256": "1d3451790cbb781024bb64622d4189153783fc911b59edd837684500053481b0"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSnowman01Upper.dds",
+      "sha256": "58fb24f114848fd8f34049ab04527589d13129ef3de43ea7a7c33ca13c3e5836"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSpyCap.dds",
+      "sha256": "cddc0fd71d706dde03e8a900d4eec3a25ef4f4a6e3ffc92041ce7401acc952b8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSpyFoot.dds",
+      "sha256": "2960d1ef52808f3c242d947df65aaf5ee8ab473ab030b20df7a51d694dec6149"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSpyHand.dds",
+      "sha256": "d94ad40f9eb777fbd97b9675772edb4fc02d7e768fb93e6e28fc9eec19ef068f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSpyUpper.dds",
+      "sha256": "cf8fd74163f659bc05013fa7ad869ff1ef1a5baebb728f1a5afc8aa7b9f69309"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSteelCap.dds",
+      "sha256": "7f4115cac450914789b2c7a2e77fedd7d49547ec379a8bcf6eae3d23851b8332"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSteelFoot.dds",
+      "sha256": "c488c6cb81f4c770de5550daa2c9abad065e0860b7ca2fd1bf1ba5b9477569a7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSteelHand.dds",
+      "sha256": "59b67b3a2d62ca409116627a0af06c98c57b045b9091abeba26f8afe9606699d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloSteelUpper.dds",
+      "sha256": "340583813ae6bfdaa0aaabc2a9ec8e85132ea50a02b15d8893465b878d078d97"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloStreetSmartCap.dds",
+      "sha256": "f0dcfc1b4646064fbf2baefd8aad47f9b7d36cfdd75be5733c15cdcc086d724f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloStreetSmartFoot.dds",
+      "sha256": "b8a653c906d5ec32c750afe1b66241ea6056b1f73e9bb56dc4c88396e28da89b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloStreetSmartHand.dds",
+      "sha256": "c129e87c39fb932b88358f89cba5c6c31cacfbdfafdbcbb77d49f786ad124599"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloStreetSmartUpper.dds",
+      "sha256": "2eebdcbde869da37673090e7abeb4408f27c3ad1dfe5cda01361c85dc206c3c1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloThailand01Cap.dds",
+      "sha256": "9833c55346c4b53fb71e5caed1a0423b724a86fd9b52d765c09937486ccff221"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloThailand01Foot.dds",
+      "sha256": "cbe30aba1e794f2a6c88f52fb6720e0c230f6c2647bf4531214e2bab6e25f5ab"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloThailand01Hand.dds",
+      "sha256": "eec80fda0b616dac16d923afe0baaa9a788e38c36d71af0cccb58574b57e5c4c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloThailand01Upper.dds",
+      "sha256": "593ed28065c470d1faeadce0c937c6bbff65b5d3410d34383dd339f47b84cf91"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloUniform02Cap.dds",
+      "sha256": "2ba10952ea625372280447ebc04eafb90ced9a8708c4f946c83ff2ade479f950"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloUniform02Foot.dds",
+      "sha256": "0189305711fe16ec77e3f3f185ca501d1496708a4ffa765e235699a34165438e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloUniform02Hand.dds",
+      "sha256": "ef151b06ead8f078e771f55a306b5ecc87af7921bdf5026573cd8cc2d07c833c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloUniform02Upper.dds",
+      "sha256": "be0f5e0223de0cd2154ad7367011f0e67dd6769182d96d08dc1b717306926629"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloVampire01Cap.dds",
+      "sha256": "a8fc5052899c5fa0144dd93d186aa4cb7c69e88535755eec830175c900deef82"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloVampire01Foot.dds",
+      "sha256": "d19b32d9981b2b20815a70327f331070e26958a6a93d33e0e526bfdab8f504b9"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloVampire01Hand.dds",
+      "sha256": "669c381f876e527c71861a0a088c17493e3d98e5ab37325f5c1cb4e5a7375d8a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloVampire01Upper.dds",
+      "sha256": "a74f3560b07818c3b60b5195d4b3150b4bd5544694736be08f285c4b6262c593"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWarLordCap.dds",
+      "sha256": "c229cd1a37dedb5928de933b28761b5ed3457fbadc15bca3c1c0838fa437ed8a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWarLordFoot.dds",
+      "sha256": "c1fd3df2672b516f69762736628f4e750eb20b8d53a6f0d9c75907317de8c9d3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWarLordHand.dds",
+      "sha256": "e5fc697d4f193135c4a8a950162f17a97cb0197c6e6f3328b45294ec5fad3c6a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWarLordUpper.dds",
+      "sha256": "2b8cc2b15cf58433dcad9978c4c88db9f2f6c8f9de781eb4221e3ebbb522accb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWed01Cap.dds",
+      "sha256": "1ec45534a06db4b6a3cbff3d8caf9f82ea3b9b2e131b57a4c415bdc2b940d93b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWed01Foot.dds",
+      "sha256": "fc1c95e6e9ee1b3494348ffe799bffec761b7385536b70fef160cdc2893fb191"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWed01Hand.dds",
+      "sha256": "e480dd755482b435a66c863a31f35fcb6db648dd785bb28d9d20d6165c3c67d2"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fCloWed01Upper.dds",
+      "sha256": "b69430894eba8072c492c31b7e15762065643c43c8606bb0309b9c697c347969"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fMajestyCap.dds",
+      "sha256": "103da800f3738279367836969a7753ba9bc1f0b8835347a42f0a915c9150d34b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fMajestyFoot.dds",
+      "sha256": "2cbedc79bb472c2d0bcef95c60fd5871fb88b60edcae57fc50bd773acda07034"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fMajestyHand.dds",
+      "sha256": "26816dfc845abe9150f7b86c2a801dcc09c4d349c527a5b020b3190cffe9e664"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_fMajestyUpper.dds",
+      "sha256": "4f401bc19fd557d8273bf1473b61f214c97038ff15ad5d75faeaac272261f9d1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloBear01Cap.dds",
+      "sha256": "7c74bae52b6f8ba2bd9e0dcb1efef18d8f7b60f4f631fd8993f0076dcb25ec05"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloBear01Foot.dds",
+      "sha256": "fb1835a3f547828c90f093a6182079c384ed0521b2a670dd8aeafafee3c16aa6"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloBear01Hand.dds",
+      "sha256": "3c4d49a3e8623601d90c9f34940e26770b219f82101d7d3fcc634de0034775ac"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloBear01Upper.dds",
+      "sha256": "6f78ff0aa8aa2b0edea936cf276ce791d67fecd7b71184291d46ece62ab17f60"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual01Cap.dds",
+      "sha256": "2e3c48fe6d5c3519172ebc7ad7d28093bf6b73cc4e60e77f72d68a0246b6c29a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual01Foot.dds",
+      "sha256": "2393a017b4b147bec93255acaaefc49397ba7fc5c94bf8e32b100aa7943b64d9"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual01Hand.dds",
+      "sha256": "6a90571026991472426d479a75f5284725ae95b54f912728dd511004301de495"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual01Upper.dds",
+      "sha256": "8eee5d3ad3ec477320808d53ff0d537a8afec9b8e244e65b70bf8c37b562141f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual02Cap.dds",
+      "sha256": "fb64c8cc2dae48157d71bda03ea9f450847fa92401573235d99e3ab531d77f50"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual02Foot.dds",
+      "sha256": "69b267e77816a73784bf6b3f48bffa63cb253a16a057eb0a54212373bb689be8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual02Hand.dds",
+      "sha256": "5b215efa69d740fc18b71b05663af624678d002986e5a4fcc0bbda124f0b3f7d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCasual02Upper.dds",
+      "sha256": "c51009c006483983a8e517eea500e5bb4b6933a809b001a1414c70ded2abec2d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloChile01Cap.dds",
+      "sha256": "d536c34b0ca58a219b3e489a80d3f3e21db00685189f8ea92cdc58142558cc0f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloChile01Foot.dds",
+      "sha256": "15805ae94a60c6a3b18e2c0d6ec6540dc4db9ac457a284e1f1c86a299d25ec02"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloChile01Hand.dds",
+      "sha256": "d53a20952b1163b08ceccdc6989326da708eb57e74803e71c36b26c82a453992"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloChile01Upper.dds",
+      "sha256": "6b834bce4f386f4f122387fa6373c57f34dbd008f04b7811e0d27daade304337"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCook01Cap.dds",
+      "sha256": "7dc5263b8e79d42c740ac83a8400d1558aeca2f9e5638b1bdfd8f566876337df"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCook01Foot.dds",
+      "sha256": "fffa1b60fbbe9bf86893d75593aed1a9b3fdf6bd1903f8ad4345274b283b727e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCook01Hand.dds",
+      "sha256": "ef146a9a50f77a4e0ff5d0ce4450911591b306e6847b4fbbcdec90092023f5b8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCook01Upper.dds",
+      "sha256": "0b25af7a9c7dd8c97d5bfa67c1fce1c0be9f0533eaef8a974ee97c2daf37afca"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCowboy01Cap.dds",
+      "sha256": "89813dca8b07ee9291377cc1ab8a3338e885237d8033ca2665f6a000b77b8014"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCowboy01Foot.dds",
+      "sha256": "59b2f606e0327b34da325720c1e8194d44947d912cd642daa58254d4c5604c7c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCowboy01Hand.dds",
+      "sha256": "1568f5b4766a12cf975bdfc60b409521113ff1383dca662ade64f798b06665cb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCowboy01Upper.dds",
+      "sha256": "f70086f4e3f5091d5525fd6d04967e94c63f01ff6fc177787a7f78dc4b9d0280"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCruSinCap.dds",
+      "sha256": "953e1923b9cf857be883c1ab9b80a1def8e858798acec347d8b5dc1abca61d06"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCruSinFoot.dds",
+      "sha256": "96a1232de8cb3216c52d91627cbc6c911d78cd25055f416f5de899ebb73e02ce"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCruSinHand.dds",
+      "sha256": "1e7a6e3d835a64b356fe2b8756b4b51a848367b5338cdcaa9d716517a906a23a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloCruSinUpper.dds",
+      "sha256": "2f8b4b07faab38fa713e34d7447691867fd0347355231ece0af046766dbddd7f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDetectiveCap.dds",
+      "sha256": "bb5aa9ef3bec69490bacb6fd8bfa5d0776795832b264739d27c8aa39b367d995"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDetectiveFoot.dds",
+      "sha256": "97af35b37e18aab813baee10c77fd75817df5e04fd6045a95acdf8cb4e9687dd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDetectiveHand.dds",
+      "sha256": "1397e88aa19c2841f3f86324461ddaffd69a765ff6560c6d99bb419850cc567b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDetectiveUpper.dds",
+      "sha256": "aa4e9893c1075d13bbb1015c08c0fb4b5a48d2101279a0654d092fd942a2d073"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDevil01Cap.dds",
+      "sha256": "3acdf36981ee9b5435263f2ea5e2269c329a2b9eafad1643367f33e237790eb5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDevil01Foot.dds",
+      "sha256": "9fffc3458f0663507c66acbcb546cb6921aee0c7ec4377dd3db22f54038f1187"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDevil01Hand.dds",
+      "sha256": "dad6f2ee92e2653d937f9d8eea53b43ddf73dc06c57cbe3929a77bc5a9f1a356"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloDevil01Upper.dds",
+      "sha256": "b83c8b3d17741901d8541e2ba4a462457392cec01776dca4698a586e7c3f1a54"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFairytale01Cap.dds",
+      "sha256": "5dccd911ca946566398250e0c5821cbb82365b2b67f6a739b13389296b7cc6ca"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFairytale01Foot.dds",
+      "sha256": "09ab3730b96c79a0c9ebc60513d6104838ed74d3a16f638deea29c3622c4c0e1"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFairytale01Hand.dds",
+      "sha256": "4204cba28840fc9a5fd658fe06bc4e4627f79677a70aac312c8bff1d969097ea"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFairytale01Upper.dds",
+      "sha256": "40392ab688768520b2bbcb723d5a33e7ff6bcca4d328667bbf1b6da69a84c2eb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFootball01Cap.dds",
+      "sha256": "d30bf1d67ed4da0d95d9ccfdd25294737b8661eaa8e4de1bd482e9f42631fd8e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFootball01Foot.dds",
+      "sha256": "27ef91f3e23bf47542ad5fac3ffba1557cfa6cbc196e948b243f3e5ae09548d0"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFootball01Hand.dds",
+      "sha256": "46278b5a6ae807126eb7847eaf6f45f7423d6b8818ce3707d22651e988a25fb4"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFootball01Upper.dds",
+      "sha256": "757f8dd8319f47600df33332157922f60ac3bb5390f48220c4a756c38e1f24fb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFrog01Cap.dds",
+      "sha256": "6ca6cd06bf36326c19b8bc0b05e230323904538688b18c41471fe212cbd19b2e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFrog01Foot.dds",
+      "sha256": "494d35982e2cb4d17ad0016c6e1521ce2b7477abcf048b1b90c1c596dcaf7650"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFrog01Hand.dds",
+      "sha256": "1e0695b840168d94063228d56cbfcb34959725df4ef4a5312fb3c4d987fff2ad"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloFrog01Upper.dds",
+      "sha256": "45393721dfebf9682598532985f9d7236490cb0fc5dd961c0f315e0a22ebf85f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGerman01Cap.dds",
+      "sha256": "f9cf4c4a0e5430a8e16049152f06358de8c3cfb12877d5d8d1deb8ca424cc1a7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGerman01Foot.dds",
+      "sha256": "b368a6b8de8a5201ab3cba9423702a8a13cc290ffca0bec495159833d86ba4da"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGerman01Hand.dds",
+      "sha256": "da9c420c87e20033cadfeeccb76d6bf5148d48af58eb419ee946972db08b3b7c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGerman01Upper.dds",
+      "sha256": "95b52c2779594671dd89a6277968db1f85acc01114887850f7fcb4951ebd08dd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGoth01Cap.dds",
+      "sha256": "1ebc9300abd17770cda36f4403807e7158bc69f6188f51bf7cdfb20aee039dc5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGoth01Foot.dds",
+      "sha256": "d7265a19852b63c356f0a70f5e166b7c5d7d1b33ec6d191f3f0695061e9db628"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGoth01Hand.dds",
+      "sha256": "e806b9aeded302db1fac5cbd784af20f16214ed2e22659b49ab2482e6d6f3b1c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloGoth01Upper.dds",
+      "sha256": "c76d8db1b0b2b63e537aec667d73d246e7299ff3e2e1f522b6ce07b7d9999fd3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloIndian01Cap.dds",
+      "sha256": "13ef93e1bfa7744de2c3f49ccba132431a27c906a913e9695994edee3652ec60"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloIndian01Foot.dds",
+      "sha256": "1b9a799984c2ca3cb029a258c4f6ee99ea9aafbffce708c71f5b613ba90a2a0f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloIndian01Hand.dds",
+      "sha256": "dd9de8df162c8ed79edbf26578becb8420f2f8a621133fb8bca9f6bfb06eef06"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloIndian01Upper.dds",
+      "sha256": "f237af81274eef88068716cd3dd1f889a33bcc2f828b0b37c14f5e5331c05c75"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKorean04Cap.dds",
+      "sha256": "644a4c68c6f5a32a6429e35f50e4747ae6de70dae8dd2e49fb3aa724ae3996b7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKorean04Foot.dds",
+      "sha256": "553b51837f8cedfaffa6ac3e0b6320ef09725c980ab52526ec34c392285cbe55"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKorean04Hand.dds",
+      "sha256": "193b3ae4542f08eb314d4ff65d90648b78fa2c2b66cb326c654e9c434ded151a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKorean04Upper.dds",
+      "sha256": "b3d00a9a2ead3c4643b291f456632d16410a178ae77dde631a4d9c61353abfd3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKungfu01Cap.dds",
+      "sha256": "d8b3986efbce3d6adea41b4d06ec17b7cadf0d08e0860822451ee58635a785da"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKungfu01Foot.dds",
+      "sha256": "a866ab6ecf4212ca724ec490bda662c5416274f28b18b89bfc7c9403c789e8d9"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKungfu01Hand.dds",
+      "sha256": "1568f5b4766a12cf975bdfc60b409521113ff1383dca662ade64f798b06665cb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloKungfu01Upper.dds",
+      "sha256": "ec96a05ca3ae5cdf243e2e8b0b6e59bd3b6c8b239bbdd2eb712b16e8187d055c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLamb01Cap.dds",
+      "sha256": "ea5c86092a570fe4a9a9115044b5585ebeba06c443b575c7c5185ddbea4bb2e6"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLamb01Foot.dds",
+      "sha256": "760e4a182f11e510ccbcbbe6bbfc4ac6f099ad1c45bdb50c51e312bd5b75fdce"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLamb01Hand.dds",
+      "sha256": "b5d8e5795416c313ce280c2bf72451623d37250c19e88d6e6e279ddb8130869c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLamb01Upper.dds",
+      "sha256": "fdef1ae82e68b07056e02934640099c68e6857ea5cd9ad0f368b6c500549835b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLeprechaun01Cap.dds",
+      "sha256": "68cc05f4fb490be7c463c8655c60bffade5ae61e36220465b02586b80c835466"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLeprechaun01Foot.dds",
+      "sha256": "38bdfffcc71b4edcea34754c1041311cc36e7d7e284c41aa0f5e4e3ea9a49183"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLeprechaun01Hand.dds",
+      "sha256": "9215375d45fc1a0466e04cbd524ed8624c3a17f889aebd044cf8dcb8389cf946"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloLeprechaun01Upper.dds",
+      "sha256": "6ea56e490ebaba16be4a12796338f63c3c8f5f01faf4d8c705dbf353d1594a4a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMartial01Cap.dds",
+      "sha256": "1d9cc7a7ec3a762b6f35e79b209da6a7fafc80c1b3d3024a0fc8385f8b28906d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMartial01Foot.dds",
+      "sha256": "b0a0bdff45cb05cc6ec6bd88b147ad6534276c97579c6efeb1aaf421cafafa99"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMartial01Hand.dds",
+      "sha256": "d62405b291bb3df1d7940482d8912411bc7ac6bcd11fa733fbcb50cef83c254d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMartial01Upper.dds",
+      "sha256": "19b24dc79f58d7e44ad7b89e2c50857b529e3a7abc159bb49d53a29ba6ca460b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMuaythai01Cap.dds",
+      "sha256": "00c4d59b99d6837093cc3e4f291d6d9146a6e672c92b3178f6b0553680df94d8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMuaythai01Foot.dds",
+      "sha256": "b3d0418913765789a503374e6f4cc1740f5ca1852c57d7e82031ca048e5f3e4e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMuaythai01Hand.dds",
+      "sha256": "437eedb855c5f71fe306604afa1d17171b9743f044eaad38419c7d021a219e68"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMuaythai01Upper.dds",
+      "sha256": "8d0137be5f19f2caa64665cce42407a285fd9e29ef2f7bd7423172236ef80232"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMummy01Cap.dds",
+      "sha256": "64e02275b2cfaf0ea9b14260a75c30ee8eda5ebb78e11033e0a0135a4d8a5675"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMummy01Foot.dds",
+      "sha256": "3f3999dd3dd7cfa35795587cbbbd84fde7b8e02a931fb950b5fe643206435b0d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMummy01Hand.dds",
+      "sha256": "a7c46f368c8e2c92ad623454e7452df223cbd4f542f87af578874aa28aedfd0c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloMummy01Upper.dds",
+      "sha256": "e60751de08823e554b23d79e07af4c095d75bdf927256fae145aac90ae58e267"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda01Cap.dds",
+      "sha256": "c49cc0267096a623252748555e2da1a6ca6db66139683b38e63c217672c56938"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda01Foot.dds",
+      "sha256": "aa4684fa725dd4a67a5e4296df872fb86e9b9167deae66e44f85f4688f59f7d7"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda01Hand.dds",
+      "sha256": "aa6bf9c5c2020220ec87000025850ae830a00f9d349c575d14d59549a4573a40"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda01Upper.dds",
+      "sha256": "d8fd1d00e20123cbae02e70b6df6b1efce3079db461f1b7d3acc2d97a7a1733f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda02Cap.dds",
+      "sha256": "d7d28134ac718b30bd305397bbae36006f48cbe01de1d6e28b525c4d1e022a89"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda02Foot.dds",
+      "sha256": "3124acd28ac6496a035e49d87cc4a8660e618e661b037c9fe816b5325c9d59fd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda02Hand.dds",
+      "sha256": "30d6ac97f699edf19aa0814496992ccf9ef7548fa6dc974a51b7a148a3b57430"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPanda02Upper.dds",
+      "sha256": "6f2066048f2c3e24253279a5ead50ddcda4dcfb8460936df3a848f8e5d2d045f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPhilippines01Cap.dds",
+      "sha256": "c3f6d26d06662bdae3ccc8f4d4317e172468cdf7cc7b796e3a035edcc39729bc"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPhilippines01Foot.dds",
+      "sha256": "78a82e22a58f97f87e0e722b229ba51ecb6059e557851b88251e6e35132a63b3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPhilippines01Hand.dds",
+      "sha256": "da9c420c87e20033cadfeeccb76d6bf5148d48af58eb419ee946972db08b3b7c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPhilippines01Upper.dds",
+      "sha256": "818065b817f3e7018510438d732ba022822eda5742a255d8535014d6195eb112"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPolice01Cap.dds",
+      "sha256": "1f47020d98ef217bf67c8ef9a0d995d6e4a77484bfd6d169699ce59958187073"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPolice01Foot.dds",
+      "sha256": "3c1faca9c1186cc632474343c176013cc45c784c3c5177e722d6996514954783"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPolice01Hand.dds",
+      "sha256": "cb02a6bb35dffe34267dc6c608b5ac4591fb70513f9e8f9e5105b086110afd96"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloPolice01Upper.dds",
+      "sha256": "c3d69a50a4d147cb23b72101afea9cca847a8df82feeb778d6dfd0c46636f315"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloRabbit03Cap.dds",
+      "sha256": "f25578a2aec7b31a80cd77b66271cd69be16421c65b52d49a45a5f48fa40bf61"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloRabbit03Foot.dds",
+      "sha256": "21382b156f5629913750ec90009e5c1bf2e857f394a40759cd61b6d4b739f934"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloRabbit03Hand.dds",
+      "sha256": "92647414c7ee41a102121532124f0211867980d58c756c34769225c3a8f16e71"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloRabbit03Upper.dds",
+      "sha256": "5ee8e0b3d7118f7748b42c3c2947639d21692e46915acbd5aa19c620a5e88d76"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSamurai01Cap.dds",
+      "sha256": "fc4299d091d1b1f32ad48f60a21548e1526b5c87c44593258efb4884dd955e49"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSamurai01Foot.dds",
+      "sha256": "a69027383af5cc38dc0ed86b27967815a8ed750724d5c2d8d12441c920793548"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSamurai01Hand.dds",
+      "sha256": "cdb1c8807c9fea0a7f1c9f891a7dea18b159bc7073c4f2c16194c9215c442bac"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSamurai01Upper.dds",
+      "sha256": "3f06996a704654652429f562632f964ebc123c6b108dd349dafa317724db24f0"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSHOWERCap.dds",
+      "sha256": "3512104a7f65f48e4615207f74a814eec42c2c4163e4a45ed114190bfb2c5add"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSHOWERFoot.dds",
+      "sha256": "a71c65a3d0d68fcfa8c07ea19be59e8720c3934023f9061214b706b40fac8e78"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSHOWERUpper.dds",
+      "sha256": "c81254e677bf6eedc3bf7c66a2dce1688d3c34762996552ab85e66f671c49d51"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mcloskull01Foot.dds",
+      "sha256": "9d66cbc8b5e869ea8e9b1888990dd4a24d9614810f95e121d06f5407adc4c8d5"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mcloskull01Hand.dds",
+      "sha256": "25c514ef399f6216e6a0e1d3fb43f62868ead3a05ca32ec742185d269749804a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mcloskull01mask.dds",
+      "sha256": "a79fca22227fdb6842ac0487aa86a86d012f66b982a83ffc308340c842877be3"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mcloskull01Upper.dds",
+      "sha256": "14264dbd8862eb8aa5faab8f119e7f33c37085be7dae16c8f278c3c72986aa50"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSnowman01Cap.dds",
+      "sha256": "cbb44452250bb2547b0c4801affe41371f459f380b9dc83223075b35340a642a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSnowman01Foot.dds",
+      "sha256": "02b9744bafcd4d385aa0de8362b3712140743deecb07c7114002aa1f9ce21941"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSnowman01Hand.dds",
+      "sha256": "69eae8494f1335d10ebfc0bbcd83c9f71f7c2f38ce56f9ae27935adfc8fa1359"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSnowman01Upper.dds",
+      "sha256": "57c174fbd9e0d2b0a4b3128325983e2a7f894b09d28f222e066e21f83a7c91b8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSpyCap.dds",
+      "sha256": "cddc0fd71d706dde03e8a900d4eec3a25ef4f4a6e3ffc92041ce7401acc952b8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSpyFoot.dds",
+      "sha256": "2499df359e22886a13c72086d8d387c12af734655090a3f0dc69044c3ca1aae0"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSpyHand.dds",
+      "sha256": "e08a9c393171005bfc29a5242ca08f2500c0b9f793860b81962b4ff82707492b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSpyUpper.dds",
+      "sha256": "336d61d22db925e294bab7a13691dd2ec7a5607cb7c045d96a84880ac754e2c8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSteelCap.dds",
+      "sha256": "96af7719b58d2841c8d170b592eddd87b7ad7563f9e617964cf6df8c5916679a"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSteelFoot.dds",
+      "sha256": "88cb440cdcf6bd079754f1945526fef2f04e741cddd80a39cd3e8dbfa0717446"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSteelHand.dds",
+      "sha256": "83c924210e10b08c459f64b66d864e63121e48d54adb5593afb3111aac97ae04"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloSteelUpper.dds",
+      "sha256": "0eae4bd7b1926a1fc8d6c7557c37ba422fd7eab5b3e7311834d3722e2ca17722"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloStreetSmartCap.dds",
+      "sha256": "4e9f2fc6f67a4c6d02f550231167fad5cac5c09107cf8b23c327a0e9e1c116b2"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloStreetSmartFoot.dds",
+      "sha256": "dc7034dc3c37972cd0ad2e42e3d8a3e625c95262c995312b8bce686c38e99649"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloStreetSmartHand.dds",
+      "sha256": "80b942a6af93e6fb5eee5350c62a872088f9e089202bd4ac3d33d00bf5899115"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloStreetSmartUpper.dds",
+      "sha256": "fee982749670ec08ade8cd969dba05d717382cfb02d3f4c5692509fa70efcf69"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloThailand01Cap.dds",
+      "sha256": "dd660a8c652c3c41a0ac0e53761356850231cc2f2feb960c7dbeae9c7ba5bc88"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloThailand01Foot.dds",
+      "sha256": "ba3e35a259125fedcaa2efe05695b67388c5db952830331ee740037cd5f2e247"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloThailand01Hand.dds",
+      "sha256": "8759081cabfaf3bebd2155a3e4113ef3181a2db04318a1edadbb4530d37b906d"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloThailand01Upper.dds",
+      "sha256": "a64272fb154fd4ea00f495e8bad9d906e1704e92833708f40a39f415d7675688"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloUniform02Cap.dds",
+      "sha256": "c9c6cb22b3dd4e96b10cb43c95fc260bd991a423030c8113032a526de0719530"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloUniform02Foot.dds",
+      "sha256": "8b03f5c536fab96bf32f3f2dec2e241169889def743e077913c0158b4c03d01b"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloUniform02Hand.dds",
+      "sha256": "294bcbd89afcbff8343ead3803926d81e3f07cf525f46171fbaeb7fef4bcc962"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloUniform02Upper.dds",
+      "sha256": "a2d94a7745efcef447d3f6c5e879624471e628fcca2bd7a976151f7f100b8ed6"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloVampire01Cap.dds",
+      "sha256": "963473b496a1caa145e8ec24da405c3191627830fcca5d6a069f47501c19ec76"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloVampire01Foot.dds",
+      "sha256": "3e1dca3e3046cee6690b734f1a9438ce3212987510f1cecc68f6071a05a0e47f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloVampire01Hand.dds",
+      "sha256": "f6ea09d1c49d38332771df14c0a167add9bbab077853e0a96f03078b1cfa6e99"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloVampire01Upper.dds",
+      "sha256": "f2066fc45888ef1688d96603ec81d4d140cdddc269125741b10e965cbed41dbe"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWarLordCap.dds",
+      "sha256": "509f0f853104fbf0c19ac35d8b113845576de9568b57147a5be847888e87f61e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWarLordFoot.dds",
+      "sha256": "8947ea96f4c78083b74d2bb89639a1b0f0cdc929fa5befbc35f489bf045b808f"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWarLordHand.dds",
+      "sha256": "5b55fdcc79b31b5a5f89a36202e0e04dcea6e7ba30fed3e8a1b4ef5f5f073b13"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWarLordUpper.dds",
+      "sha256": "caa99b490f56978ed24f29242e83445947dc4e6cb9156efa79544beb738fa827"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWed01Cap.dds",
+      "sha256": "aeb1cd0487f00a020a0513aa03f7014698b840c349ed5af64ae64388cdf01af8"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWed01Foot.dds",
+      "sha256": "ee59beffd2d81cfa23bbb7da05e4123b6c00ee4a6413b68bfd845d145c9af6ba"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWed01Hand.dds",
+      "sha256": "288fad7bbbc2070255b72aff06c4ad55a050a7be48b56524ced3e75d65a21e3c"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mCloWed01Upper.dds",
+      "sha256": "891412196b2cb95cde7ac72ea2319774b28b09653c3c6e9dc76c5e8b48dbf76e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mMajestyCap.dds",
+      "sha256": "274b83d42ba6371494fcb301941b782b776473d751a32e500cd447759d5357fd"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mMajestyFoot.dds",
+      "sha256": "8c18a490e3b4bd99a7327643b5944fb46309252a10289b4dc1e46b5bcb47bc29"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mMajestyHand.dds",
+      "sha256": "ee5c70c98ba5926d5c149361e2f5577d2de16c6357638bfe6b960fb79605b86e"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mMajestyUpper.dds",
+      "sha256": "2f3d8b4d66a63b2e9b0cbb4dd57ac48c4419af29902414d29d342d7c6d466ea2"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mNinja01Cap.dds",
+      "sha256": "137cac8c01d96b2f54ff7d82389348f577764a38d0b2882b94996d07a9dfccbb"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mNinja01Foot.dds",
+      "sha256": "752417cbd7fea557afb8acdb6c36b8a06db8bdf570e514685a760ae3498dc254"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mNinja01Hand.dds",
+      "sha256": "1b7167de821f818767009f8b43b679547e6e2c24bed3b8ba3847098f73d02662"
+    },
+    {
+      "path": "Client\\Model\\Texture\\Part_mNinja01Upper.dds",
+      "sha256": "a9eb99ac983948a2318cff91aca8cb1c498f9a22971c1d33ea6b31afabe50060"
+    }
+  ],
+  "resource_hashes": {
+    "Client\\defineItem.h": "d4539f11d5a75f4d1a5e1496682d3f0c38eac94a20a7fca2dc4e65d5fd6b0fa3",
+    "Client\\propItem.txt": "82068fdfafad3ac2862bcf2740f4bd1ba68a0c7842a2458f7df9d0d628c795cf",
+    "Client\\mdlDyna.inc": "cb4283470e64114618ca9aab96260fe31b91fea839ee6ff18d3b1383d08594ca",
+    "Client\\propPackItem.inc": "4283b65b2852b504e1a0a264ca0e806fae5260e43bb9f17641b5f55c1ee094eb",
+    "Server\\Resource\\defineItem.h": "d4539f11d5a75f4d1a5e1496682d3f0c38eac94a20a7fca2dc4e65d5fd6b0fa3",
+    "Server\\Resource\\propItem.txt": "82068fdfafad3ac2862bcf2740f4bd1ba68a0c7842a2458f7df9d0d628c795cf",
+    "Server\\Resource\\mdlDyna.inc": "cb4283470e64114618ca9aab96260fe31b91fea839ee6ff18d3b1383d08594ca",
+    "Server\\Resource\\propPackItem.inc": "4283b65b2852b504e1a0a264ca0e806fae5260e43bb9f17641b5f55c1ee094eb",
+    "Source\\resource\\defineItem.h": "d4539f11d5a75f4d1a5e1496682d3f0c38eac94a20a7fca2dc4e65d5fd6b0fa3",
+    "Source\\resource\\propItem.txt": "82068fdfafad3ac2862bcf2740f4bd1ba68a0c7842a2458f7df9d0d628c795cf",
+    "Source\\resource\\mdlDyna.inc": "cb4283470e64114618ca9aab96260fe31b91fea839ee6ff18d3b1383d08594ca",
+    "Source\\resource\\propPackItem.inc": "4283b65b2852b504e1a0a264ca0e806fae5260e43bb9f17641b5f55c1ee094eb"
+  },
+  "backup_root": "C:\\Users\\jenca\\FlyffOriginalV5\\Source\\docs\\integration\\backups\\fashion-v21-2026-12-03"
+}
