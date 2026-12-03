@@ -36,7 +36,6 @@
 #define	FREEPK_MODE			(DWORD)0x00001000	// CTRL키 누름 없이 pk가능
 #define	PVPCONFIRM_MODE		(DWORD)0x00002000	// PVP거절 상태
 #define	QUERYSETPLAYERNAME_MODE	(DWORD)0x00004000
-#define EQUIP_DENIAL_MODE (DWORD)0x00020000 // V15 privacy flag; clear keeps the V5 default allow.
 
 #define FRESH_MODE			(DWORD)0x10000000	// 처음 접속하는 케릭터냐
 #define NOTFRESH_MODE		(DWORD)0x20000000	// 얼굴 바꾸기에 필요

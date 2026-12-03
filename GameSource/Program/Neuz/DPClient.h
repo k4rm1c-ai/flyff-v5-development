@@ -215,7 +215,6 @@ public:
 	void	SendSfxID( OBJID idTarget, int idSfxHit, DWORD dwType, DWORD dwSkill = NULL_ID, int nMaxDmgCnt = 1 );
 	void	SendSetTarget( OBJID idTarget, BYTE bClear );
 	void SendQueryEquip( OBJID objid );
-	void SendQueryEquipSetting( BOOL allow );
 	void OnQueryEquip( OBJID objid, CAr& ar );
 	void	SendTeleSkill( OBJID objid, D3DXVECTOR3 vPos );
 		

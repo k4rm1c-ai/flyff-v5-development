@@ -63,15 +63,6 @@ void CWndOptionGame::OnInitialUpdate()
 	pWndButton[ 0 ]->SetGroup( TRUE );
 	pWndButton[ !(g_Option.m_bMessenger) ]->SetCheck( TRUE );
 	
-	// V15 equipment permission; the server owns the native mode bit.
-	pWndButton[0] = (CWndButton*)GetDlgItem( WIDC_RADIO12 );
-	pWndButton[1] = (CWndButton*)GetDlgItem( WIDC_RADIO13 );
-	if( pWndButton[0] && pWndButton[1] )
-	{
-		pWndButton[0]->SetGroup( TRUE );
-		pWndButton[g_pPlayer && g_pPlayer->IsMode( EQUIP_DENIAL_MODE ) ? 1 : 0]->SetCheck( TRUE );
-	}
-
 #ifdef __NPP_050308
 	pWndButton[ 0 ] = (CWndButton*)GetDlgItem( WIDC_AUTOPK_ON );
 	pWndButton[ 1 ] = (CWndButton*)GetDlgItem( WIDC_AUTOPK_OFF );
@@ -132,14 +123,6 @@ BOOL CWndOptionGame::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 { 
 	switch( nID )
 	{
-#ifdef __ONLINE
-	case WIDC_RADIO12:
-		g_DPlay.SendQueryEquipSetting( TRUE );
-		break;
-	case WIDC_RADIO13:
-		g_DPlay.SendQueryEquipSetting( FALSE );
-		break;
-#endif
 	case WIDC_RADIO1:
 		g_Option.m_bTrade = 1;
 		break;

@@ -88,7 +88,6 @@ CDPSrvr::CDPSrvr()
 /*________________________________________________________________________________*/
 	ON_MSG( PACKETTYPE_JOIN, &CDPSrvr::OnAddUser );
     ON_MSG(PACKETTYPE_QUERYEQUIP,&CDPSrvr::OnQueryEquip);
-    ON_MSG(PACKETTYPE_QUERYEQUIPSETTING,&CDPSrvr::OnQueryEquipSetting);
 	ON_MSG( PACKETTYPE_LEAVE, &CDPSrvr::OnRemoveUser );
 	ON_MSG( PACKETTYPE_REPLACE, &CDPSrvr::OnReplace );
 	ON_MSG( PACKETTYPE_SUMMONPLAYER, &CDPSrvr::OnSummonPlayer );
@@ -9973,21 +9972,8 @@ void CDPSrvr::OnQueryEquip(CAr& ar,DPID cache,DPID userId,LPBYTE,u_long)
         !EquipmentQueryInView(requester,target) ||
         (target->IsMode(TRANSPARENT_MODE) && requester->m_dwAuthorization<AUTH_GAMEMASTER))
     { requester->AddText("ERROR Equipment: player is not nearby or visible."); return; }
-    if (target->IsMode(EQUIP_DENIAL_MODE) && requester->m_dwAuthorization<AUTH_GAMEMASTER)
-    { requester->AddText("ERROR Equipment: this player does not allow equipment inspection."); return; }
     CMclAutoLock targetLock(target->m_AccessLock);
     requester->AddQueryEquip(target);
 }
 
-void CDPSrvr::OnQueryEquipSetting(CAr& ar,DPID cache,DPID userId,LPBYTE,u_long)
-{
-    BOOL allow; ar >> allow;
-    if (ar.IsOverrun() || ar.GetRemaining()!=0 || (allow!=FALSE && allow!=TRUE)) return;
-    CMclAutoLock lock(prj.m_AddRemoveLock);
-    CUser* requester=g_UserMng.GetUser(cache,userId);
-    if (!IsValidObj(requester)) return;
-    CMclAutoLock userLock(requester->m_AccessLock);
-    if (allow) requester->m_dwMode&=~EQUIP_DENIAL_MODE;
-    else requester->m_dwMode|=EQUIP_DENIAL_MODE;
-    g_UserMng.AddModifyMode(requester);
-}
+

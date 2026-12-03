@@ -12319,12 +12319,6 @@ void CDPClient::SendQueryEquip( OBJID objid )
 	ar << objid;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
-void CDPClient::SendQueryEquipSetting( BOOL allow )
-{
-	BEFORESENDSOLE( ar, PACKETTYPE_QUERYEQUIPSETTING, DPID_UNKNOWN );
-	ar << allow;
-	SEND( ar, this, DPID_SERVERPLAYER );
-}
 void CDPClient::OnQueryEquip( OBJID objid, CAr& ar )
 {
 	CItemElem equipment[MAX_HUMAN_PARTS];

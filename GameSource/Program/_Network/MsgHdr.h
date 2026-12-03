@@ -1142,5 +1142,4 @@ const BYTE DEL_PLAYER_ENEMY  = 0x01;		// 플레이어 적 제거
 
 // V15 equipment inspection, adapted to V5's BYTE snapshot dispatch.
 #define PACKETTYPE_QUERYEQUIP (DWORD)0xf000d009
-#define PACKETTYPE_QUERYEQUIPSETTING (DWORD)0xf000d00a
 #define SNAPSHOTTYPE_QUERYEQUIP (BYTE)0xac
