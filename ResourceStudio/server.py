@@ -8,6 +8,7 @@ import hashlib
 import os
 import re
 import sys
+from contextvars import ContextVar
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -18,7 +19,6 @@ WORK = workspace_profile.WORK
 AUTHORING = WORK / 'B230BabyPetFamilies' / 'AuthoringBaby'
 PETS = WORK / 'B231PetStudioCatalog' / 'catalog.json'
 DRAFTS = HERE / 'Drafts'
-REGISTRY = workspace_profile.CATALOG
 TOOLS = HERE.parent / 'Tools'
 sys.path.insert(0, str(TOOLS if TOOLS.is_dir() else WORK / 'Tools'))
 import legacy_resources as codec
@@ -40,14 +40,6 @@ INDEX = {name: [{'id': r['id'], 'line': r['line'], 'name': r['cells'][2].strip('
                 for r in rows.values()] for name, rows in ROWS.items()}
 SOURCE = WORK / 'B230BabyPetFamilies' / 'Source' / 'resource'
 OTHER_FILES = sorted(p.name for p in SOURCE.iterdir() if p.is_file() and p.name not in DOCS and p.name not in blocks.FILES)
-RUNTIME = workspace_profile.copied_runtime()
-FILES = [json.loads(line) for line in (REGISTRY / 'files.jsonl').read_text(encoding='utf-8').splitlines()]
-FILE_KEYS = {(row['side'], row['path']): row for row in FILES}
-REFS = [json.loads(line) for line in (REGISTRY / 'references.jsonl').read_text(encoding='utf-8').splitlines()]
-REF_BY_TARGET = {}
-for ref in REFS:
-    for match in ref['matches']:
-        REF_BY_TARGET.setdefault((ref['side'], match.casefold()), []).append(ref['source'])
 EXTRA = {}
 for name in blocks.FILES:
     try:
@@ -63,13 +55,39 @@ for name, doc in EXTRA.items():
     INDEX[name] = [{'id': key, 'line': r['line'], 'name': r.get('model_name', r.get('numeric_id', ''))} for key, r in ROWS[name].items()]
 SAFE = re.compile(r'[A-Za-z_][A-Za-z_0-9]*\Z')
 CURRENT_CACHE = {}
+ACTIVE_PROFILE = ContextVar('studio_profile', default='original')
+PROFILE_CACHE = {}
+
+
+def profile_data():
+    profile = ACTIVE_PROFILE.get()
+    if profile not in PROFILE_CACHE:
+        catalog, runtime = workspace_profile.selected(profile)
+        files = [json.loads(line) for line in (catalog / 'files.jsonl').read_text(encoding='utf-8').splitlines()]
+        refs = [json.loads(line) for line in (catalog / 'references.jsonl').read_text(encoding='utf-8').splitlines()]
+        targets = {}
+        for ref in refs:
+            for match in ref['matches']:
+                targets.setdefault((ref['side'], match.casefold()), []).append(ref['source'])
+        PROFILE_CACHE[profile] = (runtime, files, {(r['side'], r['path']): r for r in files}, targets)
+    return PROFILE_CACHE[profile]
+
+
+def require_copied_editor():
+    if ACTIVE_PROFILE.get() != 'copied':
+        raise ValueError('This editor is available for Copied QA only; select Copied QA explicitly')
+
+
+def profile_drafts():
+    profile = ACTIVE_PROFILE.get()
+    return DRAFTS if profile == 'copied' else DRAFTS / ('OriginalFinal' if profile == 'original' else 'LocalStaging')
 
 
 def generic_text_source(side, name):
     """Return catalog-pinned bytes for a non-specialized text resource."""
     if side not in ('client', 'server') or not isinstance(name, str):
         raise ValueError('Invalid resource side or path')
-    meta = FILE_KEYS.get((side, name))
+    meta = profile_data()[2].get((side, name))
     if (meta is None or meta.get('family') != 'text or config'
             or Path(name).suffix.lower() not in lossless_text_json.EXTENSIONS
             or Path(name).name.casefold() in lossless_text_json.SPECIALIZED
@@ -80,7 +98,7 @@ def generic_text_source(side, name):
     root = current_root(side).resolve()
     path = (root / name).resolve()
     if not path.is_relative_to(root):
-        raise ValueError('Resource path leaves copied runtime')
+        raise ValueError('Resource path leaves selected runtime')
     raw = path.read_bytes()
     if lossless_text_json.digest(raw).casefold() != meta['sha256'].casefold():
         raise ValueError('Resource changed since catalog snapshot')
@@ -88,9 +106,10 @@ def generic_text_source(side, name):
 
 
 def six_doc(side, name):
+    require_copied_editor()
     if side not in ('client', 'server') or name not in semantic_six.NAMES:
         raise ValueError('Unknown semantic resource')
-    meta = FILE_KEYS.get((side, name))
+    meta = profile_data()[2].get((side, name))
     if meta is None:
         raise ValueError('Resource is not in the current catalog')
     doc = semantic_six.inspect(name, side.capitalize())
@@ -102,7 +121,7 @@ def six_doc(side, name):
 def four_doc(side, name):
     if side not in ('client', 'server') or name not in semantic_four.NAMES:
         raise ValueError('Unknown semantic resource')
-    meta = FILE_KEYS.get((side, name))
+    meta = profile_data()[2].get((side, name))
     if meta is None:
         raise ValueError('Resource is not in the current catalog')
     raw = (current_root(side) / name).read_bytes()
@@ -127,7 +146,7 @@ def four_editable(name, rec, field):
 def current_root(side):
     if side not in ('client', 'server'):
         raise ValueError('Unknown resource side')
-    return RUNTIME / ('Client' if side == 'client' else 'Server/Resource')
+    return profile_data()[0] / ('Client' if side == 'client' else 'Server/Resource')
 
 
 def current_doc(side, table):
@@ -135,11 +154,11 @@ def current_doc(side, table):
         raise ValueError('No semantic editor for this file')
     path = current_root(side) / table
     raw = path.read_bytes()
-    meta = FILE_KEYS[(side, table)]
+    meta = profile_data()[2][(side, table)]
     digest = hashlib.sha256(raw).hexdigest()
     if digest.casefold() != meta['sha256'].casefold():
         raise ValueError('Current file changed since registry scan')
-    key = (side, table, digest)
+    key = (ACTIVE_PROFILE.get(), side, table, digest)
     if key not in CURRENT_CACHE:
         CURRENT_CACHE[key] = codec.parse(table, raw) if table in codec.TABLES else blocks.parse(table, raw)
     return CURRENT_CACHE[key]
@@ -176,6 +195,18 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_GET(self):
+        profile = self.headers.get('X-Studio-Profile', 'original')
+        try:
+            workspace_profile.selected(profile)
+        except (ValueError, RuntimeError) as exc:
+            return self.respond({'error': str(exc)}, 400)
+        token = ACTIVE_PROFILE.set(profile)
+        try:
+            self._do_GET()
+        finally:
+            ACTIVE_PROFILE.reset(token)
+
+    def _do_GET(self):
         uri = urlsplit(self.path)
         q = parse_qs(uri.query)
         if uri.path == '/':
@@ -229,9 +260,9 @@ class Handler(BaseHTTPRequestHandler):
         elif uri.path == '/api/server-db':
             package_dir = os.environ.get('FLYFF_RIOKA_DATABASE')
             package = Path(package_dir) if package_dir else None
-            self.respond(server_db_snapshot.snapshot(RUNTIME, package))
+            self.respond(server_db_snapshot.snapshot(profile_data()[0], package))
         elif uri.path == '/api/client-center':
-            self.respond(client_center.snapshot(RUNTIME))
+            self.respond(client_center.snapshot(profile_data()[0]))
         elif uri.path == '/api/source-center':
             try:
                 self.respond(source_center.index(q.get('q', [''])[0]))
@@ -243,7 +274,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self.respond({'error': str(exc)}, 404)
         elif uri.path == '/api/index':
-            self.respond({'tables': INDEX, 'other_files': OTHER_FILES, 'pets': PETS_DATA, 'source': str(AUTHORING), 'runtime': str(RUNTIME), 'registry_count': len(FILES), 'drafts': str(DRAFTS)})
+            runtime, files, _, _ = profile_data()
+            self.respond({'tables': INDEX, 'other_files': OTHER_FILES, 'pets': PETS_DATA, 'source': str(AUTHORING), 'runtime': str(runtime), 'profile': ACTIVE_PROFILE.get(), 'registry_count': len(files), 'drafts': str(profile_drafts())})
         elif uri.path == '/api/files':
             side = q.get('side', ['client'])[0]
             needle = q.get('q', [''])[0].casefold()
@@ -254,21 +286,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond({'error': 'Invalid paging', 'code': 'INVALID_PAGING'}, 400)
             if side not in ('client', 'server') or len(needle) > 200 or offset < 0 or not 1 <= limit <= 200:
                 return self.respond({'error': 'Invalid search', 'code': 'INVALID_SEARCH'}, 400)
-            matches = [r for r in FILES if r['side'] == side and needle in r['path'].casefold()]
+            matches = [r for r in profile_data()[1] if r['side'] == side and needle in r['path'].casefold()]
             end = offset + limit
             self.respond({'total': len(matches), 'offset': offset, 'limit': limit,
                           'next_offset': end if end < len(matches) else None,
                           'files': matches[offset:end]})
         elif uri.path == '/api/current-file':
             side, name = q.get('side', [''])[0], q.get('path', [''])[0]
-            meta = FILE_KEYS.get((side, name))
+            meta = profile_data()[2].get((side, name))
             if meta is None:
                 return self.respond({'error': 'Unknown registered file'}, 404)
             path = current_root(side) / Path(name)
             raw = path.read_bytes()
             if hashlib.sha256(raw).hexdigest().upper() != meta['sha256'].upper():
                 return self.respond({'error': 'Current file changed since catalog snapshot', 'metadata': meta}, 409)
-            info = {'metadata': meta, 'referenced_by': sorted(set(REF_BY_TARGET.get((side, name.casefold()), [])))[:100]}
+            info = {'metadata': meta, 'referenced_by': sorted(set(profile_data()[3].get((side, name.casefold()), [])))[:100]}
             if len(raw) > 8_000_000:
                 return self.respond({**info, 'kind': 'large', 'preview_hex': raw[:128].hex()})
             text_kind = meta['family'] in ('structured text', 'text or config', 'operational') and meta['extension'] not in ('.exe', '.dll', '.dmp', '.pdb', '.dat', '.asi')
@@ -284,6 +316,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.respond({**info, 'kind': 'asset', 'preview_hex': raw[:128].hex()})
         elif uri.path == '/api/linked-text':
+            if ACTIVE_PROFILE.get() != 'copied':
+                return self.respond({'error': 'Linked text editor is available for Copied QA only'}, 409)
             side = q.get('side', [''])[0]
             needle = q.get('q', [''])[0].casefold().strip()
             selected = q.get('id', [''])[0]
@@ -291,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond({'error': 'Invalid linked text request'}, 400)
             try:
                 for name in (linked_text_codec.TEXT_NAME, linked_text_codec.DEFINE_NAME):
-                    meta = FILE_KEYS.get((side, name))
+                    meta = profile_data()[2].get((side, name))
                     if meta is None:
                         raise ValueError(f'{name} is absent from the current catalog')
                     actual = linked_text_codec.digest(linked_text_codec.source_path(side.capitalize(), name).read_bytes())
@@ -366,7 +400,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond({'error': str(exc)}, 400)
         elif uri.path == '/api/asset-preview':
             side, name = q.get('side', [''])[0], q.get('path', [''])[0]
-            meta = FILE_KEYS.get((side, name))
+            meta = profile_data()[2].get((side, name))
             if meta is None or side not in ('client', 'server'):
                 return self.respond({'error': 'Unknown registered asset'}, 404)
             try:
@@ -444,6 +478,18 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': 'Not found'}, 404)
 
     def do_POST(self):
+        profile = self.headers.get('X-Studio-Profile', 'original')
+        try:
+            workspace_profile.selected(profile)
+        except (ValueError, RuntimeError) as exc:
+            return self.respond({'error': str(exc)}, 400)
+        token = ACTIVE_PROFILE.set(profile)
+        try:
+            self._do_POST()
+        finally:
+            ACTIVE_PROFILE.reset(token)
+
+    def _do_POST(self):
         if self.path == '/api/generic-text-draft':
             try:
                 length = int(self.headers.get('Content-Length', '0'))
@@ -469,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload = lossless_text_json.unpack(doc)
                 if payload == raw:
                     raise ValueError('No byte change to save')
-                dest_dir = DRAFTS / 'GenericText' / side
+                dest_dir = profile_drafts() / 'GenericText' / side
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 safe_name = re.sub(r'[^A-Za-z0-9_.-]', '_', name)
                 dest = dest_dir / f'{safe_name}.line{number}.{lossless_text_json.digest(payload)[:12]}.draft'
@@ -502,7 +548,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('No change to save')
                 payload = semantic_four.export(doc, original, [{'record': key, 'field': field,
                                                                 'value': value}])
-                dest_dir = DRAFTS / 'SemanticFour' / side
+                dest_dir = profile_drafts() / 'SemanticFour' / side
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 digest = hashlib.sha256(payload).hexdigest()
                 dest = dest_dir / f'{name}.{digest[:12]}.draft'
@@ -544,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Draft exceeds request limit')
                 data = json.loads(self.rfile.read(length))
                 side, name = data['side'], data['path']
-                meta = FILE_KEYS.get((side, name))
+                meta = profile_data()[2].get((side, name))
                 if meta is None:
                     raise ValueError('Unknown registered resource')
                 original = (current_root(side) / Path(name)).read_bytes()
@@ -562,9 +608,9 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Unknown draft type')
                 if len(payload) > 8_000_000:
                     raise ValueError('Draft exceeds 8 MB file limit')
-                DRAFTS.mkdir(exist_ok=True)
+                profile_drafts().mkdir(parents=True, exist_ok=True)
                 safe_name = re.sub(r'[^A-Za-z0-9_.-]', '_', Path(name).name)
-                dest = DRAFTS / f'{side}.{safe_name}.{hashlib.sha256(payload).hexdigest()[:12]}.draft'
+                dest = profile_drafts() / f'{side}.{safe_name}.{hashlib.sha256(payload).hexdigest()[:12]}.draft'
                 with dest.open('xb') as out:
                     out.write(payload)
                 self.respond({'saved': str(dest), 'source_sha256': digest,
@@ -599,9 +645,9 @@ class Handler(BaseHTTPRequestHandler):
                     bundle[table] = doc
                     blocks.validate_bundle(bundle, codec.numeric_definitions(current_root(side)))
                     payload = blocks.export(doc)
-                DRAFTS.mkdir(exist_ok=True)
+                profile_drafts().mkdir(parents=True, exist_ok=True)
                 name = f'{side}.{table}.{hashlib.sha256(payload).hexdigest()[:12]}.draft'
-                dest = DRAFTS / name
+                dest = profile_drafts() / name
                 with dest.open('xb') as out:
                     out.write(payload)
                 self.respond({'saved': str(dest), 'source_sha256': base['source_sha256'],

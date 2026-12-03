@@ -1,0 +1,66 @@
+{
+  "structured": {
+    "propItem.txt": "item table",
+    "propMover.txt": "monster and pet table",
+    "propSkill.txt": "skill table",
+    "propSkillAdd.csv": "skill level table",
+    "propPackItem.inc": "pack contents",
+    "mdlDyna.inc": "model mapping",
+    "resdata.inc": "window layout",
+    "defineItem.h": "item identifiers",
+    "defineObj.h": "object identifiers",
+    "Masquerade.prj": "resource project"
+  },
+  "image_extensions": [
+    ".bmp",
+    ".dds",
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".tga",
+    ".thm"
+  ],
+  "model_extensions": [
+    ".ani",
+    ".ase",
+    ".chr",
+    ".o3d"
+  ],
+  "world_extensions": [
+    ".dyo",
+    ".lnd",
+    ".rgn",
+    ".wld"
+  ],
+  "audio_extensions": [
+    ".bgm",
+    ".mp3",
+    ".ogg",
+    ".sfx",
+    ".wav"
+  ],
+  "text_extensions": [
+    ".csv",
+    ".h",
+    ".inc",
+    ".ini",
+    ".json",
+    ".prj",
+    ".txt"
+  ],
+  "operational_extensions": [
+    ".asi",
+    ".dat",
+    ".dll",
+    ".dmp",
+    ".exe",
+    ".fvs2",
+    ".jsonl",
+    ".log",
+    ".pdb"
+  ],
+  "unknown_editor": "hex preview and format investigation",
+  "pairing": "same relative path across selected Client and Server/Resource; unequal hashes are reported, not rewritten",
+  "provenance": "stage_hint requires exact hash match to pinned B222 or B229 copied candidate; staging and original final profiles have no stage hints",
+  "reference_limit": "explicit filename tokens in selected text resources only; extensionless model references require dedicated parsers"
+}

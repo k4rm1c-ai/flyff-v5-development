@@ -1,4 +1,4 @@
-"""Explicit, copied-workspace profile for the standalone Resource Studio tree."""
+"""Explicit resource roots for final, staging, and copied QA Studio profiles."""
 from __future__ import annotations
 
 import json
@@ -39,3 +39,45 @@ def copied_runtime() -> Path:
     if not (runtime / 'Client').is_dir() or not (runtime / 'Server' / 'Resource').is_dir():
         raise RuntimeError(f'Copied runtime folders are missing: {runtime}')
     return runtime
+
+
+def local_runtime() -> Path:
+    runtime = (REPAIR / 'Run').resolve()
+    if not runtime.is_relative_to(REPAIR) or runtime.name != 'Run' or not (runtime / 'Client').is_dir() or not (runtime / 'Server' / 'Resource').is_dir():
+        raise RuntimeError(f'Local staging resource folders are missing: {runtime}')
+    return runtime
+
+
+def original_runtime() -> Path:
+    configured = os.environ.get('FLYFF_ORIGINAL_ROOT', '').strip()
+    runtime = Path(configured).expanduser().resolve() if configured else (Path.home() / 'FlyffOriginalV5').resolve()
+    if not (runtime / 'Client').is_dir() or not (runtime / 'Server' / 'Resource').is_dir():
+        raise RuntimeError(f'Original final resource folders are missing: {runtime}')
+    return runtime
+
+
+def selected(profile: str) -> tuple[Path, Path]:
+    """Return the catalog and exact runtime for an explicit Studio profile."""
+    if profile == 'copied':
+        return CATALOG, copied_runtime()
+    if profile == 'original':
+        catalog = HERE / 'catalog_original'
+        summary = catalog / 'summary.json'
+        if not summary.is_file():
+            raise RuntimeError(f'Original final catalog is missing: {summary}')
+        runtime = original_runtime()
+        catalog_runtime = Path(json.loads(summary.read_text(encoding='utf-8'))['runtime']).resolve()
+        if catalog_runtime != runtime:
+            raise RuntimeError(f'Original final catalog targets a different runtime: {catalog_runtime}')
+        return catalog, runtime
+    if profile == 'local':
+        catalog = HERE / 'catalog_local'
+        summary = catalog / 'summary.json'
+        if not summary.is_file():
+            raise RuntimeError(f'Local staging catalog is missing: {summary}')
+        runtime = local_runtime()
+        catalog_runtime = Path(json.loads(summary.read_text(encoding='utf-8'))['runtime']).resolve()
+        if catalog_runtime != runtime:
+            raise RuntimeError(f'Local staging catalog targets a different runtime: {catalog_runtime}')
+        return catalog, runtime
+    raise ValueError(f'Unknown Studio profile: {profile}')

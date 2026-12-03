@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sys
+import argparse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -116,7 +117,7 @@ def build():
     for root in SIDES.values():
         if not root.is_dir():
             raise FileNotFoundError(root)
-    hints = stage_hints()
+    hints = stage_hints() if RUNTIME == WORK / "FullDbClone175" / "RuntimeBase" else {}
     rows = []
     basename = {side: collections.defaultdict(list) for side in SIDES}
     by_rel = {side: {} for side in SIDES}
@@ -209,8 +210,8 @@ def build():
         "text_extensions": sorted(TEXT),
         "operational_extensions": sorted(OPERATIONAL),
         "unknown_editor": "hex preview and format investigation",
-        "pairing": "same relative path across copied Client and Server/Resource; unequal hashes are reported, not rewritten",
-        "provenance": "stage_hint requires exact hash match to pinned B222 or B229 staged candidate; other files remain current-runtime origin unknown",
+        "pairing": "same relative path across selected Client and Server/Resource; unequal hashes are reported, not rewritten",
+        "provenance": "stage_hint requires exact hash match to pinned B222 or B229 copied candidate; staging and original final profiles have no stage hints",
         "reference_limit": "explicit filename tokens in selected text resources only; extensionless model references require dedicated parsers",
     }
     (OUT / "format_registry.json").write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
@@ -218,4 +219,17 @@ def build():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Build hash-only Studio catalog for an explicit runtime profile")
+    parser.add_argument("--profile", choices=("copied", "local", "original"), default="copied")
+    args = parser.parse_args()
+    if args.profile == "local":
+        RUNTIME = workspace_profile.local_runtime()
+        SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
+        OUT = HERE.parent / "catalog_local"
+        OUT.mkdir(exist_ok=True)
+    elif args.profile == "original":
+        RUNTIME = workspace_profile.original_runtime()
+        SIDES = {"client": RUNTIME / "Client", "server": RUNTIME / "Server" / "Resource"}
+        OUT = HERE.parent / "catalog_original"
+        OUT.mkdir(exist_ok=True)
     build()

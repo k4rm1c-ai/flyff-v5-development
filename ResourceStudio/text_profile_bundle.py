@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 EXTENSIONS = {'.inc', '.txt', '.csv', '.h', '.prj', '.json'}
-EXCLUDE_NAMES = {'error.txt', 'disconnectlog.txt'}
+EXCLUDE_NAMES = {'error.txt', 'disconnectlog.txt', 'connect.txt'}
 SIDES = {'client': Path('Client'), 'server': Path('Server/Resource')}
 
 
