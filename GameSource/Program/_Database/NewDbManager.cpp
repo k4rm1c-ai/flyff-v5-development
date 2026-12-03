@@ -721,7 +721,7 @@ void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappe
 			
 			CountStr	= 0;
 			int IndexItem		= 0;
-			char Inven[8024]	= { 0, };
+			char Inven[32768]	= { 0, };
 			qry->GetStr( "m_Inventory", Inven );
 			VERIFYSTRING( Inven, mover.m_szName );
 			while( '$' != Inven[CountStr] )
@@ -1209,7 +1209,7 @@ for( i = 0 ; i < 3 ; ++i )
 
 			int CountStr	= 0;
 			int IndexItem	= 0;
-			char Inven[6000]	= { 0, };
+			char Inven[32768]	= { 0, };
 			qry->GetStr("m_Inventory", Inven);
 			VERIFYSTRING( Inven, lpDbOverlappedPlus->AccountInfo.szPlayer );	// if false, return
 			while('$' != Inven[CountStr])
@@ -2063,7 +2063,7 @@ for( i = 0 ; i < (MAX_JOB_SKILL + MAX_EXPERT_SKILL) ; i++)
 		strncat( QuestCnt, sPerQuest, sizeof(sPerQuest) );
 	}
 	strcat( QuestCnt, NullStr );
-	char Inven[6000] = {0,};
+	char Inven[32768] = {0,};
 	char m_apIndex[500] = {0,};
 	char sadwObjIndex[512]	= { 0, };
 	
@@ -7396,7 +7396,7 @@ BOOL CDbManager::SN( void )
 		// m_Inventory
 		int CountStr	= 0;
 		DWORD IndexItem	= 0;
-		char Inven[6000]	= { 0, };
+		char Inven[32768]	= { 0, };
 
 		pQueryChar->GetStr("m_Inventory", Inven);
 		int len		= strlen( Inven );
@@ -8130,7 +8130,7 @@ BOOL CDbManager::ConvItem( void )
 		
 		if( f )
 		{
-			char InvenSave[6000]	= { 0, };
+			char InvenSave[32768]	= { 0, };
 			for( int ch = 0; ch < pMover->m_Inventory.m_dwItemMax; ch++ )	// 0-504
 			{	
 				char OneItem[512]	= { 0, };

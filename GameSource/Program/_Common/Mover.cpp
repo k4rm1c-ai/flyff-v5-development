@@ -1895,7 +1895,9 @@ void CMover::UpdateItem( CHAR cType, BYTE nId, CHAR cParam, DWORD dwValue )
 			case UI_PIERCING_SIZE:
 				if( cType == ITYPE_ITEM )
 				{
-					( (CItemElem*)pItemBase )->m_piercingInfo.nPiercedSize++;
+					CItemElem* socketItem = (CItemElem*)pItemBase;
+					if( socketItem->m_piercingInfo.nPiercedSize < 0 || socketItem->m_piercingInfo.nPiercedSize >= MAX_PIERCING ) return;
+					socketItem->m_piercingInfo.nPiercedSize++;
 				}
 				else
 				{
@@ -1906,7 +1908,9 @@ void CMover::UpdateItem( CHAR cType, BYTE nId, CHAR cParam, DWORD dwValue )
 				if( cType == ITYPE_ITEM )
 				{
 					WORD wIndex	= LOWORD( dwValue ), wItemId	= HIWORD( dwValue );
-					( (CItemElem*)pItemBase )->m_piercingInfo.adwItemId[wIndex]	= wItemId;
+					CItemElem* socketItem = (CItemElem*)pItemBase;
+					if( wIndex >= MAX_PIERCING || wIndex >= socketItem->m_piercingInfo.nPiercedSize ) return;
+					socketItem->m_piercingInfo.adwItemId[wIndex] = wItemId;
 				}
 				else
 				{
@@ -4442,6 +4446,18 @@ int CMover::DoDie( CCtrl *pAttackCtrl, DWORD dwMsg )
 		return 0;
 	}
 
+	if( IsPlayer() )
+	{
+		CUser* user = (CUser*)this;
+		CWorld* world = GetWorld();
+		if( world )
+		{
+			const D3DXVECTOR3 pos = GetPos();
+			ExpBoxDeath170::Site site = { world->GetID(), 0, pos.x, pos.y, pos.z };
+			ExpBoxDeath170::Begin(user->m_expDeath, user->m_idPlayer, site);
+		}
+	}
+
 	// 클라이언트는 이쪽으로 오지 않음.
 	BOOL	bBehavior = FALSE;
 	CMover *pAttacker = NULL;
@@ -6762,6 +6778,10 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	if( IsNPC() )	
 		return 0.0f;
 
+	CUser* expUser = IsPlayer() ? (CUser*)this : NULL;
+	const uint64_t expBefore = m_nExp1 >= 0 ? (uint64_t)m_nExp1 : 0;
+	const uint64_t deathGeneration = expUser ? expUser->m_expDeath.generation : 0;
+
 	float fRate = 0.1f, fDecExp = 0.0f;
 	BOOL  bPxpClear = FALSE, bLvDown = FALSE;
 	int nLevel	= GetLevel();
@@ -6774,8 +6794,10 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	else					{ fRate	= 0.3f; fDecExp = 0.03f; bPxpClear = TRUE ; bLvDown = TRUE;  }
 
 	if( m_bLastPK )		// 무조건 경험치 안깍는다...
+	{
+		if( expUser ) ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore);
 		return fRate;
-
+	}
 
 	if( fDecExp )
 	{
@@ -6824,6 +6846,11 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 		}
 	}
 	
+	if( expUser )
+	{
+		const uint64_t expAfter = m_nExp1 >= 0 ? (uint64_t)m_nExp1 : 0;
+		ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter);
+	}
 	return fRate;	// 부활할때 얼마의 HP를 회복할꺼냐.
 }
 

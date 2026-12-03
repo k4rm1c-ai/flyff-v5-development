@@ -6,7 +6,11 @@
 #define	MAX_OBJARRAY	8
 #define	MAX_QUICKSLOT	21
 #define	MAX_EQUIPMENT	18
-#define	MAX_INVENTORY	42 // 60 //42
+#ifdef __INVENTORY_88_SLOTS
+#define MAX_INVENTORY 88
+#else
+#define MAX_INVENTORY 42
+#endif
 #define MAX_GUILDBANK	42
 #define	MAX_BANK	42
 #define	MAX_REPAIR	16

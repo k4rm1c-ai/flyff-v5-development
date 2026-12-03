@@ -45,7 +45,11 @@ public:
 };
 
 #ifdef __PIERCING_SM_TIME
-#define	MAX_PIERCING	4
+#ifdef __SOCKET_V2_LAYOUT
+#define MAX_PIERCING 8
+#else
+#define MAX_PIERCING 4
+#endif
 typedef	struct	_PIERCINGINFO
 {
 	int		nPiercedSize;

@@ -3,6 +3,7 @@
 #include "CharacterQueryText.h"
 #include "defineObj.h"
 #include "dbmanager.h"
+#include "SocketPersistence129.h"
 #include "dploginsrvr.h"
 #include "dpcoresrvr.h"
 #include "dpdatabasesrvr.h"
@@ -1055,6 +1056,9 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
     { CMclAutoLock dirtyLock(m_csSavePlayerset); dirty=!m_savePlayerset.empty(); }
     if(!saveIdle.IsIdle() || dirty)
     { WriteLog("Join: save queue not drained for player %u; retry",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
+    SocketPersistence129::JoinSnapshotLock socketSnapshot;
+    if (!socketSnapshot.IsHeld())
+    { WriteLog("Join: socket snapshot lock failed for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
     CQuery expStateQuery;
     if(!expStateQuery.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,DB_ADMIN_PASS_CHARACTER01))
     { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
@@ -1353,6 +1357,23 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 			GetBank( pMover, qry, lpDbOverlappedPlus, nSlot );
 #endif // __S0105_ACCOUNT_CACHE
 			CHECK_JOIN_LOAD();
+            if (!SocketPersistence129::Load(pMover->m_Inventory,pMover->m_idPlayer,0,0)) lpDbOverlappedPlus->bLoadFailed=TRUE;
+#ifdef __S0105_ACCOUNT_CACHE
+            for (int socketBank=0;socketBank<3;++socketBank)
+                if (AccountCache->m_idPlayerBank[socketBank] &&
+                    !SocketPersistence129::Load(AccountCache->m_Bank[socketBank],AccountCache->m_idPlayerBank[socketBank],1,(BYTE)socketBank))
+                    lpDbOverlappedPlus->bLoadFailed=TRUE;
+#else
+#ifdef __SSVRBANK
+            for (int socketBank=0;socketBank<3;++socketBank)
+                if (pMover->m_idPlayerBank[socketBank] &&
+                    !SocketPersistence129::Load(pMover->m_Bank[socketBank],pMover->m_idPlayerBank[socketBank],1,(BYTE)socketBank))
+                    lpDbOverlappedPlus->bLoadFailed=TRUE;
+#else
+            if (!SocketPersistence129::Load(pMover->m_Bank,pMover->m_idPlayer,1,0)) lpDbOverlappedPlus->bLoadFailed=TRUE;
+#endif
+#endif
+            CHECK_JOIN_LOAD();
 			GetEquipment( pMover, qry, lpDbOverlappedPlus );
 			CHECK_JOIN_LOAD();
 			GetTaskBar( pMover, qry, lpDbOverlappedPlus );
@@ -1681,7 +1702,7 @@ BOOL CDbManager::BuildPlayerSave(CMover* pMover, PLAYER_SAVE_JOB& job, char* szQ
 	}
 	if (!AppendSaveText(QuestCnt, NullStr)) return FALSE;
 #endif // __V050322_CACHEQUEST
-	char Inven[12000] = {0,};
+	char Inven[32768] = {0,};
 	char m_apIndex[500] = {0,};
 	char sadwObjIndex[512]	= { 0, };
 	int ch = 0;
@@ -2334,6 +2355,21 @@ BOOL CDbManager::BuildPlayerSave(CMover* pMover, PLAYER_SAVE_JOB& job, char* szQ
 	}
 #endif // __SSVRBANK
 #endif // __S0105_ACCOUNT_CACHE
+    if (!SocketPersistence129::Append(job,pMover->m_Inventory,pMover->m_idPlayer,0,0)) return FALSE;
+#ifdef __S0105_ACCOUNT_CACHE
+    for (int socketBank=0;socketBank<3;++socketBank)
+        if (AccountCache->m_idPlayerBank[socketBank] &&
+            !SocketPersistence129::Append(job,AccountCache->m_Bank[socketBank],AccountCache->m_idPlayerBank[socketBank],1,(BYTE)socketBank)) return FALSE;
+#else
+#ifdef __SSVRBANK
+    for (int socketBank=0;socketBank<3;++socketBank)
+        if (pMover->m_idPlayerBank[socketBank] &&
+            !SocketPersistence129::Append(job,pMover->m_Bank[socketBank],pMover->m_idPlayerBank[socketBank],1,(BYTE)socketBank)) return FALSE;
+#else
+    if (!SocketPersistence129::Append(job,pMover->m_Bank,pMover->m_idPlayer,1,0)) return FALSE;
+#endif
+#endif
+    if (job.statements.size()>SaveJournal::MAX_STATEMENTS) return FALSE;
     map<DWORD, ExpBox125::Tag>::const_iterator tagged = m_pendingExpBoxTags.find(pMover->m_idPlayer);
     if (tagged != m_pendingExpBoxTags.end())
     {
@@ -3447,6 +3483,7 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 {
     CQueryTransaction transaction(query);
     if (!transaction.IsActive()) return SAVE_RETRY;
+    if (!SocketPersistence129::AcquireLock(query, "Transaction")) return SAVE_RETRY;
 #if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
     char activeSaveDatabase[256] = {0};
     if (!query.Exec("SELECT CAST(DB_NAME() AS varchar(128)) AS ActiveDatabase") ||

@@ -427,7 +427,7 @@ for( i = 0 ; i < 3 ; ++i )
 void CDbManager::GetInventory( CMover* pMover, CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
 #if defined(__S0709) && defined(__XCLOAK614) && defined(__UPGRADEBASE) && defined(__S1201_NEW_SM_CODE) && defined(__VOPTEQUIP)
-	char items[12000], indexes[512], objects[512];
+	char items[32768], indexes[512], objects[512];
 	if(!qry->GetBoundedStr("m_Inventory",items,sizeof(items))||
 		!qry->GetBoundedStr("m_apIndex",indexes,sizeof(indexes))||
 		!qry->GetBoundedStr("m_dwObjIndex",objects,sizeof(objects))||
@@ -718,7 +718,7 @@ void CDbManager::GetInventoryForList(CMover* pMover,CQuery* qry,LPDB_OVERLAPPED_
 {
 #if defined(__S0709) && defined(__XCLOAK614) && defined(__UPGRADEBASE) && defined(__S1201_NEW_SM_CODE) && defined(__VOPTEQUIP)
 	// S2 preview historically reads only items and forward indices. Do not require a new SQL column.
-	char items[12000],indexes[512];
+	char items[32768],indexes[512];
 	if(!qry->GetBoundedStr("m_Inventory",items,sizeof(items))||!qry->GetBoundedStr("m_apIndex",indexes,sizeof(indexes))||
 		!RestoreContainerText(pMover->m_Inventory,items,indexes,NULL)) request->bLoadFailed=TRUE;
 #else

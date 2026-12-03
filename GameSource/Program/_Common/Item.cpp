@@ -510,32 +510,10 @@ void CItem::RenderName( LPDIRECT3DDEVICE9 pd3dDevice, CD3DFont* pFont, DWORD dwC
 }
 
 #ifdef __PIERCING_SM_TIME
+#include "SocketEffects173.h"
 void CItemElem::GetPiercingAvail( PPIERCINGAVAIL pPiercingAvail )
 {
-	int i = 0;
-for( i = 0; i < m_piercingInfo.nPiercedSize; i++ )
-	{
-		PPIERCINGAVAIL ptr	= CPiercingAvail::GetInstance()->GetPiercingAvail( m_piercingInfo.adwItemId[i] );
-		if( ptr )
-		{
-			int j = 0;
-	for( j = 0; j < ptr->nSize; j++ )
-			{
-				int nFind	= -1;
-				for( int k = 0; k < pPiercingAvail->nSize; k++ )
-				{
-					if(  pPiercingAvail->anDstParam[k] == ptr->anDstParam[j] )
-					{
-						nFind	= k;
-						break;
-					}
-				}
-				if( nFind < 0 )
-					nFind	= pPiercingAvail->nSize++;
-				pPiercingAvail->anDstParam[nFind]		= ptr->anDstParam[j];
-				pPiercingAvail->anAdjParam[nFind]		+= ptr->anAdjParam[j];
-			}
-		}
-	}
+    if( !pPiercingAvail ) return;
+    SocketEffects173::Accumulate( m_piercingInfo, *pPiercingAvail );
 }
 #endif	// __PIERCING_SM_TIME

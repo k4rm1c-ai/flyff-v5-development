@@ -39,7 +39,11 @@ DWORD	OBJID;
 #define ITYPE_CARD      1
 #define ITYPE_CUBE      2 
 
-#define	MAX_INVENTORY	42
+#ifdef __INVENTORY_88_SLOTS
+#define MAX_INVENTORY 88
+#else
+#define MAX_INVENTORY 42
+#endif
 
 enum {
 	METHOD_NONE, METHOD_EXCLUDE_ITEM
@@ -129,7 +133,11 @@ public:
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 #ifdef __PIERCING_SM_TIME
-#define	MAX_PIERCING	4
+#ifdef __SOCKET_V2_LAYOUT
+#define MAX_PIERCING 8
+#else
+#define MAX_PIERCING 4
+#endif
 typedef	struct	_PIERCINGINFO
 {
 	int		nPiercedSize;
