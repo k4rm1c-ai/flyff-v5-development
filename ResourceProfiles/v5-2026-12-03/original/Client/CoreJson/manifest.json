@@ -1,24 +1,24 @@
 {
   "runtime_schema_version": 1,
   "scope": "Isolated typed runtime prototype; full source text remains in lossless authoring JSON. No engine deployment.",
-  "macro_snapshot_sha256": "3faeeac80626c0d48c5e948de69a61614b54c02cd106fbe7ce625648d027ba20",
+  "macro_snapshot_sha256": "ef63160374ff44c3787f2fcad10d60d341224a38c00dd550aafe7c83217d8918",
   "schema_sha256": "f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a",
   "tables": {
     "propItem.txt": {
       "file": "propItem.txt.runtime.json",
-      "records": 3818,
+      "records": 3948,
       "numeric_fields": 159,
-      "bytes": 14689163,
-      "sha256": "4f73194225f698d4849b023f389b3aae3ac6c294521540d3cdff83f7cb136c2c",
+      "bytes": 15202463,
+      "sha256": "294433413f2989db4ad34ce891a99d155bac05eb0ec5fdea8f27118b95d58544",
       "schema_summary": {
-        "records": 3818,
-        "mapped_cells": 660514,
+        "records": 3948,
+        "mapped_cells": 683004,
         "extra_whitespace_cells": 24,
         "kinds": {
-          "symbol": 39250,
-          "legacy_string_group": 53452,
-          "integer": 90070,
-          "sentinel": 476985,
+          "symbol": 40310,
+          "legacy_string_group": 55272,
+          "integer": 92603,
+          "sentinel": 494062,
           "decimal_text": 757
         }
       }

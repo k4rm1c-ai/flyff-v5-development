@@ -5,7 +5,7 @@ namespace FlyffResourceContract {
 struct EditField { const char* property; bool positive; };
 struct Table { const char* name; const char* file; const char* source_sha; const char* immutable_sha; size_t rows; size_t numeric_fields; const unsigned char* masks; const EditField* edits; size_t edit_count; };
 inline constexpr const char* SchemaSha="f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a";
-inline constexpr const char* MacroSha="3faeeac80626c0d48c5e948de69a61614b54c02cd106fbe7ce625648d027ba20";
+inline constexpr const char* MacroSha="ef63160374ff44c3787f2fcad10d60d341224a38c00dd550aafe7c83217d8918";
 inline constexpr unsigned char Masks0[] = {
  1,1,1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
  3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
@@ -63,7 +63,9 @@ inline constexpr unsigned char Masks1[] = {
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
- 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+ 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+ 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+ 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
 };
 inline constexpr EditField Edits1[] = {{"dwCost",false},{"dwItemLV",false},{"dwPackMax",true}};
 inline constexpr unsigned char Masks2[] = {
@@ -102,7 +104,7 @@ inline constexpr unsigned char Masks3[] = {
 };
 inline constexpr Table Tables[] = {
  {"propMover.txt","propMover.txt.runtime.json","d1d175c309b6fbae5fbdfd744cb4f921b340bdb22b0b1f00ed2195934c1ef112","3d0afaf4642229fe4f4067a78b0181b8f84d8031059fe65b79ab19af0647c876",467,81,Masks0,Edits0,2},
- {"propItem.txt","propItem.txt.runtime.json","f04044cb6ee0bdff621fe50f7424ecde88dd3cf8cf51bf13359c82eaa48d5541","ab8f5db15b7ff232504d948a3d7cf31b1d039ea846187838da75e18b336e7f9a",3818,159,Masks1,Edits1,3},
+ {"propItem.txt","propItem.txt.runtime.json","697235a9c3034ebb511c5df7db26ffbf84358190899f79eb2a5cfa02aa535de5","0660215456c859f21a0a2358f31e19e452e427506630702d17b90e2c3b9d1acc",3948,159,Masks1,Edits1,3},
  {"propSkill.txt","propSkill.txt.runtime.json","94266212ef0805d83643cbe8156fc923f1e9a8f3b63123bc9a378425200c0221","5b0504e2c2fd20513173a4b0e1b13bd74c06d8ded51ac1dda4db01b69e7d7fa6",157,159,Masks2,nullptr,0},
  {"propSkillAdd.csv","propSkillAdd.csv.runtime.json","5a38a91b3075b5bb6d194c49bb9b43a0374c2458fdb5713def3b9e1dba2ed87f","1648916ca5744836dfd70e8d024e2c88a08eb589568f8deef82df40347e30aab",2176,31,Masks3,nullptr,0}
 };

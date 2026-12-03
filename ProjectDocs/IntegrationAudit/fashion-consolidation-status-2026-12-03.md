@@ -1,0 +1,9 @@
+# Fashion transfer status — 2026-12-03
+
+The canonical game folder is `C:\Users\jenca\FlyffOriginalV5`. The pre-existing 32 boxes for v5 and sampled V15/V21 sets remain installed. This consolidation added 67 complete V21 male/female sex/family groups (432 clothing parts and 108 boxes) and 53 V15-only groups (212 clothing parts and 53 boxes). The origin suffix appears on boxes only. Original item names have no origin suffix. Installed box IDs are 31000–31192.
+
+The V21 imports preserved 1,257 exact donor assets in total; the V15 import preserved 644 exact donor icon/model/material assets. All three resource sides contain 3,948 typed item rows. The paired CoreJson bundle and source pins were regenerated. Native Neuz and WorldServer fixtures each loaded 6,748 total rows; their numeric snapshots matched across all four tables. Neuz, WorldServer, CoreServer and DatabaseServer Release Win32 builds passed and the built executables were installed into Original with backups and hash verification. No Original game server or client was launched for gameplay QA.
+
+Remaining donor-complete four-part content: 35 sex/family groups are not installed. The V21 source lacks usable prop rows for 34 groups. The V15 Darkfrey female group lacks model texture `0131.dds`. No substitute art or invented item properties were used. The per-group audit is in `fashion-v15-v21-catalog-2026-12-03.json`; the final 26 V21 groups are in `fashion-v21-extra-2026-12-03.json`. Installed sets still need in-game box opening, equipping, second-client appearance, logout/re-entry, and save persistence checks.
+
+Build and recovery evidence: `combined-v15-build-20261203`, `combined-v21-extra-build-20261203`, `backups/fashion-v15-2026-12-03`, `backups/fashion-v15-corejson-2026-12-03`, `backups/combined-v15-binaries-2026-12-03`, `backups/fashion-v21-extra-2026-12-03`, `backups/fashion-v21-extra-corejson-2026-12-03`, and `backups/combined-v21-extra-binaries-2026-12-03`.
