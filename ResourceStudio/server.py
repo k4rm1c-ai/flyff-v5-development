@@ -31,6 +31,7 @@ import legacy_resources as codec
 import legacy_blocks as blocks
 import resource_help as help_docs
 import server_db_snapshot
+import server_control
 import database_health
 import source_center
 import source_symbol_index
@@ -97,7 +98,8 @@ def profile_data():
         targets = {}
         for ref in refs:
             for match in ref['matches']:
-                targets.setdefault((ref['side'], match.casefold()), []).append(ref['source'])
+                targets.setdefault((ref.get('match_side', ref['side']), match.casefold()), []).append(
+                    f"{ref['side']}:{ref['source']}")
         PROFILE_CACHE[profile] = (runtime, files, {(r['side'], r['path']): r for r in files}, targets)
     return PROFILE_CACHE[profile]
 
@@ -366,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
         elif uri.path in ('/server-db', '/server-center', '/database-center'):
-            data = (HERE / 'server-db.html').read_bytes()
+            data = (HERE / ('server-control.html' if uri.path == '/server-center' else 'server-db.html')).read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(data)))
@@ -387,6 +389,11 @@ class Handler(BaseHTTPRequestHandler):
             package_dir = os.environ.get('FLYFF_RIOKA_DATABASE')
             package = Path(package_dir) if package_dir else None
             self.respond(server_db_snapshot.snapshot(profile_data()[0], package))
+        elif uri.path == '/api/server-control':
+            try:
+                self.respond(server_control.status(workspace_profile.original_runtime()))
+            except (ValueError, OSError, subprocess.SubprocessError) as exc:
+                self.respond({'error': str(exc)}, 503)
         elif uri.path == '/api/database-health':
             try:
                 self.respond(database_health.snapshot(workspace_profile.original_runtime()))
@@ -768,6 +775,28 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path in ('/api/server-control/preview', '/api/server-control/execute'):
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final for server controls.')
+                origin = self.headers.get('Origin', '')
+                expected = 'http://' + self.headers.get('Host', '')
+                if origin != expected or not expected.startswith('http://127.0.0.1:'):
+                    raise ValueError('Server action must come from this local Studio page.')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 512:
+                    raise ValueError('Invalid action request size.')
+                data = json.loads(self.rfile.read(length))
+                action = data['action']
+                if self.path.endswith('/preview'):
+                    self.respond(server_control.preview(action, workspace_profile.original_runtime()))
+                else:
+                    if data.get('confirm') != action.upper() or not isinstance(data.get('token'), str):
+                        raise ValueError('Explicit action confirmation required.')
+                    self.respond(server_control.execute(action, data['token'], workspace_profile.original_runtime()))
+            except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path == '/api/original-text-draft':
             try:
                 if ACTIVE_PROFILE.get() != 'original':

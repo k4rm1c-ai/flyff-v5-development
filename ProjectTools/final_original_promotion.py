@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from collections import Counter
@@ -39,6 +40,14 @@ LFS_SUFFIXES = {".dds", ".tga", ".bmp", ".png", ".jpg", ".jpeg", ".gif",
                 ".o3d", ".ani", ".lnd", ".sfx", ".wav", ".mp3", ".ogg",
                 ".zip", ".rar", ".7z", ".exe", ".dll", ".lib"}
 LFS_SIZE = 5 * 1024 * 1024
+AUDIT_TEXT_SUFFIXES = {".txt", ".sql", ".ps1", ".py", ".cpp", ".h", ".hpp",
+                       ".json", ".jsonl", ".xml", ".cs", ".js", ".html", ".md",
+                       ".bat", ".cmd", ".ini", ".cfg", ".config"}
+AUDIT_RULES = {
+    "private_key": re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", re.I),
+    "sql_password": re.compile(rb"(?i)(?:password|pwd)\s*[:=]\s*\S{4,}"),
+    "token_assignment": re.compile(rb"(?i)(?:api[_-]?key|access[_-]?token|secret[_-]?key)\s*[:=]\s*\S{8,}"),
+}
 
 
 def sha256(path: Path) -> str:
@@ -127,6 +136,26 @@ def summary(doc: dict) -> dict:
             "excluded_by_reason": dict(Counter(row["reason"] for row in doc["excluded"]))}
 
 
+def secret_audit(doc: dict, original: Path) -> dict:
+    """Report only manifest paths and hit counts; never display matched values."""
+    hits = []
+    skipped = 0
+    for row in doc["files"]:
+        rel = row["source"]
+        if Path(rel).suffix.casefold() not in AUDIT_TEXT_SUFFIXES:
+            continue
+        path = checked_path(original, rel)
+        if path.stat().st_size > 8 * 1024 * 1024:
+            skipped += 1
+            continue
+        raw = path.read_bytes()
+        counts = {kind: len(regex.findall(raw)) for kind, regex in AUDIT_RULES.items()}
+        if any(counts.values()):
+            hits.append({"path": rel, "counts": {key: value for key, value in counts.items() if value}})
+    return {"files_with_possible_secrets": len(hits), "skipped_large_text_files": skipped,
+            "paths": hits, "note": "Potential matches need manual review; values are never printed."}
+
+
 def checked_path(root: Path, relative: str) -> Path:
     path = (root / Path(*PurePosixPath(relative).parts)).resolve()
     if not path.is_relative_to(root.resolve()):
@@ -208,7 +237,7 @@ def check_lfs(doc: dict, repo: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "manifest", "verify", "sync", "restore", "lfs-plan"))
+    parser.add_argument("command", choices=("plan", "manifest", "verify", "sync", "restore", "lfs-plan", "secret-audit"))
     parser.add_argument("--original", type=Path, default=DEFAULT_ORIGINAL)
     parser.add_argument("--repo", type=Path, default=DEFAULT_REPO)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
@@ -217,6 +246,9 @@ def main() -> None:
     parser.add_argument("--execute", action="store_true", help="Actually copy; otherwise report a dry run")
     parser.add_argument("--replace", action="store_true", help="Permit overwriting a different file")
     args = parser.parse_args()
+    if args.command == "secret-audit":
+        print(json.dumps(secret_audit(enumerate_tree(args.original, with_hash=False), args.original)))
+        return
     if args.command in ("plan", "manifest"):
         doc = enumerate_tree(args.original, with_hash=args.command == "manifest")
         if args.command == "manifest":

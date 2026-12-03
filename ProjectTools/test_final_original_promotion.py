@@ -26,6 +26,23 @@ def test_complete_original_layout_roundtrip():
         assert not promotion.verify(doc, restored, 'restored')['failed']
 
 
+def test_secret_audit_returns_paths_only():
+    with TemporaryDirectory() as temporary:
+        base = Path(temporary)
+        for part in promotion.PARTS:
+            (base / part).mkdir()
+        for name in promotion.ROOT_FILES:
+            (base / name).write_text(name, encoding='utf-8')
+        sample = base / 'Tools' / 'sample.txt'
+        sample.write_text('password=sample_value_123\n', encoding='utf-8')
+        document = promotion.enumerate_tree(base, False)
+        report = promotion.secret_audit(document, base)
+        assert report['files_with_possible_secrets'] == 1
+        assert report['paths'][0]['path'] == 'Tools/sample.txt'
+        assert 'sample_value_123' not in str(report)
+
+
 if __name__ == '__main__':
     test_complete_original_layout_roundtrip()
+    test_secret_audit_returns_paths_only()
     print('PASS: complete Original folder and root-file restore contract')
