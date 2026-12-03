@@ -121,8 +121,8 @@ def make_group(domain: str, runtime: Path, catalog: Path) -> dict:
             labels = columns.get(f'{side}/propSkillAdd.csv', [])
             name_index = labels.index('dwName') if 'dwName' in labels else -1
             group.setdefault('skill_links', {})[side] = [
-                {'id': row['id'], 'skill': row['cells'][name_index] if name_index >= 0 else None,
-                 'resolved': name_index >= 0 and row['cells'][name_index] in names}
+                {'id': row['id'], 'skill': row['cells'][name_index].strip() if name_index >= 0 else None,
+                 'resolved': name_index >= 0 and row['cells'][name_index].strip() in names}
                 for row in records.get(f'{side}/propSkillAdd.csv', [])]
     return group
 
