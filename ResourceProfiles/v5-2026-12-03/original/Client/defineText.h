@@ -357,6 +357,7 @@
 #define TID_MMI_GUILDWAR_JOIN			   729
 #define TID_MMI_GUILDCOMBAT_RANKING		   730
 #define TID_MMI_CHEER					   731
+#define TID_MMI_HIDE_LOOTER_PET 732 // Hide summoned looter pet
 
 
 

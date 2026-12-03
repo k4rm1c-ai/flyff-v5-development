@@ -139,11 +139,14 @@ BOOL CAIPet122::StateIdle()
     if(!cage || cage->m_dwItemId!=m_dwCageItemId || cage->m_nItemNum<1 || cage->m_dwSerialNumber!=m_dwCageSerial ||
        user->m_idLooterPet!=pet->GetId())
     { if(user->m_idLooterPet==pet->GetId()) user->m_idLooterPet=NULL_ID; pet->Delete(); return TRUE; }
+    // Follow at the owner's current movement speed, including speed buffs.
+    if (pet->m_pActMover && owner->m_pActMover)
+        pet->m_pActMover->m_fSpeed = owner->m_pActMover->m_fSpeed;
     D3DXVECTOR3 delta=owner->GetPos()-pet->GetPos();
     float dist2=D3DXVec3LengthSq(&delta);
     if(dist2>30.0f*30.0f)
     { user->m_idLooterPet=NULL_ID; pet->Delete(); return TRUE; }
-    if(dist2>5.0f*5.0f)
+    if(dist2>1.5f*1.5f)
     { pet->SetDestPos(owner->GetPos()); g_UserMng.AddSetDestPos(pet,owner->GetPos(),1); return TRUE; }
     DWORD now=GetTickCount();
     if(now-m_dwNextLootTick<500) return TRUE;

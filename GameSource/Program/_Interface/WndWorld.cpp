@@ -20,6 +20,26 @@ extern	CGuildMng	g_GuildMng;
 
 extern	CDPClient	g_DPlay;
 
+// The pet cage already toggles its summoned pet on the server.
+static const UINT MMI_HIDE_LOOTER_PET = 10000;
+
+static CItemElem* FindLooterCageForMover(CMover* pMover)
+{
+    if (!pMover || !g_pPlayer || pMover->m_dwAIInterface != AII_PET)
+        return NULL;
+    for (int i = 0; i < g_pPlayer->m_Inventory.GetMax(); ++i)
+    {
+        CItemElem* pItem = g_pPlayer->m_Inventory.GetAt(i);
+        if (!pItem || pItem->IsEmpty())
+            continue;
+        ItemProp* pProp = pItem->GetProp();
+        if (pProp && pProp->dwItemKind3 == IK3_PET &&
+            lstrcmpi(pProp->szName, pMover->GetName()) == 0)
+            return pItem;
+    }
+    return NULL;
+}
+
 #include "party.h"
 extern	CParty		g_Party;
 extern	CPartyMng	g_PartyMng;
@@ -2191,7 +2211,15 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 	if( pWndBase == &m_wndMenuMover && pFocusObj )
 	{
 		switch( nID )
-		{
+        {
+        case MMI_HIDE_LOOTER_PET:
+            if (pFocusObj->GetType() == OT_MOVER)
+            {
+                CItemElem* pCage = FindLooterCageForMover(pFocusMover);
+                if (pCage)
+                    g_DPlay.SendDoUseItem(MAKELONG(ITYPE_ITEM, pCage->m_dwObjId), NULL_ID);
+            }
+            break;
 		case MMI_QUERYEQUIP:
 			if( pFocusObj->GetType() == OT_MOVER && pFocusMover->IsPlayer() )
 				g_DPlay.SendQueryEquip( pFocusMover->GetId() );
@@ -3435,6 +3463,12 @@ void CWndWorld::ShowMoverMenu( CMover* pTarget )
 
 			m_wndMenuMover.AppendMenu( 0, MMI_TRACE, prj.GetText( TID_MMI_TRACE ) );								
 		}
+        else if (pTarget->m_dwAIInterface == AII_PET)
+        {
+            if (FindLooterCageForMover(pTarget))
+                m_wndMenuMover.AppendMenu(0, MMI_HIDE_LOOTER_PET,
+                    prj.GetText(TID_MMI_HIDE_LOOTER_PET));
+        }
 		else
 		{
 			LPCHARACTER lpCharacter = pTarget->GetCharacter();
@@ -3469,6 +3503,8 @@ for( i = 0; i < MAX_MOVER_MENU; i++ )
 			}
 		}
 
+        if (m_wndMenuMover.GetMenuItemCount() == 0)
+            return;
 		CRect rectBound;
 		GetBoundRect( pTarget, &rectBound );
 		m_wndMenuMover.Move( CPoint( rectBound.right, rectBound.top ) );
