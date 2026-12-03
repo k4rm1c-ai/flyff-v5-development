@@ -112,6 +112,7 @@ public:
     ULONGLONG m_expDeathTaggedGeneration, m_expDeathTaggedRevision; // exact in-flight death event
     CCommonCtrl* m_expBoxObject; // world object visible only to this owner
     void SyncExpBoxObject();
+    void SendExpBoxMarker();
     BOOL TryClaimExpBox(CCommonCtrl* box);
     ULONGLONG m_expClaimBefore, m_expClaimAfter;
     BOOL m_expAwaitingReceipt, m_expDirty, m_expLogoutPending;

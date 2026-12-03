@@ -356,8 +356,21 @@ void CUser::AddHdr( OBJID objid, BYTE nHdr )
 }
 
 //this: ��, pCtrl: �� 
+void CUser::SendExpBoxMarker()
+{
+    if(!GetWorld()) return;
+    const BOOL active=m_expActiveBox.hasBox &&
+        ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expActiveBox.stateRevision);
+    BEFORESENDSOLE(ar,PACKETTYPE_EXP_BOX_MARKER_V1,m_dpidUser);
+    ar << m_idPlayer << active;
+    ar << (active ? m_expActiveBox.world : (DWORD)0);
+    ar << (active ? D3DXVECTOR3(m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z) : D3DXVECTOR3(0,0,0));
+    SEND(ar,&g_DPSrvr,m_dpidCache);
+}
+
 void CUser::SyncExpBoxObject()
 {
+    SendExpBoxMarker();
     if(m_expBoxObject)
     {
         if(m_expBoxObject->GetWorld() && m_expActiveBox.hasBox &&

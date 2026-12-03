@@ -80,6 +80,7 @@ BOOL fJoin	= FALSE;
 
 CDPClient::CDPClient()
 {
+	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0; m_expBoxMarkerPos=D3DXVECTOR3(0,0,0);
 
 	BEGIN_MSG;
 	ON_MSG( PACKETTYPE_JOIN, &CDPClient::OnJoin );
@@ -94,6 +95,7 @@ CDPClient::CDPClient()
 	ON_MSG( PACKETTYPE_GETPLAYERCOUNT, &CDPClient::OnGetPlayerCount );
 	ON_MSG( PACKETTYPE_GETCOREPLAYER, &CDPClient::OnGetCorePlayer );
 	ON_MSG( PACKETTYPE_SYSTEM, &CDPClient::OnSystem );
+	ON_MSG( PACKETTYPE_EXP_BOX_MARKER_V1, &CDPClient::OnExpBoxMarker );
 	ON_MSG( PACKETTYPE_DEFINEDTEXT, &CDPClient::OnDefinedText );
 	ON_MSG( PACKETTYPE_GET_CLOCK, &CDPClient::OnGetClock );
 	ON_MSG( PACKETTYPE_ADDFRIENDJOIN, &CDPClient::OnFriendJoin );
@@ -638,6 +640,7 @@ void CDPClient::OnWorldMsg( OBJID objid, CAr & ar )
 #endif
 void CDPClient::OnJoin( CAr & ar )
 {
+	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0;
 	// ata2k - (2)시간 해제
 #ifdef __LOGIN_DISCONNECT
 	g_Neuz.m_dwTimeOutDis = 0xffffffff;
@@ -9128,6 +9131,16 @@ CHAR	lpszPlayer[64];
 		g_WndMng.PutString( str, NULL, 0xffffff80, CHATSTY_GENERAL );
 	}
 	TRACE( "--------------------------------------------------------------------------------\n" );
+}
+
+void CDPClient::OnExpBoxMarker(CAr & ar)
+{
+    DWORD owner=0,world=0; BOOL active=FALSE; D3DXVECTOR3 pos(0,0,0);
+    ar >> owner >> active >> world >> pos;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner) return;
+    if(active && (!world || !_finite(pos.x) || !_finite(pos.y) || !_finite(pos.z))) return;
+    m_expBoxMarkerActive=active; m_expBoxMarkerWorld=active ? world : 0; m_expBoxMarkerOwner=active ? owner : 0;
+    m_expBoxMarkerPos=active ? pos : D3DXVECTOR3(0,0,0);
 }
 
 void CDPClient::OnSystem( CAr & ar )

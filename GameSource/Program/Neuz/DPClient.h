@@ -85,6 +85,10 @@ private:
 
 public:
 	BOOL	m_fConn;
+	BOOL m_expBoxMarkerActive;
+	DWORD m_expBoxMarkerWorld;
+	DWORD m_expBoxMarkerOwner;
+	D3DXVECTOR3 m_expBoxMarkerPos;
 
 #ifdef __NEWGUILD
 	int		m_nMaxLoginGuild;
@@ -817,6 +821,7 @@ private:
 	void	OnGetPlayerCount( CAr & ar );
 	void	OnGetCorePlayer( CAr & ar );
 	void	OnSystem( CAr & ar );
+	void OnExpBoxMarker(CAr & ar);
 
 	void    OnDisguise( OBJID objid, CAr & ar );
 	void    OnNoDisguise( OBJID objid, CAr & ar );

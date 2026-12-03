@@ -6029,6 +6029,39 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 			}
 		}
 		m_texNavObjs.Render( m_pApp->m_pd3dDevice, vertex, ( (int) pVertices - (int) vertex ) / sizeof( TEXTUREVERTEX ) );
+        // The server sends this SQL-confirmed box only to its owner. Keep the
+        // marker across travel and rejoin; draw it on its own world map.
+        if(g_DPlay.m_expBoxMarkerActive && g_DPlay.m_expBoxMarkerOwner==g_pPlayer->m_idPlayer &&
+           g_DPlay.m_expBoxMarkerWorld==pWorld->GetID())
+        {
+            const D3DXVECTOR3& boxPos=g_DPlay.m_expBoxMarkerPos;
+            CPoint boxPoint((rect.Width()/2)+(int)(boxPos.x*fx)-xCenter,
+                            (rect.Height()/2)-(int)(boxPos.z*fy)-yCenter);
+            if(rect.PtInRect(boxPoint))
+            {
+                DWORD oldOp=0,oldArg1=0,oldArg2=0;
+                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLOROP,&oldOp);
+                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLORARG1,&oldArg1);
+                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLORARG2,&oldArg2);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG2,D3DTA_DIFFUSE);
+                TEXTUREVERTEX2 verts[6]; TEXTUREVERTEX2* next=verts;
+                m_texNavObjs.MakeVertex(p2DRender,CPoint(boxPoint.x-2,boxPoint.y-2),3,
+                    &next,D3DCOLOR_ARGB(255,105,210,255));
+                const float cx=(verts[0].vec.x+verts[1].vec.x)*0.5f;
+                const float cy=(verts[0].vec.y+verts[2].vec.y)*0.5f;
+                for(int v=0;v<6;++v)
+                {
+                    verts[v].vec.x=cx+(verts[v].vec.x-cx)*1.5f;
+                    verts[v].vec.y=cy+(verts[v].vec.y-cy)*1.5f;
+                }
+                m_texNavObjs.Render(m_pApp->m_pd3dDevice,verts,6);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLOROP,oldOp);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG1,oldArg1);
+                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG2,oldArg2);
+            }
+        }
 		if( nBossMarkerCount > 0 )
 		{
 			DWORD dwColorOp, dwColorArg1, dwColorArg2, dwAlphaOp, dwAlphaArg1, dwAlphaArg2, dwAlphaBlend;

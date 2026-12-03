@@ -198,6 +198,19 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         pUser->Unlock(theLineFile);
         return;
     }
+    // Save unsaved earned EXP before the exact death loss, in journal order.
+    const BOOL stageBeforeDeath=!pExpBoxTag && pUser->m_expDeath.resolved &&
+        pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation &&
+        pUser->m_expDeath.before!=pUser->m_expBaseline;
+    const BOOL requestedLogout=bLogout;
+    if(stageBeforeDeath)
+    {
+        const ExpBoxDeath170::Pending& death=pUser->m_expDeath;
+        if(death.owner!=pUser->m_idPlayer || death.after!=(uint64_t)pUser->m_nExp1 ||
+           death.before>0x7fffffffffffffffULL || death.after>death.before)
+        { pUser->Unlock(theLineFile); WriteLog("SavePlayerV3: invalid pre-death EXP snapshot"); return; }
+        bLogout=FALSE;
+    }
     ExpBox125::SaveEnvelope envelope;
     envelope.magic=ExpBox125::SAVE_ENVELOPE_MAGIC;
     envelope.version=5;
@@ -205,7 +218,7 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     envelope.owner=pUser->m_idPlayer;
     envelope.revision=pUser->m_expRevision;
     envelope.expBefore=pUser->m_expBaseline;
-    envelope.expAfter=(uint64_t)pUser->m_nExp1;
+    envelope.expAfter=stageBeforeDeath ? pUser->m_expDeath.before : (uint64_t)pUser->m_nExp1;
     envelope.sessionId=(uint64_t)pUser->m_expSaveNonce;
     if(!SaveId178::Has(pUser->m_expSaveId) && !SaveId178::Generate(pUser->m_expSaveId)) { pUser->Unlock(theLineFile); return; }
     memcpy(envelope.saveId,pUser->m_expSaveId,16);
@@ -216,7 +229,7 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     { pUser->Unlock(theLineFile); return; }
     if(!ExpBox125::Valid(envelope)) { pUser->Unlock(theLineFile); return; }
     ExpBox125::Tag autoDeathTag;
-    if(!pExpBoxTag && pUser->m_expDeath.resolved &&
+    if(!stageBeforeDeath && !pExpBoxTag && pUser->m_expDeath.resolved &&
        pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation)
     {
         const ExpBoxDeath170::Pending& death=pUser->m_expDeath;
@@ -269,7 +282,10 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
 #endif
     ar << dwWorldId << vPos;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
+    const EXPINTEGER liveExp=pUser->m_nExp1;
+    if(stageBeforeDeath) pUser->m_nExp1=(EXPINTEGER)pUser->m_expDeath.before;
     pUser->Serialize(ar);
+    if(stageBeforeDeath) pUser->m_nExp1=liveExp;
     pUser->m_playTaskBar.Serialize(ar);
     pUser->m_Messenger.Serialize(ar);
     pUser->m_Messenger.SetSave();
@@ -296,6 +312,13 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     pUser->m_expPendingAfter=envelope.expAfter;
     pUser->m_expRetryTick=GetTickCount()+2000;
     pUser->m_expAwaitingReceipt=TRUE;
+    if(stageBeforeDeath)
+    {
+        pUser->m_expDirty=TRUE;
+        pUser->m_expDirtyWorld=dwWorldId;
+        pUser->m_expDirtyPos=vPos;
+        pUser->m_expDirtyLogout=requestedLogout;
+    }
     if(pExpBoxTag && expBoxCopy.kind==ExpBox125::DEATH_LOSS)
     {
         pUser->m_expDeathTaggedGeneration=pUser->m_expDeath.generation;
