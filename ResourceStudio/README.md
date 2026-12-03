@@ -2,6 +2,8 @@
 
 The left panel now has **Refresh file list** for the selected Original, Local, or Copied profile. It rebuilds only the Studio's hash and reference catalog after game resources have changed; it does not write to the game folder. A paired file can be opened from the right panel in one click, so client and server versions of a definition are easier to compare. When their hashes differ, keep both sides under review before using a draft.
 
+To run the Git Studio beside an older preview, set `FLYFF_STUDIO_PORT` to a free localhost port such as `8766` before launching it. The default remains `8765`.
+
 **Compare client and server** reads both registered copies, verifies each against the selected profile catalog, and shows their hashes, sizes, and up to 20 differing line positions for small text files. Large and binary files receive a hash comparison. If a file changed since indexing, the comparison asks for a catalog refresh rather than showing stale evidence. The comparison makes no runtime changes.
 
 The current branch also includes a compact, lossless JSON fallback for 407 cataloged text/config resources that do not yet have specialized editors. It records source hashes, encoding, BOM, lines and line endings; unchanged JSON round-trips to identical bytes. This is an interim representation, not a typed gameplay schema. The linked `textClient.inc`/`defineText.h` view searches localized text and numeric IDs and flags eight existing definition gaps. Ten structured editors now show field guidance and one-field draft review. The source and copied game runtime are not modified by these views.

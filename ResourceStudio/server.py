@@ -89,14 +89,17 @@ def profile_drafts():
 def paired_file_view(name):
     """Compare registered Client and Server/Resource paths without writing either side."""
     catalog = profile_data()[2]
-    metas = {side: catalog.get((side, name)) for side in ('client', 'server')}
+    metas = {side: catalog.get((side, name)) or next(
+        (meta for (registered_side, registered_name), meta in catalog.items()
+         if registered_side == side and registered_name.casefold() == name.casefold()), None)
+        for side in ('client', 'server')}
     if not all(metas.values()):
         raise ValueError('This file does not have a registered client/server pair')
     raw = {}
     hashes = {}
     for side in ('client', 'server'):
         root = current_root(side).resolve()
-        path = (root / name).resolve()
+        path = (root / metas[side]['path']).resolve()
         if not path.is_relative_to(root) or not path.is_file():
             raise ValueError('Paired resource path is unavailable')
         digest = hashlib.sha256()
@@ -111,8 +114,8 @@ def paired_file_view(name):
             raise RuntimeError('A paired file changed after indexing. Refresh the file list first.')
         raw[side] = bytes(preview)
     result = {'path': name, 'equal': hashes['client'] == hashes['server'],
-              'client': {'sha256': hashes['client'], 'bytes': metas['client']['bytes']},
-              'server': {'sha256': hashes['server'], 'bytes': metas['server']['bytes']},
+              'client': {'path': metas['client']['path'], 'sha256': hashes['client'], 'bytes': metas['client']['bytes']},
+              'server': {'path': metas['server']['path'], 'sha256': hashes['server'], 'bytes': metas['server']['bytes']},
               'comparison': 'hashes only', 'differences': []}
     if all(metas[side]['bytes'] <= 2_000_000 and
            metas[side]['family'] in ('structured text', 'text or config', 'operational')
@@ -823,7 +826,18 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': str(exc)}, 400)
 
 
+def studio_port():
+    try:
+        port = int(os.environ.get('FLYFF_STUDIO_PORT', '8765'))
+    except ValueError as exc:
+        raise ValueError('FLYFF_STUDIO_PORT must be a number from 1 to 65535') from exc
+    if not 1 <= port <= 65535:
+        raise ValueError('FLYFF_STUDIO_PORT must be a number from 1 to 65535')
+    return port
+
+
 if __name__ == '__main__':
     codec.validate_bundle(DOCS, codec.numeric_definitions(WORK / 'B230BabyPetFamilies' / 'Source' / 'resource'))
-    print('Resource Studio preview: http://127.0.0.1:8765', flush=True)
-    ThreadingHTTPServer(('127.0.0.1', 8765), Handler).serve_forever()
+    port = studio_port()
+    print(f'Resource Studio preview: http://127.0.0.1:{port}', flush=True)
+    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
