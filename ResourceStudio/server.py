@@ -31,6 +31,7 @@ import legacy_resources as codec
 import legacy_blocks as blocks
 import resource_help as help_docs
 import server_db_snapshot
+import database_health
 import source_center
 import source_symbol_index
 import client_center
@@ -386,6 +387,11 @@ class Handler(BaseHTTPRequestHandler):
             package_dir = os.environ.get('FLYFF_RIOKA_DATABASE')
             package = Path(package_dir) if package_dir else None
             self.respond(server_db_snapshot.snapshot(profile_data()[0], package))
+        elif uri.path == '/api/database-health':
+            try:
+                self.respond(database_health.snapshot(workspace_profile.original_runtime()))
+            except ValueError as exc:
+                self.respond({'error': str(exc)}, 503)
         elif uri.path == '/api/client-center':
             self.respond(client_center.snapshot(profile_data()[0]))
         elif uri.path == '/api/source-center':

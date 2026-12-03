@@ -10,10 +10,17 @@ import studio_profile as workspace_profile
 WORK = workspace_profile.WORK
 REPAIR = workspace_profile.REPAIR
 KNOWLEDGE = REPAIR / "CodebaseKnowledge"
+ORIGINAL_KNOWLEDGE = HERE.parent / "Docs" / "knowledge"
+if not ORIGINAL_KNOWLEDGE.is_dir():
+    ORIGINAL_KNOWLEDGE = HERE.parent / "ProjectDocs" / "Original" / "knowledge"
 
 # A deliberate allowlist: this is documentation, never arbitrary source browsing.
 SOURCES = [
-    (REPAIR / "PROJECT-PHASES.md", "Phase 00 to end", "historical plan", "2026-12-02"),
+    (ORIGINAL_KNOWLEDGE / "PROJECT-PHASES-2026-12-02.md", "Phase 00 to end", "historical plan", "2026-12-02"),
+    (ORIGINAL_KNOWLEDGE / "10_ROADMAP-PHASE-INTELLIGENCE.md", "Phase intelligence roadmap", "historical plan", ""),
+    (ORIGINAL_KNOWLEDGE / "PHASE-EVIDENCE-AUDIT-2026-12-03.md", "Phase evidence audit", "historical comparison", "2026-12-03"),
+    (ORIGINAL_KNOWLEDGE / "PHASE00-TO-CURRENT-INTEGRATION-AUDIT.md", "Phase integration audit", "historical comparison", "2026-12-03"),
+    (ORIGINAL_KNOWLEDGE / "PHASE06-ACCEPTANCE-B067.md", "Phase 06 B067 acceptance", "historical QA", ""),
     (WORK / "PENDING-WORK-2026-12-03.md", "Current pending work", "current working checklist", "2026-12-03"),
     (WORK / "CURRENT-TASK-LEDGER.md", "Earlier task ledger", "historical ledger", "2026-12-02"),
     (KNOWLEDGE / "FINAL_REPORT.md", "Codebase intelligence report", "historical analysis", ""),
@@ -81,7 +88,10 @@ def document_catalog() -> list[dict]:
         if not path.is_file():
             continue
         raw = path.read_bytes()
-        scope, anchor = ('repair', REPAIR) if path.is_relative_to(REPAIR) else ('studio', HERE)
+        if path.is_relative_to(ORIGINAL_KNOWLEDGE):
+            scope, anchor = 'original_knowledge', ORIGINAL_KNOWLEDGE
+        else:
+            scope, anchor = ('repair', REPAIR) if path.is_relative_to(REPAIR) else ('studio', HERE)
         relative = str(path.relative_to(anchor)).replace('\\', '/')
         key = hashlib.sha256(f'{scope}:{relative}'.encode()).hexdigest()[:20]
         result.append({"id": key, "title": title, "scope": scope, "relative_path": relative,
@@ -96,7 +106,8 @@ def document(key: str) -> dict:
     row = next((row for row in document_catalog() if row['id'] == key), None)
     if row is None:
         raise ValueError("Unknown document ID")
-    anchor = REPAIR if row['scope'] == 'repair' else HERE
+    anchor = (ORIGINAL_KNOWLEDGE if row['scope'] == 'original_knowledge' else
+              REPAIR if row['scope'] == 'repair' else HERE)
     path = (anchor / row['relative_path']).resolve()
     if not path.is_relative_to(anchor.resolve()):
         raise ValueError("Document path escapes selected source")
@@ -110,9 +121,28 @@ def document(key: str) -> dict:
 
 def phases() -> list[dict]:
     """The authored phase map is evidence, not a reconstructed completion claim."""
-    path = REPAIR / "PROJECT-PHASES.md"
+    path = ORIGINAL_KNOWLEDGE / "PROJECT-PHASES-2026-12-02.md"
     if not path.is_file():
-        return []
+        path = REPAIR / "PROJECT-PHASES.md"
+    if not path.is_file():
+        # The installed Original keeps the dated evidence audit, not the old
+        # repair-workspace phase plan. Use that authored table as the fallback.
+        audit = HERE / "PHASE-EVIDENCE-AUDIT-2026-12-03.md"
+        if not audit.is_file():
+            return []
+        output = []
+        for line in audit.read_text(encoding='utf-8-sig').splitlines():
+            if not line.startswith('| '):
+                continue
+            cells = [cell.strip() for cell in line.strip('|').split('|')]
+            if len(cells) != 3 or not re.match(r'^(?:\d\d|End)\b', cells[0]):
+                continue
+            output.append({"phase": cells[0], "purpose": "Dated phase evidence",
+                           "reported_status": cells[1], "completion_gate": "Review current Original runtime and QA evidence.",
+                           "evidence_date": "2026-12-03", "provenance": audit.name,
+                           "verification": "Historical comparison; current source and runtime may have advanced.",
+                           "current_evidence": cells[2]})
+        return output
     output = []
     for line in path.read_text(encoding='utf-8-sig').splitlines():
         if not line.startswith('| ') or line.startswith('| ---') or line.startswith('| Phase '):
