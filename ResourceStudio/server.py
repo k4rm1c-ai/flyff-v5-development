@@ -43,6 +43,7 @@ import linked_text_codec
 import lossless_text_json
 import grouped_original_json
 import grouped_guidance
+import npc_shop_studio
 import original_text_studio
 
 DOCS = ({name: codec.parse(name, (AUTHORING / name).read_bytes()) for name in codec.TABLES}
@@ -343,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(payload)
             except (ValueError, OSError, KeyError) as exc:
                 self.respond({'error': str(exc)}, 400)
-        elif uri.path in ('/studio_field_help.js', '/grouped_guidance.js'):
+        elif uri.path in ('/studio_field_help.js', '/grouped_guidance.js', '/npc_shop_editor.js'):
             data = (HERE / uri.path.lstrip('/')).read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/javascript; charset=utf-8')
@@ -416,6 +417,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(source_symbol_index.references(q.get('symbol', [''])[0]))
             except ValueError as exc:
                 self.respond({'error': str(exc)}, 400)
+        elif uri.path == '/api/grouped-npc-shop-fields':
+            self.respond({'fields': npc_shop_studio.field_guide(),
+                          'note': 'NPC shops select categories and rarity ranges; they do not list exact item IDs.'})
         elif uri.path == '/api/grouped-records':
             try:
                 domain = q.get('domain', ['items'])[0]
@@ -459,7 +463,7 @@ class Handler(BaseHTTPRequestHandler):
                                for row in document.get('records', {}).get(f'{side}/{name}', [])]
                     if domain == 'npcs':
                         records += [{**row, 'source_file': name,
-                                     'guide': 'NPC vendor row: slot, item category, job, level range, and quantity. Edit paired Client/Server values together; item category is a kind, not an exact item ID.'}
+                                     'guide': 'NPC vendor row: shop tab, item category, job filter, rarity index range, and stored legacy total. Edit paired Client/Server values together; category is not an exact item ID.'}
                                     for name in main
                                     for row in document.get('shops', {}).get(f'{side}/{name}', [])]
                     if domain == 'quests':
@@ -807,6 +811,18 @@ class Handler(BaseHTTPRequestHandler):
                 data = json.loads(self.rfile.read(length))
                 self.respond(original_text_studio.save(data))
             except (ValueError, OSError, KeyError, TypeError, UnicodeError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
+        if self.path == '/api/grouped-npc-shop-draft':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('NPC shop drafts require the Original profile')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 2048:
+                    raise ValueError('Invalid NPC shop draft size')
+                data = json.loads(self.rfile.read(length))
+                self.respond(npc_shop_studio.save(data, drafts=profile_drafts()))
+            except (ValueError, KeyError, TypeError, OSError, UnicodeError) as exc:
                 self.respond({'error': str(exc)}, 400)
             return
         if self.path == '/api/grouped-world-title-draft':

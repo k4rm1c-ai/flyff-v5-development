@@ -78,7 +78,7 @@ def edit_bytes(raw: bytes, name: str, desired: list[dict]) -> bytes:
         slot, job, minimum, maximum, total = (int(values[field]) for field in
                                              ('vendor_slot', 'item_job', 'unique_min',
                                               'unique_max', 'total_number'))
-        if slot < 0 or job < -1 or minimum < 0 or maximum < minimum or total < 0:
+        if slot < 0 or slot >= 4 or job < -1 or minimum < 0 or maximum < minimum or maximum >= 400 or total < 0:
             raise ValueError('NPC vendor numeric range is invalid')
         for index, field in enumerate(FIELDS):
             value = values[field]

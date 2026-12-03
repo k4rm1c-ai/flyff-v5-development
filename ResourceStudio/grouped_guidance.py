@@ -13,7 +13,7 @@ DOMAINS = {
     'movers': ('Monsters and models', 'Mover rows connect monster stats to object IDs and model files.', 'Open a named mover in the field editor to draft one supported property.'),
     'skills': ('Skills and additions', 'A skill definition and its level rows describe one ability together.', 'English skill titles have a paired draft control below; numeric skill IDs stay fixed.'),
     'interface': ('Interface windows', 'Window declarations, control IDs, images, and style constants form one UI.', 'Inspect the source and existing image references before changing any layout.'),
-    'npcs': ('NPCs and shops', 'NPC entries connect dialog, menus, and vendor rows.', 'Review category, job, level range, and quantity before drafting a shop change.'),
+    'npcs': ('NPCs and shops', 'NPC entries connect dialog, menus, and vendor rows.', 'Review the shop tab, item category, job filter, and rarity index range before drafting a paired shop change.'),
     'quests': ('Quests', 'Quest graph IDs, conditions, and visible titles are separate linked records.', 'The English title draft edits the paired Client and Server title only.'),
     'worlds': ('Worlds', 'A world ID, folder, and display title must resolve together.', 'The English title draft edits the paired Client and Server title only.'),
     'strings': ('Text and translations', 'Text IDs connect game code to localized messages.', 'The English text draft changes one visible message while preserving its ID and other languages.'),
