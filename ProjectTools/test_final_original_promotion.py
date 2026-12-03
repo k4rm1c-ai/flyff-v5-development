@@ -42,7 +42,22 @@ def test_secret_audit_returns_paths_only():
         assert 'sample_value_123' not in str(report)
 
 
+def test_secret_audit_streams_large_text_without_values():
+    with TemporaryDirectory() as temporary:
+        base = Path(temporary)
+        path = base / 'large.txt'
+        with path.open('wb') as stream:
+            stream.write(b'x' * (8 * 1024 * 1024 + 3))
+            stream.write(b'\naccess_token=example_token_123456\n')
+        report = promotion.secret_audit({'files': [{'source': 'large.txt'}]}, base)
+        assert report['large_text_files_scanned'] == 1
+        assert report['skipped_undecodable_text_paths'] == []
+        assert report['paths'][0]['counts']['token_assignment'] == 1
+        assert 'example_token_123456' not in str(report)
+
+
 if __name__ == '__main__':
     test_complete_original_layout_roundtrip()
     test_secret_audit_returns_paths_only()
+    test_secret_audit_streams_large_text_without_values()
     print('PASS: complete Original folder and root-file restore contract')

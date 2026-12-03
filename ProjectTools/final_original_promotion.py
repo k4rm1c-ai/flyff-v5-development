@@ -139,21 +139,63 @@ def summary(doc: dict) -> dict:
 def secret_audit(doc: dict, original: Path) -> dict:
     """Report only manifest paths and hit counts; never display matched values."""
     hits = []
-    skipped = 0
+    skipped = []
+    large_scanned = 0
     for row in doc["files"]:
         rel = row["source"]
         if Path(rel).suffix.casefold() not in AUDIT_TEXT_SUFFIXES:
             continue
         path = checked_path(original, rel)
         if path.stat().st_size > 8 * 1024 * 1024:
-            skipped += 1
-            continue
-        raw = path.read_bytes()
-        counts = {kind: len(regex.findall(raw)) for kind, regex in AUDIT_RULES.items()}
+            large_scanned += 1
+            counts = {kind: 0 for kind in AUDIT_RULES}
+            with path.open("rb") as stream:
+                carry = b""
+                while chunk := stream.read(1024 * 1024):
+                    block = carry + chunk
+                    last = len(block) - 512
+                    for kind, regex in AUDIT_RULES.items():
+                        counts[kind] += sum(match.start() < last for match in regex.finditer(block))
+                    carry = block[last:]
+                for kind, regex in AUDIT_RULES.items():
+                    counts[kind] += len(regex.findall(carry))
+        else:
+            raw = path.read_bytes()
+            if raw.startswith((b"\xff\xfe", b"\xfe\xff")) or raw[:1024].count(b"\x00") > 100:
+                try:
+                    raw = raw.decode("utf-16").encode("utf-8")
+                except UnicodeError:
+                    skipped.append(rel)
+                    continue
+            counts = {kind: len(regex.findall(raw)) for kind, regex in AUDIT_RULES.items()}
         if any(counts.values()):
             hits.append({"path": rel, "counts": {key: value for key, value in counts.items() if value}})
-    return {"files_with_possible_secrets": len(hits), "skipped_large_text_files": skipped,
+    return {"files_with_possible_secrets": len(hits), "large_text_files_scanned": large_scanned,
+            "skipped_undecodable_text_paths": skipped,
             "paths": hits, "note": "Potential matches need manual review; values are never printed."}
+
+
+def secret_audit_tree(original: Path) -> dict:
+    """Walk publishable text directly, without sorting or hashing binary assets."""
+    rows = []
+    for part in PARTS:
+        base = original / part
+        if not base.is_dir():
+            raise FileNotFoundError(base)
+        for folder, dirs, files in os.walk(base):
+            dirs[:] = [name for name in dirs if name.casefold() not in BUILD_DIRS | RUN_DIRS]
+            for name in files:
+                path = Path(folder) / name
+                rel = path.relative_to(base)
+                if path.is_symlink() or decision(part, rel):
+                    continue
+                if path.suffix.casefold() in AUDIT_TEXT_SUFFIXES:
+                    rows.append({"source": f"{part}/{rel.as_posix()}"})
+    for name in ROOT_FILES:
+        path = original / name
+        if path.is_file() and not path.is_symlink():
+            rows.append({"source": name})
+    return secret_audit({"files": rows}, original)
 
 
 def checked_path(root: Path, relative: str) -> Path:
@@ -247,7 +289,7 @@ def main() -> None:
     parser.add_argument("--replace", action="store_true", help="Permit overwriting a different file")
     args = parser.parse_args()
     if args.command == "secret-audit":
-        print(json.dumps(secret_audit(enumerate_tree(args.original, with_hash=False), args.original)))
+        print(json.dumps(secret_audit_tree(args.original)))
         return
     if args.command in ("plan", "manifest"):
         doc = enumerate_tree(args.original, with_hash=args.command == "manifest")
