@@ -1,0 +1,12 @@
+{
+  "SavePreflight": {
+    "compile_exit": 0,
+    "test_exit": 0,
+    "output": "PASS valid snapshot applied once and published\nPASS bank PIN and cache ownership preserved on logout\nPASS non-logout preserves periodic state\nPASS mismatched character ID rejected without cache mutation\nPASS mismatched character name rejected\nPASS mismatched character slot rejected\nPASS invalid slot rejected\nPASS non-player snapshot rejected\nPASS invalid object type rejected\nPASS invalid job rejected\nPASS negative job rejected\nPASS invalid logout flag rejected\nPASS extra frame byte rejected before publication\nPASS every truncated frame prefix leaves cache intact\nPASS retired character cannot be updated\nPASS missing packet backing rejected\nPASS partial serializer mode rejected\nTOTAL 17\n"
+  },
+  "SaveDelete": {
+    "compile_exit": 0,
+    "test_exit": 0,
+    "output": "PASS idle queue exclusively reserved\nPASS reservation releases all permits\nPASS active durable job prevents reservation\nPASS partial acquisition restores permits\nPASS missing semaphore fails closed\nPASS confirmed deletion retires only under exclusive reservation\nPASS guild deletion confirmation retains notification\nPASS dirty cache rejects deletion before SQL\nPASS outstanding journal job rejects deletion\nPASS busy deletion does not lose permits\nPASS incomplete recovery rejects deletion\nPASS format failure rejects before SQL\nPASS SQL failure preserves cache and releases reservation\nPASS missing result preserves cache\nPASS rejected delete preserves cache\nPASS truncated request never executes SQL\nTOTAL 16\n"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "total": 30,
+  "passed": 30,
+  "results": [
+    {
+      "project": "AccountServer",
+      "path": "Program/_common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4199
+    },
+    {
+      "project": "CacheServer",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3943
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4002
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_Common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5084
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4238
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4133
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4226
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5386
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5248
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5252
+    },
+    {
+      "project": "LoginServer",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4050
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Mover.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6083
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5781
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5643
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5750
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5573
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5630
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/ScriptLib.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5736
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5492
+    },
+    {
+      "project": "ResourceTool",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4304
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/mover.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5963
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5750
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5709
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5779
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5679
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/scanner.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5076
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/scriptlib.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5648
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5253
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5071
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5830
+    }
+  ],
+  "method": "MSVC /Zs, rewritten include/source roots, 6 parallel workers, no game executable generated"
+}

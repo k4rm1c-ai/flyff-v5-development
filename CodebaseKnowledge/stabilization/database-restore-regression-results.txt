@@ -1,0 +1,35 @@
+PASS legacy sparse taskbar
+PASS signed sentinel and space padded legacy chat
+PASS all taskbar arrays and action point
+PASS applet index over capacity
+PASS negative index
+PASS duplicate applet index
+PASS item page over capacity
+PASS item index over capacity
+PASS queue index over capacity
+PASS unsigned numeric overflow
+PASS signed numeric overflow
+PASS missing sentinel
+PASS missing record separator
+PASS invalid chat hex
+PASS odd chat hex
+PASS oversized decoded chat
+PASS trailing sentinel garbage
+PASS empty taskbar commit
+PASS valid buff legacy rows
+PASS 16 empty buff records
+PASS buff fixture
+PASS 17 buff records
+PASS truncated buff record
+PASS buff type overflow
+PASS buff ID overflow
+PASS buff sentinel missing
+PASS empty buff commit
+PASS bounded query exact fit
+PASS bounded query insufficient capacity
+PASS bounded query missing column
+PASS bounded query NULL
+PASS bounded query mismatched terminator
+PASS bounded query embedded NUL
+PASS bounded query unsupported binding
+TOTAL 34

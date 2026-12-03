@@ -1,0 +1,17 @@
+PASS idle queue exclusively reserved
+PASS reservation releases all permits
+PASS active durable job prevents reservation
+PASS partial acquisition restores permits
+PASS missing semaphore fails closed
+PASS confirmed deletion retires only under exclusive reservation
+PASS guild deletion confirmation retains notification
+PASS dirty cache rejects deletion before SQL
+PASS outstanding journal job rejects deletion
+PASS busy deletion does not lose permits
+PASS incomplete recovery rejects deletion
+PASS format failure rejects before SQL
+PASS SQL failure preserves cache and releases reservation
+PASS missing result preserves cache
+PASS rejected delete preserves cache
+PASS truncated request never executes SQL
+TOTAL 16

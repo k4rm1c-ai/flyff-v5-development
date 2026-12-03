@@ -1,0 +1,18 @@
+PASS valid member permission
+PASS missing guild member denies permission
+PASS negative rank denies
+PASS rank upper bound denies
+PASS last rank preserves mask
+PASS invalid or empty mask denied
+PASS valid login registers once
+PASS version mismatch rejected before registration
+PASS truncated login frame denied
+PASS extra login frame data denied
+PASS empty account denied
+PASS oversized version denied
+PASS duplicate account retains existing teardown behavior
+PASS timer zero reserved sentinel
+PASS ordinary timer preserved
+PASS deadline strict comparison preserved
+PASS DWORD timer rollover
+TOTAL 17

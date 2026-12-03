@@ -1,0 +1,148 @@
+{
+  "total": 9,
+  "completed": 9,
+  "passed": 9,
+  "results": [
+    {
+      "project": "ResourceTool",
+      "exit_code": 0,
+      "elapsed_ms": 20265,
+      "errors": [],
+      "log": "ResourceTool.log"
+    },
+    {
+      "project": "LoginServer",
+      "exit_code": 0,
+      "elapsed_ms": 25888,
+      "errors": [],
+      "log": "LoginServer.log"
+    },
+    {
+      "project": "CacheServer",
+      "exit_code": 0,
+      "elapsed_ms": 27016,
+      "errors": [],
+      "log": "CacheServer.log"
+    },
+    {
+      "project": "Certifier",
+      "exit_code": 0,
+      "elapsed_ms": 27411,
+      "errors": [],
+      "log": "Certifier.log"
+    },
+    {
+      "project": "AccountServer",
+      "exit_code": 0,
+      "elapsed_ms": 31445,
+      "errors": [],
+      "log": "AccountServer.log"
+    },
+    {
+      "project": "DatabaseServer",
+      "exit_code": 0,
+      "elapsed_ms": 36130,
+      "errors": [],
+      "log": "DatabaseServer.log"
+    },
+    {
+      "project": "CoreServer",
+      "exit_code": 0,
+      "elapsed_ms": 41429,
+      "errors": [],
+      "log": "CoreServer.log"
+    },
+    {
+      "project": "WorldServer",
+      "exit_code": 0,
+      "elapsed_ms": 71951,
+      "errors": [],
+      "log": "WorldServer.log"
+    },
+    {
+      "project": "Neuz",
+      "exit_code": 0,
+      "elapsed_ms": 107467,
+      "errors": [],
+      "log": "Neuz.log"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "Run/Client/Neuz.exe",
+      "bytes": 7944704,
+      "machine": 332,
+      "sha256": "302768b2204b1f318b4a3c8646fbe01a61f3d5db69b75971d00507e9755e9c9c"
+    },
+    {
+      "file": "Run/Tools/ResourceTool/ResourceTool.exe",
+      "bytes": 3391488,
+      "machine": 332,
+      "sha256": "e4d2757c565a78e3d4c292417eaf27ac9c324aeed103001fc61103fdc3ed4f4f"
+    },
+    {
+      "file": "Run/Server/Resource/DatabaseServer.exe",
+      "bytes": 3951616,
+      "machine": 332,
+      "sha256": "52fa609119e69975017fe1c2cd3a260b0a999c5bfdf8ec68cf3a99992dbee15d"
+    },
+    {
+      "file": "Run/Server/Resource/WorldServer.exe",
+      "bytes": 6814208,
+      "machine": 332,
+      "sha256": "3e8893dee5c726473e81d238d7adbfd856ec19e442a422b2b44cd9dae7a23772"
+    },
+    {
+      "file": "Run/Server/Program/AccountServer/AccountServer.exe",
+      "bytes": 3506176,
+      "machine": 332,
+      "sha256": "d90f61c972e45eabe26df31c8c9abe222ce664902de33bddcb7f90317b13aa06"
+    },
+    {
+      "file": "Run/Server/Program/CacheServer/CacheServer.exe",
+      "bytes": 3438080,
+      "machine": 332,
+      "sha256": "eea98d75bf9c60b915ee52a0c47384ed5d51c117d6d8089f3e9a3e9a5807d80e"
+    },
+    {
+      "file": "Run/Server/Program/Certifier/Certifier.exe",
+      "bytes": 3417600,
+      "machine": 332,
+      "sha256": "11651c5fee1eedfd296bcd29798ace7dabec6caaf44655ebd86cf9b0e1499078"
+    },
+    {
+      "file": "Run/Server/Program/CoreServer/CoreServer.exe",
+      "bytes": 3684352,
+      "machine": 332,
+      "sha256": "adfd3516a9bfcea53b16146090983796782ea0c33c35a3729595a5a0b91f9868"
+    },
+    {
+      "file": "Run/Server/Program/LoginServer/LoginServer.exe",
+      "bytes": 3410944,
+      "machine": 332,
+      "sha256": "6cef31fa928c6d51f049e6addaa7c54743d40d90aee5d3ef91ed95a21d39fd1b"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "build_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild034",
+  "source_snapshot": "batch034",
+  "method": "Isolated Release Win32, eight project workers; 16 source integrity workers",
+  "limitations": "Candidate only; final deployment pending",
+  "integrity": {
+    "original_source": 1444,
+    "working_source": 1444,
+    "build_clone": 1444,
+    "documented_project_differences": 9
+  }
+}

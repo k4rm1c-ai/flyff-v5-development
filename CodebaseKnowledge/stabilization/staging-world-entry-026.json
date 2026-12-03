@@ -1,0 +1,22 @@
+{
+  "snapshot": "026",
+  "world_entry_verified": true,
+  "character": "vextrial",
+  "observed_latency_ms": 15,
+  "client_join_completed": "13:09:35",
+  "movement_visual_observation": true,
+  "movement_persistence_verified": false,
+  "inventory_verified": false,
+  "evidence": {
+    "staging-world-entry-pass.png": "a97ab64d7466b0c28ee3bf2043110fac0d06ca612666c97dfd369dca44be91af",
+    "staging-movement-pass.png": "740199d73e055361540f9ac149d2b8f9dd30558e068578adf604ffc8072bb826",
+    "staging-world-retest-actions.json": "39c33506ebe846b2a1675ebf47c7f4c3601dedf9138a7f6bfcd3dd366135aaf0"
+  },
+  "limitations": [
+    "Initial login retries returned to login screen; eventual authentication and world entry succeeded",
+    "Client control harness expired; inventory test not verified",
+    "Position changed visually but database position remains initial; logout persistence not tested",
+    "S8 candidate installed in isolated SQL only, canonical SQL scripts still awaiting promotion",
+    "No production release"
+  ]
+}

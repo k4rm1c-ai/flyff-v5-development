@@ -1,0 +1,37 @@
+{
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Common/script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3390
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3578
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/scriptdialog.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3586
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3283
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/scriptdialog.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3366
+    }
+  ],
+  "method": "MSVC /Zs, batch 014 affected Release Win32 translation unit contexts, sixteen workers"
+}

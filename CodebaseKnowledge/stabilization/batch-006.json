@@ -1,0 +1,42 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-023 bounded container serialization",
+      "path": "Program/_Database/DbManager.h",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-023 bounded container serialization",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-023 bounded container serialization",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Database/DbManager.h",
+      "before": "5b8e7d2f6bef49f1cd0b8bc7aafa66524405f7ce11dd247bcc34a06bd2760e5e",
+      "after": "e79815d7379efcd6f78ac8d2b9a98cf827e4ca95a1f652642a24d9fb94adeb3c"
+    },
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "85e216b33401a1be190f0bf977e7e7bd7ed26872a697a309d305d716a33c199d",
+      "after": "6f4233992ae8f23b08cc084733181d758313d02d49bdb1156e7b8664f1767b37"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "bf86686d90593ae6be5dbf5320a8a2fafba5e56a3616ce0e17019fe648708050",
+      "after": "8931212e5f44fcf9b1085e5005aab7dd06aed67ae00857ff8358411ab7fc9d95"
+    }
+  ],
+  "limitations": "Active writer now fails before journal construction on malformed/unserializable state. SQL quote escaping and stored procedure acceptance not established. Inactive legacy serialization retained."
+}

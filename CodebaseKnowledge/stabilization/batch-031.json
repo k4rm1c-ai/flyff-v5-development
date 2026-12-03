@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "id": "FIX-094",
+      "path": "Program/_Common/Project.cpp",
+      "paths": [
+        "Program/_Common/Project.cpp"
+      ],
+      "edits": 5,
+      "scope": "Stage common skill properties before publication; reject scanner failures, truncated records, negative IDs and empty resources; preserve legacy zero-ID trailer.",
+      "verification": "Actual extracted common skill loader and AddSkillProp with scanner/script methods and fixture containers: baseline accepts malformed resource; candidate preserves 2176 rows and 67456 fields and rejects 4 malformed fixtures. 9/9 isolated Release Win32 build, x86 artifacts verified.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "fe7ead9202e7189d2022bff239aa339ac8d1c1aa4f6a038bf176df99369d418a",
+      "after": "8165af7edf7d22150486588ea2fee542cac799df3befea9291e733c3572448c2"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Integrated startup verification pending. No refactoring."
+}

@@ -1,0 +1,75 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-007 TASKBAR-001",
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-008 BUFF-001",
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-009 PARAM-001",
+      "path": "Program/_Common/MoverParam.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-010 QUEST-001/003",
+      "path": "Program/_Common/ScriptLib.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-011 TASKBAR-004 framing only",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-012 skill-index validation",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "before": "8c1d1f897a138db9275a68b319e22596ecbd6fdbbc81359b7895c11088e33b3e",
+      "after": "c5ae7ffd261e7cf789404f43f0a7cf405d9bb54511254b30b83dca2118af6cb2"
+    },
+    {
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "before": "7a77698f730e2119a655a51ab7b2b23f6d071d97c42d9eee7db4a1e8be69c881",
+      "after": "509fc4e15b3f2418229c5a0bc3073479b5df4f24cc2cd78470bb218574a7f413"
+    },
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "5ce19d5700d9b205a897da80f5cb577bf2edf37603cbfd0177513938c0ab15c6",
+      "after": "2dc96d80eae76f2a70abc74fc806b2fcb39a825396cd2eb5649d7f93e15b66c7"
+    },
+    {
+      "path": "Program/_Common/ScriptLib.cpp",
+      "before": "001a3de59a61bcc857bc8ebd8a73f2d493d26e3830df49fa42ef89b2d9eda9d9",
+      "after": "df3d2f97348a3aeef2a12162c8fae312a4cf5dc0a08c37239f24c00caedd5d49"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "ac8f70334a21079a79f351d6d58c936363b5799353da5ec5684a3c2a5057c8b7",
+      "after": "0d467e653dc2612ceacbfff4d1131e27154975ba178e9e6c376abfeeb0810a5b"
+    },
+    {
+      "path": "Program/_Common/MoverSkill.cpp",
+      "before": "41d9fc656dafd2ecffd7e0bbd7e15dd126720472cf245a6076f7c48dee61a8de",
+      "after": "a7e79a86c3cec5fe3b4b3a0f90496730267895bdc85afdbcc337c4daa4103157"
+    }
+  ],
+  "limitations": "AP framing only, no authority redesign; taskbar and buff local restore staging only; caller propagation needs characterization"
+}

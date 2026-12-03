@@ -1,0 +1,100 @@
+{
+  "changes": [
+    {
+      "id": "FIX-102",
+      "path": "Program/_Common/Mover.cpp",
+      "paths": [
+        "Program/_Common/Mover.cpp"
+      ],
+      "scope": "Conserve source inventory on rejected ground admission; validate positive normalized quantity and release temporary objects.",
+      "verification": "10 item assertions; integrated destructor fixture passed both branches. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation035/FinalAcceptance/Drop036/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-103",
+      "path": "Program/_Common/MoverEquip.cpp",
+      "paths": [
+        "Program/_Common/MoverEquip.cpp"
+      ],
+      "scope": "Conserve wallet on rejected ground admission or allocation failure; audit only accepted drop.",
+      "verification": "6 Penya assertions; integrated destructor fixture passed both branches. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation035/FinalAcceptance/Drop036/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-104",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "paths": [
+        "Program/WorldServer/DPSrvr.cpp"
+      ],
+      "scope": "Reject incomplete or trailing frames in six drop/combat handlers and nonfinite drop coordinates before action dispatch.",
+      "verification": "248 native assertions across both network parsers; not damage calculation or combat timing certification. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation035/FinalAcceptance/HandlerFrames036/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-105",
+      "path": "Program/_Common/Item.cpp",
+      "paths": [
+        "Program/_Common/Item.cpp"
+      ],
+      "scope": "Guard detached CItem destruction before world respawner access; preserve normal cleanup.",
+      "verification": "Four isolated baseline access violations; both corrected respawn branches passed combined 32 assertions. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation036/FinalAcceptance/DetachedItem037/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-106",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "paths": [
+        "Program/WorldServer/DPSrvr.cpp"
+      ],
+      "scope": "Enforce guild-bank transaction context, item reservation and frame validation; avoid persisting invalid or no-op reorder.",
+      "verification": "234 native assertions including 200 synchronized item and Penya races; real cross-service persistence remains open. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation036/FinalAcceptance/GuildBank037/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Mover.cpp",
+      "before": "799cb8086f56a65be10f3ae00f5e9d6bc3555ff6bff1cf23d6531beea9175d33",
+      "after": "ef32ff57a70facf75a6c76d44456bb2c429659236ef5fb26a519b4f6f363385e"
+    },
+    {
+      "path": "Program/_Common/MoverEquip.cpp",
+      "before": "d34015b34b46c992765b5b87ade82518b202cdfdc091bd21ab4eca8977730a3a",
+      "after": "d859967b331b0d5adbf677241d60b019a5ca324952e399d3972469cb3eef4fad"
+    },
+    {
+      "path": "Program/_Common/Item.cpp",
+      "before": "20899c9b5f22bc7b9cee04c5d71d2dbb982185c62699ed13a2a5f628ec0fd1d5",
+      "after": "6672c8ff5dc3b4e859cd907108f5e273b50a9e63ea473fa557cd46f1ca2e01af"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "43d4baab3fd7de01eaee03139003099d5d963b1e8300baef7fc4e961ac9c80c9",
+      "after": "e23bd91eed0684f82357ff310c464a7e3c49f6ad5da488bc2de4c92241972584"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "supersedes": "undeployed Batch036 candidate; detached-object lifetime dependency corrected before promotion",
+  "limitations": "Source-extracted native fixtures with mocked dependencies; full build and regression passed. Deployment pending; comprehensive security acceptance open."
+}

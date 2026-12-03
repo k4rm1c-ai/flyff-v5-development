@@ -1,0 +1,30 @@
+{
+  "changes": [
+    {
+      "id": "FIX-089",
+      "path": "Program/_Common/guild.cpp",
+      "paths": [
+        "Program/_Common/guild.cpp",
+        "Program/_Common/Project.cpp"
+      ],
+      "edits": 2,
+      "scope": "Bound guild progression rows before write; reject invalid/incomplete input without modifying prior valid guild table; propagate loader failure. All 60 shipped values unchanged.",
+      "verification": "Baseline accepts empty table; corrected candidate passed 11 native checks, exact 60 original resource values, full isolated Release Win32 build 9/9 and x86 artifact verification. CScript macro behavior not separately tested.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/guild.cpp",
+      "before": "a6a3619bab059b33a1824b785d6424f539ab31903cf03865c88fa526df36e2a3",
+      "after": "57463b8d06880b11ca49d1188f6c72ed94459abe311e9beaeda42f5eb883f094"
+    },
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "07da039b6d1d205f6760c90e732615884b32ce55a393a9b40794171aba751953",
+      "after": "55b92f1aafe0d7e1ec4284d726bf5d3da1d92f2a43d11ecf8a87a8f31bfe548b"
+    }
+  ],
+  "limitations": "Integrated runtime on new build pending. No refactoring."
+}

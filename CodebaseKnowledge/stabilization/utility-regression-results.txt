@@ -1,0 +1,26 @@
+PASS zero random bound returns zero without consuming state
+PASS valid random sequence unchanged
+PASS degenerate random range unchanged
+PASS single value range
+PASS long diagnostic bounded and terminated
+PASS normal diagnostic preserved
+PASS null diagnostic safe
+PASS negative skill index fallback
+PASS upper skill index fallback
+PASS valid last skill index
+PASS valid character experience rows
+PASS experience excess rows rejected
+PASS flight table EOF rejected
+PASS LP capacity
+PASS job level capacity with offset
+PASS job ability capacity
+PASS skill exp capacity
+PASS negative attack index rejected
+PASS attack index upper bound
+PASS party capacity
+PASS party skill capacity
+PASS drop table exact capacity
+PASS drop capacity
+PASS set item capacity
+PASS upgrade table capacity
+TOTAL 25

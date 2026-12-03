@@ -1,0 +1,113 @@
+{
+  "snapshot": "029",
+  "scope": "Persistent isolated staging",
+  "executables": 9,
+  "resources": 2,
+  "previous_executables_verified": 9,
+  "gracefully_closed": [
+    "Neuz",
+    "WorldServer",
+    "LoginServer",
+    "CacheServer",
+    "CoreServer",
+    "DatabaseServer",
+    "Certifier",
+    "AccountServer"
+  ],
+  "runtime": [
+    {
+      "name": "AccountServer",
+      "pid": 24408,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        12001,
+        12000
+      ]
+    },
+    {
+      "name": "Certifier",
+      "pid": 6568,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        23000
+      ]
+    },
+    {
+      "name": "DatabaseServer",
+      "pid": 15136,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        7200,
+        7100,
+        7000
+      ]
+    },
+    {
+      "name": "CoreServer",
+      "pid": 18792,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        4002,
+        4001,
+        4000
+      ]
+    },
+    {
+      "name": "CacheServer",
+      "pid": 30424,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        5400
+      ]
+    },
+    {
+      "name": "LoginServer",
+      "pid": 14588,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        28000
+      ]
+    },
+    {
+      "name": "WorldServer",
+      "pid": 5468,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        2101
+      ]
+    },
+    {
+      "name": "Neuz",
+      "pid": 3412,
+      "ready": true,
+      "responding": true,
+      "ports": []
+    }
+  ],
+  "startup_log_deltas": [
+    {
+      "file": "Client\\eh.log",
+      "delta": ""
+    },
+    {
+      "file": "Server\\eh.log",
+      "delta": ""
+    }
+  ],
+  "world_entry_retest_pending": true,
+  "release_ready": false,
+  "deployed_at": "2026-12-01T13:52:48.7301374+08:00",
+  "post_restart_character_snapshot_matches_shutdown": true,
+  "post_restart_executable_hashes_verified": 9,
+  "post_restart_resource_hashes_verified": 2,
+  "new_scanner_warnings": 0,
+  "previous_scanner_warnings": 4,
+  "scanner_startup_regression_passed": true
+}

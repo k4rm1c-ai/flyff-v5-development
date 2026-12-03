@@ -1,0 +1,24 @@
+PASS local stack exact capacity
+PASS local stack overflow rejected
+PASS negative local stack rejected
+PASS call stack exact capacity
+PASS call stack overflow rejected
+PASS call stack LIFO
+PASS call stack underflow rejected without mutation
+PASS arguments reverse push order
+PASS parameters bind in source order
+PASS too few parameters rejected
+PASS too many parameters rejected
+PASS oversize parameter name rejected
+PASS zero arguments respect caller frame
+PASS parameter cannot consume caller frame
+PASS argument capacity checked before push
+PASS missing close parenthesis rejected
+PASS empty argument list
+PASS compiler preserves encoded grammar and expands output
+PASS unterminated enum rejects without replacing buffer
+PASS successful run returns value
+PASS missing main returns false
+PASS boundary failure resets interpreter
+PASS missing script buffer rejected
+TOTAL 23

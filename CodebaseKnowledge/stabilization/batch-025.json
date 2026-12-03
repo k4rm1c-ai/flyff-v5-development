@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "id": "FIX-087",
+      "path": "Program/_Common/Project.cpp",
+      "edits": 1,
+      "verification": "Reproduced assertion failure on batch024; corrected candidate source-extracted regression passed with simulated scanner and 34 shipped packs; full isolated Release Win32 9/9 build/link and x86 artifacts verified."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "961aedaf53815e605167c98c348e01eed543ae4db630bb48dacb3f1fcd0b6bab",
+      "after": "07da039b6d1d205f6760c90e732615884b32ce55a393a9b40794171aba751953"
+    }
+  ],
+  "limitations": "Only staged pack publication is corrected. Other loaders, actual scanner integration and live SQL/gameplay remain open."
+}

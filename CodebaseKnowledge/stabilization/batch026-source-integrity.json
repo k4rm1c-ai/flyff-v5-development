@@ -1,0 +1,21 @@
+{
+  "baseline_files_verified": 1444,
+  "working_files_verified": 1444,
+  "candidate_files_verified": 1444,
+  "references_to_capacity": [
+    [
+      "Program/_Common/Project.h",
+      695
+    ],
+    [
+      "Program/_Common/ProjectCmn.h",
+      22
+    ],
+    [
+      "Program/DatabaseServer/project.h",
+      96
+    ]
+  ],
+  "workers": 16,
+  "only_candidate_production_difference": "Program/_Common/ProjectCmn.h"
+}

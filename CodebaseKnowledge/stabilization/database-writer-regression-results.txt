@@ -1,0 +1,44 @@
+PASS ordinary and cloak writer grammar
+PASS ordinary field alignment
+PASS cloak guild and SM field alignment
+PASS empty mapped entry
+PASS preview derives reverse mapping
+PASS missing record delimiter
+PASS extra ordinary guild field
+PASS missing cloak guild field
+PASS unknown item property
+PASS item index out of bounds
+PASS item count narrowing rejected
+PASS repair byte overflow rejected
+PASS max HP narrowing rejected
+PASS oversized text rejected
+PASS duplicate item record
+PASS duplicate mapped object
+PASS inconsistent reverse mapping
+PASS out of range mapping
+PASS unmapped nonempty item
+PASS truncated forward mapping
+PASS extra reverse index
+PASS preview duplicate mapping
+PASS empty container commits
+PASS legacy partial scalar list
+PASS excess scalar list preserves state
+PASS malformed scalar list preserves state
+PASS writer fixture restored
+PASS checked writer succeeds
+PASS legacy writer bytes unchanged
+PASS writer reader round trip
+PASS insufficient item field capacity
+PASS insufficient index field capacity
+PASS insufficient object field capacity
+PASS writer duplicate mapping
+PASS writer inconsistent reverse mapping
+PASS writer unknown item property
+PASS writer delimiter in text
+PASS writer nonterminated text
+PASS writer nonpositive stack
+PASS writer inconsistent item identity
+PASS empty bank preserves legacy sentinel
+PASS exact fit sentinel field
+PASS missing sentinel space rejected
+TOTAL 43

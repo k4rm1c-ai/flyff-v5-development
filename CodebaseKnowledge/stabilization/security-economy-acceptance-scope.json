@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-01T18:42:30.598012+08:00",
+  "authorization": "User requested comprehensive dupe, damage hack, Cheat Engine, vending, drop, and packet coverage before refactoring.",
+  "scope": "All applicable implemented FlyFF v5 features and trust boundaries; isolated authorized defensive QA only.",
+  "status": "open",
+  "groups": {
+    "economy_and_item_conservation": [
+      {
+        "area": "player trade and cancellation",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/exceptional-trade.log"
+        ],
+        "limitations": "95 native handler assertions; full service-crash and multi-party persistence not proven."
+      },
+      {
+        "area": "personal and shared bank",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-bank-item-roundtrip-033.json",
+          "CodebaseKnowledge/stabilization/staging-vendor-bank-gold-033.json",
+          "StabilizationValidation034/FinalAcceptance/Disconnect035/report.json"
+        ],
+        "limitations": "Single-character live roundtrip, conservation and SQL disconnect/replay fixtures; shared concurrency incomplete."
+      },
+      {
+        "area": "guild bank and permissions",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/admission-guild-regression-results.txt",
+          "StabilizationValidation036/FinalAcceptance/GuildBank037/report.json"
+        ],
+        "limitations": "Native guild bank deposit, withdrawal and reorder tests passed 234 assertions and 200 races; actual multi-service consistency and live guild transactions pending."
+      },
+      {
+        "area": "private shop and vending",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Vending036/report.json"
+        ],
+        "limitations": "Native private vendor purchase handler passed 822 assertions and 100 concurrent two-buyer races; live vendor persistence, shop closure races and other listing operations remain open."
+      },
+      {
+        "area": "NPC purchases and sales",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-vendor-bank-gold-033.json",
+          "StabilizationValidation035/FinalAcceptance/vendor.log"
+        ],
+        "limitations": "Live sale and vendor stock generation; purchase and economic failure-path coverage incomplete."
+      },
+      {
+        "area": "item drop and pickup",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-combat-kill-033.json",
+          "StabilizationValidation035/FinalAcceptance/Drop036/report.json",
+          "StabilizationValidation036/FinalAcceptance/DetachedItem037/report.json",
+          "StabilizationValidation037/FinalAcceptance/PartyPickup038/report.json",
+          "StabilizationValidation037/FinalAcceptance/Pickup038/report.json"
+        ],
+        "limitations": "Native pickup guard and party recipient selection tests passed, with 100 mocked transfer races; full live pickup, currency allocation and persistence pending."
+      },
+      {
+        "area": "inventory stack split merge and movement",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/database-container-regression-results.txt",
+          "StabilizationValidation035/FinalAcceptance/native-network.log"
+        ],
+        "limitations": "Duplicate/malformed mappings rejected; operational conservation still required."
+      },
+      {
+        "area": "equipment and unequipment",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "upgrade repair crafting and material consumption",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "quest and event rewards",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "monster death and loot generation",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-combat-kill-033.json"
+        ],
+        "limitations": "One normal kill and persisted reward; duplicate death/reward paths pending."
+      },
+      {
+        "area": "mail attachments if implemented",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "character creation deletion and transfers",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "currency overflow and ownership",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "transaction interruption and recovery",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/Disconnect035/report.json",
+          "StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json",
+          "StabilizationValidation035/FinalAcceptance/exceptional-trade.log"
+        ],
+        "limitations": "Isolated recovery fixtures; live service interruption and cross-player atomicity pending."
+      }
+    ],
+    "combat_server_authority": [
+      {
+        "area": "melee ranged and skill damage",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "critical hit hit rate defense and resistance",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "attack speed and cooldown enforcement",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation039/FinalAcceptance/CombatMathCompatibility/report.json"
+        ],
+        "limitations": "Ordinary speed formula and table compatibility only; actual server attack timing and cooldown enforcement remain open."
+      },
+      {
+        "area": "attack range line of sight and target eligibility where intended",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation037/FinalAcceptance/CombatWorld038/report.json"
+        ],
+        "limitations": "Target eligibility fixtures passed; distance, line of sight, attack timing and live combat remain open."
+      },
+      {
+        "area": "HP MP FP healing and regeneration",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-combat-revival-033.json"
+        ],
+        "limitations": "Ordinary HP death/revival verified; adversarial server authority and MP/FP pending."
+      },
+      {
+        "area": "skill cost ammunition and consumable consumption",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "buff debuff duration and stacking",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "death revival invulnerability and PvP rules",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-combat-revival-033.json",
+          "StabilizationValidation037/FinalAcceptance/CombatWorld038/report.json"
+        ],
+        "limitations": "Native target lifetime and selected PvP classifications verified; live full PvP and revival tests pending."
+      },
+      {
+        "area": "EXP level and skill progression",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-combat-kill-033.json",
+          "StabilizationValidation041/FinalAcceptance/SkillQuestResourceAcceptance/report.json"
+        ],
+        "limitations": "Prior ordinary EXP persistence verified; Batch041 all 157 skill definitions, 2176 add rows and 138 prerequisite edges characterized; actual source-extracted lookup passes 39314 assertions against a populated mock table. Legacy Circle Healing level-label discrepancies preserved. Actual skill progression and casting remain pending."
+      },
+      {
+        "area": "equipment and attribute calculations",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation038/FinalAcceptance/EquipmentMath039/report.json",
+          "StabilizationValidation038/FinalAcceptance/EquipmentMath039/resource-endurance-review.json"
+        ],
+        "limitations": "Durability multiplier native tests and deployed equipment resource review; broader stat/damage authority and live combat pending."
+      },
+      {
+        "area": "damage attribution and duplicate death rewards",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "client_trust_and_movement": [
+      {
+        "area": "client memory modification including Cheat Engine",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client-side stat or inventory modification",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "movement and flight speed",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "teleport and world transition authorization",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "position bounds and movement consistency",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/native-network.log",
+          "StabilizationValidation035/FinalAcceptance/native-network2.log"
+        ],
+        "limitations": "Native coordinate bounds helpers only; actual movement handler acceptance pending."
+      },
+      {
+        "area": "action state restrictions",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client timing and clock manipulation",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client-only visual changes must not alter authoritative state",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "protocol_and_session_integrity": [
+      {
+        "area": "enumerate implemented inbound handlers",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/security-handler-inventory.json",
+          "StabilizationValidation035/FinalAcceptance/security-dispatch-feature-inventory.json"
+        ],
+        "limitations": "Lexical scan plus constructor feature filtering; full active translation units and routes still require reconciliation."
+      },
+      {
+        "area": "frame length and bounded parsing",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/HandlerFrames036/report.json",
+          "StabilizationValidation035/FinalAcceptance/native-network.log",
+          "StabilizationValidation035/FinalAcceptance/native-network2.log",
+          "StabilizationValidation035/FinalAcceptance/security-parser-boundaries.json"
+        ],
+        "limitations": "Six native request handler framing tests passed 248 assertions across both network implementations; other handlers and transport framing pending."
+      },
+      {
+        "area": "unknown and unsupported request handling",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "session identity and ownership",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "role and GM authorization",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "object lifetime and reference validity",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation036/FinalAcceptance/DetachedItem037/report.json",
+          "StabilizationValidation037/FinalAcceptance/CombatWorld038/report.json",
+          "StabilizationValidation037/FinalAcceptance/Pickup038/report.json"
+        ],
+        "limitations": "Selected combat and ground object checks; other handlers and object lifetime paths pending."
+      },
+      {
+        "area": "numeric range and overflow checks",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/native-network.log",
+          "CodebaseKnowledge/stabilization/database-container-regression-results.txt",
+          "StabilizationValidation034/FinalAcceptance/Allocation036/report.json"
+        ],
+        "limitations": "Selected native range and allocation checks; comprehensive per-handler numeric validation pending."
+      },
+      {
+        "area": "transaction replay and ordering",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/exceptional-trade.log",
+          "StabilizationValidation034/FinalAcceptance/Disconnect035/report.json",
+          "StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json"
+        ],
+        "limitations": "Trade acknowledgement and isolated persistence cases; other economy systems pending."
+      },
+      {
+        "area": "concurrent request consistency",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation033/FinalAcceptance/ExceptionalSql033/candidate-index-report.json",
+          "StabilizationValidation034/FinalAcceptance/ManagerAdmission036/report.json",
+          "StabilizationValidation035/FinalAcceptance/Vending036/report.json",
+          "StabilizationValidation035/FinalAcceptance/exceptional-lifecycle.log",
+          "StabilizationValidation036/FinalAcceptance/GuildBank037/report.json",
+          "StabilizationValidation037/FinalAcceptance/Pickup038/report.json"
+        ],
+        "limitations": "Native locked pickup guard plus mocked transfer races; actual complete arrival and distributed persistence pending."
+      },
+      {
+        "area": "request rate and resource limits",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "disconnect cleanup and stale sessions",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "inter-service trust boundaries",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "failure_and_recovery": [
+      {
+        "area": "real and simulated persistence interruption",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/Disconnect035/report.json",
+          "StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json"
+        ],
+        "limitations": "Actual client process exits and native journal recovery; not actual SQL service outage or live game crash."
+      },
+      {
+        "area": "save journal replay and acknowledgement",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json",
+          "StabilizationValidation035/FinalAcceptance/persistence.log"
+        ],
+        "limitations": "Native process recovery and ODBC fault fixtures; integrated service replay pending."
+      },
+      {
+        "area": "database consistency and recovery",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Deployment035/post-deploy-verification.json",
+          "StabilizationValidation033/FinalAcceptance/restore-final033.log"
+        ],
+        "limitations": "DBCC and earlier restored backup evidence; service-outage integration pending."
+      },
+      {
+        "area": "cross-world admission and rollback",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/ManagerAdmission036/report.json",
+          "StabilizationValidation033/FinalAcceptance/WorldFailure034/report.json"
+        ],
+        "limitations": "Manager acknowledgement and virtual array rollback fixtures; actual cross-world transfer recovery pending."
+      },
+      {
+        "area": "allocation and capacity failures",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/Allocation036/report.json",
+          "StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json",
+          "StabilizationValidation036/FinalAcceptance/DetachedItem037/report.json",
+          "StabilizationValidation038/FinalAcceptance/EquipmentMath039/report.json"
+        ],
+        "limitations": "Additional equipment calculation robustness; general allocation and other resource limits remain open."
+      },
+      {
+        "area": "multi-party transaction consistency",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Vending036/report.json",
+          "StabilizationValidation035/FinalAcceptance/exceptional-trade.log",
+          "StabilizationValidation036/FinalAcceptance/GuildBank037/report.json"
+        ],
+        "limitations": "Native trade, private vendor and guild transaction conservation cases; integrated service interruption still open."
+      },
+      {
+        "area": "restart and rollback acceptance",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Deployment035/post-deploy-verification.json",
+          "StabilizationValidation033/FinalAcceptance/Deployment034/rollback-verification.json"
+        ],
+        "limitations": "Actual development restart and prior rollback; live world-entry smoke still pending."
+      }
+    ],
+    "operations_and_detection": [
+      {
+        "area": "server-side logging of rejected requests with redaction",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "audit economy invariants and anomaly evidence",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "avoid automatic punishment based solely on client process detection",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "ensure ordinary gameplay and supported clients remain functional",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/report.json",
+          "CodebaseKnowledge/stabilization/staging-combat-kill-033.json"
+        ],
+        "limitations": "Regression and prior staging smoke; current Batch035 live world-entry pending."
+      },
+      {
+        "area": "verify fixes on isolated fixtures then official development deployment",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Deployment035/post-deploy-verification.json",
+          "CodebaseKnowledge/stabilization/isolated-build035-results.json"
+        ],
+        "limitations": "Current build deployed, startup and persisted snapshots verified; final security acceptance and live reentry pending."
+      }
+    ],
+    "network_availability_and_disruption_resilience": [
+      {
+        "area": "Connection admission limits and per-session resource budgets",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Bounded application request processing and fair scheduling",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Connection churn and stale or idle session cleanup",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Partial and truncated frame handling with bounded buffering",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/security-parser-boundaries.json"
+        ],
+        "limitations": "Shared archive parser boundary tests; transport-layer buffering incomplete."
+      },
+      {
+        "area": "Malformed and oversized frame rejection without service interruption",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/HandlerFrames036/report.json",
+          "StabilizationValidation035/FinalAcceptance/native-network.log",
+          "StabilizationValidation035/FinalAcceptance/native-network2.log"
+        ],
+        "limitations": "Native malformed/truncated request rejection; not proof of live service availability or full transport parsing."
+      },
+      {
+        "area": "Queue saturation backpressure and graceful overload behavior",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation039/FinalAcceptance/QueueLifecycle040/report.json"
+        ],
+        "limitations": "Isolated FIFO queue bookkeeping and empty-removal invariant verified. Queue saturation, capacity limits, backpressure and graceful overload behavior are NOT verified."
+      },
+      {
+        "area": "Memory CPU socket and thread capacity monitoring",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation038/FinalAcceptance/passive-resource-observation.json"
+        ],
+        "limitations": "Five passive samples while build ran; no controlled load or idle baseline; threshold and overload acceptance pending."
+      },
+      {
+        "area": "Network latency jitter and packet loss tolerance",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Connection reset and interrupted session recovery",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation034/FinalAcceptance/Disconnect035/report.json"
+        ],
+        "limitations": "SQL connection loss tested; game session reset recovery pending."
+      },
+      {
+        "area": "Duplicate or delayed application request consistency",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/exceptional-trade.log",
+          "StabilizationValidation033/FinalAcceptance/ExceptionalSql033/candidate-index-report.json"
+        ],
+        "limitations": "Selected repeat operations tested; delayed requests and other handlers pending."
+      },
+      {
+        "area": "Inter-service link loss and reconnection",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Database unavailability and bounded retry behavior",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "Graceful restart and recovery without item or currency duplication",
+        "status": "partial_evidence",
+        "evidence": [
+          "StabilizationValidation035/FinalAcceptance/Deployment035/post-deploy-verification.json"
+        ],
+        "limitations": "Persisted character/inventory/bank snapshots unchanged across graceful restart; crash and cross-player cases pending."
+      },
+      {
+        "area": "Service isolation firewall policy and restricted internal endpoints",
+        "status": "partial_evidence",
+        "evidence": [
+          "CodebaseKnowledge/stabilization/staging-deployment-035.json"
+        ],
+        "limitations": "Deployment guard checked isolated firewall rules; full exposed-service review and future public infrastructure pending."
+      },
+      {
+        "area": "Upstream DDoS mitigation and hosting-provider readiness for public deployment",
+        "status": "public_infrastructure_deferred",
+        "limitations": "Public target not designated; local development cannot validate upstream volumetric mitigation."
+      },
+      {
+        "area": "Availability telemetry alerting and incident recovery procedures",
+        "status": "requires_evidence_mapping"
+      }
+    ]
+  },
+  "acceptance_rules": [
+    "Inventory quantity, item identity and Penya conservation must hold except legitimate documented sources and sinks.",
+    "Server-authoritative combat and progression must remain independent of untrusted client claims.",
+    "Invalid requests must not cause unintended state mutation or unbounded resource use.",
+    "Each applicable area needs traceable source and test evidence; distinguish native fixtures, SQL integration, live gameplay, and owner reports.",
+    "Mark absent features not applicable only with source or build evidence.",
+    "Reproducible defects require a focused regression, rebuild, guarded development deployment and verification.",
+    "No assertion of universal cheat-proof or dupe-proof behavior; document remaining risks.",
+    "Do not start refactoring while mandatory acceptance remains open.",
+    "Use only authorized isolated bounded load and fault simulations with resource ceilings and abort conditions; do not direct disruptive traffic at public or third-party systems.",
+    "Record baseline and stressed latency, resource use, queue bounds, legitimate session success and recovery; define thresholds from the actual development capacity and intended service objectives.",
+    "Distinguish application-layer DoS resilience from volumetric DDoS protection, which requires upstream network or hosting-provider mitigation. Public-edge DDoS validation remains a deployment-specific requirement; do not claim it from localhost tests."
+  ],
+  "existing_evidence_refs": [
+    "staging-bank-item-roundtrip-033.json",
+    "staging-vendor-bank-gold-033.json",
+    "staging-combat-kill-033.json",
+    "admission-guild-regression-results.txt",
+    "database-container-regression-results.txt",
+    "../../StabilizationValidation034/FinalAcceptance/report.json",
+    "../../StabilizationValidation034/FinalAcceptance/Disconnect035/report.json",
+    "../../StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json"
+  ],
+  "updated_at": "2026-12-01T20:36:13.835421+08:00",
+  "evidence_summary": {
+    "partial_evidence": 39,
+    "requires_evidence_mapping": 34,
+    "public_infrastructure_deferred": 1
+  }
+}

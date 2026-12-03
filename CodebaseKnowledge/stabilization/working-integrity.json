@@ -1,0 +1,820 @@
+{
+  "phase": "bug fixing and stabilization in progress",
+  "baseline_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "source_files": 1444,
+  "original_file_count": 1444,
+  "working_file_count": 1444,
+  "original_changes": [],
+  "working_unchanged": 1386,
+  "working_changed": [
+    {
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "before": "50fda595b20be863518b40f59c90df63f50aaaa32faf15384db3111f6148ebd2",
+      "after": "7db253659f4aee73bebdd7ca8c472eb8da408dc8fd24e57b02e48d0405c55be3"
+    },
+    {
+      "path": "Program/DatabaseServer/Project.cpp",
+      "before": "6a6bf6fd27d90bc032165766cf17a7370d3220930730cf490b3255a750a41bfe",
+      "after": "fe4884ff6c61c00852f55c9a707b523ddb15de90d3a9920e29e8b7598b53f8a3"
+    },
+    {
+      "path": "Program/DatabaseServer/project.h",
+      "before": "14ac193c508804eb1cc6625ba14693f5258603ba8e444ba3b0649c0cc8df3664",
+      "after": "d342e12d780193498ef4cc22a93194f542616bfd8285bac5eef45114b82df0dc"
+    },
+    {
+      "path": "Program/LoginServer/DPLoginSrvr.cpp",
+      "before": "347899ac79f3fb46d878e4660279f201378394c8165813efbbbeb24f70e28322",
+      "after": "7d6c76b9699c16d874a7bc6815eea65d53b1486f74e162f31d2edce4df0b6564"
+    },
+    {
+      "path": "Program/Neuz/DPClient.cpp",
+      "before": "48cd4c1891ce8e97ac9819db4dfc246f049fb04b3abda47097941f4b4146afba",
+      "after": "4456fca20bcbb49428c0a66e8d745e0ce583d658714b2fa9cb7bddd6f4c62d12"
+    },
+    {
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "before": "bbb10e0740f3bde4413a20e18f8a3524ce81a8618639ec86071a9c7317e9f684",
+      "after": "f5ef706ba172fa4d27fcc5ac4b13be1bc74ed8142f607fe32b9e52c6999554cf"
+    },
+    {
+      "path": "Program/WorldServer/DPDatabaseClient.h",
+      "before": "c626a76626e9770ef848e81d3829c1e2ec0a7f5b5bb5ac9892e380d847846fe8",
+      "after": "1db31958356376a299ed467a1bf9bac38ef3f934a0d180c106045cf0a55d1022"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "e6909f86a37a3f8f028fb0f26a77e016ff152403c9efbce6e0e32bb1c79bcd80",
+      "after": "e23bd91eed0684f82357ff310c464a7e3c49f6ad5da488bc2de4c92241972584"
+    },
+    {
+      "path": "Program/WorldServer/User.cpp",
+      "before": "13fd53d70e9e6acd1b0de0739e51987065f562317335de753898912da66f1a5e",
+      "after": "054c08f7cf4a04082be627ad149a2ea72f6970b2100dea3d2d0ab40170169415"
+    },
+    {
+      "path": "Program/_AIInterface/aihuman.cpp",
+      "before": "21438c609c757fc8f0dad2b67cbb57077316f9cb432284a5354c0b8f6c70c789",
+      "after": "9d55f0b5274beacb4c668c8f9e85c6d16bb996ff90f2ec9361f20a4af1a0c458"
+    },
+    {
+      "path": "Program/_Common/CommonCtrl.cpp",
+      "before": "ebd459f80cc28de4bc9e9099bcb4fb0ebb33ee8cd648db86f027f872975b3da9",
+      "after": "444ed6992d4abdb85e7286d3ef2d71dd4f8ca32de6bb9214eac2e02611b04f6f"
+    },
+    {
+      "path": "Program/_Common/Ctrl.cpp",
+      "before": "b987f96fc15415a257339af895249916a26900a1fda506a99be7c7a420f2bbc9",
+      "after": "96193fd3a7d5bc38028258a3405934ad0b18bf04d5166bfef25605e418977ea9"
+    },
+    {
+      "path": "Program/_Common/File.cpp",
+      "before": "d7605982f063934fd652b15162378d5b5c2f9050fc8710fb1f708ab89025d26e",
+      "after": "a19c08edfaf934471a3bf385c5791a74cf1b3c25551dd1af50a4453ca3fc189c"
+    },
+    {
+      "path": "Program/_Common/File.h",
+      "before": "655aebb8a7a6c3cadd0ce79708aa8b0313777da69b264f1a31965c0b06ee3da4",
+      "after": "9ea3e7b5f4a05d79c3b1e419e1543e243127e5be4e8aa67e0832fe5b63a5da7b"
+    },
+    {
+      "path": "Program/_Common/Item.cpp",
+      "before": "20899c9b5f22bc7b9cee04c5d71d2dbb982185c62699ed13a2a5f628ec0fd1d5",
+      "after": "6672c8ff5dc3b4e859cd907108f5e273b50a9e63ea473fa557cd46f1ca2e01af"
+    },
+    {
+      "path": "Program/_Common/Item.h",
+      "before": "084c07c7a9495a22de308a2b28319ad737c14b8268964598fe8d8bc5623a6f1d",
+      "after": "943466e835f30db5b867344ac05c53156e71bc7f61aca7f645ddb17e6d350928"
+    },
+    {
+      "path": "Program/_Common/Mover.cpp",
+      "before": "db08b2617712b8ecf500554a728338e5b94e36a2edb8ce0ec480ac360627e5a6",
+      "after": "ef32ff57a70facf75a6c76d44456bb2c429659236ef5fb26a519b4f6f363385e"
+    },
+    {
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "before": "19f80a2c846f2e5cd4a5b522f0a927f5982c260e6a34fa25d8df59eaf2ee95dc",
+      "after": "73d0ba667d108543cc680e379259e8c4627591a2a0dca57f0d64a185c97dc9b5"
+    },
+    {
+      "path": "Program/_Common/MoverAttack.cpp",
+      "before": "e05fbec8939d157f67a859f13a859ce347035ab46b0620baa033c5c12a55842e",
+      "after": "9223f8a851ae16640906fd8394cc71ff90615a3c765e7f18c95c35da2c2dfce0"
+    },
+    {
+      "path": "Program/_Common/MoverEquip.cpp",
+      "before": "d34015b34b46c992765b5b87ade82518b202cdfdc091bd21ab4eca8977730a3a",
+      "after": "d859967b331b0d5adbf677241d60b019a5ca324952e399d3972469cb3eef4fad"
+    },
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "5ce19d5700d9b205a897da80f5cb577bf2edf37603cbfd0177513938c0ab15c6",
+      "after": "e72355cab59e5657e7295c63e7215ee5363d4fbbb3af5bd1e4d6d399dfd212c3"
+    },
+    {
+      "path": "Program/_Common/MoverSkill.cpp",
+      "before": "0ab12d3fe0de71327f56ceaf95dc578d4ca7f7932b991fc40365ac99d59140a7",
+      "after": "a7e79a86c3cec5fe3b4b3a0f90496730267895bdc85afdbcc337c4daa4103157"
+    },
+    {
+      "path": "Program/_Common/Obj.cpp",
+      "before": "151e02b5c7bbbdeb7da6e983ab7033f1cf3177aa9402eb782575c0f88d80994e",
+      "after": "2cb552eb82092e1227221f47d89027fb0d986b3a46019514cc6831ba97916fae"
+    },
+    {
+      "path": "Program/_Common/ObjSerialize.cpp",
+      "before": "a1efdfbb28704fae9b3a001acc31fd2da6464169732fe201e14bb2041a60a1bf",
+      "after": "af44cc30a8d1b7d30772570de21657573c1afdc52bbb472f45d42bcb5b82c338"
+    },
+    {
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "before": "a4a9a2cd514948cecb03403a46ec32afb0cd48c4daf0010182a7079b32c53438",
+      "after": "729f48ba7b8781410d4083b8681b9362d0a89bc471958251faad62ac96ed0457"
+    },
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "fd8f379b195cb670134d5c7ceb7cc1f9a0c0150a6086b861622b4bde1e9e9221",
+      "after": "1f4d9d74a58e90cebf2368e9fb414125c61c775a177e91287021dadca5422666"
+    },
+    {
+      "path": "Program/_Common/ProjectCmn.h",
+      "before": "2f3e46c72b035f52234e1af4c6aed505c607a9bc9e7ce1f18d5c4ab81d3f5eea",
+      "after": "bc57cb4f90d87b04e246a14c45a5ec8fc712c8c371ddb3085d3f4b9e5456d105"
+    },
+    {
+      "path": "Program/_Common/ResManager.cpp",
+      "before": "affed321086fc88599cc0985de11966797658f6b98afd24e8daae9606712ca7a",
+      "after": "277079226b7af72c785c5e78cbc132101cc4bd94773e06df6dd2eeaef6c2fd76"
+    },
+    {
+      "path": "Program/_Common/Script.cpp",
+      "before": "130898b1792608fc0d808683e0e75b8dcd55cb884f5d31ff8b942112cfd8eb99",
+      "after": "e7f4aa377dcfb144bd309006da07345c5f0786df6d230b0849f9deff132e5d1e"
+    },
+    {
+      "path": "Program/_Common/Script.h",
+      "before": "00c7aa9d268c9577c7bc05fcb75805bd537e19949b511de21106eb778ba493e8",
+      "after": "23b1de57d1dd38e46a3b62b52ba86d0518f476a7374461d9b54e2b11205cc0a2"
+    },
+    {
+      "path": "Program/_Common/ScriptLib.cpp",
+      "before": "001a3de59a61bcc857bc8ebd8a73f2d493d26e3830df49fa42ef89b2d9eda9d9",
+      "after": "df3d2f97348a3aeef2a12162c8fae312a4cf5dc0a08c37239f24c00caedd5d49"
+    },
+    {
+      "path": "Program/_Common/SkillInfluence.cpp",
+      "before": "7a77698f730e2119a655a51ab7b2b23f6d071d97c42d9eee7db4a1e8be69c881",
+      "after": "509fc4e15b3f2418229c5a0bc3073479b5df4f24cc2cd78470bb218574a7f413"
+    },
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "65ce943bac41bc75b8ae9cde606dbbc15e5e2dca6fcf7602ec253d3c5b39f9e5",
+      "after": "00e096046e36e79e11356e862985f5ca1d49df45a36b9ca56c12a75e5ce92d30"
+    },
+    {
+      "path": "Program/_Common/guild.cpp",
+      "before": "a6a3619bab059b33a1824b785d6424f539ab31903cf03865c88fa526df36e2a3",
+      "after": "57463b8d06880b11ca49d1188f6c72ed94459abe311e9beaeda42f5eb883f094"
+    },
+    {
+      "path": "Program/_Common/guild.h",
+      "before": "c8f1e1d52cf99c25809ab3567c5661ee6cc026f158065540cc57ca8e090213ce",
+      "after": "74f0676d3d550ae00bf51b967edca3f3a716d8791d2502c18d2711fa5698cab4"
+    },
+    {
+      "path": "Program/_Common/party.cpp",
+      "before": "bbb63f1d44984526ccb8d9cc2e345cabdb1b123509b458f6b74924a0ccd00ed9",
+      "after": "b3fe428b080a76a4ecb9ddc29a313e3e77e5f80caf1223c9e3190777f3295257"
+    },
+    {
+      "path": "Program/_Common/scanner.cpp",
+      "before": "9d79ed4fdb3802a1e929c2d7a84d4aa2c33ed2e83371a917e49e9f2db59198e4",
+      "after": "1ae51725a7f9e2e52c9da208cbf02aadc3d5c336a55988c5becfbd56003096ff"
+    },
+    {
+      "path": "Program/_Common/scanner.h",
+      "before": "3e87069f1041633d1fe40e2fd1882f4b917f2e26049d5b02154f489be12eeb6e",
+      "after": "29ba110baa094dbf71348d9bb5e2e73215cb8ba9cfe1053a02c6d4f71a306c6b"
+    },
+    {
+      "path": "Program/_Common/scriptdialog.cpp",
+      "before": "033274d96be6c078fd376a14858a453d4b421abfda8855e46aaec5169848f0a0",
+      "after": "3cf70d0d6cc93ebdeb3611faf27676de14cea3bbe69526a87b89511dc57fdec2"
+    },
+    {
+      "path": "Program/_Common/worldmng.cpp",
+      "before": "d40b3ed7a8842bd2e935b24c23d3e96d4d42aa28e00de3c9526ada3264d4523f",
+      "after": "00b6e8459b2ee38ee320a0c68560ae2f860f1b5a827b6f6d85c4b6a7dbbbf5a3"
+    },
+    {
+      "path": "Program/_Common/xUtil.cpp",
+      "before": "5f5f0117763aa18dc9d062705d51ab4702db32978e5998506c6240008f993893",
+      "after": "518980a99cf18c8e3ebba0672f7bd58d463dd3b84fe3dbeeb26dc78b0215b990"
+    },
+    {
+      "path": "Program/_Database/CharacterQueryText.h",
+      "before": "7042d95e6db7205e53e5a20d9d429de5ec5a5f92b0a6f2e70655d5eb6f0e9429",
+      "after": "c435b2d20c182baf03a500c29f9472f81871a2814ca2bd0d42eaeb5290e7c257"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "d79b416377f2e466ed65a1b73f53bfee0ca50866ded236be71fcc781b9d55e94",
+      "after": "deb307a7ca06f0653670ba368dc892f7bb40ae23063dce67725fb3f57c3a34b4"
+    },
+    {
+      "path": "Program/_Database/DbManager.h",
+      "before": "7777ad238758df924bfc907c2016fbcaaabed2743ab71beadcd1f01cbe545eb1",
+      "after": "e79815d7379efcd6f78ac8d2b9a98cf827e4ca95a1f652642a24d9fb94adeb3c"
+    },
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "524962469fb365e4a619614ebee74bf7dcc75865a772ea73198cb98d20be522b",
+      "after": "d518d2d9560e374c59957256326c5cd208937c17b0bd1d95cdd18be5746552fe"
+    },
+    {
+      "path": "Program/_Database/Query.cpp",
+      "before": "19f0db0dcfcfe902d5ad69909f88747cd15f7a68d5e11620bde024f19ec329c4",
+      "after": "bffa4ba760a0b9f44b2e73c4c9476338321961092bf45e336770f73023f4ad56"
+    },
+    {
+      "path": "Program/_Database/Query.h",
+      "before": "4ecb88798ac9081076add4a6e08e2aa8cb27953866a6c5aeabee11ee36f4da17",
+      "after": "0a9757750f7283a44da80396ea4eabdb39114bfb683d8fdd5e93b1d522704188"
+    },
+    {
+      "path": "Program/_DirectX/d3dapp.cpp",
+      "before": "cb98656d0041ed5ca0c257dd68c91152bb6d93fc33556d912520cff8ca30ed4c",
+      "after": "34290fd570ccb77f2eae7c61883d703cd8696b35e065b8e5e190f003b2098686"
+    },
+    {
+      "path": "Program/_Interface/UserTaskBar.cpp",
+      "before": "8c1d1f897a138db9275a68b319e22596ecbd6fdbbc81359b7895c11088e33b3e",
+      "after": "c5ae7ffd261e7cf789404f43f0a7cf405d9bb54511254b30b83dca2118af6cb2"
+    },
+    {
+      "path": "Program/_Interface/WndBase.cpp",
+      "before": "c55155ec40839b2db75df506cc7fb55fef6d8a252455566e04ac562e6bdddd55",
+      "after": "22ec56f6eed9ce2c266c18c91c9d433f72d4253f44bf4d26a2573ace3fd7fb72"
+    },
+    {
+      "path": "Program/_Interface/WndGuideSystem.cpp",
+      "before": "afcf22c8a45af264e44e4e8ed078f70596c93c4693331daa9b435ffe450c88c1",
+      "after": "c5e6eab0a860f12ff04c03200121a55a6b0c8b8a0d212238c74f546282e6a9ec"
+    },
+    {
+      "path": "Program/_Interface/WndManager.cpp",
+      "before": "b0078f10937fabbafc61cc6cc8c279759cad02e52477279c6ae3d4c99e298977",
+      "after": "43c9dfdd6a23a431fad9c915f0abc684ee87b5feca5ef1180d190001ffe21d06"
+    },
+    {
+      "path": "Program/_Interface/WndNeuz.cpp",
+      "before": "7a06dd13ccbfcb1e56ffcbc180126cbc550c4d15dfa3bb560fb69adb263dc719",
+      "after": "ba71f9ebe89622cab17e41f2ffa9ffbc59915ca2a1417c30be32505b004af59d"
+    },
+    {
+      "path": "Program/_Network/Net/Include/buffer.h",
+      "before": "247876430136e2774abcb7760f944b71a689250e2dfb8760417d171f3453c8d8",
+      "after": "b1f8b7f263dce0011d35fd4c3b26ab52ca16e33d6d182129caaccd39919f6903"
+    },
+    {
+      "path": "Program/_Network/Net2/include/buffer.h",
+      "before": "4f4b65151a68e7d03aa23800db32612a179c7c735cc5eb45899119aa7167806b",
+      "after": "c22f426dc5630025315e97218cebfe34a34b3d9b2fc07460d8f604ab91eec956"
+    },
+    {
+      "path": "Program/_Network/Objects/Obj.cpp",
+      "before": "0a796b7a99f1087601ed2930d34874d2d5196cba9806ecb58b02283ea76e5325",
+      "after": "a9c422ec61e81f07c77edc9747f65aa20f7c2cdf1ae1a2c219223c57e37a6b91"
+    },
+    {
+      "path": "Program/_Network2/Net/Include/buffer.h",
+      "before": "247876430136e2774abcb7760f944b71a689250e2dfb8760417d171f3453c8d8",
+      "after": "b1f8b7f263dce0011d35fd4c3b26ab52ca16e33d6d182129caaccd39919f6903"
+    },
+    {
+      "path": "Program/_Network2/Net2/include/buffer.h",
+      "before": "4f4b65151a68e7d03aa23800db32612a179c7c735cc5eb45899119aa7167806b",
+      "after": "c22f426dc5630025315e97218cebfe34a34b3d9b2fc07460d8f604ab91eec956"
+    }
+  ],
+  "fix_groups": 112,
+  "isolated_tested_groups": 85,
+  "compile_only_groups": 27,
+  "compiler_contexts": 540,
+  "compiler_passed": 540,
+  "compiler_workers": 16,
+  "suites": [
+    {
+      "name": "regression",
+      "baseline": {
+        "passed": 8,
+        "total": 8,
+        "failures": 0
+      },
+      "working": {
+        "passed": 20,
+        "total": 20,
+        "failures": 0
+      },
+      "method": "extracted source functions with isolated mock dependencies; not integrated game runtime"
+    },
+    {
+      "name": "archive",
+      "baseline": {
+        "passed": 7,
+        "total": 7,
+        "failures": 0
+      },
+      "working": {
+        "passed": 22,
+        "total": 22,
+        "failures": 0
+      },
+      "method": "extracted source functions with isolated mock dependencies; not integrated game runtime"
+    },
+    {
+      "name": "party-scanner",
+      "baseline": {
+        "passed": 3,
+        "total": 3,
+        "failures": 0
+      },
+      "working": {
+        "passed": 15,
+        "total": 15,
+        "failures": 0
+      },
+      "method": "extracted source functions with isolated mock dependencies; not integrated game runtime"
+    },
+    {
+      "name": "database-restore",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 34,
+        "total": 34,
+        "failures": 0
+      },
+      "method": "actual extracted parser and bounded SQL read with mock taskbar/buff and ODBC column dependencies; active source slot and string constants"
+    },
+    {
+      "name": "database-container-and-writer",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 43,
+        "total": 43,
+        "failures": 0
+      },
+      "method": "source-extracted parser/writer with mock item resources/container, 26 prior cases repeated plus 17 writer cases; no actual SQL"
+    },
+    {
+      "name": "database-progression",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 27,
+        "total": 27,
+        "failures": 0
+      },
+      "method": "extracted parser functions with symbolic mode indices and mocked game state"
+    },
+    {
+      "name": "quest-messenger",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 35,
+        "total": 35,
+        "failures": 0
+      },
+      "method": "extracted quest mutation, archive and messenger restoration functions with mocked dependencies, ODBC fetch result stubs"
+    },
+    {
+      "name": "economy-bank",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 27,
+        "total": 27,
+        "failures": 0
+      },
+      "method": "source-extracted arithmetic and four bank handlers with mocked player/inventory/transport"
+    },
+    {
+      "name": "utility",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 25,
+        "total": 25,
+        "failures": 0
+      },
+      "method": "source-extracted utilities and progression loader with mocked scanner and reduced array dimensions"
+    },
+    {
+      "name": "admission-guild",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 17,
+        "total": 17,
+        "failures": 0
+      },
+      "method": "source-extracted login handler, guild permission methods and modular timer checks with mocks"
+    },
+    {
+      "name": "resource-io",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 27,
+        "total": 27,
+        "failures": 0
+      },
+      "method": "source-extracted raw and packaged file I/O, actual CRT files and mocked MFC CFile"
+    },
+    {
+      "name": "resource-header",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 18,
+        "total": 18,
+        "failures": 0
+      },
+      "method": "source-extracted header parser, synthetic fixtures, mocked MFC read"
+    },
+    {
+      "name": "script-boundary",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 23,
+        "total": 23,
+        "failures": 0
+      },
+      "method": "source-extracted stack, argument, compile and Run functions, mocked tokenization and call execution"
+    },
+    {
+      "name": "prescan-world",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 27,
+        "total": 27,
+        "failures": 0
+      },
+      "method": "source-extracted prescan/global declaration/define/world deletion functions with mocked tokenization, include files, world objects and lock"
+    },
+    {
+      "name": "world-admission",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 20,
+        "total": 20,
+        "failures": 0
+      },
+      "method": "source-extracted add/admission/array removal functions with mocked AI, world manager, stack and lock; simulated intervening queue saturation"
+    },
+    {
+      "name": "deferred-admission",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 17,
+        "total": 17,
+        "failures": 0
+      },
+      "method": "source-extracted queue lifetime, cancellation, retry and global registry methods with mocked world and locks"
+    },
+    {
+      "name": "database-boundary",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 15,
+        "total": 15,
+        "failures": 0
+      },
+      "method": "source-extracted bank handler and formatting helper with mocked archive and DB execution"
+    },
+    {
+      "name": "equipment-decode",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 10,
+        "total": 10,
+        "failures": 0
+      },
+      "method": "source-extracted sparse equipment decoder with mocked archive"
+    },
+    {
+      "name": "save-preflight",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 17,
+        "total": 17,
+        "failures": 0
+      },
+      "method": "source-extracted save handler/preflight; mocked lightweight DB mover serialization, archive, cache, locks and save queue"
+    },
+    {
+      "name": "save-delete",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 16,
+        "total": 16,
+        "failures": 0
+      },
+      "method": "source-extracted deletion handler and reservation, real Windows semaphore/event, mocked SQL, cache and archive"
+    },
+    {
+      "name": "bank-transport",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 15,
+        "total": 15,
+        "failures": 0
+      },
+      "method": "source-extracted send/world/DB/client handlers and DB packet copy macro, mocked network/archives/UI/pool and real Windows IOCP"
+    },
+    {
+      "name": "scanner-token",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 41,
+        "total": 41,
+        "failures": 0
+      },
+      "method": "source-extracted scanner with comma prefix cases and prior suite, native conversion, mocked CString"
+    },
+    {
+      "name": "scanner-token-multibyte",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 45,
+        "total": 45,
+        "failures": 0
+      },
+      "method": "same cases plus 4 CP932 boundary cases"
+    },
+    {
+      "name": "world-pending",
+      "baseline": {
+        "passed": 0,
+        "total": 0,
+        "failures": 0
+      },
+      "working": {
+        "passed": 18,
+        "total": 18,
+        "failures": 0
+      },
+      "method": "source-extracted AddObj, RemoveObj, _add; native critical sections, mocked object/link-map and AI"
+    }
+  ],
+  "baseline_tests": 18,
+  "working_tests": 574,
+  "errors": [],
+  "limitations": "Batch024 isolated Release Win32 9/9; 104 test executions including 70 reruns; 34 net additional suite executions. Pending cancellation tested with mocked objects, native locks; direct allocation cleanup compile/static only. Concurrent admission, permanent deferred failure and transfer rollback remain. No integrated gameplay or SQL validation.",
+  "generated_test_binaries_removed": [
+    "regression-baseline.exe",
+    "regression-baseline.obj",
+    "regression-working.exe",
+    "regression-working.obj",
+    "archive-baseline.exe",
+    "archive-baseline.obj",
+    "archive-working.exe",
+    "archive-working.obj",
+    "party-scanner-baseline.exe",
+    "party-scanner-baseline.obj",
+    "party-scanner-working.exe",
+    "party-scanner-working.obj",
+    "database-restore-regression.exe",
+    "database-restore-regression.obj",
+    "database-container-regression.exe",
+    "database-container-regression.obj",
+    "database-writer-regression.exe",
+    "database-writer-regression.obj",
+    "database-progression-regression.exe",
+    "database-progression-regression.obj",
+    "quest-messenger-regression.exe",
+    "quest-messenger-regression.obj",
+    "economy-bank-regression.exe",
+    "economy-bank-regression.obj",
+    "utility-regression.exe",
+    "utility-regression.obj",
+    "admission-guild-regression.exe",
+    "admission-guild-regression.obj",
+    "resource-io-regression.exe",
+    "resource-io-regression.obj",
+    "resource-header-regression.exe",
+    "resource-header-regression.obj",
+    "script-boundary-regression.exe",
+    "script-boundary-regression.obj",
+    "prescan-world-regression.exe",
+    "prescan-world-regression.obj",
+    "world-admission-regression.exe",
+    "world-admission-regression.obj",
+    "deferred-admission-regression.exe",
+    "deferred-admission-regression.obj",
+    "database-boundary-regression.exe",
+    "database-boundary-regression.obj",
+    "equipment-decode-regression.exe",
+    "equipment-decode-regression.obj",
+    "save-preflight-regression.exe",
+    "save-preflight-regression.obj",
+    "save-delete-regression.exe",
+    "save-delete-regression.obj",
+    "bank-transport-regression.exe",
+    "bank-transport-regression.obj",
+    "scanner-token-regression.exe",
+    "scanner-token-multi-regression.exe",
+    "scanner-token-regression.obj",
+    "scanner-comma-regression.exe",
+    "scanner-comma-multi-regression.exe",
+    "scanner-comma-regression.obj",
+    "world-pending-regression.exe",
+    "world-pending-regression.obj"
+  ],
+  "full_build_projects": 9,
+  "full_build_passed": 9,
+  "full_build_snapshot": "batch041",
+  "build_report": "stabilization/isolated-build041-results.json",
+  "batch025_regressions": {
+    "focused_matrix_executions": 488,
+    "combined_lifecycle_assertions": 38,
+    "new_resource_scanner_failure_scenario": 1,
+    "note": "Recorded separately from prior cumulative suite counts; reruns not added."
+  },
+  "batch026_regression": {
+    "capacity_200": "reproduced failure",
+    "capacity_201": "passed",
+    "capacity_202": "rejected as expected",
+    "integrated_startup": "7/7 passed"
+  },
+  "batch027_regression": {
+    "native_checks": 11,
+    "exact_resource_values": 60,
+    "baseline_empty_table": "reproduced failure",
+    "full_build": "9/9"
+  },
+  "batch028_regression": {
+    "native_checks": 5,
+    "full_build": "9/9"
+  },
+  "batch029_regression": {
+    "native_checks": 6,
+    "full_csv_fields": 67456,
+    "full_csv_rows": 2176,
+    "full_build": "9/9",
+    "resource_overlay": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationResources029"
+  },
+  "batch030_regression": {
+    "native_cases": 4,
+    "text_ids_and_colors": 1237,
+    "full_build": "9/9"
+  },
+  "batch031_regression": {
+    "native_cases": 5,
+    "skill_rows": 2176,
+    "skill_fields": 67456,
+    "full_build": "9/9"
+  },
+  "batch032_regression": {
+    "native_cases": 14,
+    "piercing_rows": 15,
+    "full_build": "9/9"
+  },
+  "batch033_regression": {
+    "native_cases": 6,
+    "drop_event_rules": 130,
+    "generated_entries": 1943,
+    "full_build": "9/9"
+  },
+  "batch034_regression": {
+    "world_native_cases": 23,
+    "messenger_sql_calls": 320,
+    "baseline_deadlock_errors": 298,
+    "candidate_deadlock_errors": 0,
+    "full_build": "9/9",
+    "source_fix_groups": 98,
+    "sql_schema_fix_groups": 1
+  },
+  "batch035_regression": {
+    "allocation_checks": 8,
+    "manager_race_rounds": 200,
+    "manager_race_assertions": 400,
+    "full_build": "9/9",
+    "regression_suites": "16/16",
+    "offline_parser_assertions": 17870
+  },
+  "batch037_regression": {
+    "drop_combined_assertions": 32,
+    "six_handler_framing_assertions": 248,
+    "guild_bank_assertions": 234,
+    "guild_bank_races": 200,
+    "vending_assertions": 822,
+    "vending_races": 100,
+    "full_build": "9/9",
+    "regression_suites": "18/18",
+    "supersedes_undeployed_candidate": "036"
+  },
+  "batch038_regression": {
+    "combat_eligibility_assertions": 34,
+    "pickup_guard_assertions": 209,
+    "pickup_fixture_races": 100,
+    "party_selection_assertions": 12,
+    "full_build": "9/9",
+    "regression_suites": "18/18"
+  },
+  "batch039_regression": {
+    "equipment_durability_assertions": 2218,
+    "combat_math_compatibility_assertions": 11445,
+    "equipment_resource_records": 2108,
+    "full_build": "9/9",
+    "regression_suites": "18/18"
+  },
+  "batch040_regression": {
+    "queue_bookkeeping_assertions": 131312,
+    "network_header_variants": 4,
+    "full_build": "9/9",
+    "regression_suites": "18/18"
+  },
+  "batch041_regression": {
+    "skill_lookup_assertions": 104,
+    "configurations": 2,
+    "full_build": "9/9",
+    "regression_suites": "18/18"
+  }
+}

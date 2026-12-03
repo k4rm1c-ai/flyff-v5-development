@@ -1,0 +1,9 @@
+PASS gold positive
+PASS gold exact debit
+PASS gold insufficient
+PASS party valid swap
+PASS party valid mode
+PASS repair valid
+PASS repair insufficient gold
+PASS repair empty
+TOTAL 8

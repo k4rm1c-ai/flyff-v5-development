@@ -1,0 +1,51 @@
+{
+  "changes": [
+    {
+      "id": "FIX-084",
+      "path": "Program/_Common/Scanner.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-085",
+      "path": "Program/_Common/World.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-086",
+      "path": "Program/_Common/CommonCtrl.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-086",
+      "path": "Program/_Common/Ctrl.cpp",
+      "edits": 2,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Scanner.cpp",
+      "before": "fb91337e7e6fe46738deb0dcbbd4f73128127f9ed8d60f26bbeb21950d1abbb0",
+      "after": "18f8fa7241f3bfac8012bc1fea15f9ab7e9dbb17036ddfff05fa6c886c232ec0"
+    },
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "a456c8e3eb94a4c76a97934263046a4e7aa2ccadffbb6526234ee7fb447c7909",
+      "after": "bb48275f5f597bd81d04ecd547ce12c712b7a1da712524b9f97966b597cf22e6"
+    },
+    {
+      "path": "Program/_Common/CommonCtrl.cpp",
+      "before": "ebd459f80cc28de4bc9e9099bcb4fb0ebb33ee8cd648db86f027f872975b3da9",
+      "after": "444ed6992d4abdb85e7286d3ef2d71dd4f8ca32de6bb9214eac2e02611b04f6f"
+    },
+    {
+      "path": "Program/_Common/Ctrl.cpp",
+      "before": "c18826b02594f4a709f35475ac80d419f4f9eb2a8a5f9704a3d7a2d2088494ba",
+      "after": "75b222f7c4e40c27a6e3595f97815322189f6f5a7f3bb7f376ff575300e2f472"
+    }
+  ],
+  "limitations": "Comma-mode prefix compatibility restored with checked unsigned parsing. World pending cancellation and stale queue guard; no guarantee for concurrent cross-world admission, permanent deferred failure or transfer rollback. Selected fresh allocations cleaned on immediate admission rejection; later deferred failure remains unhandled. No gameplay or SQL integration."
+}

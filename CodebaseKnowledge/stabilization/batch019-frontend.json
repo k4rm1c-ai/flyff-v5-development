@@ -1,0 +1,31 @@
+{
+  "total": 4,
+  "passed": 4,
+  "results": [
+    {
+      "project": "CoreServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4248
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5315
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5724
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5306
+    }
+  ],
+  "method": "MSVC /Zs, batch 019 affected Release Win32 translation unit contexts, sixteen workers"
+}

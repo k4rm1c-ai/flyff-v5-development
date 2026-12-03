@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-01T18:42:30.598012+08:00",
+  "authorization": "User requested comprehensive dupe, damage hack, Cheat Engine, vending, drop, and packet coverage before refactoring.",
+  "scope": "All applicable implemented FlyFF v5 features and trust boundaries; isolated authorized defensive QA only.",
+  "status": "open",
+  "groups": {
+    "economy_and_item_conservation": [
+      {
+        "area": "player trade and cancellation",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "personal and shared bank",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "guild bank and permissions",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "private shop and vending",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "NPC purchases and sales",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "item drop and pickup",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "inventory stack split merge and movement",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "equipment and unequipment",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "upgrade repair crafting and material consumption",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "quest and event rewards",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "monster death and loot generation",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "mail attachments if implemented",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "character creation deletion and transfers",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "currency overflow and ownership",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "transaction interruption and recovery",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "combat_server_authority": [
+      {
+        "area": "melee ranged and skill damage",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "critical hit hit rate defense and resistance",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "attack speed and cooldown enforcement",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "attack range line of sight and target eligibility where intended",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "HP MP FP healing and regeneration",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "skill cost ammunition and consumable consumption",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "buff debuff duration and stacking",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "death revival invulnerability and PvP rules",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "EXP level and skill progression",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "equipment and attribute calculations",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "damage attribution and duplicate death rewards",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "client_trust_and_movement": [
+      {
+        "area": "client memory modification including Cheat Engine",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client-side stat or inventory modification",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "movement and flight speed",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "teleport and world transition authorization",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "position bounds and movement consistency",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "action state restrictions",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client timing and clock manipulation",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "client-only visual changes must not alter authoritative state",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "protocol_and_session_integrity": [
+      {
+        "area": "enumerate implemented inbound handlers",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "frame length and bounded parsing",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "unknown and unsupported request handling",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "session identity and ownership",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "role and GM authorization",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "object lifetime and reference validity",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "numeric range and overflow checks",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "transaction replay and ordering",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "concurrent request consistency",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "request rate and resource limits",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "disconnect cleanup and stale sessions",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "inter-service trust boundaries",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "failure_and_recovery": [
+      {
+        "area": "real and simulated persistence interruption",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "save journal replay and acknowledgement",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "database consistency and recovery",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "cross-world admission and rollback",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "allocation and capacity failures",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "multi-party transaction consistency",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "restart and rollback acceptance",
+        "status": "requires_evidence_mapping"
+      }
+    ],
+    "operations_and_detection": [
+      {
+        "area": "server-side logging of rejected requests with redaction",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "audit economy invariants and anomaly evidence",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "avoid automatic punishment based solely on client process detection",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "ensure ordinary gameplay and supported clients remain functional",
+        "status": "requires_evidence_mapping"
+      },
+      {
+        "area": "verify fixes on isolated fixtures then official development deployment",
+        "status": "requires_evidence_mapping"
+      }
+    ]
+  },
+  "acceptance_rules": [
+    "Inventory quantity, item identity and Penya conservation must hold except legitimate documented sources and sinks.",
+    "Server-authoritative combat and progression must remain independent of untrusted client claims.",
+    "Invalid requests must not cause unintended state mutation or unbounded resource use.",
+    "Each applicable area needs traceable source and test evidence; distinguish native fixtures, SQL integration, live gameplay, and owner reports.",
+    "Mark absent features not applicable only with source or build evidence.",
+    "Reproducible defects require a focused regression, rebuild, guarded development deployment and verification.",
+    "No assertion of universal cheat-proof or dupe-proof behavior; document remaining risks.",
+    "Do not start refactoring while mandatory acceptance remains open."
+  ],
+  "existing_evidence_refs": [
+    "staging-bank-item-roundtrip-033.json",
+    "staging-vendor-bank-gold-033.json",
+    "staging-combat-kill-033.json",
+    "admission-guild-regression-results.txt",
+    "database-container-regression-results.txt",
+    "../../StabilizationValidation034/FinalAcceptance/report.json",
+    "../../StabilizationValidation034/FinalAcceptance/Disconnect035/report.json",
+    "../../StabilizationValidation034/FinalAcceptance/JournalCrash035/report.json"
+  ]
+}

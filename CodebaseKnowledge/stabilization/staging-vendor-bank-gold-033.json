@@ -1,0 +1,51 @@
+{
+  "snapshot": "033",
+  "account": "v5qamaster",
+  "character": "vexbanktest",
+  "authority": "F",
+  "vendor_sale": {
+    "item_id": 508,
+    "serial": 4000009,
+    "quantity": 1,
+    "quoted_and_received_penya": 2,
+    "persisted": true,
+    "only_intended_item_removed": true
+  },
+  "currency_balances": [
+    {
+      "stage": "sale",
+      "carried": 2,
+      "banked": 0
+    },
+    {
+      "stage": "deposit",
+      "carried": 1,
+      "banked": 1
+    },
+    {
+      "stage": "reconnect",
+      "carried": 1,
+      "banked": 1
+    },
+    {
+      "stage": "withdrawal",
+      "carried": 2,
+      "banked": 0
+    }
+  ],
+  "bank_gold_transaction_verified": true,
+  "gold_reconnect_verified": true,
+  "gold_conservation_verified": true,
+  "other_three_item_records_unchanged": true,
+  "scope": "Single active character slot; ordinary player client controls and SQL readback only. No injected gold or direct fixture inventory writes. No claim for maximum balance, concurrent transfers or all rollback cases.",
+  "evidence": {
+    "StabilizationValidation033\\NewBankFixture\\vendor-sale-success.png": "b733da22f4ada4cd24bb4eae8b53ca7c6cb551bec02ef06c04c2bf3c3071c5e0",
+    "StabilizationValidation033\\NewBankFixture\\vendor-sale-persisted.txt": "3dea42ec01d603c59744926acf659f742b7342590c12a9eb5f77c4d293f31722",
+    "StabilizationValidation033\\NewBankFixture\\penya-deposit-success.png": "a11e27d0a5ffd784514b7793f2444dc8f5f21d12700d5abb8090128f5cce935d",
+    "StabilizationValidation033\\NewBankFixture\\penya-deposit-persisted.txt": "40484786f963ae833dcf887ae1ddeab5c4f33f89161d7706fa4f31c7798f9144",
+    "StabilizationValidation033\\NewBankFixture\\penya-reconnect-success.png": "cd315ef28798d3115ebf47fa6429e4f325a996a7f2154161833a6da294cc0614",
+    "StabilizationValidation033\\NewBankFixture\\penya-reconnect-sql.txt": "654c20e5036c4735d79246755b92c25ad8e2df90f5504c67f9935a538a8d65ae",
+    "StabilizationValidation033\\NewBankFixture\\penya-withdrawal-success.png": "ae6cd022fa2e1381797217db1a4462d49e917e564f1ce2e0417937ebc8e06750",
+    "StabilizationValidation033\\NewBankFixture\\penya-withdrawal-persisted.txt": "3dea42ec01d603c59744926acf659f742b7342590c12a9eb5f77c4d293f31722"
+  }
+}

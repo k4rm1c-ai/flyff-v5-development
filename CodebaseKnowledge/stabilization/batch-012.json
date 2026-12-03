@@ -1,0 +1,53 @@
+{
+  "changes": [
+    {
+      "id": "FIX-049",
+      "path": "Program/_Common/File.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-050",
+      "path": "Program/_Common/File.cpp",
+      "edits": 5,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-051",
+      "path": "Program/_Common/File.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-052",
+      "path": "Program/_Common/File.h",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/File.cpp",
+      "before": "d7605982f063934fd652b15162378d5b5c2f9050fc8710fb1f708ab89025d26e",
+      "after": "830de7d2e5a3f6dfded4e1b3bc4c5680a33b7bfe85e8112ee68487bb92228b31"
+    },
+    {
+      "path": "Program/_Common/File.h",
+      "before": "655aebb8a7a6c3cadd0ce79708aa8b0313777da69b264f1a31965c0b06ee3da4",
+      "after": "9ea3e7b5f4a05d79c3b1e419e1543e243127e5be4e8aa67e0832fe5b63a5da7b"
+    }
+  ],
+  "limitations": "Existing package header grammar not altered. Packaged Read retains byte-count return, SEEK_END uses standard signed offset relative to entry end; no active SEEK_END consumer found in inspected source. Real archives not tested. Header-index loader and legacy FindFile path remain open. Raw empty-file Read retains NULL result; initialize raw file handle before constructor Open to avoid uninitialized close.",
+  "follow_up": [
+    {
+      "path": "Program/_Common/File.h",
+      "before": "5a0ede5a6e100b2ec2ae045cffa2c68ad9d0cc0d6eb13ca49e28c46beb72cc97",
+      "after": "9ea3e7b5f4a05d79c3b1e419e1543e243127e5be4e8aa67e0832fe5b63a5da7b"
+    },
+    {
+      "path": "Program/_Common/File.cpp",
+      "before": "832c1fec6ec0e03e6f3c80c886d8a2879b51d114028d22ffb54de4a0147137ce",
+      "after": "830de7d2e5a3f6dfded4e1b3bc4c5680a33b7bfe85e8112ee68487bb92228b31"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "project": "DatabaseServer",
+    "source": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+    "exit_code": 0,
+    "present": [
+      "__DBSERVER",
+      "__NPP_050308",
+      "__SSVRBANK",
+      "__PERIODIC_0513",
+      "__OPTIMIZETHAI0805",
+      "__V050322_CACHEQUEST"
+    ],
+    "absent": [
+      "__MEM_RELEASE1209",
+      "__S0105_ACCOUNT_CACHE"
+    ],
+    "numeric_macro_expansions": {},
+    "method": "MSVC /EP probe including target TU; whitelisted macro names only; no code generation"
+  },
+  {
+    "project": "DatabaseServer",
+    "source": "Program/_Common/ObjSerializeOpt.cpp",
+    "exit_code": 0,
+    "present": [
+      "__DBSERVER",
+      "__NPP_050308",
+      "__SSVRBANK",
+      "__PERIODIC_0513",
+      "__OPTIMIZETHAI0805",
+      "__V050322_CACHEQUEST"
+    ],
+    "absent": [
+      "__MEM_RELEASE1209",
+      "__S0105_ACCOUNT_CACHE"
+    ],
+    "numeric_macro_expansions": {},
+    "method": "MSVC /EP probe including target TU; whitelisted macro names only; no code generation"
+  },
+  {
+    "project": "DatabaseServer",
+    "source": "Program/_Network/Objects/Obj.cpp",
+    "exit_code": 0,
+    "present": [
+      "__DBSERVER",
+      "__NPP_050308",
+      "__SSVRBANK",
+      "__PERIODIC_0513",
+      "__OPTIMIZETHAI0805",
+      "__V050322_CACHEQUEST"
+    ],
+    "absent": [
+      "__MEM_RELEASE1209",
+      "__S0105_ACCOUNT_CACHE"
+    ],
+    "numeric_macro_expansions": {},
+    "method": "MSVC /EP probe including target TU; whitelisted macro names only; no code generation"
+  }
+]

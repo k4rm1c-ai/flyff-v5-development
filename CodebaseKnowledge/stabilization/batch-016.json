@@ -1,0 +1,54 @@
+{
+  "changes": [
+    {
+      "id": "FIX-062",
+      "path": "Program/_Common/World.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-062",
+      "path": "Program/_Common/worldmng.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-063",
+      "path": "Program/_Common/World.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-064",
+      "path": "Program/_Common/Obj.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "89835f2150e3f53aac4c7cb113a634ab77f09aabfd534827d86b31081e91e346",
+      "after": "454326848a3d62f24b7ac4373ac6cc0809db7ac7418720085d685ada1e8ae0fe"
+    },
+    {
+      "path": "Program/_Common/worldmng.cpp",
+      "before": "d40b3ed7a8842bd2e935b24c23d3e96d4d42aa28e00de3c9526ada3264d4523f",
+      "after": "04c9d0afe92916688f8383dc346bf745e367e141a1e5321b9ddbf34847b9251d"
+    },
+    {
+      "path": "Program/_Common/Obj.cpp",
+      "before": "151e02b5c7bbbdeb7da6e983ab7033f1cf3177aa9402eb782575c0f88d80994e",
+      "after": "2cb552eb82092e1227221f47d89027fb0d986b3a46019514cc6831ba97916fae"
+    }
+  ],
+  "limitations": "Queue capacity check protects array publication but does not make admission or transfer fully atomic. Initial AI setup may occur before a raced saturation rejection. World manager checks queued world association, not eventual _add success. Direct callers and deferred cleanup still require ownership handling.",
+  "follow_up": [
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "a3ddd01575f0174d32de7773c298b1ac4eefc606a6f8fdfc7b1a2dca1454781c",
+      "after": "454326848a3d62f24b7ac4373ac6cc0809db7ac7418720085d685ada1e8ae0fe",
+      "reason": "Do not read a never-initialized array slot beyond the previous high-water mark."
+    }
+  ]
+}

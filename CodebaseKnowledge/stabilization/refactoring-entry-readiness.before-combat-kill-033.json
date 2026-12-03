@@ -1,0 +1,577 @@
+{
+  "phase": "stabilization",
+  "refactoring_authorized": false,
+  "refactoring_started": false,
+  "stop_condition_met": false,
+  "source_preserved": true,
+  "checks": {
+    "fix_groups": 97,
+    "working_cases": 574,
+    "baseline_cases": 18,
+    "frontend_contexts": 540,
+    "full_link_verified": true,
+    "integrated_runtime_verified": false,
+    "sql_integration_verified": false,
+    "full_build_projects": 9,
+    "full_build_snapshot": "batch033",
+    "last_full_build_projects": 9,
+    "isolated_live_sql_fixture_passed": true,
+    "local_database_backups_verified": 4,
+    "local_database_restores_verified": 4,
+    "isolated_server_startup_verified": true,
+    "game_service_sql_connections_verified": true,
+    "local_executable_rollback_verified": true,
+    "isolated_native_client_startup_verified": true,
+    "world_idle_responsiveness_verified": true,
+    "graceful_server_shutdown_verified": true,
+    "staging_deployment_verified": true,
+    "batch027_world_entry_verified": false,
+    "scanner_warning_attribution_verified": true,
+    "batch028_world_entry_verified": false,
+    "scanner_startup_regression_passed": true,
+    "batch029_world_entry_verified": false,
+    "batch030_world_entry_verified": false,
+    "batch031_world_entry_verified": false,
+    "offline_regression_suites_passed": 14,
+    "batch032_world_entry_verified": false,
+    "batch033_world_entry_verified": true,
+    "batch033_character_reconnect_verified": true,
+    "equipment_reconnect_verified": true,
+    "movement_persistence_verified": true,
+    "npc_dialogue_verified": true,
+    "npc_shop_stock_verified": true,
+    "client_insufficient_funds_rejection_verified": true,
+    "latest_regression_snapshot": "033",
+    "bank_npc_menu_verified": true,
+    "bank_transaction_verified": true,
+    "bank_authentication_verified": true,
+    "bank_item_roundtrip_verified": true,
+    "bank_item_persistence_verified": true,
+    "bank_gold_transaction_verified": true,
+    "bank_reconnect_verified": true,
+    "bank_gold_reconnect_verified": true,
+    "npc_sale_verified": true,
+    "npc_sale_persistence_verified": true,
+    "combat_damage_exchange_verified": true,
+    "combat_death_verified": true,
+    "lodestar_revival_verified": true,
+    "revival_persistence_verified": true,
+    "revival_reconnect_verified": true,
+    "monster_kill_verified": false
+  },
+  "projects": [
+    {
+      "project": "Program/AccountServer/AccountServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\AccountServer\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\AccountServer\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNTest\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\AccountServer\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Build\\AccountServer\\Release\\",
+        "$(ProjectDir)..\\..\\..\\Build\\AccountServer\\Debug\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNTest\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNMain\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNMain\\AccountServer.exe",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNTest\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNTest\\AccountServer.exe",
+        ".\\..\\..\\Output\\AccountServer\\DebugJPNMain\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\DebugJPNMain\\AccountServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\AccountServer\\Release\\AccountServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\AccountServer\\AccountServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\AccountServer\\Debug\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseJPNMain\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseJPNMain\\AccountServer.exe",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNMain\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\ReleaseTWNMain\\AccountServer.exe",
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNTest\\AccountServer.bsc",
+        ".\\..\\..\\Output\\AccountServer\\DebugTWNTest\\AccountServer.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": []
+    },
+    {
+      "project": "Program/CacheServer/CacheServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\CacheServer\\",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNMain\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\CacheServer\\Debug\\",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\CacheServer\\Release\\",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNMain\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNMain\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNMain\\CacheServer.exe",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNTest\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNTest\\CacheServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\CacheServer\\Debug\\CacheServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\CacheServer\\CacheServer.exe",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNTest\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseTWNTest\\CacheServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\CacheServer\\Release\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseJPNMain\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\ReleaseJPNMain\\CacheServer.exe",
+        ".\\..\\..\\Output\\CacheServer\\DebugJPNMain\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\DebugJPNMain\\CacheServer.exe",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNMain\\CacheServer.bsc",
+        ".\\..\\..\\Output\\CacheServer\\DebugTWNMain\\CacheServer.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/Certifier/Certifier.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\Certifier\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\Certifier\\",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNMain\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\Certifier\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Build\\Certifier\\Release\\",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\Certifier\\Debug\\",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNMain\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\Certifier\\DebugJPNMain\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\DebugJPNMain\\Certifier.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Certifier\\Release\\Certifier.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\Certifier\\Certifier.exe",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNMain\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNMain\\Certifier.exe",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNTest\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNTest\\Certifier.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Certifier\\Debug\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNTest\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\DebugTWNTest\\Certifier.exe",
+        ".\\..\\..\\Output\\Certifier\\ReleaseJPNMain\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\ReleaseJPNMain\\Certifier.exe",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNMain\\Certifier.bsc",
+        ".\\..\\..\\Output\\Certifier\\ReleaseTWNMain\\Certifier.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/CoreServer/CoreServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\CoreServer\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNTest\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\CoreServer\\Release\\",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\CoreServer\\Debug\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNMain\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNMain\\CoreServer.exe",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseJPNMain\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseJPNMain\\CoreServer.exe",
+        ".\\..\\..\\Output\\CoreServer\\DebugJPNMain\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\DebugJPNMain\\CoreServer.exe",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNMain\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNMain\\CoreServer.exe",
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNTest\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\DebugTWNTest\\CoreServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\CoreServer\\Release\\CoreServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\CoreServer\\CoreServer.exe",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNTest\\CoreServer.bsc",
+        ".\\..\\..\\Output\\CoreServer\\ReleaseTWNTest\\CoreServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\CoreServer\\Debug\\CoreServer.bsc"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/DatabaseServer/DatabaseServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMainIDC\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMainIDC\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Resource\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseIDC\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTestIDC\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMainIDC\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMainIDC\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugJPNMain\\",
+        "$(ProjectDir)..\\..\\..\\Build\\DatabaseServer\\Debug\\",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseIDC\\",
+        "$(ProjectDir)..\\..\\..\\Build\\DatabaseServer\\Release\\",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTestIDC\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTest\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTest\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMainIDC\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMainIDC\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNMain\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNMain\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMainIDC\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMainIDC\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMain\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseJPNMain\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMain\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNMain\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugJPNMain\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugJPNMain\\DatabaseServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\DatabaseServer\\Debug\\DatabaseServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Resource\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNTest\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\DebugTWNTest\\DatabaseServer.exe",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseIDC\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseIDC\\DatabaseServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\DatabaseServer\\Release\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTestIDC\\DatabaseServer.bsc",
+        ".\\..\\..\\Output\\DatabaseServer\\ReleaseTWNTestIDC\\DatabaseServer.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/LoginServer/LoginServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\LoginServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\LoginServer\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNMain\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\LoginServer\\ReleaseJPNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNTest\\",
+        "$(ProjectDir)..\\..\\..\\Build\\LoginServer\\Release\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNMain\\",
+        "$(ProjectDir)..\\..\\..\\Build\\LoginServer\\Debug\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\LoginServer\\ReleaseJPNMain\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseJPNMain\\LoginServer.exe",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNTest\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNTest\\LoginServer.exe",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNTest\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNTest\\LoginServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\LoginServer\\Release\\LoginServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Program\\LoginServer\\LoginServer.exe",
+        ".\\..\\..\\Output\\LoginServer\\DebugJPNMain\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\DebugJPNMain\\LoginServer.exe",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNMain\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\DebugTWNMain\\LoginServer.exe",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNMain\\LoginServer.bsc",
+        ".\\..\\..\\Output\\LoginServer\\ReleaseTWNMain\\LoginServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\LoginServer\\Debug\\LoginServer.bsc"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/Neuz/Neuz.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Small_Release\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestIDC\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Client\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNTestSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Debug_Single\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNMainIDC\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDCTest\\",
+        ".\\..\\..\\Output\\Neuz\\Debug_JPN_\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestSrv\\",
+        ".\\..\\..\\Output\\Neuz\\Single_Release\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseJPNMainSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Dev_Release\\",
+        ".\\Neuz___Win32_Release_OfficeTest\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainSvr\\",
+        ".\\Small_Release_IDC\\",
+        ".\\Small_Release_Media\\",
+        ".\\Small_Release_TEST\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDC\\",
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvr\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Small_Release\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestIDC\\",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Release\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNTestSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Debug_Single\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNMainIDC\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDCTest\\",
+        ".\\..\\..\\Output\\Neuz\\Debug_JPN_\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestSrv\\",
+        ".\\..\\..\\Output\\Neuz\\Single_Release\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseJPNMainSvrIDC\\",
+        ".\\..\\..\\Output\\Neuz\\Dev_Release\\",
+        ".\\Neuz___Win32_Release_OfficeTest\\",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainSvr\\",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Debug\\",
+        ".\\Small_Release_IDC\\",
+        ".\\Small_Release_Media\\",
+        ".\\Small_Release_TEST\\",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDC\\",
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvr\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvrIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvrIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\Small_Release\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\Small_Release\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestIDC\\Neuz.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Release\\Neuz.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Client\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNTestSvrIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNTestSvrIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\Debug_Single\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\Debug_Single\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNMainIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\ReleaseTWNMainIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDCTest\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDCTest\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\Debug_JPN_\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\Debug_JPN_\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestSrv\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNTestSrv\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\Single_Release\\Neuz.bsc",
+        "..\\..\\Output\\Neuz\\Single_Release/NeuzSingle.exe",
+        ".\\..\\..\\Output\\Neuz\\ReleaseJPNMainSvrIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\ReleaseJPNMainSvrIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\Dev_Release\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\Dev_Release\\Neuz.exe",
+        ".\\Neuz___Win32_Release_OfficeTest\\Neuz.bsc",
+        ".\\Neuz___Win32_Release_OfficeTest\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainSvr\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugTWNMainSvr\\Neuz.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Debug\\Neuz.bsc",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_IDC\\Neuz.bsc",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_IDC\\Neuz.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_Media\\Neuz.bsc",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_Media\\Neuz.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_TEST\\Neuz.bsc",
+        "$(ProjectDir)..\\..\\..\\Build\\Neuz\\Small_Release_TEST\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDC\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\ReleaseIDC\\Neuz.exe",
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvr\\Neuz.bsc",
+        ".\\..\\..\\Output\\Neuz\\DebugJPNMainSvr\\Neuz.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Lib"
+      ]
+    },
+    {
+      "project": "Program/ResourceTool/ResourceTool.vcxproj",
+      "output_dirs": [
+        "$(ProjectDir)..\\..\\..\\Run\\Tools\\ResourceTool\\"
+      ],
+      "intermediate_dirs": [
+        "$(ProjectDir)..\\..\\..\\Build\\ResourceTool\\Debug\\",
+        "$(ProjectDir)..\\..\\..\\Build\\ResourceTool\\Release\\"
+      ],
+      "output_files": [
+        "$(ProjectDir)..\\..\\..\\Build\\ResourceTool\\Debug\\ResourceTool.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Tools\\ResourceTool\\ResourceTool.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\ResourceTool\\Release\\ResourceTool.bsc"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Common;%(AdditionalLibraryDirectories)"
+      ]
+    },
+    {
+      "project": "Program/WorldServer/WorldServer.vcxproj",
+      "output_dirs": [
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMainIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMainIDC\\",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Resource\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTestIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMain\\"
+      ],
+      "intermediate_dirs": [
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMainIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMainIDC\\",
+        "$(ProjectDir)..\\..\\..\\Build\\WorldServer\\Debug\\",
+        "$(ProjectDir)..\\..\\..\\Build\\WorldServer\\Release\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugJPNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNMain\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTestIDC\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTest\\",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNTest\\",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMain\\"
+      ],
+      "output_files": [
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMainIDC\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMainIDC\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMain\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMain\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseIDC\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseIDC\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMainIDC\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNMainIDC\\WorldServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\WorldServer\\Debug\\WorldServer.bsc",
+        "$(ProjectDir)..\\..\\..\\Run\\Server\\Resource\\WorldServer.exe",
+        "$(ProjectDir)..\\..\\..\\Build\\WorldServer\\Release\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\DebugJPNMain\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\DebugJPNMain\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNMain\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNMain\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTestIDC\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTestIDC\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTest\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseTWNTest\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNTest\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\DebugTWNTest\\WorldServer.exe",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMain\\WorldServer.bsc",
+        ".\\..\\..\\Output\\WorldServer\\ReleaseJPNMain\\WorldServer.exe"
+      ],
+      "pdb_files": [],
+      "build_event_tags": [
+        "CustomBuild"
+      ],
+      "library_dirs": [
+        "..\\_Network\\Mcl\\Lib\\Release;%(AdditionalLibraryDirectories)"
+      ]
+    }
+  ],
+  "remaining_acceptance": [
+    {
+      "area": "persistence",
+      "reason": "Dedicated V5 schema and live SQL fixture passed; game-service SQL connections, real snapshot/replay failures, bank rollback and integrated persistence still open."
+    },
+    {
+      "area": "gameplay and concurrency",
+      "reason": "Multi-actor transactions, admission cleanup, world object queue ownership, script interpreter failure propagation and active resource grammar need characterization and repairs."
+    },
+    {
+      "area": "integrated runtime",
+      "reason": "7/7 isolated service startup and real SQL connectivity passed. Actual client login, gameplay, resource behavior beyond startup and production deployment remain unverified."
+    }
+  ],
+  "limitations": "Batch025: 9/9 isolated Release Win32 builds, 9 x86 PE hashes, original 1444 source hashes verified. Synthetic regressions are not real SQL or gameplay acceptance. No deployment, no refactoring.",
+  "deployment_ready": false,
+  "deployment_required_before_refactoring": true,
+  "deployment_authorized_when_ready": true,
+  "deployment_completed": false,
+  "post_deployment_verified": false,
+  "batch025_regression_evidence": {
+    "focused_suites_passed": 16,
+    "focused_executions": 488,
+    "combined_lifecycle_assertions": 38,
+    "resource_scanner_rejection": "passed",
+    "direct_stabilized_resource_regression": "passed"
+  },
+  "batch026_evidence": {
+    "native_capacity_regression": "passed",
+    "server_startup": "7/7",
+    "executable_rollback": "9/9 hashes",
+    "gameplay_verified": false,
+    "client_process_startup": "passed",
+    "world_idle_responsiveness": "7/7 samples over 30 seconds",
+    "graceful_shutdown": "7/7",
+    "client_authentication": "not attempted; account fixture command blocked"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "total": 7,
+  "passed": 7,
+  "results": [
+    {
+      "project": "AccountServer",
+      "path": "Program/AccountServer/DBManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3115
+    },
+    {
+      "project": "AccountServer",
+      "path": "Program/AccountServer/dpsrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3051
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/Certifier/DBManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 2947
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_database/DbManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3981
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3748
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3793
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 3962
+    }
+  ],
+  "method": "MSVC /Zs, batch 009 affected Release Win32 translation unit contexts, sixteen workers"
+}

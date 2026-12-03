@@ -1,0 +1,31 @@
+{
+  "total": 4,
+  "passed": 4,
+  "results": [
+    {
+      "project": "AccountServer",
+      "path": "Program/AccountServer/DBManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4548
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/Certifier/DBManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4519
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_database/DbManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5942
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5396
+    }
+  ],
+  "method": "MSVC /Zs, batch 018 affected Release Win32 translation unit contexts, sixteen workers"
+}

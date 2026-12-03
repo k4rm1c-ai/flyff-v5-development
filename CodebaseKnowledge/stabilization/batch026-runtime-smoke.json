@@ -1,0 +1,289 @@
+﻿{
+    "candidate":  "026",
+    "results":  [
+                    {
+                        "name":  "AccountServer",
+                        "pid":  24620,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             12001,
+                                             12000
+                                         ],
+                        "expected_ports":  [
+                                               12000,
+                                               12001
+                                           ],
+                        "ready":  true,
+                        "window_title":  "AccountServer - release"
+                    },
+                    {
+                        "name":  "Certifier",
+                        "pid":  22068,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             23000
+                                         ],
+                        "expected_ports":  [
+                                               23000
+                                           ],
+                        "ready":  true,
+                        "window_title":  "Certifier"
+                    },
+                    {
+                        "name":  "DatabaseServer",
+                        "pid":  31344,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             7200,
+                                             7100,
+                                             7000
+                                         ],
+                        "expected_ports":  [
+                                               7000,
+                                               7100,
+                                               7200
+                                           ],
+                        "ready":  true,
+                        "window_title":  "Trans Server"
+                    },
+                    {
+                        "name":  "CoreServer",
+                        "pid":  2716,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             4002,
+                                             4001,
+                                             4000
+                                         ],
+                        "expected_ports":  [
+                                               4000,
+                                               4001,
+                                               4002
+                                           ],
+                        "ready":  true,
+                        "window_title":  "Core Server"
+                    },
+                    {
+                        "name":  "CacheServer",
+                        "pid":  12884,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             5400
+                                         ],
+                        "expected_ports":  [
+                                               5400
+                                           ],
+                        "ready":  true,
+                        "window_title":  "Cache Server"
+                    },
+                    {
+                        "name":  "LoginServer",
+                        "pid":  30304,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             28000
+                                         ],
+                        "expected_ports":  [
+                                               28000
+                                           ],
+                        "ready":  true,
+                        "window_title":  "Login Server"
+                    },
+                    {
+                        "name":  "WorldServer",
+                        "pid":  14784,
+                        "alive":  true,
+                        "listen_ports":  [
+                                             2101
+                                         ],
+                        "expected_ports":  [
+                                               2101
+                                           ],
+                        "ready":  true,
+                        "window_title":  "World Server"
+                    }
+                ],
+    "connections":  [
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  61334,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12000,
+                            "OwningProcess":  22068
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50946,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  2101,
+                            "OwningProcess":  12884
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50945,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4000,
+                            "OwningProcess":  14784
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50937,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4002,
+                            "OwningProcess":  30304
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50936,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7000,
+                            "OwningProcess":  30304
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50928,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4001,
+                            "OwningProcess":  12884
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50926,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7200,
+                            "OwningProcess":  2716
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  50918,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12001,
+                            "OwningProcess":  31344
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50918,
+                            "OwningProcess":  24620
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  61334,
+                            "OwningProcess":  24620
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7200,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50926,
+                            "OwningProcess":  31344
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50936,
+                            "OwningProcess":  31344
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4002,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50937,
+                            "OwningProcess":  2716
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50928,
+                            "OwningProcess":  2716
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50945,
+                            "OwningProcess":  2716
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  2101,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  50946,
+                            "OwningProcess":  14784
+                        }
+                    ],
+    "sql_sessions":  [
+                         "database_name host_process_id sessions",
+                         "------------- --------------- --------",
+                         "master 4852 1",
+                         "master 15356 1",
+                         "ACCOUNT_DBF 24620 8",
+                         "LOGGING_01_DBF 24620 8",
+                         "CHARACTER_01_DBF 31344 16",
+                         "LOGGING_01_DBF 31344 10"
+                     ],
+    "all_expected_ports_ready":  true,
+    "new_error_log":  "",
+    "artifacts":  [
+                      {
+                          "file":  "Run/Client/Neuz.exe",
+                          "bytes":  7941632,
+                          "machine":  332,
+                          "sha256":  "600af9cae8fb72f1d61042742d26ab8eeaedacb55aab80a0ec33b85917c18f83"
+                      },
+                      {
+                          "file":  "Run/Tools/ResourceTool/ResourceTool.exe",
+                          "bytes":  3391488,
+                          "machine":  332,
+                          "sha256":  "3c9426a00c5abfcd38365a675cf14deb29dfb17f50dafd712b3b26b39eef13e0"
+                      },
+                      {
+                          "file":  "Run/Server/Resource/DatabaseServer.exe",
+                          "bytes":  3950592,
+                          "machine":  332,
+                          "sha256":  "a1e4a6d69ce7b651cc0a716af2cdfab2768103728cfbb33799e66e6504a8f62a"
+                      },
+                      {
+                          "file":  "Run/Server/Resource/WorldServer.exe",
+                          "bytes":  6810112,
+                          "machine":  332,
+                          "sha256":  "5f2af093adcae4d418d2f915f63667c7699c01697432de0fab287c325bc3e912"
+                      },
+                      {
+                          "file":  "Run/Server/Program/AccountServer/AccountServer.exe",
+                          "bytes":  3506176,
+                          "machine":  332,
+                          "sha256":  "f31e544745c57b9bded8e7d525d8d3b83b8acf18ec361c936d283fb0b2e98bcd"
+                      },
+                      {
+                          "file":  "Run/Server/Program/CacheServer/CacheServer.exe",
+                          "bytes":  3438080,
+                          "machine":  332,
+                          "sha256":  "bed02b31ac73ebb8d82b7c93258c529bc3125dfbed22da603f27d6227b1cb198"
+                      },
+                      {
+                          "file":  "Run/Server/Program/Certifier/Certifier.exe",
+                          "bytes":  3417600,
+                          "machine":  332,
+                          "sha256":  "46e57a33481b6af5c5dbd12203bea2eb1fc412ff1052e80aabf1296cc3af7343"
+                      },
+                      {
+                          "file":  "Run/Server/Program/CoreServer/CoreServer.exe",
+                          "bytes":  3684352,
+                          "machine":  332,
+                          "sha256":  "8e1bf3e45091ceef4cc32cf38fafa83401a7acad19a530f558b37840d7d50914"
+                      },
+                      {
+                          "file":  "Run/Server/Program/LoginServer/LoginServer.exe",
+                          "bytes":  3410944,
+                          "machine":  332,
+                          "sha256":  "5f4472cef7187d9827f1f513c4f337bcdbdd4f76022fea033ede289397d310ba"
+                      }
+                  ],
+    "limitations":  "Controlled startup test; no client or gameplay acceptance."
+}

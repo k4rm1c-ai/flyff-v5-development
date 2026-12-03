@@ -1,0 +1,130 @@
+{
+  "snapshot": "028",
+  "scope": "Persistent isolated staging",
+  "executables": 9,
+  "previous_executables_verified": 9,
+  "gracefully_closed": [
+    "Neuz",
+    "WorldServer",
+    "LoginServer",
+    "CacheServer",
+    "CoreServer",
+    "DatabaseServer",
+    "Certifier",
+    "AccountServer"
+  ],
+  "runtime": [
+    {
+      "name": "AccountServer",
+      "pid": 6652,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        12001,
+        12000
+      ]
+    },
+    {
+      "name": "Certifier",
+      "pid": 7652,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        23000
+      ]
+    },
+    {
+      "name": "DatabaseServer",
+      "pid": 20760,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        7200,
+        7100,
+        7000
+      ]
+    },
+    {
+      "name": "CoreServer",
+      "pid": 1560,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        4002,
+        4001,
+        4000
+      ]
+    },
+    {
+      "name": "CacheServer",
+      "pid": 11152,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        5400
+      ]
+    },
+    {
+      "name": "LoginServer",
+      "pid": 26976,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        28000
+      ]
+    },
+    {
+      "name": "WorldServer",
+      "pid": 21908,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        2101
+      ]
+    },
+    {
+      "name": "Neuz",
+      "pid": 16440,
+      "ready": true,
+      "responding": true,
+      "ports": []
+    }
+  ],
+  "startup_log_deltas": [
+    {
+      "file": "Client\\eh.log",
+      "delta": "2026/12/ 1\t13:39:58\r\r\nScanner: invalid or oversized token [resource=textClient.inc, approximate line=11821]\r\r\n2026/12/ 1\t13:39:58\r\r\nScanner: invalid or oversized token [resource=propSkillAdd.csv, approximate line=2720]\r\r\n"
+    },
+    {
+      "file": "Server\\eh.log",
+      "delta": "2026/12/ 1\t13:39:52\r\r\nScanner: invalid or oversized token [resource=textClient.inc, approximate line=11821]\r\r\n2026/12/ 1\t13:39:53\r\r\nScanner: invalid or oversized token [resource=propSkillAdd.csv, approximate line=2720]\r\r\n"
+    }
+  ],
+  "world_entry_retest_pending": true,
+  "release_ready": false,
+  "deployed_at": "2026-12-01T13:40:00.2579940+08:00",
+  "warnings": [
+    {
+      "log": "Client\\eh.log",
+      "resource": "textClient.inc",
+      "approximate_line": 11821
+    },
+    {
+      "log": "Client\\eh.log",
+      "resource": "propSkillAdd.csv",
+      "approximate_line": 2720
+    },
+    {
+      "log": "Server\\eh.log",
+      "resource": "textClient.inc",
+      "approximate_line": 11821
+    },
+    {
+      "log": "Server\\eh.log",
+      "resource": "propSkillAdd.csv",
+      "approximate_line": 2720
+    }
+  ],
+  "post_restart_character_snapshot_matches_shutdown": true,
+  "post_restart_hash_verified": 9
+}

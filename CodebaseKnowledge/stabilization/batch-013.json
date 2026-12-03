@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "id": "FIX-053",
+      "path": "Program/_Common/File.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-054",
+      "path": "Program/_Common/File.cpp",
+      "edits": 3,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/File.cpp",
+      "before": "830de7d2e5a3f6dfded4e1b3bc4c5680a33b7bfe85e8112ee68487bb92228b31",
+      "after": "a19c08edfaf934471a3bf385c5791a74cf1b3c25551dd1af50a4453ca3fc189c"
+    }
+  ],
+  "limitations": "Preserve client reader format including time_t width; no ResourceTool conversion. Defensive 64 MiB header cap. Index staged before publication; duplicate names retain last-wins in map. No real package fixture. Legacy FindFile caller buffer contract remains open."
+}

@@ -1,0 +1,107 @@
+{
+  "snapshot": "031",
+  "scope": "Isolated native and offline regression, not gameplay",
+  "workers": 14,
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "suite": "resource-followups",
+      "exit": 0,
+      "seconds": 1.74,
+      "log": "StabilizationValidation031\\resource-followups.log",
+      "tail": "{\n  \"status\": \"passed\",\n  \"synchronized_files\": 4,\n  \"dungeon_controller_targets\": 3,\n  \"paul_quest_restored\": true,\n  \"station_shops_with_accelerator_stock\": 3,\n  \"live_starting_equipment_and_consumable_entries\": 10\n}\n"
+    },
+    {
+      "suite": "database-contracts",
+      "exit": 0,
+      "seconds": 2.05,
+      "log": "StabilizationValidation031\\database-contracts.log",
+      "tail": "{\n  \"status\": \"passed\",\n  \"checks\": 277,\n  \"sql_server_connections\": 0,\n  \"limitations\": \"Static contracts and boundary/semantic models; real SQL Server harness not executed.\"\n}\n"
+    },
+    {
+      "suite": "resources",
+      "exit": 0,
+      "seconds": 2.28,
+      "log": "StabilizationValidation031\\resources.log",
+      "tail": "{\n  \"pack_definitions_validated\": 34,\n  \"pack_contents_validated\": 100,\n  \"active_event_drop_rules\": 130,\n  \"monster_blocks_checked\": 327,\n  \"supported_drop_capacity\": 128,\n  \"highest_combined_drop_count\": 75,\n  \"mandatory_resource_files_present\": 8,\n  \"status\": \"passed\"\n}\n"
+    },
+    {
+      "suite": "feature-compatibility",
+      "exit": 0,
+      "seconds": 2.84,
+      "log": "StabilizationValidation031\\feature-compatibility.log",
+      "tail": "  \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"CoreServer\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"DatabaseServer\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"LoginServer\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"WorldServer\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"Neuz\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    },\n    {\n      \"process\": \"ResourceTool\",\n      \"passed\": true,\n      \"exit\": 0,\n      \"diagnostics\": \"\"\n    }\n  ],\n  \"sql_connections\": 0\n}\n"
+    },
+    {
+      "suite": "vendor",
+      "exit": 0,
+      "seconds": 4.05,
+      "log": "StabilizationValidation031\\vendor.log",
+      "tail": "{\n  \"source_sha256\": \"799cb8086f56a65be10f3ae00f5e9d6bc3555ff6bff1cf23d6531beea9175d33\",\n  \"compile_exit\": 0,\n  \"compile_output\": \"vendor.cpp\\r\\n\",\n  \"test_exit\": 0,\n  \"test_output\": \"16 vendor assertions passed\\r\\n\"\n}\n"
+    },
+    {
+      "suite": "player-count",
+      "exit": 0,
+      "seconds": 4.42,
+      "log": "StabilizationValidation031\\player-count.log",
+      "tail": "{\n  \"source\": \"C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Source\\\\Program\\\\AccountServer\\\\dpdbsrvr.cpp\",\n  \"source_sha256\": \"d86629e2ca7ddd0553fbce343978b0ffc38c1d9b47cd554a884c588051edd908\",\n  \"compile_exit\": 0,\n  \"compile_output\": \"player_count.cpp\\r\\n\",\n  \"test_exit\": 0,\n  \"test_output\": \"8 SendPlayerCount assertions passed\\r\\n\"\n}\n"
+    },
+    {
+      "suite": "character-query",
+      "exit": 0,
+      "seconds": 4.87,
+      "log": "StabilizationValidation031\\character-query.log",
+      "tail": "{\n  \"compile_exit\": 0,\n  \"compile_output\": \"character_query.cpp\\r\\n\",\n  \"test_exit\": 0,\n  \"test_output\": \"8 actual character query assertions passed; maximum serialized fields produce 55697 SQL bytes\\r\\n\"\n}\n"
+    },
+    {
+      "suite": "resource-methods",
+      "exit": 0,
+      "seconds": 5.13,
+      "log": "StabilizationValidation031\\resource-methods.log",
+      "tail": "nce\\\\Tests\\\\StabilizedResourceRegression.cpp\",\n    \"/Fe:C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\StabilizedResourceRegression\\\\StabilizedResourceRegression.exe\",\n    \"/FoC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\StabilizedResourceRegression\\\\\"\n  ],\n  \"compile_exit\": 0,\n  \"compile_stdout\": \"StabilizedResourceRegression.cpp\\r\\n\",\n  \"compile_stderr\": \"\",\n  \"test_exit\": 0,\n  \"test_stdout\": \"Resource production-method regression cases passed, including all 34 shipped packs and 100 content rows.\\r\\n\",\n  \"test_stderr\": \"\",\n  \"elapsed_seconds\": 2.624\n}\n"
+    },
+    {
+      "suite": "lifecycle",
+      "exit": 0,
+      "seconds": 6.63,
+      "log": "StabilizationValidation031\\lifecycle.log",
+      "tail": "{\n  \"compile_exit\": 0,\n  \"compile_output\": \"lifecycle.cpp\\r\\nar.cpp\\r\\nGenerating Code...\\r\\n\",\n  \"source_sha256\": {\n    \"StabilizationSource\\\\Program\\\\_Database\\\\DbManager.cpp\": \"deb307a7ca06f0653670ba368dc892f7bb40ae23063dce67725fb3f57c3a34b4\",\n    \"StabilizationSource\\\\Program\\\\DatabaseServer\\\\DPDatabaseSrvr.cpp\": \"7db253659f4aee73bebdd7ca8c472eb8da408dc8fd24e57b02e48d0405c55be3\"\n  },\n  \"test_exit\": 0,\n  \"test_output\": \"38 actual lifecycle assertions passed\\r\\n\"\n}\n"
+    },
+    {
+      "suite": "trade",
+      "exit": 0,
+      "seconds": 7.15,
+      "log": "StabilizationValidation031\\trade.log",
+      "tail": "PASS: 68 actual trade-handler checks across 38 cases\n\n\n"
+    },
+    {
+      "suite": "starter-profile",
+      "exit": 0,
+      "seconds": 7.32,
+      "log": "StabilizationValidation031\\starter-profile.log",
+      "tail": "PASS: 1331 native starter serialization checks\nPASS: 1331 native starter serialization checks (World role)\nPASS: two profiles cover all64 columns; native generated output matches canonical JSON\n"
+    },
+    {
+      "suite": "persistence",
+      "exit": 0,
+      "seconds": 7.51,
+      "log": "StabilizationValidation031\\persistence.log",
+      "tail": "PASS: 257 journal checks; no database connections made\nPASS: 306 production CQuery fault checks; 257 handles allocated, 257 released; no database connections made\n{\n  \"status\": \"passed\",\n  \"seconds\": 6.13,\n  \"native_tests\": [\n    {\n      \"test\": \"save_journal_tests\",\n      \"architecture\": \"x64\",\n      \"result\": \"PASS: 257 journal checks; no database connections made\"\n    },\n    {\n      \"test\": \"query_failure_tests\",\n      \"architecture\": \"x86\",\n      \"result\": \"PASS: 306 production CQuery fault checks; 257 handles allocated, 257 released; no database connections made\"\n    }\n  ],\n  \"sql_server_connections\": 0,\n  \"game_processes_started\": 0\n}\n"
+    },
+    {
+      "suite": "native-network2",
+      "exit": 0,
+      "seconds": 8.22,
+      "log": "StabilizationValidation031\\native-network2.log",
+      "tail": "at-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegressionNetwork2\\\\ar.h(61): note: could be 'LPTSTR CAr::ReadString(TCHAR (&)[N])'\\r\\nC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegressionNetwork2\\\\pointer_rejection.cpp(3): note: 'LPTSTR CAr::ReadString(TCHAR (&)[N])': could not deduce template argument for 'TCHAR (&)[N]' from 'char *'\\r\\nC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegressionNetwork2\\\\pointer_rejection.cpp(3): note: while trying to match the argument list '(char *)'\\r\\n\",\n  \"elapsed_seconds\": 6.826\n}\n"
+    },
+    {
+      "suite": "native-network",
+      "exit": 0,
+      "seconds": 8.28,
+      "log": "StabilizationValidation031\\native-network.log",
+      "tail": "odex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegression\\\\ar.h(61): note: could be 'LPTSTR CAr::ReadString(TCHAR (&)[N])'\\r\\nC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegression\\\\pointer_rejection.cpp(3): note: 'LPTSTR CAr::ReadString(TCHAR (&)[N])': could not deduce template argument for 'TCHAR (&)[N]' from 'char *'\\r\\nC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation031\\\\Acceptance\\\\Build\\\\NativeRegression\\\\pointer_rejection.cpp(3): note: while trying to match the argument list '(char *)'\\r\\n\",\n  \"elapsed_seconds\": 6.763\n}\n"
+    }
+  ]
+}

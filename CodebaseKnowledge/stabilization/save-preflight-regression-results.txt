@@ -1,0 +1,18 @@
+PASS valid snapshot applied once and published
+PASS bank PIN and cache ownership preserved on logout
+PASS non-logout preserves periodic state
+PASS mismatched character ID rejected without cache mutation
+PASS mismatched character name rejected
+PASS mismatched character slot rejected
+PASS invalid slot rejected
+PASS non-player snapshot rejected
+PASS invalid object type rejected
+PASS invalid job rejected
+PASS negative job rejected
+PASS invalid logout flag rejected
+PASS extra frame byte rejected before publication
+PASS every truncated frame prefix leaves cache intact
+PASS retired character cannot be updated
+PASS missing packet backing rejected
+PASS partial serializer mode rejected
+TOTAL 17

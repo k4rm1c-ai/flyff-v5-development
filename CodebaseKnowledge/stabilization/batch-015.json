@@ -1,0 +1,90 @@
+{
+  "changes": [
+    {
+      "id": "FIX-059",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-059",
+      "path": "Program/_Common/Script.h",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-059",
+      "path": "Program/_Common/Project.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-059",
+      "path": "Program/DatabaseServer/Project.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-059",
+      "path": "Program/_Common/ResManager.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-059",
+      "path": "Program/_Interface/WndGuideSystem.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-060",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-061",
+      "path": "Program/_Common/World.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Script.cpp",
+      "before": "57a2c7c0da75ee83548cd2758795a38164f82a9b6fe39f5cd586a05b1d1ab597",
+      "after": "2f9b369ec2b9c799e6997e185865f615bd865f325ee3b30170806c07b2b7d626"
+    },
+    {
+      "path": "Program/_Common/Script.h",
+      "before": "00c7aa9d268c9577c7bc05fcb75805bd537e19949b511de21106eb778ba493e8",
+      "after": "23b1de57d1dd38e46a3b62b52ba86d0518f476a7374461d9b54e2b11205cc0a2"
+    },
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "4928e5c35783ba54a002ad4789b8a1d949aa438a8e66daafe5054907821d182f",
+      "after": "961aedaf53815e605167c98c348e01eed543ae4db630bb48dacb3f1fcd0b6bab"
+    },
+    {
+      "path": "Program/DatabaseServer/Project.cpp",
+      "before": "6a6bf6fd27d90bc032165766cf17a7370d3220930730cf490b3255a750a41bfe",
+      "after": "fe4884ff6c61c00852f55c9a707b523ddb15de90d3a9920e29e8b7598b53f8a3"
+    },
+    {
+      "path": "Program/_Common/ResManager.cpp",
+      "before": "affed321086fc88599cc0985de11966797658f6b98afd24e8daae9606712ca7a",
+      "after": "277079226b7af72c785c5e78cbc132101cc4bd94773e06df6dd2eeaef6c2fd76"
+    },
+    {
+      "path": "Program/_Interface/WndGuideSystem.cpp",
+      "before": "afcf22c8a45af264e44e4e8ed078f70596c93c4693331daa9b435ffe450c88c1",
+      "after": "c5e6eab0a860f12ff04c03200121a55a6b0c8b8a0d212238c74f546282e6a9ec"
+    },
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "65ce943bac41bc75b8ae9cde606dbbc15e5e2dca6fcf7602ec253d3c5b39f9e5",
+      "after": "89835f2150e3f53aac4c7cb113a634ab77f09aabfd534827d86b31081e91e346"
+    }
+  ],
+  "limitations": "Prescan retains legacy first-function-body stop; include definitions are retained but parent cursor/ownership/function table restored. Duplicate enum values now retain first definition instead of overwriting an unknown-capacity allocation. Partial definition publication remains possible. Delete queue full rejects without marking, retry ownership remains open. Add queue admission not solved in this batch."
+}

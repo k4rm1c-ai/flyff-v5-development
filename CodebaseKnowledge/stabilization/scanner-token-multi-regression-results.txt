@@ -1,0 +1,38 @@
+PASS ordinary EOF not error
+PASS unloaded scanner rejects safely
+PASS narrow exact identifier capacity
+PASS narrow oversize identifier rejected
+PASS scanner error latches
+PASS narrow oversize numeric token rejected
+PASS narrow oversize hexadecimal token rejected
+PASS quoted exact capacity
+PASS oversize quoted token rejected
+PASS unterminated quote rejected
+PASS unterminated comma quote rejected
+PASS comma exact capacity
+PASS oversize comma field rejected
+PASS all-space quoted comma field trims safely
+PASS CR-only comment preserves next character
+PASS CRLF comment preserved
+PASS unterminated block comment rejected
+PASS valid block comment skipped
+PASS last full preserves content and trims
+PASS last full oversize rejected
+PASS wide exact capacity
+PASS wide oversize identifier rejected
+PASS wide oversize string rejected
+PASS wide unterminated comma quote rejected
+PASS wide empty trim safe
+PASS wide last full bounded
+PASS script-tool token bounded
+PASS unsigned hexadecimal maximum
+PASS leading zero hex avoids oversized shifts
+PASS hex overflow rejected
+PASS invalid hexadecimal digit rejected
+PASS empty hexadecimal rejected
+PASS unrelated diagnostic pointer stops at source terminator
+PASS multibyte conversion exact fitting output
+PASS wide conversion expansion cannot overflow narrow buffer
+PASS DBCS unit never splits at destination boundary
+PASS DBCS unit fits exactly
+TOTAL 37

@@ -1,0 +1,1332 @@
+[
+  {
+    "id": "FIX-001 REPAIR-001/002",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "edits": 7,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Repair request framing, capacity, duplicate IDs, durability and arithmetic bounds, debit before mutation. Inventory locking and integrated transaction behavior remain open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-002 GAME-001",
+    "path": "Program/_Common/Mover.cpp",
+    "edits": 1,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Wide intermediate gold addition preserves nonnegative saturation and rejects underflow. Cross-character atomicity not addressed.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-003 PARTY-004",
+    "path": "Program/_Common/Party.cpp",
+    "edits": 2,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Guard party member swap and mode indices. Other party authority and concurrency concerns remain open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-004 SKILL-004/005 TASKBAR-006 BUFF-004",
+    "path": "Program/_Common/MoverSkill.cpp",
+    "edits": 4,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Guard queue index and null skill/property lookups; missing queue property still returns zero cast time, and full queue authority/cancellation remains open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-005 SKILL-008",
+    "path": "Program/_Common/MoverActEvent.cpp",
+    "edits": 1,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Reject failed melee skill property lookup before dereference. Hit event runtime behavior untested.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-006 UPGRADE-001/002",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "edits": 5,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Guard enchant/base upgrade framing and table index domains, including target/material same ID. Supplemental recipe counts, transaction consistency, and full item-property checks remain open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-007 TASKBAR-001",
+    "path": "Program/_Interface/UserTaskBar.cpp",
+    "edits": 1,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Stage shared taskbar archive, bound counts/indices, reject duplicates, preserve wire format. Client-specific and SQL loader paths remain open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-008 BUFF-001",
+    "path": "Program/_Common/SkillInfluence.cpp",
+    "edits": 1,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Stage shared buff archive, bound record count/remaining bytes. SQL buff parser and caller-level abort/rollback remain open.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-009 PARAM-001",
+    "path": "Program/_Common/MoverParam.cpp",
+    "edits": 2,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Guard negative parameter index and preserve invalid-index fallbacks.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-010 QUEST-001/003",
+    "path": "Program/_Common/ScriptLib.cpp",
+    "edits": 2,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Correct exclusive completed-quest ID and required skill-ID lookup. Actual resource-defined quest eligibility untested.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-011 TASKBAR-004 framing only",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "edits": 1,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Reject malformed/trailing action-point archive. AP range, ownership and authoritative accounting not fixed.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-012 skill-index validation",
+    "path": "Program/_Common/MoverSkill.cpp",
+    "edits": 1,
+    "verification": "compiler checks passed; focused runtime characterization pending",
+    "scope": "Reject invalid World skill index and excessive indices before lookup. Client direct-ID route retained; not full skill eligibility fix.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-013 PARTY-003",
+    "path": "Program/_Common/Party.cpp",
+    "edits": 1,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Stage party archive and preserve nonserialized member fields; validate counts and bounded strings. Other party archive callers and manager consistency untested.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-014 SCAN-001/002",
+    "path": "Program/_Common/scanner.cpp",
+    "edits": 6,
+    "verification": "isolated regression and compiler checks passed for tested behavior",
+    "scope": "Correct owned-array deallocation, reload ownership, length/short reads, UTF16 conversion and overlap, filename bounds. Tokenization/script compiler capacities remain open; filename bounds compile-verified only.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-015",
+    "path": "Program/_Database/DbManager.h",
+    "paths": [
+      "Program/_Database/DbManager.h",
+      "Program/_Database/DbManagerFun.cpp",
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 15,
+    "scope": "Request owner now checks failure flag between nested cold-load calls, and rejects malformed join frame and slot. Cached-bank rollback, error returns that do not set flag, account-cache variant, and connection cleanup remain open.",
+    "verification": "compiler only; ownership path statically reviewed",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-016",
+    "path": "Program/_Database/Query.h",
+    "paths": [
+      "Program/_Database/Query.h",
+      "Program/_Database/Query.cpp"
+    ],
+    "edits": 2,
+    "scope": "Capacity-checked SQL text read validates bound column, lengths, NUL and destination before copy. Only migrated callers use it.",
+    "verification": "isolated mocked-column regression and compiler",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-017",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 3,
+    "scope": "Stage SQL taskbar and buff records, validate delimiters, numeric ranges, indices, duplicates for taskbar, and chat decoding including legacy space-padded hex. No SQL schema or wire changes.",
+    "verification": "isolated source-extracted regression and compiler",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-018",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 8,
+    "scope": "Local upper bounds on job, skill, quest, completed-quest migration, SM and equipment arrays; existing token parser not replaced. This is partial protection, not complete malformed-record safety.",
+    "verification": "compiler only",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-019",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 1,
+    "scope": "Character lookup failure log no longer includes credential-bearing fields. Other logging sites remain unreviewed for this batch.",
+    "verification": "compiler and static review",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-020",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 5,
+    "scope": "Staged active inventory and selected bank restoration with property-aware ordinary/cloak grammar, capacity and bidirectional index checks; existing selected-slot semantics retained. Historical rows, other banks and actual SQL fixtures unverified.",
+    "verification": "isolated source-extracted parser and compiler checks",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-021",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 3,
+    "scope": "Bounded staged job-level and equipment DWORD lists, including partial legacy lists and signed DWORD sentinel representation.",
+    "verification": "isolated source-extracted list parser and compiler checks",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-022",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 3,
+    "scope": "Reject invalid/duplicate character list slot and invalid job; reuse bounded preview loader without requiring extra S2 columns. Actual S2 response grammar and login cleanup unverified.",
+    "verification": "compiler and static review",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-023",
+    "path": "Program/_Database/DbManager.h",
+    "paths": [
+      "Program/_Database/DbManager.h",
+      "Program/_Database/DbManagerFun.cpp",
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 7,
+    "scope": "Capacity-checked active inventory and bank save serialization, compatible signed numeric representation and optional cloak guild field; reject unknown properties, invalid mappings, unrepresentable item text and insufficient capacity before constructing SQL statements. Persistent failure handling and actual SQL acceptance remain open.",
+    "verification": "isolated writer/reader round-trip and capacity tests, compiler checks",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-024",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 1,
+    "scope": "Staged job/license skill records with exact legacy delimiters, signed DWORD representations and Boolean domain checks; actual skill resource eligibility not established.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-025",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 1,
+    "scope": "Stage active/completed quest records, preserve prior duplicate and completion migration ordering, correct pointer-size guard from FIX-018, enforce allocated and BYTE count bounds. Actual historical SQL rows untested.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-026",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 1,
+    "scope": "Bound special-mode time and auxiliary values according to existing writer; support literal NULL, optional SQL NULL and empty writer field. Mode index constants are symbolic mocks in isolated tests.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-027",
+    "path": "Program/_Database/DbManagerFun.cpp",
+    "paths": [
+      "Program/_Database/DbManagerFun.cpp",
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 5,
+    "scope": "Bound character text and exact two-field action record; propagate failure in cold Join. Tests cover numeric action parser, not integrated character loading.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-028",
+    "path": "Program/_Common/MoverParam.cpp",
+    "paths": [
+      "Program/_Common/MoverParam.cpp"
+    ],
+    "edits": 10,
+    "scope": "Prevent completed quest BYTE wrap; validate public quest inputs and missing property before mutation; preserve quest ID when input aliases shifted record. Existing reward atomicity remains open.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-029",
+    "path": "Program/_Common/ObjSerializeOpt.cpp",
+    "paths": [
+      "Program/_Common/ObjSerializeOpt.cpp",
+      "Program/_Common/ObjSerialize.cpp"
+    ],
+    "edits": 2,
+    "scope": "Stage and bound quest archives in both serializers; preserve count widths and valid bytes. Surrounding mover state is not fully transactional.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-030",
+    "path": "Program/_Database/Query.h",
+    "paths": [
+      "Program/_Database/Query.h",
+      "Program/_Database/Query.cpp",
+      "Program/_Database/DbManagerFun.cpp"
+    ],
+    "edits": 8,
+    "scope": "Expose clean fetch exhaustion separately from errors; preserve optional SQL NULL only for explicit call sites. Mock ODBC tests; no actual driver execution.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-031",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 6,
+    "scope": "Stage direct/reverse messenger rows and commit after clean exhaustion, validate row counts/domains, bound S8 name/bank/guild strings and verify character ID. Cached bank/guild rollback and admission cleanup remain open.",
+    "verification": "source-extracted isolated regression of specified behavior and full compiler frontend pass; surrounding integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false,
+    "follow_up": "Batch 009 rejects nonpositive SQL messenger row IDs before unsigned conversion; affected compilation passed, not separately exercised by batch 008 harness."
+  },
+  {
+    "id": "FIX-032",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 14,
+    "scope": "Bound gold arithmetic and NPC pricing, validate item and request fields, prevent overflow or failed credit before sale removal. Full purchase atomicity remains open.",
+    "verification": "source-extracted isolated arithmetic/bank regression plus affected compiler contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-033",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 17,
+    "scope": "Require confirmed bank session, exclusive interaction and valid packet; do not remove source items or update bank balances after failed destination addition.",
+    "verification": "source-extracted isolated arithmetic/bank regression plus affected compiler contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-034",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 10,
+    "scope": "Bound vendor listing registration and purchase inputs, require actual vendor context, distinct actors and same world; precheck affordability and seller capacity. Integrated lock ordering and cross-actor atomicity remain open.",
+    "verification": "affected compiler contexts and static review only",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-035",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 2,
+    "scope": "Validate bank-password frame and remove password values from diagnostic output.",
+    "verification": "affected compiler contexts and static review only",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-036",
+    "path": "Program/_Common/MoverParam.cpp",
+    "paths": [
+      "Program/_Common/MoverParam.cpp"
+    ],
+    "edits": 4,
+    "scope": "Use wide arithmetic and bounded conversion for vital changes before existing clamp.",
+    "verification": "source-extracted isolated arithmetic/bank regression plus affected compiler contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-037",
+    "path": "Program/_Common/xUtil.cpp",
+    "paths": [
+      "Program/_Common/xUtil.cpp"
+    ],
+    "edits": 1,
+    "scope": "Prevent modulo-by-zero in xRandom while preserving positive-bound sequence.",
+    "verification": "source-extracted isolated regression and affected frontend contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-038",
+    "path": "Program/_Common/xUtil.cpp",
+    "paths": [
+      "Program/_Common/xUtil.cpp"
+    ],
+    "edits": 2,
+    "scope": "Bound formatted error messages and timestamp output; existing shared static buffer concurrency remains open.",
+    "verification": "source-extracted isolated regression and affected frontend contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-039",
+    "path": "Program/_Common/MoverParam.cpp",
+    "paths": [
+      "Program/_Common/MoverParam.cpp"
+    ],
+    "edits": 1,
+    "scope": "Bound negative job-skill index with existing invalid-index fallback.",
+    "verification": "source-extracted isolated regression and affected frontend contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-040",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 1,
+    "scope": "Enforce actual array capacities and EOF at iteration boundaries for progression, attack style, drop luck, set-item and upgrade table loading; no full row grammar validation, atomic resource commit or actual resource acceptance claim.",
+    "verification": "source-extracted isolated regression and affected frontend contexts; full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-041",
+    "path": "Program/_Common/Guild.h",
+    "paths": [
+      "Program/_Common/Guild.h"
+    ],
+    "edits": 3,
+    "scope": "Reject missing guild membership and out-of-range rank in authority checks.",
+    "verification": "source-extracted isolated regression and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-042",
+    "path": "Program/LoginServer/DPLoginSrvr.cpp",
+    "paths": [
+      "Program/LoginServer/DPLoginSrvr.cpp"
+    ],
+    "edits": 3,
+    "scope": "Validate full login frame and version before user registration; use local rather than static request scratch space.",
+    "verification": "source-extracted isolated regression and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-043",
+    "path": "Program/_Common/Mover.cpp",
+    "paths": [
+      "Program/_Common/Mover.cpp",
+      "Program/WorldServer/User.cpp",
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 4,
+    "scope": "Compare short logout deadlines using signed modular tick difference; keep zero reserved for unscheduled.",
+    "verification": "source-extracted isolated regression and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-044",
+    "path": "Program/_Interface/WndBase.cpp",
+    "paths": [
+      "Program/_Interface/WndBase.cpp"
+    ],
+    "edits": 1,
+    "scope": "Remove redundant null-unsafe window-parent self-assignment.",
+    "verification": "full isolated Release Win32 build/link and static review; targeted runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-045",
+    "path": "Program/_Interface/WndManager.cpp",
+    "paths": [
+      "Program/_Interface/WndManager.cpp"
+    ],
+    "edits": 4,
+    "scope": "Use matching array delete for saved applet archive buffers.",
+    "verification": "full isolated Release Win32 build/link and static review; targeted runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-046",
+    "path": "Program/_Interface/WndNeuz.cpp",
+    "paths": [
+      "Program/_Interface/WndNeuz.cpp"
+    ],
+    "edits": 1,
+    "scope": "Return failed dialog initialization when applet resource is absent.",
+    "verification": "full isolated Release Win32 build/link and static review; targeted runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-047",
+    "path": "Program/_DirectX/d3dapp.cpp",
+    "paths": [
+      "Program/_DirectX/d3dapp.cpp"
+    ],
+    "edits": 2,
+    "scope": "Check D3D back-buffer retrieval and description status; release surface and clean failed initialization. Narrow initialization failure path returns instead of fallback.",
+    "verification": "full isolated Release Win32 build/link and static review; targeted runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-048",
+    "path": "Program/_Interface/WndManager.cpp",
+    "paths": [
+      "Program/_Interface/WndManager.cpp"
+    ],
+    "edits": 5,
+    "scope": "Check layout file header/record reads and archive bounds; 16 MiB defensive per-record limit. No whole-file rollback of previously applied records.",
+    "verification": "full isolated Release Win32 build/link and static review; targeted runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-049",
+    "path": "Program/_Common/File.cpp",
+    "paths": [
+      "Program/_Common/File.cpp"
+    ],
+    "edits": 2,
+    "scope": "Bound raw filename, initialize handle before constructor Open, close prior file, check whole-file read and use matching array deallocation.",
+    "verification": "source-extracted isolated regression (real CRT file, mocked packaged MFC file) and full isolated Release Win32 build/link; actual package compatibility and integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-050",
+    "path": "Program/_Common/File.cpp",
+    "paths": [
+      "Program/_Common/File.cpp"
+    ],
+    "edits": 5,
+    "scope": "Bound packaged reads to current archive entry, guard multiplication, decrypt actual returned bytes, check whole read and scalar reads.",
+    "verification": "source-extracted isolated regression (real CRT file, mocked packaged MFC file) and full isolated Release Win32 build/link; actual package compatibility and integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-051",
+    "path": "Program/_Common/File.cpp",
+    "paths": [
+      "Program/_Common/File.cpp"
+    ],
+    "edits": 4,
+    "scope": "Bound entry seek and mapped entry extent against physical file; preserve package absolute-position success return, use standard signed SEEK_END offset. Package Open and Close lifecycle changes compile-linked; actual MFC Open path untested.",
+    "verification": "source-extracted isolated regression (real CRT file, mocked packaged MFC file) and full isolated Release Win32 build/link; actual package compatibility and integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-052",
+    "path": "Program/_Common/File.h",
+    "paths": [
+      "Program/_Common/File.h"
+    ],
+    "edits": 1,
+    "scope": "Initialize raw DWORD reads and return zero for unavailable/short data.",
+    "verification": "source-extracted isolated regression (real CRT file, mocked packaged MFC file) and full isolated Release Win32 build/link; actual package compatibility and integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-053",
+    "path": "Program/_Common/File.cpp",
+    "paths": [
+      "Program/_Common/File.cpp"
+    ],
+    "edits": 3,
+    "scope": "Bound and stage client resource headers, validate file extents and names, preserve time_t field and encryption grammar; reject malformed headers before map publication. Actual package compatibility unverified.",
+    "verification": "source-extracted header parser tests and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-054",
+    "path": "Program/_Common/File.cpp",
+    "paths": [
+      "Program/_Common/File.cpp"
+    ],
+    "edits": 3,
+    "scope": "Bound directory scan paths, skip recursive reparse points, free superseded resource descriptors and clear freed map; close successful legacy search handle. No real directory/archive integration test.",
+    "verification": "full isolated Release Win32 build/link and static review",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-055",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp"
+    ],
+    "edits": 15,
+    "scope": "Bound local and call stacks, prevent zero-frame lookup underflow, guard selected identifier and label writes; missing function raises a boundary error. General scanner and PreScan bounds remain open.",
+    "verification": "source-extracted regression with mocked scanner/interpreter dependencies; 5 affected frontend contexts passed; surrounding full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-056",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp"
+    ],
+    "edits": 2,
+    "scope": "Check argument capacity before pushing, bind parameters within current frame and require matching count and delimiter. Script argument expressions can have effects before rejection.",
+    "verification": "source-extracted regression with mocked scanner/interpreter dependencies; 5 affected frontend contexts passed; surrounding full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-057",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp",
+      "Program/_Common/scriptdialog.cpp"
+    ],
+    "edits": 4,
+    "scope": "Reject missing main or buffer and catch selected script-boundary errors; clear return and stack state; propagate failure through dialog calls. Other syntax errors and script effects rollback remain unresolved.",
+    "verification": "source-extracted regression with mocked scanner/interpreter dependencies; 5 affected frontend contexts passed; surrounding full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-058",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp"
+    ],
+    "edits": 2,
+    "scope": "Use growing compiled output buffer with matching ownership and terminal bytes; reject unterminated enum during compilation. Existing public Write helper is no longer used by Compile, but remains unchanged.",
+    "verification": "source-extracted regression with mocked scanner/interpreter dependencies; 5 affected frontend contexts passed; surrounding full integration pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-059",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp",
+      "Program/_Common/Script.h",
+      "Program/_Common/Project.cpp",
+      "Program/DatabaseServer/Project.cpp",
+      "Program/_Common/ResManager.cpp",
+      "Program/_Interface/WndGuideSystem.cpp"
+    ],
+    "edits": 9,
+    "scope": "Bound script prescan enum, function declaration and include recursion; restore parent buffer ownership and function table after include, report failure to active callers. Duplicate enum names retain the first definition; partial definition publication and actual resource syntax remain unverified.",
+    "verification": "source-extracted regression with mocked tokenization/world/lock dependencies; 13 affected frontend contexts passed; all 9 projects built and linked in isolated snapshot",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-060",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp"
+    ],
+    "edits": 2,
+    "scope": "Bound global declaration array and name lengths, initialize each declared variable, bound raw define body copy; no full scanner or global definition transaction.",
+    "verification": "source-extracted regression with mocked tokenization/world/lock dependencies; 13 affected frontend contexts passed; all 9 projects built and linked in isolated snapshot",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-061",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp"
+    ],
+    "edits": 5,
+    "scope": "Check deletion queue capacity under existing server lock before marking object, reject wrong-world and null objects; guard null add/remove requests and null queued deletion entry. Full queue retry scheduling, add queue capacity and object ownership remain open.",
+    "verification": "source-extracted regression with mocked tokenization/world/lock dependencies; 13 affected frontend contexts passed; all 9 projects built and linked in isolated snapshot",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-062",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp",
+      "Program/_Common/worldmng.cpp"
+    ],
+    "edits": 5,
+    "scope": "Check world add queue capacity before AI initialization and at publication, clear rejected world association after saturation, guard client active mover, report queue admission outcome through CWorldMng. No complete atomicity, direct caller ownership handling or eventual _add success guarantee.",
+    "verification": "source-extracted regression with mocked world, AI, stack and locks; 13 matched frontend contexts passed; latest full isolated build is batch015",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-063",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp"
+    ],
+    "edits": 4,
+    "scope": "Bound world object array high-water and recycled index access; discard invalid recycled indices, reject already-indexed objects, clear object index when removed. Do not read never-initialized slots. Deferred failure ownership remains open.",
+    "verification": "source-extracted regression with mocked world, AI, stack and locks; 13 matched frontend contexts passed; latest full isolated build is batch015",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-064",
+    "path": "Program/_Common/Obj.cpp",
+    "paths": [
+      "Program/_Common/Obj.cpp"
+    ],
+    "edits": 1,
+    "scope": "Reject Delete on unattached objects before dereferencing world.",
+    "verification": "source-extracted regression with mocked world, AI, stack and locks; 13 matched frontend contexts passed; latest full isolated build is batch015",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-065",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp"
+    ],
+    "edits": 5,
+    "scope": "Retain failed additions in pending queue with original flags, skip deleted pending additions, prevent cancellation of deletion-owned objects, clear queued aliases during deletion and unlink only indexed owners. Permanent invalid entries may occupy bounded queue indefinitely; no actual concurrent stress test.",
+    "verification": "source-extracted queue and registry tests with mocked dependencies; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-066",
+    "path": "Program/_Common/Ctrl.cpp",
+    "paths": [
+      "Program/_Common/Ctrl.cpp"
+    ],
+    "edits": 1,
+    "scope": "Check pointer ownership before erasing global object and player ID mappings; no new registry-wide synchronization guarantee.",
+    "verification": "source-extracted queue and registry tests with mocked dependencies; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-067",
+    "path": "Program/WorldServer/DPDatabaseClient.cpp",
+    "paths": [
+      "Program/WorldServer/DPDatabaseClient.cpp",
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 2,
+    "scope": "Bound join tag count and strings, reject overrun and failed immediate admission, clean pending user or newly created NPC, avoid duplicate join into attached user. Full malformed snapshot rollback, distributed handshake and premature Open side effects not verified.",
+    "verification": "static review and full isolated Release Win32 build/link; end-to-end admission tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-068",
+    "path": "Program/WorldServer/User.cpp",
+    "paths": [
+      "Program/WorldServer/User.cpp"
+    ],
+    "edits": 1,
+    "scope": "Initialize failed user removal diagnostic indices/pointer.",
+    "verification": "static review and full isolated Release Win32 build/link; end-to-end admission tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-069",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 5,
+    "scope": "Explicit destination capacities for active create/remove/join/playtime/name requests, reject malformed frames or extra data in selected handlers. No whole-character restore transaction.",
+    "verification": "static review and 4 matched frontend contexts passed; no integrated request execution",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-070",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 7,
+    "scope": "Guard selected character query formatting results before execution, report create no-result failure and remove credential-bearing player-list failure logs. No full SQL parameterization or live procedure verification.",
+    "verification": "static review and 4 matched frontend contexts passed; no integrated request execution",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-071",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp",
+      "Program/_Database/CharacterQueryText.h"
+    ],
+    "edits": 2,
+    "scope": "Validate exact four-digit bank PIN and request bounds at database boundary; bounded query formatting, single free, redact PIN from failure log. Existing world-side optimistic success and cache update remain unresolved.",
+    "verification": "source-extracted bank request handler and actual formatting helper, mocked archive and DB execution; 4 matched frontend contexts passed",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-072",
+    "path": "Program/_Common/ObjSerializeOpt.cpp",
+    "paths": [
+      "Program/_Common/ObjSerializeOpt.cpp"
+    ],
+    "edits": 3,
+    "scope": "Validate count, remaining bytes, part indices and uniqueness of sparse equipment snapshots before publishing staged equipment array. Both optimized player and NPC decoding branches use this guard; duplicate parts rejected because sender emits unique parts.",
+    "verification": "source-extracted sparse equipment decoder with mocked archive; 4 matched frontend contexts passed",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-073",
+    "path": "Program/_Common/ObjSerializeOpt.cpp",
+    "paths": [
+      "Program/_Common/ObjSerializeOpt.cpp"
+    ],
+    "edits": 5,
+    "scope": "Stop selected optimized object/mover loading operations on archive overrun, invalid player flag or sex and missing action mover. Earlier fields and InitProp side effects remain nontransactional.",
+    "verification": "static review and 4 matched frontend contexts passed",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-074",
+    "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+    "paths": [
+      "Program/DatabaseServer/DPDatabaseSrvr.cpp"
+    ],
+    "edits": 3,
+    "scope": "Decode complete incoming character save into temporary DB mover before replaying identical wire bytes into cached mover; enforce ID/name/slot/job/object identity, complete frame, logout flag, finite position and preserve cached bank PIN. Cache state updates deferred until replay passes. Existing cache identity retained; no claim of rollback on allocation/replay failure or durable SQL commit.",
+    "verification": "source-extracted save handler/preflight with mocked DB mover, archive, locks and queue; 16 selected frontend contexts and full isolated Release Win32 build/link passed",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-075",
+    "path": "Program/DatabaseServer/Project.h",
+    "paths": [
+      "Program/DatabaseServer/Project.h",
+      "Program/_Common/ObjSerializeOpt.cpp"
+    ],
+    "edits": 3,
+    "scope": "Check database mover-property table pointer and index in release, correct skill-property bounds, reject invalid object type and unavailable DB mover property before initialization in optimized decoder.",
+    "verification": "static review and full isolated Release Win32 build/link; focused runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-076",
+    "path": "Program/_Network/Objects/Obj.cpp",
+    "paths": [
+      "Program/_Network/Objects/Obj.cpp"
+    ],
+    "edits": 5,
+    "scope": "Initialize DB mover name and entire allocated completed-quest array, bound job skill initialization by both source and destination capacities, skip null skill property.",
+    "verification": "static review and full isolated Release Win32 build/link; focused runtime tests pending",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-077",
+    "path": "Program/_Database/DbManager.cpp",
+    "paths": [
+      "Program/_Database/DbManager.cpp"
+    ],
+    "edits": 3,
+    "scope": "Conservative global idle-only deletion barrier under cache lock; require recovery ready, no dirty saves and exclusive reservation of all bounded save-queue permits before D1 deletion. Worker returns permits only after SQL commit and journal acknowledgement. Busy deletion returns existing retry error. Actual SQL procedure semantics and ambiguous commit failures not verified.",
+    "verification": "16 source-extracted regression cases with real Windows semaphore/event and mocked cache, SQL and archive; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-078",
+    "path": "Program/WorldServer/DPDatabaseClient.h",
+    "paths": [
+      "Program/WorldServer/DPDatabaseClient.h",
+      "Program/WorldServer/DPDatabaseClient.cpp",
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "edits": 3,
+    "scope": "Propagate immediate database transport Send result; do not change cached PIN or send success if transport rejects. Retain prior wire layout and UI modes; success still optimistic after transport acceptance, not durable SQL acknowledgement.",
+    "verification": "source-extracted regression with mocked transport, archive, UI and pool plus real Windows IOCP; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-079",
+    "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+    "paths": [
+      "Program/DatabaseServer/DPDatabaseSrvr.cpp"
+    ],
+    "edits": 1,
+    "scope": "Validate bank request backing buffer, allocation and completion-port submission; free rejected request exactly once; no distributed acknowledgement.",
+    "verification": "source-extracted regression with mocked transport, archive, UI and pool plus real Windows IOCP; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-080",
+    "path": "Program/Neuz/DPClient.cpp",
+    "paths": [
+      "Program/Neuz/DPClient.cpp"
+    ],
+    "edits": 1,
+    "scope": "Reject malformed or invalid client bank response mode before changing window state.",
+    "verification": "source-extracted regression with mocked transport, archive, UI and pool plus real Windows IOCP; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-081",
+    "path": "Program/_Common/Scanner.h",
+    "paths": [
+      "Program/_Common/Scanner.h",
+      "Program/_Common/Scanner.cpp"
+    ],
+    "edits": 11,
+    "scope": "Bound narrow and wide scanner token writes and code-page conversion, latch malformed input; reject oversized fields, missing quote/comment terminators; preserve CR-only line endings.",
+    "verification": "source-extracted scanner regression, default and multibyte CP932 variants; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-082",
+    "path": "Program/_Common/Scanner.cpp",
+    "paths": [
+      "Program/_Common/Scanner.cpp"
+    ],
+    "edits": 6,
+    "scope": "Validate 32-bit hex conversion without overshifts; bound diagnostic line scan at terminator.",
+    "verification": "source-extracted scanner regression, default and multibyte CP932 variants; full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-083",
+    "path": "Program/_Common/Script.cpp",
+    "paths": [
+      "Program/_Common/Script.cpp"
+    ],
+    "edits": 4,
+    "scope": "Propagate scanner failure at selected script prescan, run and compile boundaries; compiler/static verification only; runtime propagation and generic loader failure handling require follow-up.",
+    "verification": "full isolated Release Win32 build/link; static inspection",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-084",
+    "path": "Program/_Common/Scanner.cpp",
+    "paths": [
+      "Program/_Common/Scanner.cpp"
+    ],
+    "edits": 3,
+    "scope": "Restore checked hexadecimal parsing for comma mode, which retains the 0x prefix. Reject empty, repeated and overflowing prefixes.",
+    "verification": "source-extracted regression and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-085",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp"
+    ],
+    "edits": 3,
+    "scope": "Cancel pending world admission without removing nonexistent array/link slots; guard deleted or stale-world queue entries and skip virtual link removal.",
+    "verification": "source-extracted regression and full isolated Release Win32 build/link",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-086",
+    "path": "Program/_Common/CommonCtrl.cpp",
+    "paths": [
+      "Program/_Common/CommonCtrl.cpp",
+      "Program/_Common/Ctrl.cpp"
+    ],
+    "edits": 5,
+    "scope": "Selected freshly allocated control, drop and psychic-wall objects are freed on immediate admission failure. Do not publish the wall pointer after rejection; compile/static only.",
+    "verification": "full isolated Release Win32 build/link; static review",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-087",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 1,
+    "scope": "Reject latched scanner error before publishing staged pack resource table. Preserve last valid table and existing valid resource grammar.",
+    "verification": "Reproduced assertion failure on batch024; corrected candidate source-extracted regression passed with simulated scanner and 34 shipped packs; full isolated Release Win32 9/9 build/link and x86 artifacts verified.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-088",
+    "path": "Program/_Common/ProjectCmn.h",
+    "paths": [
+      "Program/_Common/ProjectCmn.h"
+    ],
+    "edits": 1,
+    "scope": "Increase internal experience table capacity to 201 to accommodate shipped level-indexed rows 0 through 200. No change to resource data, gameplay cap, experience formulas or wire format.",
+    "verification": "Native extracted scanner/experience block regression, original failure reproduced, 201 rows accepted and 202 rejected. Full 9/9 isolated Release Win32 build, 9 x86 artifacts verified, 7/7 server startup with actual SQL and local TCP. Gameplay not yet tested.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-089",
+    "path": "Program/_Common/guild.cpp",
+    "paths": [
+      "Program/_Common/guild.cpp",
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 2,
+    "scope": "Bound guild progression rows before write; reject invalid/incomplete input without modifying prior valid guild table; propagate loader failure. All 60 shipped values unchanged.",
+    "verification": "Baseline accepts empty table; corrected candidate passed 11 native checks, exact 60 original resource values, full isolated Release Win32 build 9/9 and x86 artifact verification. CScript macro behavior not separately tested.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-090",
+    "path": "Program/_Common/scanner.cpp",
+    "paths": [
+      "Program/_Common/scanner.cpp"
+    ],
+    "edits": 2,
+    "scope": "Resource basename and approximate line on rejected scanner token; sanitize control characters, omit token contents and full paths, reset filename on external buffer assignment. Preserve rejection semantics.",
+    "verification": "5 source-extracted native regression checks; isolated Release Win32 build 9/9 and x86 artifacts verified. SetProg reset checked statically; macro lines approximate.",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-091",
+    "path": "Program/_Common/scanner.cpp",
+    "paths": [
+      "Program/_Common/scanner.cpp"
+    ],
+    "edits": 1,
+    "scope": "Accept resolved ordinary-mode hexadecimal macros in CSV numeric fields, preserving 32-bit range and invalid-character rejection.",
+    "verification": "Baseline fails row 211 field 13; candidate matches 67456 fields across all 2176 populated rows using source-extracted actual CScript token functions and fixture symbol lookup. Native checks and 9/9 isolated build passed. Batch029 staging startup passed, no new scanner warnings in client or server eh.log; live world entry not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-092",
+    "path": "Run/Client/textClient.inc",
+    "paths": [
+      "Run/Client/textClient.inc",
+      "Run/Server/Resource/textClient.inc"
+    ],
+    "edits": 2,
+    "scope": "Canonicalize one oversized text color literal in each identical resource copy to the exact low 32 bits produced by the original implementation. Original Run preserved; overlay contains corrected resources.",
+    "verification": "Original literal rejected by strict scanner, corrected literal matches original effective 32-bit value; all other UTF-16 resource content preserved. Batch029 staging startup passed, no new scanner warnings in client or server eh.log; live world entry not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-093",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 5,
+    "scope": "Reject scanner failures and missing opening/closing braces before publishing text resource data. Prevent unbounded loop on unexpected EOF. Preserve all shipped valid IDs/colors.",
+    "verification": "Actual extracted LoadText with scanner/script methods and fixture containers: baseline accepts malformed resource; corrected candidate passes 1237 shipped IDs/colors and 3 malformed input cases. 9/9 isolated Release Win32 build, x86 artifacts verified. Batch030 staging startup passed, no new client or server eh.log entries; live world entry not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-094",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 5,
+    "scope": "Stage common skill properties before publication; reject scanner failures, truncated records, negative IDs and empty resources; preserve legacy zero-ID trailer.",
+    "verification": "Actual extracted common skill loader and AddSkillProp with scanner/script methods and fixture containers: baseline accepts malformed resource; candidate preserves 2176 rows and 67456 fields and rejects 4 malformed fixtures. 9/9 isolated Release Win32 build, x86 artifacts verified. Batch031 staging startup and 14/14 offline/native suites passed; live world entry not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-095",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 1,
+    "scope": "Bound filter string copies and publish only complete validated filter pairs.",
+    "verification": "Baseline accepts incomplete pair; 8/8 candidate fixture cases pass, including shipped English, Chinese and Taiwan filters. 9/9 full Release Win32 build and Batch032 staging startup passed; no new entries in monitored scanner logs. Live gameplay not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-096",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 2,
+    "scope": "Stage piercing table until resource validation succeeds; check capacity before insertion, including 128 material and 32 property boundaries.",
+    "verification": "Baseline rejects material 128; 6/6 candidate cases pass, including all 15 shipped piercing entries and rejected-input preservation. 9/9 full Release Win32 build and Batch032 staging startup passed; no new entries in monitored scanner logs. Live gameplay not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-097",
+    "path": "Program/_Common/Project.cpp",
+    "paths": [
+      "Program/_Common/Project.cpp"
+    ],
+    "edits": 3,
+    "scope": "Validate drop event syntax and all destination capacities before publishing; preserve shipped event values and order.",
+    "verification": "Baseline reproduces partial drop update; 6/6 candidate cases pass, including 130 exact shipped rules across 112 fixture levels and 1943 generated entries. 9/9 full Release Win32 build and Batch033 staging startup passed; no new entries in monitored scanner logs. Live gameplay not yet verified.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-098",
+    "path": "Program/_Common/World.cpp",
+    "paths": [
+      "Program/_Common/World.cpp"
+    ],
+    "scope": "Do not remove unowned world link on virtual-object array insertion failure; retain existing deferred retry and normal behavior.",
+    "verification": "Batch033 source-extracted test reproduced failure; candidate 23/23 checks including 100 deferred link retries; 9/9 Release Win32 builds and source integrity verified. Minimal official development deployment passed startup, persisted snapshot, index integrity and 16/16 regression checks; live world reentry pending.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-099",
+    "path": "Database/8.Apply-V5-Messenger-Concurrency-Fix.sql",
+    "paths": [
+      "Database/8.Apply-V5-Messenger-Concurrency-Fix.sql"
+    ],
+    "scope": "Add exact unique messenger-pair key index without modifying existing rows; reject legacy duplicates and incompatible same-name indexes.",
+    "verification": "Actual restored SQL database: baseline 298 deadlock errors in 320 requests; candidate 320 requests across 16 sessions with no errors, exactly one row, fixture cleaned, idempotent migration verified. Minimal official development deployment passed startup, persisted snapshot, index integrity and 16/16 regression checks; live world reentry pending.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-100",
+    "path": "Program/_Common/Item.h",
+    "paths": [
+      "Program/_Common/Item.h"
+    ],
+    "scope": "Allocate complete replacement item storage before retiring existing arrays; release partial allocation on exception and reject overflowing capacity.",
+    "verification": "8/8 allocation assertions; original leak reproduced; existing container preserved on injected allocation failure. 9/9 full Release Win32 build and 16/16 offline suites; deployment pending. Batch035 official development startup, SQL index and character snapshot verified; live feature reentry pending.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-101",
+    "path": "Program/_Common/worldmng.cpp",
+    "paths": [
+      "Program/_Common/worldmng.cpp"
+    ],
+    "scope": "Check object ownership under world-manager admission lock to prevent duplicate successful admission acknowledgement.",
+    "verification": "200 synchronized manager-admission races and 400 assertions passed; direct-world and cross-world transfer rollback remain separate open areas. 9/9 full Release Win32 build and 16/16 offline suites; deployment pending. Batch035 official development startup, SQL index and character snapshot verified; live feature reentry pending.",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-102",
+    "path": "Program/_Common/Mover.cpp",
+    "paths": [
+      "Program/_Common/Mover.cpp"
+    ],
+    "scope": "Conserve source inventory on rejected ground admission; validate positive normalized quantity and release temporary objects.",
+    "verification": "10 item assertions; integrated destructor fixture passed both branches. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending. Batch037 development startup, binary hashes, database integrity and persisted snapshots passed; live feature acceptance pending.",
+    "evidence": "StabilizationValidation035/FinalAcceptance/Drop036/report.json",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-103",
+    "path": "Program/_Common/MoverEquip.cpp",
+    "paths": [
+      "Program/_Common/MoverEquip.cpp"
+    ],
+    "scope": "Conserve wallet on rejected ground admission or allocation failure; audit only accepted drop.",
+    "verification": "6 Penya assertions; integrated destructor fixture passed both branches. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending. Batch037 development startup, binary hashes, database integrity and persisted snapshots passed; live feature acceptance pending.",
+    "evidence": "StabilizationValidation035/FinalAcceptance/Drop036/report.json",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-104",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "scope": "Reject incomplete or trailing frames in six drop/combat handlers and nonfinite drop coordinates before action dispatch.",
+    "verification": "248 native assertions across both network parsers; not damage calculation or combat timing certification. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending. Batch037 development startup, binary hashes, database integrity and persisted snapshots passed; live feature acceptance pending.",
+    "evidence": "StabilizationValidation035/FinalAcceptance/HandlerFrames036/report.json",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-105",
+    "path": "Program/_Common/Item.cpp",
+    "paths": [
+      "Program/_Common/Item.cpp"
+    ],
+    "scope": "Guard detached CItem destruction before world respawner access; preserve normal cleanup.",
+    "verification": "Four isolated baseline access violations; both corrected respawn branches passed combined 32 assertions. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending. Batch037 development startup, binary hashes, database integrity and persisted snapshots passed; live feature acceptance pending.",
+    "evidence": "StabilizationValidation036/FinalAcceptance/DetachedItem037/report.json",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-106",
+    "path": "Program/WorldServer/DPSrvr.cpp",
+    "paths": [
+      "Program/WorldServer/DPSrvr.cpp"
+    ],
+    "scope": "Enforce guild-bank transaction context, item reservation and frame validation; avoid persisting invalid or no-op reorder.",
+    "verification": "234 native assertions including 200 synchronized item and Penya races; real cross-service persistence remains open. Full cumulative 9/9 build and 18/18 regression suites; development deployment pending. Batch037 development startup, binary hashes, database integrity and persisted snapshots passed; live feature acceptance pending.",
+    "evidence": "StabilizationValidation036/FinalAcceptance/GuildBank037/report.json",
+    "integrated_runtime_verified": true,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-107",
+    "path": "Program/_Common/MoverAttack.cpp",
+    "paths": [
+      "Program/_Common/MoverAttack.cpp"
+    ],
+    "scope": "Validate combat participants, world ownership and action state.",
+    "verification": "34 native assertions; ordinary classification preserved; friendly skill validation and damage authority remain separate. Full 9/9 build and 18/18 regression suites; development deployment pending. Batch038 startup, binary hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation037/FinalAcceptance/CombatWorld038/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-108",
+    "path": "Program/_AIInterface/aihuman.cpp",
+    "paths": [
+      "Program/_AIInterface/aihuman.cpp"
+    ],
+    "scope": "Validate ground pickup actor and object ownership under existing lock.",
+    "verification": "209 native guard/fixture assertions, 100 synchronized mocked transfer races; complete arrival and persistence not tested. Full 9/9 build and 18/18 regression suites; development deployment pending. Batch038 startup, binary hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation037/FinalAcceptance/Pickup038/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-109",
+    "path": "Program/_AIInterface/aihuman.cpp",
+    "paths": [
+      "Program/_AIInterface/aihuman.cpp"
+    ],
+    "scope": "Bound party loot recipient iteration and require same-world membership.",
+    "verification": "12 native recipient-selection assertions across both supported party capacities; full distribution and persistence pending. Full 9/9 build and 18/18 regression suites; development deployment pending. Batch038 startup, binary hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation037/FinalAcceptance/PartyPickup038/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-110",
+    "path": "Program/_Common/MoverParam.cpp",
+    "paths": [
+      "Program/_Common/MoverParam.cpp"
+    ],
+    "scope": "Guard equipment durability multiplier against invalid records and arithmetic overflow; retain tested normal durability tiers and legacy new-item sentinel.",
+    "verification": "2218 native assertions in two configurations; resource review found positive numeric endurance for 2107 equipment records plus bare-hand fallback. 9/9 full build; 18/18 cumulative regression suites. Separate unchanged combat math tables passed 11445 assertions in three configurations. Live combat acceptance pending. Batch039 startup, hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation038/FinalAcceptance/EquipmentMath039/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-111",
+    "path": "Program/_Network/Net/Include/buffer.h",
+    "paths": [
+      "Program/_Network/Net/Include/buffer.h",
+      "Program/_Network/Net2/include/buffer.h",
+      "Program/_Network2/Net/Include/buffer.h",
+      "Program/_Network2/Net2/include/buffer.h"
+    ],
+    "scope": "Preserve the queue count invariant when removing from an already empty queue in all four legacy network buffer headers. Existing synchronization and wire format unchanged.",
+    "verification": "All four baseline variants failed the empty-removal invariant; all four candidates passed 131312 source-extracted native assertions in ordinary FIFO and mixed empty-removal sequences. 9/9 full build and 18/18 regression suites. No socket traffic or live load was tested. Batch040 startup, hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation039/FinalAcceptance/QueueLifecycle040/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  },
+  {
+    "id": "FIX-112",
+    "path": "Program/_Common/Ctrl.cpp",
+    "paths": [
+      "Program/_Common/Ctrl.cpp",
+      "Program/_Common/MoverActEvent.cpp"
+    ],
+    "scope": "Consistent empty skill definition results on failure and bounded diagnostic formatting. Existing skill definitions and formulas unchanged.",
+    "verification": "104 isolated native assertions across two configurations; baseline missing-definition stale result reproduced; 9/9 full build and 18/18 regression suites. Live casting not tested. Batch041 startup, hashes, SQL integrity and persisted snapshots verified; live feature acceptance pending.",
+    "evidence": "StabilizationValidation040/FinalAcceptance/SkillLookup041/report.json",
+    "integrated_runtime_verified": false,
+    "release_approved": false
+  }
+]

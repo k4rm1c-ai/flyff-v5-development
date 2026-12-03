@@ -1,0 +1,8 @@
+{
+  "test_file": "Tests\\run_stabilized_lifecycle_regressions.py",
+  "test_sha256": "5f141f08d83a4d885b0449090d83cf6c0f0b7aeb26cf3a01cc402c80533e28cb",
+  "exit_code": 0,
+  "stdout": "{\n  \"compile_exit\": 0,\n  \"compile_output\": \"lifecycle.cpp\\r\\nar.cpp\\r\\nGenerating Code...\\r\\n\",\n  \"source_sha256\": {\n    \"StabilizationSource\\\\Program\\\\_Database\\\\DbManager.cpp\": \"deb307a7ca06f0653670ba368dc892f7bb40ae23063dce67725fb3f57c3a34b4\",\n    \"StabilizationSource\\\\Program\\\\DatabaseServer\\\\DPDatabaseSrvr.cpp\": \"7db253659f4aee73bebdd7ca8c472eb8da408dc8fd24e57b02e48d0405c55be3\"\n  },\n  \"test_exit\": 0,\n  \"test_output\": \"38 actual lifecycle assertions passed\\r\\n\"\n}\n",
+  "stderr": "",
+  "limitations": "Synthetic mover and database stubs; no live SQL, no actual full character serializer or gameplay session."
+}

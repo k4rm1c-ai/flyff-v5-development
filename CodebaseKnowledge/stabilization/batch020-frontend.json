@@ -1,0 +1,103 @@
+{
+  "total": 16,
+  "passed": 16,
+  "results": [
+    {
+      "project": "CoreServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 13696
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_network/objects/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 13633
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14573
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_network/objects/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16074
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14820
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/DatabaseServer/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 15983
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/CreateObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16124
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16487
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16235
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 18425
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/SfxObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 18301
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/CreateObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14910
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 15818
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/ObjSerializeOpt.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14461
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16309
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/SfxObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 16194
+    }
+  ],
+  "method": "MSVC /Zs, batch 020 affected Release Win32 translation unit contexts, sixteen workers"
+}

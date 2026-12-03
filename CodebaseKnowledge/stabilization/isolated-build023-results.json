@@ -1,0 +1,130 @@
+{
+  "total": 9,
+  "completed": 9,
+  "passed": 9,
+  "results": [
+    {
+      "project": "ResourceTool",
+      "exit_code": 0,
+      "elapsed_ms": 38506,
+      "errors": [],
+      "log": "ResourceTool.log"
+    },
+    {
+      "project": "LoginServer",
+      "exit_code": 0,
+      "elapsed_ms": 42314,
+      "errors": [],
+      "log": "LoginServer.log"
+    },
+    {
+      "project": "CacheServer",
+      "exit_code": 0,
+      "elapsed_ms": 43246,
+      "errors": [],
+      "log": "CacheServer.log"
+    },
+    {
+      "project": "Certifier",
+      "exit_code": 0,
+      "elapsed_ms": 43757,
+      "errors": [],
+      "log": "Certifier.log"
+    },
+    {
+      "project": "AccountServer",
+      "exit_code": 0,
+      "elapsed_ms": 53597,
+      "errors": [],
+      "log": "AccountServer.log"
+    },
+    {
+      "project": "DatabaseServer",
+      "exit_code": 0,
+      "elapsed_ms": 57304,
+      "errors": [],
+      "log": "DatabaseServer.log"
+    },
+    {
+      "project": "CoreServer",
+      "exit_code": 0,
+      "elapsed_ms": 66515,
+      "errors": [],
+      "log": "CoreServer.log"
+    },
+    {
+      "project": "WorldServer",
+      "exit_code": 0,
+      "elapsed_ms": 95932,
+      "errors": [],
+      "log": "WorldServer.log"
+    },
+    {
+      "project": "Neuz",
+      "exit_code": 0,
+      "elapsed_ms": 147799,
+      "errors": [],
+      "log": "Neuz.log"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "Run\\Client\\Neuz.exe",
+      "bytes": 7941632,
+      "machine": 332,
+      "sha256": "a7214ec61d76b7b254007a80818561ae418a86b57e46b6a6b35a1ccb254ce52c"
+    },
+    {
+      "file": "Run\\Server\\Program\\AccountServer\\AccountServer.exe",
+      "bytes": 3506176,
+      "machine": 332,
+      "sha256": "47c818a990bea792f42fadeafa1665c92b803f97344977ad1031f0e212c25e2f"
+    },
+    {
+      "file": "Run\\Server\\Program\\CacheServer\\CacheServer.exe",
+      "bytes": 3438080,
+      "machine": 332,
+      "sha256": "2b7183a521d4f1a8faa77cb1b942cae14a4a0f007d7b9d3f47d7d251a0e2bcee"
+    },
+    {
+      "file": "Run\\Server\\Program\\Certifier\\Certifier.exe",
+      "bytes": 3418112,
+      "machine": 332,
+      "sha256": "3296758fbb0d9c712b73b8e42781fc0fe89cba55a782db982f2a0ec9acf181cc"
+    },
+    {
+      "file": "Run\\Server\\Program\\CoreServer\\CoreServer.exe",
+      "bytes": 3684352,
+      "machine": 332,
+      "sha256": "636fd35a4d67f5ff36dc53e9a398b5a06e35bb109f3fd5bc15bfa84b407f7537"
+    },
+    {
+      "file": "Run\\Server\\Program\\LoginServer\\LoginServer.exe",
+      "bytes": 3411456,
+      "machine": 332,
+      "sha256": "7be44ff4b9b9d3cb1fd7015968f27bc309f341738f8dbf0b58644215d6f70eea"
+    },
+    {
+      "file": "Run\\Server\\Resource\\DatabaseServer.exe",
+      "bytes": 3951104,
+      "machine": 332,
+      "sha256": "5e2650d31f37ad1c4ea276b4133d3033828162e42294bd632fbbbc49fe80a8a5"
+    },
+    {
+      "file": "Run\\Server\\Resource\\WorldServer.exe",
+      "bytes": 6810112,
+      "machine": 332,
+      "sha256": "df9b5872e0ac97b2cff861d7cdc2427c5e8d8be1f2d15042d687e2e659871b7c"
+    },
+    {
+      "file": "Run\\Tools\\ResourceTool\\ResourceTool.exe",
+      "bytes": 3391488,
+      "machine": 332,
+      "sha256": "494e5a92e9e6b06703dcdf3739016d9955d47f78dbce2aef58a6b3ad5d52e8cd"
+    }
+  ],
+  "build_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild023",
+  "source_snapshot": "batch023",
+  "method": "isolated MSBuild Release Win32 clone; no launch",
+  "limitations": "Build properties isolate outputs; user props and empty custombuild entries excluded; no runtime validation."
+}

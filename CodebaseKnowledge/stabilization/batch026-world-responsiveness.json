@@ -1,0 +1,179 @@
+﻿{
+    "candidate":  "026",
+    "startup":  [
+                    {
+                        "name":  "AccountServer",
+                        "pid":  28768,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "Certifier",
+                        "pid":  11760,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "DatabaseServer",
+                        "pid":  20568,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "CoreServer",
+                        "pid":  7684,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "CacheServer",
+                        "pid":  27912,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "LoginServer",
+                        "pid":  15988,
+                        "ready":  true,
+                        "responding":  true
+                    },
+                    {
+                        "name":  "WorldServer",
+                        "pid":  28148,
+                        "ready":  true,
+                        "responding":  true
+                    }
+                ],
+    "world_samples":  [
+                          {
+                              "elapsed_seconds":  0,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  0.90625,
+                              "threads":  70,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  5,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.1875,
+                              "threads":  70,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  10,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.3125,
+                              "threads":  70,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  15,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.421875,
+                              "threads":  70,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  20,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.546875,
+                              "threads":  70,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  25,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.75,
+                              "threads":  68,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          },
+                          {
+                              "elapsed_seconds":  30,
+                              "responding":  true,
+                              "window_title":  "World Server",
+                              "cpu_seconds":  1.921875,
+                              "threads":  68,
+                              "established":  3,
+                              "remote_ports":  [
+                                                   7100,
+                                                   4000,
+                                                   58617
+                                               ]
+                          }
+                      ],
+    "shutdown":  [
+                     {
+                         "name":  "WorldServer",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "LoginServer",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "CacheServer",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "CoreServer",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "DatabaseServer",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "Certifier",
+                         "graceful":  true,
+                         "exited":  true
+                     },
+                     {
+                         "name":  "AccountServer",
+                         "graceful":  true,
+                         "exited":  true
+                     }
+                 ],
+    "rollback_verified":  true,
+    "limitations":  "Idle GUI responsiveness, CPU and TCP checks, not gameplay."
+}

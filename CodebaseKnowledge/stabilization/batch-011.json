@@ -1,0 +1,112 @@
+{
+  "changes": [
+    {
+      "id": "FIX-041",
+      "path": "Program/_Common/Guild.h",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-042",
+      "path": "Program/LoginServer/DPLoginSrvr.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-043",
+      "path": "Program/_Common/Mover.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-043",
+      "path": "Program/WorldServer/User.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-043",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-044",
+      "path": "Program/_Interface/WndBase.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-045",
+      "path": "Program/_Interface/WndManager.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-046",
+      "path": "Program/_Interface/WndNeuz.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-047",
+      "path": "Program/_DirectX/d3dapp.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-048",
+      "path": "Program/_Interface/WndManager.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Guild.h",
+      "before": "c8f1e1d52cf99c25809ab3567c5661ee6cc026f158065540cc57ca8e090213ce",
+      "after": "74f0676d3d550ae00bf51b967edca3f3a716d8791d2502c18d2711fa5698cab4"
+    },
+    {
+      "path": "Program/LoginServer/DPLoginSrvr.cpp",
+      "before": "347899ac79f3fb46d878e4660279f201378394c8165813efbbbeb24f70e28322",
+      "after": "7d6c76b9699c16d874a7bc6815eea65d53b1486f74e162f31d2edce4df0b6564"
+    },
+    {
+      "path": "Program/_Common/Mover.cpp",
+      "before": "a0405938cf92b50141e7b43d1a79a7273d0166a493f8919afb0ecd9683737ae4",
+      "after": "799cb8086f56a65be10f3ae00f5e9d6bc3555ff6bff1cf23d6531beea9175d33"
+    },
+    {
+      "path": "Program/WorldServer/User.cpp",
+      "before": "13fd53d70e9e6acd1b0de0739e51987065f562317335de753898912da66f1a5e",
+      "after": "4c874147237b58c5206c872acd31e639c24fb319dee9fb3482cdb59ede13e14c"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "6a1882b0bcb3adc70f512f0e1bca19b2d3bcfd939a254e74c82b07267cf4ad7a",
+      "after": "1d3f19bb9b2a42401911afd60da5e45af7d8cddb34a511dcd37927a7b2692fc4"
+    },
+    {
+      "path": "Program/_Interface/WndBase.cpp",
+      "before": "c55155ec40839b2db75df506cc7fb55fef6d8a252455566e04ac562e6bdddd55",
+      "after": "22ec56f6eed9ce2c266c18c91c9d433f72d4253f44bf4d26a2573ace3fd7fb72"
+    },
+    {
+      "path": "Program/_Interface/WndManager.cpp",
+      "before": "b0078f10937fabbafc61cc6cc8c279759cad02e52477279c6ae3d4c99e298977",
+      "after": "43c9dfdd6a23a431fad9c915f0abc684ee87b5feca5ef1180d190001ffe21d06"
+    },
+    {
+      "path": "Program/_Interface/WndNeuz.cpp",
+      "before": "7a06dd13ccbfcb1e56ffcbc180126cbc550c4d15dfa3bb560fb69adb263dc719",
+      "after": "ba71f9ebe89622cab17e41f2ffa9ffbc59915ca2a1417c30be32505b004af59d"
+    },
+    {
+      "path": "Program/_DirectX/d3dapp.cpp",
+      "before": "cb98656d0041ed5ca0c257dd68c91152bb6d93fc33556d912520cff8ca30ed4c",
+      "after": "34290fd570ccb77f2eae7c61883d703cd8696b35e065b8e5e190f003b2098686"
+    }
+  ],
+  "limitations": "Local guards only. UI archive cap 16 MiB per record chosen defensively; earlier valid records may be applied before a later malformed record. Graphics initialization error now cleans up and returns rather than attempting fallback in this narrow failure path. No integrated verification."
+}

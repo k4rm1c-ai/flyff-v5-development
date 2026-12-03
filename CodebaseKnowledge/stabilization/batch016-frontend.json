@@ -1,0 +1,85 @@
+{
+  "total": 13,
+  "passed": 13,
+  "results": [
+    {
+      "project": "CoreServer",
+      "path": "Program/_network/objects/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5097
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_network/objects/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6392
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/CreateObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6542
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6870
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/SfxObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6797
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6927
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/worldmng.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6809
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndWorld.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7154
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/CreateObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6164
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/Obj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6015
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/SfxObj.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6180
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6627
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/worldmng.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6599
+    }
+  ],
+  "method": "MSVC /Zs, batch 016 affected Release Win32 translation unit contexts, sixteen workers"
+}

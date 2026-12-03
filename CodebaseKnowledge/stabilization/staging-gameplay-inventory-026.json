@@ -1,0 +1,35 @@
+{
+  "snapshot": "026",
+  "character": "vextrial",
+  "world_entry_verified": true,
+  "inventory_ui_verified": true,
+  "movement_persistence_verified": true,
+  "initial_position": [
+    6971.9844,
+    100,
+    3336.8843
+  ],
+  "saved_position": [
+    6963.9814,
+    100,
+    3296.0964
+  ],
+  "npc_targeting_verified": true,
+  "npc_dialogue_verified": false,
+  "unequip_visual_verified": true,
+  "reequip_visual_verified": true,
+  "unequip_sql_slot_recorded": 0,
+  "reequip_sql_verified": false,
+  "evidence": {
+    "staging-world-entry-pass.png": "a97ab64d7466b0c28ee3bf2043110fac0d06ca612666c97dfd369dca44be91af",
+    "staging-inventory-equipped.png": "5b0a0b06370db7eadd982adbe797eb347325ed438a635a53ca0b6b71baa8b156",
+    "staging-movement-fence.png": "2e135006c738f05d06b818b6764947b717bbb31d9ffec0f060bbbe8b992ec5e2",
+    "staging-sword-unequipped.png": "8b4232164d1dd4a106b13bc959373abcea9f0f918dc1f6616f3bfb1616c2bd61",
+    "staging-sword-reequipped.png": "0d9de226355faf7909d63c17b3bddb2c6747b0896511c56be7e13b1e1efe1ce0"
+  },
+  "limitations": [
+    "NPC targeting succeeded; fence obstructed approach; dialogue not verified",
+    "Sword removed and restored in visible equipment UI; subsequent SQL equipment slot still zero at last sample, save/reconnect verification needed",
+    "No gameplay release acceptance yet"
+  ]
+}

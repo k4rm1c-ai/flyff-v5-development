@@ -1,0 +1,49 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-024 bounded skill restoration",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-025 quest record staging and count representation",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-026 bounded special mode restoration",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-027 bounded character fields and action record",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-027 propagate character field failure",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "6f4233992ae8f23b08cc084733181d758313d02d49bdb1156e7b8664f1767b37",
+      "after": "599acc77bcfc9ff87e5cb8463b3da41505854020fdd4f91de8b93193a5d8992e"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "8931212e5f44fcf9b1085e5005aab7dd06aed67ae00857ff8358411ab7fc9d95",
+      "after": "42f84830c36b87d5017df9f8d0b47b9dae94fe32c78695607341fb74a144b906"
+    }
+  ],
+  "limitations": "Legacy active field grammar retained; actual SQL NULL versus empty semantics, resource eligibility, and integration remain unverified."
+}

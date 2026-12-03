@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "id": "FIX-072",
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-073",
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "before": "17befde6f046e8fd9ef366ef0e455025e425777518ce4897e3c4ba50d7c40917",
+      "after": "60d8d854d8edc8a9744e107826b1c123a4ceab78fd034cc39bc74b537a88b3e1"
+    }
+  ],
+  "limitations": "Partial equipment snapshots are validated and staged; duplicate parts are rejected because sender emits each part at most once. Early scalar guards prevent selected operations on truncated or invalid flag/sex data, but deserialization still mutates earlier fields and InitProp resets inventory/bank. Whole snapshot rollback remains open."
+}

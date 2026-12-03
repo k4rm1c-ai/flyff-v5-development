@@ -1,0 +1,13 @@
+{
+  "frontend": 4,
+  "tests": {
+    "passed": 10,
+    "total": 10,
+    "failures": 0
+  },
+  "fix_groups": 2,
+  "source_files": 1444,
+  "original_changes": [],
+  "errors": [],
+  "latest_full_build": "batch018"
+}

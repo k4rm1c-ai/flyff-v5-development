@@ -1,0 +1,60 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-032 bounded currency and price arithmetic",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 14,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-033 bank transfer confirmation and successful insertion",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 17,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-034 vendor registration and buyer context",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 10,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-035 bank password log and frame validation",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-036 bounded vital arithmetic",
+      "path": "Program/_Common/MoverParam.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-031 follow-up reject missing or negative messenger IDs",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "0d467e653dc2612ceacbfff4d1131e27154975ba178e9e6c376abfeeb0810a5b",
+      "after": "6a1882b0bcb3adc70f512f0e1bca19b2d3bcfd939a254e74c82b07267cf4ad7a"
+    },
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "a11da9cd97c13ece08663cf3ebbdb3b14798b274f2f540cc9b295fae82046a72",
+      "after": "c318bd05847d048701cca60f0fe23af006236c3bbe6c2dd5d813185adbb4fae7"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "a8f509a81ec0789b2bf867724f0c2da112746e76eb3cc59e0aac403ccd85006b",
+      "after": "abbb8454c22ce7448b11737f5e04985467f967f7b40e6e095499404b62457fea"
+    }
+  ],
+  "limitations": "Local bank/vendor/currency guards only. Cross-actor atomicity, lock-order runtime, NPC buy/create commit and durable persistence still need integration."
+}

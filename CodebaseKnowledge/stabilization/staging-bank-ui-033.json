@@ -1,0 +1,11 @@
+{
+  "snapshot": "033",
+  "ordinary_disposable_fixture": true,
+  "bank_npc_menu_verified": true,
+  "bank_setup_ui_advanced_to_auth_prompt": true,
+  "bank_authentication_verified": false,
+  "bank_transaction_verified": false,
+  "limitation": "Automated PIN submission blocked; did not retry; controller finished and transient fixture PIN not retained. No bank inventory or currency transfer attempted.",
+  "screenshot": "StabilizationValidation031\\Batch033Gameplay\\juria-bank-auth-prompt.png",
+  "sha256": "a5a6fc4162228232bd3e6fed3a67fba64e90123b461294bf0f6dce5b4f205a18"
+}

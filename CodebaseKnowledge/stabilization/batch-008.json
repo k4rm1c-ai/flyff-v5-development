@@ -1,0 +1,86 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-028 runtime quest count and property guards",
+      "path": "Program/_Common/MoverParam.cpp",
+      "edits": 10,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-029 binary quest restore bounds",
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-029 legacy binary quest restore bounds",
+      "path": "Program/_Common/ObjSerialize.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-030 explicit fetch completion and optional SQL NULL",
+      "path": "Program/_Database/Query.h",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-030 explicit fetch completion and optional SQL NULL",
+      "path": "Program/_Database/Query.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-030 preserve optional SQL NULL mode and key fields",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-031 staged messenger database restoration and admission bounds",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 6,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "2dc96d80eae76f2a70abc74fc806b2fcb39a825396cd2eb5649d7f93e15b66c7",
+      "after": "a11da9cd97c13ece08663cf3ebbdb3b14798b274f2f540cc9b295fae82046a72"
+    },
+    {
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "before": "a4a9a2cd514948cecb03403a46ec32afb0cd48c4daf0010182a7079b32c53438",
+      "after": "17befde6f046e8fd9ef366ef0e455025e425777518ce4897e3c4ba50d7c40917"
+    },
+    {
+      "path": "Program/_Common/ObjSerialize.cpp",
+      "before": "a1efdfbb28704fae9b3a001acc31fd2da6464169732fe201e14bb2041a60a1bf",
+      "after": "af44cc30a8d1b7d30772570de21657573c1afdc52bbb472f45d42bcb5b82c338"
+    },
+    {
+      "path": "Program/_Database/Query.h",
+      "before": "3abd4088ad590815d2edd203b61180c6c60ea4aa64dbc6c4760c0f696d403c4a",
+      "after": "0a9757750f7283a44da80396ea4eabdb39114bfb683d8fdd5e93b1d522704188"
+    },
+    {
+      "path": "Program/_Database/Query.cpp",
+      "before": "50990555633f98c78f3b219f4d2d7c46ab9b60264eb93c59b71f19c2617067f5",
+      "after": "bffa4ba760a0b9f44b2e73c4c9476338321961092bf45e336770f73023f4ad56"
+    },
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "599acc77bcfc9ff87e5cb8463b3da41505854020fdd4f91de8b93193a5d8992e",
+      "after": "d518d2d9560e374c59957256326c5cd208937c17b0bd1d95cdd18be5746552fe"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "42f84830c36b87d5017df9f8d0b47b9dae94fe32c78695607341fb74a144b906",
+      "after": "a8f509a81ec0789b2bf867724f0c2da112746e76eb3cc59e0aac403ccd85006b"
+    }
+  ],
+  "limitations": "Quest archive guards do not imply whole-character atomic restoration. Messenger SQL staging prevents partial list commit, but cached bank/guild mutations before messenger failure still need rollback. SQL fixtures unavailable."
+}

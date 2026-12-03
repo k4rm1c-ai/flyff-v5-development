@@ -1,0 +1,39 @@
+{
+  "snapshot": "033",
+  "account": "v5qamaster",
+  "character": "vexbanktest",
+  "authority": "ordinary player",
+  "bank_authentication_verified": true,
+  "bank_slot_availability_verified": true,
+  "bank_item_deposit_verified": true,
+  "bank_item_withdrawal_verified": true,
+  "bank_deposit_sql_persistence_verified": true,
+  "bank_withdrawal_sql_persistence_verified": true,
+  "inventory_item_fields_conserved": true,
+  "unique_serials_before_and_after": 4,
+  "test_item": {
+    "name": "Cream Gauntlet",
+    "id": 508,
+    "serial": 4000009
+  },
+  "bank_gold_transaction_verified": true,
+  "bank_reconnect_verified": true,
+  "limitations": [
+    "Single character storage slot tested",
+    "Initial failed drag attempts resolved by holding and initiating mouse movement inside source control; no code defect confirmed"
+  ],
+  "evidence": {
+    "StabilizationValidation033\\NewBankFixture\\character-created.png": "02751630e92872402da0bee2f09387ef6608a850a66f51efbe47aa24fcc97122",
+    "StabilizationValidation033\\NewBankFixture\\world-entry.png": "ccfc13a4f60c300d8f74efc191d1a8c2bb3be2572e10bde308bbf61a10754cd4",
+    "StabilizationValidation033\\NewBankFixture\\bank-open.png": "7ac74dd88b9bd98c1195606bbb239877f51a0624b4c4d5e2f996cac353fc9cb4",
+    "StabilizationValidation033\\NewBankFixture\\bank-before-deposit.txt": "5256adc602e71f0b1da6c29924b2e98a461e324b5225d98fd3518010a0ce3c75",
+    "StabilizationValidation033\\NewBankFixture\\bank-deposit-success.png": "9a834b62eeaf9ca247c14e34736958c3c16b67a81dcb8c9880e2c334077ec5ec",
+    "StabilizationValidation033\\NewBankFixture\\bank-deposit-persisted.txt": "747b259df13a13d3c5216fe7d9d67818b0be86f731db4d465bff421af5349fdc",
+    "StabilizationValidation033\\NewBankFixture\\bank-withdrawal-success.png": "b3999333fd137ccd45d39b0de8604eb3aa0265258d8b5129bc629c4fd3efcba0",
+    "StabilizationValidation033\\NewBankFixture\\bank-withdrawal-persisted.txt": "05a720e46f3de5776d2a472afc69b9368fe29bc7eb417ffc99b37ce11834de8a",
+    "StabilizationValidation033\\NewBankFixture\\bank-reconnected.png": "af936600bb1a69d4cad665cd23df9d53ad543a6919fbd176bd8d9ec7b6227b8e",
+    "StabilizationValidation033\\NewBankFixture\\bank-reconnected-sql.txt": "75e69cf93f7028c2000f2da4639018489f79a2dafdf4b24dc52f7711a80c9a7e"
+  },
+  "reconnect_local": "2026-12-01 16:19:35",
+  "gold_evidence": "stabilization/staging-vendor-bank-gold-033.json"
+}

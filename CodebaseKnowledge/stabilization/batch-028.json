@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "id": "FIX-090",
+      "path": "Program/_Common/scanner.cpp",
+      "paths": [
+        "Program/_Common/scanner.cpp"
+      ],
+      "edits": 2,
+      "scope": "Resource basename and approximate line on rejected scanner token; sanitize control characters, omit token contents and full paths, reset filename on external buffer assignment. Preserve rejection semantics.",
+      "verification": "5 source-extracted native regression checks; isolated Release Win32 build 9/9 and x86 artifacts verified. SetProg reset checked statically; macro lines approximate.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/scanner.cpp",
+      "before": "18f8fa7241f3bfac8012bc1fea15f9ab7e9dbb17036ddfff05fa6c886c232ec0",
+      "after": "3ade6f8c240fafdc6ab0e2325aec1db078ba17d76d10f8641ee60fa33bb1b7a9"
+    }
+  ],
+  "limitations": "Integrated warning attribution pending. No refactoring."
+}

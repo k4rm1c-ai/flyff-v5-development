@@ -1,0 +1,18 @@
+PASS failed insertions stay queued in order
+PASS failed array admission rolls back link
+PASS retry retains global registration flags
+PASS retry succeeds without republishing admitted object
+PASS add locks released
+PASS unmarked pending object can be cancelled
+PASS cancellation is idempotent
+PASS marked pending object stays deletion-owned
+PASS preremove does not free deletion-owned object
+PASS marked pending object never published
+PASS pending delete frees once without unlinking nonexistent slot
+PASS delete clears all queued references to failed admission
+PASS indexed deletion removes owned slot and link
+PASS unmarked prere move frees pending object once
+PASS stale object cannot erase another owner
+PASS owner removes its own registrations
+PASS repeat unregister safe
+TOTAL 17

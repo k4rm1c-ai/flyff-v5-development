@@ -1,0 +1,32 @@
+{
+  "snapshot": "033",
+  "scope": "Native client gameplay acceptance, ordinary fixture character",
+  "movement_verified": true,
+  "movement_persistence_verified": true,
+  "structural_collision_expected": true,
+  "npc_targeting_verified": true,
+  "npc_dialogue_open_verified": true,
+  "npc_dialogue_branch_verified": true,
+  "npc_dialogue_pagination_verified": true,
+  "shop_stock_and_tab_navigation_verified": true,
+  "client_insufficient_funds_rejection_verified": true,
+  "inventory_and_gold_unchanged": true,
+  "successful_purchase_verified": false,
+  "bank_transaction_verified": false,
+  "evidence": {
+    "StabilizationValidation031\\Batch033Gameplay\\npc-approach.png": "5fe5cfb3986329b7fc6c0c3a541ccb06a8a721e871b80683f0eb10eb7d54891d",
+    "StabilizationValidation031\\Batch033Gameplay\\npc-dialogue.png": "36914e5b07d117fcb532c5243990fb2c8efca727920bbdfe986b6fe385948bd8",
+    "StabilizationValidation031\\Batch033Gameplay\\npc-purchase-dialogue.png": "1fe6dc9015402d51e9739900e1877521940efc05046ee344b0301006b65b32f1",
+    "StabilizationValidation031\\Batch033Gameplay\\npc-dialogue-page2.png": "d2173dadf5cb618936de16baac5e89aef46cec787c25511e301c404e59ee6be1",
+    "StabilizationValidation031\\Batch033Gameplay\\npc-shop-open.png": "37651dfe0965c3b2091ad944e4d479f42be74fe343db09650187e696274a119e",
+    "StabilizationValidation031\\Batch033Gameplay\\dior-shop-brooms.png": "a614c7cb055e5ba800761f9efe62d740b0560e2bf9884cb83c05b7822b52c861",
+    "StabilizationValidation031\\Batch033Gameplay\\dior-shop-fuel.png": "319bc3a4f931db75c9286e463737c97bf85ec89ff6f308d4ad32a9d5f3413274",
+    "StabilizationValidation031\\Batch033Gameplay\\dior-insufficient-penya.png": "4bf7f4f1ff815f6578b669b75c5d9804e72143ab88b604cffd3ff32e646fdf31",
+    "StabilizationValidation031\\Batch033Gameplay\\shop-rejection-character.txt": "fc5f0833f8a6da95c9d9fa1cfb397ef163463270397206b8b7adf81db9bbdb02"
+  },
+  "limitations": [
+    "Client-side insufficient funds rejection only; no successful server transaction yet",
+    "NPC dialogue representative branch only",
+    "No combat, quest, bank or multiplayer acceptance yet"
+  ]
+}

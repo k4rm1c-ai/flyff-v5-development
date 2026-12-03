@@ -1,0 +1,12 @@
+{
+  "tests": {
+    "passed": 16,
+    "total": 16,
+    "failures": 0
+  },
+  "fix_groups": 1,
+  "source_files": 1444,
+  "original_changes": [],
+  "errors": [],
+  "full_build_projects": 9
+}

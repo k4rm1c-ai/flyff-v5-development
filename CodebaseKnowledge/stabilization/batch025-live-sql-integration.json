@@ -1,0 +1,46 @@
+{
+  "instance": "FLYFFV5DEV",
+  "version": "16.0.1000.6",
+  "network_protocols": "TCP and named pipes disabled at installation; local shared memory tested",
+  "authentication": "Windows integrated; x86 ODBC 17 verified",
+  "fresh_databases": [
+    "ACCOUNT_DBF",
+    "CHARACTER_01_DBF",
+    "LOGGING_01_DBF",
+    "RANKING_DBF"
+  ],
+  "compatibility_level": 100,
+  "starter_templates": 2,
+  "live_sql_fixture": "passed; negative capacity case reordered to run last against newly created character; rollback verified with zero character and retirement rows",
+  "capacity_rejection_transaction_state": -1,
+  "backup_verify_count": 4,
+  "restore_check_count": 4,
+  "restored_copies": [
+    "V5_RESTORE_ACCOUNT_025",
+    "V5_RESTORE_CHECK_025",
+    "V5_RESTORE_LOGGING_025",
+    "V5_RESTORE_RANKING_025"
+  ],
+  "backup_directory": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.FLYFFV5DEV\\MSSQL\\Backup",
+  "limitations": [
+    "No game service has connected to SQL yet",
+    "No full game runtime verification",
+    "Production SQL authentication and release target not established",
+    "Backup restore verified locally; deployment rollback untested",
+    "SQL Server RTM build is for isolated development; assess servicing before production",
+    "Restored copies retained; original guarded fixture requires fresh-only database inventory"
+  ],
+  "evidence": {
+    "fresh-only-setup.sql": "328312eda9f27a24fff7594fb2f57228654c0cd69cbdc53a8b81f18efe8a8030",
+    "fresh-only-setup.log": "bd61c36592114ea913cb0ecc3bec91393d967644c11162cc1b2c8d2c0edc4e15",
+    "starter-profile.log": "1a1a987feffe970e4d336beef44764df5457ce38916a4580b6997f30e15ad2f3",
+    "compatibility-seeded.log": "46f56547a0a071e69e32b1aaea109941050200b85c9b50134f56010f5166dbbb",
+    "isolated-regression.log": "8e1aa77853f5da7ce62adfda17cff33ef71e01f89900053bb731a942bcb262aa",
+    "isolated-regression-reordered.log": "0ea0bb0bbc0e54301a7ba8957cc9fe5c55648cf0319c0f73bc98740ffd20a936",
+    "isolated-regression-final.sql": "ef8bb6af3f23d34dbb19dabfede4cd44a963b4bb6d47091abd7c1f04f8a88bd2",
+    "isolated-regression-final.log": "0d406ffc150433b6244c2830120f0acdaed8c3fda921af8cc2adb9af107350e2",
+    "backup-restore-check.log": "fbfa6c84a764a4eeeb744e54daff3cc821259216b9656143ee6aa0078219fc9c",
+    "restore-all-check.log": "e147234b928f6ddf1c2ed83928818537a7a111a972bfc7ab4581af89c21e38e4"
+  },
+  "updated_at": "2026-12-01T03:52:56.870203+00:00"
+}

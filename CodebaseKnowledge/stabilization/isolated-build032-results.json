@@ -1,0 +1,142 @@
+{
+  "total": 9,
+  "completed": 9,
+  "passed": 9,
+  "results": [
+    {
+      "project": "ResourceTool",
+      "exit_code": 0,
+      "elapsed_ms": 18710,
+      "errors": [],
+      "log": "ResourceTool.log"
+    },
+    {
+      "project": "LoginServer",
+      "exit_code": 0,
+      "elapsed_ms": 24568,
+      "errors": [],
+      "log": "LoginServer.log"
+    },
+    {
+      "project": "CacheServer",
+      "exit_code": 0,
+      "elapsed_ms": 25627,
+      "errors": [],
+      "log": "CacheServer.log"
+    },
+    {
+      "project": "Certifier",
+      "exit_code": 0,
+      "elapsed_ms": 25891,
+      "errors": [],
+      "log": "Certifier.log"
+    },
+    {
+      "project": "AccountServer",
+      "exit_code": 0,
+      "elapsed_ms": 29659,
+      "errors": [],
+      "log": "AccountServer.log"
+    },
+    {
+      "project": "DatabaseServer",
+      "exit_code": 0,
+      "elapsed_ms": 34738,
+      "errors": [],
+      "log": "DatabaseServer.log"
+    },
+    {
+      "project": "CoreServer",
+      "exit_code": 0,
+      "elapsed_ms": 39761,
+      "errors": [],
+      "log": "CoreServer.log"
+    },
+    {
+      "project": "WorldServer",
+      "exit_code": 0,
+      "elapsed_ms": 71042,
+      "errors": [],
+      "log": "WorldServer.log"
+    },
+    {
+      "project": "Neuz",
+      "exit_code": 0,
+      "elapsed_ms": 105590,
+      "errors": [],
+      "log": "Neuz.log"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "Run/Client/Neuz.exe",
+      "bytes": 7944704,
+      "machine": 332,
+      "sha256": "2e894e233ec0182ee1ed8e4a6b841fa30a6aa79cdf43a09895120249c69aab79"
+    },
+    {
+      "file": "Run/Tools/ResourceTool/ResourceTool.exe",
+      "bytes": 3391488,
+      "machine": 332,
+      "sha256": "274a478aabfefde0ae6f03c9adbe076a1359bce37f19c23ce1e6b4561b9a6027"
+    },
+    {
+      "file": "Run/Server/Resource/DatabaseServer.exe",
+      "bytes": 3951616,
+      "machine": 332,
+      "sha256": "8bc400fd216c3e7756e7e1e2002a3a8bfece721fcdd7e2b6a932b7b1ed12358b"
+    },
+    {
+      "file": "Run/Server/Resource/WorldServer.exe",
+      "bytes": 6812160,
+      "machine": 332,
+      "sha256": "41900191f1dc0574440f8bde0709d972947fd71875a43dcbcad38a92ce75b0f8"
+    },
+    {
+      "file": "Run/Server/Program/AccountServer/AccountServer.exe",
+      "bytes": 3506176,
+      "machine": 332,
+      "sha256": "aa985e9b1180680a7390af271eaba2112745b95c5b451d1f071fb41e8d70a896"
+    },
+    {
+      "file": "Run/Server/Program/CacheServer/CacheServer.exe",
+      "bytes": 3438080,
+      "machine": 332,
+      "sha256": "c0478c2ba2e9aec725af29afb4680a8f657e96ada2177d8ca9a5875cd737098a"
+    },
+    {
+      "file": "Run/Server/Program/Certifier/Certifier.exe",
+      "bytes": 3417600,
+      "machine": 332,
+      "sha256": "11f0e8c8f19f3936b5fb2f2bbf65edda7b19b87dcf13247f87a51cf4dd510d61"
+    },
+    {
+      "file": "Run/Server/Program/CoreServer/CoreServer.exe",
+      "bytes": 3684352,
+      "machine": 332,
+      "sha256": "ae2964a8a9ad446fcd89b5ddef65fe293ffcdaa856c2985b26725686ca5b96e8"
+    },
+    {
+      "file": "Run/Server/Program/LoginServer/LoginServer.exe",
+      "bytes": 3410944,
+      "machine": 332,
+      "sha256": "7c89aa97fa1fa074dd0775ca6dd2963b1bbe471769709836d304f2aefb97bab9"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "build_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild032",
+  "source_snapshot": "batch032",
+  "method": "Isolated Release Win32 full build, 8 concurrent project workers",
+  "limitations": "Integrated startup and live gameplay pending"
+}

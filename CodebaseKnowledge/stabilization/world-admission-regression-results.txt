@@ -1,0 +1,21 @@
+PASS valid add queues and initializes
+PASS duplicate add not queued
+PASS null invalid position and foreign association rejected
+PASS full queue rejects before AI and association
+PASS saturation between precheck and publish restores association
+PASS manager reports invalid admission false
+PASS manager reports queued success once
+PASS manager propagates capacity failure
+PASS object array exact capacity
+PASS full object array rejects without high-water growth
+PASS already indexed object rejected
+PASS remove clears array and object index
+PASS duplicate remove does not duplicate free index
+PASS reuse freed slot at capacity
+PASS invalid recycled indices discarded
+PASS corrupt high-water rejected
+PASS wrong object removal preserves owner
+PASS invalid removal index and null safe
+PASS unattached object delete safe
+PASS attached object deletion delegated
+TOTAL 20

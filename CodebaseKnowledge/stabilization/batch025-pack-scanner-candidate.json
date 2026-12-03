@@ -1,0 +1,18 @@
+{
+  "scope": "Isolated candidate only; production source not changed",
+  "before_sha256": "961aedaf53815e605167c98c348e01eed543ae4db630bb48dacb3f1fcd0b6bab",
+  "candidate_sha256": "07da039b6d1d205f6760c90e732615884b32ce55a393a9b40794171aba751953",
+  "baseline": {
+    "generation_exit": 0,
+    "exit_code": 3221226505,
+    "stdout": "{\n  \"source\": \"C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Tests\\\\ResourceRegression.cpp\",\n  \"command\": [\n    \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2026\\\\BuildTools\\\\VC\\\\Tools\\\\MSVC\\\\14.52.37025\\\\bin\\\\Hostx64\\\\x86\\\\cl.exe\",\n    \"/nologo\",\n    \"/std:c++14\",\n    \"/EHsc\",\n    \"/MT\",\n    \"/W3\",\n    \"/D_CRT_SECURE_NO_WARNINGS\",\n    \"C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Tests\\\\ResourceRegression.cpp\",\n    \"/Fe:C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Build\\\\ResourceRegression\\\\ResourceRegression.exe\",\n    \"/FoC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Build\\\\ResourceRegression\\\\\"\n  ],\n  \"compile_exit\": 0,\n  \"compile_stdout\": \"ResourceRegression.cpp\\r\\n\",\n  \"compile_stderr\": \"\",\n  \"test_exit\": 3221226505,\n  \"test_stdout\": \"\",\n  \"test_stderr\": \"Assertion failed: !load(\\\"PackItem 1 0 { 2 0 99 } !SCAN_ERROR!\\\"), file C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Tests\\\\ResourceRegression.cpp, line 282\\r\\n\",\n  \"elapsed_seconds\": 5.875\n}\n",
+    "stderr": ""
+  },
+  "candidate": {
+    "generation_exit": 0,
+    "exit_code": 0,
+    "stdout": "{\n  \"source\": \"C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Tests\\\\ResourceRegression.cpp\",\n  \"command\": [\n    \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2026\\\\BuildTools\\\\VC\\\\Tools\\\\MSVC\\\\14.52.37025\\\\bin\\\\Hostx64\\\\x86\\\\cl.exe\",\n    \"/nologo\",\n    \"/std:c++14\",\n    \"/EHsc\",\n    \"/MT\",\n    \"/W3\",\n    \"/D_CRT_SECURE_NO_WARNINGS\",\n    \"C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Tests\\\\ResourceRegression.cpp\",\n    \"/Fe:C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Build\\\\ResourceRegression\\\\ResourceRegression.exe\",\n    \"/FoC:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\Build\\\\ResourceRegression\\\\\"\n  ],\n  \"compile_exit\": 0,\n  \"compile_stdout\": \"ResourceRegression.cpp\\r\\n\",\n  \"compile_stderr\": \"\",\n  \"test_exit\": 0,\n  \"test_stdout\": \"Resource production-method regression cases passed, including all 34 shipped packs and 100 content rows.\\r\\n\",\n  \"test_stderr\": \"\",\n  \"elapsed_seconds\": 2.22\n}\n",
+    "stderr": ""
+  },
+  "limitation": "Simulated scanner error latch; native methods extracted from candidate. Full compile/link and real resource parser pending."
+}

@@ -1,0 +1,7 @@
+# Networking
+Program/_Network/MsgHdr.h canonical identifiers; prior scan 425 definitions. _Network2 separate historical tree. _Network/Net/Src/dpmng.cpp:128 dispatch; clientsock.cpp:231 framing. 5-byte standard, 2-byte alternative, 13-byte CRC declarations. Connection selection conditional.
+CAr: _Network/Misc/Src/ar.cpp:47 Read,67 Write,81 WriteString,92 ReadString. Strings int length then TCHAR bytes; bounded reads, overrun flag. Scalars use Win32 widths. ObjSerialize.cpp and ObjSerializeOpt.cpp conditional modes. Optimized CObj: type byte, index ushort, scale ushort, motion ushort, position vector, angle short (21 bytes); CCtrl adds object ID; CMover variable layout, METHOD_NONE/METHOD_EXCLUDE_ITEM.
+## Route
+Certification -> player list -> pre-join -> Cache -> Core registration -> World join -> Database load -> snapshot. Neuz/DPLoginClient.cpp:218; LoginServer/DPLoginSrvr.cpp:196; CoreServer/dploginsrvr.cpp:91; CacheServer/DPCacheSrvr.cpp:144; WorldServer/DPSrvr.cpp:480; WorldServer/DPDatabaseClient.cpp:237.
+World DPSrvr: equip 605, trade 819/939/1025, movement 3330/3572, commerce 4503/4639, melee 6414, skill 6582. RequestValidation.h Finite/Fresh/InRange. Preserve administrative route identity/session/revision checks.
+Prior scan located 519 textual handler registrations including inline handler. Indexes are textual candidates; aliases, conditional branches and definitions require verification. Local validation gaps do not prove reachable vulnerabilities.

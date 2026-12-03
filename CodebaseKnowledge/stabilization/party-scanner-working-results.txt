@@ -1,0 +1,16 @@
+PASS party valid wire round trip
+PASS scanner narrow file
+PASS scanner UTF16 to ACP
+PASS party excessive member count
+PASS party negative member count
+PASS party truncated member name
+PASS party preserves local member state
+PASS scanner short read
+PASS scanner packaged read
+PASS scanner odd UTF16 length
+PASS scanner UTF16 wide buffer
+PASS scanner repeated load
+PASS scanner null file retains borrowed ownership
+PASS scanner negative length
+PASS scanner empty file
+TOTAL 15

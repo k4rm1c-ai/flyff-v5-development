@@ -1,0 +1,173 @@
+﻿{
+    "candidate":  "026",
+    "services":  [
+                     {
+                         "name":  "AccountServer",
+                         "pid":  16012,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "Certifier",
+                         "pid":  27096,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "DatabaseServer",
+                         "pid":  12684,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "CoreServer",
+                         "pid":  30644,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "CacheServer",
+                         "pid":  24976,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "LoginServer",
+                         "pid":  19920,
+                         "ready":  true
+                     },
+                     {
+                         "name":  "WorldServer",
+                         "pid":  20548,
+                         "ready":  true
+                     }
+                 ],
+    "client":  {
+                   "pid":  22984,
+                   "alive":  true,
+                   "exit_code":  null,
+                   "window_title":  "FLYFF",
+                   "window_handle":  12781562,
+                   "responding":  true,
+                   "start_argument":  "sunkist",
+                   "authentication_attempted":  false,
+                   "ready":  true
+               },
+    "connections":  [
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  61471,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4001,
+                            "OwningProcess":  24976
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  61463,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7200,
+                            "OwningProcess":  30644
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  61462,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12001,
+                            "OwningProcess":  12684
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  61459,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12000,
+                            "OwningProcess":  27096
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  53441,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  2101,
+                            "OwningProcess":  24976
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  53440,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4000,
+                            "OwningProcess":  20548
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  53439,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4002,
+                            "OwningProcess":  19920
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  53438,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7000,
+                            "OwningProcess":  19920
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  61462,
+                            "OwningProcess":  16012
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  61459,
+                            "OwningProcess":  16012
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7200,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  61463,
+                            "OwningProcess":  12684
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  53438,
+                            "OwningProcess":  12684
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4002,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  53439,
+                            "OwningProcess":  30644
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  61471,
+                            "OwningProcess":  30644
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  53440,
+                            "OwningProcess":  30644
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  2101,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  53441,
+                            "OwningProcess":  20548
+                        }
+                    ],
+    "changed_client_logs":  [
+                                {
+                                    "Name":  "eh.log",
+                                    "Length":  120,
+                                    "LastWriteTime":  "\/Date(1796098389376)\/"
+                                }
+                            ],
+    "limitations":  "Native client process and window smoke only. No user account credentials used; no login, character creation or gameplay attempted."
+}

@@ -1,0 +1,81 @@
+{
+  "passed": 9,
+  "artifacts": [
+    {
+      "file": "Run/Client/Neuz.exe",
+      "bytes": 7944704,
+      "machine": 332,
+      "sha256": "993e263a304a116bf168d24f871315916638219a1ba6e567eb51152dadd6fdd8",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Tools/ResourceTool/ResourceTool.exe",
+      "bytes": 3391488,
+      "machine": 332,
+      "sha256": "a20f5571e6de4cf47ff46ebcf6aaadac47421a024d4f1cb068bbaeddb44dfa53",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Resource/DatabaseServer.exe",
+      "bytes": 3951616,
+      "machine": 332,
+      "sha256": "e1181438b7de196386defb973c571edc8c3aae788d94a0968bc3cd76e0b8eaf7",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Resource/WorldServer.exe",
+      "bytes": 6814208,
+      "machine": 332,
+      "sha256": "3e8893dee5c726473e81d238d7adbfd856ec19e442a422b2b44cd9dae7a23772",
+      "source_build": "034"
+    },
+    {
+      "file": "Run/Server/Program/AccountServer/AccountServer.exe",
+      "bytes": 3506176,
+      "machine": 332,
+      "sha256": "80827a9856cadf8f4e1c84b97fca4ea611e676bcafad0d01e0492e89fe862a5f",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Program/CacheServer/CacheServer.exe",
+      "bytes": 3438080,
+      "machine": 332,
+      "sha256": "93f6b0a9f472f22a1ffd2f879a6cc53bcf753d10fe816183a0e2b80e2e2efcf1",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Program/Certifier/Certifier.exe",
+      "bytes": 3417600,
+      "machine": 332,
+      "sha256": "fe83db4554315d107f356ec6e29b889393dd9e188dd9afb63b29a0636658e311",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Program/CoreServer/CoreServer.exe",
+      "bytes": 3684352,
+      "machine": 332,
+      "sha256": "176e6e7b9204aa0b6475845c22ab8b5d67d7484b8e63a9c195be98dc3e02c249",
+      "source_build": "033"
+    },
+    {
+      "file": "Run/Server/Program/LoginServer/LoginServer.exe",
+      "bytes": 3410944,
+      "machine": 332,
+      "sha256": "9bc0ecc6e2d39daedc71728f937b6fa74f57496fc81e57ecf584cc35fe3610df",
+      "source_build": "033"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "scope": "Minimal deployment: WorldServer from 034, eight unchanged binaries from verified 033; full candidate 9/9 build verified separately."
+}

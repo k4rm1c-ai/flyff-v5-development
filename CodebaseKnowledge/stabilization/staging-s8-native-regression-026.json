@@ -1,0 +1,37 @@
+{
+  "scope": "Source-extracted native readers from batch025 (batch026 changed experience capacity only), actual S8 fixture strings, modeled containers and item properties; not full game join.",
+  "results": [
+    {
+      "suite": "container",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS actual S8 inventory\nPASS actual S8 bank\nPASS actual S8 equipment\nPASS actual S8 job levels\n"
+    },
+    {
+      "suite": "progression",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS actual S8 job skill\nPASS actual S8 license skill\nPASS actual S8 quests\nPASS actual S8 mode\nPASS actual S8 action\n"
+    },
+    {
+      "suite": "restore",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS actual S8 taskbar\nPASS actual S8 buffs\n"
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "fixture": "Actual native-client-created vextrial record; non-credential fields only",
+  "sql_column_count": 100,
+  "evidence_hashes": {
+    "staged-S8-fixture-fields.json": "0ab37c72db257ac594b9926af57ed98a58b660df6106d2f814bd0fdf4b10ab4c",
+    "staged-s8-native-regression.json": "22d4c1a94429608e6e2dabec63c18ca7153fb91b240ee243ee24110fd1ab65f5",
+    "S8-live-apply-028.json": "d8c42348298f3b74f8f9213736b0d79a58b43e3b78f3090d452c631d8bbb4b5f"
+  },
+  "limitations": [
+    "Uses source-extracted readers with modeled item properties and capacities, not actual full character admission",
+    "Live client retest blocked before execution by credential renewal restriction",
+    "No changes to account, production source, or staged binaries in this turn"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "snapshot": "033",
+  "scope": "Ordinary native client combat, graceful logout, and read-only SQL persistence verification on isolated staging; 034 filenames are test evidence only, not a new source build.",
+  "character": "vexbanktest",
+  "monster": "Small Aibatt LV1",
+  "monster_kill_verified": true,
+  "drop_generation_verified": true,
+  "loot_pickup_verified": true,
+  "experience_gain_verified": true,
+  "experience_persistence_verified": true,
+  "loot_persistence_verified": true,
+  "post_kill_reconnect_verified": true,
+  "before": {
+    "level": 1,
+    "exp1": 0,
+    "exp2": 0,
+    "penya": 2,
+    "hp": 230
+  },
+  "after_logout": {
+    "level": 1,
+    "exp1": 1,
+    "exp2": 1,
+    "client_exp_percent": 20,
+    "penya": 2,
+    "hp": 230,
+    "loot": {
+      "id": 2800,
+      "definition": "II_GEN_FOO_INS_LOLLIPOP",
+      "quantity": 1
+    }
+  },
+  "server_health": {
+    "responding": 7,
+    "expected_listeners": 12,
+    "server_pids_unchanged": true
+  },
+  "limitations": [
+    "Only one successful kill and one collected item; no drop-rate, balance, level-up, or cross-player claim."
+  ],
+  "evidence": {
+    "StabilizationValidation033\\NewBankFixture\\combat-034-attack.png": "d08f24bd2c337335999521b1e5f02603559597d6ebb5825fc7dfe3f85bd4f6b8",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-doubleclick.png": "0308077cd176292f1c795a8bd89e1024acea09a31e1605053a57cf0bfa4c32a0",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-final.png": "bfeaf63fa08eab653b370209ecbe005136d21e86635b81cfa9dd30403d8b4abf",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-loot.png": "8f0d0c19d86a922ed8b201ba7c6c0868c4a4a0f352323ec39db3d664db1c67b5",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-inventory-confirmed.png": "97fb75dca18c09435d532d04565e0692098e2f36ffdcfc6a67fa547810d5952f",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-status.png": "9df445aecca4ac1348118e64ecc071ce19786e4b059e7ab9b4645d677736de49",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-logout-confirmed.png": "66103170391cba6b4b827f5ca387b1047965995e975dd99871c6c3f22ed8b1f7",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-persisted-sql.txt": "4e52d5173407495b9df6f9591d12449f7731b6a760064283dbffc7e6fab29065",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-login.png": "a33d2d306f8c3e08ce6cefe0048faf999f6ec2dad945f651f8f8d76370817736",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-character-reconnect.png": "21815d5dbcd4af7744995fc1aef8da99f7f1ed0821e40973b2b968532b7493a8",
+    "StabilizationValidation033\\NewBankFixture\\combat-034-loot-reconnect.png": "dfb727297cdf7c9e687f7b8740eb46951501e9f9149e7421f0347c62f8baf139"
+  },
+  "reconnected_state": {
+    "level": 1,
+    "client_exp_percent": 20,
+    "hp": 230,
+    "penya": 2,
+    "loot": {
+      "id": 2800,
+      "quantity": 1
+    }
+  }
+}

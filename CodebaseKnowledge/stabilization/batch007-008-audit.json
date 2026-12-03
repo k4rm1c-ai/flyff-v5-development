@@ -1,0 +1,26 @@
+{
+  "batches": [
+    {
+      "batch": "007",
+      "compiler": 59,
+      "tests": {
+        "passed": 27,
+        "total": 27,
+        "failures": 0
+      }
+    },
+    {
+      "batch": "008",
+      "compiler": 540,
+      "tests": {
+        "passed": 35,
+        "total": 35,
+        "failures": 0
+      }
+    }
+  ],
+  "fix_groups": 8,
+  "source_files": 1444,
+  "original_changes": [],
+  "errors": []
+}

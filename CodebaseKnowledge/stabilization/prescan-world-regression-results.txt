@@ -1,0 +1,28 @@
+PASS null script buffer rejected
+PASS enum ordinary numbering
+PASS largest signed enum fits allocation
+PASS smallest signed enum fits allocation
+PASS enum increment overflow rejected
+PASS enum numeric overflow rejected
+PASS unterminated enum rejected
+PASS missing enum value rejected
+PASS empty enum accepted
+PASS duplicate enum retains original allocation
+PASS global declarations initialize every entry
+PASS global capacity rejected before overflow
+PASS global name length bounded
+PASS global missing terminator rejected
+PASS function name length bounded
+PASS unterminated function arguments rejected
+PASS legacy main discovery
+PASS include filename length bounded
+PASS include definition and parent function retained
+PASS missing include restores parent buffer
+PASS include recursion limit restores parent
+PASS oversized define body rejected
+PASS duplicate world delete enqueues once
+PASS delete queue exact capacity
+PASS full delete queue does not mark unqueued object
+PASS unqueued object can retry
+PASS invalid world deletion rejected
+TOTAL 27

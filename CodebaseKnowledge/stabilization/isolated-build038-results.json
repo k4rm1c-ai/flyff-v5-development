@@ -1,0 +1,153 @@
+{
+  "total": 9,
+  "completed": 9,
+  "passed": 9,
+  "results": [
+    {
+      "project": "ResourceTool",
+      "exit_code": 0,
+      "elapsed_ms": 19724,
+      "errors": [],
+      "log": "ResourceTool.log"
+    },
+    {
+      "project": "LoginServer",
+      "exit_code": 0,
+      "elapsed_ms": 26529,
+      "errors": [],
+      "log": "LoginServer.log"
+    },
+    {
+      "project": "CacheServer",
+      "exit_code": 0,
+      "elapsed_ms": 28099,
+      "errors": [],
+      "log": "CacheServer.log"
+    },
+    {
+      "project": "Certifier",
+      "exit_code": 0,
+      "elapsed_ms": 28586,
+      "errors": [],
+      "log": "Certifier.log"
+    },
+    {
+      "project": "AccountServer",
+      "exit_code": 0,
+      "elapsed_ms": 42646,
+      "errors": [],
+      "log": "AccountServer.log"
+    },
+    {
+      "project": "DatabaseServer",
+      "exit_code": 0,
+      "elapsed_ms": 45342,
+      "errors": [],
+      "log": "DatabaseServer.log"
+    },
+    {
+      "project": "CoreServer",
+      "exit_code": 0,
+      "elapsed_ms": 47918,
+      "errors": [],
+      "log": "CoreServer.log"
+    },
+    {
+      "project": "WorldServer",
+      "exit_code": 0,
+      "elapsed_ms": 78819,
+      "errors": [],
+      "log": "WorldServer.log"
+    },
+    {
+      "project": "Neuz",
+      "exit_code": 0,
+      "elapsed_ms": 114255,
+      "errors": [],
+      "log": "Neuz.log"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "Run/Client/Neuz.exe",
+      "bytes": 7944192,
+      "machine": 332,
+      "sha256": "3b862e2593d80fcda19371f888ce5888a049fb7d8d9fab9f0e3ff8786dad0c95"
+    },
+    {
+      "file": "Run/Tools/ResourceTool/ResourceTool.exe",
+      "bytes": 3391488,
+      "machine": 332,
+      "sha256": "c21d493fd667a60e01b8710c8ec6dc56b207ee1a816cb58ae709781bf4cd04ce"
+    },
+    {
+      "file": "Run/Server/Resource/DatabaseServer.exe",
+      "bytes": 3951616,
+      "machine": 332,
+      "sha256": "35fd764f850f91d6a407f6d4fcf164bfa7a71904c7085608349da9db9604baf7"
+    },
+    {
+      "file": "Run/Server/Resource/WorldServer.exe",
+      "bytes": 6815232,
+      "machine": 332,
+      "sha256": "53309216a63fb226f403b0b3995db4af05ae2d3987a2dea4790b54d780681e2c"
+    },
+    {
+      "file": "Run/Server/Program/AccountServer/AccountServer.exe",
+      "bytes": 3506176,
+      "machine": 332,
+      "sha256": "3de17fd12516f6e189c4ef11b83ba3ac3d2d589580d280d515d3de88a19658fd"
+    },
+    {
+      "file": "Run/Server/Program/CacheServer/CacheServer.exe",
+      "bytes": 3438080,
+      "machine": 332,
+      "sha256": "946ff30bc0e2d31a92b429cb54b6d81e17c3a643197f998f4fccdc9354e8b056"
+    },
+    {
+      "file": "Run/Server/Program/Certifier/Certifier.exe",
+      "bytes": 3417600,
+      "machine": 332,
+      "sha256": "f42f8809792e26965545cf875ebe62c1abcd3cab18351202b628a917ea2c8343"
+    },
+    {
+      "file": "Run/Server/Program/CoreServer/CoreServer.exe",
+      "bytes": 3684352,
+      "machine": 332,
+      "sha256": "cb9eec0a282d05cd85140ad912886ea44dbb8a9cf2568f8e6de0a8dca720936f"
+    },
+    {
+      "file": "Run/Server/Program/LoginServer/LoginServer.exe",
+      "bytes": 3410944,
+      "machine": 332,
+      "sha256": "05dcc72c4586d8fbce23f0a3e4a4f21b88571a9ddabf6fd964926c555c94fcbc"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "build_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationBuild038",
+  "source_snapshot": "batch038",
+  "integrity": {
+    "snapshot": "038",
+    "verified_original_files": 1444,
+    "verified_working_files": 1444,
+    "verified_candidate_files": 1444,
+    "candidate_patches": {
+      "Program/_Common/MoverAttack.cpp": "9223f8a851ae16640906fd8394cc71ff90615a3c765e7f18c95c35da2c2dfce0",
+      "Program/_AIInterface/aihuman.cpp": "9d55f0b5274beacb4c668c8f9e85c6d16bb996ff90f2ec9361f20a4af1a0c458"
+    },
+    "documented_project_files": 9,
+    "source_promotion_pending": true
+  },
+  "limitations": "Full build and isolated regressions passed; deployment and live acceptance pending."
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "name": "PowerShell",
+    "availability": "verified",
+    "purpose": "inventory, hashing, lexical indexing"
+  },
+  {
+    "name": "Node.js",
+    "availability": "verified",
+    "version": "v26.13.0",
+    "purpose": "analysis and validation"
+  },
+  {
+    "name": "MSVC",
+    "availability": "verified",
+    "version": "14.44.35207",
+    "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x86\\cl.exe",
+    "purpose": "frontend /Zs, /EP, /showIncludes"
+  },
+  {
+    "name": "clang-tidy",
+    "availability": "verified",
+    "version": "19.1.5",
+    "purpose": "semantic probe; call graph/AST export not established"
+  },
+  {
+    "name": "Git",
+    "availability": "verified",
+    "purpose": "repository detection"
+  },
+  {
+    "name": "clang/clangd/clang-query/libclang",
+    "availability": "not located",
+    "purpose": "semantic graph unavailable"
+  },
+  {
+    "name": "subagents",
+    "availability": "not used",
+    "purpose": "sequential investigation"
+  }
+]

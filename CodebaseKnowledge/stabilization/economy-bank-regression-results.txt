@@ -1,0 +1,28 @@
+PASS currency valid boundaries
+PASS currency invalid additions
+PASS shop valid float truncation
+PASS shop price overflow preserves price
+PASS shop nonfinite rate rejected
+PASS vital addition saturates signed bounds
+PASS vital valid sum and sentinel preserved
+PASS valid bank item deposit
+PASS unconfirmed bank deposit rejected
+PASS failed destination insert preserves inventory
+PASS truncated deposit rejected
+PASS trailing deposit rejected
+PASS negative deposit rejected
+PASS cross-slot deposit requires mode
+PASS allowed premium bank slot
+PASS trade excludes bank deposit
+PASS valid item withdrawal
+PASS failed withdrawal insert preserves bank
+PASS unconfirmed withdrawal rejected
+PASS valid gold deposit
+PASS unconfirmed gold deposit
+PASS bank balance overflow rejected
+PASS gold debit failure preserves bank
+PASS valid gold withdrawal
+PASS wallet overflow rejects withdrawal
+PASS gold credit failure preserves bank
+PASS invalid gold request range
+TOTAL 27

@@ -1,0 +1,19 @@
+PASS accepted admission queues and initializes
+PASS pending removal cancels without removing absent slots
+PASS cancelled entry cannot be published
+PASS foreign owner unaffected
+PASS queued deletion retains ownership
+PASS deleted entry not published
+PASS deleted object not readmitted
+PASS ordinary insertion unchanged
+PASS inserted object removes both slots
+PASS virtual object inserted without link or global id
+PASS virtual removal skips absent link
+PASS stale queue owner cannot publish
+PASS deferred link failure retains pending owner
+PASS deferred link failure can be cancelled
+PASS array failure rolls back link
+PASS pending removal does not remove rolled-back link twice
+PASS invalid position remains unowned
+PASS full queue rejects new ownership
+TOTAL 18

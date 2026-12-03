@@ -1,0 +1,29 @@
+{
+  "scope": "Canonical repair workspace SQL scripts; original download directory untouched; no execution against any other database",
+  "files": [
+    {
+      "file": "1.DBSetup.sql",
+      "original": "21065befeaad89f5522a6c99bfc488143ee705fbb33590557dd41422133b7f38",
+      "candidate": "64eb313cfe0f09901a0d688513dac8814ec9f429daf9649141d583737e54994f"
+    },
+    {
+      "file": "2.CHARACTER_STR.sql",
+      "original": "6e335bb7b32d62564b931f3fbb551b4273f4c1951e670ab5330ca29335ab3787",
+      "candidate": "b93cfaea17c2fc97e90099f4c679f16c35e44ab020047f9cc7986cbaf8756b77"
+    },
+    {
+      "file": "5.Apply-Character-Save-Fix.sql",
+      "original": "047137b133155eb9b868c42f527d753c47abb489964b871a82587239a0505770",
+      "candidate": "c28ca73ed2e0a026b293b4022c6a346217a34d0754e0aec49242ddc095596976"
+    },
+    {
+      "file": "6.Apply-V5-Database-Compatibility.sql",
+      "original": "047137b133155eb9b868c42f527d753c47abb489964b871a82587239a0505770",
+      "candidate": "c28ca73ed2e0a026b293b4022c6a346217a34d0754e0aec49242ddc095596976"
+    }
+  ],
+  "original_backup": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation027\\S8-original-database-scripts",
+  "integrated_world_entry_verified": true,
+  "offline_regression_exit": 0,
+  "promoted_at": "2026-12-01T05:24:54.534875+00:00"
+}

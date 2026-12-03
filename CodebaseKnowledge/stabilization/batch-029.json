@@ -1,0 +1,50 @@
+{
+  "changes": [
+    {
+      "id": "FIX-091",
+      "path": "Program/_Common/scanner.cpp",
+      "paths": [
+        "Program/_Common/scanner.cpp"
+      ],
+      "edits": 1,
+      "scope": "Accept resolved ordinary-mode hexadecimal macros in CSV numeric fields, preserving 32-bit range and invalid-character rejection.",
+      "verification": "Baseline fails row 211 field 13; candidate matches 67456 fields across all 2176 populated rows using source-extracted actual CScript token functions and fixture symbol lookup. Native checks and 9/9 isolated build passed.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-092",
+      "path": "Run/Client/textClient.inc",
+      "paths": [
+        "Run/Client/textClient.inc",
+        "Run/Server/Resource/textClient.inc"
+      ],
+      "edits": 2,
+      "scope": "Canonicalize one oversized text color literal in each identical resource copy to the exact low 32 bits produced by the original implementation. Original Run preserved; overlay contains corrected resources.",
+      "verification": "Original literal rejected by strict scanner, corrected literal matches original effective 32-bit value; all other UTF-16 resource content preserved.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/scanner.cpp",
+      "before": "3ade6f8c240fafdc6ab0e2325aec1db078ba17d76d10f8641ee60fa33bb1b7a9",
+      "after": "1ae51725a7f9e2e52c9da208cbf02aadc3d5c336a55988c5becfbd56003096ff"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "resource_overlay": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationResources029",
+  "limitations": "Integrated startup verification pending. No refactoring."
+}

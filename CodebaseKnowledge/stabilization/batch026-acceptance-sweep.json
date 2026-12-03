@@ -1,0 +1,37 @@
+{
+  "snapshot": "026",
+  "offline_native_suites_passed": 14,
+  "offline_native_suites_total": 14,
+  "starter_native_checks": 2662,
+  "account_sql_checks_passed": 6,
+  "character_sql_fixture_passed": true,
+  "remaining_accounts": 0,
+  "remaining_characters": 0,
+  "game_client_authentication_verified": false,
+  "scanner_audit": {
+    "scope": "Raw normal-token lexical scan, CP949, top-level files only; not loader-specific grammar or full runtime diagnosis",
+    "scanned": 136,
+    "passed": 135,
+    "rejected": [
+      {
+        "file": "Client\\FlyffEng.ini",
+        "exit": 1,
+        "output": "REJECT line=2 offset=123 tokens=10"
+      }
+    ],
+    "workers": 16
+  },
+  "limitations": [
+    "SQL-only authentication fixture is not native client login",
+    "Raw lexical scan treated a binary INI as text; no causal attribution of startup warnings",
+    "Live gameplay not yet verified"
+  ],
+  "evidence": {
+    "StabilizationSql025\\account-authentication-026.log": "3c0c5a5221a9764e23e45b57d2306b8f2f1651d740399ff839448f6d50824df9",
+    "StabilizationValidation027\\live-character-regression.log": "0d406ffc150433b6244c2830120f0acdaed8c3fda921af8cc2adb9af107350e2",
+    "StabilizationValidation027\\acceptance-regressions.json": "4494ee963aa65eccb2dc352dda45d285650189cdceea22591f81b0fe7dde99e4",
+    "StabilizationValidation027\\acceptance-regression-retry.json": "b0d88ea64ba5f0287973ebda02ee6e27550d29d68c7a566d753986269bc1de7c",
+    "StabilizationValidation027\\starter-profile-final.json": "36515678aef7719cbd8a3074a5231e491c8852eb27592cb192b1c2a0118eb6ff",
+    "Tools\\generate_stabilized_starter_profile.py": "ce24e77a1c821abab103c6afad2aaf46433b54d6717ccf605fc367c624947c88"
+  }
+}

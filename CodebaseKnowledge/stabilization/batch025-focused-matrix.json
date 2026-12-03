@@ -1,0 +1,167 @@
+{
+  "workers": 16,
+  "source": "Isolated stabilized source copy",
+  "results": {
+    "database-writer": {
+      "status": "generation_failed",
+      "output": "node:fs:782\n  return binding.open(\n                 ^\n\nError: ENOENT: no such file or directory, open 'C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\database-container-regression.cpp'\n    at Object.openSync (node:fs:782:18)\n    at Object.readFileSync (node:fs:628:35)\n    at Object.<anonymous> (C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\tools\\Generate-DatabaseWriterTests.js:4:13)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: 'C:\\\\Users\\\\jenca\\\\Documents\\\\Codex\\\\2026-11-25\\\\new-chat-24\\\\repair\\\\StabilizationValidation025\\\\CodebaseKnowledge\\\\stabilization\\\\database-container-regression.cpp'\n}\n\nNode.js v26.13.0\n"
+    },
+    "world-admission": {
+      "status": "failed",
+      "variants": {
+        "default": {
+          "compile_exit": 2,
+          "output": "world-admission-regression.cpp\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\world-admission-regression.cpp(31): error C2039: 'IsDelete': is not a member of 'CObj'\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\world-admission-regression.cpp(14): note: see declaration of 'CObj'\n"
+        }
+      }
+    },
+    "script-boundary": {
+      "status": "failed",
+      "variants": {
+        "default": {
+          "compile_exit": 2,
+          "output": "script-boundary-regression.cpp\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(64): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(110): error C2186: '!=': an operand cannot have type 'void'\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(118): error C3861: 'HasTokenError': identifier not found\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(116): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(201): error C3861: 'HasTokenError': identifier not found\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(165): warning C4996: 'itoa': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _itoa. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\script-boundary-regression.cpp(186): warning C4996: 'itoa': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _itoa. See online help for details.\n"
+        }
+      }
+    },
+    "world-pending": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS accepted admission queues and initializes\nPASS pending removal cancels without removing absent slots\nPASS cancelled entry cannot be published\nPASS foreign owner unaffected\nPASS queued deletion retains ownership\nPASS deleted entry not published\nPASS deleted object not readmitted\nPASS ordinary insertion unchanged\nPASS inserted object removes both slots\nPASS virtual object inserted without link or global id\nPASS virtual removal skips absent link\nPASS stale queue owner cannot publish\nPASS deferred link failure retains pending owner\nPASS deferred link failure can be cancelled\nPASS array failure rolls back link\nPASS pending removal does not remove rolled-back link twice\nPASS invalid position remains unowned\nPASS full queue rejects new ownership\nTOTAL 18\n"
+        }
+      }
+    },
+    "prescan-world": {
+      "status": "failed",
+      "variants": {
+        "default": {
+          "compile_exit": 2,
+          "output": "prescan-world-regression.cpp\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(92): error C3861: 'HasTokenError': identifier not found\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(178): error C3861: 'HasTokenError': identifier not found\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(136): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(162): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(167): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(189): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\nC:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationValidation025\\CodebaseKnowledge\\stabilization\\prescan-world-regression.cpp(214): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.\n"
+        }
+      }
+    },
+    "economy-bank": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS currency valid boundaries\nPASS currency invalid additions\nPASS shop valid float truncation\nPASS shop price overflow preserves price\nPASS shop nonfinite rate rejected\nPASS vital addition saturates signed bounds\nPASS vital valid sum and sentinel preserved\nPASS valid bank item deposit\nPASS unconfirmed bank deposit rejected\nPASS failed destination insert preserves inventory\nPASS truncated deposit rejected\nPASS trailing deposit rejected\nPASS negative deposit rejected\nPASS cross-slot deposit requires mode\nPASS allowed premium bank slot\nPASS trade excludes bank deposit\nPASS valid item withdrawal\nPASS failed withdrawal insert preserves bank\nPASS unconfirmed withdrawal rejected\nPASS valid gold deposit\nPASS unconfirmed gold deposit\nPASS bank balance overflow rejected\nPASS gold debit failure preserves bank\nPASS valid gold withdrawal\nPASS wallet overflow rejects withdrawal\nPASS gold credit failure preserves bank\nPASS invalid gold request range\nTOTAL 27\n"
+        }
+      }
+    },
+    "database-container": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS ordinary and cloak writer grammar\nPASS ordinary field alignment\nPASS cloak guild and SM field alignment\nPASS empty mapped entry\nPASS preview derives reverse mapping\nPASS missing record delimiter\nPASS extra ordinary guild field\nPASS missing cloak guild field\nPASS unknown item property\nPASS item index out of bounds\nPASS item count narrowing rejected\nPASS repair byte overflow rejected\nPASS max HP narrowing rejected\nPASS oversized text rejected\nPASS duplicate item record\nPASS duplicate mapped object\nPASS inconsistent reverse mapping\nPASS out of range mapping\nPASS unmapped nonempty item\nPASS truncated forward mapping\nPASS extra reverse index\nPASS preview duplicate mapping\nPASS empty container commits\nPASS legacy partial scalar list\nPASS excess scalar list preserves state\nPASS malformed scalar list preserves state\nTOTAL 26\n"
+        }
+      }
+    },
+    "equipment-decode": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS valid sparse equipment and following field preserved\nPASS empty snapshot clears equipment\nPASS exact slot capacity\nPASS oversized count rejected\nPASS maximum byte count rejected\nPASS upper-bound part rejected\nPASS maximum byte part rejected\nPASS duplicate part rejected without publishing first part\nPASS all truncated prefixes leave destination intact\nPASS prior archive failure remains rejected\nTOTAL 10\n"
+        }
+      }
+    },
+    "database-progression": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS skill legacy format and DWORD sentinel\nPASS skill invalid boolean preserves state\nPASS skill excess records\nPASS skill truncated row\nPASS skill numeric overflow\nPASS skill empty list retains defaults\nPASS quest migration and duplicate ordering\nPASS quest packed field layout\nPASS completed quest count 255 valid\nPASS completed quest byte overflow rejected\nPASS migration cannot overflow completed count\nPASS already completed migration does not duplicate\nPASS quest bitfield narrowing rejected\nPASS quest id narrowing rejected\nPASS quest truncated record rejected\nPASS active quest allocated capacity respected\nPASS completed list missing terminator\nPASS unallocated quest storage rejected\nPASS special mode variable width records\nPASS empty writer field accepted\nPASS legacy NULL text accepted\nPASS missing mode extra rejected\nPASS mode byte overflow rejected\nPASS mode count overflow rejected\nPASS action record exact terminal numeric\nPASS action trailing field rejected\nPASS action missing flags rejected\nTOTAL 27\n"
+        }
+      }
+    },
+    "bank-transport": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS accepted transport updates local PIN\nPASS existing outgoing field ordering preserved\nPASS immediate send failure preserves old PIN\nPASS wrong old PIN never sends\nPASS nonnumeric PIN denied\nPASS truncated PIN denied\nPASS null or empty request never allocates\nPASS allocation failure handled\nPASS oversize request freed once\nPASS invalid completion port frees request\nPASS successful enqueue transfers exact request ownership\nPASS invalid UI mode preserves window state\nPASS truncated UI mode preserves window state\nPASS success UI preserves existing transition\nPASS failure UI preserves existing transition\nTOTAL 15\n"
+        }
+      }
+    },
+    "resource-io": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS unopened raw file guards\nPASS null filename rejected\nPASS oversize path rejected\nPASS raw file constructor and whole read\nPASS raw EOF DWORD initialized\nPASS raw reopen and exact DWORD\nPASS empty raw file retains NULL read\nPASS packaged read stops at entry boundary\nPASS packaged EOF does not advance\nPASS entry-relative end seek and scalar read\nPASS entry-relative start and DWORD read\nPASS negative start seek rejected\nPASS seek beyond entry end rejected\nPASS invalid seek origin rejected\nPASS byte read within entry\nPASS relative current seek\nPASS byte read EOF sentinel\nPASS truncated WORD rejected\nPASS truncated DWORD rejected\nPASS size multiplication overflow rejected\nPASS null and zero-sized read rejected\nPASS move cursor before whole read\nPASS whole read resets entry cursor\nPASS encrypted DWORD uses actual bytes\nPASS encrypted WORD and byte reads\nPASS physical short read returns NULL\nPASS zero-length entry bounded\nTOTAL 27\n"
+        }
+      }
+    },
+    "deferred-admission": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS failed insertions stay queued in order\nPASS failed array admission rolls back link\nPASS retry retains global registration flags\nPASS retry succeeds without republishing admitted object\nPASS add locks released\nPASS unmarked pending object can be cancelled\nPASS cancellation is idempotent\nPASS marked pending object stays deletion-owned\nPASS preremove does not free deletion-owned object\nPASS marked pending object never published\nPASS pending delete frees once without unlinking nonexistent slot\nPASS delete clears all queued references to failed admission\nPASS indexed deletion removes owned slot and link\nPASS unmarked prere move frees pending object once\nPASS stale object cannot erase another owner\nPASS owner removes its own registrations\nPASS repeat unregister safe\nTOTAL 17\n"
+        }
+      }
+    },
+    "database-restore": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS legacy sparse taskbar\nPASS signed sentinel and space padded legacy chat\nPASS all taskbar arrays and action point\nPASS applet index over capacity\nPASS negative index\nPASS duplicate applet index\nPASS item page over capacity\nPASS item index over capacity\nPASS queue index over capacity\nPASS unsigned numeric overflow\nPASS signed numeric overflow\nPASS missing sentinel\nPASS missing record separator\nPASS invalid chat hex\nPASS odd chat hex\nPASS oversized decoded chat\nPASS trailing sentinel garbage\nPASS empty taskbar commit\nPASS valid buff legacy rows\nPASS 16 empty buff records\nPASS buff fixture\nPASS 17 buff records\nPASS truncated buff record\nPASS buff type overflow\nPASS buff ID overflow\nPASS buff sentinel missing\nPASS empty buff commit\nPASS bounded query exact fit\nPASS bounded query insufficient capacity\nPASS bounded query missing column\nPASS bounded query NULL\nPASS bounded query mismatched terminator\nPASS bounded query embedded NUL\nPASS bounded query unsupported binding\nTOTAL 34\n"
+        }
+      }
+    },
+    "resource-header": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS valid client header layout\nPASS all truncated prefixes rejected without publication\nPASS zero entries accepted\nPASS count exceeds available header\nPASS empty filename rejected\nPASS oversize filename rejected\nPASS embedded terminator rejected\nPASS negative entry size rejected\nPASS negative entry offset rejected\nPASS entry cannot overlap header\nPASS entry cannot cross physical end\nPASS entry cannot overflow supported position\nPASS duplicates retain ordering\nPASS encrypted header reader\nPASS invalid encryption flag\nPASS oversize header rejected before allocation\nPASS negative header length\nPASS header exceeds file\nTOTAL 18\n"
+        }
+      }
+    },
+    "scanner-comma": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS ordinary EOF not error\nPASS unloaded scanner rejects safely\nPASS narrow exact identifier capacity\nPASS narrow oversize identifier rejected\nPASS scanner error latches\nPASS narrow oversize numeric token rejected\nPASS narrow oversize hexadecimal token rejected\nPASS quoted exact capacity\nPASS oversize quoted token rejected\nPASS unterminated quote rejected\nPASS unterminated comma quote rejected\nPASS comma exact capacity\nPASS oversize comma field rejected\nPASS all-space quoted comma field trims safely\nPASS CR-only comment preserves next character\nPASS CRLF comment preserved\nPASS unterminated block comment rejected\nPASS valid block comment skipped\nPASS last full preserves content and trims\nPASS last full oversize rejected\nPASS wide exact capacity\nPASS wide oversize identifier rejected\nPASS wide oversize string rejected\nPASS wide unterminated comma quote rejected\nPASS wide empty trim safe\nPASS wide last full bounded\nPASS script-tool token bounded\nPASS unsigned hexadecimal maximum\nPASS leading zero hex avoids oversized shifts\nPASS hex overflow rejected\nPASS invalid hexadecimal digit rejected\nPASS empty hexadecimal rejected\nPASS unrelated diagnostic pointer stops at source terminator\nPASS comma prefix hex accepted\nPASS comma max hex accepted\nPASS comma overflow rejected\nPASS comma empty hex rejected\nPASS double comma prefix rejected\nPASS double ordinary prefix rejected\nPASS persistent comma mode hex accepted\nPASS wide comma hex accepted\nTOTAL 41\n"
+        },
+        "CP932": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS ordinary EOF not error\nPASS unloaded scanner rejects safely\nPASS narrow exact identifier capacity\nPASS narrow oversize identifier rejected\nPASS scanner error latches\nPASS narrow oversize numeric token rejected\nPASS narrow oversize hexadecimal token rejected\nPASS quoted exact capacity\nPASS oversize quoted token rejected\nPASS unterminated quote rejected\nPASS unterminated comma quote rejected\nPASS comma exact capacity\nPASS oversize comma field rejected\nPASS all-space quoted comma field trims safely\nPASS CR-only comment preserves next character\nPASS CRLF comment preserved\nPASS unterminated block comment rejected\nPASS valid block comment skipped\nPASS last full preserves content and trims\nPASS last full oversize rejected\nPASS wide exact capacity\nPASS wide oversize identifier rejected\nPASS wide oversize string rejected\nPASS wide unterminated comma quote rejected\nPASS wide empty trim safe\nPASS wide last full bounded\nPASS script-tool token bounded\nPASS unsigned hexadecimal maximum\nPASS leading zero hex avoids oversized shifts\nPASS hex overflow rejected\nPASS invalid hexadecimal digit rejected\nPASS empty hexadecimal rejected\nPASS unrelated diagnostic pointer stops at source terminator\nPASS multibyte conversion exact fitting output\nPASS wide conversion expansion cannot overflow narrow buffer\nPASS DBCS unit never splits at destination boundary\nPASS DBCS unit fits exactly\nPASS comma prefix hex accepted\nPASS comma max hex accepted\nPASS comma overflow rejected\nPASS comma empty hex rejected\nPASS double comma prefix rejected\nPASS double ordinary prefix rejected\nPASS persistent comma mode hex accepted\nPASS wide comma hex accepted\nTOTAL 45\n"
+        }
+      }
+    },
+    "scanner-token": {
+      "status": "passed",
+      "variants": {
+        "default": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS ordinary EOF not error\nPASS unloaded scanner rejects safely\nPASS narrow exact identifier capacity\nPASS narrow oversize identifier rejected\nPASS scanner error latches\nPASS narrow oversize numeric token rejected\nPASS narrow oversize hexadecimal token rejected\nPASS quoted exact capacity\nPASS oversize quoted token rejected\nPASS unterminated quote rejected\nPASS unterminated comma quote rejected\nPASS comma exact capacity\nPASS oversize comma field rejected\nPASS all-space quoted comma field trims safely\nPASS CR-only comment preserves next character\nPASS CRLF comment preserved\nPASS unterminated block comment rejected\nPASS valid block comment skipped\nPASS last full preserves content and trims\nPASS last full oversize rejected\nPASS wide exact capacity\nPASS wide oversize identifier rejected\nPASS wide oversize string rejected\nPASS wide unterminated comma quote rejected\nPASS wide empty trim safe\nPASS wide last full bounded\nPASS script-tool token bounded\nPASS unsigned hexadecimal maximum\nPASS leading zero hex avoids oversized shifts\nPASS hex overflow rejected\nPASS invalid hexadecimal digit rejected\nPASS empty hexadecimal rejected\nPASS unrelated diagnostic pointer stops at source terminator\nTOTAL 33\n"
+        },
+        "CP932": {
+          "compile_exit": 0,
+          "test_exit": 0,
+          "output": "PASS ordinary EOF not error\nPASS unloaded scanner rejects safely\nPASS narrow exact identifier capacity\nPASS narrow oversize identifier rejected\nPASS scanner error latches\nPASS narrow oversize numeric token rejected\nPASS narrow oversize hexadecimal token rejected\nPASS quoted exact capacity\nPASS oversize quoted token rejected\nPASS unterminated quote rejected\nPASS unterminated comma quote rejected\nPASS comma exact capacity\nPASS oversize comma field rejected\nPASS all-space quoted comma field trims safely\nPASS CR-only comment preserves next character\nPASS CRLF comment preserved\nPASS unterminated block comment rejected\nPASS valid block comment skipped\nPASS last full preserves content and trims\nPASS last full oversize rejected\nPASS wide exact capacity\nPASS wide oversize identifier rejected\nPASS wide oversize string rejected\nPASS wide unterminated comma quote rejected\nPASS wide empty trim safe\nPASS wide last full bounded\nPASS script-tool token bounded\nPASS unsigned hexadecimal maximum\nPASS leading zero hex avoids oversized shifts\nPASS hex overflow rejected\nPASS invalid hexadecimal digit rejected\nPASS empty hexadecimal rejected\nPASS unrelated diagnostic pointer stops at source terminator\nPASS multibyte conversion exact fitting output\nPASS wide conversion expansion cannot overflow narrow buffer\nPASS DBCS unit never splits at destination boundary\nPASS DBCS unit fits exactly\nTOTAL 37\n"
+        }
+      }
+    }
+  }
+}

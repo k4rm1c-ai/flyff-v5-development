@@ -1,0 +1,51 @@
+{
+  "changes": [
+    {
+      "id": "FIX-100",
+      "path": "Program/_Common/Item.h",
+      "paths": [
+        "Program/_Common/Item.h"
+      ],
+      "scope": "Allocate complete replacement item storage before retiring existing arrays; release partial allocation on exception and reject overflowing capacity.",
+      "verification": "8/8 allocation assertions; original leak reproduced; existing container preserved on injected allocation failure. 9/9 full Release Win32 build and 16/16 offline suites; deployment pending.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-101",
+      "path": "Program/_Common/worldmng.cpp",
+      "paths": [
+        "Program/_Common/worldmng.cpp"
+      ],
+      "scope": "Check object ownership under world-manager admission lock to prevent duplicate successful admission acknowledgement.",
+      "verification": "200 synchronized manager-admission races and 400 assertions passed; direct-world and cross-world transfer rollback remain separate open areas. 9/9 full Release Win32 build and 16/16 offline suites; deployment pending.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Item.h",
+      "before": "084c07c7a9495a22de308a2b28319ad737c14b8268964598fe8d8bc5623a6f1d",
+      "after": "943466e835f30db5b867344ac05c53156e71bc7f61aca7f645ddb17e6d350928"
+    },
+    {
+      "path": "Program/_Common/worldmng.cpp",
+      "before": "04c9d0afe92916688f8383dc346bf745e367e141a1e5321b9ddbf34847b9251d",
+      "after": "00b6e8459b2ee38ee320a0c68560ae2f860f1b5a827b6f6d85c4b6a7dbbbf5a3"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Native isolated fixtures; full build and regression verified, deployment pending; no comprehensive anti-dupe or security claim."
+}

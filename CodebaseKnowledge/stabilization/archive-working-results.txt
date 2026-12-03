@@ -1,0 +1,23 @@
+PASS taskbar sparse round trip
+PASS taskbar identical wire bytes after round trip
+PASS empty taskbar clears
+PASS buff sparse round trip
+PASS buff identical wire bytes after round trip
+PASS valid parameter indices
+PASS upper invalid parameter fallback
+PASS lower invalid parameter fallback
+PASS taskbar negative count
+PASS taskbar count over capacity
+PASS taskbar negative index
+PASS taskbar upper invalid index
+PASS taskbar invalid item page
+PASS taskbar invalid item index
+PASS taskbar invalid queue index
+PASS taskbar duplicate index
+PASS taskbar invalid chat length
+PASS taskbar truncated action point
+PASS buff count over capacity
+PASS buff negative count
+PASS buff truncated record
+PASS empty buff commit
+TOTAL 22

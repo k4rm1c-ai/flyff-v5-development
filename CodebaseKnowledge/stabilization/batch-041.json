@@ -1,0 +1,42 @@
+{
+  "changes": [
+    {
+      "id": "FIX-112",
+      "path": "Program/_Common/Ctrl.cpp",
+      "paths": [
+        "Program/_Common/Ctrl.cpp",
+        "Program/_Common/MoverActEvent.cpp"
+      ],
+      "scope": "Consistent empty skill definition results on failure and bounded diagnostic formatting. Existing skill definitions and formulas unchanged.",
+      "verification": "104 isolated native assertions across two configurations; baseline missing-definition stale result reproduced; 9/9 full build and 18/18 regression suites. Live casting not tested.",
+      "evidence": "StabilizationValidation040/FinalAcceptance/SkillLookup041/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Ctrl.cpp",
+      "before": "75b222f7c4e40c27a6e3595f97815322189f6f5a7f3bb7f376ff575300e2f472",
+      "after": "96193fd3a7d5bc38028258a3405934ad0b18bf04d5166bfef25605e418977ea9"
+    },
+    {
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "before": "303b4e6f9a488a8898ae35ced6255595ee8b734efad97028f7776dbf6f1faa5c",
+      "after": "73d0ba667d108543cc680e379259e8c4627591a2a0dca57f0d64a185c97dc9b5"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Source-extracted skill lookup fixtures; full build and regression verified. Live casting and comprehensive acceptance pending."
+}

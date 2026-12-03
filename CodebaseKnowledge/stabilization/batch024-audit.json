@@ -1,0 +1,22 @@
+{
+  "normal": {
+    "passed": 41,
+    "total": 41,
+    "failures": 0
+  },
+  "multi": {
+    "passed": 45,
+    "total": 45,
+    "failures": 0
+  },
+  "world": {
+    "passed": 18,
+    "total": 18,
+    "failures": 0
+  },
+  "fix_groups": 3,
+  "source_files": 1444,
+  "original_changes": [],
+  "errors": [],
+  "full_build_projects": 9
+}

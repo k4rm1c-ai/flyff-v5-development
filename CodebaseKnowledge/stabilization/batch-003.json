@@ -1,0 +1,39 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-013 PARTY-003",
+      "path": "Program/_Common/Party.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-014 SCAN-001/002",
+      "path": "Program/_Common/scanner.cpp",
+      "edits": 6,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Party.cpp",
+      "before": "ab3819e4853f418473c42b3b264711db6d9b4fb7db81a8378c20f0294bf1fbce",
+      "after": "b3fe428b080a76a4ecb9ddc29a313e3e77e5f80caf1223c9e3190777f3295257"
+    },
+    {
+      "path": "Program/_Common/scanner.cpp",
+      "before": "9d79ed4fdb3802a1e929c2d7a84d4aa2c33ed2e83371a917e49e9f2db59198e4",
+      "after": "bd62e0b8f4c283a3e18b0ea3904df92ee49ef9e376bfccdf78ba4d8e06c1d3ff",
+      "intermediate": "98a69408b0eae77a9a0a3bd5bf87d0ec91a5b63af95ffbdd0fa380f341bc593d"
+    }
+  ],
+  "limitations": "Scanner load callers and token length boundaries not fully repaired; party staged archive only",
+  "follow_up": {
+    "id": "FIX-014 follow-up SCAN-003",
+    "path": "Program/_Common/scanner.cpp",
+    "before": "98a69408b0eae77a9a0a3bd5bf87d0ec91a5b63af95ffbdd0fa380f341bc593d",
+    "after": "bd62e0b8f4c283a3e18b0ea3904df92ee49ef9e376bfccdf78ba4d8e06c1d3ff",
+    "reason": "Validate before changing ownership; release existing owned buffer on reload; bound filename copy."
+  }
+}

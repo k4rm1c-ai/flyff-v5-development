@@ -1,0 +1,19 @@
+PASS valid client header layout
+PASS all truncated prefixes rejected without publication
+PASS zero entries accepted
+PASS count exceeds available header
+PASS empty filename rejected
+PASS oversize filename rejected
+PASS embedded terminator rejected
+PASS negative entry size rejected
+PASS negative entry offset rejected
+PASS entry cannot overlap header
+PASS entry cannot cross physical end
+PASS entry cannot overflow supported position
+PASS duplicates retain ordering
+PASS encrypted header reader
+PASS invalid encryption flag
+PASS oversize header rejected before allocation
+PASS negative header length
+PASS header exceeds file
+TOTAL 18

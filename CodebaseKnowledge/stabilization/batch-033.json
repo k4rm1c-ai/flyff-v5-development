@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "id": "FIX-097",
+      "path": "Program/_Common/Project.cpp",
+      "paths": [
+        "Program/_Common/Project.cpp"
+      ],
+      "edits": 3,
+      "scope": "Validate drop event syntax and all destination capacities before publishing; preserve shipped event values and order.",
+      "verification": "Baseline reproduces partial drop update; 6/6 candidate cases pass, including 130 exact shipped rules across 112 fixture levels and 1943 generated entries.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "8b8b50d0144c5e133c763f38c2d7ee74505d42b58cbc6b3d7c0654d447947296",
+      "after": "1f4d9d74a58e90cebf2368e9fb414125c61c775a177e91287021dadca5422666"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Integrated startup verification pending. No refactoring."
+}

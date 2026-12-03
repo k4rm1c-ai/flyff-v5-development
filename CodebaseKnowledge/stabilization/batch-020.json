@@ -1,0 +1,51 @@
+{
+  "changes": [
+    {
+      "id": "FIX-074",
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-075",
+      "path": "Program/DatabaseServer/Project.h",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-075",
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-076",
+      "path": "Program/_Network/Objects/Obj.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "before": "50fda595b20be863518b40f59c90df63f50aaaa32faf15384db3111f6148ebd2",
+      "after": "7e63e8d363305bf918f5df8492f25eba3add8e2acfb8fdfc23e3b3e133d1d4c0"
+    },
+    {
+      "path": "Program/DatabaseServer/Project.h",
+      "before": "14ac193c508804eb1cc6625ba14693f5258603ba8e444ba3b0649c0cc8df3664",
+      "after": "d342e12d780193498ef4cc22a93194f542616bfd8285bac5eef45114b82df0dc"
+    },
+    {
+      "path": "Program/_Common/ObjSerializeOpt.cpp",
+      "before": "60d8d854d8edc8a9744e107826b1c123a4ceab78fd034cc39bc74b537a88b3e1",
+      "after": "729f48ba7b8781410d4083b8681b9362d0a89bc471958251faad62ac96ed0457"
+    },
+    {
+      "path": "Program/_Network/Objects/Obj.cpp",
+      "before": "0a796b7a99f1087601ed2930d34874d2d5196cba9806ecb58b02283ea76e5325",
+      "after": "a9c422ec61e81f07c77edc9747f65aa20f7c2cdf1ae1a2c219223c57e37a6b91"
+    }
+  ],
+  "limitations": "DB-only preflight and replay; retains cache identity, bank PIN and defers logout state. Actual decoder side effects, allocation failure during replay and DB commit remain outside atomicity guarantee. Exact ID/name/slot and complete frame required. Does not change wire format or SQL schema. DB lightweight InitProp resets PIN and job defaults, not inventory allocation; prior generic world InitProp characterization does not apply to DB. Actual game snapshot fixtures required."
+}

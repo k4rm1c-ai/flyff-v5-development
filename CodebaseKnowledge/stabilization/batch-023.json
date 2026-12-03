@@ -1,0 +1,46 @@
+{
+  "changes": [
+    {
+      "id": "FIX-081",
+      "path": "Program/_Common/Scanner.h",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-081",
+      "path": "Program/_Common/Scanner.cpp",
+      "edits": 9,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-082",
+      "path": "Program/_Common/Scanner.cpp",
+      "edits": 6,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-083",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 4,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Scanner.h",
+      "before": "3e87069f1041633d1fe40e2fd1882f4b917f2e26049d5b02154f489be12eeb6e",
+      "after": "29ba110baa094dbf71348d9bb5e2e73215cb8ba9cfe1053a02c6d4f71a306c6b"
+    },
+    {
+      "path": "Program/_Common/Scanner.cpp",
+      "before": "bd62e0b8f4c283a3e18b0ea3904df92ee49ef9e376bfccdf78ba4d8e06c1d3ff",
+      "after": "fb91337e7e6fe46738deb0dcbbd4f73128127f9ed8d60f26bbeb21950d1abbb0"
+    },
+    {
+      "path": "Program/_Common/Script.cpp",
+      "before": "2f9b369ec2b9c799e6997e185865f615bd865f325ee3b30170806c07b2b7d626",
+      "after": "e7f4aa377dcfb144bd309006da07345c5f0786df6d230b0849f9deff132e5d1e"
+    }
+  ],
+  "limitations": "Oversized or malformed token now latches scanner failure and reports EOF-compatible state; selected script PreScan, Run and Compile explicitly propagate latch. Other resource loaders may interpret EOF as successful partial load. Existing code-page conversion uses explicit CP_ACP/g_codePage; actual localized resources not tested. No grammar redesign, generic PutBack/SetProg ownership or script side-effect rollback."
+}

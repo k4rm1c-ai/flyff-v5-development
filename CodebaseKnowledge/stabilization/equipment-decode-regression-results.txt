@@ -1,0 +1,11 @@
+PASS valid sparse equipment and following field preserved
+PASS empty snapshot clears equipment
+PASS exact slot capacity
+PASS oversized count rejected
+PASS maximum byte count rejected
+PASS upper-bound part rejected
+PASS maximum byte part rejected
+PASS duplicate part rejected without publishing first part
+PASS all truncated prefixes leave destination intact
+PASS prior archive failure remains rejected
+TOTAL 10

@@ -1,0 +1,54 @@
+{
+  "changes": [
+    {
+      "id": "FIX-111",
+      "path": "Program/_Network/Net/Include/buffer.h",
+      "paths": [
+        "Program/_Network/Net/Include/buffer.h",
+        "Program/_Network/Net2/include/buffer.h",
+        "Program/_Network2/Net/Include/buffer.h",
+        "Program/_Network2/Net2/include/buffer.h"
+      ],
+      "scope": "Preserve the queue count invariant when removing from an already empty queue in all four legacy network buffer headers. Existing synchronization and wire format unchanged.",
+      "verification": "All four baseline variants failed the empty-removal invariant; all four candidates passed 131312 source-extracted native assertions in ordinary FIFO and mixed empty-removal sequences. 9/9 full build and 18/18 regression suites. No socket traffic or live load was tested.",
+      "evidence": "StabilizationValidation039/FinalAcceptance/QueueLifecycle040/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Network/Net/Include/buffer.h",
+      "before": "247876430136e2774abcb7760f944b71a689250e2dfb8760417d171f3453c8d8",
+      "after": "b1f8b7f263dce0011d35fd4c3b26ab52ca16e33d6d182129caaccd39919f6903"
+    },
+    {
+      "path": "Program/_Network/Net2/include/buffer.h",
+      "before": "4f4b65151a68e7d03aa23800db32612a179c7c735cc5eb45899119aa7167806b",
+      "after": "c22f426dc5630025315e97218cebfe34a34b3d9b2fc07460d8f604ab91eec956"
+    },
+    {
+      "path": "Program/_Network2/Net/Include/buffer.h",
+      "before": "247876430136e2774abcb7760f944b71a689250e2dfb8760417d171f3453c8d8",
+      "after": "b1f8b7f263dce0011d35fd4c3b26ab52ca16e33d6d182129caaccd39919f6903"
+    },
+    {
+      "path": "Program/_Network2/Net2/include/buffer.h",
+      "before": "4f4b65151a68e7d03aa23800db32612a179c7c735cc5eb45899119aa7167806b",
+      "after": "c22f426dc5630025315e97218cebfe34a34b3d9b2fc07460d8f604ab91eec956"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Source-extracted bookkeeping fixtures; full build and regression verified. Live, transport load and comprehensive security acceptance pending."
+}

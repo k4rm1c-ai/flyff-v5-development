@@ -1,0 +1,210 @@
+﻿{
+    "snapshot":  "026",
+    "scope":  "Local staging; intentionally left running for user inspection",
+    "servers":  [
+                    {
+                        "name":  "AccountServer",
+                        "pid":  9152,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      12001,
+                                      12000
+                                  ]
+                    },
+                    {
+                        "name":  "Certifier",
+                        "pid":  20648,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      23000
+                                  ]
+                    },
+                    {
+                        "name":  "DatabaseServer",
+                        "pid":  20260,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      7200,
+                                      7100,
+                                      7000
+                                  ]
+                    },
+                    {
+                        "name":  "CoreServer",
+                        "pid":  6428,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      4002,
+                                      4001,
+                                      4000
+                                  ]
+                    },
+                    {
+                        "name":  "CacheServer",
+                        "pid":  22376,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      5400
+                                  ]
+                    },
+                    {
+                        "name":  "LoginServer",
+                        "pid":  25300,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      28000
+                                  ]
+                    },
+                    {
+                        "name":  "WorldServer",
+                        "pid":  30752,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      2101
+                                  ]
+                    }
+                ],
+    "client":  {
+                   "pid":  27964,
+                   "ready":  true,
+                   "title":  "FLYFF"
+               },
+    "connections":  [
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  56913,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4001,
+                            "OwningProcess":  22376
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  56910,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7200,
+                            "OwningProcess":  6428
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  56908,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12001,
+                            "OwningProcess":  20260
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  56907,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  12000,
+                            "OwningProcess":  20648
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  52706,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7100,
+                            "OwningProcess":  30752
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  52704,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  2101,
+                            "OwningProcess":  22376
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  52703,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4000,
+                            "OwningProcess":  30752
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  52702,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  4002,
+                            "OwningProcess":  25300
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  52701,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  7000,
+                            "OwningProcess":  25300
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  56908,
+                            "OwningProcess":  9152
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  12000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  56907,
+                            "OwningProcess":  9152
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7200,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  56910,
+                            "OwningProcess":  20260
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7100,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  52706,
+                            "OwningProcess":  20260
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  7000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  52701,
+                            "OwningProcess":  20260
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4002,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  52702,
+                            "OwningProcess":  6428
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4001,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  56913,
+                            "OwningProcess":  6428
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  4000,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  52703,
+                            "OwningProcess":  6428
+                        },
+                        {
+                            "LocalAddress":  "127.0.0.1",
+                            "LocalPort":  2101,
+                            "RemoteAddress":  "127.0.0.1",
+                            "RemotePort":  52704,
+                            "OwningProcess":  30752
+                        }
+                    ],
+    "release_ready":  false,
+    "world_entry_verified":  false,
+    "verified_at":  "2026-12-01T12:52:46.3177599+08:00"
+}

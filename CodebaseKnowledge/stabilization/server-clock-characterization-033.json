@@ -1,0 +1,46 @@
+{
+  "snapshot": "033",
+  "source_evidence": {
+    "AccountServer": {
+      "source": "StabilizationSource\\Program\\AccountServer\\AccountServer.cpp",
+      "sha256": "b04b03552f66472d8fdc59972aeb2104d32d91c63510f512de8de3b8cbe4e0f6",
+      "startup_trace_line": 156
+    },
+    "Certifier": {
+      "source": "StabilizationSource\\Program\\Certifier\\certifier.cpp",
+      "sha256": "ed2d9441038139dbd569ac4a4312717e563419d96fd18b81f5dd96139324f148",
+      "startup_trace_line": 111
+    },
+    "DatabaseServer": {
+      "source": "StabilizationSource\\Program\\DatabaseServer\\DatabaseServer.cpp",
+      "sha256": "f663286d20baf0b256df0ed40df53f1ebb68f207be766380a3e3bb3a57127dd1",
+      "startup_trace_line": 305
+    },
+    "CoreServer": {
+      "source": "StabilizationSource\\Program\\CoreServer\\CoreServer.cpp",
+      "sha256": "e248ab45dcd595c95a9cb23f607c3b5b89b165999b3fecdd27cea88898a9bacb",
+      "startup_trace_line": 173
+    },
+    "CacheServer": {
+      "source": "StabilizationSource\\Program\\CacheServer\\CacheServer.cpp",
+      "sha256": "a01890fe19019f809e5b8fef8714e8f690b51429d63f7d1ec644a301f320ba58",
+      "startup_trace_line": 118
+    },
+    "LoginServer": {
+      "source": "StabilizationSource\\Program\\LoginServer\\LoginServer.cpp",
+      "sha256": "28a5700227550e48697625271becf923a315bf94f89b34cd7a28d360a34f7a46",
+      "startup_trace_line": 119
+    },
+    "WorldServer": {
+      "source": "StabilizationSource\\Program\\WorldServer\\WorldServer.cpp",
+      "sha256": "732f711108b330ac226a1ba8c0c8d9ee511d72b677bfd382ad92611625d93f44",
+      "startup_trace_line": 249
+    }
+  },
+  "observations": [
+    "Windows and SQL Server advanced from 15:37:53 to 15:38:26 on 2026-12-01 local time",
+    "WorldServer CPU increased and client day/night sky visibly changed during gameplay"
+  ],
+  "finding": "Displayed headline date is a one-time startup trace, not a live clock. No source change warranted for that behavior.",
+  "deferred_feature": "Label startup time and add current server time and uptime when explicitly scheduled as a feature."
+}

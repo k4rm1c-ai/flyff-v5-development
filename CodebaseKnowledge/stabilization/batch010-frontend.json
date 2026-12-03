@@ -1,0 +1,133 @@
+{
+  "total": 21,
+  "passed": 21,
+  "results": [
+    {
+      "project": "AccountServer",
+      "path": "Program/_common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10514
+    },
+    {
+      "project": "AccountServer",
+      "path": "Program/_directx/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10677
+    },
+    {
+      "project": "CacheServer",
+      "path": "Program/_common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10062
+    },
+    {
+      "project": "CacheServer",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10029
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/_common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9939
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10248
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10320
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 10453
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 12769
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 13183
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/DatabaseServer/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 13534
+    },
+    {
+      "project": "LoginServer",
+      "path": "Program/_common/xutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9830
+    },
+    {
+      "project": "LoginServer",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9752
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14414
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14922
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/xUtil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 14144
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9055
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverParam.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9234
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 9491
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/xUtil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 8395
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_DirectX/dxutil.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 8470
+    }
+  ],
+  "method": "MSVC /Zs, batch 010 affected Release Win32 translation unit contexts, sixteen workers"
+}

@@ -1,0 +1,28 @@
+PASS unopened raw file guards
+PASS null filename rejected
+PASS oversize path rejected
+PASS raw file constructor and whole read
+PASS raw EOF DWORD initialized
+PASS raw reopen and exact DWORD
+PASS empty raw file retains NULL read
+PASS packaged read stops at entry boundary
+PASS packaged EOF does not advance
+PASS entry-relative end seek and scalar read
+PASS entry-relative start and DWORD read
+PASS negative start seek rejected
+PASS seek beyond entry end rejected
+PASS invalid seek origin rejected
+PASS byte read within entry
+PASS relative current seek
+PASS byte read EOF sentinel
+PASS truncated WORD rejected
+PASS truncated DWORD rejected
+PASS size multiplication overflow rejected
+PASS null and zero-sized read rejected
+PASS move cursor before whole read
+PASS whole read resets entry cursor
+PASS encrypted DWORD uses actual bytes
+PASS encrypted WORD and byte reads
+PASS physical short read returns NULL
+PASS zero-length entry bounded
+TOTAL 27

@@ -1,0 +1,25 @@
+{
+  "snapshot": "033",
+  "scope": "Native client ordinary test-character login in isolated persistent staging",
+  "client_authentication_verified": true,
+  "character_list_verified": true,
+  "world_entry_verified": true,
+  "world_entry_time": "2026-12-01T14:27:26+08:00",
+  "character_reconnect_snapshot_matches": true,
+  "equipment_reconnect_verified": true,
+  "observed_character_level": 1,
+  "observed_inventory": "4 starter equipment items equipped, empty bag, 0 Penya",
+  "source_build": "StabilizationBuild033",
+  "client_pid": 22904,
+  "server_processes_not_restarted": true,
+  "evidence": {
+    "StabilizationValidation031\\Batch033WorldAcceptance\\world-entry-inventory.png": "5f3d2d129d9868d6b51553fca503af08ebcb84bdfbe667026bdd47af36976aea",
+    "StabilizationValidation031\\Batch033WorldAcceptance\\reconnected-character.txt": "ac0e52e9bbe527ba83510244d1bdf251705befb7fc1d8fa3193b1c7cda97fbfd",
+    "StabilizationValidation031\\Batch033WorldAcceptance\\staging-world-retest-actions.json": "218466f30d8ca1a6ba320c329610eb43c2f392f641e8725cdbc2440212901616"
+  },
+  "limitations": [
+    "Screenshot and SQL verify equipment and persisted character after reconnect; no live intermediate unequip persistence test",
+    "Ground movement commands issued near fence; displacement not established",
+    "NPC dialogue, combat, progression, bank and trade not yet verified"
+  ]
+}

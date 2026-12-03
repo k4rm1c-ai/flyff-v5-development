@@ -1,0 +1,31 @@
+{
+  "batch": "025-preflight",
+  "scope": "Test-only correction; no production source or SQL changes",
+  "timestamp_utc": "2026-12-01T03:24:15.053856+00:00",
+  "workers": 3,
+  "test_file": "Tests/check_resources.py",
+  "pre_sha256": "03a7b0883245c327c5eef38b2c68b092fe28aacc80aba364a132de674877f9b9",
+  "post_sha256": "2ac661eff023c665b840358f59e8c2a9b0f258beb49cac6f59d281c1c7ab86d7",
+  "results": {
+    "sql_contracts": {
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"passed\",\n  \"checks\": 277,\n  \"sql_server_connections\": 0,\n  \"limitations\": \"Static contracts and boundary/semantic models; real SQL Server harness not executed.\"\n}\n",
+      "stderr": ""
+    },
+    "pack_resources": {
+      "exit_code": 0,
+      "stdout": "{\n  \"pack_definitions_validated\": 34,\n  \"pack_contents_validated\": 100,\n  \"active_event_drop_rules\": 130,\n  \"monster_blocks_checked\": 327,\n  \"supported_drop_capacity\": 128,\n  \"highest_combined_drop_count\": 75,\n  \"mandatory_resource_files_present\": 8,\n  \"status\": \"passed\"\n}\n",
+      "stderr": ""
+    },
+    "resource_followups": {
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"passed\",\n  \"synchronized_files\": 4,\n  \"dungeon_controller_targets\": 3,\n  \"paul_quest_restored\": true,\n  \"station_shops_with_accelerator_stock\": 3,\n  \"live_starting_equipment_and_consumable_entries\": 10\n}\n",
+      "stderr": ""
+    }
+  },
+  "limitations": [
+    "Offline SQL checks do not execute stored procedures",
+    "Static resource tests do not execute production resource loader",
+    "No SQL instance or deployment target verified"
+  ]
+}

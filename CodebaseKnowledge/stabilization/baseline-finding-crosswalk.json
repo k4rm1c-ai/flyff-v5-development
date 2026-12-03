@@ -1,0 +1,1076 @@
+[
+  {
+    "baseline_id": "LIFE-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "LIFE-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "LIFE-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GAME-001",
+    "priority": "high",
+    "related_fix_group": "FIX-002",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "GAME-008",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GAME-009",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GAME-011",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UTIL-001",
+    "priority": "high",
+    "related_fix_group": "FIX-038",
+    "status": "Related working-copy patch; focused regression and compiler contexts passed; integrated acceptance pending"
+  },
+  {
+    "baseline_id": "UTIL-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UTIL-003",
+    "priority": "medium",
+    "related_fix_group": "FIX-037",
+    "status": "Related working-copy patch; focused regression and compiler contexts passed; integrated acceptance pending"
+  },
+  {
+    "baseline_id": "NET-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "NET-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "NET-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "NET-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "NET-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "NET-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-004",
+    "priority": "high",
+    "related_fix_group": "FIX-050",
+    "status": "Related working-copy patch; isolated file tests and full build/link passed; actual package and integration pending"
+  },
+  {
+    "baseline_id": "RES-005",
+    "priority": "medium",
+    "related_fix_group": "FIX-051",
+    "status": "Related working-copy patch; isolated file tests and full build/link passed; actual package and integration pending"
+  },
+  {
+    "baseline_id": "PORT-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "CON-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ARCH-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ECON-001",
+    "priority": "high",
+    "related_fix_group": "FIX-032",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "ECON-002",
+    "priority": "high",
+    "related_fix_group": "FIX-033",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "ECON-003",
+    "priority": "high",
+    "related_fix_group": "FIX-033",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "ECON-004",
+    "priority": "high",
+    "related_fix_group": "FIX-033",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "ECON-005",
+    "priority": "high",
+    "related_fix_group": "FIX-034",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "AUTH-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PROG-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PROG-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-007",
+    "priority": "high",
+    "related_fix_group": "FIX-040",
+    "status": "Related working-copy patch; focused regression and compiler contexts passed; integrated acceptance pending"
+  },
+  {
+    "baseline_id": "PARAM-001",
+    "priority": "high",
+    "related_fix_group": "FIX-009",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "PARAM-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARAM-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PROG-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PROG-004",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TIME-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "VITAL-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "VITAL-002",
+    "priority": "high",
+    "related_fix_group": "FIX-036",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "SKILL-001",
+    "priority": "high",
+    "related_fix_group": "FIX-039",
+    "status": "Related working-copy patch; focused regression and compiler contexts passed; integrated acceptance pending"
+  },
+  {
+    "baseline_id": "SKILL-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "BUFF-001",
+    "priority": "high",
+    "related_fix_group": "FIX-008",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "BUFF-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "BUFF-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "BUFF-004",
+    "priority": "high",
+    "related_fix_group": "FIX-004",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "BUFF-005",
+    "priority": "high",
+    "related_fix_group": "FIX-017",
+    "status": "Related working-copy patch; partial scope and runtime verification pending"
+  },
+  {
+    "baseline_id": "SKILL-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-003",
+    "priority": "high",
+    "related_fix_group": "FIX-024",
+    "status": "Related working-copy patch; review scope, full integration pending",
+    "related_fix_groups": [
+      "FIX-016",
+      "FIX-017",
+      "FIX-018",
+      "FIX-020",
+      "FIX-021",
+      "FIX-023"
+    ]
+  },
+  {
+    "baseline_id": "DB-004",
+    "priority": "high",
+    "related_fix_group": "FIX-025",
+    "status": "Related working-copy patch; review scope, full integration pending",
+    "related_fix_groups": [
+      "FIX-016",
+      "FIX-017",
+      "FIX-018",
+      "FIX-020",
+      "FIX-021",
+      "FIX-023"
+    ]
+  },
+  {
+    "baseline_id": "DB-005",
+    "priority": "high",
+    "related_fix_group": "FIX-026",
+    "status": "Related working-copy patch; review scope, full integration pending",
+    "related_fix_groups": [
+      "FIX-016",
+      "FIX-017",
+      "FIX-018",
+      "FIX-020",
+      "FIX-021",
+      "FIX-023"
+    ]
+  },
+  {
+    "baseline_id": "COMBAT-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-006",
+    "priority": "high",
+    "related_fix_group": "FIX-015",
+    "status": "Related working-copy patch; partial scope and runtime verification pending"
+  },
+  {
+    "baseline_id": "MEM-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-004",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-006",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COMBAT-007",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REVIVE-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SESSION-001",
+    "priority": "medium",
+    "related_fix_group": "FIX-042",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "SESSION-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SESSION-003",
+    "priority": "medium",
+    "related_fix_group": "FIX-043",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "DB-007",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-008",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DB-009",
+    "priority": "high",
+    "related_fix_group": "FIX-019",
+    "status": "Related working-copy patch; partial scope and runtime verification pending"
+  },
+  {
+    "baseline_id": "QUEST-001",
+    "priority": "high",
+    "related_fix_group": "FIX-010",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "QUEST-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "QUEST-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "QUEST-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "QUEST-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "QUEST-006",
+    "priority": "high",
+    "related_fix_group": "FIX-028",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "GUILD-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GUILD-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GUILD-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARTY-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARTY-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARTY-003",
+    "priority": "high",
+    "related_fix_group": "FIX-013",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "PARTY-004",
+    "priority": "high",
+    "related_fix_group": "FIX-003",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "PARTY-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARTY-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PARTY-007",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GUILD-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GUILD-005",
+    "priority": "high",
+    "related_fix_group": "FIX-041",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "GUILD-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "RES-008",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UI-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UI-002",
+    "priority": "medium",
+    "related_fix_group": "FIX-044",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "SCAN-001",
+    "priority": "high",
+    "related_fix_group": "FIX-014",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "SCAN-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCAN-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCAN-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCAN-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCAN-006",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SCRIPT-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UI-003",
+    "priority": "high",
+    "related_fix_group": "FIX-048",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "UI-004",
+    "priority": "high",
+    "related_fix_group": "FIX-045",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "UI-005",
+    "priority": "medium",
+    "related_fix_group": "FIX-046",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "UI-006",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GFX-001",
+    "priority": "high",
+    "related_fix_group": "FIX-047",
+    "status": "Related working-copy patch; isolated build/link passed; full integration pending"
+  },
+  {
+    "baseline_id": "GFX-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GFX-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "GFX-004",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-005",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-006",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-007",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "AUDIO-008",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "INPUT-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "INPUT-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "INPUT-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TASKBAR-001",
+    "priority": "high",
+    "related_fix_group": "FIX-007",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "TASKBAR-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TASKBAR-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TASKBAR-004",
+    "priority": "high",
+    "related_fix_group": "FIX-011",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "TASKBAR-005",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TASKBAR-006",
+    "priority": "high",
+    "related_fix_group": "FIX-004",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "TASKBAR-007",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SKILL-004",
+    "priority": "high",
+    "related_fix_group": "FIX-004",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "SKILL-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SKILL-006",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SKILL-007",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "TARGET-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REPAIR-001",
+    "priority": "high",
+    "related_fix_group": "FIX-001",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "REPAIR-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "UPGRADE-001",
+    "priority": "high",
+    "related_fix_group": "FIX-006",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "UPGRADE-002",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PIERCE-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PIERCE-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PIERCE-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "PIERCE-004",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "EQUIP-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SKILL-008",
+    "priority": "high",
+    "related_fix_group": "FIX-005",
+    "status": "related working-copy patch; review fix scope before closing"
+  },
+  {
+    "baseline_id": "SKILL-009",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ITEM-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ITEM-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ITEM-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ITEM-004",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "ITEM-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REGION-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REGION-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REGION-003",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REGION-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "REGION-005",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SET-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SET-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SOCIAL-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SOCIAL-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SOCIAL-003",
+    "priority": "high",
+    "related_fix_group": "FIX-031",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "SOCIAL-004",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SOCIAL-005",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SOCIAL-006",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DIALOG-001",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DIALOG-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "DIALOG-003",
+    "priority": "high",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COOL-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "COOL-002",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SHOP-001",
+    "priority": "medium",
+    "related_fix_group": null,
+    "status": "unresolved baseline observation; characterize before repair"
+  },
+  {
+    "baseline_id": "SHOP-002",
+    "priority": "medium",
+    "related_fix_group": "FIX-032",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "SHOP-003",
+    "priority": "high",
+    "related_fix_group": "FIX-032",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "SHOP-004",
+    "priority": "medium",
+    "related_fix_group": "FIX-032",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "VENDOR-001",
+    "priority": "high",
+    "related_fix_group": "FIX-034",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  },
+  {
+    "baseline_id": "VENDOR-002",
+    "priority": "high",
+    "related_fix_group": "FIX-034",
+    "status": "Related working-copy patch; review scope, full integration pending"
+  }
+]

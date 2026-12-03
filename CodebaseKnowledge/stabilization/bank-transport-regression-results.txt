@@ -1,0 +1,16 @@
+PASS accepted transport updates local PIN
+PASS existing outgoing field ordering preserved
+PASS immediate send failure preserves old PIN
+PASS wrong old PIN never sends
+PASS nonnumeric PIN denied
+PASS truncated PIN denied
+PASS null or empty request never allocates
+PASS allocation failure handled
+PASS oversize request freed once
+PASS invalid completion port frees request
+PASS successful enqueue transfers exact request ownership
+PASS invalid UI mode preserves window state
+PASS truncated UI mode preserves window state
+PASS success UI preserves existing transition
+PASS failure UI preserves existing transition
+TOTAL 15

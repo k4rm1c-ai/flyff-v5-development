@@ -1,0 +1,36 @@
+PASS quest completion at byte boundary
+PASS quest completion cannot wrap count
+PASS new quest at completed capacity rejected
+PASS missing quest property leaves active state
+PASS aliasing quest completion uses original identity
+PASS quest ID state and null guards
+PASS valid timed quest creation
+PASS repeat quest does not add completed record
+PASS binary quest valid byte-count layout
+PASS binary quest excess count rejected
+PASS binary quest short active row rejected
+PASS binary completed list truncation preserves both lists
+PASS empty quest archive clears counts
+PASS missing quest allocation rejected
+PASS messenger successful two-query commit
+PASS messenger first query failure preserves state
+PASS messenger direct fetch failure preserves state
+PASS messenger reverse query failure preserves state
+PASS messenger reverse fetch failure preserves state
+PASS messenger duplicate direct record
+PASS messenger duplicate reverse record
+PASS messenger invalid state
+PASS messenger self record
+PASS messenger reverse capacity
+PASS messenger sex byte narrowing
+PASS messenger empty results commit
+PASS optional SQL NULL compatibility
+PASS required SQL text still rejects NULL
+PASS optional SQL NULL capacity
+PASS optional normal text uses bounded read
+PASS fetch distinguishes clean exhaustion
+PASS fetch error clears clean exhaustion flag
+PASS fetch successful row
+PASS fetch truncated row is not clean exhaustion
+PASS fetch excessive column length
+TOTAL 35

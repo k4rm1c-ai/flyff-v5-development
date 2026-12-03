@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "id": "FIX-093",
+      "path": "Program/_Common/Project.cpp",
+      "paths": [
+        "Program/_Common/Project.cpp"
+      ],
+      "edits": 5,
+      "scope": "Reject scanner failures and missing opening/closing braces before publishing text resource data. Prevent unbounded loop on unexpected EOF. Preserve all shipped valid IDs/colors.",
+      "verification": "Actual extracted LoadText with scanner/script methods and fixture containers: baseline accepts malformed resource; corrected candidate passes 1237 shipped IDs/colors and 3 malformed input cases. 9/9 isolated Release Win32 build, x86 artifacts verified.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "55b92f1aafe0d7e1ec4284d726bf5d3da1d92f2a43d11ecf8a87a8f31bfe548b",
+      "after": "fe7ead9202e7189d2022bff239aa339ac8d1c1aa4f6a038bf176df99369d418a"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Integrated startup verification pending. No refactoring."
+}

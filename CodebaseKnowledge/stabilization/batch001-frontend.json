@@ -1,0 +1,67 @@
+{
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "project": "CoreServer",
+      "path": "Program/_Common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5018
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Mover.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5783
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5661
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5697
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5494
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/mover.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5847
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5570
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5587
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/party.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5523
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5872
+    }
+  ],
+  "method": "MSVC /Zs, rewritten include/source roots, 6 parallel workers, no game executable generated"
+}

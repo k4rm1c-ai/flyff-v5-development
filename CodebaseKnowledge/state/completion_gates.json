@@ -1,0 +1,357 @@
+[
+  {
+    "id": "GATE-01",
+    "description": "Project directory verified",
+    "status": "PASS",
+    "artifacts": [
+      "inventory/files.jsonl"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Canonical root and baseline"
+  },
+  {
+    "id": "GATE-02",
+    "description": "Workspace and repository boundaries",
+    "status": "PASS",
+    "artifacts": [
+      "inventory/repositories.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Sibling output; no repo metadata located"
+  },
+  {
+    "id": "GATE-03",
+    "description": "Accessible contents inventoried",
+    "status": "PASS",
+    "artifacts": [
+      "inventory/files.jsonl"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "All enumerated files and directories"
+  },
+  {
+    "id": "GATE-04",
+    "description": "Classified or unknown",
+    "status": "PASS",
+    "artifacts": [
+      "inventory/files.jsonl"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Extension/path classification only"
+  },
+  {
+    "id": "GATE-05",
+    "description": "Identity and lineage",
+    "status": "PARTIAL",
+    "artifacts": [
+      "intelligence/project_identity.md",
+      "verification/batch041-intelligence/bounded-provenance.json",
+      "verification/batch041-intelligence/OriginalClientComparison/named-resource-contract-comparison.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Exact original release provenance unavailable; verified baseline identity and original client comparison bound the known source family."
+  },
+  {
+    "id": "GATE-06",
+    "description": "Major technologies",
+    "status": "PASS",
+    "artifacts": [
+      "docs/02_BUILD.md"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Win32, MSVC, DirectX, ODBC, MCL, Miles, scripts and custom protocol"
+  },
+  {
+    "id": "GATE-07",
+    "description": "Development and build requirements",
+    "status": "PASS",
+    "artifacts": [
+      "indexes/projects.json",
+      "verification/batch041-intelligence/database-build-runtime-evidence.json",
+      "stabilization/isolated-build041-results.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Current Release Win32 build requirements demonstrated by 9 linked targets, deployed executable hashes and 18 regression suites. Other configurations are not certified."
+  },
+  {
+    "id": "GATE-08",
+    "description": "First-party indexing",
+    "status": "PARTIAL",
+    "artifacts": [
+      "indexes/symbols.json",
+      "verification/batch041-intelligence/current-source-delta-index.json",
+      "verification/batch041-intelligence/syntax-index-report.json",
+      "verification/batch041-intelligence/current-active-dependency-report.json",
+      "verification/batch041-intelligence/compiled-object-index-report.json",
+      "verification/batch041-intelligence/PdbIndex/report.json",
+      "verification/batch041-intelligence/PdbIndex/project-source-linkage.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "1170 grammar-indexed files, 540 compiler contexts and 540 compiled objects; 9 matched PDBs with 14978 linked project function records. Full semantic binding and parser coverage incomplete."
+  },
+  {
+    "id": "GATE-09",
+    "description": "Major components",
+    "status": "PASS",
+    "artifacts": [
+      "inventory/components.jsonl"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "8 application overviews and utility; varying depth"
+  },
+  {
+    "id": "GATE-10",
+    "description": "Subsystems and features",
+    "status": "PARTIAL",
+    "artifacts": [
+      "inventory/features.jsonl",
+      "docs/21_DATABASE_RESOURCE_UI.md",
+      "verification/batch041-intelligence/item-catalog.json",
+      "verification/batch041-intelligence/gm-command-catalog.json",
+      "verification/batch041-intelligence/functional-gap-register.json",
+      "verification/batch041-intelligence/OriginalClientComparison/named-resource-contract-comparison.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "2992 active item rows and 101 command handlers cataloged; known buff, pet and collection gaps retain individual acceptance criteria. Per-item and per-command behavior remains incomplete."
+  },
+  {
+    "id": "GATE-11",
+    "description": "Dependency relationships",
+    "status": "PARTIAL",
+    "artifacts": [
+      "relationships/edges.jsonl",
+      "relationships/compiler_include_pairs.jsonl",
+      "indexes/compiler-includes-expanded-summary.json",
+      "verification/compiler-includes-expanded-validation.json",
+      "verification/batch041-intelligence/preprocessing-mfc.json",
+      "verification/batch041-intelligence/current-active-dependency-report.json",
+      "verification/batch041-intelligence/compiled-object-index-report.json",
+      "verification/batch041-intelligence/compiled-function-reference-report.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "66024 observed transitive dependency pairs, 3714 unique object dependency pairs and 65476 function-reference candidates. Full semantic and dynamic call resolution remains incomplete."
+  },
+  {
+    "id": "GATE-12",
+    "description": "Architecture recovery",
+    "status": "PARTIAL",
+    "artifacts": [
+      "docs/01_ARCHITECTURE.md",
+      "verification/batch041-intelligence/database-build-runtime-evidence.json",
+      "verification/batch041-intelligence/functional-gap-register.json",
+      "verification/batch041-intelligence/current-architecture-map.json",
+      "verification/batch041-intelligence/PdbIndex/project-source-linkage.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "9 build targets, 8 runtime processes, 33 module participation rows, 12 listeners and 14 compatibility contracts mapped. Complete ownership and dynamic architecture views remain open."
+  },
+  {
+    "id": "GATE-13",
+    "description": "Execution flows",
+    "status": "PARTIAL",
+    "artifacts": [
+      "relationships/execution_flows.jsonl",
+      "verification/batch041-intelligence/functional-gap-register.json",
+      "verification/batch041-intelligence/current-architecture-map.json",
+      "verification/batch041-intelligence/current-domain-flow-evidence-index.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "54 execution flows and 53 data flows have current evidence anchors. Real runtime sequencing and all conditional behavior are not certified."
+  },
+  {
+    "id": "GATE-14",
+    "description": "Dataflow and state",
+    "status": "PARTIAL",
+    "artifacts": [
+      "relationships/data_flows.jsonl",
+      "verification/batch041-intelligence/database-build-runtime-evidence.json",
+      "verification/batch041-intelligence/database-object-relationship-map.json",
+      "verification/batch041-intelligence/sql-optional-feature-reconciliation.json",
+      "verification/batch041-intelligence/current-architecture-map.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "234 database objects indexed; 17 historical SQL identifiers present and 6 absent names classified as inactive or optional disabled. Full transaction and ownership behavior remains unverified."
+  },
+  {
+    "id": "GATE-15",
+    "description": "Domain rules and formulas",
+    "status": "PARTIAL",
+    "artifacts": [
+      "inventory/domain_rules.jsonl",
+      "inventory/formulas.jsonl",
+      "verification/batch041-intelligence/current-domain-flow-evidence-index.json",
+      "verification/batch041-intelligence/current-architecture-map.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "101 domain rules and 60 formulas have historical inventories; 766 references reconciled. Skill lookup characterization and equipment math evidence available. Full domain behavioral coverage remains incomplete."
+  },
+  {
+    "id": "GATE-16",
+    "description": "Specialized technical intelligence",
+    "status": "PARTIAL",
+    "artifacts": [
+      "indexes/specialized-index-summary.json",
+      "indexes/database-resource-expansion.json",
+      "inventory/ui_applet_sites.jsonl",
+      "inventory/ui_event_sites.jsonl",
+      "verification/batch041-intelligence/database-build-runtime-evidence.json",
+      "verification/batch041-intelligence/item-catalog.json",
+      "verification/batch041-intelligence/gm-command-catalog.json",
+      "verification/batch041-intelligence/resource-asset-relationships.json",
+      "verification/batch041-intelligence/resource-json-roundtrip-characterization.json",
+      "verification/batch041-intelligence/OriginalClientComparison/asset-recovery-final.json",
+      "verification/batch041-intelligence/sql-optional-feature-reconciliation.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "211 original archives and 14370 entries indexed, 3 missing original assets restored, 5 historical missing textures unrecovered, 4 JSON physical resource round trips verified. Actual loader semantics, rendering and individual feature verification remain incomplete."
+  },
+  {
+    "id": "GATE-17",
+    "description": "Historical evidence",
+    "status": "PARTIAL",
+    "artifacts": [
+      "inventory/implementation_variants.jsonl",
+      "verification/batch041-intelligence/current-source-delta-index.json",
+      "verification/batch041-intelligence/bounded-provenance.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Original release commit history unavailable; modern ledger and hash-bounded baseline remain separate from historical lineage."
+  },
+  {
+    "id": "GATE-18",
+    "description": "Compatibility contracts",
+    "status": "PASS",
+    "artifacts": [
+      "indexes/contracts.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "14 source-informed contracts, runtime characterization required"
+  },
+  {
+    "id": "GATE-19",
+    "description": "Evidence linkage",
+    "status": "PARTIAL",
+    "artifacts": [
+      "evidence/evidence.jsonl",
+      "verification/batch041-intelligence/current-source-delta-index.json",
+      "verification/batch041-intelligence/current-evidence-range-report.json",
+      "verification/batch041-intelligence/changed-evidence-triage.json",
+      "verification/batch041-intelligence/PdbIndex/project-source-linkage.json",
+      "verification/batch041-intelligence/intelligence-evidence-reconciliation-final.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "44827 historical evidence records reconciled; 94 changed ranges relocated and linked to tracked file-level fixes, 93 emitted function overlaps and 1 declaration anchor. 4872 historical unlocated records and semantic claim review remain open."
+  },
+  {
+    "id": "GATE-20",
+    "description": "Unknown and inaccessible areas",
+    "status": "PASS",
+    "artifacts": [
+      "state/blockers.jsonl"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Known significant gaps recorded"
+  },
+  {
+    "id": "GATE-21",
+    "description": "Coverage",
+    "status": "PASS",
+    "artifacts": [
+      "state/coverage.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Explicit denominators or unknown"
+  },
+  {
+    "id": "GATE-22",
+    "description": "Structural validation",
+    "status": "PASS",
+    "artifacts": [
+      "verification/final-validation.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "All generated JSON/JSONL parsed; checked IDs, paths, hashes and graph endpoints. Full semantic verification not implied."
+  },
+  {
+    "id": "GATE-23",
+    "description": "Semantic verification",
+    "status": "PARTIAL",
+    "artifacts": [
+      "verification/semantic_verification.md",
+      "verification/audio-input-marker-results.json",
+      "verification/equipment-skill-marker-results.json",
+      "verification/parser-device-marker-results.json",
+      "verification/regional-item-marker-results.json",
+      "verification/shop-marker-results.json",
+      "verification/social-cooldown-marker-results.json",
+      "verification/taskbar-skill-marker-results.json",
+      "verification/batch041-intelligence/database-build-runtime-evidence.json",
+      "verification/batch041-intelligence/functional-gap-register.json",
+      "verification/batch041-intelligence/PdbIndex/report.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Nine executable/PDB pairs verified, prior nine full builds and 18 regression suites retained. Actual latest live reentry, reported gameplay defects and exceptional recovery acceptance remain incomplete."
+  },
+  {
+    "id": "GATE-24",
+    "description": "Project integrity",
+    "status": "PASS",
+    "artifacts": [
+      "verification/final-validation.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Per-file and aggregate hash equality; no added/removed/changed source files or detected generated binaries."
+  },
+  {
+    "id": "GATE-25",
+    "description": "Persistent index",
+    "status": "PASS",
+    "artifacts": [
+      "INDEX.md"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Navigation index and retrieval examples saved."
+  },
+  {
+    "id": "GATE-26",
+    "description": "Retrieval verified",
+    "status": "PASS",
+    "artifacts": [
+      "verification/query-smoke-results.json",
+      "verification/audio-input-retrieval-results.json",
+      "verification/compiler-parser-retrieval-results.json",
+      "verification/equipment-skill-retrieval-results.json",
+      "verification/expanded-retrieval-results.json",
+      "verification/regional-item-retrieval-results.json",
+      "verification/shop-retrieval-results.json",
+      "verification/social-cooldown-retrieval-results.json",
+      "verification/taskbar-skill-retrieval-results.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "12 baseline smoke tests plus 36/36 checks in expanded retrieval-results datasets; not exhaustive CLI testing."
+  },
+  {
+    "id": "GATE-27",
+    "description": "Agent handoff",
+    "status": "PASS",
+    "artifacts": [
+      "HANDOFF.md"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "Handoff, task ledger, scope and outstanding investigations saved."
+  },
+  {
+    "id": "GATE-28",
+    "description": "Remaining tasks reconciled",
+    "status": "PARTIAL",
+    "artifacts": [
+      "state/tasks.jsonl",
+      "verification/batch041-intelligence/functional-gap-register.json",
+      "verification/batch041-intelligence/gap-reconciliation-041.json",
+      "verification/batch041-intelligence/current-blocker-disposition.json",
+      "verification/batch041-intelligence/intelligence-evidence-reconciliation-final.json"
+    ],
+    "verification_method": "source/index/diagnostic evidence as applicable",
+    "limitations": "All original partial gates have refreshed evidence and explicit dispositions. Three original missing-input/scope blockers resolved; analysis coverage remains partial and historical provenance external. No gate relaxation."
+  }
+]

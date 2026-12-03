@@ -1,0 +1,49 @@
+{
+  "batch": "010",
+  "changes": [
+    {
+      "id": "FIX-037",
+      "path": "Program/_Common/xUtil.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-038",
+      "path": "Program/_Common/xUtil.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-039",
+      "path": "Program/_Common/MoverParam.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-040",
+      "path": "Program/_Common/Project.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/xUtil.cpp",
+      "before": "5f5f0117763aa18dc9d062705d51ab4702db32978e5998506c6240008f993893",
+      "after": "518980a99cf18c8e3ebba0672f7bd58d463dd3b84fe3dbeeb26dc78b0215b990",
+      "bytes": 8489
+    },
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "c318bd05847d048701cca60f0fe23af006236c3bbe6c2dd5d813185adbb4fae7",
+      "after": "3bde0bbcc09a3e7a338e446d9bbf3093e6e857d8e07e11db6e0dca7b9fe5237d",
+      "bytes": 108568
+    },
+    {
+      "path": "Program/_Common/Project.cpp",
+      "before": "fd8f379b195cb670134d5c7ceb7cc1f9a0c0150a6086b861622b4bde1e9e9221",
+      "after": "4928e5c35783ba54a002ad4789b8a1d949aa438a8e66daafe5054907821d182f",
+      "bytes": 144661
+    }
+  ]
+}

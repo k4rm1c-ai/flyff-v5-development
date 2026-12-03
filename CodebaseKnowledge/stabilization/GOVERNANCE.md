@@ -1,0 +1,23 @@
+# Stabilization governance
+## Authorization and boundaries
+The user authorized proceeding through bug fixing and stabilization without intermediate approval gates, and allowed parallel workers. The baseline ../Source stays read-only; all implementation changes go to ../StabilizationSource. CodebaseKnowledge preserves baseline-index evidence and stores working-copy change records under stabilization/. The historical intelligence gates remain independent of engineering readiness.
+## Engineering rules
+Use the active diagnostic Release Win32 build context. Preserve wire identifiers, field widths/order, valid serialized bytes, resource identifiers and established classic gameplay formulas unless a separate evidence-backed correction is required. Retain existing security and persistence repairs. Do not assume historical names or inactive branches prove deployment behavior. Use bounded edits with pre/post hashes and explicit fix IDs; preserve legacy encoding. Do not overwrite the source baseline, deploy, start the game or server, connect to production SQL, modify player data, install dependencies or publish credentials. Isolated executable regression harnesses are permitted and their generated binaries are removed after recording outputs.
+## Worker coordination
+Parallelize read-only verification (currently up to sixteen compiler processes). One coordinator owns source edits; batch manifests chain file hashes, and the next patch verifies the current hash before writing. Do not concurrently modify the same source file. Resolve ambiguous text anchors by reading the active implementation, not broad replacements.
+## Acceptance criteria
+A candidate is not release-ready solely because it compiles. For each fix: identify the original finding and source context; state intended compatibility behavior; verify affected translation units; exercise focused positive and boundary cases when feasible; record remaining failure paths; compare all original and working file hashes. A fix with compile checks only is provisional. Integrated tests need isolated runtime resources, test SQL/schema and a validated build/link procedure. Preserve original finding register as baseline evidence; use fix-ledger.json for working-copy status.
+## Current work
+Batches 001 through 010 have been implemented and checked at their recorded verification levels. The ledger and integrity report are authoritative for measured outcomes. Do not merge or deploy automatically. Continue through additional evidence-backed fixes, characterization and isolated integration readiness without requesting checkpoint approval. Revisit missing contracts rather than guessing gameplay intent or changing SQL blindly.
+
+## Stop boundary: before refactoring
+The user requests maximum practical worker parallelism and continuous stabilization without checkpoint approvals. Continue focused evidence-backed repairs and verification; do not initiate refactoring. A blocker or execution limit is not a declaration of readiness. Preserve immutable baseline, do not deploy, and distinguish static/isolated results from integrated release acceptance.
+
+## Deployment before refactoring (2026-12-01)
+The latest user instruction supersedes earlier blanket no-deployment language only after verified release readiness. Continue without checkpoint approval; maximum practical workers. Complete stabilization and integrated validation, then deploy the verified release and perform post-deployment verification before stopping at the refactoring boundary. Deployment conditional on established target, validated runtime resources and SQL contract, tested backups/rollback, and passing integrated acceptance. No production mutation before readiness.
+An approval-free workflow does not waive technical acceptance criteria. Preserve the immutable baseline and keep the deployable stabilized snapshot, build hashes, deployment manifest and rollback assets. Do not infer a deployment destination or SQL credentials. Integrated testing must use an isolated environment until release readiness is established. Stop before refactoring after successful deployment and post-deployment verification; if essential inputs are missing, record the blocker rather than declaring readiness.
+
+
+## Incremental staging deployment
+
+User approved persistent local staging deployments of verified components. Batch026 executables installed in StabilizationRuntime025, 9/9 SHA256 verified; batch025 binaries and previous manifest retained. S8 correction remains applied to FLYFFV5DEV only, verified 100 columns; prior procedure and checksum backup retained. Native client authentication, creation and character list persistence passed. World entry pending retest; not production-ready. No refactoring.

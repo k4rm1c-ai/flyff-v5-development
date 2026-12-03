@@ -1,0 +1,28 @@
+PASS skill legacy format and DWORD sentinel
+PASS skill invalid boolean preserves state
+PASS skill excess records
+PASS skill truncated row
+PASS skill numeric overflow
+PASS skill empty list retains defaults
+PASS quest migration and duplicate ordering
+PASS quest packed field layout
+PASS completed quest count 255 valid
+PASS completed quest byte overflow rejected
+PASS migration cannot overflow completed count
+PASS already completed migration does not duplicate
+PASS quest bitfield narrowing rejected
+PASS quest id narrowing rejected
+PASS quest truncated record rejected
+PASS active quest allocated capacity respected
+PASS completed list missing terminator
+PASS unallocated quest storage rejected
+PASS special mode variable width records
+PASS empty writer field accepted
+PASS legacy NULL text accepted
+PASS missing mode extra rejected
+PASS mode byte overflow rejected
+PASS mode count overflow rejected
+PASS action record exact terminal numeric
+PASS action trailing field rejected
+PASS action missing flags rejected
+TOTAL 27

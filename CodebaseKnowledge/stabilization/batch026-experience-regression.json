@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "capacity": 200,
+      "compile_exit": 0,
+      "test_exit": 1,
+      "output": "capacity=200 accepted=0 token_error=0 position=7710\n"
+    },
+    {
+      "capacity": 201,
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "capacity=201 accepted=1 token_error=0 position=7747\nPASS: actual 201-row experience block and final 64-bit values\n"
+    }
+  ],
+  "resource_sha256": "c7ef6440bbe83216933bb6efbc24b2a859d24f814f0d067af4b5f194fdebad5d",
+  "before": "2f3e46c72b035f52234e1af4c6aed505c607a9bc9e7ce1f18d5c4ab81d3f5eea",
+  "candidate": "bc57cb4f90d87b04e246a14c45a5ec8fc712c8c371ddb3085d3f4b9e5456d105",
+  "scope": "Actual extracted scanner numeric methods and first production experience-table block; CScript macro lookup not exercised.",
+  "oversize_boundary": {
+    "rows": 202,
+    "exit_code": 1,
+    "output": "capacity=201 accepted=0 token_error=0 position=7748\n"
+  }
+}

@@ -1,0 +1,16 @@
+PASS valid PIN retains leading zero and SQL format
+PASS DB failure frees once and omits PIN in log
+PASS short PIN denied
+PASS long PIN denied
+PASS non-numeric PIN denied
+PASS quote in PIN denied
+PASS empty PIN denied
+PASS zero player ID denied
+PASS oversize name denied
+PASS trailing data denied
+PASS all truncated frame prefixes denied
+PASS null PIN denied
+PASS truncated SQL text clears output
+PASS exact capacity SQL text
+PASS append overflow clears output
+TOTAL 15

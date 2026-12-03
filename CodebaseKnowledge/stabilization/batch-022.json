@@ -1,0 +1,62 @@
+{
+  "changes": [
+    {
+      "id": "FIX-078",
+      "path": "Program/WorldServer/DPDatabaseClient.h",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-078",
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-078",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-079",
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-080",
+      "path": "Program/Neuz/DPClient.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/WorldServer/DPDatabaseClient.h",
+      "before": "c626a76626e9770ef848e81d3829c1e2ec0a7f5b5bb5ac9892e380d847846fe8",
+      "after": "1db31958356376a299ed467a1bf9bac38ef3f934a0d180c106045cf0a55d1022"
+    },
+    {
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "before": "c020217e1ac749454287b2513341b038a2729a3f3d6fd9c2185ca37a79b092af",
+      "after": "f5ef706ba172fa4d27fcc5ac4b13be1bc74ed8142f607fe32b9e52c6999554cf"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "4b40565d1a41a981859357f1fc33bc2e8820949389ef239ae1a3281a49cc5f81",
+      "after": "43d4baab3fd7de01eaee03139003099d5d963b1e8300baef7fc4e961ac9c80c9"
+    },
+    {
+      "path": "Program/DatabaseServer/DPDatabaseSrvr.cpp",
+      "before": "7e63e8d363305bf918f5df8492f25eba3add8e2acfb8fdfc23e3b3e133d1d4c0",
+      "after": "7db253659f4aee73bebdd7ca8c472eb8da408dc8fd24e57b02e48d0405c55be3"
+    },
+    {
+      "path": "Program/Neuz/DPClient.cpp",
+      "before": "48cd4c1891ce8e97ac9819db4dfc246f049fb04b3abda47097941f4b4146afba",
+      "after": "4456fca20bcbb49428c0a66e8d745e0ce583d658714b2fa9cb7bddd6f4c62d12"
+    }
+  ],
+  "limitations": "Preserve existing wire layout and mode values. Immediate send failure leaves old PIN and uses existing failure UI, which may display incorrect-password wording. Successful send remains optimistic, not durable SQL confirmation. Database queue failure frees request but cannot notify world without a response protocol. No actual distributed or SQL integration."
+}

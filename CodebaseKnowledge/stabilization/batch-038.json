@@ -1,0 +1,65 @@
+{
+  "changes": [
+    {
+      "id": "FIX-107",
+      "path": "Program/_Common/MoverAttack.cpp",
+      "paths": [
+        "Program/_Common/MoverAttack.cpp"
+      ],
+      "scope": "Validate combat participants, world ownership and action state.",
+      "verification": "34 native assertions; ordinary classification preserved; friendly skill validation and damage authority remain separate. Full 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation037/FinalAcceptance/CombatWorld038/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-108",
+      "path": "Program/_AIInterface/aihuman.cpp",
+      "paths": [
+        "Program/_AIInterface/aihuman.cpp"
+      ],
+      "scope": "Validate ground pickup actor and object ownership under existing lock.",
+      "verification": "209 native guard/fixture assertions, 100 synchronized mocked transfer races; complete arrival and persistence not tested. Full 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation037/FinalAcceptance/Pickup038/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-109",
+      "path": "Program/_AIInterface/aihuman.cpp",
+      "paths": [
+        "Program/_AIInterface/aihuman.cpp"
+      ],
+      "scope": "Bound party loot recipient iteration and require same-world membership.",
+      "verification": "12 native recipient-selection assertions across both supported party capacities; full distribution and persistence pending. Full 9/9 build and 18/18 regression suites; development deployment pending.",
+      "evidence": "StabilizationValidation037/FinalAcceptance/PartyPickup038/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/MoverAttack.cpp",
+      "before": "e05fbec8939d157f67a859f13a859ce347035ab46b0620baa033c5c12a55842e",
+      "after": "9223f8a851ae16640906fd8394cc71ff90615a3c765e7f18c95c35da2c2dfce0"
+    },
+    {
+      "path": "Program/_AIInterface/aihuman.cpp",
+      "before": "21438c609c757fc8f0dad2b67cbb57077316f9cb432284a5354c0b8f6c70c789",
+      "after": "9d55f0b5274beacb4c668c8f9e85c6d16bb996ff90f2ec9361f20a4af1a0c458"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Native source-extracted guard and selection tests, with mock transfer; full build and regression verified. Live and comprehensive security acceptance pending."
+}

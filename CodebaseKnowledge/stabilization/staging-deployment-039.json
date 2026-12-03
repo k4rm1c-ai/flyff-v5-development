@@ -1,0 +1,112 @@
+﻿{
+    "snapshot":  "039",
+    "scope":  "Official local development deployment",
+    "executables":  9,
+    "resources":  2,
+    "previous_executables_verified":  9,
+    "gracefully_closed":  [
+                              "Neuz",
+                              "WorldServer",
+                              "LoginServer",
+                              "CacheServer",
+                              "CoreServer",
+                              "DatabaseServer",
+                              "Certifier",
+                              "AccountServer"
+                          ],
+    "runtime":  [
+                    {
+                        "name":  "AccountServer",
+                        "pid":  19952,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      12001,
+                                      12000
+                                  ]
+                    },
+                    {
+                        "name":  "Certifier",
+                        "pid":  28788,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      23000
+                                  ]
+                    },
+                    {
+                        "name":  "DatabaseServer",
+                        "pid":  6292,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      7200,
+                                      7100,
+                                      7000
+                                  ]
+                    },
+                    {
+                        "name":  "CoreServer",
+                        "pid":  5620,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      4002,
+                                      4001,
+                                      4000
+                                  ]
+                    },
+                    {
+                        "name":  "CacheServer",
+                        "pid":  17536,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      5400
+                                  ]
+                    },
+                    {
+                        "name":  "LoginServer",
+                        "pid":  11444,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      28000
+                                  ]
+                    },
+                    {
+                        "name":  "WorldServer",
+                        "pid":  18424,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+                                      2101
+                                  ]
+                    },
+                    {
+                        "name":  "Neuz",
+                        "pid":  23884,
+                        "ready":  true,
+                        "responding":  true,
+                        "ports":  [
+
+                                  ]
+                    }
+                ],
+    "startup_log_deltas":  [
+                               {
+                                   "file":  "Client\\eh.log",
+                                   "delta":  ""
+                               },
+                               {
+                                   "file":  "Server\\eh.log",
+                                   "delta":  ""
+                               }
+                           ],
+    "world_entry_retest_pending":  true,
+    "release_ready":  false,
+    "sql_index_verified":  true,
+    "backup_count":  4,
+    "character_snapshot_preserved":  true,
+    "deployed_at":  "2026-12-01T19:31:02.6458924+08:00"
+}

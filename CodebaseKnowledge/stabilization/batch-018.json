@@ -1,0 +1,41 @@
+{
+  "changes": [
+    {
+      "id": "FIX-069",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 5,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-070",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 7,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-071",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-071",
+      "path": "Program/_Database/CharacterQueryText.h",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "abbb8454c22ce7448b11737f5e04985467f967f7b40e6e095499404b62457fea",
+      "after": "3b6eb357153b8c8a73aa1afede15b8c6ddca4e52c50677014c29497447962f11"
+    },
+    {
+      "path": "Program/_Database/CharacterQueryText.h",
+      "before": "7042d95e6db7205e53e5a20d9d429de5ec5a5f92b0a6f2e70655d5eb6f0e9429",
+      "after": "c435b2d20c182baf03a500c29f9472f81871a2814ca2bd0d42eaeb5290e7c257"
+    }
+  ],
+  "limitations": "Bound selected active DB request fields, respect query formatting failure, reject invalid PIN and remove two credential-bearing logs. No stored procedure changes, save/delete barrier, bank acknowledgement protocol, or live SQL validation. Other SQL construction paths still require review."
+}

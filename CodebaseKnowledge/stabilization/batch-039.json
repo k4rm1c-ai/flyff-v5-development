@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "id": "FIX-110",
+      "path": "Program/_Common/MoverParam.cpp",
+      "paths": [
+        "Program/_Common/MoverParam.cpp"
+      ],
+      "scope": "Guard equipment durability multiplier against invalid records and arithmetic overflow; retain tested normal durability tiers and legacy new-item sentinel.",
+      "verification": "2218 native assertions in two configurations; resource review found positive numeric endurance for 2107 equipment records plus bare-hand fallback. 9/9 full build; 18/18 cumulative regression suites. Separate unchanged combat math tables passed 11445 assertions in three configurations. Live combat acceptance pending.",
+      "evidence": "StabilizationValidation038/FinalAcceptance/EquipmentMath039/report.json",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/MoverParam.cpp",
+      "before": "3bde0bbcc09a3e7a338e446d9bbf3093e6e857d8e07e11db6e0dca7b9fe5237d",
+      "after": "e72355cab59e5657e7295c63e7215ee5363d4fbbb3af5bd1e4d6d399dfd212c3"
+    }
+  ],
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "Native calculation fixtures; full build and regression verified. Live and comprehensive security acceptance pending."
+}

@@ -1,0 +1,62 @@
+{
+  "changes": [
+    {
+      "id": "FIX-065",
+      "path": "Program/_Common/World.cpp",
+      "edits": 5,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-066",
+      "path": "Program/_Common/Ctrl.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-067",
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-067",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-068",
+      "path": "Program/WorldServer/User.cpp",
+      "edits": 1,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "454326848a3d62f24b7ac4373ac6cc0809db7ac7418720085d685ada1e8ae0fe",
+      "after": "a456c8e3eb94a4c76a97934263046a4e7aa2ccadffbb6526234ee7fb447c7909"
+    },
+    {
+      "path": "Program/_Common/Ctrl.cpp",
+      "before": "b987f96fc15415a257339af895249916a26900a1fda506a99be7c7a420f2bbc9",
+      "after": "c18826b02594f4a709f35475ac80d419f4f9eb2a8a5f9704a3d7a2d2088494ba"
+    },
+    {
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "before": "bbb10e0740f3bde4413a20e18f8a3524ce81a8618639ec86071a9c7317e9f684",
+      "after": "c020217e1ac749454287b2513341b038a2729a3f3d6fd9c2185ca37a79b092af"
+    },
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "1d3f19bb9b2a42401911afd60da5e45af7d8cddb34a511dcd37927a7b2692fc4",
+      "after": "4b40565d1a41a981859357f1fc33bc2e8820949389ef239ae1a3281a49cc5f81"
+    },
+    {
+      "path": "Program/WorldServer/User.cpp",
+      "before": "4c874147237b58c5206c872acd31e639c24fb319dee9fb3482cdb59ede13e14c",
+      "after": "054c08f7cf4a04082be627ad149a2ea72f6970b2100dea3d2d0ab40170169415"
+    }
+  ],
+  "limitations": "Deferred add failures retain bounded queue ownership for retry or cancellation; permanent invalid entries can occupy slots and require a later failure policy. Immediate admission failure cleanup only; actual cache handshake, login side effects before admission, full malformed snapshot rollback and global registry concurrency not verified."
+}

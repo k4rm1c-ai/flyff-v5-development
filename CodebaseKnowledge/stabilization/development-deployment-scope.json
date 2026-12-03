@@ -1,0 +1,9 @@
+{
+  "approved_by_user": true,
+  "approved_on": "2026-12-01",
+  "deployment_kind": "official local development deployment",
+  "runtime_root": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationRuntime025",
+  "sql_instance": "FLYFFV5DEV",
+  "public_production_required_before_refactoring": false,
+  "remaining_gate": "exceptional failure and concurrency coverage; deploy and verify any resulting fixes before refactoring"
+}

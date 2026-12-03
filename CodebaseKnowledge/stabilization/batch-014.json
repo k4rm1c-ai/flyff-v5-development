@@ -1,0 +1,47 @@
+{
+  "changes": [
+    {
+      "id": "FIX-055",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 15,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-056",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-057",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-057",
+      "path": "Program/_Common/scriptdialog.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-058",
+      "path": "Program/_Common/Script.cpp",
+      "edits": 2,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/Script.cpp",
+      "before": "130898b1792608fc0d808683e0e75b8dcd55cb884f5d31ff8b942112cfd8eb99",
+      "after": "57a2c7c0da75ee83548cd2758795a38164f82a9b6fe39f5cd586a05b1d1ab597"
+    },
+    {
+      "path": "Program/_Common/scriptdialog.cpp",
+      "before": "033274d96be6c078fd376a14858a453d4b421abfda8855e46aaec5169848f0a0",
+      "after": "3cf70d0d6cc93ebdeb3611faf27676de14cea3bbe69526a87b89511dc57fdec2"
+    }
+  ],
+  "limitations": "Selected interpreter boundaries only. General SntxErr still logs, PreScan global include/enum and scanner token bounds remain open. Failure return does not roll back script effects. Actual resource script compatibility unverified."
+}

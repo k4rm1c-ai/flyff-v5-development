@@ -1,0 +1,15 @@
+{
+  "scope": "Actual SQL record after native-client sword re-equip; authoritative slot mapping and serialized records",
+  "equipment_slot": 52,
+  "item_index": 3,
+  "item_id": 20,
+  "item_serial": 4000007,
+  "all_4_records_identical_to_original": true,
+  "forward_reverse_mapping_identical_to_original": true,
+  "mapping_consistency": true,
+  "legacy_weapon_option_value": 0,
+  "equipment_save_roundtrip_verified": true,
+  "unequipped_intermediate_sql_state_verified": false,
+  "reconnect_verified": false,
+  "limitation": "Intermediate SQL samples had the same equipped mapping; no proof of persisted unequipped state. Earlier interpretation of m_adwEquipment=0 as unequipped was incorrect. RedoEquip stores GetAttrOption for weapons under __11_MONTH_JOB_PRO."
+}

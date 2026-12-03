@@ -1,0 +1,5 @@
+# Ownership, concurrency and dependencies
+CMover owns action mover, NPC properties and shop inventories; CItem owns item base; CItemContainer owns item/index arrays. CWorld manages deferred registration and deletion (World.cpp:458,535,1613,1783). Non-owning target and trade pointers require coordinated lifetime. Do not mechanically replace raw pointers.
+World::_delete lock order project -> world -> replacement -> spatial link; _replace uses project -> user manager -> replacement -> spatial link. Targeted 7-file textual scan found 20 candidate ordering pairs, no direct reverse pair. RAII, indirect calls, aliasing and branches unresolved: no deadlock-freedom claim.
+World.h declares add 10240, delete 4096, replace 1024, spatial link 4096, dynamic objects 81920. Capacities are not player counts. Bounds checks identified in defects.json.
+Prior global reference counts: prj 3526, g_WndMng 1860, g_pPlayer 1599, g_UserMng 594, g_DPlay 400, g_GuildMng 375, g_PartyMng 318, g_DbManager 292, g_WorldMng 269. Textual counts include declarations and inactive code. Separate responsibilities incrementally.

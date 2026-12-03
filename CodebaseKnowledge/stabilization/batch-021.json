@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "id": "FIX-077",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 3,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "3b6eb357153b8c8a73aa1afede15b8c6ddca4e52c50677014c29497447962f11",
+      "after": "deb307a7ca06f0653670ba368dc892f7bb40ae23063dce67725fb3f57c3a34b4"
+    }
+  ],
+  "limitations": "Conservative global idle-only deletion barrier, because bank jobs can write siblings. Busy requests fail with existing retry error instead of waiting. Holds cache ownership lock during D1 SQL and retirement; database latency can stall cache activity. Actual SQL procedure transactional behavior and ambiguous commit/failure results unverified. No live database test."
+}

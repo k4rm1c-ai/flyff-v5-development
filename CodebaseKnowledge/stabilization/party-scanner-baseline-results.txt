@@ -1,0 +1,4 @@
+PASS party valid wire round trip
+PASS scanner narrow file
+PASS scanner UTF16 to ACP
+TOTAL 3

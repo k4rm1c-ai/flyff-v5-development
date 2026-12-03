@@ -1,0 +1,224 @@
+{
+  "source_inventory": {
+    "numerator": 1444,
+    "denominator": 1444,
+    "method": "enumerated files; integrity manifest"
+  },
+  "classification": {
+    "numerator": 1444,
+    "denominator": 1444,
+    "method": "file extension/path classification; purpose not exhaustive"
+  },
+  "textual_source_scan": {
+    "numerator": 1029,
+    "denominator": 1029,
+    "method": "structural lexical scan; not full symbol coverage"
+  },
+  "frontend": {
+    "numerator": 540,
+    "denominator": 540,
+    "method": "Release Win32 project-specific entries; ResourceTool retry with project directory include"
+  },
+  "entry_macro_probes": {
+    "numerator": 8,
+    "denominator": 8
+  },
+  "entry_include_probes": {
+    "numerator": 9,
+    "denominator": 9
+  },
+  "primary_component_overviews": {
+    "numerator": 8,
+    "denominator": 8,
+    "method": "application overview, not full behavior"
+  },
+  "packet_registration_locations": {
+    "numerator": 519,
+    "denominator": 519,
+    "method": "candidate locations, not all active handlers"
+  },
+  "evidence_structural_validation": {
+    "numerator": 44827,
+    "denominator": 44827,
+    "method": "Final validator source path/hash and graph referential integrity; not semantic proof"
+  },
+  "risk_based_source_marker_samples": {
+    "numerator": 21,
+    "denominator": 21,
+    "method": "reopened source line window; anchor only"
+  },
+  "semantic_understanding": {
+    "numerator": null,
+    "denominator": null,
+    "reason": "No complete AST/call graph or exhaustive feature universe; frontend pass is not semantic coverage"
+  },
+  "feature_population": {
+    "enumerated": 68,
+    "total": null
+  },
+  "runtime": {
+    "numerator": null,
+    "denominator": null,
+    "reason": "prohibited"
+  },
+  "focused_source_expression_verification": {
+    "numerator": 13,
+    "denominator": 13,
+    "distinct_findings": 11,
+    "method": "Risk-based source reread and expression verification; not reachability or runtime testing"
+  },
+  "targeted_progression_macro_probes": {
+    "numerator": 6,
+    "denominator": 6,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_modifier_macro_probes": {
+    "numerator": 4,
+    "denominator": 4,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_effect_macro_probes": {
+    "numerator": 8,
+    "denominator": 8,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_combat_macro_probes": {
+    "numerator": 3,
+    "denominator": 3,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_session_macro_probes": {
+    "numerator": 6,
+    "denominator": 6,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_quest_guild_macro_probes": {
+    "numerator": 6,
+    "denominator": 6,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "targeted_party_guild_macro_probes": {
+    "numerator": 5,
+    "denominator": 5,
+    "method": "MSVC /EP targeted diagnostic TU probes"
+  },
+  "specialized_database_resource_index": {
+    "numerator": 1029,
+    "denominator": 1029,
+    "method": "lexical scan; no semantic call resolution, deployed SQL or runtime asset resolution"
+  },
+  "ui_candidate_population": {
+    "applets": 66,
+    "events": 2416,
+    "total": null,
+    "method": "lexical registration/member candidate scan"
+  },
+  "expanded_retrieval": {
+    "numerator": 7,
+    "denominator": 7
+  },
+  "full_compiler_include_probes": {
+    "numerator": 540,
+    "denominator": 540,
+    "method": "MSVC /Zs /showIncludes; ResourceTool extra diagnostic include; nested source path validation"
+  },
+  "evidence_range_validation": {
+    "numerator": 39955,
+    "denominator": 39955,
+    "unlocated": 4872,
+    "method": "source line bounds and secondary evidence IDs"
+  },
+  "parser_device_marker_checks": {
+    "numerator": 18,
+    "denominator": 18,
+    "method": "exact source markers and baseline hash"
+  },
+  "compiler_parser_retrieval": {
+    "numerator": 5,
+    "denominator": 5
+  },
+  "targeted_audio_input_macro_probes": {
+    "numerator": 5,
+    "denominator": 5,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "audio_input_marker_checks": {
+    "numerator": 11,
+    "denominator": 11,
+    "method": "source expression presence and baseline hash"
+  },
+  "audio_input_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "targeted_taskbar_skill_macro_probes": {
+    "numerator": 5,
+    "denominator": 5,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "taskbar_skill_marker_checks": {
+    "numerator": 12,
+    "denominator": 12,
+    "method": "expression presence and baseline file hash"
+  },
+  "taskbar_skill_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "targeted_equipment_skill_macro_probes": {
+    "numerator": 6,
+    "denominator": 6,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "equipment_skill_marker_checks": {
+    "numerator": 11,
+    "denominator": 11,
+    "method": "expression presence and baseline file hash"
+  },
+  "equipment_skill_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "targeted_regional_item_macro_probes": {
+    "numerator": 5,
+    "denominator": 5,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "regional_item_marker_checks": {
+    "numerator": 12,
+    "denominator": 12,
+    "method": "expression presence and baseline file hash"
+  },
+  "regional_item_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "targeted_social_cooldown_macro_probes": {
+    "numerator": 5,
+    "denominator": 5,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "social_cooldown_marker_checks": {
+    "numerator": 11,
+    "denominator": 11,
+    "method": "expression presence and baseline file hash"
+  },
+  "social_cooldown_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "targeted_shop_macro_probes": {
+    "numerator": 3,
+    "denominator": 3,
+    "method": "MSVC /EP diagnostic TU probes"
+  },
+  "shop_marker_checks": {
+    "numerator": 6,
+    "denominator": 6,
+    "method": "expression presence and baseline file hash"
+  },
+  "shop_retrieval": {
+    "numerator": 4,
+    "denominator": 4
+  }
+}

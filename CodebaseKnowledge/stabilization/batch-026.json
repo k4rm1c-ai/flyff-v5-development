@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "id": "FIX-088",
+      "path": "Program/_Common/ProjectCmn.h",
+      "edits": 1,
+      "verification": "Native extracted scanner/experience block regression, original failure reproduced, 201 rows accepted and 202 rejected. Full 9/9 isolated Release Win32 build, 9 x86 artifacts verified, 7/7 server startup with actual SQL and local TCP. Gameplay not yet tested."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/ProjectCmn.h",
+      "before": "2f3e46c72b035f52234e1af4c6aed505c607a9bc9e7ce1f18d5c4ab81d3f5eea",
+      "after": "bc57cb4f90d87b04e246a14c45a5ec8fc712c8c371ddb3085d3f4b9e5456d105"
+    }
+  ],
+  "limitations": "Startup only. Scanner warnings outside first experience block remain to be characterized; no gameplay verification."
+}

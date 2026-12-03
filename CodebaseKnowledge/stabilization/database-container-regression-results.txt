@@ -1,0 +1,27 @@
+PASS ordinary and cloak writer grammar
+PASS ordinary field alignment
+PASS cloak guild and SM field alignment
+PASS empty mapped entry
+PASS preview derives reverse mapping
+PASS missing record delimiter
+PASS extra ordinary guild field
+PASS missing cloak guild field
+PASS unknown item property
+PASS item index out of bounds
+PASS item count narrowing rejected
+PASS repair byte overflow rejected
+PASS max HP narrowing rejected
+PASS oversized text rejected
+PASS duplicate item record
+PASS duplicate mapped object
+PASS inconsistent reverse mapping
+PASS out of range mapping
+PASS unmapped nonempty item
+PASS truncated forward mapping
+PASS extra reverse index
+PASS preview duplicate mapping
+PASS empty container commits
+PASS legacy partial scalar list
+PASS excess scalar list preserves state
+PASS malformed scalar list preserves state
+TOTAL 26

@@ -1,0 +1,12 @@
+{
+  "frontend": 5,
+  "tests": {
+    "passed": 23,
+    "total": 23,
+    "failures": 0
+  },
+  "fix_groups": 4,
+  "source_files": 1444,
+  "original_changes": [],
+  "errors": []
+}

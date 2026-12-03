@@ -1,0 +1,98 @@
+{
+  "snapshot": "027",
+  "scope": "Persistent isolated staging",
+  "executables": 9,
+  "previous_executables_verified": 9,
+  "gracefully_closed": [
+    "Neuz",
+    "WorldServer",
+    "LoginServer",
+    "CacheServer",
+    "CoreServer",
+    "DatabaseServer",
+    "Certifier",
+    "AccountServer"
+  ],
+  "runtime": [
+    {
+      "name": "AccountServer",
+      "pid": 31164,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        12001,
+        12000
+      ]
+    },
+    {
+      "name": "Certifier",
+      "pid": 31732,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        23000
+      ]
+    },
+    {
+      "name": "DatabaseServer",
+      "pid": 29576,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        7200,
+        7100,
+        7000
+      ]
+    },
+    {
+      "name": "CoreServer",
+      "pid": 26240,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        4002,
+        4001,
+        4000
+      ]
+    },
+    {
+      "name": "CacheServer",
+      "pid": 22676,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        5400
+      ]
+    },
+    {
+      "name": "LoginServer",
+      "pid": 21236,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        28000
+      ]
+    },
+    {
+      "name": "WorldServer",
+      "pid": 30092,
+      "ready": true,
+      "responding": true,
+      "ports": [
+        2101
+      ]
+    },
+    {
+      "name": "Neuz",
+      "pid": 3316,
+      "ready": true,
+      "responding": true,
+      "ports": []
+    }
+  ],
+  "world_entry_retest_pending": true,
+  "release_ready": false,
+  "deployed_at": "2026-12-01T13:32:29.3629554+08:00",
+  "post_restart_character_snapshot_matches_shutdown": true,
+  "post_restart_hash_verified": 9
+}

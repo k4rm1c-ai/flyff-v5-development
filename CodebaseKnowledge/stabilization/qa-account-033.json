@@ -1,0 +1,21 @@
+{
+  "account": "v5qamaster",
+  "scope": "FLYFFV5DEV isolated staging only",
+  "authority": "F",
+  "character": "vexbanktest",
+  "initial_level": 1,
+  "ordinary_client_created": true,
+  "world_join_verified": true,
+  "world_join_local": "2026-12-01 15:45:16",
+  "username_policy": "alphanumeric only",
+  "credential_policy": "Legacy client accepts 3 through 15 characters; new QA credential is 12 alphanumeric characters. Password and bank PIN not copied to engineering records.",
+  "prior_account": "v5qa_master retained without character creation",
+  "evidence": {
+    "StabilizationValidation033\\NewBankFixture\\character-created.png": "02751630e92872402da0bee2f09387ef6608a850a66f51efbe47aa24fcc97122",
+    "StabilizationValidation033\\NewBankFixture\\world-entry.png": "ccfc13a4f60c300d8f74efc191d1a8c2bb3be2572e10bde308bbf61a10754cd4",
+    "StabilizationValidation033\\NewBankFixture\\bank-open.png": "7ac74dd88b9bd98c1195606bbb239877f51a0624b4c4d5e2f996cac353fc9cb4",
+    "StabilizationValidation033\\NewBankFixture\\bank-deposit-success.png": "9a834b62eeaf9ca247c14e34736958c3c16b67a81dcb8c9880e2c334077ec5ec",
+    "StabilizationValidation033\\NewBankFixture\\bank-deposit-persisted.txt": "747b259df13a13d3c5216fe7d9d67818b0be86f731db4d465bff421af5349fdc",
+    "StabilizationValidation033\\NewBankFixture\\bank-withdrawal-success.png": "b3999333fd137ccd45d39b0de8604eb3aa0265258d8b5129bc629c4fd3efcba0"
+  }
+}

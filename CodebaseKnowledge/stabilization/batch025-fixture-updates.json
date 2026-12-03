@@ -1,0 +1,27 @@
+{
+  "scope": "Test fixture compatibility changes only",
+  "generator_changes": [
+    {
+      "path": "CodebaseKnowledge\\tools\\Generate-WorldAdmissionTests.js",
+      "before": "c9653296bf3fc83f408970f4f767b52144880b42880cdc521a98b2862ce6437f",
+      "after": "d7cfb0ae3b5e1e89fd1ff65f115a8672f5abd39f77a3a9ffcd9c3d1f7704021f"
+    },
+    {
+      "path": "CodebaseKnowledge\\tools\\Generate-ScriptBoundaryTests.js",
+      "before": "73a4c6acd9ebb9c713e27c514906888b5550380c5e897e4a1fb658d3ad7d38fe",
+      "after": "3a56de025caca0b06c0661f971cd51b8700cea53c96414d49491c266b1b9e441"
+    },
+    {
+      "path": "CodebaseKnowledge\\tools\\Generate-PrescanWorldTests.js",
+      "before": "aee6ef551dc93825df8155f54ceee5e039a27fa734746001dadeb10690dd518f",
+      "after": "b01bc2ad5436becbdf4c61a993fa1a0d003376d1ab04e793882f567416cdf883"
+    }
+  ],
+  "matrix": "16/16 suites passed after ordered retry, 488 test executions (reruns of existing cases; not additional production fix groups)",
+  "evidence": [
+    "batch025-combined-lifecycle.json",
+    "batch025-focused-matrix.json",
+    "batch025-focused-retry.json"
+  ],
+  "limitation": "Source extracted tests use mocks. Real SQL, runtime resources and integrated gameplay still unverified."
+}

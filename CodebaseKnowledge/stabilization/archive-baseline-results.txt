@@ -1,0 +1,8 @@
+PASS taskbar sparse round trip
+PASS taskbar identical wire bytes after round trip
+PASS empty taskbar clears
+PASS buff sparse round trip
+PASS buff identical wire bytes after round trip
+PASS valid parameter indices
+PASS upper invalid parameter fallback
+TOTAL 7

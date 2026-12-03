@@ -1,0 +1,50 @@
+{
+  "changes": [
+    {
+      "id": "FIX-098",
+      "path": "Program/_Common/World.cpp",
+      "paths": [
+        "Program/_Common/World.cpp"
+      ],
+      "scope": "Do not remove unowned world link on virtual-object array insertion failure; retain existing deferred retry and normal behavior.",
+      "verification": "Batch033 source-extracted test reproduced failure; candidate 23/23 checks including 100 deferred link retries; 9/9 Release Win32 builds and source integrity verified.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    },
+    {
+      "id": "FIX-099",
+      "path": "Database/8.Apply-V5-Messenger-Concurrency-Fix.sql",
+      "paths": [
+        "Database/8.Apply-V5-Messenger-Concurrency-Fix.sql"
+      ],
+      "scope": "Add exact unique messenger-pair key index without modifying existing rows; reject legacy duplicates and incompatible same-name indexes.",
+      "verification": "Actual restored SQL database: baseline 298 deadlock errors in 320 requests; candidate 320 requests across 16 sessions with no errors, exactly one row, fixture cleaned, idempotent migration verified.",
+      "integrated_runtime_verified": false,
+      "release_approved": false
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Common/World.cpp",
+      "before": "bb48275f5f597bd81d04ecd547ce12c712b7a1da712524b9f97966b597cf22e6",
+      "after": "00e096046e36e79e11356e862985f5ca1d49df45a36b9ca56c12a75e5ce92d30"
+    }
+  ],
+  "sql_migration": {
+    "file": "Database/8.Apply-V5-Messenger-Concurrency-Fix.sql",
+    "sha256": "1cf44bd12463ff36e0dcd75f0dbb0496bf832bbc51f51cc55d7f7bc6aab6fd64"
+  },
+  "resource_patches": [
+    {
+      "file": "Run/Client/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    },
+    {
+      "file": "Run/Server/Resource/textClient.inc",
+      "before": "bcb9de56e709c174bc06e19fb0d70d7fc9b99671789717658b812b41c00fc429",
+      "after": "dc4aa93dcb4250a1c474210d4f6f736a0c22cf4ee2161c3280c6f335636cc955"
+    }
+  ],
+  "limitations": "World fixture uses mocked link-map and array. SQL concurrency covers restored copy and exact repeated friendship pair. Local deployment and additional exceptional paths remain pending."
+}

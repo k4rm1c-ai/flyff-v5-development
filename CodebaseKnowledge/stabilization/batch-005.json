@@ -1,0 +1,70 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "changes": [
+    {
+      "id": "FIX-020 staged inventory and selected bank restoration",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 5,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-021 bounded job-level and equipment lists",
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "edits": 3,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-022 character-list restoration bounds",
+      "path": "Program/_Database/DbManager.cpp",
+      "edits": 3,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "1c2d7a27737abaa174488433a55fd521d5a0ac1d903af9a17469f2a0a574ee93",
+      "after": "85e216b33401a1be190f0bf977e7e7bd7ed26872a697a309d305d716a33c199d",
+      "intermediate": "47df2007eb270b3a5964edf823c94b341563ed604194c65d2a6f0673ad053037"
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "88d9a4157ee0414660ab925482d965ad6658d98ede8f521297f7e58c4c99f930",
+      "after": "bf86686d90593ae6be5dbf5320a8a2fafba5e56a3616ce0e17019fe648708050",
+      "intermediate": "91c416f6efd2f22b56ac512acf108f46e39f63760619ee7a8043096897bf673c"
+    },
+    {
+      "path": "Program/_Database/DbManager.h",
+      "before": "5dc1a49f2ebc2eb78ea2e31826d0f8d959104be21fb54d23680aa194b4cf91cf",
+      "after": "5b8e7d2f6bef49f1cd0b8bc7aafa66524405f7ce11dd247bcc34a06bd2760e5e"
+    }
+  ],
+  "limitations": "Active item writer grammar only. Requires complete index lists and valid item properties; historical rows and actual S2/S8 schema need integration. Existing selected-bank semantics retained; other-slot restoration not changed. Character-list preview derives reverse mapping from existing S2 columns, not a new column.",
+  "follow_up": [
+    {
+      "path": "Program/_Database/DbManager.h",
+      "before": "5dc1a49f2ebc2eb78ea2e31826d0f8d959104be21fb54d23680aa194b4cf91cf",
+      "after": "5b8e7d2f6bef49f1cd0b8bc7aafa66524405f7ce11dd247bcc34a06bd2760e5e",
+      "edits": 1
+    },
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "47df2007eb270b3a5964edf823c94b341563ed604194c65d2a6f0673ad053037",
+      "after": "56036f35523db385626ff546e0edd1da2dcbe03934bf0c127978fe3071db9b24",
+      "edits": 4
+    },
+    {
+      "path": "Program/_Database/DbManager.cpp",
+      "before": "91c416f6efd2f22b56ac512acf108f46e39f63760619ee7a8043096897bf673c",
+      "after": "bf86686d90593ae6be5dbf5320a8a2fafba5e56a3616ce0e17019fe648708050",
+      "edits": 1
+    },
+    {
+      "path": "Program/_Database/DbManagerFun.cpp",
+      "before": "56036f35523db385626ff546e0edd1da2dcbe03934bf0c127978fe3071db9b24",
+      "after": "85e216b33401a1be190f0bf977e7e7bd7ed26872a697a309d305d716a33c199d",
+      "reason": "Use default constructor and explicit container initialization"
+    }
+  ]
+}

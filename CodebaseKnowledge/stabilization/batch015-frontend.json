@@ -1,0 +1,85 @@
+{
+  "total": 13,
+  "passed": 13,
+  "results": [
+    {
+      "project": "DatabaseServer",
+      "path": "Program/_Common/script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4790
+    },
+    {
+      "project": "DatabaseServer",
+      "path": "Program/DatabaseServer/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4985
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5351
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/ResManager.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5077
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5085
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/scriptdialog.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5045
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5196
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndGuideSystem.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5234
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndWorld.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5358
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/Project.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5049
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/script.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4648
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/scriptdialog.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4794
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5146
+    }
+  ],
+  "method": "MSVC /Zs, batch 015 affected Release Win32 translation unit contexts, sixteen workers"
+}

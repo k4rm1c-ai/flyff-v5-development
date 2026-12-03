@@ -1,0 +1,71 @@
+{
+  "baseline": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Source",
+  "working": "C:\\Users\\jenca\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\StabilizationSource",
+  "files": 1444,
+  "changes": [
+    {
+      "id": "FIX-001 REPAIR-001/002",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 7,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-002 GAME-001",
+      "path": "Program/_Common/Mover.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-003 PARTY-004",
+      "path": "Program/_Common/Party.cpp",
+      "edits": 2,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-004 SKILL-004/005 TASKBAR-006 BUFF-004",
+      "path": "Program/_Common/MoverSkill.cpp",
+      "edits": 4,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-005 SKILL-008",
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "edits": 1,
+      "verification": "pending"
+    },
+    {
+      "id": "FIX-006 UPGRADE-001/002",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "edits": 5,
+      "verification": "pending"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "before": "e6909f86a37a3f8f028fb0f26a77e016ff152403c9efbce6e0e32bb1c79bcd80",
+      "after": "ac8f70334a21079a79f351d6d58c936363b5799353da5ec5684a3c2a5057c8b7"
+    },
+    {
+      "path": "Program/_Common/Mover.cpp",
+      "before": "db08b2617712b8ecf500554a728338e5b94e36a2edb8ce0ec480ac360627e5a6",
+      "after": "a0405938cf92b50141e7b43d1a79a7273d0166a493f8919afb0ecd9683737ae4"
+    },
+    {
+      "path": "Program/_Common/Party.cpp",
+      "before": "bbb63f1d44984526ccb8d9cc2e345cabdb1b123509b458f6b74924a0ccd00ed9",
+      "after": "ab3819e4853f418473c42b3b264711db6d9b4fb7db81a8378c20f0294bf1fbce"
+    },
+    {
+      "path": "Program/_Common/MoverSkill.cpp",
+      "before": "0ab12d3fe0de71327f56ceaf95dc578d4ca7f7932b991fc40365ac99d59140a7",
+      "after": "41d9fc656dafd2ecffd7e0bbd7e15dd126720472cf245a6076f7c48dee61a8de"
+    },
+    {
+      "path": "Program/_Common/MoverActEvent.cpp",
+      "before": "19f80a2c846f2e5cd4a5b522f0a927f5982c260e6a34fa25d8df59eaf2ee95dc",
+      "after": "303b4e6f9a488a8898ae35ced6255595ee8b734efad97028f7776dbf6f1faa5c"
+    }
+  ],
+  "limitations": "Initial bounded repair batch only; gameplay/DB end-to-end unverified"
+}

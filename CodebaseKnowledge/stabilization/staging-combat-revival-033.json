@@ -1,0 +1,25 @@
+{
+  "snapshot": "033",
+  "account": "v5qamaster",
+  "character": "vexbanktest",
+  "authority": "F",
+  "monster": "Small Aibatt LV1",
+  "player_damage_observed": true,
+  "monster_damage_observed": true,
+  "death_ui_verified": true,
+  "death_hp_sql": 0,
+  "lodestar_revive_verified": true,
+  "revived_hp_after_logout_sql": 230,
+  "revival_position_persisted": true,
+  "revival_reconnect_verified": true,
+  "level_exp_gold_unchanged": true,
+  "monster_kill_verified": false,
+  "scope": "Observed live ordinary player attack, damage exchange, death, normal Lodestar revival, graceful logout and reentry at saved location. No kill, drop or combat balance conclusion.",
+  "evidence": {
+    "StabilizationValidation033\\NewBankFixture\\combat-death.png": "08db89d6a1e3be36a55e0dffe9745cc4f4995140765f07ef78f24ca57cc4e282",
+    "StabilizationValidation033\\NewBankFixture\\combat-revival.png": "458cbf2a63043984b41a2de8e0c6faeddca787bd970eb7b617e43e53b22c6a68",
+    "StabilizationValidation033\\NewBankFixture\\combat-revival-sql.txt": "01a5e67fd9e9a0f4f01e6ced7d1570083543dfa621ba85c8eb92a27fa9f7ef5a",
+    "StabilizationValidation033\\NewBankFixture\\combat-revival-logout-sql.txt": "8c600ebb5d1c2a1d3623e21a125de8643bb6d43dca50d1e4be4cb966210831dd",
+    "StabilizationValidation033\\NewBankFixture\\combat-revival-reconnect.png": "839e322d831a0ed445fe8f3a9693980d6f44e79edf67274e66073d603aee7f47"
+  }
+}

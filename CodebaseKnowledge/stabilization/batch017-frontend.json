@@ -1,0 +1,163 @@
+{
+  "total": 26,
+  "passed": 26,
+  "results": [
+    {
+      "project": "AccountServer",
+      "path": "Program/AccountServer/dpsrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5781
+    },
+    {
+      "project": "Certifier",
+      "path": "Program/Certifier/user.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5277
+    },
+    {
+      "project": "CoreServer",
+      "path": "Program/CoreServer/DPDatabaseClient.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6152
+    },
+    {
+      "project": "LoginServer",
+      "path": "Program/LoginServer/DPDatabaseClient.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 4963
+    },
+    {
+      "project": "LoginServer",
+      "path": "Program/LoginServer/User.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5413
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_AIInterface/ActionMoverCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6744
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/CommonCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7023
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/Ctrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7524
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7517
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndEditCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7026
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndFriendCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7471
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndGuildCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7452
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndItemCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7434
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndPartyCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6780
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndRepairItemCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7011
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndSkillCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 7464
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndTradeCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6388
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_interface/WndVendorCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6374
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/_Interface/WndWorld.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6594
+    },
+    {
+      "project": "Neuz",
+      "path": "Program/Neuz/WebCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6325
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_common/CommonCtrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5873
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/ctrl.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5977
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/_Common/World.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5774
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/DPDatabaseClient.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 5854
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/DPSrvr.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6024
+    },
+    {
+      "project": "WorldServer",
+      "path": "Program/WorldServer/User.cpp",
+      "exit_code": 0,
+      "elapsed_ms": 6007
+    }
+  ],
+  "method": "MSVC /Zs, batch 017 affected Release Win32 translation unit contexts, sixteen workers"
+}
