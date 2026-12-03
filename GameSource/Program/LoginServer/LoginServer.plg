@@ -1,0 +1,113 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: LoginServer - Win32 Release--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x412 /fo"..\..\Output\LoginServer\Release/LoginServer.res" /d "NDEBUG" "D:\Neurospace\Program\LoginServer\LoginServer.rc"" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP29.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\LoginServer\Release/LoginServer.pch" /Yu"stdafx.h" /Fo"..\..\Output\LoginServer\Release/" /Fd"..\..\Output\LoginServer\Release/" /FD /c 
+"D:\Neurospace\Program\LoginServer\DPCoreClient.cpp"
+"D:\Neurospace\Program\LoginServer\DPDatabaseClient.cpp"
+"D:\Neurospace\Program\LoginServer\DPLoginSrvr.cpp"
+"D:\Neurospace\Program\LoginServer\LoginServer.cpp"
+"D:\Neurospace\Program\LoginServer\User.cpp"
+"D:\Neurospace\Program\_network\misc\src\ar.cpp"
+"D:\Neurospace\Program\_network\misc\src\MyTrace.cpp"
+"D:\Neurospace\Program\_network\net\src\buffer.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsock.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsocke.cpp"
+"D:\Neurospace\Program\_Network\Net\Src\crc.cpp"
+"D:\Neurospace\Program\_network\net\src\dpmng.cpp"
+"D:\Neurospace\Program\_network\net\src\dpsock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversocke.cpp"
+"D:\Neurospace\Program\_network\net\src\sock.cpp"
+"D:\Neurospace\Program\_DirectX\dxutil.cpp"
+"D:\Neurospace\Program\_Common\scanner.cpp"
+"D:\Neurospace\Program\_common\debug.cpp"
+"D:\Neurospace\Program\_Common\file.cpp"
+"D:\Neurospace\Program\_Common\timer.cpp"
+"D:\Neurospace\Program\_Common\vUtil.cpp"
+"D:\Neurospace\Program\_common\xutil.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP29.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP2A.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\LoginServer\Release/LoginServer.pch" /Yc"stdafx.h" /Fo"..\..\Output\LoginServer\Release/" /Fd"..\..\Output\LoginServer\Release/" /FD /c 
+"D:\Neurospace\Program\LoginServer\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP2A.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP2B.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ws2_32.lib winmm.lib pdh.lib d3dx9.lib VERSION.LIB /nologo /subsystem:windows /incremental:no /pdb:"..\..\Output\LoginServer\Release/LoginServer.pdb" /map:"..\..\Output\LoginServer\Release/LoginServer.map" /debug /machine:I386 /nodefaultlib:"msvcrt.lib" /out:"..\..\Output\LoginServer\Release/LoginServer.exe" /libpath:"..\_Network\Mcl\Lib\Release" 
+\Neurospace\Output\LoginServer\Release\DPCoreClient.obj
+\Neurospace\Output\LoginServer\Release\DPDatabaseClient.obj
+\Neurospace\Output\LoginServer\Release\DPLoginSrvr.obj
+\Neurospace\Output\LoginServer\Release\LoginServer.obj
+\Neurospace\Output\LoginServer\Release\StdAfx.obj
+\Neurospace\Output\LoginServer\Release\User.obj
+\Neurospace\Output\LoginServer\Release\ar.obj
+\Neurospace\Output\LoginServer\Release\MyTrace.obj
+\Neurospace\Output\LoginServer\Release\buffer.obj
+\Neurospace\Output\LoginServer\Release\clientsock.obj
+\Neurospace\Output\LoginServer\Release\clientsocke.obj
+\Neurospace\Output\LoginServer\Release\crc.obj
+\Neurospace\Output\LoginServer\Release\dpmng.obj
+\Neurospace\Output\LoginServer\Release\dpsock.obj
+\Neurospace\Output\LoginServer\Release\serversock.obj
+\Neurospace\Output\LoginServer\Release\serversocke.obj
+\Neurospace\Output\LoginServer\Release\sock.obj
+\Neurospace\Output\LoginServer\Release\dxutil.obj
+\Neurospace\Output\LoginServer\Release\scanner.obj
+\Neurospace\Output\LoginServer\Release\debug.obj
+\Neurospace\Output\LoginServer\Release\file.obj
+\Neurospace\Output\LoginServer\Release\timer.obj
+\Neurospace\Output\LoginServer\Release\vUtil.obj
+\Neurospace\Output\LoginServer\Release\xutil.obj
+\Neurospace\Output\LoginServer\Release\LoginServer.res
+]
+Creating command line "link.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP2B.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+DPCoreClient.cpp
+DPDatabaseClient.cpp
+DPLoginSrvr.cpp
+LoginServer.cpp
+User.cpp
+ar.cpp
+MyTrace.cpp
+buffer.cpp
+clientsock.cpp
+clientsocke.cpp
+crc.cpp
+dpmng.cpp
+dpsock.cpp
+serversock.cpp
+serversocke.cpp
+sock.cpp
+dxutil.cpp
+scanner.cpp
+debug.cpp
+file.cpp
+Generating Code...
+Compiling...
+timer.cpp
+vUtil.cpp
+xutil.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+LoginServer.exe - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

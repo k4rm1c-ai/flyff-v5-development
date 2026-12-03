@@ -1,0 +1,80 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Neuz", "Neuz.vcproj", "{84C763AE-76A7-46D9-AA82-ED010CA08CC3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug_JPN_|Win32 = Debug_JPN_|Win32
+		Debug_Single|Win32 = Debug_Single|Win32
+		Debug|Win32 = Debug|Win32
+		DebugJPNMainSvr|Win32 = DebugJPNMainSvr|Win32
+		DebugJPNMainSvrIDC|Win32 = DebugJPNMainSvrIDC|Win32
+		DebugTWNMainSvr|Win32 = DebugTWNMainSvr|Win32
+		DebugTWNMainSvrIDC|Win32 = DebugTWNMainSvrIDC|Win32
+		DebugTWNTestSvr|Win32 = DebugTWNTestSvr|Win32
+		DebugTWNTestSvrIDC|Win32 = DebugTWNTestSvrIDC|Win32
+		Dev_Release|Win32 = Dev_Release|Win32
+		Release_OfficeTest|Win32 = Release_OfficeTest|Win32
+		Release|Win32 = Release|Win32
+		ReleaseIDC|Win32 = ReleaseIDC|Win32
+		ReleaseIDCTest|Win32 = ReleaseIDCTest|Win32
+		ReleaseJPNMainSvrIDC|Win32 = ReleaseJPNMainSvrIDC|Win32
+		ReleaseTWNMainSvrIDC|Win32 = ReleaseTWNMainSvrIDC|Win32
+		ReleaseTWNTestSvrIDC|Win32 = ReleaseTWNTestSvrIDC|Win32
+		Single_Release|Win32 = Single_Release|Win32
+		Small_Release_IDC|Win32 = Small_Release_IDC|Win32
+		Small_Release_Media|Win32 = Small_Release_Media|Win32
+		Small_Release_TEST|Win32 = Small_Release_TEST|Win32
+		Small_Release|Win32 = Small_Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug_JPN_|Win32.ActiveCfg = Debug_JPN_|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug_JPN_|Win32.Build.0 = Debug_JPN_|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug_Single|Win32.ActiveCfg = Debug_Single|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug_Single|Win32.Build.0 = Debug_Single|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Debug|Win32.Build.0 = Debug|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugJPNMainSvr|Win32.ActiveCfg = DebugJPNMainSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugJPNMainSvr|Win32.Build.0 = DebugJPNMainSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugJPNMainSvrIDC|Win32.ActiveCfg = DebugJPNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugJPNMainSvrIDC|Win32.Build.0 = DebugJPNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNMainSvr|Win32.ActiveCfg = DebugTWNMainSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNMainSvr|Win32.Build.0 = DebugTWNMainSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNMainSvrIDC|Win32.ActiveCfg = DebugTWNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNMainSvrIDC|Win32.Build.0 = DebugTWNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNTestSvr|Win32.ActiveCfg = DebugTWNTestSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNTestSvr|Win32.Build.0 = DebugTWNTestSvr|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNTestSvrIDC|Win32.ActiveCfg = DebugTWNTestSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.DebugTWNTestSvrIDC|Win32.Build.0 = DebugTWNTestSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Dev_Release|Win32.ActiveCfg = Dev_Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Dev_Release|Win32.Build.0 = Dev_Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Release_OfficeTest|Win32.ActiveCfg = Release_OfficeTest|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Release_OfficeTest|Win32.Build.0 = Release_OfficeTest|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Release|Win32.ActiveCfg = Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Release|Win32.Build.0 = Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseIDC|Win32.ActiveCfg = ReleaseIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseIDC|Win32.Build.0 = ReleaseIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseIDCTest|Win32.ActiveCfg = ReleaseIDCTest|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseIDCTest|Win32.Build.0 = ReleaseIDCTest|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseJPNMainSvrIDC|Win32.ActiveCfg = ReleaseJPNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseJPNMainSvrIDC|Win32.Build.0 = ReleaseJPNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseTWNMainSvrIDC|Win32.ActiveCfg = ReleaseTWNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseTWNMainSvrIDC|Win32.Build.0 = ReleaseTWNMainSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseTWNTestSvrIDC|Win32.ActiveCfg = ReleaseTWNTestSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.ReleaseTWNTestSvrIDC|Win32.Build.0 = ReleaseTWNTestSvrIDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Single_Release|Win32.ActiveCfg = Single_Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Single_Release|Win32.Build.0 = Single_Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_IDC|Win32.ActiveCfg = Small_Release_IDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_IDC|Win32.Build.0 = Small_Release_IDC|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_Media|Win32.ActiveCfg = Small_Release_Media|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_Media|Win32.Build.0 = Small_Release_Media|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_TEST|Win32.ActiveCfg = Small_Release_TEST|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release_TEST|Win32.Build.0 = Small_Release_TEST|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release|Win32.ActiveCfg = Small_Release|Win32
+		{84C763AE-76A7-46D9-AA82-ED010CA08CC3}.Small_Release|Win32.Build.0 = Small_Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

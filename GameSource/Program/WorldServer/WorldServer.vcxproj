@@ -1,0 +1,1170 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="DebugJPNMain|Win32">
+      <Configuration>DebugJPNMain</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugJPNMain|x64">
+      <Configuration>DebugJPNMain</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMain|Win32">
+      <Configuration>DebugTWNMain</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNMain|x64">
+      <Configuration>DebugTWNMain</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTest|Win32">
+      <Configuration>DebugTWNTest</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugTWNTest|x64">
+      <Configuration>DebugTWNTest</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDC|Win32">
+      <Configuration>ReleaseIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseIDC|x64">
+      <Configuration>ReleaseIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMainIDC|Win32">
+      <Configuration>ReleaseJPNMainIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMainIDC|x64">
+      <Configuration>ReleaseJPNMainIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMain|Win32">
+      <Configuration>ReleaseJPNMain</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseJPNMain|x64">
+      <Configuration>ReleaseJPNMain</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMainIDC|Win32">
+      <Configuration>ReleaseTWNMainIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMainIDC|x64">
+      <Configuration>ReleaseTWNMainIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMain|Win32">
+      <Configuration>ReleaseTWNMain</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNMain|x64">
+      <Configuration>ReleaseTWNMain</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTestIDC|Win32">
+      <Configuration>ReleaseTWNTestIDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTestIDC|x64">
+      <Configuration>ReleaseTWNTestIDC</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTest|Win32">
+      <Configuration>ReleaseTWNTest</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseTWNTest|x64">
+      <Configuration>ReleaseTWNTest</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Template|Win32">
+      <Configuration>Template</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Template|x64">
+      <Configuration>Template</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName>"$/Neurospace/Program/WorldServer", CDSAAAAA</SccProjectName>
+    <SccLocalPath>.</SccLocalPath>
+    <ProjectGuid>{3B8C86FD-F794-4219-BD86-0C49AC042238}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Template|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Template|Win32'">
+    
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'" Label="PropertySheets">
+    
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNMain\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNMain\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseIDC\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
+    <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
+    <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\DebugJPNMain\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\DebugJPNMain\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\DebugTWNMain\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\DebugTWNMain\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNTest\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNTest\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\DebugTWNTest\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\DebugTWNTest\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">
+    <OutDir>.\..\..\Output\WorldServer\ReleaseJPNMain\</OutDir>
+    <IntDir>.\..\..\Output\WorldServer\ReleaseJPNMain\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNMain\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNMain\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;__IDC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>false</MinimalRebuild>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Run\Server\Resource\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>legacy_stdio_definitions.lib;d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>Network;Miscellaneous;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;__FV5_SAVE_PAIR179;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>NoListing</AssemblerOutput>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Release\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>$(ProjectDir)..\..\..\Run\Server\Resource\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>legacy_stdio_definitions.lib;d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugJPNMain\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\DebugJPNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugJPNMain\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugTWNMain\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\DebugTWNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugTWNMain\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNTest\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNTest\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNTest\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugTWNTest\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\DebugTWNTest\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugTWNTest\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerOutput>All</AssemblerOutput>
+      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseJPNMain\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseJPNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseJPNMain\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\_aiinterface\action.cpp" />
+    <ClCompile Include="..\_aiinterface\actionmover.cpp" />
+    <ClCompile Include="..\_aiinterface\ActionMoverCollision.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverDmg.cpp" />
+    <ClCompile Include="..\_aiinterface\ActionMoverMsg.cpp" />
+    <ClCompile Include="..\_aiinterface\ActionMoverMsg2.cpp" />
+    <ClCompile Include="..\_aiinterface\ActionMoverState.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionMoverState2.cpp" />
+    <ClCompile Include="..\_AIInterface\ActionShip.cpp" />
+    <ClCompile Include="..\_AIInterface\AIClockWorks.cpp" />
+    <ClCompile Include="..\_AIInterface\AIGuard.cpp" />
+    <ClCompile Include="..\_aiinterface\aihuman.cpp" />
+    <ClCompile Include="..\_AIInterface\PetAibatt122.cpp" />
+    <ClCompile Include="..\_aiinterface\aiinterface.cpp" />
+    <ClCompile Include="..\_aiinterface\aimonster.cpp" />
+    <ClCompile Include="..\_Common\billboard.cpp" />
+    <ClCompile Include="..\_Common\Bone.cpp" />
+    <ClCompile Include="..\_Common\Chatting.cpp" />
+    <ClCompile Include="..\_common\CommonCtrl.cpp" />
+    <ClCompile Include="..\_Common\CooltimeMgr.cpp" />
+    <ClCompile Include="..\_Common\CreateObj.cpp" />
+    <ClCompile Include="..\_Common\ctrl.cpp" />
+    <ClCompile Include="..\_Common\CtrlObjs.cpp" />
+    <ClCompile Include="..\_Common\debug.cpp" />
+    <ClCompile Include="..\_Common\Environment.cpp" />
+    <ClCompile Include="..\_common\eveschool.cpp" />
+    <ClCompile Include="..\_Common\file.cpp" />
+    <ClCompile Include="..\_common\flyffevent.cpp" />
+    <ClCompile Include="..\_common\guild.cpp" />
+    <ClCompile Include="..\_common\guildquest.cpp" />
+    <ClCompile Include="..\_common\guildwar.cpp" />
+    <ClCompile Include="..\_Common\Item.cpp" />
+    <ClCompile Include="..\_Common\material.cpp" />
+    <ClCompile Include="..\_Common\messenger.cpp" />
+    <ClCompile Include="..\_Common\Model.cpp" />
+    <ClCompile Include="..\_Common\modelglobal.cpp" />
+    <ClCompile Include="..\_Common\ModelMng.cpp" />
+    <ClCompile Include="..\_Common\modelobject.cpp" />
+    <ClCompile Include="..\_common\mover.cpp" />
+    <ClCompile Include="..\_Common\MoverActEvent.cpp" />
+    <ClCompile Include="..\_Common\MoverAttack.cpp" />
+    <ClCompile Include="..\_common\MoverEquip.cpp" />
+    <ClCompile Include="..\_Common\MoverMove.cpp" />
+    <ClCompile Include="..\_Common\MoverMsg.cpp" />
+    <ClCompile Include="..\_Common\MoverParam.cpp" />
+    <ClCompile Include="..\_Common\MoverSkill.cpp" />
+    <ClCompile Include="..\_Common\NpcProperty.cpp" />
+    <ClCompile Include="..\_Common\Obj.cpp" />
+    <ClCompile Include="..\_Common\object3d.cpp" />
+    <ClCompile Include="..\_Common\ObjSerialize.cpp" />
+    <ClCompile Include="..\_common\ObjSerializeOpt.cpp" />
+    <ClCompile Include="..\_common\party.cpp" />
+    <ClCompile Include="..\_Common\path.cpp" />
+    <ClCompile Include="..\_Common\Project.cpp" />
+    <ClCompile Include="..\_Common\CoreJsonBridge.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'!='Release|Win32'">true</ExcludedFromBuild>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\_Common\CoreJsonVendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\_Common\ProjectCmn.cpp" />
+    <ClCompile Include="..\_Common\ProjectLux.cpp" />
+    <ClCompile Include="..\_common\PropDamage.cpp" />
+    <ClCompile Include="..\_Common\region.cpp" />
+    <ClCompile Include="..\_Common\Respawn.cpp" />
+    <ClCompile Include="..\_Common\scanner.cpp" />
+    <ClCompile Include="..\_Common\script.cpp" />
+    <ClCompile Include="..\_Common\scriptdialog.cpp" />
+    <ClCompile Include="..\_Common\scriptlib.cpp" />
+    <ClCompile Include="..\_Common\Sfx.cpp" />
+    <ClCompile Include="..\_Common\sfxbase.cpp" />
+    <ClCompile Include="..\_Common\SfxObj.cpp" />
+    <ClCompile Include="..\_Common\Ship.cpp" />
+    <ClCompile Include="..\_Common\SkillInfluence.cpp" />
+    <ClCompile Include="..\_Common\TerrainMng.cpp" />
+    <ClCompile Include="..\_Common\timer.cpp" />
+    <ClCompile Include="..\_Common\vutil.cpp" />
+    <ClCompile Include="..\_Common\World.cpp" />
+    <ClCompile Include="..\_Common\worldfile.cpp" />
+    <ClCompile Include="..\_Common\worldintersect.cpp" />
+    <ClCompile Include="..\_Common\worldmng.cpp" />
+    <ClCompile Include="..\_Common\xUtil.cpp" />
+    <ClCompile Include="..\_Common\xutil3d.cpp" />
+    <ClCompile Include="..\_DirectX\d3dutil.cpp" />
+    <ClCompile Include="..\_DirectX\dxutil.cpp" />
+    <ClCompile Include="..\_Interface\FuncTextCmd.cpp" />
+    <ClCompile Include="..\_Interface\UserTaskBar.cpp" />
+    <ClCompile Include="..\_network\misc\src\ar.cpp" />
+    <ClCompile Include="..\_network\misc\src\InfoCritSect.cpp" />
+    <ClCompile Include="..\_network\misc\src\MyTrace.cpp" />
+    <ClCompile Include="..\_network\misc\src\ServerDesc.cpp" />
+    <ClCompile Include="..\_network\net\src\buffer.cpp" />
+    <ClCompile Include="..\_network\net\src\clientsock.cpp" />
+    <ClCompile Include="..\_network\net\src\clientsocke.cpp" />
+    <ClCompile Include="..\_Network\Net\Src\DPMng.cpp" />
+    <ClCompile Include="..\_Network\Net\Src\DPSock.cpp" />
+    <ClCompile Include="..\_network\net\src\serversock.cpp" />
+    <ClCompile Include="..\_network\net\src\serversocke.cpp" />
+    <ClCompile Include="..\_Network\Net\Src\Sock.cpp" />
+    <ClCompile Include="..\_unhandledexception\exceptionhandler.cpp" />
+    <ClCompile Include="AttackArbiter.cpp" />
+    <ClCompile Include="DPCoreClient.cpp" />
+    <ClCompile Include="DPDatabaseClient.cpp" />
+    <ClCompile Include="DPSrvr.cpp" />
+    <ClCompile Include="DPSrvrLux.cpp" />
+    <ClCompile Include="LinkMap.cpp" />
+    <ClCompile Include="MySplashWnd.cpp" />
+    <ClCompile Include="Snapshot.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="ThreadMng.cpp" />
+    <ClCompile Include="User.cpp" />
+    <ClCompile Include="UserLux.cpp" />
+    <ClCompile Include="WantedListSnapshot.cpp" />
+    <ClCompile Include="WorldServer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\_aiinterface\action.h" />
+    <ClInclude Include="..\_aiinterface\actionmover.h" />
+    <ClInclude Include="..\_AIInterface\ActionShip.h" />
+    <ClInclude Include="..\_AIInterface\AIClockWorks.h" />
+    <ClInclude Include="..\_AIInterface\AIGuard.h" />
+    <ClInclude Include="..\_aiinterface\aihuman.h" />
+    <ClInclude Include="..\_aiinterface\aiinterface.h" />
+    <ClInclude Include="..\_aiinterface\aimonster.h" />
+    <ClInclude Include="..\_Common\authorization.h" />
+    <ClInclude Include="..\_Common\billboard.h" />
+    <ClInclude Include="..\_Common\Bone.h" />
+    <ClInclude Include="..\_common\buyinginfo.h" />
+    <ClInclude Include="..\_Common\Chatting.h" />
+    <ClInclude Include="..\_common\CommonCtrl.h" />
+    <ClInclude Include="..\_Common\CooltimeMgr.h" />
+    <ClInclude Include="..\_Common\CreateObj.h" />
+    <ClInclude Include="..\_Common\ctrl.h" />
+    <ClInclude Include="..\_Common\CtrlObjs.h" />
+    <ClInclude Include="..\_Common\data.h" />
+    <ClInclude Include="..\_Common\debug.h" />
+    <ClInclude Include="..\_Common\DefineCommon.h" />
+    <ClInclude Include="..\_common\dialogmsg.h" />
+    <ClInclude Include="..\_Common\Environment.h" />
+    <ClInclude Include="..\_common\eveschool.h" />
+    <ClInclude Include="..\_Common\file.h" />
+    <ClInclude Include="..\_common\flyffevent.h" />
+    <ClInclude Include="..\_common\guild.h" />
+    <ClInclude Include="..\_common\guildquest.h" />
+    <ClInclude Include="..\_common\guildwar.h" />
+    <ClInclude Include="..\_Common\Item.h" />
+    <ClInclude Include="..\_Common\landscape.h" />
+    <ClInclude Include="..\_Common\material.h" />
+    <ClInclude Include="..\_Common\messenger.h" />
+    <ClInclude Include="..\_Common\Model.h" />
+    <ClInclude Include="..\_Common\ModelGlobal.h" />
+    <ClInclude Include="..\_Common\ModelMng.h" />
+    <ClInclude Include="..\_Common\modelobject.h" />
+    <ClInclude Include="..\_Common\Mover.h" />
+    <ClInclude Include="..\_Common\MoverMsg.h" />
+    <ClInclude Include="..\_Common\NpcProperty.h" />
+    <ClInclude Include="..\_Common\Obj.h" />
+    <ClInclude Include="..\_Common\object3d.h" />
+    <ClInclude Include="..\_common\party.h" />
+    <ClInclude Include="..\_Common\patch.h" />
+    <ClInclude Include="..\_Common\path.h" />
+    <ClInclude Include="..\_Common\Project.h" />
+    <ClInclude Include="..\_Common\ProjectCmn.h" />
+    <ClInclude Include="..\_common\PropDamage.h" />
+    <ClInclude Include="..\_Common\region.h" />
+    <ClInclude Include="..\_Common\Respawn.h" />
+    <ClInclude Include="..\_Common\scanner.h" />
+    <ClInclude Include="..\_Common\script.h" />
+    <ClInclude Include="..\_Common\scriptdialog.h" />
+    <ClInclude Include="..\_Common\Sfx.h" />
+    <ClInclude Include="..\_Common\sfxbase.h" />
+    <ClInclude Include="..\_Common\Ship.h" />
+    <ClInclude Include="..\_Common\SkillInfluence.h" />
+    <ClInclude Include="..\_Common\TerrainMng.h" />
+    <ClInclude Include="..\_Common\timer.h" />
+    <ClInclude Include="..\_Common\VersionCommon.h" />
+    <ClInclude Include="..\_Common\vutil.h" />
+    <ClInclude Include="..\_common\weather.h" />
+    <ClInclude Include="..\_Common\World.h" />
+    <ClInclude Include="..\_Common\worldmng.h" />
+    <ClInclude Include="..\_Common\xUtil.h" />
+    <ClInclude Include="..\_Common\xutil3d.h" />
+    <ClInclude Include="..\_Common\xuzhu.h" />
+    <ClInclude Include="..\_directx\d3dapp.h" />
+    <ClInclude Include="..\_DirectX\d3dres.h" />
+    <ClInclude Include="..\_DirectX\d3dutil.h" />
+    <ClInclude Include="..\_DirectX\dsutil.h" />
+    <ClInclude Include="..\_DirectX\dxutil.h" />
+    <ClInclude Include="..\_interface\FuncTextCmd.h" />
+    <ClInclude Include="..\_Interface\UserTaskBar.h" />
+    <ClInclude Include="..\_network\CmnHdr.h" />
+    <ClInclude Include="..\_Network\ErrorCode.h" />
+    <ClInclude Include="..\_Network\Mcl\Include\CMcl.h" />
+    <ClInclude Include="..\_Network\Mcl\Include\CMclAutoLock.h" />
+    <ClInclude Include="..\_Network\Mcl\Include\CMclCritSec.h" />
+    <ClInclude Include="..\_Network\Misc\Include\ar.h" />
+    <ClInclude Include="..\_network\misc\include\chassert.h" />
+    <ClInclude Include="..\_Network\Misc\Include\HeapMng.h" />
+    <ClInclude Include="..\_network\misc\include\InfoCritSect.h" />
+    <ClInclude Include="..\_Network\Misc\Include\MemPool.h" />
+    <ClInclude Include="..\_network\misc\include\MEMPOOLER.H" />
+    <ClInclude Include="..\_Network\Misc\Include\MemSpy.h" />
+    <ClInclude Include="..\_network\misc\include\Misc.h" />
+    <ClInclude Include="..\_network\misc\include\MyMap.h" />
+    <ClInclude Include="..\_network\misc\include\MyTrace.h" />
+    <ClInclude Include="..\_network\misc\include\ObjMap.h" />
+    <ClInclude Include="..\_network\misc\include\ServerDesc.h" />
+    <ClInclude Include="..\_network\misc\include\tickcount.h" />
+    <ClInclude Include="..\_network\MsgHdr.h" />
+    <ClInclude Include="..\_network\net\include\buffer.h" />
+    <ClInclude Include="..\_network\net\include\clientsock.h" />
+    <ClInclude Include="..\_network\net\include\clientsocke.h" />
+    <ClInclude Include="..\_Network\Net\Include\DPMng.h" />
+    <ClInclude Include="..\_Network\Net\Include\DPSock.h" />
+    <ClInclude Include="..\_network\net\include\serversock.h" />
+    <ClInclude Include="..\_network\net\include\serversocke.h" />
+    <ClInclude Include="..\_Network\Net\Include\Sock.h" />
+    <ClInclude Include="..\_UnhandledException\ExceptionHandler.h" />
+    <ClInclude Include="AttackArbiter.h" />
+    <ClInclude Include="Compile.h" />
+    <ClInclude Include="DPCoreClient.h" />
+    <ClInclude Include="DPDatabaseClient.h" />
+    <ClInclude Include="DPSrvr.h" />
+    <ClInclude Include="GlobalTime.h" />
+    <ClInclude Include="LinkMap.h" />
+    <ClInclude Include="MySplashWnd.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="Snapshot.h" />
+    <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="ThreadMng.h" />
+    <ClInclude Include="User.h" />
+    <ClInclude Include="UserMacro.h" />
+    <ClInclude Include="WantedListSnapshot.h" />
+    <ClInclude Include="WorldServer.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="WorldServer.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="MySplash.bmp" />
+    <Image Include="small.ico" />
+    <Image Include="WorldServer.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="..\_unhandledexception\neuzd.lib" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

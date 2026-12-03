@@ -1,0 +1,73 @@
+#ifdef APSTUDIO_INVOKED
+	#error this file is not editable by Microsoft Visual C++
+#endif //APSTUDIO_INVOKED
+
+#include "VersionCommon.h"
+
+/////////////////////////////////////////////////////////////////////////////
+// Add manually edited resources here...
+
+#if   __CURRENT_LANG == LANG_THA 
+	IDR_MAINFRAME		ICON    DISCARDABLE     "res\\flyff_icon.ico"
+#else
+	IDR_MAINFRAME           ICON    DISCARDABLE     "res\\BetaPatchClient.ico"
+#endif
+
+#if   __CURRENT_LANG == LANG_KOR
+	LANGUAGE 18, 1
+	#pragma code_page(949)
+	#include "string_kor.rc2" 	     
+
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option.jpg"
+
+#elif __CURRENT_LANG == LANG_ENG
+	LANGUAGE 9, 1
+	#pragma code_page(1252)
+	#include "string_eng.rc2" 	     
+
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option.jpg"
+
+#elif __CURRENT_LANG == LANG_JAP 
+	LANGUAGE 17, 1
+	#pragma code_page(932)
+	#include "string_jpn.rc2" 	     
+
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main_jp.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option_jp.jpg"
+
+	IDB_BITMAP_CHAR1        BITMAP  DISCARDABLE     "Image\\chr1_jp.bmp"
+	IDB_BITMAP_CHAR2        BITMAP  DISCARDABLE     "Image\\chr1_jp_mask.bmp"
+	IDB_BITMAP_CHAR3        BITMAP  DISCARDABLE     "Image\\chr2_jp.bmp"
+	IDB_BITMAP_CHAR4        BITMAP  DISCARDABLE     "Image\\chr2_jp_mask.bmp"
+	IDB_BITMAP_CHAR5        BITMAP  DISCARDABLE     "Image\\chr3_jp.bmp"
+	IDB_BITMAP_CHAR6        BITMAP  DISCARDABLE     "Image\\chr3_jp_mask.bmp"
+	IDB_BITMAP_CHAR7        BITMAP  DISCARDABLE     "Image\\chr4_jp.bmp"
+	IDB_BITMAP_CHAR8        BITMAP  DISCARDABLE     "Image\\chr4_jp_mask.bmp"
+
+#elif __CURRENT_LANG == LANG_CHI
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option.jpg"
+
+#elif __CURRENT_LANG == LANG_THA 
+	LANGUAGE 0x1E, 0x1
+	#pragma code_page(874)
+	#include "string_tha.rc2" 	   
+
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main_th.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option.jpg"
+
+#elif __CURRENT_LANG == LANG_TWN 
+	LANGUAGE 4, 1
+	#pragma code_page(950)
+	#include "string_twn.rc2" 
+
+	IDC_BITMAP_MAIN         IMAGE   MOVEABLE PURE   "Image\\main.jpg"
+	IDC_BITMAP_OPTION       IMAGE   MOVEABLE PURE   "Image\\option.jpg"
+
+#endif
+
+
+
+/////////////////////////////////////////////////////////////////////////////

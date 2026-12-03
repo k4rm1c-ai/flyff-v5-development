@@ -1,0 +1,116 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: CacheServer - Win32 Release--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x412 /fo"..\..\Output\CacheServer\Release/CacheServer.res" /d "NDEBUG" "D:\Neurospace\Program\CacheServer\CacheServer.rc"" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP23.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\CacheServer\Release/CacheServer.pch" /Yu"stdafx.h" /Fo"..\..\Output\CacheServer\Release/" /Fd"..\..\Output\CacheServer\Release/" /FD /c 
+"D:\Neurospace\Program\CacheServer\CacheServer.cpp"
+"D:\Neurospace\Program\CacheServer\DPCacheSrvr.cpp"
+"D:\Neurospace\Program\CacheServer\DPClient.cpp"
+"D:\Neurospace\Program\CacheServer\DPCoreClient.cpp"
+"D:\Neurospace\Program\_Common\messenger.cpp"
+"D:\Neurospace\Program\CacheServer\Player.cpp"
+"D:\Neurospace\Program\_network\misc\src\speedhackchecker.cpp"
+"D:\Neurospace\Program\_network\net\src\buffer.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsock.cpp"
+"D:\Neurospace\Program\_network\net\src\clientsocke.cpp"
+"D:\Neurospace\Program\_network\net\src\dpmng.cpp"
+"D:\Neurospace\Program\_network\net\src\dpsock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversock.cpp"
+"D:\Neurospace\Program\_network\net\src\serversocke.cpp"
+"D:\Neurospace\Program\_network\net\src\sock.cpp"
+"D:\Neurospace\Program\_network\misc\src\ar.cpp"
+"D:\Neurospace\Program\_network\misc\src\MyTrace.cpp"
+"D:\Neurospace\Program\_network\misc\src\ServerDesc.cpp"
+"D:\Neurospace\Program\_Network\Net\Src\crc.cpp"
+"D:\Neurospace\Program\_DirectX\dxutil.cpp"
+"D:\Neurospace\Program\_Common\debug.cpp"
+"D:\Neurospace\Program\_common\file.cpp"
+"D:\Neurospace\Program\_Common\scanner.cpp"
+"D:\Neurospace\Program\_Common\timer.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP23.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP24.tmp" with contents
+[
+/nologo /MT /W3 /GX /Zd /O2 /I "." /I "..\_Network\Net\Include" /I "..\_Network\Misc\Include" /I "..\_Network\Mcl\Include" /I "..\_network" /I "..\_DirectX" /I "..\_Common" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fp"..\..\Output\CacheServer\Release/CacheServer.pch" /Yc"stdafx.h" /Fo"..\..\Output\CacheServer\Release/" /Fd"..\..\Output\CacheServer\Release/" /FD /c 
+"D:\Neurospace\Program\CacheServer\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP24.tmp" 
+Creating temporary file "C:\DOCUME~1\nora\LOCALS~1\Temp\RSP25.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ws2_32.lib winmm.lib VERSION.LIB /nologo /subsystem:windows /incremental:no /pdb:"..\..\Output\CacheServer\Release/CacheServer.pdb" /map:"..\..\Output\CacheServer\Release/CacheServer.map" /debug /machine:I386 /nodefaultlib:"msvcrt.lib" /out:"..\..\Output\CacheServer\Release/CacheServer.exe" /libpath:"..\_Network\Mcl\Lib\Release" 
+\Neurospace\Output\CacheServer\Release\CacheServer.obj
+\Neurospace\Output\CacheServer\Release\DPCacheSrvr.obj
+\Neurospace\Output\CacheServer\Release\DPClient.obj
+\Neurospace\Output\CacheServer\Release\DPCoreClient.obj
+\Neurospace\Output\CacheServer\Release\messenger.obj
+\Neurospace\Output\CacheServer\Release\Player.obj
+\Neurospace\Output\CacheServer\Release\speedhackchecker.obj
+\Neurospace\Output\CacheServer\Release\StdAfx.obj
+\Neurospace\Output\CacheServer\Release\buffer.obj
+\Neurospace\Output\CacheServer\Release\clientsock.obj
+\Neurospace\Output\CacheServer\Release\clientsocke.obj
+\Neurospace\Output\CacheServer\Release\dpmng.obj
+\Neurospace\Output\CacheServer\Release\dpsock.obj
+\Neurospace\Output\CacheServer\Release\serversock.obj
+\Neurospace\Output\CacheServer\Release\serversocke.obj
+\Neurospace\Output\CacheServer\Release\sock.obj
+\Neurospace\Output\CacheServer\Release\ar.obj
+\Neurospace\Output\CacheServer\Release\MyTrace.obj
+\Neurospace\Output\CacheServer\Release\ServerDesc.obj
+\Neurospace\Output\CacheServer\Release\crc.obj
+\Neurospace\Output\CacheServer\Release\dxutil.obj
+\Neurospace\Output\CacheServer\Release\debug.obj
+\Neurospace\Output\CacheServer\Release\file.obj
+\Neurospace\Output\CacheServer\Release\scanner.obj
+\Neurospace\Output\CacheServer\Release\timer.obj
+\Neurospace\Output\CacheServer\Release\CacheServer.res
+]
+Creating command line "link.exe @C:\DOCUME~1\nora\LOCALS~1\Temp\RSP25.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+CacheServer.cpp
+DPCacheSrvr.cpp
+DPClient.cpp
+DPCoreClient.cpp
+messenger.cpp
+Player.cpp
+speedhackchecker.cpp
+buffer.cpp
+clientsock.cpp
+clientsocke.cpp
+dpmng.cpp
+dpsock.cpp
+serversock.cpp
+serversocke.cpp
+sock.cpp
+ar.cpp
+MyTrace.cpp
+ServerDesc.cpp
+crc.cpp
+dxutil.cpp
+Generating Code...
+Compiling...
+debug.cpp
+file.cpp
+scanner.cpp
+timer.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+CacheServer.exe - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>
