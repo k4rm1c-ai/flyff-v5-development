@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "BlueMoonEvent.h"
 #include "ThreadMng.h"
 #include "WorldMng.h"
 #include "DPSrvr.h"
@@ -479,6 +480,7 @@ u_int __stdcall RespawnThread( LPVOID lpvThreadParameter )
 #endif	// __EH
 
 		g_GameTimer.Compute();
+		BlueMoonEvent::Tick();
 
 //		sw1.PlayEx();
 

@@ -408,6 +408,7 @@ public:
 	void			AddGameRate( FLOAT fRate, BYTE nFlag );
 #endif // __S1012_SHOPCOST
 	void			AddGameSetting();
+	void AddBlueMoonState( BOOL active, DWORD remainingSeconds );
 #ifdef __S1108_BACK_END_SYSTEM
 	void			AddMonsterProp();
 #endif // __S1108_BACK_END_SYSTEM
@@ -684,6 +685,7 @@ public:
 #endif // __SM_SHOUT_0728
 
 #ifdef	__V050322_CACHEQUEST
+	void AddBlueMoonState( BOOL active, DWORD remainingSeconds );
 	void	AddWorldMsg( const CRect* pRect, LPCTSTR lpszString );
 #endif
 

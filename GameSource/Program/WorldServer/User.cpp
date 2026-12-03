@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "BlueMoonEvent.h"
 #include <bcrypt.h>
 #pragma comment(lib,"bcrypt.lib")
 #include "defineText.h"
@@ -3842,6 +3843,14 @@ void CUserMng::AddSetLocalEvent( short id, BYTE nState )
 #endif	// __J0204
 
 #ifdef __S1012_SHOPCOST
+void CUserMng::AddBlueMoonState( BOOL active, DWORD remainingSeconds )
+{
+	CAr ar;
+	ar << NULL_ID << SNAPSHOTTYPE_BLUE_MOON << active << remainingSeconds;
+	GETBLOCK( ar, lpBuf, uBufSize );
+	AddBlock( lpBuf, uBufSize );
+}
+
 void CUserMng::AddGameRate( FLOAT fRate, BYTE nFlag )
 {
 	CAr ar;
@@ -4493,8 +4502,18 @@ void CUser::AddGameRate( FLOAT fRate, BYTE nFlag )
 }
 #endif // __S1012_SHOPCOST
 
+void CUser::AddBlueMoonState( BOOL active, DWORD remainingSeconds )
+{
+	if( IsDelete() ) return;
+	m_Snapshot.Lock( theLineFile );
+	m_Snapshot.cb++;
+	m_Snapshot.ar << GetId() << SNAPSHOTTYPE_BLUE_MOON << active << remainingSeconds;
+	m_Snapshot.Unlock( theLineFile );
+}
+
 void CUser::AddGameSetting()
 {
+	AddBlueMoonState( (BOOL)BlueMoonEvent::ActiveKind(), BlueMoonEvent::RemainingSeconds() );
 #ifdef __S1012_SHOPCOST
 	AddGameRate( prj.m_fShopCost, GAME_RATE_SHOPCOST );
 #endif // __S1012_SHOPCOST

@@ -1025,6 +1025,7 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">stdafx.h</PrecompiledHeaderFile>
     </ClCompile>
     <ClCompile Include="ThreadMng.cpp" />
+    <ClCompile Include="BlueMoonEvent.cpp" />
     <ClCompile Include="User.cpp" />
     <ClCompile Include="UserLux.cpp" />
     <ClCompile Include="WantedListSnapshot.cpp" />

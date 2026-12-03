@@ -1615,6 +1615,9 @@ void CNeuzApp::NotifyLeftTime()
 // Frame을 움직인다. 기존의 Process와 같은 역할 
 //
 extern int		g_nItemDelay;		// 땜빵.
+int g_nMoonEventKind = 0;
+DWORD g_dwMoonEventEndTick = 0;
+
 HRESULT CNeuzApp::FrameMove()
 {
 //	if( CObject3D::IsAnimateFile( MakePath(DIR_MODEL, "Obj_MaFlHo01.o3d") ) )
@@ -1638,7 +1641,7 @@ HRESULT CNeuzApp::FrameMove()
 		g_nItemDelay --;
 	g_tmCurrent = timeGetTime();		// 전역으로 사용할 현재 시간.
 	g_nProcessCnt ++;
-	if( g_GameTimer.m_nHour >= 21 || g_GameTimer.m_nHour <= 6 )
+	if( g_nMoonEventKind || g_GameTimer.m_nHour >= 21 || g_GameTimer.m_nHour <= 6 )
 		::SetNight( TRUE );
 	else
 		::SetNight( FALSE );

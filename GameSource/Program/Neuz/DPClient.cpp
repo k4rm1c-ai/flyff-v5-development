@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern int g_nMoonEventKind;
+extern DWORD g_dwMoonEventEndTick;
 #include "defineText.h"
 #include "defineSound.h"
 #include "defineItem.h"
@@ -610,6 +612,7 @@ void CDPClient::OnSnapshot( CAr & ar )
 #ifdef __V050322_CACHEQUEST
 			case SNAPSHOTTYPE_WORLDMSG: OnWorldMsg( objid, ar );	break;
 #endif				
+            case SNAPSHOTTYPE_BLUE_MOON: { BOOL kind=0; DWORD seconds=0; ar >> kind >> seconds; if(!ar.IsOverrun()) { g_nMoonEventKind=(int)kind; g_dwMoonEventEndTick=GetTickCount()+seconds*1000u; } break; }
 #ifdef __J0601
 			case SNAPSHOTTYPE_SNOOP:	OnSnoop( ar );	break;
 #endif	// __J0601

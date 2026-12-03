@@ -233,6 +233,9 @@ for( i = 0; i < m_nFall; i++)
 void CSkyBox::Execute()
 {
 }
+#ifdef __CLIENT
+extern int g_nMoonEventKind;
+#endif
 void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 {
 	m_pWorld=pWorld;
@@ -310,7 +313,7 @@ void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 	pd3dDevice->SetStreamSource( 0, m_pSideSkyBoxVB, 0, sizeof( D3DSKYBOXVERTEX ) );
 	pd3dDevice->SetRenderState( D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB( 255, 0, 0, 0 ) );
 	// 시간에 따라 하늘 텍스쳐를 자연스럽게 바꿔치기한다.
-	if(g_GameTimer.m_nHour<6) 
+	if(g_nMoonEventKind || g_GameTimer.m_nHour<6) 
 	{
 		pd3dDevice->SetTexture( 0, m_pSkyBoxTexture3);
 		//pd3dDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 85 );//56);
@@ -388,7 +391,7 @@ void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 	pd3dDevice->SetStreamSource( 0, m_pTopSkyBoxVB, 0, sizeof( D3DSKYBOXVERTEX ) );
 
 	pd3dDevice->SetRenderState( D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB( 255, 0, 0, 0 ) );
-	if( g_GameTimer.m_nHour < 6 ) 
+	if( g_nMoonEventKind || g_GameTimer.m_nHour < 6 ) 
 	{
 		pd3dDevice->SetTexture( 0, m_pCloudTexture3);
 		pd3dDevice->DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 28);
@@ -459,15 +462,15 @@ void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 //	if(m_fSunAngle>-20.0f)
 	{
 #ifdef __YMOON_1019
-		if( (g_GameTimer.m_nHour >= 20 ) || ( g_GameTimer.m_nHour >= 1 && g_GameTimer.m_nHour <=6 ) )
+		if( g_nMoonEventKind || (g_GameTimer.m_nHour >= 20 ) || ( g_GameTimer.m_nHour >= 1 && g_GameTimer.m_nHour <=6 ) )
 		{
 			D3DSUNVERTEX* pVB;
 			m_pSunVB->Lock( 0, 0, (void**)&pVB, 0 );
 			
-			pVB[0].p=D3DXVECTOR3( -2.0f, 2.0f,30.0f); pVB[0].tu1=0.0f; pVB[0].tv1=0.0f;
-			pVB[1].p=D3DXVECTOR3(  2.0f, 2.0f,30.0f); pVB[1].tu1=1.0f; pVB[1].tv1=0.0f;
-			pVB[2].p=D3DXVECTOR3(  2.0f,-2.0f,30.0f); pVB[2].tu1=1.0f; pVB[2].tv1=1.0f;
-			pVB[3].p=D3DXVECTOR3( -2.0f,-2.0f,30.0f); pVB[3].tu1=0.0f; pVB[3].tv1=1.0f;
+			pVB[0].p=D3DXVECTOR3( g_nMoonEventKind==2?-3.0f:-2.0f, g_nMoonEventKind==2?3.0f:2.0f,30.0f); pVB[0].tu1=0.0f; pVB[0].tv1=0.0f;
+			pVB[1].p=D3DXVECTOR3( g_nMoonEventKind==2?3.0f:2.0f, g_nMoonEventKind==2?3.0f:2.0f,30.0f); pVB[1].tu1=1.0f; pVB[1].tv1=0.0f;
+			pVB[2].p=D3DXVECTOR3( g_nMoonEventKind==2?3.0f:2.0f, g_nMoonEventKind==2?-3.0f:-2.0f,30.0f); pVB[2].tu1=1.0f; pVB[2].tv1=1.0f;
+			pVB[3].p=D3DXVECTOR3( g_nMoonEventKind==2?-3.0f:-2.0f, g_nMoonEventKind==2?-3.0f:-2.0f,30.0f); pVB[3].tu1=0.0f; pVB[3].tv1=1.0f;
 
 			int nS = g_GameTimer.m_nHour;
 			if( ( g_GameTimer.m_nHour >= 1 && g_GameTimer.m_nHour <=6 ) )
@@ -478,6 +481,7 @@ void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 			LONG nSec = cp.GetTotalSeconds();
 
 			m_fSunAngle = (nSec*0.00015f)+-90;
+			if(g_nMoonEventKind) m_fSunAngle=-0.8f;
 			D3DXMatrixRotationX( &mat,m_fSunAngle);
 			
 			//D3DXMatrixRotationX( &mat,timeGetTime()/9000.0f);
@@ -490,7 +494,7 @@ void CSkyBox::Render( CWorld* pWorld, LPDIRECT3DDEVICE9 pd3dDevice )
 			//	pVB[1].p.y+=pWorld->m_pCamera->m_vPos2.y;///1.5f;
 			//	pVB[2].p.y+=pWorld->m_pCamera->m_vPos2.y;///1.5f;
 			//	pVB[3].p.y+=pWorld->m_pCamera->m_vPos2.y;///1.5f;
-			pVB[0].c=pVB[1].c=pVB[2].c=pVB[3].c=D3DCOLOR_ARGB(255,255,255,255);
+			pVB[0].c=pVB[1].c=pVB[2].c=pVB[3].c=g_nMoonEventKind==1?D3DCOLOR_ARGB(255,120,175,255):D3DCOLOR_ARGB(255,255,255,255);
 			
 			m_pSunVB->Unlock();
 			

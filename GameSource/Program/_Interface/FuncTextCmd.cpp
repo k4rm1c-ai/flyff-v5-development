@@ -10,6 +10,9 @@
 #endif
 #include "FuncTextCmd.h"
 #include "WorldMng.h"
+#ifdef __WORLDSERVER
+#include "../WorldServer/BlueMoonEvent.h"
+#endif
 
 #ifdef __CLIENT
 #include "WndAdminCreateItem.h"
@@ -834,6 +837,30 @@ BOOL TextCmd_ChangeFace( CScanner & scanner )
 }
 #endif // __S1020_CHANGEFACE
 
+
+BOOL TextCmd_BlueMoon( CScanner & scanner )
+{
+#ifdef __WORLDSERVER
+	CUser* user = (CUser*)scanner.dwValue;
+	scanner.GetToken();
+	if( _stricmp(scanner.Token, "start") == 0 ) BlueMoonEvent::StartManual(BlueMoonEvent::Blue);
+	else if( _stricmp(scanner.Token, "stop") == 0 ) BlueMoonEvent::StopManual(BlueMoonEvent::Blue);
+	else user->AddText("Usage: /bluemoon start|stop");
+#endif
+	return TRUE;
+}
+
+BOOL TextCmd_SuperMoon( CScanner & scanner )
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    scanner.GetToken();
+    if(_stricmp(scanner.Token,"start")==0) BlueMoonEvent::StartManual(BlueMoonEvent::Super);
+    else if(_stricmp(scanner.Token,"stop")==0) BlueMoonEvent::StopManual(BlueMoonEvent::Super);
+    else user->AddText("Usage: /supermoon start|stop");
+#endif
+    return TRUE;
+}
 
 BOOL TextCmd_AroundKill( CScanner & scanner )
 {
@@ -3612,6 +3639,8 @@ BEGINE_TEXTCMDFUNC_MAP
 #endif // __S1020_CHANGEFACE
 
 	ON_TEXTCMDFUNC( TextCmd_X3				, _T( "ex"				) , _T( "EX"		) , _T( "경험치이벤트"  ) , _T( "경이"			) , TCM_SERVER  , AUTH_ADMINISTRATOR		 , "경험치, 페냐, 아이템 드롭 배수"  )
+	ON_TEXTCMDFUNC( TextCmd_SuperMoon, _T( "supermoon" ), _T( "sm" ), _T( "supermoon" ), _T( "sm" ), TCM_SERVER, AUTH_GAMEMASTER, "Start or stop Super Moon" )
+	ON_TEXTCMDFUNC( TextCmd_BlueMoon, _T( "bluemoon" ), _T( "bm" ), _T( "bluemoon" ), _T( "bm" ), TCM_SERVER, AUTH_GAMEMASTER, "Start or stop Blue Moon" )
 	ON_TEXTCMDFUNC( TextCmd_AroundKill		, _T( "aroundkill"		) , _T( "ak"		) , _T( "원샷"			) , _T( "원"			) , TCM_SERVER  , AUTH_GAMEMASTER	 , "어라운드에 있는 몬스터 죽이기"  )
 #ifdef __LPARTYLEVEL0603
 	ON_TEXTCMDFUNC( TextCmd_PartyLevel		, _T( "PartyLevel"		) , _T( "plv"		) , _T( "극단레벨"      ) , _T( "극레"          ) , TCM_SERVER  , AUTH_GAMEMASTER	 , "극단레벨 설정 하기"  )

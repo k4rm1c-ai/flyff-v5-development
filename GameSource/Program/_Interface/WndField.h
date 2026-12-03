@@ -634,6 +634,7 @@ public:
 
 class CWndStatus : public CWndNeuz
 {
+	CTexture m_texMoonEvent;
 	BOOL m_bHPVisible;
 	BOOL m_bExpVisible;
 public:

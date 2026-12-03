@@ -6872,8 +6872,17 @@ void CWndStatus::PaintFrame( C2DRender* p2DRender )
 		p2DRender->SetFont( pOldFont );
 	}
 }
+extern int g_nMoonEventKind;
+extern DWORD g_dwMoonEventEndTick;
 void CWndStatus::OnDraw(C2DRender* p2DRender)
 {
+	if(g_nMoonEventKind) {
+		DWORD left=(LONG)(g_dwMoonEventEndTick-GetTickCount())>0?(g_dwMoonEventEndTick-GetTickCount()+999)/1000:0;
+		char timer[32];sprintf_s(timer,sizeof(timer),"%02u:%02u",left/60,left%60);
+		p2DRender->RenderTexture(CPoint(4,112),&m_texMoonEvent,255);
+		p2DRender->TextOut(39,112,g_nMoonEventKind==1?"Blue Moon":"Super Moon",g_nMoonEventKind==1?0xff99caff:0xffffe0a0);
+		p2DRender->TextOut(39,128,timer,0xffffffff);
+	}
 	CMover* pMover = CMover::GetActiveMover();
 	if( pMover == NULL )
 		return;
@@ -7560,6 +7569,7 @@ void CWndStatus::OnInitialUpdate()
 //	m_pModel = prj.m_modelMng.LoadModel( g_Neuz.m_pd3dDevice,g_pPlayer->m_dwType,g_pPlayer->m_dwIndex);
 //	prj.m_modelMng.LoadMotion(m_pModel,g_pPlayer->m_dwType,g_pPlayer->m_dwIndex,0);
 	CWndNeuz::OnInitialUpdate();
+	m_texMoonEvent.LoadTexture( m_pApp->m_pd3dDevice, MakePath( DIR_ITEM, "itm_GenGemMoonSt.dds" ), 0xffff00ff, TRUE );
 	
 	RestoreDeviceObjects();
 	//m_pApp->m_pd3dDevice->CreateVertexBuffer( sizeof( DRAWVERTEX ) * 3 * 6, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFVF_DRAWVERTEX, D3DPOOL_DEFAULT, &m_pVBGauge, NULL );
