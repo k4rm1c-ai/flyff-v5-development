@@ -59,6 +59,23 @@ foreach ($relativePath in $servers) {
   $exe = Join-Path $root $relativePath
   if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Missing Original server binary: $exe" }
 }
+$sharedResources = @('defineItem.h', 'defineText.h', 'mdlDyna.inc', 'propItem.txt', 'propPackItem.inc', 'textClient.inc')
+foreach ($name in $sharedResources) {
+  $copies = @('Client', 'Server\Resource', 'Source\resource') | ForEach-Object { Join-Path (Join-Path $root $_) $name }
+  foreach ($copy in $copies) {
+    if (-not (Test-Path -LiteralPath $copy -PathType Leaf)) { throw "Missing Original resource: $copy" }
+  }
+  $hashes = @($copies | ForEach-Object { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash })
+  if (@($hashes | Select-Object -Unique).Count -ne 1) { throw "Original resource copies differ: $name" }
+}
+$clientUi = Join-Path $root 'Client\resdata.inc'
+$sourceUi = Join-Path $root 'Source\resource\resdata.inc'
+if (-not (Test-Path -LiteralPath $clientUi -PathType Leaf) -or
+    -not (Test-Path -LiteralPath $sourceUi -PathType Leaf) -or
+    (Get-FileHash -LiteralPath $clientUi -Algorithm SHA256).Hash -cne
+      (Get-FileHash -LiteralPath $sourceUi -Algorithm SHA256).Hash) {
+  throw 'Original Client and Source resdata.inc copies differ or are missing.'
+}
 $client = Join-Path $root 'Client'
 if (-not $NoClient -and -not (Test-Path -LiteralPath (Join-Path $client 'Neuz.exe') -PathType Leaf)) {
   throw "Missing Original client binary: $(Join-Path $client 'Neuz.exe')"
@@ -74,7 +91,7 @@ if ($running.Count -gt 0) {
   $details = ($running | ForEach-Object { "$($_.Name) PID=$($_.ProcessId) $($_.ExecutablePath)" }) -join '; '
   throw "Server processes are already running. Stop them cleanly before starting Original: $details"
 }
-Write-Output 'Original paths, DSN, SQL target, and server process checks passed.'
+Write-Output 'Original paths, DSN, SQL target, schema, resource parity, and server process checks passed.'
 if ($PreflightOnly) { return }
 
 foreach ($relativePath in $servers) {
