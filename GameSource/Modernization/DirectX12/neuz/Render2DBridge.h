@@ -27,6 +27,8 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "../RenderBackend.h"
+#include <vector>
+#include <cstdint>
 
 namespace Render2DBridge {
 
@@ -57,6 +59,18 @@ HWND CreateHiddenWindow(HINSTANCE instance);
 bool BeginFrame(DWORD clearColor);
 void EndFrame(DWORD* capture = nullptr);   // capture: Width()*Height() 0xAARRGGBB, optional
 void Resize(UINT width, UINT height);
+
+// ---- screenshots -------------------------------------------------------------
+// In DirectX 12 mode the hidden D3D9 back buffer holds only part of the frame
+// (the UI is drawn by DirectX 12), so screenshots come from the DirectX 12 frame.
+// RequestCapture() asks for the next completed frame: at the end of that frame
+// (after panels and the world copy are composited, just before Present) the
+// back buffer is read back. With bmpPath, it is also written there as a 24-bit
+// BMP (the layout CWndMgr::SaveBitmap produces). CaptureFrame() returns the
+// most recent capture as BGRA rows, top-down, width*4 bytes per row.
+void RequestCapture(const char* bmpPath = nullptr);
+bool CapturePending();
+bool CaptureFrame(std::vector<uint8_t>& bgra, int& width, int& height);
 bool NeedsRecovery();                       // device lost: call Recover()
 bool Recover();                             // drops every mirrored texture
 

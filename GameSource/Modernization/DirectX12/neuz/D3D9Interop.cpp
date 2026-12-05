@@ -4,9 +4,17 @@
 // The wrapper forwards every IDirect3DDevice9 call to the real device. Only these
 // are handled: QueryInterface/AddRef/Release, Reset, CreateVertexBuffer (pre-
 // transformed buffers go to system memory so they can be read), SetRenderTarget,
-// SetRenderState (while a 3D panel is open), Clear, EndScene and the four Draw*
-// calls. Device state is read back with Get* at draw time, so state blocks and
+// SetRenderState (while a 3D panel is open), Clear, EndScene, the four Draw*
+// calls, and state blocks (CreateStateBlock/BeginStateBlock/EndStateBlock return
+// a wrapper whose Capture/Apply first close an open panel, so CD3DFont's
+// Capture-Apply-draw-Apply sequence never saves or restores the panel's coverage
+// blend). Device state is read back with Get* at draw time, so state blocks and
 // D3DX helpers that set state directly on the device are always honoured.
+//
+// A pre-transformed draw that can't be routed (point list, stencil test, cube
+// texture, second texture stage, unreadable buffer, unusual vertex declaration)
+// is not lost: it is drawn on D3D9 inside a panel, like a 3D preview, and logged
+// once through CountUnsupported.
 #include "Render2DBridge.h"
 #include <algorithm>
 #include <cstring>
@@ -37,6 +45,43 @@ TexArg Arg(DWORD a)
     default: return TexArg::Diffuse;           // D3DTA_DIFFUSE, and D3DTA_CURRENT at stage 0
     }
 }
+
+class D3D9Proxy;
+void ClosePanelFor(D3D9Proxy* dev);
+
+// State blocks created through the wrapper. Capture/Apply act on the real device
+// directly, bypassing the wrapper, so an open panel is closed (composited, and
+// the game's blend restored) first.
+class StateBlockProxy final : public IDirect3DStateBlock9 {
+public:
+    StateBlockProxy(IDirect3DStateBlock9* real, IDirect3DDevice9* dev, D3D9Proxy* owner) : r_(real), dev_(dev), owner_(owner) { dev_->AddRef(); }
+    ~StateBlockProxy() { r_->Release(); dev_->Release(); }
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override
+    {
+        if (!ppv) return E_POINTER;
+        if (riid == __uuidof(IUnknown) || riid == __uuidof(IDirect3DStateBlock9)) { *ppv = this; AddRef(); return S_OK; }
+        *ppv = nullptr; return E_NOINTERFACE;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return (ULONG)InterlockedIncrement(&refs_); }
+    ULONG STDMETHODCALLTYPE Release() override
+    {
+        const LONG n = InterlockedDecrement(&refs_);
+        if (n == 0) delete this;
+        return (ULONG)n;
+    }
+    HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice9** ppDevice) override
+    {
+        if (!ppDevice) return D3DERR_INVALIDCALL;
+        dev_->AddRef(); *ppDevice = dev_; return D3D_OK;
+    }
+    HRESULT STDMETHODCALLTYPE Capture() override { ClosePanelFor(owner_); return r_->Capture(); }
+    HRESULT STDMETHODCALLTYPE Apply() override { ClosePanelFor(owner_); return r_->Apply(); }
+private:
+    IDirect3DStateBlock9* r_;
+    IDirect3DDevice9* dev_;     // the wrapper (what GetDevice returns)
+    D3D9Proxy* owner_;
+    volatile LONG refs_ = 1;
+};
 
 class D3D9Proxy final : public IDirect3DDevice9 {
 public:
@@ -101,7 +146,7 @@ public:
 
     HRESULT STDMETHODCALLTYPE SetRenderState(D3DRENDERSTATETYPE st, DWORD v) override
     {
-        if (inPanel_) {
+        if (inPanel_ && !recording_) {
             switch (st) {
             case D3DRS_ALPHABLENDENABLE: app_.blend = v; ApplyCoverage(); return S_OK;
             case D3DRS_SRCBLEND: app_.src = v; ApplyCoverage(); return S_OK;
@@ -139,10 +184,10 @@ public:
 
     HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE t, UINT start, UINT prims) override
     {
-        switch (Classify()) {
+        DWORD fvf = 0;
+        switch (Classify(t, &fvf)) {
         case Kind::TwoD: {
             IDirect3DVertexBuffer9* vb = nullptr; UINT offset = 0, stride = 0;
-            DWORD fvf = 0; r_->GetFVF(&fvf);
             if (SUCCEEDED(r_->GetStreamSource(0, &vb, &offset, &stride)) && vb && stride) {
                 void* data = nullptr;
                 const UINT bytes = VertexCount(t, prims) * stride;
@@ -154,7 +199,7 @@ public:
                 }
                 vb->Release();
             } else if (vb) vb->Release();
-            CountUnsupported("DrawPrimitive from an unreadable pre-transformed vertex buffer");
+            Fallback("DrawPrimitive from an unreadable pre-transformed vertex buffer");
             break;
         }
         case Kind::ThreeD: EnterPanel(); break;
@@ -165,8 +210,9 @@ public:
 
     HRESULT STDMETHODCALLTYPE DrawPrimitiveUP(D3DPRIMITIVETYPE t, UINT prims, const void* data, UINT stride) override
     {
-        switch (Classify()) {
-        case Kind::TwoD: { DWORD fvf = 0; r_->GetFVF(&fvf); RouteDraw(t, prims, data, stride, fvf); return S_OK; }
+        DWORD fvf = 0;
+        switch (Classify(t, &fvf)) {
+        case Kind::TwoD: RouteDraw(t, prims, data, stride, fvf); return S_OK;
         case Kind::ThreeD: EnterPanel(); break;
         default: break;
         }
@@ -175,8 +221,12 @@ public:
 
     HRESULT STDMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE t, INT base, UINT minIndex, UINT numVerts, UINT startIndex, UINT prims) override
     {
-        switch (Classify()) {
-        case Kind::TwoD: CountUnsupported("DrawIndexedPrimitive with pre-transformed vertices"); break;
+        DWORD fvf = 0;
+        switch (Classify(t, &fvf)) {
+        case Kind::TwoD:
+            if (RouteIndexedFromBuffers(t, base, minIndex, numVerts, startIndex, prims, fvf)) return S_OK;
+            Fallback("DrawIndexedPrimitive with pre-transformed vertices from an unreadable vertex or index buffer");
+            break;
         case Kind::ThreeD: EnterPanel(); break;
         default: break;
         }
@@ -186,21 +236,19 @@ public:
     HRESULT STDMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE t, UINT minIndex, UINT numVerts, UINT prims,
                                                      const void* indices, D3DFORMAT ifmt, const void* data, UINT stride) override
     {
-        switch (Classify()) {
+        DWORD fvf = 0;
+        switch (Classify(t, &fvf)) {
         case Kind::TwoD:
-            if (t == D3DPT_TRIANGLELIST || t == D3DPT_LINELIST) {
-                // Expand to a non-indexed list.
+            if (indices && data && stride) {
+                // Expand to a non-indexed primitive of the same type, vertices in index order.
                 const UINT n = VertexCount(t, prims);
-                expanded_.resize((size_t)n * stride);
-                for (UINT i = 0; i < n; ++i) {
-                    const UINT idx = ifmt == D3DFMT_INDEX32 ? ((const UINT*)indices)[i] : ((const WORD*)indices)[i];
-                    memcpy(&expanded_[(size_t)i * stride], (const uint8_t*)data + (size_t)idx * stride, stride);
+                const UINT avail = minIndex + numVerts;
+                if (Expand(t, n, indices, ifmt == D3DFMT_INDEX32, 0, (const uint8_t*)data, avail, stride)) {
+                    RouteDraw(t, prims, expanded_.data(), stride, fvf);
+                    return S_OK;
                 }
-                DWORD fvf = 0; r_->GetFVF(&fvf);
-                RouteDraw(t, prims, expanded_.data(), stride, fvf);
-                return S_OK;
             }
-            CountUnsupported("DrawIndexedPrimitiveUP strip/fan with pre-transformed vertices");
+            Fallback("DrawIndexedPrimitiveUP with out-of-range indices");
             break;
         case Kind::ThreeD: EnterPanel(); break;
         default: break;
@@ -257,10 +305,42 @@ public:
     HRESULT STDMETHODCALLTYPE GetLightEnable(DWORD Index,BOOL* pEnable) override { return r_->GetLightEnable(Index, pEnable); }
     HRESULT STDMETHODCALLTYPE SetClipPlane(DWORD Index,const float* pPlane) override { return r_->SetClipPlane(Index, pPlane); }
     HRESULT STDMETHODCALLTYPE GetClipPlane(DWORD Index,float* pPlane) override { return r_->GetClipPlane(Index, pPlane); }
-    HRESULT STDMETHODCALLTYPE GetRenderState(D3DRENDERSTATETYPE State,DWORD* pValue) override { return r_->GetRenderState(State, pValue); }
-    HRESULT STDMETHODCALLTYPE CreateStateBlock(D3DSTATEBLOCKTYPE Type,IDirect3DStateBlock9** ppSB) override { return r_->CreateStateBlock(Type, ppSB); }
-    HRESULT STDMETHODCALLTYPE BeginStateBlock() override { return r_->BeginStateBlock(); }
-    HRESULT STDMETHODCALLTYPE EndStateBlock(IDirect3DStateBlock9** ppSB) override { return r_->EndStateBlock(ppSB); }
+    // While a panel is open the device holds the coverage blend; the game sees its own.
+    HRESULT STDMETHODCALLTYPE GetRenderState(D3DRENDERSTATETYPE State,DWORD* pValue) override
+    {
+        if (inPanel_ && coverage_ && pValue) {
+            switch (State) {
+            case D3DRS_ALPHABLENDENABLE: *pValue = app_.blend; return D3D_OK;
+            case D3DRS_SRCBLEND: *pValue = app_.src; return D3D_OK;
+            case D3DRS_DESTBLEND: *pValue = app_.dst; return D3D_OK;
+            case D3DRS_SEPARATEALPHABLENDENABLE: *pValue = app_.sep; return D3D_OK;
+            case D3DRS_SRCBLENDALPHA: *pValue = app_.srcA; return D3D_OK;
+            case D3DRS_DESTBLENDALPHA: *pValue = app_.dstA; return D3D_OK;
+            case D3DRS_BLENDFACTOR: *pValue = app_.factor; return D3D_OK;
+            default: break;
+            }
+        }
+        return r_->GetRenderState(State, pValue);
+    }
+    HRESULT STDMETHODCALLTYPE CreateStateBlock(D3DSTATEBLOCKTYPE Type,IDirect3DStateBlock9** ppSB) override
+    {
+        EndPanelState();                            // capture the game's state, not the panel's
+        HRESULT hr = r_->CreateStateBlock(Type, ppSB);
+        return Wrap(hr, ppSB);
+    }
+    HRESULT STDMETHODCALLTYPE BeginStateBlock() override
+    {
+        EndPanelState();
+        HRESULT hr = r_->BeginStateBlock();
+        if (SUCCEEDED(hr)) recording_ = true;
+        return hr;
+    }
+    HRESULT STDMETHODCALLTYPE EndStateBlock(IDirect3DStateBlock9** ppSB) override
+    {
+        recording_ = false;
+        HRESULT hr = r_->EndStateBlock(ppSB);
+        return Wrap(hr, ppSB);
+    }
     HRESULT STDMETHODCALLTYPE SetClipStatus(const D3DCLIPSTATUS9* pClipStatus) override { return r_->SetClipStatus(pClipStatus); }
     HRESULT STDMETHODCALLTYPE GetClipStatus(D3DCLIPSTATUS9* pClipStatus) override { return r_->GetClipStatus(pClipStatus); }
     HRESULT STDMETHODCALLTYPE GetTexture(DWORD Stage,IDirect3DBaseTexture9** ppTexture) override { return r_->GetTexture(Stage, ppTexture); }
@@ -314,21 +394,145 @@ public:
     HRESULT STDMETHODCALLTYPE DrawTriPatch(UINT Handle,const float* pNumSegs,const D3DTRIPATCH_INFO* pTriPatchInfo) override { return r_->DrawTriPatch(Handle, pNumSegs, pTriPatchInfo); }
     HRESULT STDMETHODCALLTYPE DeletePatch(UINT Handle) override { return r_->DeletePatch(Handle); }
     HRESULT STDMETHODCALLTYPE CreateQuery(D3DQUERYTYPE Type,IDirect3DQuery9** ppQuery) override { return r_->CreateQuery(Type, ppQuery); }
+    void ClosePanel() { EndPanelState(); }
+
 private:
     enum class Kind { Pass, TwoD, ThreeD };
+
+    HRESULT Wrap(HRESULT hr, IDirect3DStateBlock9** ppSB)
+    {
+        if (SUCCEEDED(hr) && ppSB && *ppSB) *ppSB = new StateBlockProxy(*ppSB, this, this);
+        return hr;
+    }
     struct Blend { DWORD blend = 0, src = D3DBLEND_ONE, dst = D3DBLEND_ZERO, sep = 0, srcA = D3DBLEND_ONE, dstA = D3DBLEND_ZERO, factor = 0xFFFFFFFF; };
 
     // Bridge active (outside the world section, rendering to the back buffer).
     bool Routing() const { return onBackBuffer_ && Active(); }
 
-    Kind Classify()
+    // Pass: not routing. ThreeD: open a panel. TwoD: route to DirectX 12 with *fvf.
+    // A pre-transformed draw the bridge can't reproduce goes through a panel too
+    // (Fallback), so it is drawn by D3D9 instead of lost.
+    Kind Classify(D3DPRIMITIVETYPE t, DWORD* fvfOut)
     {
         if (!Routing()) return Kind::Pass;
         IDirect3DVertexShader9* vs = nullptr;
         if (SUCCEEDED(r_->GetVertexShader(&vs)) && vs) { vs->Release(); return Kind::ThreeD; }
         DWORD fvf = 0;
         r_->GetFVF(&fvf);                          // 0 when a vertex declaration is bound
-        return (fvf & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW ? Kind::TwoD : Kind::ThreeD;
+        if (!fvf) {
+            const DeclResult d = FvfFromDeclaration(&fvf);
+            if (d == DeclResult::NotPreTransformed) return Kind::ThreeD;
+            if (d == DeclResult::Unsupported) { Fallback("pre-transformed vertex declaration with an unusual layout"); return Kind::ThreeD; }
+        }
+        if ((fvf & D3DFVF_POSITION_MASK) != D3DFVF_XYZRHW) return Kind::ThreeD;
+        if (const char* why = WhyNotRoutable(t)) { Fallback(why); return Kind::ThreeD; }
+        *fvfOut = fvf;
+        return Kind::TwoD;
+    }
+
+    // Reasons a pre-transformed draw can't be reproduced by the 2D renderer.
+    const char* WhyNotRoutable(D3DPRIMITIVETYPE t)
+    {
+        if (t == D3DPT_POINTLIST) return "pre-transformed point list";
+        DWORD stencil = FALSE; r_->GetRenderState(D3DRS_STENCILENABLE, &stencil);
+        if (stencil) return "pre-transformed draw with stencil test (shadow mask)";
+        IDirect3DBaseTexture9* t0 = nullptr;
+        if (SUCCEEDED(r_->GetTexture(0, &t0)) && t0) {
+            const bool flat = t0->GetType() == D3DRTYPE_TEXTURE;
+            t0->Release();
+            if (!flat) return "cube or volume texture in a 2D draw";
+        }
+        DWORD op1 = D3DTOP_DISABLE; r_->GetTextureStageState(1, D3DTSS_COLOROP, &op1);
+        if (op1 != D3DTOP_DISABLE) {
+            IDirect3DBaseTexture9* t1 = nullptr;
+            if (SUCCEEDED(r_->GetTexture(1, &t1)) && t1) { t1->Release(); return "second texture stage in a 2D draw"; }
+        }
+        return nullptr;
+    }
+
+    // Vertex declarations: POSITIONT (+ COLOR0, COLOR1, TEXCOORD0 float2) in
+    // stream 0, in FVF order, is the same as an XYZRHW FVF.
+    enum class DeclResult { NotPreTransformed, Ok, Unsupported };
+    DeclResult FvfFromDeclaration(DWORD* fvf)
+    {
+        IDirect3DVertexDeclaration9* decl = nullptr;
+        if (FAILED(r_->GetVertexDeclaration(&decl)) || !decl) return DeclResult::NotPreTransformed;
+        D3DVERTEXELEMENT9 e[MAXD3DDECLLENGTH + 1]; UINT n = MAXD3DDECLLENGTH + 1;
+        const HRESULT hr = decl->GetDeclaration(e, &n);
+        decl->Release();
+        if (FAILED(hr)) return DeclResult::NotPreTransformed;
+        bool positionT = false;
+        for (UINT i = 0; i < n && e[i].Stream != 0xFF; ++i) if (e[i].Usage == D3DDECLUSAGE_POSITIONT) positionT = true;
+        if (!positionT) return DeclResult::NotPreTransformed;
+        DWORD f = 0; WORD off = 0; int stage = 0;   // 0 position, 1 diffuse, 2 specular, 3 texcoord, 4 done
+        for (UINT i = 0; i < n && e[i].Stream != 0xFF; ++i) {
+            const D3DVERTEXELEMENT9& x = e[i];
+            if (x.Stream != 0 || x.Offset != off || x.Method != D3DDECLMETHOD_DEFAULT) return DeclResult::Unsupported;
+            if (stage == 0 && x.Usage == D3DDECLUSAGE_POSITIONT && x.Type == D3DDECLTYPE_FLOAT4) { f |= D3DFVF_XYZRHW; off += 16; stage = 1; }
+            else if (stage >= 1 && stage <= 1 && x.Usage == D3DDECLUSAGE_COLOR && x.UsageIndex == 0 && x.Type == D3DDECLTYPE_D3DCOLOR) { f |= D3DFVF_DIFFUSE; off += 4; stage = 2; }
+            else if (stage >= 1 && stage <= 2 && x.Usage == D3DDECLUSAGE_COLOR && x.UsageIndex == 1 && x.Type == D3DDECLTYPE_D3DCOLOR) { f |= D3DFVF_SPECULAR; off += 4; stage = 3; }
+            else if (stage >= 1 && stage <= 3 && x.Usage == D3DDECLUSAGE_TEXCOORD && x.UsageIndex == 0 && x.Type == D3DDECLTYPE_FLOAT2) { f |= D3DFVF_TEX1; off += 8; stage = 4; }
+            else return DeclResult::Unsupported;
+        }
+        if (!(f & D3DFVF_XYZRHW)) return DeclResult::Unsupported;
+        *fvf = f;
+        return DeclResult::Ok;
+    }
+
+    // Draw on D3D9 inside a panel, so what the bridge can't reproduce still shows.
+    void Fallback(const char* why)
+    {
+        CountUnsupported(why);
+        EnterPanel();
+    }
+
+    // Gathers `count` vertices in index order into expanded_. Indices are relative
+    // to `base`; vertices outside [0, avail) make it fail.
+    bool Expand(D3DPRIMITIVETYPE t, UINT count, const void* indices, bool idx32, INT base, const uint8_t* verts, UINT avail, UINT stride)
+    {
+        if (t == D3DPT_POINTLIST || !count) return false;
+        expanded_.resize((size_t)count * stride);
+        for (UINT i = 0; i < count; ++i) {
+            const INT idx = base + (INT)(idx32 ? ((const UINT*)indices)[i] : ((const WORD*)indices)[i]);
+            if (idx < 0 || (UINT)idx >= avail) return false;
+            memcpy(&expanded_[(size_t)i * stride], verts + (size_t)idx * stride, stride);
+        }
+        return true;
+    }
+
+    // DrawIndexedPrimitive from a readable vertex buffer (pre-transformed buffers
+    // are created in system memory by CreateVertexBuffer) and a readable index
+    // buffer (system memory or managed).
+    bool RouteIndexedFromBuffers(D3DPRIMITIVETYPE t, INT base, UINT minIndex, UINT numVerts, UINT startIndex, UINT prims, DWORD fvf)
+    {
+        IDirect3DVertexBuffer9* vb = nullptr; UINT offset = 0, stride = 0;
+        IDirect3DIndexBuffer9* ib = nullptr;
+        bool ok = false;
+        if (SUCCEEDED(r_->GetStreamSource(0, &vb, &offset, &stride)) && vb && stride && SUCCEEDED(r_->GetIndices(&ib)) && ib) {
+            D3DINDEXBUFFER_DESC id = {}; D3DVERTEXBUFFER_DESC vd = {};
+            ib->GetDesc(&id); vb->GetDesc(&vd);
+            const bool idx32 = id.Format == D3DFMT_INDEX32;
+            const UINT isize = idx32 ? 4 : 2, count = VertexCount(t, prims);
+            const bool readableIb = id.Pool != D3DPOOL_DEFAULT || !(id.Usage & D3DUSAGE_WRITEONLY);
+            const bool readableVb = vd.Pool != D3DPOOL_DEFAULT || !(vd.Usage & D3DUSAGE_WRITEONLY);
+            void* ip = nullptr; void* vp = nullptr;
+            if (readableIb && readableVb && vd.Size > offset && (UINT64)(startIndex + count) * isize <= id.Size &&
+                SUCCEEDED(ib->Lock(startIndex * isize, count * isize, &ip, D3DLOCK_READONLY)) && ip) {
+                if (SUCCEEDED(vb->Lock(offset, vd.Size - offset, &vp, D3DLOCK_READONLY)) && vp) {
+                    const UINT avail = (vd.Size - offset) / stride;
+                    (void)minIndex; (void)numVerts;     // hints only; indices are checked against the buffer
+                    if (Expand(t, count, ip, idx32, base, (const uint8_t*)vp, avail, stride)) {
+                        RouteDraw(t, prims, expanded_.data(), stride, fvf);
+                        ok = true;
+                    }
+                    vb->Unlock();
+                }
+                ib->Unlock();
+            }
+        }
+        if (ib) ib->Release();
+        if (vb) vb->Release();
+        return ok;
     }
 
     // Material2D from the device's current texture stage 0, blend and sampler state.
@@ -386,8 +590,7 @@ private:
         IDirect3DBaseTexture9* bt = nullptr;
         IDirect3DTexture9* tex = nullptr;
         if (SUCCEEDED(r_->GetTexture(0, &bt)) && bt) {
-            if (bt->GetType() == D3DRTYPE_TEXTURE) tex = (IDirect3DTexture9*)bt;
-            else CountUnsupported("cube or volume texture in a 2D draw");
+            if (bt->GetType() == D3DRTYPE_TEXTURE) tex = (IDirect3DTexture9*)bt;   // other types: Classify sent it to a panel
         }
         D3DVIEWPORT9 vp;
         if (SUCCEEDED(r_->GetViewport(&vp))) SetClip(vp);   // D3D9 clips pre-transformed draws to the viewport
@@ -470,10 +673,13 @@ private:
     volatile LONG refs_ = 1;
     bool onBackBuffer_ = true;
     bool inPanel_ = false;
+    bool recording_ = false;                        // between BeginStateBlock and EndStateBlock
     bool coverage_ = false;
     Blend app_;
     std::vector<uint8_t> expanded_;
 };
+
+void ClosePanelFor(D3D9Proxy* dev) { if (dev) dev->ClosePanel(); }
 
 } // namespace
 

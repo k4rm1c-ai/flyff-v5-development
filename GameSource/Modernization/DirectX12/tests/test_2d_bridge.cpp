@@ -686,6 +686,272 @@ void TestDeviceReset()
     CHECK(!b0.empty(), "frame completed");
 }
 
+// ---- Milestone 3b routing gaps -------------------------------------------------
+// Model in the preview viewport (3D, FVF XYZ|DIFFUSE). additiveGlow: the glow uses
+// SRCALPHA/ONE, so a blend restored from the wrong place is visible.
+void Draw9_Model(float dx, bool additiveGlow)
+{
+    D3DMATRIX id = {}; id._11 = id._22 = id._33 = id._44 = 1;
+    g_dev->SetTransform(D3DTS_WORLD, &id); g_dev->SetTransform(D3DTS_VIEW, &id); g_dev->SetTransform(D3DTS_PROJECTION, &id);
+    g_dev->SetTexture(0, nullptr);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    g_dev->SetFVF(D3DFVF_XYZ | D3DFVF_DIFFUSE);
+    struct V3 { float x, y, z; DWORD c; };
+    const V3 body[3] = { { -0.6f + dx, -0.8f, 0.5f, 0xFF3060E0 }, { 0.0f + dx, 0.8f, 0.5f, 0xFF3060E0 }, { 0.6f + dx, -0.8f, 0.5f, 0xFF60A0FF } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, body, sizeof(V3));
+    const V3 glow[3] = { { -0.9f + dx, 0.1f, 0.4f, 0x80FFD040 }, { 0.9f + dx, 0.3f, 0.4f, 0x80FFD040 }, { 0.2f + dx, -0.6f, 0.4f, 0x40FF2020 } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    g_dev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    g_dev->SetRenderState(D3DRS_DESTBLEND, additiveGlow ? D3DBLEND_ONE : D3DBLEND_INVSRCALPHA);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, glow, sizeof(V3));
+}
+
+// CD3DFont::DrawText: state blocks recorded once (RestoreDeviceObjects), then per
+// call Capture(saved) / Apply(drawText) / draw / Apply(saved). Here the text is
+// drawn over an open 3D preview, then the preview continues.
+DWORD g_stateAfter[6];
+void ReadBlendState(DWORD* out)
+{
+    const D3DRENDERSTATETYPE st[6] = { D3DRS_ALPHABLENDENABLE, D3DRS_SRCBLEND, D3DRS_DESTBLEND, D3DRS_SEPARATEALPHABLENDENABLE, D3DRS_SRCBLENDALPHA, D3DRS_DESTBLENDALPHA };
+    for (int i = 0; i < 6; ++i) g_dev->GetRenderState(st[i], &out[i]);
+}
+void RecordFontBlock(bool values)
+{
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, values ? TRUE : FALSE);
+    g_dev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    g_dev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    g_dev->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, FALSE);
+    g_dev->SetRenderState(D3DRS_ALPHATESTENABLE, values ? TRUE : FALSE);
+    g_dev->SetRenderState(D3DRS_ALPHAREF, 0x08);
+    g_dev->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+    g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+}
+void Draw9_FontOverPreview()
+{
+    IDirect3DStateBlock9 *saved = nullptr, *drawText = nullptr;
+    for (int which = 0; which < 2; ++which) {
+        g_dev->BeginStateBlock();
+        RecordFontBlock(which == 1);
+        g_dev->EndStateBlock(which ? &drawText : &saved);
+    }
+    DRAWVERTEX bg[4];
+    Recipe9_FillRect(true); FillVerts(bg, 30, 20, 190, 140, 0xE0C0B0A0, 0xE0C0B0A0, 0xE0806050, 0xE0806050);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, bg, sizeof(DRAWVERTEX));
+    D3DVIEWPORT9 vp = { 50, 30, 120, 90, 0, 1 };
+    g_dev->SetViewport(&vp);
+    Draw9_Model(-0.2f, true);
+    if (saved && drawText) {
+        saved->Capture();
+        drawText->Apply();
+        TEXTUREVERTEX2 t[4]; TexQuad2(t, 60, 40, 100, 70, 0xFFFFFFFF);
+        g_dev->SetVertexShader(nullptr);
+        g_dev->SetTexture(0, g_t8888);
+        g_dev->SetFVF(FVF_TEX2);
+        g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, t, sizeof(TEXTUREVERTEX2));
+        saved->Apply();
+    }
+    Draw9_Model(0.3f, true);                  // the preview continues with the restored (additive) blend
+    ReadBlendState(g_stateAfter);
+    D3DVIEWPORT9 full = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&full);
+    DRAWVERTEX label[4];
+    Recipe9_FillRect(false); FillVerts(label, 60, 120, 160, 132, 0xFF102010, 0xFF102010, 0xFF204020, 0xFF204020);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, label, sizeof(DRAWVERTEX));
+    if (saved) saved->Release();
+    if (drawText) drawText->Release();
+}
+void Draw12_WrappedFont() { UseWrapper(); g_dev->BeginScene(); Draw9_FontOverPreview(); g_dev->EndScene(); UsePlain(); }
+
+void TestStateBlockFont()
+{
+    Begin9(0xFF203040); Draw9_FontOverPreview(); auto a = End9();
+    DWORD ref[6]; std::memcpy(ref, g_stateAfter, sizeof(ref));
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    auto b = Frame12(Draw12_WrappedFont);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    ExpectParity(a, b, 2, "CD3DFont state blocks over an open 3D preview");
+    CHECK(std::memcmp(ref, g_stateAfter, sizeof(ref)) == 0, "blend state after saved->Apply() matches D3D9 (%lu %lu %lu %lu %lu %lu vs %lu %lu %lu %lu %lu %lu)",
+          ref[0], ref[1], ref[2], ref[3], ref[4], ref[5], g_stateAfter[0], g_stateAfter[1], g_stateAfter[2], g_stateAfter[3], g_stateAfter[4], g_stateAfter[5]);
+    CHECK(st.panels - before.panels == 2, "preview split around the text into two panels (got %llu)", st.panels - before.panels);
+    CHECK(st.unsupported == before.unsupported, "nothing unsupported");
+}
+
+// Pre-transformed draws the 2D renderer can't reproduce go through a panel.
+struct TEX2VERTEX { float x, y, z, rhw, u0, v0, u1, v1; };
+void Draw9_Fallbacks()
+{
+    DRAWVERTEX pts[64];
+    for (int i = 0; i < 64; ++i) pts[i] = { 20.5f + (i % 16) * 3, 20.5f + (i / 16) * 3, 0, 1, 0xFFFFE000u - (DWORD)i * 0x30000u };
+    Recipe9_FillRect(false);
+    g_dev->DrawPrimitiveUP(D3DPT_POINTLIST, 64, pts, sizeof(DRAWVERTEX));
+    // Two texture stages (texture x second texture).
+    Recipe9_RenderTexture2(g_t8888);
+    g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT); g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    g_dev->SetSamplerState(1, D3DSAMP_MINFILTER, D3DTEXF_POINT); g_dev->SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    g_dev->SetTexture(1, g_t1555);
+    g_dev->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+    g_dev->SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
+    g_dev->SetFVF(D3DFVF_XYZRHW | D3DFVF_TEX2);
+    const TEX2VERTEX q[4] = { { 100 - 0.5f, 60 - 0.5f, 0, 1, 0, 0, 0, 0 }, { 164 - 0.5f, 60 - 0.5f, 0, 1, 1, 0, 2, 0 },
+                              { 100 - 0.5f, 124 - 0.5f, 0, 1, 0, 1, 0, 2 }, { 164 - 0.5f, 124 - 0.5f, 0, 1, 1, 1, 2, 2 } };
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, q, sizeof(TEX2VERTEX));
+    g_dev->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    g_dev->SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
+    g_dev->SetTexture(1, nullptr);
+    // 2D drawn after the fallbacks still routes.
+    DRAWVERTEX label[4];
+    Recipe9_FillRect(true); FillVerts(label, 10, 130, 90, 150, 0xC0FF4040, 0xC0FF4040, 0xC040FF40, 0xC040FF40);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, label, sizeof(DRAWVERTEX));
+}
+void Draw12_WrappedFallbacks() { UseWrapper(); g_dev->BeginScene(); Draw9_Fallbacks(); g_dev->EndScene(); UsePlain(); }
+
+void TestFallbacks()
+{
+    Begin9(0xFF203040); Draw9_Fallbacks(); auto a = End9();
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    auto b = Frame12(Draw12_WrappedFallbacks);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    ExpectParity(a, b, 2, "point list + two-stage texture drawn through panels, label routed");
+    CHECK(st.unsupported - before.unsupported == 2, "both reported (got %llu)", st.unsupported - before.unsupported);
+    CHECK(st.panels - before.panels >= 1, "drawn through a panel (got %llu)", st.panels - before.panels);
+    CHECK(st.routedDraws - before.routedDraws == 1, "label routed (got %llu)", st.routedDraws - before.routedDraws);
+}
+
+// Indexed pre-transformed draws: from buffers, and strips/fans from user memory.
+void Draw9_Indexed()
+{
+    Recipe9_FillRect(true);
+    IDirect3DVertexBuffer9* vb = nullptr; IDirect3DIndexBuffer9* ib = nullptr;
+    if (SUCCEEDED(g_dev->CreateVertexBuffer(8 * sizeof(DRAWVERTEX), D3DUSAGE_WRITEONLY, FVF_DRAW, D3DPOOL_DEFAULT, &vb, nullptr)) &&
+        SUCCEEDED(g_dev->CreateIndexBuffer(12 * sizeof(WORD), 0, D3DFMT_INDEX16, D3DPOOL_MANAGED, &ib, nullptr))) {
+        DRAWVERTEX* v = nullptr; WORD* ix = nullptr;
+        if (SUCCEEDED(vb->Lock(0, 0, (void**)&v, 0))) {
+            FillVerts(v, 20, 20, 80, 60, 0xC0E04040, 0xC040E040, 0xC04040E0, 0xC0E0E040);
+            FillVerts(v + 4, 90, 20, 150, 60, 0xFF208080, 0xFF802080, 0xFF808020, 0xFF202020);
+            vb->Unlock();
+        }
+        if (SUCCEEDED(ib->Lock(0, 0, (void**)&ix, 0))) {
+            const WORD q[12] = { 0, 1, 2, 1, 3, 2, 0, 1, 2, 1, 3, 2 };
+            std::memcpy(ix, q, sizeof(q));
+            ib->Unlock();
+        }
+        g_dev->SetStreamSource(0, vb, 0, sizeof(DRAWVERTEX));
+        g_dev->SetIndices(ib);
+        g_dev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, 4, 0, 2);
+        g_dev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 4, 0, 4, 6, 2);     // base vertex 4: the second quad
+        g_dev->SetStreamSource(0, nullptr, 0, 0);
+        g_dev->SetIndices(nullptr);
+    }
+    if (ib) ib->Release();
+    if (vb) vb->Release();
+    DRAWVERTEX sv[4]; FillVerts(sv, 20, 80, 80, 120, 0xFFFF8000, 0xFF0080FF, 0xFF80FF00, 0xFFFF00FF);
+    const WORD strip[4] = { 0, 1, 2, 3 };
+    g_dev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLESTRIP, 0, 4, 2, strip, D3DFMT_INDEX16, sv, sizeof(DRAWVERTEX));
+    DRAWVERTEX fv[5] = { { 150, 100, 0, 1, 0xFFFFFFFF }, { 120, 80, 0, 1, 0xFFFF0000 }, { 180, 80, 0, 1, 0xFF00FF00 },
+                         { 180, 120, 0, 1, 0xFF0000FF }, { 120, 120, 0, 1, 0xFFFFFF00 } };
+    const UINT fan[6] = { 0, 1, 2, 3, 4, 1 };
+    g_dev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLEFAN, 0, 5, 4, fan, D3DFMT_INDEX32, fv, sizeof(DRAWVERTEX));
+}
+void Draw12_WrappedIndexed() { UseWrapper(); g_dev->BeginScene(); Draw9_Indexed(); g_dev->EndScene(); UsePlain(); }
+
+void TestIndexed()
+{
+    Begin9(0xFF203040); Draw9_Indexed(); auto a = End9();
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    auto b = Frame12(Draw12_WrappedIndexed);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    ExpectParity(a, b, 1, "indexed pre-transformed draws (buffers with base vertex, strip, fan)");
+    CHECK(st.routedDraws - before.routedDraws == 4, "all four routed (got %llu)", st.routedDraws - before.routedDraws);
+    CHECK(st.unsupported == before.unsupported && st.panels == before.panels, "no fallback");
+}
+
+// Pre-transformed vertex declarations (POSITIONT).
+void Draw9_Declarations()
+{
+    const D3DVERTEXELEMENT9 fvfOrder[] = {
+        { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITIONT, 0 },
+        { 0, 16, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR, 0 },
+        { 0, 20, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 }, D3DDECL_END() };
+    const D3DVERTEXELEMENT9 reordered[] = {
+        { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITIONT, 0 },
+        { 0, 16, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+        { 0, 24, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR, 0 }, D3DDECL_END() };
+    IDirect3DVertexDeclaration9 *d1 = nullptr, *d2 = nullptr;
+    g_dev->CreateVertexDeclaration(fvfOrder, &d1);
+    g_dev->CreateVertexDeclaration(reordered, &d2);
+    Recipe9_RenderTexture2(g_t8888);
+    g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT); g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    TEXTUREVERTEX2 q[4]; TexQuad2(q, 20, 20, 84, 84, 0xFFC0FFC0);
+    if (d1) { g_dev->SetVertexDeclaration(d1); g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, q, sizeof(TEXTUREVERTEX2)); }
+    struct RV { float x, y, z, rhw, u, v; DWORD c; };
+    RV r[4]; for (int i = 0; i < 4; ++i) { TEXTUREVERTEX2 t[4]; TexQuad2(t, 120, 30, 184, 94, 0xFFFFC0C0); r[i] = { t[i].x, t[i].y, 0, 1, t[i].u, t[i].v, t[i].color }; }
+    if (d2) { g_dev->SetVertexDeclaration(d2); g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, r, sizeof(RV)); }
+    g_dev->SetFVF(FVF_DRAW);
+    if (d1) d1->Release();
+    if (d2) d2->Release();
+}
+void Draw12_WrappedDeclarations() { UseWrapper(); g_dev->BeginScene(); Draw9_Declarations(); g_dev->EndScene(); UsePlain(); }
+
+void TestDeclarations()
+{
+    Begin9(0xFF203040); Draw9_Declarations(); auto a = End9();
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    auto b = Frame12(Draw12_WrappedDeclarations);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    ExpectParity(a, b, 1, "POSITIONT declaration routed; reordered declaration through a panel");
+    CHECK(st.routedDraws - before.routedDraws == 1, "FVF-ordered declaration routed (got %llu)", st.routedDraws - before.routedDraws);
+    CHECK(st.unsupported - before.unsupported == 1 && st.panels - before.panels == 1, "reordered declaration drawn through one panel (unsupported %llu, panels %llu)",
+          st.unsupported - before.unsupported, st.panels - before.panels);
+}
+
+// Screenshots read the DirectX 12 frame (UI included).
+void TestCaptureFrame()
+{
+    Begin9(0xFF203040); Draw9_Textures(); Draw9_Shapes(); auto a = End9();
+    wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
+    char path[MAX_PATH]; std::snprintf(path, sizeof(path), "%lsflyff-capture-test.bmp", tmp);
+    DeleteFileA(path);
+    CHECK(!Render2DBridge::CapturePending(), "nothing pending at start");
+    Render2DBridge::RequestCapture(path);
+    CHECK(Render2DBridge::CapturePending(), "pending after request");
+    if (Render2DBridge::BeginFrame(0xFF203040)) { Draw12_Textures(); Draw12_Shapes(); Render2DBridge::EndFrame(nullptr); }
+    CHECK(!Render2DBridge::CapturePending(), "taken at the end of the frame");
+    std::vector<uint8_t> bgra; int w = 0, h = 0;
+    const bool got = Render2DBridge::CaptureFrame(bgra, w, h);
+    CHECK(got && w == (int)W && h == (int)H, "frame captured %dx%d", w, h);
+    std::vector<uint32_t> b(W * H);
+    if (got && bgra.size() == b.size() * 4) std::memcpy(b.data(), bgra.data(), bgra.size());
+    ExpectParity(a, b, 1, "captured DirectX 12 frame vs D3D9 back buffer");
+    // BMP: 24-bit, bottom-up, same pixels.
+    FILE* f = nullptr; std::vector<uint8_t> file;
+    if (!fopen_s(&f, path, "rb") && f) { fseek(f, 0, SEEK_END); file.resize((size_t)ftell(f)); fseek(f, 0, SEEK_SET); if (fread(file.data(), 1, file.size(), f) != file.size()) file.clear(); fclose(f); }
+    const UINT row = (W * 3 + 3) & ~3u;
+    bool bmpOk = file.size() == 54 + (size_t)row * H && file[0] == 'B' && file[1] == 'M' && file[28] == 24;
+    for (UINT y = 0; bmpOk && y < H; y += 7) for (UINT x = 0; bmpOk && x < W; x += 5) {
+        const uint8_t* p = &file[54 + (size_t)(H - 1 - y) * row + x * 3];
+        const uint32_t c = b[y * W + x];
+        bmpOk = p[0] == (uint8_t)c && p[1] == (uint8_t)(c >> 8) && p[2] == (uint8_t)(c >> 16);
+    }
+    CHECK(bmpOk, "BMP written with the captured pixels (%zu bytes)", file.size());
+    // Not requested: no capture work and the previous result stays.
+    auto c = Frame12(Draw12_One);
+    CHECK(!Render2DBridge::CapturePending() && !c.empty(), "normal frame unaffected");
+    DeleteFileA(path);
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -719,6 +985,11 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.dxt_odd_size", TestDxtOddSize);
     Run("bridge.perf_log", TestPerfLog);
     Run("bridge.wrapper_device_reset", TestDeviceReset);
+    Run("bridge.wrapper_stateblock_font", TestStateBlockFont);
+    Run("bridge.wrapper_fallback_panel", TestFallbacks);
+    Run("bridge.wrapper_indexed", TestIndexed);
+    Run("bridge.wrapper_positiont_decl", TestDeclarations);
+    Run("bridge.capture_frame", TestCaptureFrame);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;
