@@ -1,0 +1,654 @@
+// Regression tests for the FlyffRender backends.
+//
+//   test_backend.exe [--warp] [--validation] [--json results.json]
+//
+// Runs every test against Direct3D 12 (hardware, or WARP with --warp) and the
+// shared-interface tests against Direct3D 9, plus a D3D9-vs-D3D12 pixel parity
+// test. Checks are explicit (not assert) so Release builds test too.
+// Exit code 0 = all passed.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#include "../RenderBackend.h"
+
+using namespace FlyffRender;
+
+namespace {
+
+int g_checks = 0, g_failures = 0;
+std::string g_current;
+struct Result { std::string name, status, note; };
+std::vector<Result> g_results;
+bool g_testFailed = false;
+std::string g_note;
+
+#define CHECK(cond, ...) do { ++g_checks; if (!(cond)) { ++g_failures; g_testFailed = true; \
+    std::printf("    FAIL line %d: %s ", __LINE__, #cond); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+
+// ---- window ---------------------------------------------------------------
+UINT g_clientW = 0, g_clientH = 0;
+bool g_sized = false;
+
+LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l)
+{
+    if (m == WM_SIZE) { g_clientW = LOWORD(l); g_clientH = HIWORD(l); g_sized = true; return 0; }
+    return DefWindowProcW(h, m, w, l);
+}
+
+HWND MakeWindow(UINT w, UINT h)
+{
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSW wc = {};
+        wc.lpfnWndProc = WndProc; wc.hInstance = GetModuleHandleW(nullptr);
+        wc.lpszClassName = L"FlyffRenderTest"; wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+        RegisterClassW(&wc);
+        registered = true;
+    }
+    RECT r = { 0, 0, (LONG)w, (LONG)h };
+    AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
+    HWND hwnd = CreateWindowW(L"FlyffRenderTest", L"FlyffRender test", WS_OVERLAPPEDWINDOW, 40, 40,
+                              r.right - r.left, r.bottom - r.top, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    return hwnd;
+}
+
+void Pump()
+{
+    MSG msg;
+    while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
+}
+
+// ---- helpers --------------------------------------------------------------
+struct Options { bool warp = false, validation = false; const char* json = nullptr; };
+Options g_opt;
+
+std::unique_ptr<IRenderDevice> Make(Backend b, HWND hwnd, UINT w, UINT h, bool batching = true)
+{
+    CreateOptions o;
+    o.window = hwnd; o.width = w; o.height = h;
+    o.adapter = (b == Backend::D3D12 && g_opt.warp) ? Adapter::Warp : Adapter::Hardware;
+    o.validation = g_opt.validation; o.syncInterval = 0; o.batching = batching;
+    const char* err = nullptr;
+    auto d = CreateDevice(b, o, &err);
+    if (!d) std::printf("    could not create %s: %s\n", BackendName(b), err ? err : "?");
+    return d;
+}
+
+void Quad(Vertex2D* v, float x, float y, float w, float h, uint32_t color, float u0 = 0, float v0 = 0, float u1 = 1, float v1 = 1)
+{
+    v[0] = { x, y, color, u0, v0 };
+    v[1] = { x + w, y, color, u1, v0 };
+    v[2] = { x, y + h, color, u0, v1 };
+    v[3] = { x + w, y + h, color, u1, v1 };
+}
+
+int Channel(uint32_t c, int shift) { return (int)((c >> shift) & 255); }
+bool Near(uint32_t a, uint32_t b, int tol)   // RGB only (D3D9 back buffers are X8R8G8B8)
+{
+    for (int s = 0; s <= 16; s += 8) if (std::abs(Channel(a, s) - Channel(b, s)) > tol) return false;
+    return true;
+}
+
+std::vector<uint32_t> Frame(IRenderDevice& d, uint32_t clear, void (*draw)(IRenderDevice&, void*), void* ctx)
+{
+    std::vector<uint32_t> px((size_t)d.Width() * d.Height(), 0);
+    if (!d.BeginFrame(clear)) return std::vector<uint32_t>();
+    if (draw) draw(d, ctx);
+    d.EndFrame(px.data(), true);
+    return px;
+}
+
+uint32_t At(const std::vector<uint32_t>& px, UINT w, UINT x, UINT y) { return px[(size_t)y * w + x]; }
+
+// ---- tests ----------------------------------------------------------------
+void TestClear(Backend b)
+{
+    HWND hwnd = MakeWindow(160, 120);
+    auto d = Make(b, hwnd, 160, 120);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    g_note = std::string("adapter=") + [&] { char n[256]; WideCharToMultiByte(CP_UTF8, 0, d->AdapterName(), -1, n, 256, 0, 0); return std::string(n); }();
+    auto px = Frame(*d, 0xFF336699, nullptr, nullptr);
+    CHECK(px.size() == 160 * 120, "capture size");
+    bool all = !px.empty();
+    for (uint32_t c : px) if (!Near(c, 0xFF336699, 0)) { all = false; break; }
+    CHECK(all, "every pixel equals the clear colour");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+struct TexCtx { TextureHandle t; };
+
+void TestTexelExact(Backend b)
+{
+    // 4x4 texture drawn 1:1 with point sampling must reproduce every texel.
+    HWND hwnd = MakeWindow(64, 64);
+    auto d = Make(b, hwnd, 64, 64);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    uint32_t tex[16];
+    for (int i = 0; i < 16; ++i) tex[i] = 0xFF000000u | (uint32_t)(i * 16) << 16 | (uint32_t)(255 - i * 16) << 8 | (uint32_t)((i * 37) & 255);
+    TexCtx ctx{ d->CreateTexture(4, 4, tex, 16) };
+    CHECK(ctx.t.Valid(), "texture created");
+    // Classic Direct3D 9 texel-to-pixel mapping: quad corners at -0.5.
+    auto px = Frame(*d, 0xFF000000, [](IRenderDevice& dev, void* c) {
+        Vertex2D v[4]; Quad(v, 9.5f, 9.5f, 4, 4, 0xFFFFFFFF);
+        dev.DrawQuads(((TexCtx*)c)->t, BlendMode::Opaque, Filter::Point, v, 1);
+    }, &ctx);
+    int wrong = 0;
+    for (int y = 0; y < 4; ++y) for (int x = 0; x < 4; ++x)
+        if (px.empty() || !Near(At(px, 64, 10 + x, 10 + y), tex[y * 4 + x], 0)) ++wrong;
+    CHECK(wrong == 0, "%d of 16 texels wrong", wrong);
+    if (!px.empty()) {
+        CHECK(Near(At(px, 64, 9, 10), 0xFF000000, 0) && Near(At(px, 64, 14, 10), 0xFF000000, 0), "no bleed outside the quad");
+    }
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestBlendModes(Backend b)
+{
+    HWND hwnd = MakeWindow(64, 64);
+    auto d = Make(b, hwnd, 64, 64);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    auto px = Frame(*d, 0xFF0000FF, [](IRenderDevice& dev, void*) {
+        Vertex2D v[4];
+        Quad(v, 0, 0, 16, 16, 0x80FF0000);                     // alpha 128 red over blue
+        dev.DrawQuads(TextureHandle(), BlendMode::Alpha, Filter::Point, v, 1);
+        Quad(v, 16, 0, 16, 16, 0x8000FF00);                    // additive half green over blue
+        dev.DrawQuads(TextureHandle(), BlendMode::Additive, Filter::Point, v, 1);
+        Quad(v, 32, 0, 16, 16, 0x40FFFF00);                    // opaque ignores alpha
+        dev.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+    }, nullptr);
+    CHECK(!px.empty(), "frame");
+    if (px.empty()) { d.reset(); DestroyWindow(hwnd); return; }
+    const uint32_t alpha = At(px, 64, 8, 8), add = At(px, 64, 24, 8), opaque = At(px, 64, 40, 8);
+    CHECK(Near(alpha, 0xFF80007F, 2), "alpha blend got %08X", alpha);
+    CHECK(Near(add, 0xFF0080FF, 2), "additive blend got %08X", add);
+    CHECK(Near(opaque, 0xFFFFFF00, 0), "opaque got %08X", opaque);
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+struct BatchCtx { TextureHandle a, b; int mode; };
+
+void TestBatching(Backend b)
+{
+    HWND hwnd = MakeWindow(256, 256);
+    auto d = Make(b, hwnd, 256, 256);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t red = 0xFFFF0000, green = 0xFF00FF00;
+    BatchCtx ctx{ d->CreateTexture(1, 1, &red, 4), d->CreateTexture(1, 1, &green, 4), 0 };
+    auto draw = [](IRenderDevice& dev, void* c) {
+        BatchCtx& x = *(BatchCtx*)c;
+        for (int i = 0; i < 1000; ++i) {
+            Vertex2D v[4]; Quad(v, (float)(i % 32) * 8, (float)(i / 32) * 8, 8, 8, 0xFFFFFFFF);
+            TextureHandle t = x.mode == 0 ? x.a : ((i & 1) ? x.b : x.a);
+            if (x.mode == 2) t = i < 500 ? x.a : x.b;
+            dev.DrawQuads(t, BlendMode::Alpha, Filter::Point, v, 1);
+        }
+    };
+    ctx.mode = 0; Frame(*d, 0, draw, &ctx);
+    const uint32_t same = d->LastFrame().drawCalls;
+    ctx.mode = 2; Frame(*d, 0, draw, &ctx);
+    const uint32_t grouped = d->LastFrame().drawCalls;
+    ctx.mode = 1; auto px = Frame(*d, 0, draw, &ctx);
+    const uint32_t alternating = d->LastFrame().drawCalls;
+    CHECK(d->LastFrame().quads == 1000, "quad count %u", d->LastFrame().quads);
+    CHECK(same == 1, "1000 same-state quads -> %u draw calls (want 1)", same);
+    CHECK(grouped == 2, "two texture groups -> %u draw calls (want 2)", grouped);
+    CHECK(alternating == 1000, "alternating textures -> %u draw calls (want 1000)", alternating);
+    if (!px.empty()) {
+        CHECK(Near(At(px, 256, 4, 4), red, 0) && Near(At(px, 256, 12, 4), green, 0), "alternating colours correct");
+    }
+    char note[96]; std::snprintf(note, sizeof(note), "draws: same=%u grouped=%u alternating=%u", same, grouped, alternating);
+    g_note = note;
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestStaleHandles(Backend b)
+{
+    HWND hwnd = MakeWindow(32, 32);
+    auto d = Make(b, hwnd, 32, 32);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t red = 0xFFFF0000, green = 0xFF00FF00;
+    TexCtx ctx{ d->CreateTexture(1, 1, &red, 4) };
+    TextureHandle old = ctx.t;
+    d->DestroyTexture(old);
+    TextureHandle fresh = d->CreateTexture(1, 1, &green, 4);
+    CHECK(fresh.Valid() && fresh.index == old.index && fresh.generation != old.generation, "slot reused with a new generation");
+    ctx.t = old;
+    auto px = Frame(*d, 0xFF000000, [](IRenderDevice& dev, void* c) {
+        Vertex2D v[4]; Quad(v, 0, 0, 32, 32, 0xFFFFFFFF);
+        dev.DrawQuads(((TexCtx*)c)->t, BlendMode::Opaque, Filter::Point, v, 1);
+    }, &ctx);
+    CHECK(!px.empty() && Near(At(px, 32, 16, 16), 0xFF000000, 0), "stale handle draws nothing");
+    CHECK(!d->UpdateTexture(old, 0, 0, 1, 1, &red, 4), "stale handle cannot be updated");
+    d->DestroyTexture(old);   // double destroy is harmless
+    CHECK(d->Stats().texturesAlive == 1, "alive=%llu", (unsigned long long)d->Stats().texturesAlive);
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestTextureChurn(Backend b)
+{
+    HWND hwnd = MakeWindow(64, 64);
+    auto d = Make(b, hwnd, 64, 64);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    std::vector<uint32_t> pixels(32 * 32, 0xFF808080);
+    const uint64_t before = d->Stats().texturesAlive;
+    for (int round = 0; round < 50; ++round) {
+        std::vector<TextureHandle> made;
+        for (int i = 0; i < 200; ++i) made.push_back(d->CreateTexture(32, 32, pixels.data(), 128));
+        int valid = 0; for (auto& t : made) valid += t.Valid();
+        if (valid != 200) { CHECK(valid == 200, "round %d: %d/200 created", round, valid); break; }
+        if (d->BeginFrame(0)) {
+            Vertex2D v[4]; Quad(v, 0, 0, 8, 8, 0xFFFFFFFF);
+            for (auto& t : made) d->DrawQuads(t, BlendMode::Alpha, Filter::Linear, v, 1);
+            for (int i = 0; i < 100; ++i) d->DestroyTexture(made[i]);     // destroyed mid-frame, after use
+            d->EndFrame(nullptr, true);
+        }
+        for (int i = 100; i < 200; ++i) d->DestroyTexture(made[i]);
+    }
+    for (int i = 0; i < 4; ++i) Frame(*d, 0, nullptr, nullptr);
+    const DeviceStats s = d->Stats();
+    CHECK(s.texturesAlive == before, "alive %llu, want %llu", (unsigned long long)s.texturesAlive, (unsigned long long)before);
+    CHECK(s.texturesCreated == 10000, "created %llu", (unsigned long long)s.texturesCreated);
+    CHECK(s.deferredReleasesPending == 0, "pending releases %llu", (unsigned long long)s.deferredReleasesPending);
+    CHECK(d->Status() == DeviceStatus::Ok, "status");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestDescriptorExhaustion()
+{
+    HWND hwnd = MakeWindow(32, 32);
+    auto d = Make(Backend::D3D12, hwnd, 32, 32);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t px = 0xFFFFFFFF;
+    std::vector<TextureHandle> all;
+    for (;;) {
+        TextureHandle t = d->CreateTexture(1, 1, &px, 4);
+        if (!t.Valid() || all.size() > 5000) break;
+        all.push_back(t);
+    }
+    CHECK(all.size() == 4095, "%zu textures fit (want 4095 = heap minus the white texture)", all.size());
+    d->DestroyTexture(all.back());
+    CHECK(!d->CreateTexture(1, 1, &px, 4).Valid(), "descriptor not reused before the GPU is done");
+    Frame(*d, 0, nullptr, nullptr); Frame(*d, 0, nullptr, nullptr); Frame(*d, 0, nullptr, nullptr);
+    CHECK(d->CreateTexture(1, 1, &px, 4).Valid(), "descriptor reused after its fence");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestUploadGrowth(Backend b)
+{
+    // 120,000 quads (9.6 MB of vertices) in one frame: beyond the 4 MB ring.
+    HWND hwnd = MakeWindow(300, 400);
+    auto d = Make(b, hwnd, 300, 400);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    auto px = Frame(*d, 0xFF000000, [](IRenderDevice& dev, void*) {
+        std::vector<Vertex2D> v(120000 * 4);
+        for (int i = 0; i < 120000; ++i) {
+            const int x = i % 300, y = (i / 300) % 400;
+            const uint32_t c = i >= 119700 ? 0xFF00FF00 : 0xFFFF0000;   // last row-batch green
+            Quad(&v[(size_t)i * 4], (float)x - 0.5f, (float)y - 0.5f, 1, 1, c);
+        }
+        dev.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v.data(), 120000);
+    }, nullptr);
+    CHECK(!px.empty(), "frame rendered");
+    if (!px.empty()) {
+        // quads 119700..119999 cover row 399 (they wrap: 119700/300 = 399)
+        CHECK(Near(At(px, 300, 150, 399), 0xFF00FF00, 0), "last quads drawn (got %08X)", At(px, 300, 150, 399));
+        CHECK(Near(At(px, 300, 150, 10), 0xFFFF0000, 0), "early quads drawn");
+    }
+    CHECK(d->LastFrame().quads == 120000, "quads %u", d->LastFrame().quads);
+    char note[64]; std::snprintf(note, sizeof(note), "draws=%u upload=%.1f MB", d->LastFrame().drawCalls, d->LastFrame().uploadBytes / 1048576.0);
+    g_note = note;
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestMidFrameUpdate(Backend b)
+{
+    HWND hwnd = MakeWindow(64, 32);
+    auto d = Make(b, hwnd, 64, 32);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t red = 0xFFFF0000;
+    TexCtx ctx{ d->CreateTexture(1, 1, &red, 4) };
+    auto px = Frame(*d, 0, [](IRenderDevice& dev, void* c) {
+        TextureHandle t = ((TexCtx*)c)->t;
+        Vertex2D v[4];
+        Quad(v, 0, 0, 32, 32, 0xFFFFFFFF);
+        dev.DrawQuads(t, BlendMode::Opaque, Filter::Point, v, 1);
+        const uint32_t green = 0xFF00FF00;
+        dev.UpdateTexture(t, 0, 0, 1, 1, &green, 4);    // e.g. a font glyph cache update
+        Quad(v, 32, 0, 32, 32, 0xFFFFFFFF);
+        dev.DrawQuads(t, BlendMode::Opaque, Filter::Point, v, 1);
+    }, &ctx);
+    CHECK(!px.empty() && Near(At(px, 64, 16, 16), 0xFFFF0000, 0), "draw before the update still sees red");
+    CHECK(!px.empty() && Near(At(px, 64, 48, 16), 0xFF00FF00, 0), "draw after the update sees green");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestResize(Backend b)
+{
+    HWND hwnd = MakeWindow(320, 240);
+    ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+    Pump();
+    auto d = Make(b, hwnd, 320, 240);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const UINT sizes[][2] = { {800, 600}, {1024, 768}, {1280, 720}, {1136, 825}, {64, 64}, {1, 1}, {1920, 1080}, {333, 211} };
+    for (auto& s : sizes) {
+        RECT r = { 0, 0, (LONG)s[0], (LONG)s[1] };
+        AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
+        SetWindowPos(hwnd, nullptr, 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        Pump();
+        d->Resize(g_clientW, g_clientH);
+        auto px = Frame(*d, 0xFF204060, nullptr, nullptr);
+        const bool ok = !px.empty() && d->Width() == g_clientW && d->Height() == g_clientH &&
+                        Near(px.front(), 0xFF204060, 0) && Near(px.back(), 0xFF204060, 0);
+        CHECK(ok, "resize to %ux%u (client %ux%u)", s[0], s[1], g_clientW, g_clientH);
+    }
+    // Real window state changes, driven through WM_SIZE.
+    ShowWindow(hwnd, SW_MINIMIZE); Pump();
+    d->Resize(g_clientW, g_clientH);
+    CHECK(d->Status() == DeviceStatus::Minimized, "minimized status (client %ux%u)", g_clientW, g_clientH);
+    CHECK(!d->BeginFrame(0), "no drawing while minimized");
+    ShowWindow(hwnd, SW_RESTORE); Pump();
+    d->Resize(g_clientW, g_clientH);
+    CHECK(d->Status() == DeviceStatus::Ok && !Frame(*d, 0xFF102030, nullptr, nullptr).empty(), "restored");
+    ShowWindow(hwnd, SW_MAXIMIZE); Pump();
+    d->Resize(g_clientW, g_clientH);
+    auto px = Frame(*d, 0xFF405060, nullptr, nullptr);
+    CHECK(!px.empty() && d->Width() == g_clientW && Near(px.back(), 0xFF405060, 0), "maximized to %ux%u", g_clientW, g_clientH);
+    ShowWindow(hwnd, SW_RESTORE); Pump();
+    d->Resize(g_clientW, g_clientH);
+    CHECK(!Frame(*d, 0, nullptr, nullptr).empty(), "restored after maximize");
+    char note[64]; std::snprintf(note, sizeof(note), "resizes=%llu", (unsigned long long)d->Stats().resizes);
+    g_note = note;
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestDeviceRemoval()
+{
+    HWND hwnd = MakeWindow(64, 64);
+    auto d = Make(Backend::D3D12, hwnd, 64, 64);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t red = 0xFFFF0000;
+    TexCtx ctx{ d->CreateTexture(1, 1, &red, 4) };
+    Frame(*d, 0, nullptr, nullptr);
+    CHECK(d->SimulateDeviceLoss(), "ID3D12Device5::RemoveDevice available");
+    bool detected = false;
+    for (int i = 0; i < 5 && !detected; ++i) {
+        if (d->BeginFrame(0)) d->EndFrame(nullptr, true);
+        detected = d->Status() == DeviceStatus::Lost;
+    }
+    CHECK(detected, "removal detected (status %d)", (int)d->Status());
+    CHECK(!d->CreateTexture(1, 1, &red, 4).Valid(), "no texture creation on a lost device");
+    CHECK(d->Recover(), "recover");
+    CHECK(d->Status() == DeviceStatus::Ok, "ok after recovery");
+    CHECK(!d->UpdateTexture(ctx.t, 0, 0, 1, 1, &red, 4), "old handles invalid after recovery");
+    const uint32_t blue = 0xFF0000FF;
+    ctx.t = d->CreateTexture(1, 1, &blue, 4);
+    auto px = Frame(*d, 0, [](IRenderDevice& dev, void* c) {
+        Vertex2D v[4]; Quad(v, 0, 0, 64, 64, 0xFFFFFFFF);
+        dev.DrawQuads(((TexCtx*)c)->t, BlendMode::Opaque, Filter::Point, v, 1);
+    }, &ctx);
+    CHECK(!px.empty() && Near(At(px, 64, 32, 32), blue, 0), "renders correctly after recovery");
+    CHECK(d->Stats().recoveries == 1, "recoveries");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+void TestSustained(Backend b)
+{
+    HWND hwnd = MakeWindow(640, 480);
+    auto d = Make(b, hwnd, 640, 480);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    std::vector<uint32_t> pixels(64 * 64);
+    for (size_t i = 0; i < pixels.size(); ++i) pixels[i] = 0xFF000000u | (uint32_t)(i * 2654435761u);
+    TextureHandle t = d->CreateTexture(64, 64, pixels.data(), 256);
+    int failed = 0;
+    for (int f = 0; f < 600; ++f) {
+        if (!d->BeginFrame(0xFF000000)) { ++failed; continue; }
+        for (int i = 0; i < 200; ++i) {
+            Vertex2D v[4]; Quad(v, (float)((i * 37 + f) % 600), (float)((i * 53) % 440), 40, 40, 0xC0FFFFFF);
+            d->DrawQuads(t, (i & 1) ? BlendMode::Alpha : BlendMode::Additive, Filter::Linear, v, 1);
+        }
+        if (f % 60 == 0) d->UpdateTexture(t, 0, 0, 8, 8, pixels.data(), 256);
+        if (d->EndFrame(nullptr, true) != DeviceStatus::Ok) ++failed;
+    }
+    CHECK(failed == 0, "%d of 600 frames failed", failed);
+    CHECK(d->Stats().framesPresented == 600, "presented %llu", (unsigned long long)d->Stats().framesPresented);
+    char note[128];
+    std::snprintf(note, sizeof(note), "pipelines=%llu gpuMs=%.3f vram=%.1fMB",
+                  (unsigned long long)d->Stats().pipelinesCreated, d->LastFrame().gpuMs, d->Stats().videoMemoryBytes / 1048576.0);
+    g_note = note;
+    if (b == Backend::D3D12) CHECK(d->Stats().pipelinesCreated == 2, "PSO cache: %llu created for 2 blend modes",
+                                   (unsigned long long)d->Stats().pipelinesCreated);
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
+struct ParityScene { TextureHandle tex, grad; };
+
+void DrawParityScene(IRenderDevice& d, void* c)
+{
+    ParityScene& s = *(ParityScene*)c;
+    Vertex2D v[4];
+    Quad(v, 9.5f, 9.5f, 64, 64, 0xFFFFFFFF);                                   // magnified, point
+    d.DrawQuads(s.tex, BlendMode::Opaque, Filter::Point, v, 1);
+    Quad(v, 79.5f, 9.5f, 64, 64, 0xFFFFFFFF);                                  // magnified, linear
+    d.DrawQuads(s.tex, BlendMode::Opaque, Filter::Linear, v, 1);
+    Quad(v, 150, 10, 60, 60, 0xFFFFFFFF);                                      // integer coords (as 2DRender often passes)
+    d.DrawQuads(s.grad, BlendMode::Opaque, Filter::Point, v, 1);
+    Quad(v, 9.5f, 89.5f, 100, 40, 0xA0FF8040);                                 // tinted alpha
+    d.DrawQuads(s.grad, BlendMode::Alpha, Filter::Linear, v, 1);
+    Quad(v, 60.25f, 100.75f, 90.5f, 50.5f, 0x8040C0FF);                        // fractional coords, additive
+    d.DrawQuads(s.tex, BlendMode::Additive, Filter::Linear, v, 1);
+    Vertex2D tri[3] = { { 170, 90, 0xFFFF0000, 0, 0 }, { 230, 150, 0xFF00FF00, 0, 0 }, { 160, 160, 0xFF0000FF, 0, 0 } };
+    d.DrawTriangles(TextureHandle(), BlendMode::Opaque, Filter::Point, tri, 1);   // Gouraud colour interpolation
+    Quad(v, 9.5f, 169.5f, 32, 16, 0xFFFFFFFF, -0.5f, 0, 2.5f, 1);             // WRAP addressing
+    d.DrawQuads(s.tex, BlendMode::Opaque, Filter::Point, v, 1);
+}
+
+void TestParity()
+{
+    // The same scene through Direct3D 9 (hardware) and Direct3D 12 must match.
+    const UINT W = 240, H = 200;
+    HWND h9 = MakeWindow(W, H), h12 = MakeWindow(W, H);
+    auto d9 = Make(Backend::D3D9, h9, W, H, false);
+    auto d12 = Make(Backend::D3D12, h12, W, H);
+    CHECK(d9 && d12, "both devices");
+    if (!d9 || !d12) { DestroyWindow(h9); DestroyWindow(h12); return; }
+    uint32_t tex[8 * 8], grad[16 * 16];
+    for (int i = 0; i < 64; ++i) tex[i] = ((i + i / 8) & 1) ? 0xFFF0C020 : 0xC02040A0;
+    for (int y = 0; y < 16; ++y) for (int x = 0; x < 16; ++x)
+        grad[y * 16 + x] = (uint32_t)(255 - x * 8) << 24 | (uint32_t)(x * 16) << 16 | (uint32_t)(y * 16) << 8 | 0x40;
+    ParityScene s9{ d9->CreateTexture(8, 8, tex, 32), d9->CreateTexture(16, 16, grad, 64) };
+    ParityScene s12{ d12->CreateTexture(8, 8, tex, 32), d12->CreateTexture(16, 16, grad, 64) };
+    auto a = Frame(*d9, 0xFF101820, DrawParityScene, &s9);
+    auto b = Frame(*d12, 0xFF101820, DrawParityScene, &s12);
+    CHECK(!a.empty() && a.size() == b.size(), "captures");
+    if (a.empty() || a.size() != b.size()) { DestroyWindow(h9); DestroyWindow(h12); return; }
+    int maxDiff = 0, over1 = 0, over3 = 0;
+    for (size_t i = 0; i < a.size(); ++i) {
+        int m = 0;
+        for (int sft = 0; sft <= 16; sft += 8) m = std::max(m, std::abs(Channel(a[i], sft) - Channel(b[i], sft)));
+        maxDiff = std::max(maxDiff, m);
+        if (m > 1) ++over1;
+        if (m > 3) ++over3;
+    }
+    const double pct = 100.0 * over1 / a.size();
+    char note[160];
+    std::snprintf(note, sizeof(note), "max channel diff=%d, pixels >1 off=%d (%.3f%%), >3 off=%d of %zu",
+                  maxDiff, over1, pct, over3, a.size());
+    g_note = note;
+    // Edges of linearly filtered, fractional-coordinate primitives may differ
+    // by rounding between drivers; anything systematic would show far more.
+    CHECK(over3 * 1000 <= (int)a.size(), "%s", note);
+    // Point-sampled, pixel-aligned regions must match exactly.
+    int exactWrong = 0;
+    for (int y = 12; y < 70; ++y) for (int x = 12; x < 70; ++x)
+        if (!Near(a[y * W + x], b[y * W + x], 0)) ++exactWrong;
+    for (int y = 12; y < 68; ++y) for (int x = 152; x < 208; ++x)
+        if (!Near(a[y * W + x], b[y * W + x], 0)) ++exactWrong;
+    CHECK(exactWrong == 0, "%d point-sampled pixels differ", exactWrong);
+    d9.reset(); d12.reset();
+    DestroyWindow(h9); DestroyWindow(h12);
+}
+
+// ---- runner ---------------------------------------------------------------
+void Run(const char* name, void (*fn)())
+{
+    g_testFailed = false; g_note.clear();
+    std::printf("  %-34s ", name); std::fflush(stdout);
+    fn();
+    std::printf("%s%s%s\n", g_testFailed ? "FAIL" : "PASS", g_note.empty() ? "" : "  ", g_note.c_str());
+    g_results.push_back({ name, g_testFailed ? "fail" : "pass", g_note });
+}
+
+void Skip(const char* name, const char* why)
+{
+    std::printf("  %-34s SKIP  %s\n", name, why);
+    g_results.push_back({ name, "not tested", why });
+}
+
+std::string Escape(const std::string& s)
+{
+    std::string o;
+    for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; }
+    return o;
+}
+
+} // namespace
+
+int wmain(int argc, wchar_t** argv)
+{
+    for (int i = 1; i < argc; ++i) {
+        if (!wcscmp(argv[i], L"--warp")) g_opt.warp = true;
+        else if (!wcscmp(argv[i], L"--validation")) g_opt.validation = true;
+        else if (!wcscmp(argv[i], L"--json") && i + 1 < argc) {
+            static char path[MAX_PATH];
+            WideCharToMultiByte(CP_UTF8, 0, argv[++i], -1, path, MAX_PATH, 0, 0);
+            g_opt.json = path;
+        }
+    }
+    SetProcessDPIAware();
+    std::printf("FlyffRender backend tests (%s, %s%s, %d-bit)\n", g_opt.warp ? "D3D12 on WARP" : "D3D12 on hardware",
+                "validation ", g_opt.validation ? "requested" : "off", (int)(sizeof(void*) * 8));
+
+    // Is validation actually active? (needs the Graphics Tools optional feature)
+    bool validationActive = false;
+    {
+        HWND hwnd = MakeWindow(16, 16);
+        auto d = Make(Backend::D3D12, hwnd, 16, 16);
+        validationActive = d && d->ValidationActive();
+        d.reset();
+        DestroyWindow(hwnd);
+    }
+    if (g_opt.validation)
+        std::printf("D3D12 debug layer: %s\n", validationActive ? "ACTIVE" : "NOT INSTALLED (validation not tested)");
+
+    std::printf("Direct3D 12:\n");
+    static Backend current = Backend::D3D12;
+    current = Backend::D3D12;
+    Run("d3d12.clear", [] { TestClear(current); });
+    Run("d3d12.texel_exact", [] { TestTexelExact(current); });
+    Run("d3d12.blend_modes", [] { TestBlendModes(current); });
+    Run("d3d12.batching", [] { TestBatching(current); });
+    Run("d3d12.stale_handles", [] { TestStaleHandles(current); });
+    Run("d3d12.texture_churn_10000", [] { TestTextureChurn(current); });
+    Run("d3d12.descriptor_exhaustion", [] { TestDescriptorExhaustion(); });
+    Run("d3d12.upload_ring_growth", [] { TestUploadGrowth(current); });
+    Run("d3d12.mid_frame_update_order", [] { TestMidFrameUpdate(current); });
+    Run("d3d12.resize_min_max_restore", [] { TestResize(current); });
+    Run("d3d12.device_removal_recovery", [] { TestDeviceRemoval(); });
+    Run("d3d12.sustained_600_frames", [] { TestSustained(current); });
+
+    uint64_t validationMessages = 0;
+    if (validationActive) {
+        // Separate run with validation forced on, counting debug-layer errors.
+        HWND hwnd = MakeWindow(128, 128);
+        CreateOptions o; o.window = hwnd; o.width = 128; o.height = 128; o.validation = true; o.syncInterval = 0;
+        o.adapter = g_opt.warp ? Adapter::Warp : Adapter::Hardware;
+        auto d = CreateDevice(Backend::D3D12, o);
+        if (d) {
+            std::vector<uint32_t> px(128 * 128, 0xFF808080);
+            TextureHandle t = d->CreateTexture(128, 128, px.data(), 512);
+            for (int f = 0; f < 60; ++f) {
+                if (!d->BeginFrame(0)) continue;
+                Vertex2D v[4]; Quad(v, 0, 0, 64, 64, 0x80FFFFFF);
+                d->DrawQuads(t, BlendMode::Alpha, Filter::Linear, v, 1);
+                d->UpdateTexture(t, 0, 0, 16, 16, px.data(), 512);
+                d->DrawQuads(t, BlendMode::Additive, Filter::Point, v, 1);
+                d->EndFrame(f == 30 ? px.data() : nullptr, true);
+                if (f == 10) d->Resize(200, 150);
+            }
+            validationMessages = d->Stats().validationMessages;
+        }
+        d.reset();
+        DestroyWindow(hwnd);
+        g_note.clear();
+        std::printf("  %-34s %s  debug-layer errors=%llu\n", "d3d12.validation_clean", validationMessages ? "FAIL" : "PASS",
+                    (unsigned long long)validationMessages);
+        ++g_checks; if (validationMessages) ++g_failures;
+        g_results.push_back({ "d3d12.validation_clean", validationMessages ? "fail" : "pass",
+                              "debug-layer errors=" + std::to_string(validationMessages) });
+    } else {
+        Skip("d3d12.validation_clean", "D3D12 debug layer not installed (Windows optional feature 'Graphics Tools')");
+    }
+
+    if (!g_opt.warp) {
+        std::printf("Direct3D 9 (same interface):\n");
+        current = Backend::D3D9;
+        Run("d3d9.clear", [] { TestClear(current); });
+        Run("d3d9.texel_exact", [] { TestTexelExact(current); });
+        Run("d3d9.blend_modes", [] { TestBlendModes(current); });
+        Run("d3d9.stale_handles", [] { TestStaleHandles(current); });
+        Run("d3d9.mid_frame_update_order", [] { TestMidFrameUpdate(current); });
+        Run("d3d9.resize_min_max_restore", [] { TestResize(current); });
+        std::printf("Parity:\n");
+        Run("parity.d3d9_vs_d3d12", [] { TestParity(); });
+    } else {
+        Skip("parity.d3d9_vs_d3d12", "Direct3D 9 has no WARP device; run without --warp");
+    }
+
+    int passed = 0, failed = 0, skipped = 0;
+    for (auto& r : g_results) { if (r.status == "pass") ++passed; else if (r.status == "fail") ++failed; else ++skipped; }
+    std::printf("\n%d tests passed, %d failed, %d not tested (%d checks, %d failed)\n", passed, failed, skipped, g_checks, g_failures);
+
+    if (g_opt.json) {
+        FILE* f = nullptr;
+        if (!fopen_s(&f, g_opt.json, "w") && f) {
+            std::fprintf(f, "{\n  \"adapter\": \"%s\",\n  \"bits\": %d,\n  \"validationActive\": %s,\n  \"tests\": [\n",
+                         g_opt.warp ? "WARP" : "hardware", (int)(sizeof(void*) * 8), validationActive ? "true" : "false");
+            for (size_t i = 0; i < g_results.size(); ++i)
+                std::fprintf(f, "    {\"name\": \"%s\", \"status\": \"%s\", \"note\": \"%s\"}%s\n", g_results[i].name.c_str(),
+                             g_results[i].status.c_str(), Escape(g_results[i].note).c_str(), i + 1 < g_results.size() ? "," : "");
+            std::fprintf(f, "  ],\n  \"passed\": %d, \"failed\": %d, \"notTested\": %d\n}\n", passed, failed, skipped);
+            fclose(f);
+        }
+    }
+    return failed ? 1 : 0;
+}
