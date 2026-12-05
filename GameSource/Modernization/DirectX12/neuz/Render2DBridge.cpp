@@ -85,6 +85,8 @@ struct WorldSlot {
 std::vector<WorldSlot> g_worldSlots;
 HandoffStats g_handoff;
 std::vector<uint8_t> g_blank;
+IDirect3DQuery9* g_flushQuery = nullptr;        // event query used only to flush D3D9's command buffer
+IDirect3DDevice9* g_flushDev = nullptr;
 
 // Performance log
 // Session-wide frame times go into a histogram (0.05 ms bins, 0-1000 ms) so a
@@ -144,6 +146,26 @@ double MsSince(const LARGE_INTEGER& t0)
 {
     LARGE_INTEGER t1, f; QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
     return 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / (double)f.QuadPart;
+}
+
+// D3D9 buffers commands until something forces a flush; without one the snapshot
+// and everything before it (the world) would only start on the GPU at EndFrame's
+// readback. An event query flush submits the buffer without waiting.
+void FlushD3D9(IDirect3DDevice9* dev)
+{
+    if (g_flushDev != dev) {
+        if (g_flushQuery) { g_flushQuery->Release(); g_flushQuery = nullptr; }
+        g_flushDev = dev;
+        if (FAILED(dev->CreateQuery(D3DQUERYTYPE_EVENT, &g_flushQuery))) g_flushQuery = nullptr;
+    }
+    if (g_flushQuery && SUCCEEDED(g_flushQuery->Issue(D3DISSUE_END)))
+        g_flushQuery->GetData(nullptr, 0, D3DGETDATA_FLUSH);
+}
+
+void ReleaseFlushQuery()
+{
+    if (g_flushQuery) g_flushQuery->Release();
+    g_flushQuery = nullptr; g_flushDev = nullptr;
 }
 
 // A texture whose pixels arrive later this frame (deferred readback).
@@ -236,6 +258,7 @@ void ReleaseCompose()
 {
     g_jobs.clear();
     ReleaseWorldSlots();
+    ReleaseFlushQuery();
     if (g_readback) { g_readback->Release(); g_readback = nullptr; }
     if (g_composeTex.Valid() && g_device) g_device->DestroyTexture(g_composeTex);
     g_composeTex = TextureHandle(); g_composeW = g_composeH = 0;
@@ -271,6 +294,7 @@ TextureHandle SnapshotWorld(IDirect3DDevice9* dev, IDirect3DSurface9* bb, const 
         return TextureHandle();
     s->used = g_frameSerial;
     g_jobs.push_back(Readback{ dev, s->rt, s->sys, s->tex, s->w, s->h, false, true });
+    FlushD3D9(dev);                                  // the world starts rendering while the UI is recorded
     return s->tex;
 }
 
@@ -429,6 +453,7 @@ void CompositePanel()
         if (p->tex.Valid()) {
             p->used = g_frameSerial;
             g_jobs.push_back(Readback{ dev, p->rt, p->sys, p->tex, w, h, opaque, false });
+            FlushD3D9(dev);
         }
     } else {
         D3DLOCKED_RECT lr;
@@ -863,6 +888,7 @@ void ReleaseDeviceSurfaces()
     ResolveReadbacks();                              // snapshots live in D3DPOOL_DEFAULT surfaces
     for (PanelSurface& p : g_panelSurfaces) if (p.rt) { p.rt->Release(); p.rt = nullptr; }
     for (WorldSlot& w : g_worldSlots) if (w.rt) { w.rt->Release(); w.rt = nullptr; }
+    ReleaseFlushQuery();
 }
 
 void SetDeferredReadback(bool on)

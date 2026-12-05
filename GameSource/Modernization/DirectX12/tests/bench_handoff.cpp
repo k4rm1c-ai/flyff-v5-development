@@ -149,6 +149,9 @@ Row RunCase(IDirect3D9* d3d, const Case& c, int frames, int load)
         Pump();
         const Render2DBridge::ComposeStats cs0 = Render2DBridge::GetComposeStats();
         const Render2DBridge::InteropStats is0 = Render2DBridge::GetInteropStats();
+#ifdef BENCH_HAS_DEFERRED
+        const Render2DBridge::HandoffStats h0 = Render2DBridge::GetHandoffStats();
+#endif
         Render2DBridge::BeginFrame(0xFF000000);
 
         // 1. World on D3D9.
@@ -210,7 +213,7 @@ Row RunCase(IDirect3D9* d3d, const Case& c, int frames, int load)
             worldTotal += cs1.totalMs - cs0.totalMs;
             panelTotal += is1.panelMs - is0.panelMs;
 #ifdef BENCH_HAS_DEFERRED
-            resolveTotal += Render2DBridge::GetHandoffStats().lastResolveMs;
+            resolveTotal += Render2DBridge::GetHandoffStats().totalResolveMs - h0.totalResolveMs;
 #endif
             ++measured;
         }
@@ -235,7 +238,7 @@ Row RunCase(IDirect3D9* d3d, const Case& c, int frames, int load)
 
 int wmain(int argc, wchar_t** argv)
 {
-    int frames = 300, load = 40;
+    int frames = 300, load = 40, reps = 3;
     const wchar_t* json = nullptr;
     std::vector<std::string> modes = { "immediate" };
 #ifdef BENCH_HAS_DEFERRED
@@ -244,6 +247,7 @@ int wmain(int argc, wchar_t** argv)
     for (int i = 1; i + 1 < argc; ++i) {
         if (!wcscmp(argv[i], L"--frames")) frames = _wtoi(argv[i + 1]);
         else if (!wcscmp(argv[i], L"--load")) load = _wtoi(argv[i + 1]);
+        else if (!wcscmp(argv[i], L"--reps")) reps = std::max(1, _wtoi(argv[i + 1]));
         else if (!wcscmp(argv[i], L"--json")) json = argv[i + 1];
         else if (!wcscmp(argv[i], L"--modes")) {
             modes.clear(); char b[128]; std::snprintf(b, sizeof(b), "%ls", argv[i + 1]);
@@ -254,19 +258,30 @@ int wmain(int argc, wchar_t** argv)
     SetProcessDPIAware();
     IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
     if (!d3d) { std::printf("no Direct3D 9\n"); return 2; }
-    std::printf("Handoff benchmark (%d-bit), %d frames, world load %d full-screen quads\n", (int)(sizeof(void*) * 8), frames, load);
+    std::printf("Handoff benchmark (%d-bit), %d frames x %d runs per case (modes alternate; median run shown), world load %d full-screen quads\n",
+                (int)(sizeof(void*) * 8), frames, reps, load);
     std::printf("| mode | resolution | previews | frame avg | p50 | p99 | max | world copy | panels | resolve |\n");
     std::printf("|---|---|---|---|---|---|---|---|---|---|\n");
     const UINT res[3][2] = { { 1024, 768 }, { 1280, 720 }, { 1920, 1080 } };
     const int panels[3] = { 0, 1, 4 };
     std::vector<Row> rows;
-    for (auto& r : res) for (int p : panels) for (auto& m : modes) {
-        Row row = RunCase(d3d, Case{ r[0], r[1], p, m }, frames, load);
+    for (auto& r : res) for (int p : panels) {
+        // Alternate the modes run by run so background load affects both alike.
+        std::vector<std::vector<Row>> runs(modes.size());
+        for (int k = 0; k < reps; ++k)
+            for (size_t mi = 0; mi < modes.size(); ++mi) runs[mi].push_back(RunCase(d3d, Case{ r[0], r[1], p, modes[mi] }, frames, load));
+        for (size_t mi = 0; mi < modes.size(); ++mi) {
+        const std::string& m = modes[mi];
+        std::vector<Row>& rr = runs[mi];
+        std::sort(rr.begin(), rr.end(), [](const Row& a, const Row& b) { return a.frame.avg < b.frame.avg; });
+        Row row = rr[rr.size() / 2];
+        for (auto& x : rr) if (!x.ok) row.ok = false;
         rows.push_back(row);
         if (!row.ok) { std::printf("| %s | %ux%u | %d | failed |\n", m.c_str(), r[0], r[1], p); continue; }
         std::printf("| %s | %ux%u | %d | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f |\n", m.c_str(), r[0], r[1], p,
                     row.frame.avg, row.frame.p50, row.frame.p99, row.frame.max, row.worldMs, row.panelMs, row.resolveMs);
         std::fflush(stdout);
+        }
     }
     d3d->Release();
     if (json) {
