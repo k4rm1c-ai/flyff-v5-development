@@ -1,5 +1,7 @@
 # Milestone 2: DirectX 12 UI preview (2026-12-05)
 
+> **Retired (2026-12-05):** this milestone is integrated, and its patches (milestone2-local.patch, base-hashes.sha256) were removed from `integration/`. To see one: `git show 8551ccfb:GameSource/Modernization/DirectX12/integration/<name>`. The current patch is `milestone3b-incremental.patch` (see MILESTONE3B.md).
+
 The game's 2D layer (windows, theme frames, gauges, textures, fonts) can now be drawn by the Direct3D 12 backend. This is **opt-in**: Direct3D 9 stays the default and is unchanged unless you ask for DirectX 12.
 
 ## How to turn it on

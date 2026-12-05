@@ -1,5 +1,7 @@
 # Milestone 3a: the world in DirectX 12 mode (2026-12-05)
 
+> **Retired (2026-12-05):** this milestone is integrated, and its patches (milestone3a-incremental.patch, milestone3a-local.patch) were removed from `integration/`. To see one: `git show 8551ccfb:GameSource/Modernization/DirectX12/integration/<name>`. The current patch is `milestone3b-incremental.patch` (see MILESTONE3B.md).
+
 Milestone 2 drew the UI with DirectX 12, but in DirectX 12 mode the 3D world was missing. Milestone 3a shows it.
 
 **This is interop, not native DirectX 12 3D.** The world still renders on Direct3D 9, on the hidden device. Each frame the bridge copies that finished image into DirectX 12 once and draws it beneath the UI. Moving terrain, models and effects to native DirectX 12 is later milestone work. Direct3D 9 stays the default; without `-renderer=d3d12` nothing changes.
