@@ -428,7 +428,7 @@ void TestWorldComposite()
     const Render2DBridge::ComposeStats st = Render2DBridge::GetComposeStats();
     CHECK(st.frames == before + 2, "one composite per frame (got %llu)", st.frames - before);
 
-    auto e = Frame12(Draw12_Textures);    // no section: no composite, no readback
+    (void)Frame12(Draw12_Textures);       // no section: no composite, no readback
     CHECK(Render2DBridge::GetComposeStats().frames == before + 2, "frames without a section are not composited");
     char t[160]; std::snprintf(t, sizeof(t), "%s; EndFrame case ok; %.2f ms per composite (%ux%u)", note.c_str(), st.lastMs, W, H);
     g_note = t;
