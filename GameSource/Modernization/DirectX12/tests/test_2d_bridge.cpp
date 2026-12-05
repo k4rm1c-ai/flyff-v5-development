@@ -563,8 +563,14 @@ void TestPanel3D()
     const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
     CHECK(st.panels - before.panels == 1, "one panel for the preview (got %llu)", st.panels - before.panels);
     ExpectParity(a, b, 2, "3D preview over the window (opaque + translucent), label over the preview");
-    DWORD blend = 0; g_dev->GetRenderState(D3DRS_ALPHABLENDENABLE, &blend);
-    CHECK(blend == TRUE, "the game's blend state is restored after the panel");
+    // The label set ALPHABLENDENABLE = FALSE while the panel was open: that, not the
+    // panel's coverage state, must be what the device holds afterwards.
+    DWORD blend = 1, sep = 1, src = 0;
+    g_dev->GetRenderState(D3DRS_ALPHABLENDENABLE, &blend);
+    g_dev->GetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, &sep);
+    g_dev->GetRenderState(D3DRS_SRCBLEND, &src);
+    CHECK(blend == FALSE && sep == FALSE && src == D3DBLEND_SRCALPHA, "the game's blend state is restored after the panel (%lu %lu %lu)", blend, sep, src);
+    CHECK(st.unsupported == before.unsupported, "nothing unsupported (label read with the game's state)");
 }
 
 // Rendering into a texture passes straight through; Clear(TARGET) is mirrored.

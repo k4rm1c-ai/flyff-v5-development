@@ -382,6 +382,7 @@ private:
 
     void RouteDraw(D3DPRIMITIVETYPE t, UINT prims, const void* data, UINT stride, DWORD fvf)
     {
+        EndPanelState();                            // the game's own blend state, not the panel's coverage state
         IDirect3DBaseTexture9* bt = nullptr;
         IDirect3DTexture9* tex = nullptr;
         if (SUCCEEDED(r_->GetTexture(0, &bt)) && bt) {
