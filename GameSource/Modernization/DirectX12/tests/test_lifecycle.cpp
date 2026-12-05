@@ -396,12 +396,14 @@ void TestResetLoop()
             if (rt) rt->Release();
         } // kind 3: plain frame
         if (kind >= 2) Scene(g_wrap, w, h, true);
+        // kinds 0-2 Reset before EndFrame: the end-of-frame sweep has not yet dropped
+        // the released render target's mirror (as with hundreds of mirrors in the client).
         w = (i & 1) ? 320 : 256; h = (i & 1) ? 200 : 160;
         SetClientSize(g_h12, w, h);
         HRESULT hr = S_OK;
-        if (kind < 2) hr = ResetTo(w, h);               // Reset while the bridge frame (and preview / offscreen target) is open
+        if (kind < 3) hr = ResetTo(w, h);
         Render2DBridge::EndFrame();
-        if (kind >= 2) hr = ResetTo(w, h);
+        if (kind == 3) hr = ResetTo(w, h);
         CHECK(SUCCEEDED(hr), "Reset %d (kind %d) through the wrapper (hr=0x%08lx)", i, kind, (unsigned long)hr);
         if (FAILED(hr)) continue;
         CHECK(Render2DBridge::Active(), "back on the back buffer after Reset %d", i);
