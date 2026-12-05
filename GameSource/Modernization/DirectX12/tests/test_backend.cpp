@@ -354,6 +354,54 @@ void TestMidFrameUpdate(Backend b)
     DestroyWindow(hwnd);
 }
 
+// UpdateTextureDataForFrame: pixels supplied at the end of the frame apply to draws
+// recorded earlier in the same frame (deferred readback), every frame, including
+// uploads above the 4 MB setup-chunk limit that go through the reusable staging pool.
+struct ForFrameCtx { TextureHandle small, big; uint32_t color; UINT bigW, bigH; std::vector<uint32_t>* bigPixels; };
+void TestUpdateForFrame(Backend b)
+{
+    const UINT W = 1280, H = 1024;                   // 5 MB BGRA: above the 4 MB chunk limit
+    HWND hwnd = MakeWindow(W, H);
+    auto d = Make(b, hwnd, W, H);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    const uint32_t black = 0xFF000000;
+    std::vector<uint32_t> bigPixels((size_t)W * H, black);
+    ForFrameCtx ctx{ d->CreateTexture(1, 1, &black, 4), d->CreateTextureData(W, H, TextureFormat::BGRA8, bigPixels.data(), W * 4), 0, W, H, &bigPixels };
+    CHECK(ctx.small.Valid() && ctx.big.Valid(), "textures");
+    const uint32_t colors[6] = { 0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFFFFFF00, 0xFF00FFFF, 0xFFFF00FF };
+    int good = 0, goodBig = 0;
+    for (int f = 0; f < 6; ++f) {
+        ctx.color = colors[f];
+        auto px = Frame(*d, 0, [](IRenderDevice& dev, void* c) {
+            ForFrameCtx& x = *(ForFrameCtx*)c;
+            Vertex2D v[4];
+            Quad(v, 0, 0, (float)x.bigW, (float)x.bigH, 0xFFFFFFFF);
+            dev.DrawQuads(x.big, BlendMode::Opaque, Filter::Point, v, 1);    // drawn first ...
+            Quad(v, 0, 0, 32, 32, 0xFFFFFFFF);
+            dev.DrawQuads(x.small, BlendMode::Opaque, Filter::Point, v, 1);
+            for (int i = 0; i < 3; ++i) {                                    // ... unrelated draws ...
+                Quad(v, 40.0f + i * 10, 0, 8, 8, 0xFF808080);
+                dev.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+            }
+            dev.UpdateTextureDataForFrame(x.small, 0, 0, 1, 1, &x.color, 4); // ... pixels last
+            const uint32_t inv = x.color ^ 0x00FFFFFF;
+            std::fill(x.bigPixels->begin(), x.bigPixels->end(), inv);
+            dev.UpdateTextureDataForFrame(x.big, 0, 0, x.bigW, x.bigH, x.bigPixels->data(), x.bigW * 4);
+        }, &ctx);
+        if (!px.empty() && Near(At(px, W, 16, 16), colors[f], 0)) ++good;
+        if (!px.empty() && Near(At(px, W, W - 10, H - 10), colors[f] ^ 0x00FFFFFF, 0)) ++goodBig;
+    }
+    CHECK(good == 6, "small texture: each frame shows that frame's pixels (%d/6)", good);
+    CHECK(goodBig == 6, "5 MB texture: each frame shows that frame's pixels (%d/6)", goodBig);
+    // Outside a frame it behaves like UpdateTextureData.
+    const uint32_t white = 0xFFFFFFFF;
+    CHECK(d->UpdateTextureDataForFrame(ctx.small, 0, 0, 1, 1, &white, 4), "outside a frame");
+    CHECK(!d->UpdateTextureDataForFrame(ctx.small, 0, 0, 2, 1, &white, 4), "out of bounds rejected");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
 void TestMidFrameCreateDestroy(Backend b)
 {
     // A texture created, drawn and destroyed inside one frame must still render,
@@ -864,6 +912,7 @@ int wmain(int argc, wchar_t** argv)
     Run("d3d12.upload_ring_growth", [] { TestUploadGrowth(current); });
     Run("d3d12.mid_frame_update_order", [] { TestMidFrameUpdate(current); });
     Run("d3d12.mid_frame_create_destroy", [] { TestMidFrameCreateDestroy(current); });
+    Run("d3d12.update_for_frame", [] { TestUpdateForFrame(current); });
     Run("d3d12.resize_min_max_restore", [] { TestResize(current); });
     Run("d3d12.device_removal_recovery", [] { TestDeviceRemoval(); });
     Run("d3d12.sustained_600_frames", [] { TestSustained(current); });

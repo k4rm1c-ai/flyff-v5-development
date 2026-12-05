@@ -1,6 +1,7 @@
 // See Render2DBridge.h.
 #include "Render2DBridge.h"
 #include <algorithm>
+#include <cstdlib>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -59,6 +60,7 @@ struct PanelSurface {
     IDirect3DSurface9* rt = nullptr;            // D3DPOOL_DEFAULT: released before Reset
     IDirect3DSurface9* sys = nullptr;
     TextureHandle tex;
+    unsigned used = 0;                          // frame serial of its last (deferred) use
 };
 std::vector<PanelSurface> g_panelSurfaces;
 InteropStats g_interop;
@@ -90,15 +92,51 @@ bool WriteBmp24(const std::string& path, const uint32_t* px, UINT w, UINT h)
     fclose(f);
     return ok;
 }
+// Deferred readback (default). Copying D3D9 output to the CPU waits for the D3D9
+// GPU. Done at each composite, that wait happened once for the world and once per
+// 3D preview, in the middle of the frame. Instead, each composite takes a GPU-side
+// snapshot (StretchRect into its own render target) and records the DirectX 12
+// draw at once; EndFrame then reads every snapshot back in one pass and uploads it
+// with UpdateTextureDataForFrame, which DirectX 12 executes before the frame's
+// draws. Same frame, same pixels, one wait instead of 1 + previews, and the D3D9
+// GPU renders the world while the CPU records the UI.
+bool g_deferred = true;
+unsigned g_frameSerial = 0;
+struct Readback {
+    IDirect3DDevice9* dev; IDirect3DSurface9* rt; IDirect3DSurface9* sys;
+    TextureHandle tex; UINT w, h; bool opaque, world;
+};
+std::vector<Readback> g_jobs;
+struct WorldSlot {
+    UINT w = 0, h = 0; D3DFORMAT fmt = D3DFMT_UNKNOWN; TextureFormat tf = TextureFormat::BGRA8;
+    IDirect3DSurface9* rt = nullptr;            // D3DPOOL_DEFAULT: released before Reset
+    IDirect3DSurface9* sys = nullptr;
+    TextureHandle tex;
+    unsigned used = 0;
+};
+std::vector<WorldSlot> g_worldSlots;
+HandoffStats g_handoff;
+std::vector<uint8_t> g_blank;
+IDirect3DQuery9* g_flushQuery = nullptr;        // event query used only to flush D3D9's command buffer
+IDirect3DDevice9* g_flushDev = nullptr;
 
 // Performance log
+// Session-wide frame times go into a histogram (0.05 ms bins, 0-1000 ms) so a
+// long session costs constant memory; window lines use the exact sorted times.
+const double kBinMs = 0.05;
+const size_t kBins = 20000;
 struct PerfLog {
     bool enabled = false;
     std::string path, renderer;
     unsigned intervalMs = 10000;
-    LARGE_INTEGER freq = {}, last = {}, windowStart = {};
+    LARGE_INTEGER freq = {}, last = {}, windowStart = {}, sessionStart = {};
     std::vector<float> frameMs;
-    ComposeStats composeAtStart; InteropStats interopAtStart;
+    ComposeStats composeAtStart; InteropStats interopAtStart; HandoffStats handoffAtStart;
+    // session
+    std::vector<uint32_t> hist;
+    unsigned long long frames = 0;
+    double sumMs = 0, maxMs = 0;
+    ComposeStats composeAtSession; InteropStats interopAtSession; HandoffStats handoffAtSession;
 } g_perf;
 
 std::string Lower(std::string s)
@@ -135,6 +173,40 @@ UINT RowBytes(TextureFormat f, UINT w)
 }
 
 bool IsBC(TextureFormat f) { return f == TextureFormat::BC1 || f == TextureFormat::BC2 || f == TextureFormat::BC3; }
+
+double MsSince(const LARGE_INTEGER& t0)
+{
+    LARGE_INTEGER t1, f; QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
+    return 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / (double)f.QuadPart;
+}
+
+// D3D9 buffers commands until something forces a flush; without one the snapshot
+// and everything before it (the world) would only start on the GPU at EndFrame's
+// readback. An event query flush submits the buffer without waiting.
+void FlushD3D9(IDirect3DDevice9* dev)
+{
+    if (g_flushDev != dev) {
+        if (g_flushQuery) { g_flushQuery->Release(); g_flushQuery = nullptr; }
+        g_flushDev = dev;
+        if (FAILED(dev->CreateQuery(D3DQUERYTYPE_EVENT, &g_flushQuery))) g_flushQuery = nullptr;
+    }
+    if (g_flushQuery && SUCCEEDED(g_flushQuery->Issue(D3DISSUE_END)))
+        g_flushQuery->GetData(nullptr, 0, D3DGETDATA_FLUSH);
+}
+
+void ReleaseFlushQuery()
+{
+    if (g_flushQuery) g_flushQuery->Release();
+    g_flushQuery = nullptr; g_flushDev = nullptr;
+}
+
+// A texture whose pixels arrive later this frame (deferred readback).
+TextureHandle CreateBlank(UINT w, UINT h, TextureFormat f)
+{
+    const UINT pitch = RowBytes(f, w);
+    g_blank.assign((size_t)pitch * h, 0);
+    return g_device->CreateTextureData(w, h, f, g_blank.data(), pitch);
+}
 
 // Reads level 0. Managed/system-memory textures lock directly; default-pool
 // render targets are copied through a system-memory surface.
@@ -214,12 +286,91 @@ Vertex2D ReadVertex(const uint8_t* p, DWORD fvf)
     return v;
 }
 
+void ReleaseWorldSlots()
+{
+    for (WorldSlot& s : g_worldSlots) {
+        if (s.rt) s.rt->Release();
+        if (s.sys) s.sys->Release();
+        if (s.tex.Valid() && g_device) g_device->DestroyTexture(s.tex);
+    }
+    g_worldSlots.clear();
+}
+
 void ReleaseCompose()
 {
+    g_jobs.clear();
+    ReleaseWorldSlots();
+    ReleaseFlushQuery();
     if (g_readback) { g_readback->Release(); g_readback = nullptr; }
     if (g_composeTex.Valid() && g_device) g_device->DestroyTexture(g_composeTex);
     g_composeTex = TextureHandle(); g_composeW = g_composeH = 0;
     g_pending = nullptr; g_suspend = 0;
+}
+
+// Deferred world copy: GPU snapshot of the back buffer now, readback at EndFrame.
+// Returns the texture to draw, or an invalid handle to fall back to the immediate copy.
+TextureHandle SnapshotWorld(IDirect3DDevice9* dev, IDirect3DSurface9* bb, const D3DSURFACE_DESC& d, TextureFormat fmt)
+{
+    WorldSlot* s = nullptr;
+    for (WorldSlot& w : g_worldSlots)
+        if (w.w == d.Width && w.h == d.Height && w.fmt == d.Format && w.used != g_frameSerial) { s = &w; break; }
+    if (!s) {
+        if (g_worldSlots.size() >= 2) {          // a size change: drop slots not used this frame
+            for (size_t i = g_worldSlots.size(); i-- > 0;) {
+                WorldSlot& w = g_worldSlots[i];
+                if (w.used == g_frameSerial) continue;
+                if (w.rt) w.rt->Release();
+                if (w.sys) w.sys->Release();
+                if (w.tex.Valid()) g_device->DestroyTexture(w.tex);
+                g_worldSlots.erase(g_worldSlots.begin() + i);
+            }
+        }
+        WorldSlot w; w.w = d.Width; w.h = d.Height; w.fmt = d.Format; w.tf = fmt;
+        g_worldSlots.push_back(w);
+        s = &g_worldSlots.back();
+    }
+    if (!s->rt && FAILED(dev->CreateRenderTarget(s->w, s->h, s->fmt, D3DMULTISAMPLE_NONE, 0, FALSE, &s->rt, nullptr))) s->rt = nullptr;
+    if (!s->sys && FAILED(dev->CreateOffscreenPlainSurface(s->w, s->h, s->fmt, D3DPOOL_SYSTEMMEM, &s->sys, nullptr))) s->sys = nullptr;
+    if (!s->tex.Valid()) s->tex = CreateBlank(s->w, s->h, s->tf);
+    if (!s->rt || !s->sys || !s->tex.Valid() || FAILED(dev->StretchRect(bb, nullptr, s->rt, nullptr, D3DTEXF_NONE)))
+        return TextureHandle();
+    s->used = g_frameSerial;
+    g_jobs.push_back(Readback{ dev, s->rt, s->sys, s->tex, s->w, s->h, false, true });
+    FlushD3D9(dev);                                  // the world starts rendering while the UI is recorded
+    return s->tex;
+}
+
+// Reads back every snapshot taken this frame and hands the pixels to DirectX 12
+// ahead of the frame's draws. The first GetRenderTargetData waits for the D3D9 GPU.
+void ResolveReadbacks()
+{
+    if (g_jobs.empty()) return;
+    std::vector<Readback> jobs; jobs.swap(g_jobs);
+    if (!g_device || !g_inFrame) return;
+    LARGE_INTEGER all; QueryPerformanceCounter(&all);
+    for (const Readback& j : jobs) {
+        LARGE_INTEGER t0; QueryPerformanceCounter(&t0);
+        D3DLOCKED_RECT lr;
+        if (FAILED(j.dev->GetRenderTargetData(j.rt, j.sys)) || FAILED(j.sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
+            CountUnsupported(j.world ? "deferred world readback" : "deferred panel readback");
+            continue;
+        }
+        if (j.opaque) {
+            for (UINT y = 0; y < j.h; ++y) {
+                uint8_t* row = (uint8_t*)lr.pBits + (size_t)y * lr.Pitch;
+                for (UINT x = 0; x < j.w; ++x) row[x * 4 + 3] = 0xFF;
+            }
+        }
+        g_device->UpdateTextureDataForFrame(j.tex, 0, 0, j.w, j.h, lr.pBits, (uint32_t)lr.Pitch);
+        j.sys->UnlockRect();
+        const double ms = MsSince(t0);
+        if (j.world) { g_composeStats.lastMs += ms; g_composeStats.totalMs += ms; }
+        else g_interop.panelMs += ms;
+    }
+    g_handoff.lastResolveMs = MsSince(all);
+    g_handoff.totalResolveMs += g_handoff.lastResolveMs;
+    ++g_handoff.resolves;
+    g_handoff.lastJobs = (unsigned)jobs.size();
 }
 
 // Copies the D3D9 back buffer into a D3D12 texture and draws it full-screen.
@@ -234,6 +385,10 @@ void ComposePending()
     D3DSURFACE_DESC d; bb->GetDesc(&d);
     TextureFormat fmt; bool forceAlpha = false;
     if (d.MultiSampleType != D3DMULTISAMPLE_NONE || !ToFormat(d.Format, &fmt, &forceAlpha) || IsBC(fmt)) { bb->Release(); return; }
+    TextureHandle tex = g_deferred ? SnapshotWorld(dev, bb, d, fmt) : TextureHandle();
+    if (tex.Valid()) {
+        bb->Release();
+    } else {
     if (!g_readback || g_readbackDesc.Width != d.Width || g_readbackDesc.Height != d.Height || g_readbackDesc.Format != d.Format) {
         if (g_readback) { g_readback->Release(); g_readback = nullptr; }
         if (FAILED(dev->CreateOffscreenPlainSurface(d.Width, d.Height, d.Format, D3DPOOL_SYSTEMMEM, &g_readback, nullptr))) { bb->Release(); return; }
@@ -252,6 +407,8 @@ void ComposePending()
     }
     g_readback->UnlockRect();
     if (!g_composeTex.Valid()) return;
+    tex = g_composeTex;
+    }
 
     // Full screen, opaque: the D3D9 image already contains everything below this point.
     g_device->ResetClipRect();
@@ -262,7 +419,7 @@ void ComposePending()
     m.blend = BlendMode::Opaque; m.filter = Filter::Point; m.address = Address::Clamp;
     m.colorOp = TexOp::SelectArg1; m.colorArg1 = TexArg::Texture;
     m.alphaOp = TexOp::SelectArg2; m.alphaArg2 = TexArg::Diffuse;
-    g_device->DrawQuads(g_composeTex, m, v, 1);
+    g_device->DrawQuads(tex, m, v, 1);
     D3DVIEWPORT9 vp;   // 2D clipping continues from the D3D9 viewport the section left behind
     if (SUCCEEDED(dev->GetViewport(&vp))) g_device->SetClipRect((int)vp.X, (int)vp.Y, (int)vp.Width, (int)vp.Height);
 
@@ -281,6 +438,7 @@ void ReleasePanelSurface(PanelSurface& p)
 
 void ReleasePanels()
 {
+    g_jobs.clear();
     for (PanelSurface& p : g_panelSurfaces) ReleasePanelSurface(p);
     g_panelSurfaces.clear();
     g_panelOpen = false;
@@ -289,9 +447,16 @@ void ReleasePanels()
 
 PanelSurface* PanelSurfaceFor(IDirect3DDevice9* dev, UINT w, UINT h, D3DFORMAT fmt)
 {
-    for (PanelSurface& p : g_panelSurfaces)
-        if (p.w == w && p.h == h && p.fmt == fmt && p.rt && p.sys) return &p;
-    if (g_panelSurfaces.size() >= 16) { ReleasePanelSurface(g_panelSurfaces.front()); g_panelSurfaces.erase(g_panelSurfaces.begin()); }
+    for (PanelSurface& p : g_panelSurfaces) {
+        if (p.w != w || p.h != h || p.fmt != fmt || !p.sys || p.used == g_frameSerial) continue;
+        if (!p.rt && FAILED(dev->CreateRenderTarget(w, h, fmt, D3DMULTISAMPLE_NONE, 0, FALSE, &p.rt, nullptr))) { p.rt = nullptr; continue; }
+        return &p;
+    }
+    if (g_panelSurfaces.size() >= 16) {
+        // Evict the oldest surface not used this frame (a pending readback still needs it).
+        for (size_t i = 0; i < g_panelSurfaces.size(); ++i)
+            if (g_panelSurfaces[i].used != g_frameSerial) { ReleasePanelSurface(g_panelSurfaces[i]); g_panelSurfaces.erase(g_panelSurfaces.begin() + i); break; }
+    }
     PanelSurface p; p.w = w; p.h = h; p.fmt = fmt;
     if (FAILED(dev->CreateRenderTarget(w, h, fmt, D3DMULTISAMPLE_NONE, 0, FALSE, &p.rt, nullptr)) ||
         FAILED(dev->CreateOffscreenPlainSurface(w, h, fmt, D3DPOOL_SYSTEMMEM, &p.sys, nullptr))) {
@@ -324,20 +489,30 @@ void CompositePanel()
     PanelSurface* p = PanelSurfaceFor(dev, w, h, d.Format);
     HRESULT hr = p ? dev->StretchRect(bb, &r, p->rt, nullptr, D3DTEXF_NONE) : E_FAIL;
     bb->Release();
-    D3DLOCKED_RECT lr;
-    if (FAILED(hr) || FAILED(dev->GetRenderTargetData(p->rt, p->sys)) || FAILED(p->sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
-        CountUnsupported("panel copy");
-        return;
-    }
-    if (!hasAlpha || !g_panelCoverage) {            // no coverage: the panel is opaque
-        for (UINT y = 0; y < h; ++y) {
-            uint8_t* row = (uint8_t*)lr.pBits + (size_t)y * lr.Pitch;
-            for (UINT x = 0; x < w; ++x) row[x * 4 + 3] = 0xFF;
+    const bool opaque = !hasAlpha || !g_panelCoverage;   // no coverage: the panel is opaque
+    if (SUCCEEDED(hr) && g_deferred) {
+        if (!p->tex.Valid()) p->tex = CreateBlank(w, h, TextureFormat::BGRA8);
+        if (p->tex.Valid()) {
+            p->used = g_frameSerial;
+            g_jobs.push_back(Readback{ dev, p->rt, p->sys, p->tex, w, h, opaque, false });
+            FlushD3D9(dev);
         }
+    } else {
+        D3DLOCKED_RECT lr;
+        if (FAILED(hr) || FAILED(dev->GetRenderTargetData(p->rt, p->sys)) || FAILED(p->sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
+            CountUnsupported("panel copy");
+            return;
+        }
+        if (opaque) {
+            for (UINT y = 0; y < h; ++y) {
+                uint8_t* row = (uint8_t*)lr.pBits + (size_t)y * lr.Pitch;
+                for (UINT x = 0; x < w; ++x) row[x * 4 + 3] = 0xFF;
+            }
+        }
+        if (!p->tex.Valid()) p->tex = g_device->CreateTextureData(w, h, TextureFormat::BGRA8, lr.pBits, (uint32_t)lr.Pitch);
+        else g_device->UpdateTextureData(p->tex, 0, 0, w, h, lr.pBits, (uint32_t)lr.Pitch);
+        p->sys->UnlockRect();
     }
-    if (!p->tex.Valid()) p->tex = g_device->CreateTextureData(w, h, TextureFormat::BGRA8, lr.pBits, (uint32_t)lr.Pitch);
-    else g_device->UpdateTextureData(p->tex, 0, 0, w, h, lr.pBits, (uint32_t)lr.Pitch);
-    p->sys->UnlockRect();
     if (p->tex.Valid()) {
         const float x0 = (float)r.left - 0.5f, y0 = (float)r.top - 0.5f, x1 = (float)r.right - 0.5f, y1 = (float)r.bottom - 0.5f;
         Vertex2D v[4] = { { x0, y0, 0xFFFFFFFF, 0, 0 }, { x1, y0, 0xFFFFFFFF, 1, 0 },
@@ -353,6 +528,54 @@ void CompositePanel()
     ++g_interop.panels;
 }
 
+const char* PerfMode()
+{
+    const std::string& r = g_perf.renderer;
+    if (r == "d3d12") return "dx12";
+    if (r == "d3d9") return "dx9";
+    return r.c_str();
+}
+
+// Client size of the largest visible window owned by this thread (the game window
+// in Direct3D 9 mode; the hidden D3D9 window is 1x1 and not visible).
+BOOL CALLBACK LargestWindow(HWND h, LPARAM lp)
+{
+    RECT rc;
+    if (IsWindowVisible(h) && GetClientRect(h, &rc)) {
+        SIZE* best = (SIZE*)lp;
+        if ((long long)rc.right * rc.bottom > (long long)best->cx * best->cy) { best->cx = rc.right; best->cy = rc.bottom; }
+    }
+    return TRUE;
+}
+
+SIZE PerfResolution()
+{
+    SIZE s = { 0, 0 };
+    if (g_device) { s.cx = (LONG)g_device->Width(); s.cy = (LONG)g_device->Height(); return s; }
+    EnumThreadWindows(GetCurrentThreadId(), LargestWindow, (LPARAM)&s);
+    return s;
+}
+
+void PerfStamp(FILE* f)
+{
+    SYSTEMTIME t; GetLocalTime(&t);
+    fprintf(f, "%04d-%02d-%02d %02d:%02d:%02d", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+}
+
+// DirectX 12 cost fields: averages per composite / per panel / per resolving frame.
+void PerfCosts(FILE* f, const ComposeStats& c0, const InteropStats& i0, const HandoffStats& h0, unsigned long long frames)
+{
+    const unsigned long long cf = g_composeStats.frames - c0.frames;
+    const double cms = g_composeStats.totalMs - c0.totalMs;
+    const unsigned long long panels = g_interop.panels - i0.panels;
+    const double pms = g_interop.panelMs - i0.panelMs;
+    const unsigned long long rf = g_handoff.resolves - h0.resolves;
+    const double rms = g_handoff.totalResolveMs - h0.totalResolveMs;
+    fprintf(f, " world_copy_ms=%.2f panels_per_frame=%.2f panel_ms=%.2f resolve_ms=%.2f readback=%s routed=%llu unsupported=%llu",
+        cf ? cms / cf : 0.0, frames ? (double)panels / frames : 0.0, panels ? pms / panels : 0.0, rf ? rms / rf : 0.0,
+        g_deferred ? "deferred" : "immediate", g_interop.routedDraws - i0.routedDraws, g_interop.unsupported);
+}
+
 void WritePerfLine(const LARGE_INTEGER& now)
 {
     PerfLog& pl = g_perf;
@@ -362,27 +585,56 @@ void WritePerfLine(const LARGE_INTEGER& now)
     double sum = 0; for (float x : v) sum += x;
     const double secs = (double)(now.QuadPart - pl.windowStart.QuadPart) / (double)pl.freq.QuadPart;
     const double fps = secs > 0 ? (double)v.size() / secs : 0;
+    const float p50 = v[v.size() / 2];
     const float p99 = v[std::min(v.size() - 1, (size_t)(v.size() * 0.99))];
     FILE* f = nullptr;
     if (fopen_s(&f, pl.path.c_str(), "a") || !f) return;
-    SYSTEMTIME t; GetLocalTime(&t);
-    fprintf(f, "%04d-%02d-%02d %02d:%02d:%02d renderer=%s frames=%u fps=%.1f avg_ms=%.2f p99_ms=%.2f max_ms=%.2f",
-        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, pl.renderer.c_str(), (unsigned)v.size(), fps,
-        sum / v.size(), p99, v.back());
+    const SIZE res = PerfResolution();
+    PerfStamp(f);
+    fprintf(f, " renderer=%s mode=%s res=%ldx%ld frames=%u fps=%.1f avg_ms=%.2f p50_ms=%.2f p99_ms=%.2f max_ms=%.2f",
+        pl.renderer.c_str(), PerfMode(), res.cx, res.cy, (unsigned)v.size(), fps, sum / v.size(), p50, p99, v.back());
     if (g_device) {
-        const unsigned long long cf = g_composeStats.frames - pl.composeAtStart.frames;
-        const double cms = g_composeStats.totalMs - pl.composeAtStart.totalMs;
-        const unsigned long long panels = g_interop.panels - pl.interopAtStart.panels;
-        const double pms = g_interop.panelMs - pl.interopAtStart.panelMs;
+        PerfCosts(f, pl.composeAtStart, pl.interopAtStart, pl.handoffAtStart, v.size());
         const FrameStats fs = g_device->LastFrame();
-        fprintf(f, " world_copy_ms=%.2f panels_per_frame=%.2f panel_ms=%.2f routed=%llu unsupported=%llu draws=%u gpu_ms=%.2f mirrored=%u",
-            cf ? cms / cf : 0.0, (double)panels / v.size(), panels ? pms / panels : 0.0,
-            g_interop.routedDraws - pl.interopAtStart.routedDraws, g_interop.unsupported,
-            fs.drawCalls, fs.gpuMs, (unsigned)g_mirrors.size());
+        fprintf(f, " draws=%u gpu_ms=%.2f mirrored=%u", fs.drawCalls, fs.gpuMs, (unsigned)g_mirrors.size());
     }
     fputs("\n", f);
     fclose(f);
 }
+
+double HistPercentile(const std::vector<uint32_t>& h, unsigned long long n, double q)
+{
+    if (!n) return 0;
+    const unsigned long long target = std::min(n - 1, (unsigned long long)(n * q));
+    unsigned long long seen = 0;
+    for (size_t i = 0; i < h.size(); ++i) { seen += h[i]; if (seen > target) return (i + 0.5) * kBinMs; }
+    return h.size() * kBinMs;
+}
+
+// One "summary" line for the whole session: written when logging stops, the
+// bridge stops, or the process exits normally.
+void WritePerfSummary()
+{
+    PerfLog& pl = g_perf;
+    if (!pl.enabled || !pl.frames) return;
+    LARGE_INTEGER now; QueryPerformanceCounter(&now);
+    if (!pl.frameMs.empty()) WritePerfLine(now);     // the partial last window
+    pl.frameMs.clear();
+    FILE* f = nullptr;
+    if (fopen_s(&f, pl.path.c_str(), "a") || !f) return;
+    const double secs = (double)(pl.last.QuadPart - pl.sessionStart.QuadPart) / (double)pl.freq.QuadPart;
+    const SIZE res = PerfResolution();
+    PerfStamp(f);
+    fprintf(f, " summary renderer=%s mode=%s res=%ldx%ld seconds=%.1f frames=%llu fps=%.1f avg_ms=%.2f p50_ms=%.2f p99_ms=%.2f max_ms=%.2f",
+        pl.renderer.c_str(), PerfMode(), res.cx, res.cy, secs, pl.frames, secs > 0 ? pl.frames / secs : 0.0, pl.sumMs / pl.frames,
+        HistPercentile(pl.hist, pl.frames, 0.50), HistPercentile(pl.hist, pl.frames, 0.99), pl.maxMs);
+    if (g_device) PerfCosts(f, pl.composeAtSession, pl.interopAtSession, pl.handoffAtSession, pl.frames);
+    fputs("\n", f);
+    fclose(f);
+    pl.frames = 0;                                   // written once
+}
+
+void PerfAtExit() { WritePerfSummary(); }
 
 } // namespace
 
@@ -413,6 +665,8 @@ bool Start(HWND window, UINT width, UINT height, const char** error)
     CreateOptions o;
     o.window = window; o.width = width; o.height = height;
     o.syncInterval = 1;
+    char rb[32] = "";
+    if (GetEnvironmentVariableA("FLYFF_DX12_READBACK", rb, sizeof(rb)) && Lower(rb) == "immediate") g_deferred = false;
     g_owned = CreateDevice(Backend::D3D12, o, error);
     g_device = g_owned.get();
     return g_device != nullptr;
@@ -420,6 +674,7 @@ bool Start(HWND window, UINT width, UINT height, const char** error)
 
 void Stop()
 {
+    WritePerfSummary();
     ReleasePanels();
     g_captureRequested = false; g_captureValid = false; g_captureBuf.clear(); g_capturePath.clear();
     g_offscreen = false;
@@ -464,6 +719,8 @@ HWND CreateHiddenWindow(HINSTANCE instance)
 bool BeginFrame(DWORD clearColor)
 {
     if (!g_device || g_inFrame) return false;
+    ++g_frameSerial;
+    g_jobs.clear();
     ApplyResize();
     g_inFrame = g_device->BeginFrame(clearColor);
     // Hidden window: Present no longer waits for vsync, so the game loop would spin
@@ -477,6 +734,7 @@ void EndFrame(DWORD* capture)
     if (!g_device || !g_inFrame) return;
     if (g_panelOpen) CompositePanel();
     if (g_pending) ComposePending();
+    ResolveReadbacks();
     g_suspend = 0;
     g_inFrame = false;
     if (g_captureRequested) {
@@ -531,6 +789,8 @@ bool Recover()
     g_mirrors.clear(); g_sweep.clear(); g_sweepPos = 0;
     g_composeTex = TextureHandle(); g_composeW = g_composeH = 0; g_pending = nullptr; g_suspend = 0;
     for (PanelSurface& p : g_panelSurfaces) p.tex = TextureHandle();   // D3D12 handles died with the device
+    for (WorldSlot& w : g_worldSlots) w.tex = TextureHandle();
+    g_jobs.clear();
     g_panelOpen = false;
     g_inFrame = false;
     const bool ok = g_device->Recover();
@@ -714,6 +974,10 @@ void ClearRect(const RECT& rc, DWORD color)
 void ReleaseDeviceSurfaces()
 {
     if (g_panelOpen) CompositePanel();
+    ResolveReadbacks();                              // snapshots live in D3DPOOL_DEFAULT surfaces
+    for (PanelSurface& p : g_panelSurfaces) if (p.rt) { p.rt->Release(); p.rt = nullptr; }
+    for (WorldSlot& w : g_worldSlots) if (w.rt) { w.rt->Release(); w.rt = nullptr; }
+    ReleaseFlushQuery();
     // Reset fails while anything holds a D3DPOOL_DEFAULT resource. The panel copy
     // surfaces are recreated on demand.
     ReleasePanels();
@@ -731,6 +995,16 @@ void ReleaseDeviceSurfaces()
     }
 }
 
+void SetDeferredReadback(bool on)
+{
+    if (on == g_deferred) return;
+    ResolveReadbacks();
+    g_deferred = on;
+}
+
+bool DeferredReadback() { return g_deferred; }
+HandoffStats GetHandoffStats() { HandoffStats h = g_handoff; h.deferred = g_deferred; return h; }
+
 void CountUnsupported(const char* what)
 {
     ++g_interop.unsupported;
@@ -747,6 +1021,9 @@ void CountRouted() { ++g_interop.routedDraws; }
 
 void EnablePerfLog(const char* path, const char* rendererName, unsigned intervalSec)
 {
+    WritePerfSummary();                              // of the previous session, if any
+    static bool atExit = false;
+    if (!atExit) { std::atexit(PerfAtExit); atExit = true; }
     g_perf = PerfLog();
     g_perf.enabled = path && *path;
     if (!g_perf.enabled) return;
@@ -754,6 +1031,7 @@ void EnablePerfLog(const char* path, const char* rendererName, unsigned interval
     g_perf.intervalMs = std::max(1u, intervalSec) * 1000u;
     QueryPerformanceFrequency(&g_perf.freq);
     g_perf.frameMs.reserve(4096);
+    g_perf.hist.assign(kBins, 0);
 }
 
 bool PerfLogEnabled() { return g_perf.enabled; }
@@ -764,17 +1042,22 @@ void PerfFrame()
     if (!pl.enabled) return;
     LARGE_INTEGER now; QueryPerformanceCounter(&now);
     if (pl.last.QuadPart == 0) {
-        pl.last = pl.windowStart = now;
-        pl.composeAtStart = g_composeStats; pl.interopAtStart = g_interop;
+        pl.last = pl.windowStart = pl.sessionStart = now;
+        pl.composeAtStart = pl.composeAtSession = g_composeStats;
+        pl.interopAtStart = pl.interopAtSession = g_interop;
+        pl.handoffAtStart = pl.handoffAtSession = g_handoff;
         return;
     }
-    pl.frameMs.push_back((float)(1000.0 * (double)(now.QuadPart - pl.last.QuadPart) / (double)pl.freq.QuadPart));
+    const double ms = 1000.0 * (double)(now.QuadPart - pl.last.QuadPart) / (double)pl.freq.QuadPart;
+    pl.frameMs.push_back((float)ms);
     pl.last = now;
+    ++pl.frames; pl.sumMs += ms; pl.maxMs = std::max(pl.maxMs, ms);
+    ++pl.hist[std::min(kBins - 1, (size_t)(ms / kBinMs))];
     if ((double)(now.QuadPart - pl.windowStart.QuadPart) * 1000.0 / (double)pl.freq.QuadPart >= pl.intervalMs) {
         WritePerfLine(now);
         pl.frameMs.clear();
         pl.windowStart = now;
-        pl.composeAtStart = g_composeStats; pl.interopAtStart = g_interop;
+        pl.composeAtStart = g_composeStats; pl.interopAtStart = g_interop; pl.handoffAtStart = g_handoff;
     }
 }
 
