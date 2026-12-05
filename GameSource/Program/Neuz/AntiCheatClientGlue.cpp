@@ -11,6 +11,7 @@
 // their data files for this.
 #include "stdafx.h"
 #include "DPClient.h"
+#include "MsgHdr.h"
 #include "AntiCheatClient.h"
 #include "AntiCheatClientGlue.h"
 
