@@ -1016,7 +1016,15 @@ void CountUnsupported(const char* what)
     if (g_perf.enabled) { FILE* f = nullptr; if (!fopen_s(&f, g_perf.path.c_str(), "a") && f) { fputs(msg, f); fclose(f); } }
 }
 
-InteropStats GetInteropStats() { InteropStats s = g_interop; s.panelSurfaces = g_panelSurfaces.size(); return s; }
+InteropStats GetInteropStats()
+{
+    InteropStats s = g_interop;
+    s.panelSurfaces = g_panelSurfaces.size();
+    s.d3d9Objects = g_flushQuery ? 1 : 0;
+    for (const PanelSurface& p : g_panelSurfaces) s.d3d9Objects += (p.rt ? 1 : 0) + (p.sys ? 1 : 0);
+    for (const WorldSlot& w : g_worldSlots) s.d3d9Objects += (w.rt ? 1 : 0) + (w.sys ? 1 : 0);
+    return s;
+}
 void CountRouted() { ++g_interop.routedDraws; }
 
 void EnablePerfLog(const char* path, const char* rendererName, unsigned intervalSec)

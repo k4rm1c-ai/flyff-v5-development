@@ -421,7 +421,7 @@ void TestResetLoop()
     // The bridge caches a few D3D9 objects (world readback, panel copy surfaces),
     // each holding a device reference; the count must be stable, not growing.
     CHECK(Refs(g_real) == refsMid, "real device references stable across Resets (%lu after 20, %lu after 10)", Refs(g_real), refsMid);
-    CHECK(Refs(g_real) <= g_realRefsAtStart + 1 + 2 * Render2DBridge::GetInteropStats().panelSurfaces,
+    CHECK(Refs(g_real) <= g_realRefsAtStart + 1 + Render2DBridge::GetInteropStats().d3d9Objects,
           "only the bridge's cached surfaces hold extra references (%lu, start %lu)", Refs(g_real), g_realRefsAtStart);
     CHECK(Validation() == 0, "no debug-layer errors");
     char n[128]; std::snprintf(n, sizeof(n), "20 Resets, %d frames with parity afterwards, textures alive %llu", ok, (unsigned long long)st.texturesAlive);
@@ -498,6 +498,7 @@ public:
     TextureHandle CreateTextureData(uint32_t w, uint32_t h, TextureFormat f, const void* d, uint32_t pitch) override { return d_->CreateTextureData(w, h, f, d, pitch); }
     bool UpdateTexture(TextureHandle t, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint32_t* px, uint32_t pitch) override { return d_->UpdateTexture(t, x, y, w, h, px, pitch); }
     bool UpdateTextureData(TextureHandle t, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const void* d, uint32_t pitch) override { return d_->UpdateTextureData(t, x, y, w, h, d, pitch); }
+    bool UpdateTextureDataForFrame(TextureHandle t, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const void* d, uint32_t pitch) override { return d_->UpdateTextureDataForFrame(t, x, y, w, h, d, pitch); }
     void DestroyTexture(TextureHandle t) override { d_->DestroyTexture(t); }
     bool Recover() override { return d_->Recover(); }
     bool SimulateDeviceLoss() override { return d_->SimulateDeviceLoss(); }

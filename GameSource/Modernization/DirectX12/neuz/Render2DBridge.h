@@ -143,6 +143,7 @@ struct InteropStats {
     unsigned long long routedDraws = 0, panels = 0, unsupported = 0;
     double panelMs = 0;                             // total time spent copying panels
     size_t panelSurfaces = 0;                       // cached panel copy surfaces (lifecycle checks)
+    size_t d3d9Objects = 0;           // D3D9 surfaces/queries the bridge holds (each holds a device reference)
 };
 InteropStats GetInteropStats();
 
