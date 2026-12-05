@@ -1,0 +1,50 @@
+{
+  "frames": 1000,
+  "quadsPerFrame": 3000,
+  "resolution": "1280x720",
+  "bits": 64,
+  "runs": [
+    {
+      "name": "d3d9 per-quad (2DRender)",
+      "ok": true,
+      "avgCpuMs": 0.9909,
+      "p95CpuMs": 1.2298,
+      "avgFrameMs": 24.5484,
+      "fps": 40.7,
+      "gpuMs": -1.0,
+      "drawCalls": 3000,
+      "stateChanges": 441,
+      "textureCreateMs": 14.43,
+      "privateBytesDelta": 69177344,
+      "videoMemoryBytes": 0
+    },
+    {
+      "name": "d3d9 batched",
+      "ok": true,
+      "avgCpuMs": 1.2558,
+      "p95CpuMs": 1.6722,
+      "avgFrameMs": 5.0484,
+      "fps": 198.1,
+      "gpuMs": -1.0,
+      "drawCalls": 440,
+      "stateChanges": 441,
+      "textureCreateMs": 8.08,
+      "privateBytesDelta": 33120256,
+      "videoMemoryBytes": 0
+    },
+    {
+      "name": "d3d12 batched",
+      "ok": true,
+      "avgCpuMs": 1.0647,
+      "p95CpuMs": 1.6172,
+      "avgFrameMs": 1.222,
+      "fps": 818.3,
+      "gpuMs": 0.8408,
+      "drawCalls": 440,
+      "stateChanges": 441,
+      "textureCreateMs": 24.51,
+      "privateBytesDelta": 67747840,
+      "videoMemoryBytes": 72253440
+    }
+  ]
+}

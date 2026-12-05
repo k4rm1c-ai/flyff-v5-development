@@ -1,0 +1,85 @@
+{
+  "adapter": "WARP",
+  "bits": 32,
+  "validationActive": false,
+  "tests": [
+    {
+      "name": "d3d12.clear",
+      "status": "pass",
+      "note": "adapter=Microsoft Basic Render Driver"
+    },
+    {
+      "name": "d3d12.texel_exact",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.blend_modes",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.batching",
+      "status": "pass",
+      "note": "draws: same=1 grouped=2 alternating=1000"
+    },
+    {
+      "name": "d3d12.stale_handles",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.texture_churn_10000",
+      "status": "pass",
+      "note": "heaps=2"
+    },
+    {
+      "name": "d3d12.descriptor_exhaustion",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.upload_ring_growth",
+      "status": "pass",
+      "note": "draws=8 upload=9.2 MB"
+    },
+    {
+      "name": "d3d12.mid_frame_update_order",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.mid_frame_create_destroy",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.resize_min_max_restore",
+      "status": "pass",
+      "note": "resizes=10"
+    },
+    {
+      "name": "d3d12.device_removal_recovery",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "name": "d3d12.sustained_600_frames",
+      "status": "pass",
+      "note": "pipelines=2 gpuMs=4.173 vram=51.9MB"
+    },
+    {
+      "name": "d3d12.validation_clean",
+      "status": "not tested",
+      "note": "D3D12 debug layer not installed (Windows optional feature 'Graphics Tools')"
+    },
+    {
+      "name": "parity.d3d9_vs_d3d12",
+      "status": "not tested",
+      "note": "Direct3D 9 has no WARP device; run without --warp"
+    }
+  ],
+  "passed": 13,
+  "failed": 0,
+  "notTested": 2
+}
