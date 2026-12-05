@@ -1,5 +1,5 @@
 diff --git a/Neuz/Neuz.Inventory88QA.vcxproj b/Neuz/Neuz.Inventory88QA.vcxproj
-index fb550e2..89af0fb 100644
+index a8458d2..d93e1c4 100644
 --- a/Neuz/Neuz.Inventory88QA.vcxproj
 +++ b/Neuz/Neuz.Inventory88QA.vcxproj
 @@ -1650,6 +1650,10 @@
@@ -14,7 +14,7 @@ index fb550e2..89af0fb 100644
        <PrecompiledHeader>NotUsing</PrecompiledHeader>
        <LanguageStandard>stdcpp17</LanguageStandard>
 diff --git a/Neuz/Neuz.ResizeQA.vcxproj b/Neuz/Neuz.ResizeQA.vcxproj
-index 7df5486..653586d 100644
+index 43bde4d..607d65c 100644
 --- a/Neuz/Neuz.ResizeQA.vcxproj
 +++ b/Neuz/Neuz.ResizeQA.vcxproj
 @@ -1650,6 +1650,10 @@
@@ -29,7 +29,7 @@ index 7df5486..653586d 100644
        <PrecompiledHeader>NotUsing</PrecompiledHeader>
        <LanguageStandard>stdcpp17</LanguageStandard>
 diff --git a/Neuz/Neuz.vcxproj b/Neuz/Neuz.vcxproj
-index 77316a1..683e6c3 100644
+index 4c834ba..caf5c99 100644
 --- a/Neuz/Neuz.vcxproj
 +++ b/Neuz/Neuz.vcxproj
 @@ -1650,6 +1650,10 @@
@@ -44,7 +44,7 @@ index 77316a1..683e6c3 100644
        <PrecompiledHeader>NotUsing</PrecompiledHeader>
        <LanguageStandard>stdcpp17</LanguageStandard>
 diff --git a/_DirectX/d3dapp.cpp b/_DirectX/d3dapp.cpp
-index 415db8b..7406a97 100644
+index 415db8b..172b60d 100644
 --- a/_DirectX/d3dapp.cpp
 +++ b/_DirectX/d3dapp.cpp
 @@ -889,7 +889,7 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
@@ -113,7 +113,7 @@ index 415db8b..7406a97 100644
          return S_OK;   // DirectX 12 UI preview is windowed only
  #endif
      HRESULT hr;
-@@ -1711,7 +1729,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
+@@ -1711,15 +1729,20 @@ HRESULT CD3DApplication::Render3DEnvironment()
  	
  //#ifdef __CLIENT //!defined(__BEAST) && !defined(__DAISY) && !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
  #ifdef __CLIENT
@@ -122,7 +122,12 @@ index 415db8b..7406a97 100644
  	{
  		// DirectX 12 UI preview: D3D9 still renders the frame offscreen; 2D draws go to DirectX 12, which presents.
  		if( Render2DBridge::NeedsRecovery() && !Render2DBridge::Recover() )
-@@ -1720,6 +1738,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
+ 			return S_OK;
++		// The hidden D3D9 device can still be lost (lock screen, UAC prompt, display mode change).
++		HRESULT hrCoop = m_pd3dDevice->TestCooperativeLevel();
++		if( hrCoop == D3DERR_DEVICELOST ) { Sleep( 50 ); return S_OK; }
++		if( hrCoop == D3DERR_DEVICENOTRESET && FAILED( Reset3DEnvironment() ) ) return S_OK;
+ 		if( !m_bMinimized && IsDrawTiming() && Render2DBridge::BeginFrame( 0xff000000 ) )
  		{
  			hr = Render();
  			Render2DBridge::EndFrame();
@@ -130,7 +135,7 @@ index 415db8b..7406a97 100644
  			if( FAILED( hr ) )
  				return hr;
  			UpdateStats();
-@@ -1745,6 +1764,9 @@ HRESULT CD3DApplication::Render3DEnvironment()
+@@ -1745,6 +1768,9 @@ HRESULT CD3DApplication::Render3DEnvironment()
  		CHECK1();
  		hr = m_pd3dDevice->Present( NULL, NULL, NULL, NULL );
  		CHECK2( "Present" );
@@ -140,3 +145,27 @@ index 415db8b..7406a97 100644
  		if( D3DERR_DEVICELOST == hr )
  		{
  			ADDERRORMSG( "CD3DApplication::Render3DEnvironment()에 Present리턴값 : D3DERR_DEVICELOST" );
+diff --git a/_Interface/WndManager.cpp b/_Interface/WndManager.cpp
+index 1772ccb..47bfb5f 100644
+--- a/_Interface/WndManager.cpp
++++ b/_Interface/WndManager.cpp
+@@ -3,6 +3,7 @@
+ //////////////////////////////////////////////////////////////////////
+ 
+ #include "stdafx.h"
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview: screenshots
+ #include "defineSkill.h"
+ #include "defineItem.h"
+ #include "defineSound.h"
+@@ -3732,6 +3733,11 @@ BOOL CWndMgr::ScreenCapture()
+ }
+ BOOL CWndMgr::SaveBitmap( LPCTSTR lpszName )
+ {
++	if( Render2DBridge::Running() )	// DirectX 12: the UI is not in the D3D9 back buffer; the next presented frame is saved
++	{
++		Render2DBridge::RequestCapture( lpszName );
++		return TRUE;
++	}
+ 	LPBYTE  lpData = new BYTE[ g_Option.m_nResWidth * g_Option.m_nResHeight * 4 ];
+ 	LPDWORD lpdwData = (LPDWORD) lpData;
+ 	memset( lpData, 255, g_Option.m_nResWidth * g_Option.m_nResHeight * 4 );

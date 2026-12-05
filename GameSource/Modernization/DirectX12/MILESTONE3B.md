@@ -78,14 +78,20 @@ At 1080p, the remaining cost is the 8 MB copy across the bus each frame (`world_
 
 ## Changed shared files
 
-Use `integration/milestone3b-incremental.patch`, applied from `Source\Program`. It touches 4 files; preimages are in `integration/milestone3b-base-hashes.sha256`, and all 4 matched your live files at 17:15.
+Use `integration/milestone3b-incremental.patch` (+48/-4, refreshed at 20:30), applied from `Source\Program`. It replaces the 17:15 version, which was never applied. The refresh makes three changes:
+- it is rebased on the vcxproj files as they are after the anti-cheat phase 2 integration
+- it adds the device-loss check in `d3dapp.cpp`
+- it adds the DX12 screenshot hook in `WndManager.cpp`
+
+It touches 5 files. Preimages are in `integration/milestone3b-base-hashes.sha256`; all 5 match `FlyffOriginalV5\Source` as of 20:20.
 
 | File | Preimage | Change |
 | --- | --- | --- |
-| `_DirectX/d3dapp.cpp` | `64fbf70d…` | Device wrapper after `CreateDevice`; no pure device and an alpha back buffer in DX12 mode; perf log start and one `PerfFrame()` per frame in both paths; `Running()` instead of `Active()` for the frame loop and fullscreen guard. 4 of milestone 2's own lines change. |
-| `Neuz/Neuz.vcxproj` | `878bad69…` | Compile `neuz\D3D9Interop.cpp` |
-| `Neuz/Neuz.ResizeQA.vcxproj` | `89aa63c4…` | Same |
-| `Neuz/Neuz.Inventory88QA.vcxproj` | `1e899d7d…` | Same |
+| `_DirectX/d3dapp.cpp` | `64fbf70d…` | Device wrapper after `CreateDevice`; no pure device and an alpha back buffer in DX12 mode; perf log start and one `PerfFrame()` per frame in both paths; `Running()` instead of `Active()` for the frame loop and fullscreen guard. 4 of milestone 2's own lines change. **New:** in DX12 mode, `TestCooperativeLevel()` on the hidden D3D9 device each frame. Lost: skip the frame. Not reset: `Reset3DEnvironment()`. Without this, the world would stay black after a lock screen or UAC prompt. |
+| `_Interface/WndManager.cpp` | `3fc5898b…` | **New:** in DX12 mode, `SaveBitmap` asks the bridge to save the next presented frame, UI included, instead of reading the D3D9 back buffer, which has no UI. One include and 5 lines. |
+| `Neuz/Neuz.vcxproj` | `b327e335…` | Compile `neuz\D3D9Interop.cpp` |
+| `Neuz/Neuz.ResizeQA.vcxproj` | `6f76843a…` | Same |
+| `Neuz/Neuz.Inventory88QA.vcxproj` | `b711b076…` | Same |
 
 Also copy `GameSource/Modernization/DirectX12` into `Source\Modernization\DirectX12` (new: `neuz/D3D9Interop.cpp`).
 
@@ -98,7 +104,6 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone3b
 
 ## Verified
 
-- **`build.bat test`** passes on Win32 and x64, on hardware and WARP: backend 25/25 and 13/13, bridge 13/13, foundation 4/4.
 - **New bridge tests,** each run against a real D3D9 device:
   - `wrapper_direct_2d`: 2DRender recipes plus a gauge vertex buffer drawn directly on the wrapped device. 0 differing pixels; 11+ draws routed; nothing unsupported.
   - `wrapper_3d_preview`: window background, a 3D model (opaque and translucent triangles) drawn over it, and a label over the model. Max difference 1/255. The game's blend state is restored afterwards.
@@ -109,7 +114,13 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone3b
   - `deferred_world_1080p`: 8 frames at 1920x1080 each show their own world (never the previous frame's), through the large-staging pool.
   - Backend `update_for_frame`: pixels supplied after the draw apply to that frame, 6 frames, 1x1 and 5 MB textures.
   - `tools/test_compare_perflog.py`: 8 tests for the comparison tool.
-- **Client build:** with the patch applied to a mirror of your current source, Neuz Release|Win32 builds (exit 0). The apply and reverse checks pass.
+- **Client build (20:30):** on a fresh copy of `FlyffOriginalV5\Source`, the refreshed patch applies. Applying it reproduces the built files byte for byte, and the reverse check passes. Neuz, Neuz.ResizeQA and Neuz.Inventory88QA Release|Win32 all build (exit 0) with the merged renderer files. No new warnings in the touched files.
+- **Merged suite (worker branches stability + routing + perf, `renderer/directx12`), x86 and x64:**
+  - backend 26/26 on hardware and 14 on WARP (2 not tested)
+  - bridge 20/20 (77 checks)
+  - lifecycle 8/8 (332 checks) on hardware and WARP
+  - foundation OK
+  - `compare_perflog` pytest 8/8
 - **Startup in the client:** in the sandbox, the wrapped client starts and draws the login screen in DX12 mode, and the perf log works in both modes.
 
 ## Not tested yet
