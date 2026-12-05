@@ -6,7 +6,9 @@
 //    retiring the old buffer until that frame's fence passes.
 //  - Shader-visible SRV heap with a free list; descriptors and resources are
 //    released only after the GPU has finished with them (deferred release).
-//  - Texture creation runs on a pooled setup command list with no CPU wait.
+//  - Texture uploads are batched: staging comes from a shared ring and the
+//    copies are recorded into one setup command list that is submitted with
+//    the next frame (or earlier when 64 MB is pending). No CPU wait.
 //    Mid-frame texture updates are recorded into the frame's own command list
 //    so earlier draws in the same frame still see the old contents.
 //  - Consecutive draws with the same texture/blend/filter/topology are merged
@@ -42,6 +44,8 @@ const UINT kBackBuffers = 3;
 const UINT kMaxTextures = 4096;          // descriptor 0 is the built-in white texture
 const UINT kMaxQuadsPerDraw = 16384;     // 65536 vertices: fits 16-bit indices
 const UINT64 kUploadChunk = 4ull << 20;
+const UINT64 kSetupChunk = 8ull << 20;          // staging ring for texture uploads
+const UINT64 kSetupSubmitThreshold = 64ull << 20;
 const DXGI_FORMAT kFormat = DXGI_FORMAT_B8G8R8A8_UNORM;   // same byte order as D3DCOLOR / A8R8G8B8
 
 struct Fail { const char* what; HRESULT hr; };
@@ -143,7 +147,7 @@ public:
         DeviceStats s = stats_;
         s.texturesAlive = 0;
         for (const Texture& t : textures_) if (t.alive) ++s.texturesAlive;
-        s.deferredReleasesPending = deferred_.size();
+        s.deferredReleasesPending = deferred_.size() + frameDeferred_.size();
         ComPtr<IDXGIAdapter3> a3;
         DXGI_QUERY_VIDEO_MEMORY_INFO info = {};
         if (adapter_ && SUCCEEDED(adapter_.As(&a3)) &&
@@ -159,9 +163,10 @@ public:
         status_ = DeviceStatus::Ok;
         if (w == width_ && h == height_) return;
         Guard([&] {
+            SubmitSetup();
             WaitIdle();
             for (UINT i = 0; i < kBackBuffers; ++i) back_[i].Reset();
-            Check(swap_->ResizeBuffers(kBackBuffers, w, h, kFormat, 0), "ResizeBuffers");
+            Check(swap_->ResizeBuffers(kBackBuffers, w, h, kFormat, swapFlags_), "ResizeBuffers");
             width_ = w; height_ = h;
             CreateBackBufferViews();
             ++stats_.resizes;
@@ -174,6 +179,7 @@ public:
         if (FAILED(device_->GetDeviceRemovedReason())) { status_ = DeviceStatus::Lost; return false; }
         return Guard([&] {
             const double start = NowMs();
+            SubmitSetup();   // textures created since the last frame
             Frame& f = frames_[frameIndex_];
             Wait(f.fence);
             f.retired.clear();
@@ -232,10 +238,13 @@ public:
                                         queryReadback_.Get(), frameIndex_ * 2 * sizeof(UINT64));
             }
             Check(list_->Close(), "close frame list");
+            SubmitSetup();   // textures created mid-frame must upload before this frame's draws
             ID3D12CommandList* lists[] = { list_.Get() };
             queue_->ExecuteCommandLists(1, lists);
+            frame_.cpuMs = NowMs() - frameStart_;   // excludes the Present wait, like the D3D9 backend
             if (present) {
-                const HRESULT hr = swap_->Present(opt_.syncInterval, 0);
+                const UINT flags = (opt_.syncInterval == 0 && tearing_) ? DXGI_PRESENT_ALLOW_TEARING : 0;
+                const HRESULT hr = swap_->Present(opt_.syncInterval, flags);
                 if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) throw Fail{"Present", hr};
                 Check(hr, "Present");
                 ++stats_.framesPresented;
@@ -243,8 +252,9 @@ public:
             Frame& f = frames_[frameIndex_];
             f.fence = Signal();
             f.timingPending = timestamps_;
+            for (Deferred& d : frameDeferred_) Defer(d.resource, d.descriptor, f.fence);
+            frameDeferred_.clear();
             frameIndex_ = (frameIndex_ + 1) % kFramesInFlight;
-            frame_.cpuMs = NowMs() - frameStart_;
             if (capture) { Wait(f.fence); CopyCapture(capture); }
             CountValidationMessages();
         });
@@ -260,10 +270,9 @@ public:
             const D3D12_RESOURCE_DESC desc = TextureDesc(w, h);
             ComPtr<ID3D12Resource> res = Committed(desc, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COPY_DEST);
             ID3D12GraphicsCommandList* list = BeginSetup();
-            ComPtr<ID3D12Resource> staging = RecordTextureCopy(list, res.Get(), desc, 0, 0, w, h, pixels, pitch, nullptr);
+            RecordTextureCopy(list, res.Get(), desc, 0, 0, w, h, pixels, pitch, nullptr);
             Barrier(list, res.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-            const UINT64 done = EndSetup();
-            Defer(staging, -1, done);
+            MaybeSubmitSetup();
 
             const UINT descriptor = freeDescriptors_.back();
             freeDescriptors_.pop_back();
@@ -297,9 +306,9 @@ public:
             } else {
                 ID3D12GraphicsCommandList* list = BeginSetup();
                 Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
-                ComPtr<ID3D12Resource> staging = RecordTextureCopy(list, t->resource.Get(), desc, x, y, w, hgt, pixels, pitch, nullptr);
+                RecordTextureCopy(list, t->resource.Get(), desc, x, y, w, hgt, pixels, pitch, nullptr);
                 Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-                Defer(staging, -1, EndSetup());
+                MaybeSubmitSetup();
                 pendingUploadBytes_ += (uint64_t)w * hgt * 4;
             }
         });
@@ -309,8 +318,14 @@ public:
     {
         Texture* t = Find(h);
         if (!t) return;
-        if (inFrame_ && batch_.descriptor == t->descriptor) Flush();
-        Defer(t->resource, (int)t->descriptor, lastSignaled_ + 1);   // after any work already recorded
+        if (inFrame_) {
+            if (batch_.descriptor == t->descriptor) Flush();
+            // Released after this frame's own fence (assigned in EndFrame).
+            frameDeferred_.push_back(Deferred{ 0, t->resource, (int)t->descriptor });
+        } else {
+            // Outside a frame the next signal is the pending upload batch or later.
+            Defer(t->resource, (int)t->descriptor, lastSignaled_ + 1);
+        }
         t->resource.Reset();
         t->alive = false;
         t->generation = 0;
@@ -405,7 +420,7 @@ private:
         if (Completed() < value) throw Fail{"GPU fence incomplete", DXGI_ERROR_DEVICE_REMOVED};
     }
 
-    void WaitIdle() { if (fence_ && queue_) Wait(Signal()); }
+    void WaitIdle() { if (fence_ && queue_) { SubmitSetup(); Wait(Signal()); } }
 
     void Defer(const ComPtr<ID3D12Resource>& r, int descriptor, UINT64 fence)
     {
@@ -484,10 +499,21 @@ private:
         event_ = CreateEventW(nullptr, FALSE, FALSE, nullptr);
         if (!event_) throw Fail{"fence event", HRESULT_FROM_WIN32(GetLastError())};
 
+        // Uncapped presentation (syncInterval 0) in a window needs tearing support.
+        tearing_ = false;
+        {
+            ComPtr<IDXGIFactory5> f5;
+            BOOL allow = FALSE;
+            if (SUCCEEDED(factory_.As(&f5)) &&
+                SUCCEEDED(f5->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &allow, sizeof(allow))) && allow)
+                tearing_ = true;
+        }
+        swapFlags_ = tearing_ ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
         DXGI_SWAP_CHAIN_DESC1 sc = {};
         sc.Width = width_; sc.Height = height_; sc.Format = kFormat; sc.SampleDesc.Count = 1;
         sc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sc.BufferCount = kBackBuffers;
         sc.Scaling = DXGI_SCALING_STRETCH; sc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        sc.Flags = swapFlags_;
         ComPtr<IDXGISwapChain1> sc1;
         Check(factory_->CreateSwapChainForHwnd(queue_.Get(), hwnd_, &sc, nullptr, nullptr, &sc1), "swap chain");
         factory_->MakeWindowAssociation(hwnd_, DXGI_MWA_NO_ALT_ENTER);   // FlyFF owns fullscreen switching
@@ -686,11 +712,10 @@ private:
         ID3D12GraphicsCommandList* list = BeginSetup();
         list->CopyBufferRegion(indexBuffer_.Get(), 0, staging.Get(), 0, bytes);
         Barrier(list, indexBuffer_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_INDEX_BUFFER);
-        ComPtr<ID3D12Resource> whiteStaging = RecordTextureCopy(list, white_.Get(), wd, 0, 0, 1, 1, &whitePixel, 4, nullptr);
+        RecordTextureCopy(list, white_.Get(), wd, 0, 0, 1, 1, &whitePixel, 4, nullptr);
         Barrier(list, white_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-        const UINT64 done = EndSetup();
-        Defer(staging, -1, done);
-        Defer(whiteStaging, -1, done);
+        setupStaging_.push_back(staging);
+        SubmitSetup();
         CreateSrv(white_.Get(), 0);
 
         indexView_.BufferLocation = indexBuffer_->GetGPUVirtualAddress();
@@ -714,7 +739,10 @@ private:
         // Safe on a removed device: nothing here waits on the GPU.
         textures_.clear();
         deferred_.clear();
+        frameDeferred_.clear();
         setupAllocators_.clear();
+        setupStaging_.clear(); setupRing_.Reset(); setupRingMapped_ = nullptr; setupRingOffset_ = 0;
+        setupOpen_ = false; setupPendingBytes_ = 0;
         pipelines_.clear();
         for (Frame& f : frames_) { f = Frame(); }
         for (UINT i = 0; i < kBackBuffers; ++i) back_[i].Reset();
@@ -731,8 +759,10 @@ private:
     }
 
     // ---- setup submissions (texture/index uploads outside the frame list) ----
+    // Uploads accumulate in one open setup list and are submitted together.
     ID3D12GraphicsCommandList* BeginSetup()
     {
+        if (setupOpen_) return setupList_.Get();
         const UINT64 done = Completed();
         SetupAllocator* chosen = nullptr;
         for (SetupAllocator& a : setupAllocators_) if (a.fence <= done) { chosen = &a; break; }
@@ -751,29 +781,65 @@ private:
             Check(setupList_->Reset(chosen->allocator.Get(), nullptr), "reset setup list");
         }
         currentSetup_ = (UINT)(chosen - setupAllocators_.data());
+        setupOpen_ = true;
         return setupList_.Get();
     }
 
-    UINT64 EndSetup()
+    void SubmitSetup()
     {
+        if (!setupOpen_) return;
+        setupOpen_ = false;
         Check(setupList_->Close(), "close setup list");
         ID3D12CommandList* lists[] = { setupList_.Get() };
         queue_->ExecuteCommandLists(1, lists);
         const UINT64 v = Signal();
         setupAllocators_[currentSetup_].fence = v;
-        return v;
+        for (auto& r : setupStaging_) Defer(r, -1, v);   // retired staging chunks and oversized buffers
+        setupStaging_.clear();
+        setupPendingBytes_ = 0;
+        setupRingFence_ = v;
+    }
+
+    void MaybeSubmitSetup() { if (setupPendingBytes_ >= kSetupSubmitThreshold) SubmitSetup(); }
+
+    UINT64 AllocSetup(UINT64 bytes, UINT64 align, ID3D12Resource** buffer, uint8_t** mapped)
+    {
+        setupPendingBytes_ += bytes;
+        if (bytes > kSetupChunk / 2) {
+            // Large upload: dedicated buffer, released after this batch's fence.
+            ComPtr<ID3D12Resource> big = Committed(BufferDesc(bytes), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+            void* p = nullptr;
+            const D3D12_RANGE none = { 0, 0 };
+            Check(big->Map(0, &none, &p), "map large staging");
+            *buffer = big.Get(); *mapped = (uint8_t*)p;
+            setupStaging_.push_back(big);
+            return 0;
+        }
+        UINT64 at = AlignUp(setupRingOffset_, align);
+        if (!setupRing_ || at + bytes > kSetupChunk) {
+            // Retire the full chunk: it stays alive until this batch completes,
+            // which is after every earlier batch that used it.
+            if (setupRing_) setupStaging_.push_back(setupRing_);
+            setupRing_ = Committed(BufferDesc(kSetupChunk), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+            void* p = nullptr;
+            const D3D12_RANGE none = { 0, 0 };
+            Check(setupRing_->Map(0, &none, &p), "map setup ring");
+            setupRingMapped_ = (uint8_t*)p;
+            at = 0;
+        }
+        setupRingOffset_ = at + bytes;
+        *buffer = setupRing_.Get(); *mapped = setupRingMapped_ + at;
+        return at;
     }
 
     // Copies a pixel rectangle into a texture. Staging comes from the frame
-    // upload ring when `frame` is given, otherwise from a new upload buffer
-    // that the caller must keep alive until the copy's fence.
-    ComPtr<ID3D12Resource> RecordTextureCopy(ID3D12GraphicsCommandList* list, ID3D12Resource* dst,
+    // upload ring when `frame` is given, otherwise from the setup staging ring.
+    void RecordTextureCopy(ID3D12GraphicsCommandList* list, ID3D12Resource* dst,
                                              const D3D12_RESOURCE_DESC& texDesc, UINT x, UINT y, UINT w, UINT h,
                                              const uint32_t* pixels, UINT pitch, Frame* frame)
     {
         const UINT rowPitch = (UINT)AlignUp((UINT64)w * 4, D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
         const UINT64 bytes = (UINT64)rowPitch * h;
-        ComPtr<ID3D12Resource> staging;
         uint8_t* dstBytes = nullptr;
         UINT64 offset = 0;
         ID3D12Resource* src = nullptr;
@@ -782,16 +848,10 @@ private:
             dstBytes = frame->mapped + offset;
             src = frame->upload.Get();
         } else {
-            staging = Committed(BufferDesc(bytes), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
-            void* p = nullptr;
-            const D3D12_RANGE none = { 0, 0 };
-            Check(staging->Map(0, &none, &p), "map texture staging");
-            dstBytes = (uint8_t*)p;
-            src = staging.Get();
+            offset = AllocSetup(bytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT, &src, &dstBytes);
         }
         for (UINT row = 0; row < h; ++row)
             std::memcpy(dstBytes + (UINT64)row * rowPitch, (const uint8_t*)pixels + (UINT64)row * pitch, (size_t)w * 4);
-        if (staging) staging->Unmap(0, nullptr);
 
         D3D12_TEXTURE_COPY_LOCATION from = {};
         from.pResource = src;
@@ -806,7 +866,6 @@ private:
         to.pResource = dst;
         to.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
         list->CopyTextureRegion(&to, x, y, 0, &from, nullptr);
-        return staging;
     }
 
     // ---- per-frame upload ring -----------------------------------------
@@ -1012,6 +1071,13 @@ private:
     ComPtr<ID3D12GraphicsCommandList> list_, setupList_;
     std::vector<SetupAllocator> setupAllocators_;
     UINT currentSetup_ = 0;
+    bool setupOpen_ = false;
+    std::vector<ComPtr<ID3D12Resource>> setupStaging_;
+    ComPtr<ID3D12Resource> setupRing_;
+    uint8_t* setupRingMapped_ = nullptr;
+    UINT64 setupRingOffset_ = 0, setupPendingBytes_ = 0, setupRingFence_ = 0;
+    bool tearing_ = false;
+    UINT swapFlags_ = 0;
 
     ComPtr<ID3D12RootSignature> root_;
     ComPtr<ID3DBlob> vs_, ps_;
@@ -1021,7 +1087,7 @@ private:
 
     std::vector<Texture> textures_;
     std::vector<UINT> freeDescriptors_;
-    std::vector<Deferred> deferred_;
+    std::vector<Deferred> deferred_, frameDeferred_;
     uint32_t nextGeneration_ = 0;
 
     ComPtr<ID3D12QueryHeap> queryHeap_;
