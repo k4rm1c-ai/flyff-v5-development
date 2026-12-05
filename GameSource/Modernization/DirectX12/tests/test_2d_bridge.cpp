@@ -968,6 +968,8 @@ void TestCaptureFrame()
     auto c = Frame12(Draw12_One);
     CHECK(!Render2DBridge::CapturePending() && !c.empty(), "normal frame unaffected");
     DeleteFileA(path);
+}
+
 // ---- Deferred readback (milestone 3b performance) ------------------------------
 // Two same-size previews and the world in one frame: each needs its own snapshot,
 // and every readback lands before the frame's draws. Checked in both modes.
