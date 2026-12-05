@@ -234,7 +234,7 @@ int FrameParity(UINT w, UINT h, std::string* where)
     if (d->Width() != w || d->Height() != h) { Render2DBridge::EndFrame(); if (where) *where = " D3D12 size mismatch"; return -1; }
     got.resize((size_t)w * h);
     Scene(g_wrap, w, h, true);
-    Render2DBridge::EndFrame(got.data());
+    Render2DBridge::EndFrame((DWORD*)got.data());
     Scene(g_real, w, h, false);
     return Diff(ReadBack9(g_real, w, h), got, w, 2, where);
 }
