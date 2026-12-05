@@ -826,6 +826,11 @@ private:
             b.SrcBlend = b.SrcBlendAlpha = D3D12_BLEND_SRC_ALPHA;
             b.DestBlend = b.DestBlendAlpha = D3D12_BLEND_ONE;
             break;
+        case BlendMode::Premultiplied:
+            b.BlendEnable = TRUE;
+            b.SrcBlend = b.SrcBlendAlpha = D3D12_BLEND_ONE;
+            b.DestBlend = b.DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
+            break;
         default:
             b.BlendEnable = FALSE;
             b.SrcBlend = b.SrcBlendAlpha = D3D12_BLEND_ONE;

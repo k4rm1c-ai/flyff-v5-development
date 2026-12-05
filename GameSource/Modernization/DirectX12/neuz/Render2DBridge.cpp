@@ -2,6 +2,7 @@
 #include "Render2DBridge.h"
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -18,6 +19,7 @@ struct Mirrored {
     UINT width = 0, height = 0;
     D3DFORMAT format = D3DFMT_UNKNOWN;
     bool dirty = false;
+    float uScale = 1.0f, vScale = 1.0f;     // block-compressed textures padded to a multiple of 4
 };
 
 std::unique_ptr<IRenderDevice> g_owned;
@@ -37,6 +39,34 @@ D3DSURFACE_DESC g_readbackDesc = {};
 TextureHandle g_composeTex;
 UINT g_composeW = 0, g_composeH = 0;
 ComposeStats g_composeStats;
+
+// Device-level interop (D3D9Interop.cpp)
+bool g_offscreen = false;
+bool g_panelOpen = false;
+bool g_panelCoverage = true;
+RECT g_panelRect = {};
+IDirect3DDevice9* g_panelDev = nullptr;         // the real device (not the wrapper)
+void (*g_panelEnd)(void*) = nullptr;
+void* g_panelEndCtx = nullptr;
+struct PanelSurface {
+    UINT w = 0, h = 0; D3DFORMAT fmt = D3DFMT_UNKNOWN;
+    IDirect3DSurface9* rt = nullptr;            // D3DPOOL_DEFAULT: released before Reset
+    IDirect3DSurface9* sys = nullptr;
+    TextureHandle tex;
+};
+std::vector<PanelSurface> g_panelSurfaces;
+InteropStats g_interop;
+std::vector<std::string> g_unsupportedSeen;
+
+// Performance log
+struct PerfLog {
+    bool enabled = false;
+    std::string path, renderer;
+    unsigned intervalMs = 10000;
+    LARGE_INTEGER freq = {}, last = {}, windowStart = {};
+    std::vector<float> frameMs;
+    ComposeStats composeAtStart; InteropStats interopAtStart;
+} g_perf;
 
 std::string Lower(std::string s)
 {
@@ -198,6 +228,119 @@ void ComposePending()
     g_composeStats.totalMs += g_composeStats.lastMs; ++g_composeStats.frames;
 }
 
+void ReleasePanelSurface(PanelSurface& p)
+{
+    if (p.rt) { p.rt->Release(); p.rt = nullptr; }
+    if (p.sys) { p.sys->Release(); p.sys = nullptr; }
+    if (p.tex.Valid() && g_device) g_device->DestroyTexture(p.tex);
+    p.tex = TextureHandle();
+}
+
+void ReleasePanels()
+{
+    for (PanelSurface& p : g_panelSurfaces) ReleasePanelSurface(p);
+    g_panelSurfaces.clear();
+    g_panelOpen = false;
+    g_panelDev = nullptr;
+}
+
+PanelSurface* PanelSurfaceFor(IDirect3DDevice9* dev, UINT w, UINT h, D3DFORMAT fmt)
+{
+    for (PanelSurface& p : g_panelSurfaces)
+        if (p.w == w && p.h == h && p.fmt == fmt && p.rt && p.sys) return &p;
+    if (g_panelSurfaces.size() >= 16) { ReleasePanelSurface(g_panelSurfaces.front()); g_panelSurfaces.erase(g_panelSurfaces.begin()); }
+    PanelSurface p; p.w = w; p.h = h; p.fmt = fmt;
+    if (FAILED(dev->CreateRenderTarget(w, h, fmt, D3DMULTISAMPLE_NONE, 0, FALSE, &p.rt, nullptr)) ||
+        FAILED(dev->CreateOffscreenPlainSurface(w, h, fmt, D3DPOOL_SYSTEMMEM, &p.sys, nullptr))) {
+        ReleasePanelSurface(p);
+        return nullptr;
+    }
+    g_panelSurfaces.push_back(p);
+    return &g_panelSurfaces.back();
+}
+
+// Copies the open panel's rectangle from the D3D9 back buffer and blends it over
+// what DirectX 12 has drawn so far.
+void CompositePanel()
+{
+    if (!g_panelOpen) return;
+    g_panelOpen = false;
+    if (g_panelEnd) g_panelEnd(g_panelEndCtx);      // the wrapper restores the game's blend state
+    IDirect3DDevice9* dev = g_panelDev;
+    if (!dev || !g_device || !g_inFrame) return;
+    LARGE_INTEGER t0, t1, f; QueryPerformanceCounter(&t0);
+    RECT r = g_panelRect;
+    IDirect3DSurface9* bb = nullptr;
+    if (FAILED(dev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return;
+    D3DSURFACE_DESC d; bb->GetDesc(&d);
+    r.left = std::max<LONG>(r.left, 0); r.top = std::max<LONG>(r.top, 0);
+    r.right = std::min<LONG>(r.right, (LONG)d.Width); r.bottom = std::min<LONG>(r.bottom, (LONG)d.Height);
+    const bool hasAlpha = d.Format == D3DFMT_A8R8G8B8;
+    if (r.right <= r.left || r.bottom <= r.top || (!hasAlpha && d.Format != D3DFMT_X8R8G8B8)) { bb->Release(); return; }
+    const UINT w = (UINT)(r.right - r.left), h = (UINT)(r.bottom - r.top);
+    PanelSurface* p = PanelSurfaceFor(dev, w, h, d.Format);
+    HRESULT hr = p ? dev->StretchRect(bb, &r, p->rt, nullptr, D3DTEXF_NONE) : E_FAIL;
+    bb->Release();
+    D3DLOCKED_RECT lr;
+    if (FAILED(hr) || FAILED(dev->GetRenderTargetData(p->rt, p->sys)) || FAILED(p->sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
+        CountUnsupported("panel copy");
+        return;
+    }
+    if (!hasAlpha || !g_panelCoverage) {            // no coverage: the panel is opaque
+        for (UINT y = 0; y < h; ++y) {
+            uint8_t* row = (uint8_t*)lr.pBits + (size_t)y * lr.Pitch;
+            for (UINT x = 0; x < w; ++x) row[x * 4 + 3] = 0xFF;
+        }
+    }
+    if (!p->tex.Valid()) p->tex = g_device->CreateTextureData(w, h, TextureFormat::BGRA8, lr.pBits, (uint32_t)lr.Pitch);
+    else g_device->UpdateTextureData(p->tex, 0, 0, w, h, lr.pBits, (uint32_t)lr.Pitch);
+    p->sys->UnlockRect();
+    if (p->tex.Valid()) {
+        const float x0 = (float)r.left - 0.5f, y0 = (float)r.top - 0.5f, x1 = (float)r.right - 0.5f, y1 = (float)r.bottom - 0.5f;
+        Vertex2D v[4] = { { x0, y0, 0xFFFFFFFF, 0, 0 }, { x1, y0, 0xFFFFFFFF, 1, 0 },
+                          { x0, y1, 0xFFFFFFFF, 0, 1 }, { x1, y1, 0xFFFFFFFF, 1, 1 } };
+        Material2D m;
+        m.blend = BlendMode::Premultiplied; m.filter = Filter::Point; m.address = Address::Clamp;
+        m.colorOp = TexOp::SelectArg1; m.colorArg1 = TexArg::Texture;
+        m.alphaOp = TexOp::SelectArg1; m.alphaArg1 = TexArg::Texture;
+        g_device->DrawQuads(p->tex, m, v, 1);
+    }
+    QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
+    g_interop.panelMs += 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / (double)f.QuadPart;
+    ++g_interop.panels;
+}
+
+void WritePerfLine(const LARGE_INTEGER& now)
+{
+    PerfLog& pl = g_perf;
+    if (pl.frameMs.empty()) return;
+    std::vector<float> v = pl.frameMs;
+    std::sort(v.begin(), v.end());
+    double sum = 0; for (float x : v) sum += x;
+    const double secs = (double)(now.QuadPart - pl.windowStart.QuadPart) / (double)pl.freq.QuadPart;
+    const double fps = secs > 0 ? (double)v.size() / secs : 0;
+    const float p99 = v[std::min(v.size() - 1, (size_t)(v.size() * 0.99))];
+    FILE* f = nullptr;
+    if (fopen_s(&f, pl.path.c_str(), "a") || !f) return;
+    SYSTEMTIME t; GetLocalTime(&t);
+    fprintf(f, "%04d-%02d-%02d %02d:%02d:%02d renderer=%s frames=%u fps=%.1f avg_ms=%.2f p99_ms=%.2f max_ms=%.2f",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, pl.renderer.c_str(), (unsigned)v.size(), fps,
+        sum / v.size(), p99, v.back());
+    if (g_device) {
+        const unsigned long long cf = g_composeStats.frames - pl.composeAtStart.frames;
+        const double cms = g_composeStats.totalMs - pl.composeAtStart.totalMs;
+        const unsigned long long panels = g_interop.panels - pl.interopAtStart.panels;
+        const double pms = g_interop.panelMs - pl.interopAtStart.panelMs;
+        const FrameStats fs = g_device->LastFrame();
+        fprintf(f, " world_copy_ms=%.2f panels_per_frame=%.2f panel_ms=%.2f routed=%llu unsupported=%llu draws=%u gpu_ms=%.2f mirrored=%u",
+            cf ? cms / cf : 0.0, (double)panels / v.size(), panels ? pms / panels : 0.0,
+            g_interop.routedDraws - pl.interopAtStart.routedDraws, g_interop.unsupported,
+            fs.drawCalls, fs.gpuMs, (unsigned)g_mirrors.size());
+    }
+    fputs("\n", f);
+    fclose(f);
+}
+
 } // namespace
 
 bool RequestedD3D12(const char* commandLine, const char* iniPath)
@@ -234,6 +377,8 @@ bool Start(HWND window, UINT width, UINT height, const char** error)
 
 void Stop()
 {
+    ReleasePanels();
+    g_offscreen = false;
     ReleaseCompose();
     ClearMirrors();
     g_inFrame = false;
@@ -244,13 +389,16 @@ void Stop()
 void Attach(IRenderDevice* device)
 {
     ClearMirrors();
+    ReleasePanels();
+    g_offscreen = false;
     ReleaseCompose();
     g_owned.reset();
     g_device = device;
     g_inFrame = false;
 }
 
-bool Active() { return g_device != nullptr && g_suspend == 0; }
+bool Active() { return g_device != nullptr && g_suspend == 0 && !g_offscreen; }
+bool Running() { return g_device != nullptr; }
 IRenderDevice* Device() { return g_device; }
 
 HWND CreateHiddenWindow(HINSTANCE instance)
@@ -277,6 +425,7 @@ bool BeginFrame(DWORD clearColor)
 void EndFrame(DWORD* capture)
 {
     if (!g_device || !g_inFrame) return;
+    if (g_panelOpen) CompositePanel();
     if (g_pending) ComposePending();
     g_suspend = 0;
     g_inFrame = false;
@@ -295,6 +444,8 @@ bool Recover()
     for (auto& kv : g_mirrors) kv.first->Release();
     g_mirrors.clear(); g_sweep.clear(); g_sweepPos = 0;
     g_composeTex = TextureHandle(); g_composeW = g_composeH = 0; g_pending = nullptr; g_suspend = 0;
+    for (PanelSurface& p : g_panelSurfaces) p.tex = TextureHandle();   // D3D12 handles died with the device
+    g_panelOpen = false;
     g_inFrame = false;
     return g_device->Recover();
 }
@@ -311,15 +462,26 @@ TextureHandle Mirror(IDirect3DTexture9* tex)
     Mirrored m;
     m.width = d.Width; m.height = d.Height; m.format = d.Format;
     UINT pitch = 0;
-    if (ToFormat(d.Format, &f, &forceAlpha) && (!IsBC(f) || ((d.Width | d.Height) & 3) == 0) &&
-        ReadLevel0(tex, d, f, forceAlpha, g_convert, &pitch)) {
+    const bool known = ToFormat(d.Format, &f, &forceAlpha);
+    // DXT data is stored in whole 4x4 blocks, so a 30x30 DXT texture holds 32x32 of
+    // block data: create it padded and scale texture coordinates (Draw) to match.
+    const UINT tw = known && IsBC(f) ? (d.Width + 3) & ~3u : d.Width;
+    const UINT th = known && IsBC(f) ? (d.Height + 3) & ~3u : d.Height;
+    m.uScale = (float)d.Width / (float)tw; m.vScale = (float)d.Height / (float)th;
+    if (known && ReadLevel0(tex, d, f, forceAlpha, g_convert, &pitch)) {
         if (it != g_mirrors.end() && it->second.handle.Valid() && it->second.width == d.Width &&
             it->second.height == d.Height && it->second.format == d.Format &&
-            g_device->UpdateTextureData(it->second.handle, 0, 0, d.Width, d.Height, g_convert.data(), pitch)) {
+            g_device->UpdateTextureData(it->second.handle, 0, 0, tw, th, g_convert.data(), pitch)) {
             it->second.dirty = false;
             return it->second.handle;
         }
-        m.handle = g_device->CreateTextureData(d.Width, d.Height, f, g_convert.data(), pitch);
+        m.handle = g_device->CreateTextureData(tw, th, f, g_convert.data(), pitch);
+    }
+    if (!m.handle.Valid()) {
+        char what[96];
+        _snprintf_s(what, sizeof(what), _TRUNCATE, "texture format %d (%ux%u, pool %d, usage 0x%lx)",
+                    (int)d.Format, d.Width, d.Height, (int)d.Pool, (unsigned long)d.Usage);
+        CountUnsupported(what);
     }
     if (it != g_mirrors.end()) {
         if (it->second.handle.Valid()) g_device->DestroyTexture(it->second.handle);
@@ -367,11 +529,18 @@ void Draw(IDirect3DTexture9* tex, const Material2D& material, D3DPRIMITIVETYPE t
           const void* vertices, UINT stride, DWORD fvf)
 {
     if (!g_device || !g_inFrame || !vertices || !prims || !(fvf & D3DFVF_XYZRHW)) return;
+    if (g_panelOpen) CompositePanel();
     if (g_pending) ComposePending();
     TextureHandle h;
-    if (tex) { h = Mirror(tex); if (!h.Valid()) return; }
+    float us = 1.0f, vs = 1.0f;
+    if (tex) {
+        h = Mirror(tex);
+        if (!h.Valid()) return;
+        auto it = g_mirrors.find(tex);
+        if (it != g_mirrors.end()) { us = it->second.uScale; vs = it->second.vScale; }
+    }
     const uint8_t* p = (const uint8_t*)vertices;
-    auto at = [&](UINT i) { return ReadVertex(p + (size_t)i * stride, fvf); };
+    auto at = [&](UINT i) { Vertex2D v = ReadVertex(p + (size_t)i * stride, fvf); v.u *= us; v.v *= vs; return v; };
     g_scratch.clear();
     switch (type) {
     case D3DPT_TRIANGLESTRIP:
@@ -407,6 +576,7 @@ void Draw(IDirect3DTexture9* tex, const Material2D& material, D3DPRIMITIVETYPE t
 void Clear(DWORD color)
 {
     if (!g_device || !g_inFrame) return;
+    if (g_panelOpen) CompositePanel();
     if (g_pending) ComposePending();
     const float w = (float)g_device->Width(), h = (float)g_device->Height();
     Vertex2D v[4] = { { -0.5f, -0.5f, color, 0, 0 }, { w - 0.5f, -0.5f, color, 0, 0 },
@@ -414,7 +584,7 @@ void Clear(DWORD color)
     g_device->DrawQuads(TextureHandle(), VertexColour(false), v, 1);   // clipped like D3D9 Clear (viewport)
 }
 
-void BeginD3D9Section() { if (g_device) ++g_suspend; }
+void BeginD3D9Section() { if (g_device) { if (g_panelOpen) CompositePanel(); ++g_suspend; } }
 
 void EndD3D9Section(IDirect3DDevice9* device)
 {
@@ -423,6 +593,106 @@ void EndD3D9Section(IDirect3DDevice9* device)
 }
 
 ComposeStats GetComposeStats() { return g_composeStats; }
+
+void SetOffscreen(bool offscreen)
+{
+    if (offscreen && g_panelOpen) CompositePanel();
+    g_offscreen = offscreen;
+}
+
+void BeginPanel(IDirect3DDevice9* real, const RECT& rect, void (*onEnd)(void*), void* ctx, bool coverage)
+{
+    if (g_panelOpen) CompositePanel();
+    if (g_pending) ComposePending();
+    g_panelOpen = g_device && g_inFrame && real;
+    g_panelDev = real; g_panelRect = rect; g_panelEnd = onEnd; g_panelEndCtx = ctx; g_panelCoverage = coverage;
+}
+
+bool PanelOpen() { return g_panelOpen; }
+void FlushPanel() { if (g_panelOpen) CompositePanel(); }
+
+void ClearRect(const RECT& rc, DWORD color)
+{
+    if (!g_device || !g_inFrame || rc.right <= rc.left || rc.bottom <= rc.top) return;
+    if (g_panelOpen) CompositePanel();
+    if (g_pending) ComposePending();
+    const float x0 = (float)rc.left - 0.5f, y0 = (float)rc.top - 0.5f, x1 = (float)rc.right - 0.5f, y1 = (float)rc.bottom - 0.5f;
+    Vertex2D v[4] = { { x0, y0, color, 0, 0 }, { x1, y0, color, 0, 0 }, { x0, y1, color, 0, 0 }, { x1, y1, color, 0, 0 } };
+    g_device->DrawQuads(TextureHandle(), VertexColour(false), v, 1);
+}
+
+void ReleaseDeviceSurfaces()
+{
+    if (g_panelOpen) CompositePanel();
+    for (PanelSurface& p : g_panelSurfaces) if (p.rt) { p.rt->Release(); p.rt = nullptr; }
+}
+
+void CountUnsupported(const char* what)
+{
+    ++g_interop.unsupported;
+    if (!what || std::find(g_unsupportedSeen.begin(), g_unsupportedSeen.end(), what) != g_unsupportedSeen.end()) return;
+    g_unsupportedSeen.push_back(what);
+    char msg[160];
+    _snprintf_s(msg, sizeof(msg), _TRUNCATE, "Render2DBridge: not routed to DirectX 12: %s\n", what);
+    OutputDebugStringA(msg);
+    if (g_perf.enabled) { FILE* f = nullptr; if (!fopen_s(&f, g_perf.path.c_str(), "a") && f) { fputs(msg, f); fclose(f); } }
+}
+
+InteropStats GetInteropStats() { return g_interop; }
+void CountRouted() { ++g_interop.routedDraws; }
+
+void EnablePerfLog(const char* path, const char* rendererName, unsigned intervalSec)
+{
+    g_perf = PerfLog();
+    g_perf.enabled = path && *path;
+    if (!g_perf.enabled) return;
+    g_perf.path = path; g_perf.renderer = rendererName ? rendererName : "?";
+    g_perf.intervalMs = std::max(1u, intervalSec) * 1000u;
+    QueryPerformanceFrequency(&g_perf.freq);
+    g_perf.frameMs.reserve(4096);
+}
+
+bool PerfLogEnabled() { return g_perf.enabled; }
+
+void PerfFrame()
+{
+    PerfLog& pl = g_perf;
+    if (!pl.enabled) return;
+    LARGE_INTEGER now; QueryPerformanceCounter(&now);
+    if (pl.last.QuadPart == 0) {
+        pl.last = pl.windowStart = now;
+        pl.composeAtStart = g_composeStats; pl.interopAtStart = g_interop;
+        return;
+    }
+    pl.frameMs.push_back((float)(1000.0 * (double)(now.QuadPart - pl.last.QuadPart) / (double)pl.freq.QuadPart));
+    pl.last = now;
+    if ((double)(now.QuadPart - pl.windowStart.QuadPart) * 1000.0 / (double)pl.freq.QuadPart >= pl.intervalMs) {
+        WritePerfLine(now);
+        pl.frameMs.clear();
+        pl.windowStart = now;
+        pl.composeAtStart = g_composeStats; pl.interopAtStart = g_interop;
+    }
+}
+
+bool RequestedPerfLog(const char* commandLine, const char* iniPath)
+{
+    if (commandLine) {
+        const std::string c = Lower(commandLine);
+        if (c.find("-perflog") != std::string::npos || c.find("/perflog") != std::string::npos) return true;
+    }
+    if (!iniPath) return false;
+    FILE* f = nullptr;
+    if (fopen_s(&f, iniPath, "rb") || !f) return false;
+    char line[512];
+    bool found = false;
+    while (!found && fgets(line, sizeof(line), f)) {
+        std::string s = Lower(line);
+        s.erase(std::remove_if(s.begin(), s.end(), [](char ch) { return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n'; }), s.end());
+        if (s.rfind("perflog=1", 0) == 0) found = true;
+    }
+    fclose(f);
+    return found;
+}
 
 void SetClip(const D3DVIEWPORT9& vp)
 {

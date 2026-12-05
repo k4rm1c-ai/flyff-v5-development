@@ -15,7 +15,9 @@ namespace FlyffRender {
 
 enum class Backend : uint8_t { D3D9, D3D12 };
 enum class Adapter : uint8_t { Hardware, Warp };   // Warp: Microsoft software rasterizer
-enum class BlendMode : uint8_t { Opaque, Alpha, Additive, Count };
+// Premultiplied: ONE / INVSRCALPHA (colour already multiplied by alpha), used for
+// D3D9 3D previews composited over the DirectX 12 UI.
+enum class BlendMode : uint8_t { Opaque, Alpha, Additive, Premultiplied, Count };
 enum class Filter : uint8_t { Point, Linear };
 enum class Address : uint8_t { Wrap, Clamp };
 

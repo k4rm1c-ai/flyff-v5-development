@@ -43,7 +43,11 @@ void Stop();
 // Tests: drive an existing device instead of creating one (not owned).
 void Attach(FlyffRender::IRenderDevice* device);
 
+// True while 2D draws go to DirectX 12: started, outside a D3D9 section, and
+// rendering to the back buffer.
 bool Active();
+// True while DirectX 12 mode is running at all (frame loop, fullscreen guard).
+bool Running();
 FlyffRender::IRenderDevice* Device();
 
 // Hidden window that hosts the Direct3D 9 device in preview mode.
@@ -95,6 +99,46 @@ private:
 };
 struct ComposeStats { unsigned long long frames = 0; double lastMs = 0, totalMs = 0; };
 ComposeStats GetComposeStats();
+
+// ---- Device-level interop (milestone 3b) --------------------------------------
+// WrapDevice returns a thin IDirect3DDevice9 wrapper for the hidden D3D9 device
+// (DirectX 12 mode only; Direct3D 9 mode never wraps). Outside the world section:
+//   - pre-transformed (XYZRHW) draws that bypass 2DRender (theme gauges, taskbar
+//     art, new UI code) are sent to the bridge with the device's current texture
+//     stage 0 / blend / sampler state;
+//   - a 3D draw (embedded preview: portrait, inventory model, character select)
+//     opens a "panel": its viewport is cleared to transparent, D3D9 records
+//     coverage in the back buffer's alpha, and at the next bridged draw only that
+//     rectangle is copied and blended (premultiplied) over the DirectX 12 UI;
+//   - Clear(D3DCLEAR_TARGET) is mirrored as a filled rectangle.
+// Rendering into a texture (SetRenderTarget to anything but the back buffer)
+// passes through untouched. Takes over the caller's reference to `real`.
+IDirect3DDevice9* WrapDevice(IDirect3DDevice9* real);
+
+// Used by the wrapper.
+void SetOffscreen(bool offscreen);                  // a render target other than the back buffer is bound
+void BeginPanel(IDirect3DDevice9* real, const RECT& rect, void (*onEnd)(void*), void* ctx, bool coverage);
+bool PanelOpen();
+void FlushPanel();                                  // composite an open panel now
+void ClearRect(const RECT& rect, DWORD color);      // Clear(D3DCLEAR_TARGET) equivalent for one rectangle
+void ReleaseDeviceSurfaces();                       // before IDirect3DDevice9::Reset (D3DPOOL_DEFAULT surfaces)
+void CountUnsupported(const char* what);            // a draw the wrapper could not route (logged once each)
+void CountRouted();                                 // a direct 2D draw sent to DirectX 12
+
+struct InteropStats {
+    unsigned long long routedDraws = 0, panels = 0, unsupported = 0;
+    double panelMs = 0;                             // total time spent copying panels
+};
+InteropStats GetInteropStats();
+
+// ---- Performance log -----------------------------------------------------------
+// PerfFrame() once per presented frame (both renderers). With logging enabled it
+// appends one line every `intervalSec` to `path`: FPS, average / 99th percentile /
+// worst frame time, and in DirectX 12 mode the copy and routing counters.
+void EnablePerfLog(const char* path, const char* rendererName, unsigned intervalSec = 10);
+bool PerfLogEnabled();
+void PerfFrame();
+bool RequestedPerfLog(const char* commandLine, const char* iniPath = ".\\neuz.ini");
 
 // Common 2D materials.
 FlyffRender::Material2D TextureTimesFactorAlpha(DWORD alpha255);   // RenderTexture/RenderTextureEx

@@ -307,7 +307,7 @@ private:
         if (materialBound_ && m == boundMaterial_) return;
         if (!materialBound_ || m.blend != boundMaterial_.blend) {
             device_->SetRenderState(D3DRS_ALPHABLENDENABLE, m.blend != BlendMode::Opaque);
-            device_->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+            device_->SetRenderState(D3DRS_SRCBLEND, m.blend == BlendMode::Premultiplied ? D3DBLEND_ONE : D3DBLEND_SRCALPHA);
             device_->SetRenderState(D3DRS_DESTBLEND, m.blend == BlendMode::Additive ? D3DBLEND_ONE : D3DBLEND_INVSRCALPHA);
             ++frame_.stateChanges;
         }

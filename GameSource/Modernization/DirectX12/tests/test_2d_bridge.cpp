@@ -65,7 +65,10 @@ bool Setup()
     g_d3d = Direct3DCreate9(D3D_SDK_VERSION);
     if (!g_d3d) return false;
     D3DPRESENT_PARAMETERS pp = {};
-    pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+    pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    // DirectX 12 mode gives the hidden device an alpha channel (d3dapp.cpp) for 3D previews.
+    pp.BackBufferFormat = SUCCEEDED(g_d3d->CheckDeviceType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8, TRUE))
+                          ? D3DFMT_A8R8G8B8 : D3DFMT_X8R8G8B8;
     pp.BackBufferWidth = W; pp.BackBufferHeight = H; pp.hDeviceWindow = g_h9;
     pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     if (FAILED(g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, g_h9, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE, &pp, &g_dev)))
@@ -106,7 +109,8 @@ std::vector<uint32_t> End9()
     std::vector<uint32_t> px(W * H);
     IDirect3DSurface9 *rt = nullptr, *sys = nullptr;
     g_dev->GetRenderTarget(0, &rt);
-    g_dev->CreateOffscreenPlainSurface(W, H, D3DFMT_X8R8G8B8, D3DPOOL_SYSTEMMEM, &sys, nullptr);
+    D3DSURFACE_DESC rd = {}; if (rt) rt->GetDesc(&rd);
+    g_dev->CreateOffscreenPlainSurface(W, H, rd.Format, D3DPOOL_SYSTEMMEM, &sys, nullptr);
     D3DLOCKED_RECT lr;
     if (rt && sys && SUCCEEDED(g_dev->GetRenderTargetData(rt, sys)) && SUCCEEDED(sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
         for (UINT y = 0; y < H; ++y) std::memcpy(&px[y * W], (uint8_t*)lr.pBits + y * lr.Pitch, W * 4);
@@ -475,6 +479,174 @@ void TestCompositeCost1024()
     DestroyWindow(h9); DestroyWindow(h12);
 }
 
+// ---- Milestone 3b: device wrapper ------------------------------------------
+// The client wraps the hidden device in DirectX 12 mode; these run the same D3D9
+// code through the wrapper and compare with the plain device.
+IDirect3DDevice9* g_plain = nullptr;
+void UseWrapper() { g_plain = g_dev; g_dev->AddRef(); g_dev = Render2DBridge::WrapDevice(g_dev); }
+void UsePlain() { g_dev->Release(); g_dev = g_plain; g_plain = nullptr; }
+
+// CTheme::RenderGauge style: a pre-transformed vertex buffer drawn with DrawPrimitive.
+void Draw9_GaugeVB()
+{
+    IDirect3DVertexBuffer9* vb = nullptr;
+    if (FAILED(g_dev->CreateVertexBuffer(6 * sizeof(DRAWVERTEX), D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, FVF_DRAW, D3DPOOL_DEFAULT, &vb, nullptr))) return;
+    DRAWVERTEX* v = nullptr;
+    if (SUCCEEDED(vb->Lock(0, 0, (void**)&v, D3DLOCK_DISCARD))) {
+        const DRAWVERTEX q[6] = { { 20, 130, 0, 1, 0xFFE04040 }, { 120, 130, 0, 1, 0xFFE04040 }, { 20, 140, 0, 1, 0xFF802020 },
+                                  { 120, 130, 0, 1, 0xFFE04040 }, { 120, 140, 0, 1, 0xFF802020 }, { 20, 140, 0, 1, 0xFF802020 } };
+        std::memcpy(v, q, sizeof(q));
+        vb->Unlock();
+        Recipe9_FillRect(true);
+        g_dev->SetStreamSource(0, vb, 0, sizeof(DRAWVERTEX));
+        g_dev->DrawPrimitive(D3DPT_TRIANGLELIST, 0, 2);
+        g_dev->SetStreamSource(0, nullptr, 0, 0);
+    }
+    vb->Release();
+}
+
+void Draw9_All() { Draw9_Textures(); Draw9_Shapes(); Draw9_GaugeVB(); }
+void Draw12_WrappedAll() { UseWrapper(); g_dev->BeginScene(); Draw9_All(); g_dev->EndScene(); UsePlain(); }
+
+void TestWrapper2D()
+{
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    Begin9(0xFF203040); Draw9_All(); auto a = End9();
+    auto b = Frame12(Draw12_WrappedAll);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    CHECK(st.routedDraws - before.routedDraws >= 11, "direct draws routed (got %llu)", st.routedDraws - before.routedDraws);
+    CHECK(st.unsupported == before.unsupported, "nothing unsupported");
+    ExpectParity(a, b, 1, "2DRender recipes + gauge vertex buffer drawn directly on the wrapped device");
+}
+
+// An embedded 3D preview: window background (2D), a model (3D in a viewport,
+// opaque and translucent triangles, no target clear: the preview draws over the
+// window), then 2D drawn over the preview.
+void Draw9_Panel()
+{
+    DRAWVERTEX bg[4];
+    Recipe9_FillRect(true); FillVerts(bg, 30, 20, 190, 140, 0xE0C0B0A0, 0xE0C0B0A0, 0xE0806050, 0xE0806050);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, bg, sizeof(DRAWVERTEX));
+
+    D3DVIEWPORT9 vp = { 50, 30, 120, 90, 0, 1 };
+    g_dev->SetViewport(&vp);
+    g_dev->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1, 0);          // what the client's previews do
+    D3DMATRIX id = {}; id._11 = id._22 = id._33 = id._44 = 1;
+    g_dev->SetTransform(D3DTS_WORLD, &id); g_dev->SetTransform(D3DTS_VIEW, &id); g_dev->SetTransform(D3DTS_PROJECTION, &id);
+    g_dev->SetTexture(0, nullptr);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    g_dev->SetFVF(D3DFVF_XYZ | D3DFVF_DIFFUSE);
+    struct V3 { float x, y, z; DWORD c; };
+    const V3 body[3] = { { -0.6f, -0.8f, 0.5f, 0xFF3060E0 }, { 0.0f, 0.8f, 0.5f, 0xFF3060E0 }, { 0.6f, -0.8f, 0.5f, 0xFF60A0FF } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, body, sizeof(V3));
+    const V3 glow[3] = { { -0.9f, 0.1f, 0.4f, 0x80FFD040 }, { 0.9f, 0.3f, 0.4f, 0x80FFD040 }, { 0.2f, -0.6f, 0.4f, 0x40FF2020 } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, glow, sizeof(V3));
+
+    D3DVIEWPORT9 full = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&full);
+    DRAWVERTEX label[4];
+    Recipe9_FillRect(false); FillVerts(label, 60, 100, 160, 112, 0xFF102010, 0xFF102010, 0xFF204020, 0xFF204020);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, label, sizeof(DRAWVERTEX));
+}
+void Draw12_WrappedPanel() { UseWrapper(); g_dev->BeginScene(); Draw9_Panel(); g_dev->EndScene(); UsePlain(); }
+
+void TestPanel3D()
+{
+    const Render2DBridge::InteropStats before = Render2DBridge::GetInteropStats();
+    Begin9(0xFF203040); Draw9_Panel(); auto a = End9();
+    auto b = Frame12(Draw12_WrappedPanel);
+    const Render2DBridge::InteropStats st = Render2DBridge::GetInteropStats();
+    CHECK(st.panels - before.panels == 1, "one panel for the preview (got %llu)", st.panels - before.panels);
+    ExpectParity(a, b, 2, "3D preview over the window (opaque + translucent), label over the preview");
+    DWORD blend = 0; g_dev->GetRenderState(D3DRS_ALPHABLENDENABLE, &blend);
+    CHECK(blend == TRUE, "the game's blend state is restored after the panel");
+}
+
+// Rendering into a texture passes straight through; Clear(TARGET) is mirrored.
+void Draw12_Offscreen()
+{
+    UseWrapper();
+    g_dev->BeginScene();
+    IDirect3DTexture9* rtTex = nullptr; IDirect3DSurface9* rtSurf = nullptr; IDirect3DSurface9* bb = nullptr;
+    g_dev->GetRenderTarget(0, &bb);
+    if (SUCCEEDED(g_dev->CreateTexture(64, 64, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &rtTex, nullptr)) &&
+        SUCCEEDED(rtTex->GetSurfaceLevel(0, &rtSurf))) {
+        const unsigned long long before = Render2DBridge::GetInteropStats().routedDraws;
+        g_dev->SetRenderTarget(0, rtSurf);
+        CHECK(!Render2DBridge::Active(), "bridge inactive while a texture is the render target");
+        DRAWVERTEX v[4]; Recipe9_FillRect(false); FillVerts(v, 0, 0, 64, 64, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000);
+        g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(DRAWVERTEX));
+        CHECK(Render2DBridge::GetInteropStats().routedDraws == before, "draws into a texture are not routed");
+        g_dev->SetRenderTarget(0, bb);
+        CHECK(Render2DBridge::Active(), "bridge active again on the back buffer");
+    }
+    D3DRECT r = { 100, 40, 180, 90 };
+    g_dev->Clear(1, &r, D3DCLEAR_TARGET, 0xFF40C080, 1, 0);
+    if (rtSurf) rtSurf->Release();
+    if (rtTex) rtTex->Release();
+    if (bb) bb->Release();
+    g_dev->EndScene();
+    UsePlain();
+}
+
+void TestOffscreenAndClear()
+{
+    Begin9(0xFF203040);
+    D3DRECT r = { 100, 40, 180, 90 };
+    g_dev->Clear(1, &r, D3DCLEAR_TARGET, 0xFF40C080, 1, 0);
+    auto a = End9();
+    auto b = Frame12(Draw12_Offscreen);
+    ExpectParity(a, b, 0, "Clear(TARGET, rect) mirrored; render-to-texture untouched");
+}
+
+// DXT textures whose size is not a multiple of 4 (previously skipped).
+IDirect3DTexture9* g_dxtOdd = nullptr;
+void Draw9_DxtOdd() { TEXTUREVERTEX v[4]; Recipe9_RenderTexture(g_dxtOdd, 255); g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT); g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT); TexQuad(v, 20, 20, 50, 42); g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(TEXTUREVERTEX)); }
+void Draw12_DxtOdd() { TEXTUREVERTEX v[4]; TexQuad(v, 20, 20, 50, 42); Material2D m = Render2DBridge::TextureTimesFactorAlpha(255); m.filter = Filter::Point; Render2DBridge::Draw(g_dxtOdd, m, D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX); }
+
+void TestDxtOddSize()
+{
+    if (FAILED(g_dev->CreateTexture(30, 22, 1, 0, D3DFMT_DXT1, D3DPOOL_MANAGED, &g_dxtOdd, nullptr))) { g_note = "not tested: device refuses 30x22 DXT1"; return; }
+    D3DLOCKED_RECT lr;
+    if (SUCCEEDED(g_dxtOdd->LockRect(0, &lr, nullptr, 0))) {
+        for (UINT by = 0; by < 6; ++by) for (UINT bx = 0; bx < 8; ++bx) {
+            uint16_t* blk = (uint16_t*)((uint8_t*)lr.pBits + by * lr.Pitch + bx * 8);
+            const uint16_t c = (uint16_t)(((bx * 4) << 11) | ((by * 10) << 5) | ((bx + by) * 2 & 31));
+            blk[0] = c | 0x0001; blk[1] = 0; blk[2] = blk[3] = 0;       // colour0 > colour1: opaque, all texels = colour0
+        }
+        g_dxtOdd->UnlockRect(0);
+    }
+    Begin9(0xFF203040); Draw9_DxtOdd(); auto a = End9();
+    auto b = Frame12(Draw12_DxtOdd);
+    ExpectParity(a, b, 1, "30x22 DXT1 texture (padded to 32x24)");
+    g_dxtOdd->Release(); g_dxtOdd = nullptr;
+}
+
+void TestPerfLog()
+{
+    wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
+    char path[MAX_PATH]; std::snprintf(path, sizeof(path), "%lsflyff-perflog-test.log", tmp);
+    DeleteFileA(path);
+    Render2DBridge::EnablePerfLog(path, "test", 1);
+    CHECK(Render2DBridge::PerfLogEnabled(), "enabled");
+    const DWORD t0 = GetTickCount();
+    while (GetTickCount() - t0 < 1300) { Render2DBridge::PerfFrame(); Sleep(10); }
+    Render2DBridge::EnablePerfLog(nullptr, nullptr);
+    CHECK(!Render2DBridge::PerfLogEnabled(), "disabled");
+    FILE* f = nullptr; char line[512] = "";
+    if (!fopen_s(&f, path, "rb") && f) { if (!fgets(line, sizeof(line), f)) line[0] = 0; fclose(f); }
+    CHECK(std::strstr(line, "renderer=test") && std::strstr(line, "fps=") && std::strstr(line, "p99_ms=") && std::strstr(line, "world_copy_ms="),
+          "log line written: %s", line);
+    CHECK(Render2DBridge::RequestedPerfLog("Neuz.exe sunkist -perflog", nullptr) && !Render2DBridge::RequestedPerfLog("Neuz.exe sunkist", nullptr), "switch");
+    std::string l(line); while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+    g_note = l.substr(l.find("renderer="));
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -502,6 +674,11 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.renderer_selection", TestSelection);
     Run("bridge.world_composite", TestWorldComposite);
     Run("bridge.composite_cost_1024", TestCompositeCost1024);
+    Run("bridge.wrapper_direct_2d", TestWrapper2D);
+    Run("bridge.wrapper_3d_preview", TestPanel3D);
+    Run("bridge.wrapper_offscreen_clear", TestOffscreenAndClear);
+    Run("bridge.dxt_odd_size", TestDxtOddSize);
+    Run("bridge.perf_log", TestPerfLog);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;
