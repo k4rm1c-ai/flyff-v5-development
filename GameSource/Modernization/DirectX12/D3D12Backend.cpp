@@ -614,6 +614,14 @@ private:
                 return true;
             }
         }
+        // Before growing: reclaim memory whose deferred release the GPU has already
+        // passed (non-blocking). Otherwise heavy create/destroy between frames grows a
+        // new heap while freed blocks only wait for the next BeginFrame to be collected.
+        if (!deferred_.empty()) {
+            const size_t pending = deferred_.size();
+            CollectDeferred();
+            if (deferred_.size() != pending) return AllocBlock(size, align, out);
+        }
         TextureHeap th;
         th.size = std::max(kTextureHeapSize, AlignUp(size, D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT));
         D3D12_HEAP_DESC hd = {};
