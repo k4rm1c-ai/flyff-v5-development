@@ -64,6 +64,33 @@ std::vector<PanelSurface> g_panelSurfaces;
 InteropStats g_interop;
 std::vector<std::string> g_unsupportedSeen;
 
+// Screenshots
+bool g_captureRequested = false;
+std::string g_capturePath;
+std::vector<uint32_t> g_captureBuf;            // 0xAARRGGBB, width*height
+UINT g_captureW = 0, g_captureH = 0;
+bool g_captureValid = false;
+
+bool WriteBmp24(const std::string& path, const uint32_t* px, UINT w, UINT h)
+{
+    const UINT row = (w * 3 + 3) & ~3u;
+    BITMAPFILEHEADER fh = {}; BITMAPINFOHEADER ih = {};
+    fh.bfType = 0x4D42; fh.bfOffBits = sizeof(fh) + sizeof(ih); fh.bfSize = fh.bfOffBits + row * h;
+    ih.biSize = sizeof(ih); ih.biWidth = (LONG)w; ih.biHeight = (LONG)h; ih.biPlanes = 1; ih.biBitCount = 24;
+    ih.biCompression = BI_RGB; ih.biSizeImage = row * h;
+    FILE* f = nullptr;
+    if (fopen_s(&f, path.c_str(), "wb") || !f) return false;
+    bool ok = fwrite(&fh, sizeof(fh), 1, f) == 1 && fwrite(&ih, sizeof(ih), 1, f) == 1;
+    std::vector<uint8_t> line(row, 0);
+    for (UINT y = 0; ok && y < h; ++y) {             // bottom-up
+        const uint32_t* src = px + (size_t)(h - 1 - y) * w;
+        for (UINT x = 0; x < w; ++x) { line[x * 3] = (uint8_t)src[x]; line[x * 3 + 1] = (uint8_t)(src[x] >> 8); line[x * 3 + 2] = (uint8_t)(src[x] >> 16); }
+        ok = fwrite(line.data(), 1, row, f) == row;
+    }
+    fclose(f);
+    return ok;
+}
+
 // Performance log
 struct PerfLog {
     bool enabled = false;
@@ -394,6 +421,7 @@ bool Start(HWND window, UINT width, UINT height, const char** error)
 void Stop()
 {
     ReleasePanels();
+    g_captureRequested = false; g_captureValid = false; g_captureBuf.clear(); g_capturePath.clear();
     g_offscreen = false;
     ReleaseCompose();
     ClearMirrors();
@@ -451,11 +479,40 @@ void EndFrame(DWORD* capture)
     if (g_pending) ComposePending();
     g_suspend = 0;
     g_inFrame = false;
-    g_device->EndFrame((uint32_t*)capture, true);
+    if (g_captureRequested) {
+        const UINT w = g_device->Width(), h = g_device->Height();
+        g_captureBuf.assign((size_t)w * h, 0);
+        g_device->EndFrame(g_captureBuf.data(), true);
+        g_captureW = w; g_captureH = h; g_captureValid = true; g_captureRequested = false;
+        if (capture) std::memcpy(capture, g_captureBuf.data(), g_captureBuf.size() * 4);
+        if (!g_capturePath.empty()) {
+            if (!WriteBmp24(g_capturePath, g_captureBuf.data(), w, h)) OutputDebugStringA("Render2DBridge: screenshot could not be written\n");
+            g_capturePath.clear();
+        }
+    } else {
+        g_device->EndFrame((uint32_t*)capture, true);
+    }
     // Check at least twice as many mirrors as were created this frame, so a game that
     // creates and frees textures every frame cannot outrun the sweep.
     ReleaseUnused(64 + 2 * g_newMirrors);
     ApplyResize();
+}
+
+void RequestCapture(const char* bmpPath)
+{
+    g_captureRequested = true;
+    g_capturePath = bmpPath ? bmpPath : "";
+}
+
+bool CapturePending() { return g_captureRequested; }
+
+bool CaptureFrame(std::vector<uint8_t>& bgra, int& width, int& height)
+{
+    if (!g_captureValid) return false;
+    bgra.resize(g_captureBuf.size() * 4);
+    std::memcpy(bgra.data(), g_captureBuf.data(), bgra.size());
+    width = (int)g_captureW; height = (int)g_captureH;
+    return true;
 }
 
 void Resize(UINT width, UINT height)
