@@ -17,6 +17,36 @@ enum class Backend : uint8_t { D3D9, D3D12 };
 enum class Adapter : uint8_t { Hardware, Warp };   // Warp: Microsoft software rasterizer
 enum class BlendMode : uint8_t { Opaque, Alpha, Additive, Count };
 enum class Filter : uint8_t { Point, Linear };
+enum class Address : uint8_t { Wrap, Clamp };
+
+// Texture-stage combine for one draw, as FlyFF's 2D code configures texture
+// stage 0: result = op(arg1, arg2) separately for colour and alpha.
+enum class TexArg : uint8_t { Texture, Diffuse, Factor };
+enum class TexOp : uint8_t { Modulate, SelectArg1, SelectArg2 };
+
+struct Material2D {
+    BlendMode blend = BlendMode::Alpha;
+    Filter filter = Filter::Point;
+    Address address = Address::Wrap;
+    TexOp colorOp = TexOp::Modulate;
+    TexArg colorArg1 = TexArg::Texture, colorArg2 = TexArg::Diffuse;
+    TexOp alphaOp = TexOp::Modulate;
+    TexArg alphaArg1 = TexArg::Texture, alphaArg2 = TexArg::Diffuse;
+    uint32_t textureFactor = 0xFFFFFFFFu;   // D3DRS_TEXTUREFACTOR (0xAARRGGBB)
+
+    static Material2D Simple(BlendMode b, Filter f) { Material2D m; m.blend = b; m.filter = f; return m; }
+    bool operator==(const Material2D& o) const {
+        return blend == o.blend && filter == o.filter && address == o.address && colorOp == o.colorOp &&
+               colorArg1 == o.colorArg1 && colorArg2 == o.colorArg2 && alphaOp == o.alphaOp &&
+               alphaArg1 == o.alphaArg1 && alphaArg2 == o.alphaArg2 && textureFactor == o.textureFactor;
+    }
+    bool operator!=(const Material2D& o) const { return !(*this == o); }
+};
+
+// Texel formats accepted by CreateTextureData. BGRA8 = D3DFMT_A8R8G8B8 bytes,
+// B5G5R5A1 = D3DFMT_A1R5G5B5, B5G6R5 = D3DFMT_R5G6B5, B4G4R4A4 = D3DFMT_A4R4G4B4,
+// BC1/2/3 = DXT1/3/5 blocks.
+enum class TextureFormat : uint8_t { BGRA8, B5G5R5A1, B5G6R5, B4G4R4A4, BC1, BC2, BC3 };
 
 enum class DeviceStatus : uint8_t {
     Ok,         // drawing normally
@@ -56,6 +86,7 @@ struct FrameStats {
     uint32_t stateChanges = 0;   // pipeline or texture switches inside a frame
     uint32_t quads = 0;
     uint32_t triangles = 0;
+    uint32_t lines = 0;
     uint64_t uploadBytes = 0;    // vertex + texture bytes sent to the GPU this frame
     double cpuMs = 0;            // BeginFrame..EndFrame on the CPU
     double gpuMs = -1;           // GPU time of the most recent completed frame (-1 = unavailable)
@@ -91,11 +122,22 @@ public:
     // Returns false when nothing should be drawn (minimized, lost or failed).
     virtual bool BeginFrame(uint32_t clearColor) = 0;
     // quadCount quads of 4 vertices each, triangle-strip order: TL, TR, BL, BR.
-    virtual void DrawQuads(TextureHandle texture, BlendMode blend, Filter filter,
+    virtual void DrawQuads(TextureHandle texture, const Material2D& material,
                            const Vertex2D* vertices, uint32_t quadCount) = 0;
     // Triangle list, 3 vertices per triangle.
-    virtual void DrawTriangles(TextureHandle texture, BlendMode blend, Filter filter,
+    virtual void DrawTriangles(TextureHandle texture, const Material2D& material,
                                const Vertex2D* vertices, uint32_t triangleCount) = 0;
+    // Line list, 2 vertices per line (aliased, Direct3D 9 pixel centres).
+    virtual void DrawLines(TextureHandle texture, const Material2D& material,
+                           const Vertex2D* vertices, uint32_t lineCount) = 0;
+
+    void DrawQuads(TextureHandle t, BlendMode b, Filter f, const Vertex2D* v, uint32_t n) { DrawQuads(t, Material2D::Simple(b, f), v, n); }
+    void DrawTriangles(TextureHandle t, BlendMode b, Filter f, const Vertex2D* v, uint32_t n) { DrawTriangles(t, Material2D::Simple(b, f), v, n); }
+
+    // Clip subsequent draws to a screen rectangle (FlyFF window clipping).
+    // width or height <= 0 clips everything; ResetClipRect restores the full target.
+    virtual void SetClipRect(int x, int y, int width, int height) = 0;
+    virtual void ResetClipRect() = 0;
     // Optionally copies the finished frame (width*height 0xAARRGGBB, top-down)
     // before presenting. capture may be null. Returns the status after presenting.
     virtual DeviceStatus EndFrame(uint32_t* capture = nullptr, bool present = true) = 0;
@@ -103,9 +145,16 @@ public:
     // pixels: 0xAARRGGBB rows, pitch in bytes. Returns an invalid handle on failure.
     virtual TextureHandle CreateTexture(uint32_t width, uint32_t height,
                                         const uint32_t* pixels, uint32_t pitch) = 0;
+    // Any TextureFormat; pitch is bytes per row (per block row for BC formats).
+    // BC textures need width and height that are multiples of 4.
+    virtual TextureHandle CreateTextureData(uint32_t width, uint32_t height, TextureFormat format,
+                                            const void* data, uint32_t pitch) = 0;
     virtual bool UpdateTexture(TextureHandle texture, uint32_t x, uint32_t y,
                                uint32_t width, uint32_t height,
                                const uint32_t* pixels, uint32_t pitch) = 0;
+    // Same as UpdateTexture but in the texture's own format (BC: 4x4-aligned rectangles).
+    virtual bool UpdateTextureData(TextureHandle texture, uint32_t x, uint32_t y,
+                                   uint32_t width, uint32_t height, const void* data, uint32_t pitch) = 0;
     virtual void DestroyTexture(TextureHandle texture) = 0;
 
     // After DeviceStatus::Lost: rebuild the device on the same window. Every

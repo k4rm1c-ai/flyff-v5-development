@@ -77,21 +77,27 @@ D3D12_RESOURCE_DESC BufferDesc(UINT64 size)
     return d;
 }
 
-D3D12_RESOURCE_DESC TextureDesc(UINT w, UINT h)
+D3D12_RESOURCE_DESC TextureDesc(UINT w, UINT h, DXGI_FORMAT format = kFormat)
 {
     D3D12_RESOURCE_DESC d = {};
     d.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D; d.Width = w; d.Height = h;
-    d.DepthOrArraySize = 1; d.MipLevels = 1; d.Format = kFormat; d.SampleDesc.Count = 1;
+    d.DepthOrArraySize = 1; d.MipLevels = 1; d.Format = format; d.SampleDesc.Count = 1;
     return d;
 }
 
 UINT64 AlignUp(UINT64 v, UINT64 a) { return (v + a - 1) & ~(a - 1); }
 
 const char kShader[] = R"HLSL(
-cbuffer Frame : register(b0) { float2 scale; uint linearFilter; float pixelOffset; };
+cbuffer Frame : register(b0)
+{
+    float2 scale; float pixelOffset; uint flags;     // flags: bit0 linear filter, bit1 clamp addressing
+    uint colorOp; uint alphaOp; uint textureFactor; uint pad;
+};
 Texture2D tex : register(t0);
-SamplerState pointSampler : register(s0);
-SamplerState linearSampler : register(s1);
+SamplerState pointWrap : register(s0);
+SamplerState linearWrap : register(s1);
+SamplerState pointClamp : register(s2);
+SamplerState linearClamp : register(s3);
 struct VSIn { float2 pos : POSITION; float4 color : COLOR; float2 uv : TEXCOORD; };
 struct PSIn { float4 pos : SV_Position; float4 color : COLOR; float2 uv : TEXCOORD; };
 PSIn vs(VSIn i)
@@ -104,12 +110,58 @@ PSIn vs(VSIn i)
     o.uv = i.uv;
     return o;
 }
+float4 Unpack(uint c) { return float4((c >> 16) & 255, (c >> 8) & 255, c & 255, c >> 24) / 255.0; }
+float4 Arg(uint a, float4 t, float4 d, float4 f) { return a == 0 ? t : (a == 1 ? d : f); }
+float4 Combine(uint op, float4 t, float4 d, float4 f)
+{
+    // op: bits 0-1 operation (0 modulate, 1 select arg1, 2 select arg2), bits 2-3 arg1, bits 4-5 arg2
+    float4 a1 = Arg((op >> 2) & 3, t, d, f), a2 = Arg((op >> 4) & 3, t, d, f);
+    uint o = op & 3;
+    return o == 0 ? a1 * a2 : (o == 1 ? a1 : a2);
+}
 float4 ps(PSIn i) : SV_Target
 {
-    float4 t = linearFilter ? tex.Sample(linearSampler, i.uv) : tex.Sample(pointSampler, i.uv);
-    return t * i.color;   // D3DTOP_MODULATE for colour and alpha, as 2DRender sets up
+    float4 t;
+    if (flags & 2) t = (flags & 1) ? tex.Sample(linearClamp, i.uv) : tex.Sample(pointClamp, i.uv);
+    else           t = (flags & 1) ? tex.Sample(linearWrap, i.uv) : tex.Sample(pointWrap, i.uv);
+    const float4 f = Unpack(textureFactor);
+    return float4(Combine(colorOp, t, i.color, f).rgb, Combine(alphaOp, t, i.color, f).a);
 }
 )HLSL";
+
+struct FormatInfo { DXGI_FORMAT dxgi; UINT blockBytes; UINT blockDim; };
+FormatInfo Info(TextureFormat f)
+{
+    switch (f) {
+    case TextureFormat::B5G5R5A1: return { DXGI_FORMAT_B5G5R5A1_UNORM, 2, 1 };
+    case TextureFormat::B5G6R5:   return { DXGI_FORMAT_B5G6R5_UNORM, 2, 1 };
+    case TextureFormat::B4G4R4A4: return { DXGI_FORMAT_B4G4R4A4_UNORM, 2, 1 };
+    case TextureFormat::BC1:      return { DXGI_FORMAT_BC1_UNORM, 8, 4 };
+    case TextureFormat::BC2:      return { DXGI_FORMAT_BC2_UNORM, 16, 4 };
+    case TextureFormat::BC3:      return { DXGI_FORMAT_BC3_UNORM, 16, 4 };
+    default:                      return { kFormat, 4, 1 };
+    }
+}
+
+// Exact expansion of 16-bit texels to 8 bits per channel by bit replication,
+// which equals round(v * 255 / max) - what sampling the native format returns.
+uint32_t Expand16(TextureFormat f, uint16_t v)
+{
+    auto rep5 = [](uint32_t x) { return (x << 3) | (x >> 2); };
+    switch (f) {
+    case TextureFormat::B5G5R5A1:
+        return ((v & 0x8000) ? 0xFF000000u : 0u) | rep5((v >> 10) & 31) << 16 | rep5((v >> 5) & 31) << 8 | rep5(v & 31);
+    case TextureFormat::B5G6R5: {
+        const uint32_t g = (v >> 5) & 63;
+        return 0xFF000000u | rep5((v >> 11) & 31) << 16 | ((g << 2) | (g >> 4)) << 8 | rep5(v & 31);
+    }
+    default:   // B4G4R4A4
+        return (uint32_t)((v >> 12) & 15) * 17u << 24 | (uint32_t)((v >> 8) & 15) * 17u << 16 |
+               (uint32_t)((v >> 4) & 15) * 17u << 8 | (uint32_t)(v & 15) * 17u;
+    }
+}
+
+UINT PackOp(TexOp op, TexArg a1, TexArg a2) { return (UINT)op | (UINT)a1 << 2 | (UINT)a2 << 4; }
 
 class D3D12Device final : public IRenderDevice {
 public:
@@ -211,14 +263,39 @@ public:
         });
     }
 
-    void DrawQuads(TextureHandle t, BlendMode b, Filter fl, const Vertex2D* v, uint32_t count) override
+    void DrawQuads(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t count) override
     {
-        Submit(t, b, fl, true, v, count, 4);
+        Submit(t, m, kQuads, v, count, 4);
     }
 
-    void DrawTriangles(TextureHandle t, BlendMode b, Filter fl, const Vertex2D* v, uint32_t count) override
+    void DrawTriangles(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t count) override
     {
-        Submit(t, b, fl, false, v, count, 3);
+        Submit(t, m, kTriangles, v, count, 3);
+    }
+
+    void DrawLines(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t count) override
+    {
+        Submit(t, m, kLines, v, count, 2);
+    }
+
+    void SetClipRect(int x, int y, int w, int h) override
+    {
+        if (!inFrame_) return;
+        D3D12_RECT r = { 0, 0, 0, 0 };
+        if (w > 0 && h > 0) {
+            r.left = std::max(0, x); r.top = std::max(0, y);
+            r.right = std::min((LONG)width_, (LONG)x + w); r.bottom = std::min((LONG)height_, (LONG)y + h);
+            if (r.right < r.left) r.right = r.left;
+            if (r.bottom < r.top) r.bottom = r.top;
+        }
+        ApplyScissor(r);
+    }
+
+    void ResetClipRect() override
+    {
+        if (!inFrame_) return;
+        const D3D12_RECT r = { 0, 0, (LONG)width_, (LONG)height_ };
+        ApplyScissor(r);
     }
 
     DeviceStatus EndFrame(uint32_t* capture, bool present) override
@@ -266,30 +343,42 @@ public:
 
     TextureHandle CreateTexture(uint32_t w, uint32_t h, const uint32_t* pixels, uint32_t pitch) override
     {
+        return CreateTextureData(w, h, TextureFormat::BGRA8, pixels, pitch);
+    }
+
+    TextureHandle CreateTextureData(uint32_t w, uint32_t h, TextureFormat format, const void* data, uint32_t pitch) override
+    {
         TextureHandle out;
-        if (!w || !h || w > 16384 || h > 16384 || !pixels || pitch < w * 4) return out;
+        const FormatInfo fi = Info(format);
+        if (!w || !h || w > 16384 || h > 16384 || !data || (UINT)format > (UINT)TextureFormat::BC3) return out;
+        if (fi.blockDim == 4 && ((w & 3) || (h & 3))) return out;
+        if (pitch < ((w + fi.blockDim - 1) / fi.blockDim) * fi.blockBytes) return out;
         if (status_ == DeviceStatus::Lost || status_ == DeviceStatus::Failed || freeDescriptors_.empty()) return out;
         Guard([&] {
-            D3D12_RESOURCE_DESC desc = TextureDesc(w, h);
+            const bool expand = fi.blockBytes == 2 && !supported16_[(UINT)format - (UINT)TextureFormat::B5G5R5A1];
+            const DXGI_FORMAT dxgi = expand ? kFormat : fi.dxgi;
+            D3D12_RESOURCE_DESC desc = TextureDesc(w, h, dxgi);
             HeapBlock block;
             ComPtr<ID3D12Resource> res = PlaceTexture(desc, block);
             ID3D12GraphicsCommandList* list = BeginSetup();
-            RecordTextureCopy(list, res.Get(), desc, 0, 0, w, h, pixels, pitch, nullptr);
+            RecordTextureCopy(list, res.Get(), format, expand, 0, 0, w, h, data, pitch, nullptr);
             Barrier(list, res.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
             MaybeSubmitSetup();
 
             const UINT descriptor = freeDescriptors_.back();
             freeDescriptors_.pop_back();
-            CreateSrv(res.Get(), descriptor);
+            CreateSrv(res.Get(), descriptor, dxgi);
             UINT slot = 0;
             while (slot < textures_.size() && textures_[slot].alive) ++slot;
             if (slot == textures_.size()) textures_.push_back(Texture());
             Texture& t = textures_[slot];
             t.resource = res; t.descriptor = descriptor; t.width = w; t.height = h; t.block = block;
+            t.format = format; t.expanded = expand;
             t.generation = ++nextGeneration_; t.alive = true;
             out.index = slot; out.generation = t.generation;
             ++stats_.texturesCreated;
-            if (inFrame_) frame_.uploadBytes += (uint64_t)w * h * 4; else pendingUploadBytes_ += (uint64_t)w * h * 4;
+            const uint64_t bytes = (uint64_t)((w + fi.blockDim - 1) / fi.blockDim) * ((h + fi.blockDim - 1) / fi.blockDim) * fi.blockBytes;
+            if (inFrame_) frame_.uploadBytes += bytes; else pendingUploadBytes_ += bytes;
         });
         return out;
     }
@@ -298,22 +387,32 @@ public:
                        const uint32_t* pixels, uint32_t pitch) override
     {
         Texture* t = Find(h);
-        if (!t || !w || !hgt || !pixels || pitch < w * 4 || x + w > t->width || y + hgt > t->height) return false;
+        if (!t || t->format != TextureFormat::BGRA8) return false;
+        return UpdateTextureData(h, x, y, w, hgt, pixels, pitch);
+    }
+
+    bool UpdateTextureData(TextureHandle h, uint32_t x, uint32_t y, uint32_t w, uint32_t hgt,
+                           const void* data, uint32_t pitch) override
+    {
+        Texture* t = Find(h);
+        if (!t || !w || !hgt || !data || x + w > t->width || y + hgt > t->height) return false;
+        const FormatInfo fi = Info(t->format);
+        if (fi.blockDim == 4 && ((x | y | w | hgt) & 3)) return false;
+        if (pitch < ((w + fi.blockDim - 1) / fi.blockDim) * fi.blockBytes) return false;
         return Guard([&] {
-            const D3D12_RESOURCE_DESC desc = t->resource->GetDesc();
             if (inFrame_) {
                 // Keep ordering with draws already recorded this frame.
                 Flush();
                 Barrier(t->resource.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
-                RecordTextureCopy(list_.Get(), t->resource.Get(), desc, x, y, w, hgt, pixels, pitch, &frames_[frameIndex_]);
+                RecordTextureCopy(list_.Get(), t->resource.Get(), t->format, t->expanded, x, y, w, hgt, data, pitch, &frames_[frameIndex_]);
                 Barrier(t->resource.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
             } else {
                 ID3D12GraphicsCommandList* list = BeginSetup();
                 Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
-                RecordTextureCopy(list, t->resource.Get(), desc, x, y, w, hgt, pixels, pitch, nullptr);
+                RecordTextureCopy(list, t->resource.Get(), t->format, t->expanded, x, y, w, hgt, data, pitch, nullptr);
                 Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
                 MaybeSubmitSetup();
-                pendingUploadBytes_ += (uint64_t)w * hgt * 4;
+                pendingUploadBytes_ += (uint64_t)w * hgt * fi.blockBytes / (fi.blockDim * fi.blockDim);
             }
         });
     }
@@ -382,14 +481,16 @@ private:
         UINT descriptor = 0, width = 0, height = 0;
         uint32_t generation = 0;
         bool alive = false;
+        TextureFormat format = TextureFormat::BGRA8;
+        bool expanded = false;      // 16-bit source stored as BGRA8 (format not sampleable on this GPU)
     };
     struct Deferred { UINT64 fence; ComPtr<ID3D12Resource> resource; int descriptor; HeapBlock block; };
     struct SetupAllocator { ComPtr<ID3D12CommandAllocator> allocator; UINT64 fence; };
+    enum Kind { kQuads, kTriangles, kLines };
     struct Batch {
         UINT descriptor = UINT_MAX;
-        BlendMode blend = BlendMode::Opaque;
-        Filter filter = Filter::Point;
-        bool quads = true;
+        Material2D material;
+        Kind kind = kQuads;
     };
 
     // ---- error handling -------------------------------------------------
@@ -568,6 +669,12 @@ private:
         adapter_->GetDesc1(&adapterDesc_);
         Check(D3D12CreateDevice(adapter_.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device_)), "D3D12 device");
         if (validation_ && FAILED(device_.As(&info_))) info_.Reset();
+        const DXGI_FORMAT sixteen[3] = { DXGI_FORMAT_B5G5R5A1_UNORM, DXGI_FORMAT_B5G6R5_UNORM, DXGI_FORMAT_B4G4R4A4_UNORM };
+        for (int i = 0; i < 3; ++i) {
+            D3D12_FEATURE_DATA_FORMAT_SUPPORT fs = { sixteen[i] };
+            supported16_[i] = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT, &fs, sizeof(fs))) &&
+                              (fs.Support1 & D3D12_FORMAT_SUPPORT1_TEXTURE2D) && (fs.Support1 & D3D12_FORMAT_SUPPORT1_SHADER_SAMPLE);
+        }
 
         D3D12_COMMAND_QUEUE_DESC q = {};
         q.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
@@ -647,7 +754,7 @@ private:
     {
         D3D12_ROOT_PARAMETER params[2] = {};
         params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-        params[0].Constants.Num32BitValues = 4;
+        params[0].Constants.Num32BitValues = 8;
         params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
         D3D12_DESCRIPTOR_RANGE range = {};
         range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; range.NumDescriptors = 1;
@@ -656,18 +763,18 @@ private:
         params[1].DescriptorTable.pDescriptorRanges = &range;
         params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
-        // Direct3D 9 sampler defaults: WRAP addressing.
-        D3D12_STATIC_SAMPLER_DESC s[2] = {};
-        for (UINT i = 0; i < 2; ++i) {
-            s[i].Filter = i ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_MIN_MAG_MIP_POINT;
-            s[i].AddressU = s[i].AddressV = s[i].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+        // s0 point/wrap, s1 linear/wrap, s2 point/clamp, s3 linear/clamp (D3D9 default: wrap).
+        D3D12_STATIC_SAMPLER_DESC s[4] = {};
+        for (UINT i = 0; i < 4; ++i) {
+            s[i].Filter = (i & 1) ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_MIN_MAG_MIP_POINT;
+            s[i].AddressU = s[i].AddressV = s[i].AddressW = (i & 2) ? D3D12_TEXTURE_ADDRESS_MODE_CLAMP : D3D12_TEXTURE_ADDRESS_MODE_WRAP;
             s[i].MaxAnisotropy = 1; s[i].ComparisonFunc = D3D12_COMPARISON_FUNC_ALWAYS;
             s[i].MaxLOD = D3D12_FLOAT32_MAX; s[i].ShaderRegister = i;
             s[i].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
         }
         D3D12_ROOT_SIGNATURE_DESC desc = {};
         desc.NumParameters = 2; desc.pParameters = params;
-        desc.NumStaticSamplers = 2; desc.pStaticSamplers = s;
+        desc.NumStaticSamplers = 4; desc.pStaticSamplers = s;
         desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
         ComPtr<ID3DBlob> blob, errors;
         Check(D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &errors), "serialize root signature");
@@ -682,9 +789,9 @@ private:
         pipelines_.clear();
     }
 
-    ID3D12PipelineState* Pipeline(BlendMode blend)
+    ID3D12PipelineState* Pipeline(BlendMode blend, bool lines)
     {
-        const UINT key = (UINT)blend;
+        const UINT key = (UINT)blend | (lines ? 0x100u : 0u);
         auto it = pipelines_.find(key);
         if (it != pipelines_.end()) return it->second.Get();
 
@@ -727,7 +834,7 @@ private:
         p.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
         p.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_ALWAYS;
         p.SampleMask = UINT_MAX;
-        p.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        p.PrimitiveTopologyType = lines ? D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE : D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
         p.NumRenderTargets = 1; p.RTVFormats[0] = kFormat; p.SampleDesc.Count = 1;
         ComPtr<ID3D12PipelineState> pso;
         Check(device_->CreateGraphicsPipelineState(&p, IID_PPV_ARGS(&pso)), "pipeline state");
@@ -790,7 +897,7 @@ private:
         ID3D12GraphicsCommandList* list = BeginSetup();
         list->CopyBufferRegion(indexBuffer_.Get(), 0, staging.Get(), 0, bytes);
         Barrier(list, indexBuffer_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_INDEX_BUFFER);
-        RecordTextureCopy(list, white_.Get(), wd, 0, 0, 1, 1, &whitePixel, 4, nullptr);
+        RecordTextureCopy(list, white_.Get(), TextureFormat::BGRA8, false, 0, 0, 1, 1, &whitePixel, 4, nullptr);
         Barrier(list, white_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
         setupStaging_.push_back(staging);
         SubmitSetup();
@@ -801,10 +908,10 @@ private:
         indexView_.Format = DXGI_FORMAT_R16_UINT;
     }
 
-    void CreateSrv(ID3D12Resource* r, UINT descriptor)
+    void CreateSrv(ID3D12Resource* r, UINT descriptor, DXGI_FORMAT format = kFormat)
     {
         D3D12_SHADER_RESOURCE_VIEW_DESC v = {};
-        v.Format = kFormat; v.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+        v.Format = format; v.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
         v.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
         v.Texture2D.MipLevels = 1;
         D3D12_CPU_DESCRIPTOR_HANDLE h = srvHeap_->GetCPUDescriptorHandleForHeapStart();
@@ -911,32 +1018,46 @@ private:
         return at;
     }
 
-    // Copies a pixel rectangle into a texture. Staging comes from the frame
+    // Copies a texel rectangle into a texture. Staging comes from the frame
     // upload ring when `frame` is given, otherwise from the setup staging ring.
-    void RecordTextureCopy(ID3D12GraphicsCommandList* list, ID3D12Resource* dst,
-                                             const D3D12_RESOURCE_DESC& texDesc, UINT x, UINT y, UINT w, UINT h,
-                                             const uint32_t* pixels, UINT pitch, Frame* frame)
+    void RecordTextureCopy(ID3D12GraphicsCommandList* list, ID3D12Resource* dst, TextureFormat src, bool expand,
+                           UINT x, UINT y, UINT w, UINT h, const void* data, UINT pitch, Frame* frame)
     {
-        const UINT rowPitch = (UINT)AlignUp((UINT64)w * 4, D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
-        const UINT64 bytes = (UINT64)rowPitch * h;
+        const FormatInfo fi = Info(src);
+        const UINT rows = (h + fi.blockDim - 1) / fi.blockDim;
+        const UINT srcRowBytes = ((w + fi.blockDim - 1) / fi.blockDim) * fi.blockBytes;
+        const UINT dstRowBytes = expand ? w * 4 : srcRowBytes;
+        const UINT rowPitch = (UINT)AlignUp(dstRowBytes, D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
+        const UINT64 bytes = (UINT64)rowPitch * rows;
         uint8_t* dstBytes = nullptr;
         UINT64 offset = 0;
-        ID3D12Resource* src = nullptr;
+        ID3D12Resource* stagingBuffer = nullptr;
         if (frame) {
             offset = AllocUpload(*frame, bytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
             dstBytes = frame->mapped + offset;
-            src = frame->upload.Get();
+            stagingBuffer = frame->upload.Get();
         } else {
-            offset = AllocSetup(bytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT, &src, &dstBytes);
+            offset = AllocSetup(bytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT, &stagingBuffer, &dstBytes);
         }
-        for (UINT row = 0; row < h; ++row)
-            std::memcpy(dstBytes + (UINT64)row * rowPitch, (const uint8_t*)pixels + (UINT64)row * pitch, (size_t)w * 4);
+        for (UINT row = 0; row < rows; ++row) {
+            const uint8_t* in = (const uint8_t*)data + (UINT64)row * pitch;
+            uint8_t* out = dstBytes + (UINT64)row * rowPitch;
+            if (expand) {
+                for (UINT i = 0; i < w; ++i) {
+                    uint16_t v; std::memcpy(&v, in + i * 2, 2);
+                    const uint32_t c = Expand16(src, v);
+                    std::memcpy(out + i * 4, &c, 4);
+                }
+            } else {
+                std::memcpy(out, in, srcRowBytes);
+            }
+        }
 
         D3D12_TEXTURE_COPY_LOCATION from = {};
-        from.pResource = src;
+        from.pResource = stagingBuffer;
         from.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
         from.PlacedFootprint.Offset = offset;
-        from.PlacedFootprint.Footprint.Format = texDesc.Format;
+        from.PlacedFootprint.Footprint.Format = expand ? kFormat : fi.dxgi;
         from.PlacedFootprint.Footprint.Width = w;
         from.PlacedFootprint.Footprint.Height = h;
         from.PlacedFootprint.Footprint.Depth = 1;
@@ -985,37 +1106,44 @@ private:
         const float scale[2] = { 2.0f / (float)width_, 2.0f / (float)height_ };
         const float offset = 0.5f;
         list_->SetGraphicsRoot32BitConstants(0, 2, scale, 0);
-        list_->SetGraphicsRoot32BitConstants(0, 1, &offset, 3);
+        list_->SetGraphicsRoot32BitConstants(0, 1, &offset, 2);
         boundPipeline_ = nullptr;
         boundDescriptor_ = UINT_MAX;
-        boundFilter_ = -1;
+        boundTopology_ = 0;
+        materialBound_ = false;
+        scissor_ = sc;
         batch_ = Batch();
         cpuVertices_.clear();
     }
 
-    void Submit(TextureHandle t, BlendMode b, Filter fl, bool quads, const Vertex2D* v, uint32_t count, uint32_t per)
+    void Submit(TextureHandle t, const Material2D& m, Kind kind, const Vertex2D* v, uint32_t count, uint32_t per)
     {
-        if (!inFrame_ || !v || !count || (UINT)b >= (UINT)BlendMode::Count) return;
+        if (!inFrame_ || !v || !count || (UINT)m.blend >= (UINT)BlendMode::Count) return;
         UINT descriptor = 0;
         if (t.Valid()) {
             Texture* tex = Find(t);
             if (!tex) return;          // stale handle: draw nothing
             descriptor = tex->descriptor;
         }
-        if (!cpuVertices_.empty() &&
-            (batch_.descriptor != descriptor || batch_.blend != b || batch_.filter != fl || batch_.quads != quads))
+        if (!cpuVertices_.empty() && (batch_.descriptor != descriptor || batch_.material != m || batch_.kind != kind))
             Flush();
-        batch_.descriptor = descriptor; batch_.blend = b; batch_.filter = fl; batch_.quads = quads;
+        batch_.descriptor = descriptor; batch_.material = m; batch_.kind = kind;
         cpuVertices_.insert(cpuVertices_.end(), v, v + (size_t)count * per);
-        if (quads) frame_.quads += count; else frame_.triangles += count;
+        if (kind == kQuads) frame_.quads += count; else if (kind == kTriangles) frame_.triangles += count; else frame_.lines += count;
     }
 
     void Flush()
     {
         if (cpuVertices_.empty()) return;
         Guard([&] {
-            ID3D12PipelineState* pso = Pipeline(batch_.blend);
+            const Material2D& m = batch_.material;
+            const bool lines = batch_.kind == kLines;
+            ID3D12PipelineState* pso = Pipeline(m.blend, lines);
             if (pso != boundPipeline_) { list_->SetPipelineState(pso); boundPipeline_ = pso; ++frame_.stateChanges; }
+            if ((int)lines != boundTopology_) {
+                list_->IASetPrimitiveTopology(lines ? D3D_PRIMITIVE_TOPOLOGY_LINELIST : D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+                boundTopology_ = (int)lines;
+            }
             if (batch_.descriptor != boundDescriptor_) {
                 D3D12_GPU_DESCRIPTOR_HANDLE g = srvHeap_->GetGPUDescriptorHandleForHeapStart();
                 g.ptr += (UINT64)batch_.descriptor * srvStride_;
@@ -1023,14 +1151,20 @@ private:
                 boundDescriptor_ = batch_.descriptor;
                 ++frame_.stateChanges;
             }
-            if ((int)batch_.filter != boundFilter_) {
-                const UINT linear = batch_.filter == Filter::Linear ? 1u : 0u;
-                list_->SetGraphicsRoot32BitConstants(0, 1, &linear, 2);
-                boundFilter_ = (int)batch_.filter;
+            if (!materialBound_ || m.filter != boundMaterial_.filter || m.address != boundMaterial_.address ||
+                PackOp(m.colorOp, m.colorArg1, m.colorArg2) != PackOp(boundMaterial_.colorOp, boundMaterial_.colorArg1, boundMaterial_.colorArg2) ||
+                PackOp(m.alphaOp, m.alphaArg1, m.alphaArg2) != PackOp(boundMaterial_.alphaOp, boundMaterial_.alphaArg1, boundMaterial_.alphaArg2) ||
+                m.textureFactor != boundMaterial_.textureFactor) {
+                const UINT c[4] = { (m.filter == Filter::Linear ? 1u : 0u) | (m.address == Address::Clamp ? 2u : 0u),
+                                    PackOp(m.colorOp, m.colorArg1, m.colorArg2), PackOp(m.alphaOp, m.alphaArg1, m.alphaArg2),
+                                    m.textureFactor };
+                list_->SetGraphicsRoot32BitConstants(0, 4, c, 3);
+                boundMaterial_ = m; materialBound_ = true;
             }
             Frame& f = frames_[frameIndex_];
-            const UINT per = batch_.quads ? 4 : 3;
-            const UINT maxPrims = batch_.quads ? kMaxQuadsPerDraw : 0xFFFFFFu;
+            const bool quads = batch_.kind == kQuads;
+            const UINT per = quads ? 4 : (lines ? 2 : 3);
+            const UINT maxPrims = quads ? kMaxQuadsPerDraw : 0xFFFFFFu;
             const UINT total = (UINT)(cpuVertices_.size() / per);
             for (UINT first = 0; first < total; first += maxPrims) {
                 const UINT n = std::min(maxPrims, total - first);
@@ -1041,12 +1175,21 @@ private:
                 vb.BufferLocation = f.upload->GetGPUVirtualAddress() + at;
                 vb.SizeInBytes = (UINT)bytes; vb.StrideInBytes = sizeof(Vertex2D);
                 list_->IASetVertexBuffers(0, 1, &vb);
-                if (batch_.quads) list_->DrawIndexedInstanced(n * 6, 1, 0, 0, 0);
-                else list_->DrawInstanced(n * 3, 1, 0, 0);
+                if (quads) list_->DrawIndexedInstanced(n * 6, 1, 0, 0, 0);
+                else list_->DrawInstanced(n * per, 1, 0, 0);
                 ++frame_.drawCalls;
             }
         });
         cpuVertices_.clear();
+    }
+
+    void ApplyScissor(const D3D12_RECT& r)
+    {
+        if (r.left == scissor_.left && r.top == scissor_.top && r.right == scissor_.right && r.bottom == scissor_.bottom) return;
+        Flush();
+        list_->RSSetScissorRects(1, &r);
+        scissor_ = r;
+        ++frame_.stateChanges;
     }
 
     // ---- capture --------------------------------------------------------
@@ -1183,7 +1326,11 @@ private:
     std::vector<Vertex2D> cpuVertices_;
     ID3D12PipelineState* boundPipeline_ = nullptr;
     UINT boundDescriptor_ = UINT_MAX;
-    int boundFilter_ = -1;
+    int boundTopology_ = 0;
+    Material2D boundMaterial_;
+    bool materialBound_ = false;
+    D3D12_RECT scissor_ = {};
+    bool supported16_[3] = { false, false, false };   // B5G5R5A1, B5G6R5, B4G4R4A4 sampleable
 
     FrameStats frame_;
     DeviceStats stats_;

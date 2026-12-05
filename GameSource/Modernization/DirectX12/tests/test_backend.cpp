@@ -554,6 +554,243 @@ void TestParity()
     DestroyWindow(h9); DestroyWindow(h12);
 }
 
+// ---- milestone 2: materials, formats, lines, clipping (D3D9 vs D3D12) -----
+struct PairCtx { std::unique_ptr<IRenderDevice> d9, d12; HWND h9 = nullptr, h12 = nullptr; UINT w = 0, h = 0; };
+
+bool MakePair(PairCtx& p, UINT w, UINT h)
+{
+    p.w = w; p.h = h;
+    p.h9 = MakeWindow(w, h); p.h12 = MakeWindow(w, h);
+    p.d9 = Make(Backend::D3D9, p.h9, w, h, false);
+    p.d12 = Make(Backend::D3D12, p.h12, w, h);
+    return p.d9 && p.d12;
+}
+
+void FreePair(PairCtx& p) { p.d9.reset(); p.d12.reset(); DestroyWindow(p.h9); DestroyWindow(p.h12); }
+
+// Compares RGB. Returns pixels differing by more than tol; fills worst and a sample location.
+int Compare(const std::vector<uint32_t>& a, const std::vector<uint32_t>& b, UINT w, int tol, int* worst, std::string* where)
+{
+    int bad = 0; *worst = 0;
+    for (size_t i = 0; i < a.size() && i < b.size(); ++i) {
+        int m = 0;
+        for (int s = 0; s <= 16; s += 8) m = std::max(m, std::abs(Channel(a[i], s) - Channel(b[i], s)));
+        *worst = std::max(*worst, m);
+        if (m > tol) {
+            if (!bad && where) { char t[96]; std::snprintf(t, sizeof(t), " first at (%zu,%zu) d3d9=%08X d3d12=%08X", i % w, i / w, a[i], b[i]); *where = t; }
+            ++bad;
+        }
+    }
+    return bad;
+}
+
+struct MatScene { TextureHandle tex; };
+
+void DrawMaterialScene(IRenderDevice& d, void* c)
+{
+    TextureHandle t = ((MatScene*)c)->tex;
+    struct Case { TexOp co; TexArg c1, c2; TexOp ao; TexArg a1, a2; uint32_t factor; BlendMode blend; Address addr; };
+    const Case cases[] = {
+        // RenderTexture / RenderTextureEx: colour = texture, alpha = texture * factor.alpha
+        { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::Modulate, TexArg::Texture, TexArg::Factor, 0xFF000000, BlendMode::Alpha, Address::Wrap },
+        { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::Modulate, TexArg::Texture, TexArg::Factor, 0x80000000, BlendMode::Alpha, Address::Wrap },
+        { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::Modulate, TexArg::Texture, TexArg::Factor, 0x30000000, BlendMode::Alpha, Address::Wrap },
+        // RenderTexture2 / RenderTextureColor: texture * diffuse
+        { TexOp::Modulate, TexArg::Texture, TexArg::Diffuse, TexOp::Modulate, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Alpha, Address::Wrap },
+        // diffuse only, factor only, texture * factor colour
+        { TexOp::SelectArg2, TexArg::Texture, TexArg::Diffuse, TexOp::SelectArg2, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Alpha, Address::Wrap },
+        { TexOp::SelectArg1, TexArg::Factor, TexArg::Diffuse, TexOp::SelectArg1, TexArg::Factor, TexArg::Diffuse, 0x9040A0F0, BlendMode::Alpha, Address::Wrap },
+        { TexOp::Modulate, TexArg::Texture, TexArg::Factor, TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, 0xFF80C040, BlendMode::Additive, Address::Wrap },
+        // clamp vs wrap with UVs beyond 0..1
+        { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Opaque, Address::Clamp },
+        { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Opaque, Address::Wrap },
+    };
+    for (int i = 0; i < (int)(sizeof(cases) / sizeof(cases[0])); ++i) {
+        const Case& k = cases[i];
+        Material2D m;
+        m.colorOp = k.co; m.colorArg1 = k.c1; m.colorArg2 = k.c2;
+        m.alphaOp = k.ao; m.alphaArg1 = k.a1; m.alphaArg2 = k.a2;
+        m.textureFactor = k.factor; m.blend = k.blend; m.address = k.addr;
+        for (int f = 0; f < 2; ++f) {
+            m.filter = f ? Filter::Linear : Filter::Point;
+            const float x = 4.5f + (float)(i % 3) * 52 + (f ? 26 : 0) - 0.5f, y = 4.5f + (float)(i / 3) * 40 - 0.5f;
+            const bool beyond = k.addr == Address::Clamp || i == 8;
+            Vertex2D v[4]; Quad(v, x, y, 24, 32, 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
+            d.DrawQuads(t, m, v, 1);
+        }
+    }
+}
+
+void TestMaterialParity()
+{
+    PairCtx p;
+    CHECK(MakePair(p, 160, 124), "devices");
+    if (!p.d9 || !p.d12) { FreePair(p); return; }
+    uint32_t tex[8 * 8];
+    for (int i = 0; i < 64; ++i) tex[i] = (uint32_t)((i * 37) & 255) << 24 | (uint32_t)(i * 4) << 16 | (uint32_t)(255 - i * 4) << 8 | (uint32_t)((i * 53) & 255);
+    MatScene s9{ p.d9->CreateTexture(8, 8, tex, 32) }, s12{ p.d12->CreateTexture(8, 8, tex, 32) };
+    auto a = Frame(*p.d9, 0xFF203040, DrawMaterialScene, &s9);
+    auto b = Frame(*p.d12, 0xFF203040, DrawMaterialScene, &s12);
+    int worst = 0; std::string where;
+    const int bad = Compare(a, b, p.w, 1, &worst, &where);
+    char note[160]; std::snprintf(note, sizeof(note), "18 material/filter cases: %d px >1 off (max %d)%s", bad, worst, where.c_str());
+    g_note = note;
+    CHECK(!a.empty() && bad == 0, "%s", note);
+    FreePair(p);
+}
+
+struct FmtScene { TextureHandle t[7]; };
+
+void DrawFormatScene(IRenderDevice& d, void* c)
+{
+    FmtScene& s = *(FmtScene*)c;
+    Material2D m; m.blend = BlendMode::Opaque; m.colorOp = TexOp::SelectArg1; m.alphaOp = TexOp::SelectArg1;
+    for (int i = 0; i < 7; ++i) {
+        Vertex2D v[4]; Quad(v, 3.5f + i * 20.0f, 3.5f, 16, 16, 0xFFFFFFFF);   // 1:1, point
+        d.DrawQuads(s.t[i], m, v, 1);
+        // second row: alpha-blended over the clear colour to check the alpha bits too
+        Material2D ma = m; ma.blend = BlendMode::Alpha;
+        Quad(v, 3.5f + i * 20.0f, 23.5f, 16, 16, 0xFFFFFFFF);
+        d.DrawQuads(s.t[i], ma, v, 1);
+    }
+}
+
+void MakeFormatTextures(IRenderDevice& d, FmtScene& s)
+{
+    std::vector<uint32_t> bgra(16 * 16);
+    std::vector<uint16_t> p1555(256), p565(256), p4444(256);
+    for (int i = 0; i < 256; ++i) {
+        bgra[i] = (uint32_t)(i ^ 0x5A) << 24 | (uint32_t)i << 16 | (uint32_t)(255 - i) << 8 | (uint32_t)((i * 7) & 255);
+        p1555[i] = (uint16_t)(((i & 1) << 15) | ((i * 3 & 31) << 10) | ((i * 5 & 31) << 5) | (i * 7 & 31));
+        p565[i] = (uint16_t)(((i * 3 & 31) << 11) | ((i * 5 & 63) << 5) | (i * 7 & 31));
+        p4444[i] = (uint16_t)(((i & 15) << 12) | ((i * 3 & 15) << 8) | ((i * 5 & 15) << 4) | (i * 7 & 15));
+    }
+    // BC blocks: 4x4 grid of blocks with varied endpoints and indices.
+    std::vector<uint8_t> bc1(16 * 8), bc2(16 * 16), bc3(16 * 16);
+    for (int b = 0; b < 16; ++b) {
+        const uint16_t c0 = (uint16_t)(0xF800 - b * 0x0841), c1 = (uint16_t)(0x001F + b * 0x0820);
+        const uint32_t idx = 0x1B1B1B1Bu * (uint32_t)(b & 3 ? 1 : 3) ^ (uint32_t)(b * 0x01010101u);
+        uint8_t* o = &bc1[b * 8];
+        std::memcpy(o, &c0, 2); std::memcpy(o + 2, &c1, 2); std::memcpy(o + 4, &idx, 4);
+        uint8_t* o2 = &bc2[b * 16];
+        for (int k = 0; k < 8; ++k) o2[k] = (uint8_t)(0x10 * (k + b) | (15 - k));
+        std::memcpy(o2 + 8, o, 8);
+        uint8_t* o3 = &bc3[b * 16];
+        o3[0] = (uint8_t)(255 - b * 9); o3[1] = (uint8_t)(b * 7);
+        for (int k = 2; k < 8; ++k) o3[k] = (uint8_t)(0x49 * k + b);
+        std::memcpy(o3 + 8, o, 8);
+    }
+    s.t[0] = d.CreateTextureData(16, 16, TextureFormat::BGRA8, bgra.data(), 64);
+    s.t[1] = d.CreateTextureData(16, 16, TextureFormat::B5G5R5A1, p1555.data(), 32);
+    s.t[2] = d.CreateTextureData(16, 16, TextureFormat::B5G6R5, p565.data(), 32);
+    s.t[3] = d.CreateTextureData(16, 16, TextureFormat::B4G4R4A4, p4444.data(), 32);
+    s.t[4] = d.CreateTextureData(16, 16, TextureFormat::BC1, bc1.data(), 32);
+    s.t[5] = d.CreateTextureData(16, 16, TextureFormat::BC2, bc2.data(), 64);
+    s.t[6] = d.CreateTextureData(16, 16, TextureFormat::BC3, bc3.data(), 64);
+}
+
+void TestFormatParity()
+{
+    PairCtx p;
+    CHECK(MakePair(p, 144, 44), "devices");
+    if (!p.d9 || !p.d12) { FreePair(p); return; }
+    FmtScene s9 = {}, s12 = {};
+    MakeFormatTextures(*p.d9, s9);
+    MakeFormatTextures(*p.d12, s12);
+    int created = 0; for (int i = 0; i < 7; ++i) created += s9.t[i].Valid() + s12.t[i].Valid();
+    CHECK(created == 14, "%d of 14 textures created", created);
+    auto a = Frame(*p.d9, 0xFF406080, DrawFormatScene, &s9);
+    auto b = Frame(*p.d12, 0xFF406080, DrawFormatScene, &s12);
+    // Per format: point-sampled 1:1, so the texels must match exactly.
+    static const char* names[7] = { "BGRA8", "A1R5G5B5", "R5G6B5", "A4R4G4B4", "DXT1", "DXT3", "DXT5" };
+    std::string summary;
+    int totalBad = 0;
+    for (int i = 0; i < 7 && !a.empty() && a.size() == b.size(); ++i) {
+        int bad = 0;
+        for (int y = 4; y < 20 + 20; ++y) for (int x = 4 + i * 20; x < 20 + i * 20; ++x) {
+            if (y >= 20 && y < 24) continue;
+            if (!Near(a[y * p.w + x], b[y * p.w + x], 1)) ++bad;
+        }
+        totalBad += bad;
+        if (bad) { summary += names[i]; summary += ":" + std::to_string(bad) + " "; }
+    }
+    g_note = totalBad ? "mismatches " + summary : "7 formats x (opaque + alpha) identical within 1/255";
+    CHECK(!a.empty() && totalBad == 0, "%s", g_note.c_str());
+    FreePair(p);
+}
+
+void DrawLineScene(IRenderDevice& d, void*)
+{
+    Material2D m = Material2D::Simple(BlendMode::Alpha, Filter::Point);
+    std::vector<Vertex2D> v;
+    auto line = [&](float x0, float y0, float x1, float y1, uint32_t c) { v.push_back({ x0, y0, c, 0, 0 }); v.push_back({ x1, y1, c, 0, 0 }); };
+    // 2DRender::RenderRect: closed line strip of 5 points -> 4 lines
+    const float L = 10, T = 10, R = 70, B = 50;
+    line(L, T, R, T, 0xFFFF0000); line(R, T, R, B, 0xFFFF0000); line(R, B, L, B, 0xFFFF0000); line(L, B, L, T, 0xFFFF0000);
+    line(80, 10, 140, 10, 0xFF00FF00);                 // horizontal
+    line(80, 20, 80, 60, 0xFF0000FF);                  // vertical
+    line(90, 20, 140, 60, 0xFFFFFF00);                 // diagonal, shallow
+    line(150, 10, 160, 60, 0xFF00FFFF);                // diagonal, steep
+    line(90, 60, 140, 20, 0x80FFFFFF);                 // translucent, other direction
+    d.DrawLines(TextureHandle(), m, v.data(), (uint32_t)(v.size() / 2));
+}
+
+void TestLineParity()
+{
+    PairCtx p;
+    CHECK(MakePair(p, 176, 72), "devices");
+    if (!p.d9 || !p.d12) { FreePair(p); return; }
+    auto a = Frame(*p.d9, 0xFF000000, DrawLineScene, nullptr);
+    auto b = Frame(*p.d12, 0xFF000000, DrawLineScene, nullptr);
+    int lit = 0; for (uint32_t c : b) lit += !Near(c, 0xFF000000, 0);
+    int worst = 0; std::string where;
+    const int bad = Compare(a, b, p.w, 1, &worst, &where);
+    char note[160]; std::snprintf(note, sizeof(note), "%d lit px, %d differ (max %d)%s", lit, bad, worst, where.c_str());
+    g_note = note;
+    CHECK(lit > 300, "lines drawn (%d px)", lit);
+    CHECK(bad == 0, "%s", note);
+    FreePair(p);
+}
+
+void DrawClipScene(IRenderDevice& d, void*)
+{
+    Vertex2D v[4];
+    d.SetClipRect(20, 10, 50, 30);                     // a window's client area
+    Quad(v, 0, 0, 120, 80, 0xFFFF0000);
+    d.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+    d.SetClipRect(-10, 50, 40, 100);                   // partly off-screen
+    Quad(v, 0, 0, 120, 80, 0xFF00FF00);
+    d.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+    d.SetClipRect(90, 10, 0, 20);                      // empty: draws nothing
+    Quad(v, 0, 0, 120, 80, 0xFFFFFFFF);
+    d.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+    d.ResetClipRect();
+    Quad(v, 100, 60, 10, 10, 0xFF0000FF);
+    d.DrawQuads(TextureHandle(), BlendMode::Opaque, Filter::Point, v, 1);
+}
+
+void TestClipParity()
+{
+    PairCtx p;
+    CHECK(MakePair(p, 120, 80), "devices");
+    if (!p.d9 || !p.d12) { FreePair(p); return; }
+    auto a = Frame(*p.d9, 0xFF000000, DrawClipScene, nullptr);
+    auto b = Frame(*p.d12, 0xFF000000, DrawClipScene, nullptr);
+    CHECK(!b.empty(), "frame");
+    if (b.empty()) { FreePair(p); return; }
+    CHECK(Near(At(b, 120, 20, 10), 0xFFFF0000, 0) && Near(At(b, 120, 69, 39), 0xFFFF0000, 0), "inside clip drawn");
+    CHECK(Near(At(b, 120, 19, 10), 0xFF000000, 0) && Near(At(b, 120, 70, 10), 0xFF000000, 0) && Near(At(b, 120, 20, 40), 0xFF000000, 0), "outside clip untouched");
+    CHECK(Near(At(b, 120, 0, 60), 0xFF00FF00, 0) && Near(At(b, 120, 29, 79), 0xFF00FF00, 0) && Near(At(b, 120, 30, 60), 0xFF000000, 0), "off-screen clip clamped");
+    CHECK(Near(At(b, 120, 95, 20), 0xFF000000, 0), "empty clip draws nothing");
+    CHECK(Near(At(b, 120, 105, 65), 0xFF0000FF, 0), "reset clip");
+    int worst = 0; std::string where;
+    const int bad = Compare(a, b, p.w, 0, &worst, &where);
+    char note[128]; std::snprintf(note, sizeof(note), "%d px differ from D3D9%s", bad, where.c_str());
+    g_note = note;
+    CHECK(bad == 0, "%s", note);
+    FreePair(p);
+}
+
 // ---- runner ---------------------------------------------------------------
 void Run(const char* name, void (*fn)())
 {
@@ -668,6 +905,10 @@ int wmain(int argc, wchar_t** argv)
         Run("d3d9.resize_min_max_restore", [] { TestResize(current); });
         std::printf("Parity:\n");
         Run("parity.d3d9_vs_d3d12", [] { TestParity(); });
+        Run("parity.materials", [] { TestMaterialParity(); });
+        Run("parity.texture_formats", [] { TestFormatParity(); });
+        Run("parity.lines", [] { TestLineParity(); });
+        Run("parity.clip_rect", [] { TestClipParity(); });
     } else {
         Skip("parity.d3d9_vs_d3d12", "Direct3D 9 has no WARP device; run without --warp");
     }
