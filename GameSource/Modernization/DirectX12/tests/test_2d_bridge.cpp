@@ -644,12 +644,27 @@ void TestPerfLog()
     CHECK(Render2DBridge::PerfLogEnabled(), "enabled");
     const DWORD t0 = GetTickCount();
     while (GetTickCount() - t0 < 1300) { Render2DBridge::PerfFrame(); Sleep(10); }
-    Render2DBridge::EnablePerfLog(nullptr, nullptr);
+    Render2DBridge::EnablePerfLog(nullptr, nullptr);   // writes the session summary
     CHECK(!Render2DBridge::PerfLogEnabled(), "disabled");
-    FILE* f = nullptr; char line[512] = "";
-    if (!fopen_s(&f, path, "rb") && f) { if (!fgets(line, sizeof(line), f)) line[0] = 0; fclose(f); }
-    CHECK(std::strstr(line, "renderer=test") && std::strstr(line, "fps=") && std::strstr(line, "p99_ms=") && std::strstr(line, "world_copy_ms="),
+    FILE* f = nullptr; char line[640] = "", summary[640] = "", any[640] = "";
+    int lines = 0;
+    if (!fopen_s(&f, path, "rb") && f) {
+        while (fgets(any, sizeof(any), f)) {
+            if (++lines == 1) std::memcpy(line, any, sizeof(line));
+            if (std::strstr(any, " summary ")) std::memcpy(summary, any, sizeof(summary));
+        }
+        fclose(f);
+    }
+    CHECK(std::strstr(line, "renderer=test") && std::strstr(line, "fps=") && std::strstr(line, "p50_ms=") && std::strstr(line, "p99_ms=") &&
+          std::strstr(line, "world_copy_ms=") && std::strstr(line, "resolve_ms=") && std::strstr(line, "res=") && std::strstr(line, "readback="),
           "log line written: %s", line);
+    CHECK(summary[0] && std::strstr(summary, "seconds=") && std::strstr(summary, "frames=") && std::strstr(summary, "p50_ms="),
+          "summary line written on disable: %s", summary);
+    double sp50 = 0, sp99 = 0;
+    const char* q = std::strstr(summary, "p50_ms="); if (q) sp50 = atof(q + 7);
+    q = std::strstr(summary, "p99_ms="); if (q) sp99 = atof(q + 7);
+    CHECK(sp50 >= 9.0 && sp50 <= 40.0 && sp99 >= sp50, "summary percentiles plausible for Sleep(10) frames (p50 %.2f p99 %.2f)", sp50, sp99);
+    CHECK(lines == 3, "window line + partial window + summary (got %d lines)", lines);
     CHECK(Render2DBridge::RequestedPerfLog("Neuz.exe sunkist -perflog", nullptr) && !Render2DBridge::RequestedPerfLog("Neuz.exe sunkist", nullptr), "switch");
     std::string l(line); while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
     g_note = l.substr(l.find("renderer="));
@@ -686,6 +701,119 @@ void TestDeviceReset()
     CHECK(!b0.empty(), "frame completed");
 }
 
+// ---- Deferred readback (milestone 3b performance) ------------------------------
+// Two same-size previews and the world in one frame: each needs its own snapshot,
+// and every readback lands before the frame's draws. Checked in both modes.
+void Draw9_PanelAt(float x0, DWORD tint)
+{
+    DRAWVERTEX bg[4];
+    Recipe9_FillRect(true); FillVerts(bg, x0, 30, x0 + 90, 120, 0xD0B0A090, 0xD0B0A090, 0xD0706050, 0xD0706050);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, bg, sizeof(DRAWVERTEX));
+    D3DVIEWPORT9 vp = { (DWORD)x0 + 15, 40, 60, 60, 0, 1 };
+    g_dev->SetViewport(&vp);
+    g_dev->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1, 0);
+    D3DMATRIX id = {}; id._11 = id._22 = id._33 = id._44 = 1;
+    g_dev->SetTransform(D3DTS_WORLD, &id); g_dev->SetTransform(D3DTS_VIEW, &id); g_dev->SetTransform(D3DTS_PROJECTION, &id);
+    g_dev->SetTexture(0, nullptr);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1); g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    g_dev->SetFVF(D3DFVF_XYZ | D3DFVF_DIFFUSE);
+    struct V3 { float x, y, z; DWORD c; };
+    const V3 body[3] = { { -0.7f, -0.8f, 0.5f, tint }, { 0.0f, 0.8f, 0.5f, tint }, { 0.7f, -0.8f, 0.5f, 0xFFFFFFFF } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, body, sizeof(V3));
+    const V3 glow[3] = { { -0.9f, 0.2f, 0.4f, 0x80FFD040 }, { 0.9f, 0.4f, 0.4f, 0x80FFD040 }, { 0.1f, -0.7f, 0.4f, 0x40FF2020 } };
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, glow, sizeof(V3));
+    D3DVIEWPORT9 full = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&full);
+    DRAWVERTEX label[4];
+    Recipe9_FillRect(false); FillVerts(label, x0 + 10, 104, x0 + 80, 114, 0xFF102010, 0xFF102010, 0xFF204020, 0xFF204020);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, label, sizeof(DRAWVERTEX));
+}
+void Draw9_TwoPanels() { Draw9_PanelAt(20, 0xFF3060E0); Draw9_PanelAt(140, 0xFFE06030); }
+void Draw12_WorldTwoPanels() { WorldOnD3D9(); UseWrapper(); Draw9_TwoPanels(); UsePlain(); }
+
+void CheckWorldTwoPanels(bool deferred, std::string* note)
+{
+    Render2DBridge::SetDeferredReadback(deferred);
+    const Render2DBridge::HandoffStats h0 = Render2DBridge::GetHandoffStats();
+    const Render2DBridge::InteropStats i0 = Render2DBridge::GetInteropStats();
+    std::vector<uint32_t> a, b;
+    for (int pass = 0; pass < 3; ++pass) {          // repeated: slots are reused frame after frame
+        Begin9(0xFF305070); Draw9_Shapes(); Draw9_TwoPanels(); a = End9();
+        b = Frame12(Draw12_WorldTwoPanels);
+        g_dev->EndScene(); g_dev->Present(nullptr, nullptr, nullptr, nullptr);
+        ExpectParity(a, b, 2, deferred ? "deferred: world + two same-size previews" : "immediate: world + two same-size previews");
+    }
+    const Render2DBridge::HandoffStats h1 = Render2DBridge::GetHandoffStats();
+    const Render2DBridge::InteropStats i1 = Render2DBridge::GetInteropStats();
+    CHECK(i1.panels - i0.panels == 6, "two panels per frame (got %llu)", i1.panels - i0.panels);
+    CHECK(i1.unsupported == i0.unsupported, "nothing unsupported");
+    if (deferred) {
+        CHECK(h1.resolves - h0.resolves == 3 && h1.lastJobs == 3, "one resolve per frame with 3 snapshots (resolves %llu, jobs %u)",
+              h1.resolves - h0.resolves, h1.lastJobs);
+        CHECK(h1.deferred, "reported as deferred");
+    } else {
+        CHECK(h1.resolves == h0.resolves && !h1.deferred, "immediate mode never resolves at EndFrame");
+    }
+    char t[96]; std::snprintf(t, sizeof(t), "%s ok", deferred ? "deferred" : "immediate");
+    *note += (note->empty() ? "" : "; ") + std::string(t);
+}
+
+void TestDeferredReadback()
+{
+    std::string note;
+    CheckWorldTwoPanels(true, &note);
+    CheckWorldTwoPanels(false, &note);
+    Render2DBridge::SetDeferredReadback(true);
+    g_note = note;
+}
+
+// 1920x1080: the world readback (8 MB) goes through the backend's large-staging
+// pool. Each frame must show that frame's world, never the previous one.
+void TestDeferredWorld1080()
+{
+    const UINT w = 1920, h = 1080;
+    HWND h9 = CreateWindowW(L"Flyff2DBridgeTest", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    RECT rc = { 0, 0, (LONG)w, (LONG)h }; AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
+    HWND h12 = CreateWindowW(L"Flyff2DBridgeTest", L"1080", WS_OVERLAPPEDWINDOW, 0, 0, rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    D3DPRESENT_PARAMETERS pp = g_pp;
+    pp.BackBufferWidth = w; pp.BackBufferHeight = h; pp.hDeviceWindow = h9;
+    IDirect3DDevice9* dev = nullptr;
+    g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, h9, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE, &pp, &dev);
+    CreateOptions o; o.window = h12; o.width = w; o.height = h; o.syncInterval = 0;
+    std::unique_ptr<IRenderDevice> d12 = CreateDevice(Backend::D3D12, o);
+    CHECK(dev && d12, "1920x1080 devices");
+    if (dev && d12) {
+        Render2DBridge::Attach(d12.get());
+        std::vector<uint32_t> px((size_t)w * h);
+        int good = 0; const int frames = 8;
+        for (int i = 0; i < frames; ++i) {
+            const DWORD color = 0xFF000000 | (DWORD)((i * 37) & 255) << 16 | (DWORD)((i * 91) & 255) << 8 | (DWORD)((i * 53) & 255);
+            Render2DBridge::BeginFrame(0xFF000000);
+            Render2DBridge::BeginD3D9Section();
+            dev->Clear(0, nullptr, D3DCLEAR_TARGET, color, 1, 0);
+            dev->BeginScene();
+            Render2DBridge::EndD3D9Section(dev);
+            DRAWVERTEX v[4]; FillVerts(v, 100, 100, 200, 200, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+            Render2DBridge::Draw(nullptr, Render2DBridge::VertexColour(false), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_DRAW);
+            Render2DBridge::EndFrame((DWORD*)px.data());
+            dev->EndScene();
+            const bool world = (px[(size_t)h / 2 * w + w / 2] & 0xFFFFFF) == (color & 0xFFFFFF) && (px[(size_t)(h - 1) * w + (w - 1)] & 0xFFFFFF) == (color & 0xFFFFFF);
+            const bool ui = (px[(size_t)150 * w + 150] & 0xFFFFFF) == 0xFFFFFF;
+            if (world && ui) ++good;
+        }
+        CHECK(good == frames, "every frame shows its own world beneath the UI (%d/%d)", good, frames);
+        char t[96]; std::snprintf(t, sizeof(t), "%d/%d frames, last resolve %.2f ms", good, frames, Render2DBridge::GetHandoffStats().lastResolveMs);
+        g_note = t;
+        Render2DBridge::Attach(g_d12.get());
+    }
+    d12.reset();
+    if (dev) dev->Release();
+    DestroyWindow(h9); DestroyWindow(h12);
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -719,6 +847,8 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.dxt_odd_size", TestDxtOddSize);
     Run("bridge.perf_log", TestPerfLog);
     Run("bridge.wrapper_device_reset", TestDeviceReset);
+    Run("bridge.deferred_readback", TestDeferredReadback);
+    Run("bridge.deferred_world_1080p", TestDeferredWorld1080);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;

@@ -131,6 +131,20 @@ struct InteropStats {
 };
 InteropStats GetInteropStats();
 
+// Deferred readback (default on): composites take GPU snapshots and EndFrame reads
+// them all back in one pass, uploaded ahead of the frame's draws. Same frame, same
+// pixels; one wait for the D3D9 GPU per frame instead of one per composite.
+// FLYFF_DX12_READBACK=immediate in the environment (read by Start) switches it off.
+void SetDeferredReadback(bool on);
+bool DeferredReadback();
+struct HandoffStats {
+    bool deferred = true;
+    unsigned long long resolves = 0;                // frames that read snapshots back
+    unsigned lastJobs = 0;                          // snapshots in the last resolve
+    double lastResolveMs = 0, totalResolveMs = 0;   // EndFrame readback + upload time
+};
+HandoffStats GetHandoffStats();
+
 // ---- Performance log -----------------------------------------------------------
 // PerfFrame() once per presented frame (both renderers). With logging enabled it
 // appends one line every `intervalSec` to `path`: FPS, average / 99th percentile /

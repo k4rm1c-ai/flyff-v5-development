@@ -25,6 +25,8 @@
 #include "../RenderBackend.h"
 #include "../neuz/Render2DBridge.h"
 
+#define BENCH_HAS_DEFERRED 1
+
 #pragma comment(lib, "d3d9.lib")
 
 using namespace FlyffRender;

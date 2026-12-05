@@ -159,6 +159,17 @@ public:
     // Same as UpdateTexture but in the texture's own format (BC: 4x4-aligned rectangles).
     virtual bool UpdateTextureData(TextureHandle texture, uint32_t x, uint32_t y,
                                    uint32_t width, uint32_t height, const void* data, uint32_t pitch) = 0;
+    // Replaces the contents for the WHOLE current frame: inside a frame the copy is
+    // ordered before this frame's draws, including draws already recorded. The caller
+    // must not have drawn the texture earlier in this frame expecting the old
+    // contents, nor update it twice in one frame. Lets a caller record a draw first
+    // and supply its pixels at the end of the frame (deferred readback). Backends
+    // without the distinction fall back to UpdateTextureData.
+    virtual bool UpdateTextureDataForFrame(TextureHandle texture, uint32_t x, uint32_t y,
+                                           uint32_t width, uint32_t height, const void* data, uint32_t pitch)
+    {
+        return UpdateTextureData(texture, x, y, width, height, data, pitch);
+    }
     virtual void DestroyTexture(TextureHandle texture) = 0;
 
     // After DeviceStatus::Lost: rebuild the device on the same window. Every

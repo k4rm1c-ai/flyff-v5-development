@@ -22,6 +22,7 @@ for %%A in (x86 x64) do (
     cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_backend.exe" "%SRC%tests\test_backend.cpp" %FILES% %LIBS% || set FAILED=1
     cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\bench_2d.exe" "%SRC%tests\bench_2d.cpp" %FILES% %LIBS% || set FAILED=1
     cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_2d_bridge.exe" "%SRC%tests\test_2d_bridge.cpp" "%SRC%neuz\Render2DBridge.cpp" "%SRC%neuz\D3D9Interop.cpp" %FILES% %LIBS% || set FAILED=1
+    cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\bench_handoff.exe" "%SRC%tests\bench_handoff.cpp" "%SRC%neuz\Render2DBridge.cpp" "%SRC%neuz\D3D9Interop.cpp" %FILES% %LIBS% || set FAILED=1
     rem Original foundation test, unchanged. /U NDEBUG keeps its asserts active in this optimized build.
     cl /nologo /EHsc /std:c++17 /O2 /MT /U NDEBUG /DUNICODE /D_UNICODE /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_offscreen.exe" "%SRC%test_offscreen.cpp" d3d12.lib dxgi.lib d3dcompiler.lib || set FAILED=1
 )
@@ -49,5 +50,7 @@ echo === benchmark x64 hardware ===
 "%OUT%\x64\bench_2d.exe" --json "%RESULTS%\bench-x64-hardware.json" || set TFAIL=1
 echo === benchmark x64 WARP ===
 "%OUT%\x64\bench_2d.exe" --warp --frames 200 --json "%RESULTS%\bench-x64-warp.json" || set TFAIL=1
+echo === handoff benchmark x64 hardware (D3D9 to D3D12, immediate vs deferred readback) ===
+"%OUT%\x64\bench_handoff.exe" --frames 200 --json "%RESULTS%\handoff-x64-hardware.json" || set TFAIL=1
 if %TFAIL%==1 (echo SOME TESTS FAILED & exit /b 1)
 echo ALL TESTS PASSED. Results: %RESULTS%

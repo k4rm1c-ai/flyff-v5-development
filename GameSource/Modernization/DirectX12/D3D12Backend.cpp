@@ -419,6 +419,27 @@ public:
         });
     }
 
+    bool UpdateTextureDataForFrame(TextureHandle h, uint32_t x, uint32_t y, uint32_t w, uint32_t hgt,
+                                   const void* data, uint32_t pitch) override
+    {
+        Texture* t = Find(h);
+        if (!t || !w || !hgt || !data || x + w > t->width || y + hgt > t->height) return false;
+        const FormatInfo fi = Info(t->format);
+        if (fi.blockDim == 4 && ((x | y | w | hgt) & 3)) return false;
+        if (pitch < ((w + fi.blockDim - 1) / fi.blockDim) * fi.blockBytes) return false;
+        return Guard([&] {
+            // The setup list is submitted before this frame's list (EndFrame), so the
+            // copy lands before every draw of the frame, with no Flush of the batch.
+            ID3D12GraphicsCommandList* list = BeginSetup();
+            Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
+            RecordTextureCopy(list, t->resource.Get(), t->format, t->expanded, x, y, w, hgt, data, pitch, nullptr);
+            Barrier(list, t->resource.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            MaybeSubmitSetup();
+            const uint64_t bytes = (uint64_t)w * hgt * fi.blockBytes / (fi.blockDim * fi.blockDim);
+            if (inFrame_) frame_.uploadBytes += bytes; else pendingUploadBytes_ += bytes;
+        });
+    }
+
     void DestroyTexture(TextureHandle h) override
     {
         Texture* t = Find(h);
@@ -935,6 +956,7 @@ private:
         heaps_.clear();
         setupAllocators_.clear();
         setupStaging_.clear(); setupRing_.Reset(); setupRingMapped_ = nullptr; setupRingOffset_ = 0;
+        bigStaging_.clear();
         setupOpen_ = false; setupPendingBytes_ = 0;
         pipelines_.clear();
         for (Frame& f : frames_) { f = Frame(); }
@@ -987,8 +1009,9 @@ private:
         queue_->ExecuteCommandLists(1, lists);
         const UINT64 v = Signal();
         setupAllocators_[currentSetup_].fence = v;
-        for (auto& r : setupStaging_) Defer(r, -1, v);   // retired staging chunks and oversized buffers
+        for (auto& r : setupStaging_) Defer(r, -1, v);   // retired staging chunks
         setupStaging_.clear();
+        for (BigStaging& b : bigStaging_) if (b.fence == kBigInUse) b.fence = v;
         setupPendingBytes_ = 0;
         setupRingFence_ = v;
     }
@@ -999,13 +1022,32 @@ private:
     {
         setupPendingBytes_ += bytes;
         if (bytes > kSetupChunk / 2) {
-            // Large upload: dedicated buffer, released after this batch's fence.
-            ComPtr<ID3D12Resource> big = Committed(BufferDesc(bytes), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
-            void* p = nullptr;
-            const D3D12_RANGE none = { 0, 0 };
-            Check(big->Map(0, &none, &p), "map large staging");
-            *buffer = big.Get(); *mapped = (uint8_t*)p;
-            setupStaging_.push_back(big);
+            // Large upload: a dedicated buffer from a small pool, reused once the batch
+            // that last used it has completed (a 1080p readback every frame would
+            // otherwise create and destroy an 8 MB committed buffer per frame).
+            const UINT64 done = Completed();
+            BigStaging* pick = nullptr;
+            for (BigStaging& b : bigStaging_)
+                if (b.fence != kBigInUse && b.fence <= done && b.size >= bytes && (!pick || b.size < pick->size)) pick = &b;
+            if (!pick) {
+                if (bigStaging_.size() >= kBigStagingMax) {      // drop the smallest idle one
+                    auto victim = bigStaging_.end();
+                    for (auto it = bigStaging_.begin(); it != bigStaging_.end(); ++it)
+                        if (it->fence != kBigInUse && (victim == bigStaging_.end() || it->size < victim->size)) victim = it;
+                    if (victim != bigStaging_.end()) { Defer(victim->res, -1, victim->fence); bigStaging_.erase(victim); }
+                }
+                BigStaging b;
+                b.size = AlignUp(bytes, 1ull << 20);
+                b.res = Committed(BufferDesc(b.size), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+                void* p = nullptr;
+                const D3D12_RANGE none = { 0, 0 };
+                Check(b.res->Map(0, &none, &p), "map large staging");
+                b.mapped = (uint8_t*)p;
+                bigStaging_.push_back(b);
+                pick = &bigStaging_.back();
+            }
+            pick->fence = kBigInUse;                               // set to this batch's fence in SubmitSetup
+            *buffer = pick->res.Get(); *mapped = pick->mapped;
             return 0;
         }
         UINT64 at = AlignUp(setupRingOffset_, align);
@@ -1302,6 +1344,10 @@ private:
     UINT currentSetup_ = 0;
     bool setupOpen_ = false;
     std::vector<ComPtr<ID3D12Resource>> setupStaging_;
+    struct BigStaging { ComPtr<ID3D12Resource> res; uint8_t* mapped = nullptr; UINT64 size = 0, fence = 0; };
+    static constexpr UINT64 kBigInUse = ~0ull;
+    static constexpr size_t kBigStagingMax = 6;
+    std::vector<BigStaging> bigStaging_;
     ComPtr<ID3D12Resource> setupRing_;
     uint8_t* setupRingMapped_ = nullptr;
     UINT64 setupRingOffset_ = 0, setupPendingBytes_ = 0, setupRingFence_ = 0;
