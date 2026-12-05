@@ -72,6 +72,9 @@
     <ClCompile Include="DPSrvr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="AntiCheat.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="DPSrvrLux.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -385,6 +388,12 @@
   <ItemGroup>
     <ClInclude Include="WantedListSnapshot.h">
       <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AntiCheat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AntiCheatEngine.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="AttackArbiter.h">
       <Filter>Header Files</Filter>

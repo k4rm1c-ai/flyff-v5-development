@@ -1,0 +1,136 @@
+// Standalone tests for WorldServer/AntiCheatEngine.h.
+// Build: cl /EHsc /I..\WorldServer AntiCheatEngineTest.cpp   (or g++ -std=c++11 -I../WorldServer)
+#include "AntiCheatEngine.h"
+#include <cstdio>
+
+using namespace FlyffAntiCheat;
+
+static int g_fail = 0, g_pass = 0, g_reports = 0;
+#define EXPECT(cond) do { if (cond) ++g_pass; else { ++g_fail; std::printf("FAIL line %d: %s\n", __LINE__, #cond); } } while (0)
+
+static void Report(const Violation& v, void*) { ++g_reports; std::printf("  report: player=%lu %s score=%d verdict=%d %s\n", v.playerId, CheckName(v.check), v.score, (int)v.verdict, v.detail.c_str()); }
+
+// Walk a player at `speed` u/s for `seconds`, one move packet every `stepMs`.
+static int Walk(Engine& e, unsigned long id, unsigned& now, Vec3& pos, float actualSpeed, float serverSpeed, double seconds, unsigned stepMs, bool flying = false)
+{
+    int blocked = 0;
+    const int steps = (int)(seconds * 1000 / stepMs);
+    for (int i = 0; i < steps; ++i)
+    {
+        now += stepMs;
+        Vec3 next(pos.x + actualSpeed * stepMs / 1000.0f, pos.y, pos.z);
+        if (e.OnMove(id, now, pos, next, serverSpeed, flying) == ALLOW) pos = next; else ++blocked;
+    }
+    return blocked;
+}
+
+int main()
+{
+    Engine e;
+    e.SetReporter(Report, 0);
+    Config c;
+    c.mode = MODE_KICK;
+    e.SetConfig(c);
+
+    // 1. Honest runner at server speed: never flagged.
+    {
+        unsigned now = 1000; Vec3 pos(100, 50, 100);
+        EXPECT(Walk(e, 1, now, pos, 6.0f, 6.0f, 30.0, 100) == 0);
+        EXPECT(e.Score(1, now) == 0);
+    }
+    // 2. Lag bunching: 1.5s silence then a burst of catch-up packets. Allowed.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 2, now, pos, 6.0f, 6.0f, 2.0, 100);
+        now += 1500;
+        Vec3 jump(pos.x + 9.0f, pos.y, pos.z);              // 1.5 s * 6 u/s
+        EXPECT(e.OnMove(2, now, pos, jump, 6.0f, false) == ALLOW);
+        EXPECT(e.Score(2, now) == 0);
+    }
+    // 3. Speed hack at 3x: blocked and scored, then kicked.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        int blocked = Walk(e, 3, now, pos, 18.0f, 6.0f, 20.0, 100);
+        EXPECT(blocked > 0);
+        EXPECT(e.ViolationCount(3, CHECK_SPEED) > 0);
+    }
+    // 4. Teleport hack: client claims a spot 500 units away.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 4, now, pos, 5.0f, 6.0f, 1.0, 100);
+        now += 100;
+        EXPECT(e.OnMove(4, now, pos, Vec3(500, 0, 500), 6.0f, false) != ALLOW);
+        EXPECT(e.ViolationCount(4, CHECK_TELEPORT) == 1);
+    }
+    // 5. Server-side teleport (GM summon, revival): baseline resets, no flag.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 5, now, pos, 5.0f, 6.0f, 1.0, 100);
+        Vec3 newServer(3000, 80, 3000);
+        now += 100;
+        EXPECT(e.OnMove(5, now, newServer, Vec3(3000.5f, 80, 3000), 6.0f, false) == ALLOW);
+        EXPECT(e.Score(5, now) == 0);
+    }
+    // 6. Flying uses the fly cap, so fast broom flight is fine.
+    {
+        unsigned now = 1000; Vec3 pos(0, 200, 0);
+        EXPECT(Walk(e, 6, now, pos, 40.0f, 6.0f, 10.0, 100, true) == 0);
+    }
+    // 7. Packet flood: 1000 packets in one second. Scored once per window.
+    {
+        unsigned now = 1000; int blocked = 0;
+        for (int i = 0; i < 1000; ++i) if (e.OnPacket(7, now, false, false) != ALLOW) ++blocked;
+        EXPECT(blocked == 800);
+        EXPECT(e.ViolationCount(7, CHECK_PACKET_FLOOD) == 1);
+        now += 1000;
+        EXPECT(e.OnPacket(7, now, false, false) == ALLOW);   // new window
+    }
+    // 8. Attack speed: 15 per second allowed, the 16th blocked.
+    {
+        unsigned now = 1000; int blocked = 0;
+        for (int i = 0; i < 16; ++i) if (e.OnPacket(8, now + i * 10, false, true) != ALLOW) ++blocked;
+        EXPECT(blocked == 1);
+    }
+    // 9. Attack range.
+    {
+        EXPECT(e.OnAttack(9, 1000, Vec3(0, 0, 0), Vec3(3, 0, 0), false) == ALLOW);
+        EXPECT(e.OnAttack(9, 1000, Vec3(0, 0, 0), Vec3(100, 0, 0), false) != ALLOW);
+        EXPECT(e.OnAttack(9, 1000, Vec3(0, 0, 0), Vec3(30, 0, 0), true) == ALLOW);
+        EXPECT(e.OnAttack(9, 1000, Vec3(0, 0, 0), Vec3(20, 0, 0), false, 10.0f) == ALLOW);  // big boss
+    }
+    // 10. Kick after repeated teleports; score decays for honest players.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        int kickedAt = 0;
+        for (int i = 1; i <= 6 && !kickedAt; ++i) { now += 1000; if (e.OnMove(10, now, pos, Vec3(900, 0, 900), 6.0f, false) == KICK) kickedAt = i; }
+        EXPECT(kickedAt == 5);                                // 5 x 25 minus decay
+        now += 1000;
+        EXPECT(e.OnMove(10, now, pos, Vec3(900, 0, 900), 6.0f, false) == BLOCK);   // kick is sent once
+        EXPECT(e.Score(10, now) >= 96);
+        EXPECT(e.Score(10, now + 200000) == 0);
+    }
+    // 11. Log-only mode never blocks.
+    {
+        Config lc; lc.mode = MODE_LOG; e.SetConfig(lc);
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        EXPECT(e.OnMove(11, now, pos, Vec3(1, 0, 0), 6.0f, false) == ALLOW);
+        EXPECT(e.OnMove(11, now + 100, pos, Vec3(900, 0, 900), 6.0f, false) == ALLOW);
+        EXPECT(e.ViolationCount(11, CHECK_TELEPORT) == 1);
+        e.SetConfig(c);
+    }
+    // 12. GetTickCount wraparound.
+    {
+        unsigned now = 0xFFFFFF00u; Vec3 pos(0, 0, 0);
+        EXPECT(Walk(e, 12, now, pos, 6.0f, 6.0f, 2.0, 100) == 0);
+    }
+    // 13. NaN position is rejected.
+    {
+        float nan = std::sqrt(-1.0f);
+        EXPECT(e.OnMove(13, 1000, Vec3(0, 0, 0), Vec3(nan, 0, 0), 6.0f, false) != ALLOW);
+    }
+    e.Remove(1);
+    EXPECT(e.Score(1, 5000) == 0);
+
+    std::printf("%d passed, %d failed, %d reports\n", g_pass, g_fail, g_reports);
+    return g_fail ? 1 : 0;
+}
