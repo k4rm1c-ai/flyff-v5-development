@@ -213,10 +213,10 @@ public:
     bool SimulateDeviceLoss() override { return false; }
 
 private:
-    enum Kind { kQuads, kTriangles, kLines };
+    enum PrimKind { kQuads, kTriangles, kLines };
     struct Texture { IDirect3DTexture9* texture = nullptr; UINT width = 0, height = 0; uint32_t generation = 0; bool alive = false;
                      TextureFormat format = TextureFormat::BGRA8; };
-    struct Pending { IDirect3DTexture9* texture; Material2D material; Kind kind; };
+    struct Pending { IDirect3DTexture9* texture; Material2D material; PrimKind kind; };
 
     static bool IsBC(TextureFormat f) { return f == TextureFormat::BC1 || f == TextureFormat::BC2 || f == TextureFormat::BC3; }
     static UINT RowBytes(TextureFormat f, UINT w)
@@ -329,7 +329,7 @@ private:
 
     static TLVertex Convert(const Vertex2D& v) { return TLVertex{ v.x, v.y, 0.0f, 1.0f, v.color, v.u, v.v }; }
 
-    void Submit(TextureHandle t, const Material2D& m, Kind kind, const Vertex2D* v, uint32_t count)
+    void Submit(TextureHandle t, const Material2D& m, PrimKind kind, const Vertex2D* v, uint32_t count)
     {
         if (!inFrame_ || !v || !count) return;
         IDirect3DTexture9* tex = white_;

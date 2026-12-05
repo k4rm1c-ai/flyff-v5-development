@@ -486,11 +486,11 @@ private:
     };
     struct Deferred { UINT64 fence; ComPtr<ID3D12Resource> resource; int descriptor; HeapBlock block; };
     struct SetupAllocator { ComPtr<ID3D12CommandAllocator> allocator; UINT64 fence; };
-    enum Kind { kQuads, kTriangles, kLines };
+    enum PrimKind { kQuads, kTriangles, kLines };
     struct Batch {
         UINT descriptor = UINT_MAX;
         Material2D material;
-        Kind kind = kQuads;
+        PrimKind kind = kQuads;
     };
 
     // ---- error handling -------------------------------------------------
@@ -1116,7 +1116,7 @@ private:
         cpuVertices_.clear();
     }
 
-    void Submit(TextureHandle t, const Material2D& m, Kind kind, const Vertex2D* v, uint32_t count, uint32_t per)
+    void Submit(TextureHandle t, const Material2D& m, PrimKind kind, const Vertex2D* v, uint32_t count, uint32_t per)
     {
         if (!inFrame_ || !v || !count || (UINT)m.blend >= (UINT)BlendMode::Count) return;
         UINT descriptor = 0;
