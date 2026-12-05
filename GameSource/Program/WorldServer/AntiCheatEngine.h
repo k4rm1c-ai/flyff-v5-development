@@ -37,6 +37,8 @@ namespace FlyffAntiCheat
         CHECK_PACKET_FLOOD,
         CHECK_ATTACK_RATE,
         CHECK_ATTACK_RANGE,
+        CHECK_HEARTBEAT,        // session heartbeat missing, late, forged or replayed
+        CHECK_INTEGRITY,        // client report: unknown exe/data, clock drift, debugger, foreign modules
         CHECK_COUNT
     };
 
@@ -49,6 +51,8 @@ namespace FlyffAntiCheat
         case CHECK_PACKET_FLOOD: return "PacketFlood";
         case CHECK_ATTACK_RATE:  return "AttackSpeed";
         case CHECK_ATTACK_RANGE: return "AttackRange";
+        case CHECK_HEARTBEAT:    return "Heartbeat";
+        case CHECK_INTEGRITY:    return "Integrity";
         default:                 return "Unknown";
         }
     }
@@ -126,6 +130,8 @@ namespace FlyffAntiCheat
             weight[CHECK_PACKET_FLOOD] = 10;
             weight[CHECK_ATTACK_RATE] = 10;
             weight[CHECK_ATTACK_RANGE] = 10;
+            weight[CHECK_HEARTBEAT] = 10;
+            weight[CHECK_INTEGRITY] = 15;
             kickScore = 100;
             decayPerSec = 1.0f;
             logCooldownMs = 2000;
@@ -328,6 +334,16 @@ namespace FlyffAntiCheat
             Accept(p, now, pos, speed);
             p.worldKey = worldKey;
             if (grace) StartGrace(p, now); else p.grace = false;
+        }
+
+        // A finding from outside the movement/packet checks (heartbeat, integrity
+        // report). Scored and logged like any other violation.
+        Verdict Report(unsigned long id, unsigned now, Check c, const std::string& detail)
+        {
+            std::lock_guard<std::mutex> g(m_lock);
+            if (m_cfg.mode == MODE_OFF || c < 0 || c >= CHECK_COUNT) return ALLOW;
+            PlayerState& p = State(id, now);
+            return Flag(id, p, now, c, detail, true);
         }
 
         void Remove(unsigned long id, unsigned now = 0)
