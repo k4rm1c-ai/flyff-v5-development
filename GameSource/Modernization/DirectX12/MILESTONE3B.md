@@ -75,5 +75,13 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone3b
 
 - Windowed only.
 - Each 3D preview costs one small copy per frame (`panel_ms` in the log).
-- `DrawIndexedPrimitive` with pre-transformed vertices from a buffer is not routed. None was found in the UI code; if one appears, it's logged.
-- Screenshots (`CaptureBitmap`) are not migrated.
+- An indexed pre-transformed draw from a write-only `D3DPOOL_DEFAULT` index buffer can't be read and goes to a panel. None exist in the UI code.
+- Screenshots need the one-line `SaveBitmap` hook (proposed, not applied); the bridge side is `RequestCapture`.
+
+## Routing gaps closed (see MILESTONE3B-AUDIT.md)
+
+- **State blocks** created through the wrapper close an open panel before `Capture`/`Apply`. This fixes CD3DFont text drawn over a 3D preview.
+- **`GetRenderState` during a panel** returns the game's blend values, not the coverage blend.
+- **Panel fallback:** a pre-transformed draw the bridge can't reproduce is drawn on D3D9 inside a panel instead of being lost. This covers point lists, the stencil test (shadow mask), cube/volume textures, a textured second stage, unreadable buffers and unusual declarations.
+- **Now routed:** indexed draws from readable buffers, indexed strips and fans from user memory, and POSITIONT vertex declarations in FVF order.
+- **Screenshots:** `RequestCapture(bmpPath)` reads back the next DirectX 12 frame (panels and world included) and writes a 24-bit BMP. `CaptureFrame()` returns the pixels.
