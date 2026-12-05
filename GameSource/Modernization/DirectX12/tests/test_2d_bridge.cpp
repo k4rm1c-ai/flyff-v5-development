@@ -434,6 +434,47 @@ void TestWorldComposite()
     g_note = t;
 }
 
+// Cost of the per-frame composite at the client's default 1024x768 (readback + upload + draw).
+void TestCompositeCost1024()
+{
+    const UINT w = 1024, h = 768;
+    RECT rc = { 0, 0, (LONG)w, (LONG)h }; AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
+    HWND h9 = CreateWindowW(L"Flyff2DBridgeTest", L"cost9", WS_OVERLAPPEDWINDOW, 0, 0, rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    HWND h12 = CreateWindowW(L"Flyff2DBridgeTest", L"cost12", WS_OVERLAPPEDWINDOW, 0, 0, rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    D3DPRESENT_PARAMETERS pp = {};
+    pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+    pp.BackBufferWidth = w; pp.BackBufferHeight = h; pp.hDeviceWindow = h9; pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+    IDirect3DDevice9* dev = nullptr;
+    g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, h9, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE, &pp, &dev);
+    CreateOptions o; o.window = h12; o.width = w; o.height = h; o.syncInterval = 0;
+    std::unique_ptr<IRenderDevice> d12 = CreateDevice(Backend::D3D12, o);
+    CHECK(dev && d12, "1024x768 devices");
+    if (dev && d12) {
+        Render2DBridge::Attach(d12.get());
+        const int frames = 120;
+        double total = 0, worst = 0;
+        for (int i = 0; i < frames; ++i) {
+            Render2DBridge::BeginFrame(0xFF000000);
+            Render2DBridge::BeginD3D9Section();
+            dev->Clear(0, nullptr, D3DCLEAR_TARGET, 0xFF000000 | (DWORD)(i * 2), 1, 0);
+            dev->BeginScene();
+            Render2DBridge::EndD3D9Section(dev);
+            Render2DBridge::EndFrame();
+            dev->EndScene(); dev->Present(nullptr, nullptr, nullptr, nullptr);
+            const double ms = Render2DBridge::GetComposeStats().lastMs;
+            if (i >= 10) { total += ms; worst = std::max(worst, ms); }
+        }
+        const double avg = total / (frames - 10);
+        char t[128]; std::snprintf(t, sizeof(t), "1024x768: %.2f ms average, %.2f ms worst per frame (%d frames)", avg, worst, frames - 10);
+        g_note = t;
+        CHECK(avg > 0, "composite ran");
+        Render2DBridge::Attach(g_d12.get());
+    }
+    d12.reset();
+    if (dev) dev->Release();
+    DestroyWindow(h9); DestroyWindow(h12);
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -460,6 +501,7 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.eviction", TestEviction);
     Run("bridge.renderer_selection", TestSelection);
     Run("bridge.world_composite", TestWorldComposite);
+    Run("bridge.composite_cost_1024", TestCompositeCost1024);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;
