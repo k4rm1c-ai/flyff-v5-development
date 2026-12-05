@@ -1,0 +1,142 @@
+diff --git a/Neuz/Neuz.Inventory88QA.vcxproj b/Neuz/Neuz.Inventory88QA.vcxproj
+index fb550e2..89af0fb 100644
+--- a/Neuz/Neuz.Inventory88QA.vcxproj
++++ b/Neuz/Neuz.Inventory88QA.vcxproj
+@@ -1650,6 +1650,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\D3D9Interop.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+diff --git a/Neuz/Neuz.ResizeQA.vcxproj b/Neuz/Neuz.ResizeQA.vcxproj
+index 7df5486..653586d 100644
+--- a/Neuz/Neuz.ResizeQA.vcxproj
++++ b/Neuz/Neuz.ResizeQA.vcxproj
+@@ -1650,6 +1650,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\D3D9Interop.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+diff --git a/Neuz/Neuz.vcxproj b/Neuz/Neuz.vcxproj
+index 77316a1..683e6c3 100644
+--- a/Neuz/Neuz.vcxproj
++++ b/Neuz/Neuz.vcxproj
+@@ -1650,6 +1650,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\D3D9Interop.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+diff --git a/_DirectX/d3dapp.cpp b/_DirectX/d3dapp.cpp
+index 415db8b..7406a97 100644
+--- a/_DirectX/d3dapp.cpp
++++ b/_DirectX/d3dapp.cpp
+@@ -889,7 +889,7 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
+     AdjustWindowForChange();
+ #ifdef __CLIENT
+     // Opt-in DirectX 12 UI preview (windowed only). Any failure keeps plain Direct3D 9.
+-    if( m_bWindowed && !Render2DBridge::Active() && Render2DBridge::RequestedD3D12( GetCommandLineA() ) )
++    if( m_bWindowed && !Render2DBridge::Running() && Render2DBridge::RequestedD3D12( GetCommandLineA() ) )
+     {
+         RECT rc; ::GetClientRect( m_hWnd, &rc );
+         const char* pszError = NULL;
+@@ -902,6 +902,9 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
+         else
+             OutputDebugStringA( pszError ? pszError : "DirectX 12 unavailable; using Direct3D 9\n" );
+     }
++    // Opt-in frame-time log (both renderers): "-perflog" or PerfLog=1 in neuz.ini -> Render2D.log
++    if( !Render2DBridge::PerfLogEnabled() && Render2DBridge::RequestedPerfLog( GetCommandLineA() ) )
++        Render2DBridge::EnablePerfLog( "Render2D.log", Render2DBridge::Running() ? "d3d12" : "d3d9" );
+ #endif
+ 
+     // Set up the presentation parameters
+@@ -924,6 +927,10 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
+         behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
+     else
+         behaviorFlags = 0; // TODO: throw exception
++#ifdef __CLIENT
++    if( s_hWndD3D9Hidden )
++        behaviorFlags &= ~D3DCREATE_PUREDEVICE;   // DirectX 12 mode reads device state (Render2DBridge::WrapDevice)
++#endif
+ 
+ 
+ #ifdef __XUZHU
+@@ -945,6 +952,10 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
+ 	
+     if( SUCCEEDED(hr) )
+     {
++#ifdef __CLIENT
++        if( s_hWndD3D9Hidden )
++            m_pd3dDevice = Render2DBridge::WrapDevice( m_pd3dDevice );   // routes direct 2D draws and 3D previews
++#endif
+         // When moving from fullscreen to windowed mode, it is important to
+         // adjust the window size after recreating the device rather than
+         // beforehand to ensure that you get the window size you want.  For
+@@ -1122,7 +1133,14 @@ void CD3DApplication::BuildPresentParamsFromSettings()
+     m_d3dpp.EnableAutoDepthStencil = m_d3dEnumeration.AppUsesDepthBuffer;
+     m_d3dpp.hDeviceWindow          = m_hWnd;
+ #ifdef __CLIENT
+-    if( s_hWndD3D9Hidden ) m_d3dpp.hDeviceWindow = s_hWndD3D9Hidden;
++    if( s_hWndD3D9Hidden )
++    {
++        m_d3dpp.hDeviceWindow = s_hWndD3D9Hidden;
++        // An alpha channel lets 3D previews carry transparency into DirectX 12.
++        if( m_pD3D && SUCCEEDED( m_pD3D->CheckDeviceType( m_d3dSettings.AdapterOrdinal(), D3DDEVTYPE_HAL,
++                                                          D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8, TRUE ) ) )
++            m_d3dpp.BackBufferFormat = D3DFMT_A8R8G8B8;
++    }
+ #endif
+ #ifdef __BEAST // BMP 출력을 위해서 백버퍼를 얻기 위해서 이 기능을 셋.
+ 	m_d3dpp.Flags     = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+@@ -1290,7 +1308,7 @@ HRESULT CD3DApplication::ToggleFullscreen()
+ #endif // not xAltTab
+ #endif
+ #ifdef __CLIENT
+-    if( Render2DBridge::Active() )
++    if( Render2DBridge::Running() )
+         return S_OK;   // DirectX 12 UI preview is windowed only
+ #endif
+     HRESULT hr;
+@@ -1711,7 +1729,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
+ 	
+ //#ifdef __CLIENT //!defined(__BEAST) && !defined(__DAISY) && !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
+ #ifdef __CLIENT
+-	if( Render2DBridge::Active() )
++	if( Render2DBridge::Running() )
+ 	{
+ 		// DirectX 12 UI preview: D3D9 still renders the frame offscreen; 2D draws go to DirectX 12, which presents.
+ 		if( Render2DBridge::NeedsRecovery() && !Render2DBridge::Recover() )
+@@ -1720,6 +1738,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
+ 		{
+ 			hr = Render();
+ 			Render2DBridge::EndFrame();
++			Render2DBridge::PerfFrame();
+ 			if( FAILED( hr ) )
+ 				return hr;
+ 			UpdateStats();
+@@ -1745,6 +1764,9 @@ HRESULT CD3DApplication::Render3DEnvironment()
+ 		CHECK1();
+ 		hr = m_pd3dDevice->Present( NULL, NULL, NULL, NULL );
+ 		CHECK2( "Present" );
++#ifdef __CLIENT
++		Render2DBridge::PerfFrame();   // no-op unless -perflog
++#endif
+ 		if( D3DERR_DEVICELOST == hr )
+ 		{
+ 			ADDERRORMSG( "CD3DApplication::Render3DEnvironment()에 Present리턴값 : D3DERR_DEVICELOST" );
