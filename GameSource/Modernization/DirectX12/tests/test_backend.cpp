@@ -491,14 +491,6 @@ void TestParity()
     auto b = Frame(*d12, 0xFF101820, DrawParityScene, &s12);
     CHECK(!a.empty() && a.size() == b.size(), "captures");
     if (a.empty() || a.size() != b.size()) { DestroyWindow(h9); DestroyWindow(h12); return; }
-    int maxDiff = 0, over1 = 0, over3 = 0;
-    for (size_t i = 0; i < a.size(); ++i) {
-        int m = 0;
-        for (int sft = 0; sft <= 16; sft += 8) m = std::max(m, std::abs(Channel(a[i], sft) - Channel(b[i], sft)));
-        maxDiff = std::max(maxDiff, m);
-        if (m > 1) ++over1;
-        if (m > 3) ++over3;
-    }
     // The integer-coordinate quad (x,y 150..210) stretches a 16-texel texture
     // over 60 pixels, so at offsets 0, 15, 30 and 45 the point-sample position
     // lands exactly on a texel edge. Drivers round such ties differently
@@ -508,11 +500,10 @@ void TestParity()
         if (x < 150 || x >= 210 || y < 10 || y >= 70) return false;
         return (x - 150) % 15 == 0 || (y - 10) % 15 == 0;
     };
-    int maxDiff = 0, tieDiffs = 0, otherDiffs = 0, otherMax = 0;
+    int tieDiffs = 0, otherDiffs = 0, otherMax = 0;
     for (size_t i = 0; i < a.size(); ++i) {
         int m = 0;
         for (int sft = 0; sft <= 16; sft += 8) m = std::max(m, std::abs(Channel(a[i], sft) - Channel(b[i], sft)));
-        maxDiff = std::max(maxDiff, m);
         if (m <= 1) continue;
         if (onTieLine(i % W, i / W)) { ++tieDiffs; continue; }
         ++otherDiffs; otherMax = std::max(otherMax, m);
