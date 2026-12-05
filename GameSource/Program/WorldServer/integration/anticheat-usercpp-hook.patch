@@ -1,0 +1,22 @@
+diff --git a/WorldServer/User.cpp b/WorldServer/User.cpp
+index 828289f..ebc3227 100644
+--- a/WorldServer/User.cpp
++++ b/WorldServer/User.cpp
+@@ -13,6 +13,7 @@
+ #include "User.h"
+ #include "PetAibatt122.h"
+ #include "RequestValidation.h"
++#include "AntiCheat.h"
+ #include "defineSkill.h"
+ #include "DPDatabaseClient.h"
+ #include "dpcoreclient.h"
+@@ -3594,6 +3595,9 @@ void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
+ 
+ void CUserMng::AddSetPos( CCtrl* pCtrl, D3DXVECTOR3 & vPos )
+ {
++	// Server-authorized position (summon, teleport, Blink, revival, corrections): new anti-cheat baseline.
++	if( pCtrl && pCtrl->GetType() == OT_MOVER && ( (CMover*)pCtrl )->IsPlayer() )
++		AntiCheat_OnServerMove( (CUser*)pCtrl, vPos );
+ 	CAr ar;
+ 
+ 	ar << GETID( pCtrl ) << SNAPSHOTTYPE_SETPOS;

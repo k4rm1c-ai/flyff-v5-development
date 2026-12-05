@@ -128,6 +128,122 @@ int main()
         float nan = std::sqrt(-1.0f);
         EXPECT(e.OnMove(13, 1000, Vec3(0, 0, 0), Vec3(nan, 0, 0), 6.0f, false) != ALLOW);
     }
+    // ---- Server-authorized movement (review of the 2026-12-05 Watch-mode log) ----
+    // 14. The logged case: an idle player summoned 45 units (below TeleportDistance)
+    //     with the AddSetPos hook. A stale in-flight packet from the old spot is
+    //     dropped, the new spot is accepted, nothing is scored.
+    {
+        unsigned now = 1000; Vec3 pos(100, 50, 100);
+        Walk(e, 14, now, pos, 5.0f, 9.0f, 1.0, 100);
+        now += 3000;                                            // idle: full allowance (24 units at 9 u/s)
+        Vec3 summoned(pos.x + 45.0f, pos.y + 5.0f, pos.z);
+        e.ServerMoved(14, now, summoned, 0);
+        now += 50;
+        EXPECT(e.OnMove(14, now, summoned, pos, 9.0f, false) == DROP);           // sent before the summon
+        now += 100;
+        EXPECT(e.OnMove(14, now, summoned, summoned, 9.0f, false) == ALLOW);
+        Vec3 p2 = summoned;
+        EXPECT(Walk(e, 14, now, p2, 6.0f, 9.0f, 3.0, 100) == 0);
+        EXPECT(e.ViolationCount(14, CHECK_SPEED) == 0 && e.Score(14, now) == 0);
+    }
+    // 15. Same summon on a path without the hook: flagged once, then the baseline
+    //     follows the server position, so the player is not flagged on every packet
+    //     (the old engine kept the pre-summon baseline: 8 -> 20 in three seconds).
+    {
+        unsigned now = 1000; Vec3 pos(100, 50, 100);
+        Walk(e, 15, now, pos, 5.0f, 9.0f, 1.0, 100);
+        now += 3000;
+        Vec3 summoned(pos.x + 45.0f, pos.y + 5.0f, pos.z);
+        now += 100;
+        EXPECT(e.OnMove(15, now, summoned, summoned, 9.0f, false) == BLOCK);
+        Vec3 p2 = summoned;
+        EXPECT(Walk(e, 15, now, p2, 6.0f, 9.0f, 3.0, 100) == 0);
+        EXPECT(e.ViolationCount(15, CHECK_SPEED) == 1);
+    }
+    // 16. Long GM teleport (> TeleportDistance): stale packets near the old spot are
+    //     dropped instead of scoring Teleport (25 points each).
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 16, now, pos, 5.0f, 6.0f, 1.0, 100);
+        Vec3 far(2000, 40, 2000);
+        e.ServerMoved(16, now, far, 0);
+        for (int i = 0; i < 3; ++i) { now += 60; EXPECT(e.OnMove(16, now, far, Vec3(pos.x + 0.3f * i, 0, 0), 6.0f, false) == DROP); }
+        now += 100;
+        EXPECT(e.OnMove(16, now, far, Vec3(2000.5f, 40, 2000), 6.0f, false) == ALLOW);
+        EXPECT(e.ViolationCount(16, CHECK_TELEPORT) == 0 && e.Score(16, now) == 0);
+    }
+    // 17. Map change: world key changes, stale old-map packets dropped, no hook needed.
+    {
+        unsigned now = 1000; Vec3 pos(500, 0, 500);
+        for (int i = 0; i < 10; ++i) { now += 100; Vec3 n(pos.x + 0.5f, 0, pos.z); if (e.OnMove(17, now, pos, n, 6.0f, false, 1) == ALLOW) pos = n; }
+        Vec3 town(6968, 100, 3328);
+        now += 80;
+        EXPECT(e.OnMove(17, now, town, Vec3(pos.x + 0.5f, 0, pos.z), 6.0f, false, 2) == DROP);
+        now += 100;
+        EXPECT(e.OnMove(17, now, town, Vec3(6968.4f, 100, 3328), 6.0f, false, 2) == ALLOW);
+        EXPECT(e.Score(17, now) == 0);
+    }
+    // 18. Grace cannot be abused: during it, a far position is dropped (never applied
+    //     in block modes) and the same claim after grace is flagged. Speed hacking
+    //     right after a summon is still caught. Anti-cheat snap-backs open no grace.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 18, now, pos, 5.0f, 6.0f, 1.0, 100);
+        Vec3 summoned(40, 0, 0);
+        e.ServerMoved(18, now, summoned, 0);
+        now += 100;
+        EXPECT(e.OnMove(18, now, summoned, Vec3(300, 0, 0), 6.0f, false) == DROP);
+        now += 2500;                                             // grace over
+        EXPECT(e.OnMove(18, now, summoned, Vec3(300, 0, 0), 6.0f, false) == BLOCK);
+        Vec3 p2 = summoned;
+        EXPECT(Walk(e, 18, now, p2, 30.0f, 6.0f, 3.0, 100) > 0);  // 5x speed after the summon
+        e.ServerMoved(18, now, p2, 0, false);                    // snap-back: no grace
+        now += 100;
+        EXPECT(e.OnMove(18, now, p2, Vec3(p2.x + 200, 0, 0), 6.0f, false) != DROP);
+    }
+    // 19. Landing from flight: the last segment was flown at fly speed and is judged
+    //     at that speed, not at walking speed.
+    {
+        unsigned now = 1000; Vec3 pos(0, 200, 0);
+        EXPECT(Walk(e, 19, now, pos, 40.0f, 6.0f, 2.0, 100, true) == 0);
+        now += 1000;
+        Vec3 landed(pos.x + 40.0f, pos.y - 20.0f, pos.z);       // 1 s of flight, now on the ground
+        EXPECT(e.OnMove(19, now, pos, landed, 6.0f, false) == ALLOW);
+    }
+    // 20. A speed buff expiring mid-run: the interval is judged at the buffed speed.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        EXPECT(Walk(e, 20, now, pos, 12.0f, 12.0f, 3.0, 100) == 0);
+        now += 1500;
+        EXPECT(e.OnMove(20, now, pos, Vec3(pos.x + 18.0f, 0, 0), 6.0f, false) == ALLOW);
+    }
+    // 21. Reconnecting does not clear a suspicion score.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        for (int i = 0; i < 2; ++i) { now += 1000; e.OnMove(21, now, pos, Vec3(900, 0, 900), 6.0f, false); }
+        const int before = e.Score(21, now);
+        EXPECT(before >= 45);
+        e.Remove(21, now);
+        now += 10000;
+        e.OnPacket(21, now, false, false);
+        const int after = e.Score(21, now);
+        EXPECT(after >= before - 11 && after <= before - 9);
+    }
+    // 22. Watch mode with the server applying every allowed position (as the
+    //     WorldServer does): summon, stale packets, catch-up. Nothing is scored.
+    {
+        Config lc; lc.mode = MODE_LOG; e.SetConfig(lc);
+        unsigned now = 1000; Vec3 server(100, 50, 100);
+        for (int i = 0; i < 10; ++i) { now += 100; Vec3 n(server.x + 0.5f, 50, 100); if (e.OnMove(22, now, server, n, 9.0f, false) == ALLOW) server = n; }
+        Vec3 old = server; Vec3 summoned(server.x + 45, 55, 100);
+        server = summoned; e.ServerMoved(22, now, summoned, 0);
+        now += 40;  if (e.OnMove(22, now, server, old, 9.0f, false) != BLOCK) server = old;         // stale: Watch lets it through
+        now += 60;  if (e.OnMove(22, now, server, summoned, 9.0f, false) != BLOCK) server = summoned;
+        for (int i = 0; i < 20; ++i) { now += 100; Vec3 n(server.x + 0.6f, 55, 100); if (e.OnMove(22, now, server, n, 9.0f, false) != BLOCK) server = n; }
+        EXPECT(e.ViolationCount(22, CHECK_SPEED) == 0 && e.ViolationCount(22, CHECK_TELEPORT) == 0);
+        e.SetConfig(c);
+    }
+
     e.Remove(1);
     EXPECT(e.Score(1, 5000) == 0);
 

@@ -25,7 +25,10 @@ namespace FlyffAntiCheat
     // 3 = log + block + kick when the suspicion score reaches KickScore.
     enum Mode { MODE_OFF = 0, MODE_LOG = 1, MODE_BLOCK = 2, MODE_KICK = 3 };
 
-    enum Verdict { ALLOW = 0, BLOCK = 1, KICK = 2 };
+    // DROP: a stale position that arrived after a server-side move. Never scored or
+    // logged; block modes discard it (the server already sent the new position),
+    // Watch mode lets it through unchanged.
+    enum Verdict { ALLOW = 0, BLOCK = 1, KICK = 2, DROP = 3 };
 
     enum Check
     {
@@ -83,6 +86,8 @@ namespace FlyffAntiCheat
         float    burstDistance;          // flat extra allowance on top of the bank
         float    teleportDistance;       // a single jump this far from the server position is a teleport
         float    verticalSlack;          // extra y allowance (falling, slopes, stairs)
+        unsigned serverMoveGraceMs;      // after a server move, positions far from it are stale for this long
+        unsigned rememberScoreMs;        // a player who leaves and rejoins within this keeps their (decayed) score
         // Packets.
         unsigned windowMs;               // rate-limit window length
         unsigned maxPacketsPerWindow;    // all packet types together
@@ -108,6 +113,8 @@ namespace FlyffAntiCheat
             burstDistance = 6.0f;
             teleportDistance = 60.0f;
             verticalSlack = 30.0f;
+            serverMoveGraceMs = 2000;
+            rememberScoreMs = 600000;
             windowMs = 1000;
             maxPacketsPerWindow = 200;
             maxMovePacketsPerWindow = 60;
@@ -138,9 +145,13 @@ namespace FlyffAntiCheat
     struct PlayerState
     {
         bool     hasMove;
-        Vec3     lastPos;          // last accepted client position
+        Vec3     lastPos;          // last accepted position (client, or server after a server move)
         unsigned lastMoveTick;
         double   budget;           // banked movement allowance (units)
+        unsigned long worldKey;    // world the baseline belongs to
+        double   lastSpeed;        // allowed speed at the previous check (fly/dismount, buff expiry)
+        bool     grace;            // a server move happened; stale client positions are dropped
+        unsigned graceUntil;
 
         unsigned windowStart;
         unsigned packets, movePackets, attacks;
@@ -154,7 +165,8 @@ namespace FlyffAntiCheat
         unsigned violations[CHECK_COUNT];
         bool     kicked;
 
-        PlayerState() : hasMove(false), lastMoveTick(0), budget(0), windowStart(0),
+        PlayerState() : hasMove(false), lastMoveTick(0), budget(0), worldKey(0), lastSpeed(0),
+            grace(false), graceUntil(0), windowStart(0),
             packets(0), movePackets(0), attacks(0), score(0), lastDecayTick(0), kicked(false)
         {
             for (int i = 0; i < CHECK_COUNT; ++i)
@@ -206,8 +218,9 @@ namespace FlyffAntiCheat
         //   serverPos       where the server currently has the player
         //   clientPos       where the client says it is
         //   maxSpeedPerSec  server-computed movement speed (units/second)
+        //   worldKey        the player's current world; a change restarts tracking
         Verdict OnMove(unsigned long id, unsigned now, const Vec3& serverPos, const Vec3& clientPos,
-                       float maxSpeedPerSec, bool flying)
+                       float maxSpeedPerSec, bool flying, unsigned long worldKey = 0)
         {
             std::lock_guard<std::mutex> g(m_lock);
             if (m_cfg.mode == MODE_OFF) return ALLOW;
@@ -216,12 +229,31 @@ namespace FlyffAntiCheat
                 return Flag(id, p, now, CHECK_TELEPORT, "non-finite position", true);
 
             const double speed = AllowedSpeed(maxSpeedPerSec, flying);
+            // Over the elapsed interval the player may have been faster than now
+            // (landing from flight, a speed buff that just expired).
+            const double accrue = speed > p.lastSpeed ? speed : p.lastSpeed;
+            p.lastSpeed = speed;
 
-            // First move, or the server itself relocated the player (teleport,
-            // summon, revival, map change): restart tracking from the server's
-            // position. Never from the client's claim.
-            if (!p.hasMove || Dist3D(serverPos, p.lastPos) > m_cfg.teleportDistance)
+            // First move, a world change, or the server relocated the player without
+            // telling us (a jump in the server's own position): restart tracking from
+            // the server's position. Never from the client's claim.
+            if (!p.hasMove || worldKey != p.worldKey || Dist3D(serverPos, p.lastPos) > m_cfg.teleportDistance)
+            {
+                const bool relocated = p.hasMove;
                 Accept(p, now, serverPos, speed);
+                p.worldKey = worldKey;
+                if (relocated) StartGrace(p, now);
+            }
+
+            // Shortly after a server move, positions the client sent before it heard
+            // about the move are still in flight. Drop those without scoring. The
+            // first position near the new spot ends the grace period early.
+            if (p.grace)
+            {
+                if ((int)(now - p.graceUntil) >= 0) p.grace = false;
+                else if (Dist3D(serverPos, clientPos) <= Cap(speed) && Dist2D(p.lastPos, clientPos) <= Cap(speed)) p.grace = false;
+                else return DROP;
+            }
 
             const double fromServer = Dist3D(serverPos, clientPos);
             if (fromServer > m_cfg.teleportDistance)
@@ -230,15 +262,21 @@ namespace FlyffAntiCheat
                         serverPos.x, serverPos.y, serverPos.z, clientPos.x, clientPos.y, clientPos.z), true);
 
             const double dt = (double)(unsigned)(now - p.lastMoveTick) / 1000.0;
-            const double cap = speed * m_cfg.burstSeconds + m_cfg.burstDistance;
-            double budget = p.budget + speed * dt;
+            const double cap = Cap(accrue);
+            double budget = p.budget + accrue * dt;
             if (budget > cap) budget = cap;
 
             const double moved = Dist2D(p.lastPos, clientPos);
             const double rise = std::fabs((double)clientPos.y - p.lastPos.y);
             if (moved > budget || rise > budget + m_cfg.verticalSlack)
             {
-                p.budget = budget;          // keep the bank; do not move the baseline
+                // Measure the next position from where the server has the player, not
+                // from the old baseline: otherwise one missed relocation flags every
+                // packet that follows (and Block mode would pin the player in place).
+                // A real speed hacker gains nothing: in block modes the server position
+                // is the snapped-back one.
+                p.budget = budget;
+                p.lastPos = serverPos;
                 p.lastMoveTick = now;
                 return Flag(id, p, now, CHECK_SPEED,
                     Fmt("moved %.1f (rise %.1f) allowed %.1f at %.1f u/s%s", moved, rise, budget, speed, flying ? " flying" : ""), true);
@@ -273,10 +311,35 @@ namespace FlyffAntiCheat
             if (it != m_players.end()) it->second.hasMove = false;
         }
 
-        void Remove(unsigned long id)
+        // The server placed the player at `pos` (summon, teleport, Blink, revival,
+        // position correction). That position becomes the baseline. With `grace`,
+        // client positions far from it are treated as stale for serverMoveGraceMs.
+        // Only server code calls this; nothing a client sends can open a grace period.
+        void ServerMoved(unsigned long id, unsigned now, const Vec3& pos, unsigned long worldKey, bool grace = true)
         {
             std::lock_guard<std::mutex> g(m_lock);
-            m_players.erase(id);
+            if (m_cfg.mode == MODE_OFF || !Finite(pos)) return;
+            PlayerState& p = State(id, now);
+            const double speed = p.lastSpeed > m_cfg.minSpeedPerSec ? p.lastSpeed : m_cfg.minSpeedPerSec;
+            Accept(p, now, pos, speed);
+            p.worldKey = worldKey;
+            if (grace) StartGrace(p, now); else p.grace = false;
+        }
+
+        void Remove(unsigned long id, unsigned now = 0)
+        {
+            std::lock_guard<std::mutex> g(m_lock);
+            std::map<unsigned long, PlayerState>::iterator it = m_players.find(id);
+            if (it == m_players.end()) return;
+            const unsigned t = now ? now : it->second.lastDecayTick;
+            for (std::map<unsigned long, Left>::iterator l = m_left.begin(); l != m_left.end(); )
+                if ((unsigned)(t - l->second.tick) >= m_cfg.rememberScoreMs) l = m_left.erase(l); else ++l;
+            Decay(it->second, t);
+            if (it->second.score >= 1.0 && m_cfg.rememberScoreMs) {
+                Left l; l.score = it->second.score; l.tick = now ? now : it->second.lastDecayTick;
+                m_left[id] = l;        // reconnecting does not clear a suspicion score
+            }
+            m_players.erase(it);
         }
 
         int Score(unsigned long id, unsigned now)
@@ -316,6 +379,15 @@ namespace FlyffAntiCheat
             return s;
         }
 
+        double Cap(double speed) const { return speed * m_cfg.burstSeconds + m_cfg.burstDistance; }
+
+        void StartGrace(PlayerState& p, unsigned now)
+        {
+            if (!m_cfg.serverMoveGraceMs) return;
+            p.grace = true;
+            p.graceUntil = now + m_cfg.serverMoveGraceMs;
+        }
+
         void Accept(PlayerState& p, unsigned now, const Vec3& pos, double speed)
         {
             p.hasMove = true;
@@ -331,6 +403,15 @@ namespace FlyffAntiCheat
             PlayerState& p = m_players[id];
             p.windowStart = now;
             p.lastDecayTick = now;
+            std::map<unsigned long, Left>::iterator l = m_left.find(id);
+            if (l != m_left.end()) {
+                const unsigned away = (unsigned)(now - l->second.tick);
+                if (away < m_cfg.rememberScoreMs) {
+                    p.score = l->second.score - (double)away / 1000.0 * m_cfg.decayPerSec;
+                    if (p.score < 0) p.score = 0;
+                }
+                m_left.erase(l);
+            }
             return p;
         }
 
@@ -388,6 +469,8 @@ namespace FlyffAntiCheat
         std::mutex m_lock;
         Config m_cfg;
         std::map<unsigned long, PlayerState> m_players;
+        struct Left { double score; unsigned tick; };
+        std::map<unsigned long, Left> m_left;      // recently disconnected players with a score
         ReportFn m_report;
         void* m_ctx;
     };

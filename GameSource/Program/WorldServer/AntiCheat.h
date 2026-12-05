@@ -24,6 +24,11 @@ BOOL AntiCheat_CheckMove( CUser* pUser, const D3DXVECTOR3& vClient );
 // An attack request. FALSE = rejected (out of range); ignore the attack.
 BOOL AntiCheat_CheckAttack( CUser* pUser, CMover* pTarget, BOOL bRanged );
 
+// The server placed the player at vPos (CUserMng::AddSetPos: summon, teleport,
+// Blink, revival, position corrections). It becomes the movement baseline, and
+// positions the client sent before it heard about the move are not scored.
+void AntiCheat_OnServerMove( CUser* pUser, const D3DXVECTOR3& vPos );
+
 // Player left the world.
 void AntiCheat_OnLeave( CUser* pUser );
 

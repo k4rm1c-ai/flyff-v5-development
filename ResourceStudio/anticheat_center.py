@@ -43,6 +43,7 @@ SETTINGS = [
     ('BurstDistance', float, 6.0, 0.0, 200.0, 'Movement', 'Extra distance', 'Flat extra distance allowed on top of the lag allowance.', 'units'),
     ('TeleportDistance', float, 60.0, 5.0, 2000.0, 'Movement', 'Teleport distance', 'A single jump this far from the server position counts as a teleport.', 'units'),
     ('VerticalSlack', float, 30.0, 0.0, 500.0, 'Movement', 'Vertical slack', 'Extra height change allowed for falling and slopes.', 'units'),
+    ('ServerMoveGraceMs', int, 2000, 0, 10000, 'Movement', 'Server move grace', 'After a summon, teleport or other server move, positions far from the new spot are treated as stale (never scored) for this long.', 'ms'),
     ('WindowMs', int, 1000, 100, 60000, 'Packets & attacks', 'Counting window', 'Length of the window the packet limits below are counted in.', 'ms'),
     ('MaxPacketsPerWindow', int, 200, 10, 100000, 'Packets & attacks', 'Packets per window', 'All packet types together.', 'packets'),
     ('MaxMovePacketsPerWindow', int, 60, 5, 10000, 'Packets & attacks', 'Movement packets per window', 'Position updates only.', 'packets'),
@@ -56,6 +57,7 @@ SETTINGS = [
     ('ScoreAttackRange', int, 10, 0, 1000, 'Scoring', 'Attack range', 'Points added per out-of-range attack.', 'pts'),
     ('KickScore', int, 100, 1, 100000, 'Scoring', 'Kick score', 'In Block + Kick mode, players are disconnected at this score.', 'pts'),
     ('DecayPerSec', float, 1.0, 0.0, 100.0, 'Scoring', 'Forgiveness rate', 'Points removed from every score each second.', 'pts/s'),
+    ('RememberScoreSec', int, 600, 0, 86400, 'Scoring', 'Remember score after logout', 'A player who reconnects within this time keeps their suspicion score (minus decay).', 's'),
 ]
 SPEC = {row[0]: row for row in SETTINGS}
 
