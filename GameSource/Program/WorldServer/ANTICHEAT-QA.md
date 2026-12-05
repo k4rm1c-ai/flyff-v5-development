@@ -12,9 +12,11 @@ Use two test characters: **Player A** (normal account) and **GM B** (`AUTH_GAMEM
 
 ## Stage 1: Automated
 
-- `cl /EHsc /W4 /I..\WorldServer ..\Tests\AntiCheatEngineTest.cpp && AntiCheatEngineTest.exe` → expect `57 passed, 0 failed`.
+- `cl /EHsc /W4 /I..\WorldServer ..\Tests\AntiCheatEngineTest.cpp && AntiCheatEngineTest.exe` → expect `62 passed, 0 failed`.
+- `cl /EHsc /W4 /I..\WorldServer /I..\_Common ..\Tests\AntiCheatHeartbeatTest.cpp && AntiCheatHeartbeatTest.exe` → `33 passed, 0 failed`.
+- `cl /EHsc /W4 /D_MBCS /I..\Neuz /I..\_Common ..\Tests\AntiCheatClientTest.cpp ..\Neuz\AntiCheatClient.cpp && AntiCheatClientTest.exe` → `34 passed, 0 failed`.
 - `python -m pytest ResourceStudio\test_anticheat_center.py` → 6 passed.
-- WorldServer Release|Win32 builds with `integration/anticheat-usercpp-hook.patch` applied.
+- WorldServer, Neuz and the QA client build Release|Win32 with `integration/anticheat-usercpp-hook.patch` and `integration/anticheat-phase2-hooks.patch` applied.
 
 These cover:
 
@@ -50,6 +52,23 @@ Player A does each action below on **every** channel unless the row says otherwi
 | 17 | GM B runs, flies and teleports freely | no event (GM exempt) |
 
 If a row produces events, post the log lines and the row number; the setting to adjust is usually obvious from `detail`. Repeat the row after changing `AntiCheat.ini`; it reloads within 10 seconds.
+
+## Stage 2b: Heartbeat calibration (`Mode=1`, `Heartbeat=1`)
+
+Only after the server and the client in use both have the phase 2 build. Set `Heartbeat=1`; no restart is needed.
+
+| # | Action | Pass |
+| --- | --- | --- |
+| H1 | Log in on each channel and play 5 minutes | One `ClientInfo` line per login; no Heartbeat or Integrity events |
+| H2 | Map change, teleport, channel switch, character reselect | No `no answer` events |
+| H3 | Alt-tab away for 2 minutes, minimize, come back | No events |
+| H4 | Put the PC under load (a build or video encode) while playing | No `client clock runs fast` |
+| H5 | Copy the `exe=` and `data=` values from H1 into `AllowedExeHashes`/`AllowedDataHashes`; log in again | No `unknown client exe` / `modified data files` |
+| H6 | Edit one value in a copy of `propItem.txt` in the **isolated QA client folder**, log in with it | One `modified data files` event |
+| H7 | Run the QA client from Visual Studio with the debugger attached | One `debugger attached` event |
+| H8 | Log in with an older client build | Only if H5 lists are set: one `unknown client exe`. If the client predates phase 2 it disconnects instead: that is why `Heartbeat=0` is the default |
+
+Overlays (Discord, Steam, GPU tools, recording software) may show up as `foreign modules`. Note their names. Raise `MaxForeignModules` or ignore those findings until a name allow-list is added.
 
 ## Stage 3: Controlled enforcement (isolated QA runtime only)
 

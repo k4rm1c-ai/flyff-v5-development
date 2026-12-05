@@ -111,12 +111,23 @@ namespace
         h.intervalMs    = IniUInt( "HeartbeatIntervalSec", h.intervalMs / 1000 ) * 1000;
         h.timeoutMs     = IniUInt( "HeartbeatTimeoutSec", h.timeoutMs / 1000 ) * 1000;
         h.maxClockRatio = IniFloat( "MaxClockRatio", (float)h.maxClockRatio );
+        h.maxForeignModules = IniUInt( "MaxForeignModules", h.maxForeignModules );
         h.allowedExeHashes  = IniList( "AllowedExeHashes" );
         h.allowedDataHashes = IniList( "AllowedDataHashes" );
         if( h.intervalMs < 5000 ) h.intervalMs = 5000;
         if( h.timeoutMs < 5000 ) h.timeoutMs = 5000;
         g_heartbeat.SetConfig( h );
-        InterlockedExchange( &g_heartbeatOn, IniUInt( "Heartbeat", 0 ) == 1 ? 1 : 0 );
+        const LONG on = IniUInt( "Heartbeat", 0 ) == 1 ? 1 : 0;
+        if( InterlockedExchange( &g_heartbeatOn, on ) && !on )
+        {
+            // Switched off by hot reload: forget every session, so switching back on
+            // starts clean instead of reporting the challenges nobody was polled for.
+            EnterCriticalSection( &g_hbLock );
+            for( std::set<unsigned long>::const_iterator it = g_hbStarted.begin(); it != g_hbStarted.end(); ++it )
+                g_heartbeat.EndSession( *it );
+            g_hbStarted.clear();
+            LeaveCriticalSection( &g_hbLock );
+        }
     }
 
     void JsonString( FILE* f, const char* s )

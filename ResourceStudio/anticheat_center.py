@@ -48,6 +48,7 @@ SETTINGS = [
     ('HeartbeatIntervalSec', int, 30, 5, 600, 'Heartbeat & integrity', 'Heartbeat interval', 'Seconds between integrity challenges sent to each client.', 's'),
     ('HeartbeatTimeoutSec', int, 20, 5, 300, 'Heartbeat & integrity', 'Heartbeat timeout', 'A client that has not answered a challenge after this long is reported.', 's'),
     ('MaxClockRatio', float, 1.10, 1.01, 3.0, 'Heartbeat & integrity', 'Clock speed limit', 'A client clock running faster than this multiple of server time (speed hack tools) is reported.', '×'),
+    ('MaxForeignModules', int, 0, 0, 50, 'Heartbeat & integrity', 'Foreign modules allowed', 'DLLs from outside the game and Windows folders that a client may load before it is reported (overlays, recording tools).', ''),
     ('WindowMs', int, 1000, 100, 60000, 'Packets & attacks', 'Counting window', 'Length of the window the packet limits below are counted in.', 'ms'),
     ('MaxPacketsPerWindow', int, 200, 10, 100000, 'Packets & attacks', 'Packets per window', 'All packet types together.', 'packets'),
     ('MaxMovePacketsPerWindow', int, 60, 5, 10000, 'Packets & attacks', 'Movement packets per window', 'Position updates only.', 'packets'),
