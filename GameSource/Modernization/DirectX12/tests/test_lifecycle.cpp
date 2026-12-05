@@ -472,6 +472,63 @@ void TestMinimizeAndOcclusion()
     g_note = n;
 }
 
+// Stand-in device that reports an occluded window for a number of frames, for
+// machines where DXGI does not report occlusion on minimize (most windowed setups).
+class OccludedDevice final : public IRenderDevice {
+public:
+    explicit OccludedDevice(IRenderDevice* d) : d_(d) {}
+    int hiddenFrames = 0;
+    Backend Kind() const override { return d_->Kind(); }
+    const wchar_t* AdapterName() const override { return d_->AdapterName(); }
+    bool ValidationActive() const override { return d_->ValidationActive(); }
+    DeviceStatus Status() const override { return d_->Status(); }
+    void Resize(uint32_t w, uint32_t h) override { d_->Resize(w, h); }
+    uint32_t Width() const override { return d_->Width(); }
+    uint32_t Height() const override { return d_->Height(); }
+    bool BeginFrame(uint32_t c) override { if (hiddenFrames > 0) { --hiddenFrames; return false; } return d_->BeginFrame(c); }
+    void DrawQuads(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t n) override { d_->DrawQuads(t, m, v, n); }
+    void DrawTriangles(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t n) override { d_->DrawTriangles(t, m, v, n); }
+    void DrawLines(TextureHandle t, const Material2D& m, const Vertex2D* v, uint32_t n) override { d_->DrawLines(t, m, v, n); }
+    void SetClipRect(int x, int y, int w, int h) override { d_->SetClipRect(x, y, w, h); }
+    void ResetClipRect() override { d_->ResetClipRect(); }
+    DeviceStatus EndFrame(uint32_t* c, bool p) override { return d_->EndFrame(c, p); }
+    TextureHandle CreateTexture(uint32_t w, uint32_t h, const uint32_t* px, uint32_t pitch) override { return d_->CreateTexture(w, h, px, pitch); }
+    TextureHandle CreateTextureData(uint32_t w, uint32_t h, TextureFormat f, const void* d, uint32_t pitch) override { return d_->CreateTextureData(w, h, f, d, pitch); }
+    bool UpdateTexture(TextureHandle t, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint32_t* px, uint32_t pitch) override { return d_->UpdateTexture(t, x, y, w, h, px, pitch); }
+    bool UpdateTextureData(TextureHandle t, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const void* d, uint32_t pitch) override { return d_->UpdateTextureData(t, x, y, w, h, d, pitch); }
+    void DestroyTexture(TextureHandle t) override { d_->DestroyTexture(t); }
+    bool Recover() override { return d_->Recover(); }
+    bool SimulateDeviceLoss() override { return d_->SimulateDeviceLoss(); }
+    const FrameStats& LastFrame() const override { return d_->LastFrame(); }
+    DeviceStats Stats() const override { return d_->Stats(); }
+    bool Occluded() const override { return hiddenFrames > 0; }
+private:
+    IRenderDevice* d_;
+};
+
+void TestOccludedThrottle()
+{
+    SetClientSize(g_h12, 320, 200);
+    CHECK(SUCCEEDED(ResetTo(320, 200)), "reset");
+    Render2DBridge::Resize(320, 200);
+    IdleFrames(2);
+    OccludedDevice occ(g_d12.get());
+    Render2DBridge::Attach(&occ);
+    occ.hiddenFrames = 20;
+    LARGE_INTEGER f, t0, t1; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&t0);
+    int skipped = 0;
+    for (int i = 0; i < 20; ++i) if (!Render2DBridge::BeginFrame(0)) ++skipped;
+    QueryPerformanceCounter(&t1);
+    const double ms = 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / (double)f.QuadPart;
+    CHECK(skipped == 20, "frames skipped while occluded (%d)", skipped);
+    CHECK(ms >= 20 * 10.0 && ms < 20 * 60.0, "about one refresh per skipped frame, no spin (%.0f ms for 20)", ms);
+    std::string where;
+    const int bad = FrameParity(320, 200, &where);
+    CHECK(bad == 0, "parity once visible again: %d%s", bad, where.c_str());
+    Render2DBridge::Attach(g_d12.get());
+    char n[96]; std::snprintf(n, sizeof(n), "20 occluded frames skipped in %.0f ms, then parity", ms); g_note = n;
+}
+
 // The client creates, draws and frees textures every frame (item icons, chat
 // images). 100 per frame for 50 frames = 5000 textures: mirrors must not pile up.
 void TestMirrorChurn()
@@ -632,6 +689,7 @@ int wmain(int argc, wchar_t** argv)
     Run("lifecycle.resize_deferred", TestResizeDeferred);
     Run("lifecycle.reset_loop_20", TestResetLoop);
     Run("lifecycle.minimize_occlusion", TestMinimizeAndOcclusion);
+    Run("lifecycle.occluded_throttle", TestOccludedThrottle);
     Run("lifecycle.mirror_churn_5000", TestMirrorChurn);
     Run("lifecycle.wrapper_refcount", TestWrapperRefcount);
     Run("lifecycle.shutdown_order", TestShutdownOrder);
