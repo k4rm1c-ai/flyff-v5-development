@@ -604,6 +604,8 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
         // clamp vs wrap with UVs beyond 0..1
         { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Opaque, Address::Clamp },
         { TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, TexOp::SelectArg1, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Opaque, Address::Wrap },
+        // CD3DFont: modulate + alpha test >= 8 (case 9 sets alphaRef)
+        { TexOp::Modulate, TexArg::Texture, TexArg::Diffuse, TexOp::Modulate, TexArg::Texture, TexArg::Diffuse, 0xFFFFFFFF, BlendMode::Alpha, Address::Wrap },
     };
     for (int i = 0; i < (int)(sizeof(cases) / sizeof(cases[0])); ++i) {
         const Case& k = cases[i];
@@ -611,13 +613,14 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
         m.colorOp = k.co; m.colorArg1 = k.c1; m.colorArg2 = k.c2;
         m.alphaOp = k.ao; m.alphaArg1 = k.a1; m.alphaArg2 = k.a2;
         m.textureFactor = k.factor; m.blend = k.blend; m.address = k.addr;
+        m.alphaRef = i == 9 ? 8 : 0;
         for (int f = 0; f < 2; ++f) {
             m.filter = f ? Filter::Linear : Filter::Point;
             // 32x32 quads at D3D9 texel-aligned positions (corner at n - 0.5): with an
             // 8-texel texture no pixel centre lands exactly on a texel edge.
             const float x = 4.0f + (float)(i % 3) * 72 + (f ? 34 : 0) - 0.5f, y = 4.0f + (float)(i / 3) * 36 - 0.5f;
             const bool beyond = k.addr == Address::Clamp || i == 8;
-            Vertex2D v[4]; Quad(v, x, y, 32, 32, 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
+            Vertex2D v[4]; Quad(v, x, y, 32, 32, i == 9 ? 0x18FF8040 : 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
             d.DrawQuads(t, m, v, 1);
         }
     }
@@ -626,7 +629,7 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
 void TestMaterialParity()
 {
     PairCtx p;
-    CHECK(MakePair(p, 220, 112), "devices");
+    CHECK(MakePair(p, 220, 148), "devices");
     if (!p.d9 || !p.d12) { FreePair(p); return; }
     uint32_t tex[8 * 8];
     for (int i = 0; i < 64; ++i) tex[i] = (uint32_t)((i * 37) & 255) << 24 | (uint32_t)(i * 4) << 16 | (uint32_t)(255 - i * 4) << 8 | (uint32_t)((i * 53) & 255);
@@ -635,7 +638,7 @@ void TestMaterialParity()
     auto b = Frame(*p.d12, 0xFF203040, DrawMaterialScene, &s12);
     int worst = 0; std::string where;
     const int bad = Compare(a, b, p.w, 1, &worst, &where);
-    char note[160]; std::snprintf(note, sizeof(note), "18 material/filter cases: %d px >1 off (max %d)%s", bad, worst, where.c_str());
+    char note[160]; std::snprintf(note, sizeof(note), "20 material/filter cases (incl. alpha test): %d px >1 off (max %d)%s", bad, worst, where.c_str());
     g_note = note;
     CHECK(!a.empty() && bad == 0, "%s", note);
     FreePair(p);

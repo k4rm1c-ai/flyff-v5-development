@@ -332,6 +332,15 @@ void Draw(IDirect3DTexture9* tex, const Material2D& material, D3DPRIMITIVETYPE t
     }
 }
 
+void Clear(DWORD color)
+{
+    if (!g_device || !g_inFrame) return;
+    const float w = (float)g_device->Width(), h = (float)g_device->Height();
+    Vertex2D v[4] = { { -0.5f, -0.5f, color, 0, 0 }, { w - 0.5f, -0.5f, color, 0, 0 },
+                      { -0.5f, h - 0.5f, color, 0, 0 }, { w - 0.5f, h - 0.5f, color, 0, 0 } };
+    g_device->DrawQuads(TextureHandle(), VertexColour(false), v, 1);   // clipped like D3D9 Clear (viewport)
+}
+
 void SetClip(const D3DVIEWPORT9& vp)
 {
     if (g_device && g_inFrame) g_device->SetClipRect((int)vp.X, (int)vp.Y, (int)vp.Width, (int)vp.Height);
@@ -356,6 +365,13 @@ Material2D TextureTimesDiffuse(bool linear)
 {
     Material2D m;
     m.blend = BlendMode::Alpha; m.filter = linear ? Filter::Linear : Filter::Point;
+    return m;
+}
+
+Material2D FontText(bool filtered)
+{
+    Material2D m = TextureTimesDiffuse(filtered);
+    m.alphaRef = 8;
     return m;
 }
 

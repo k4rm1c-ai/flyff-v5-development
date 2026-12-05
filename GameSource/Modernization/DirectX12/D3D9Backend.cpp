@@ -324,6 +324,9 @@ private:
         device_->SetTextureStageState(0, D3DTSS_ALPHAARG1, ToD3D(m.alphaArg1));
         device_->SetTextureStageState(0, D3DTSS_ALPHAARG2, ToD3D(m.alphaArg2));
         device_->SetRenderState(D3DRS_TEXTUREFACTOR, m.textureFactor);
+        device_->SetRenderState(D3DRS_ALPHATESTENABLE, m.alphaRef ? TRUE : FALSE);
+        device_->SetRenderState(D3DRS_ALPHAREF, m.alphaRef);
+        device_->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
         boundMaterial_ = m; materialBound_ = true;
     }
 

@@ -1,0 +1,616 @@
+diff --git a/Neuz/Neuz.Inventory88QA.vcxproj b/Neuz/Neuz.Inventory88QA.vcxproj
+index 42e4c80..2cdec5f 100644
+--- a/Neuz/Neuz.Inventory88QA.vcxproj
++++ b/Neuz/Neuz.Inventory88QA.vcxproj
+@@ -1620,6 +1620,18 @@
+     <ClCompile Include="..\_AIInterface\AIHuman.cpp" />
+     <ClCompile Include="..\_AIInterface\AIInterface.cpp" />
+     <ClCompile Include="..\_AIInterface\AIMonster.cpp" />
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D12Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D9Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+diff --git a/Neuz/Neuz.ResizeQA.vcxproj b/Neuz/Neuz.ResizeQA.vcxproj
+index 8835161..f796a3e 100644
+--- a/Neuz/Neuz.ResizeQA.vcxproj
++++ b/Neuz/Neuz.ResizeQA.vcxproj
+@@ -1620,6 +1620,18 @@
+     <ClCompile Include="..\_AIInterface\AIHuman.cpp" />
+     <ClCompile Include="..\_AIInterface\AIInterface.cpp" />
+     <ClCompile Include="..\_AIInterface\AIMonster.cpp" />
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D12Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D9Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+diff --git a/Neuz/Neuz.cpp b/Neuz/Neuz.cpp
+index 753911d..00705ca 100644
+--- a/Neuz/Neuz.cpp
++++ b/Neuz/Neuz.cpp
+@@ -72,6 +72,7 @@ extern CSfxMeshMng      g_SfxMeshMng;
+ /*
+ #ifdef __DUNGEON_1118
+ #include "yUtil.h"
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ extern CFLASH g_Flash;
+ #endif //__DUNGEON_1118
+ */
+@@ -1389,6 +1390,7 @@ HRESULT CNeuzApp::Render()
+ 		return S_FALSE;
+ 	// Clear the viewport
+ 	m_pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, CWndBase::m_Theme.m_d3dcBackground, 1.0f, 0 ) ;
++	if( Render2DBridge::Active() ) Render2DBridge::Clear( CWndBase::m_Theme.m_d3dcBackground );
+ 
+ 	//pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, D3DCOLOR_ARGB( 255, 90, 146, 222 ), 1.0f, 0 ) ;
+ 	//m_pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, D3DCOLOR_ARGB( 255, 255, 255, 255 ), 1.0f, 0 ) ;
+diff --git a/Neuz/Neuz.vcxproj b/Neuz/Neuz.vcxproj
+index b108c15..a489b85 100644
+--- a/Neuz/Neuz.vcxproj
++++ b/Neuz/Neuz.vcxproj
+@@ -1620,6 +1620,18 @@
+     <ClCompile Include="..\_AIInterface\AIHuman.cpp" />
+     <ClCompile Include="..\_AIInterface\AIInterface.cpp" />
+     <ClCompile Include="..\_AIInterface\AIMonster.cpp" />
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D12Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\D3D9Backend.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
++    <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <LanguageStandard>stdcpp17</LanguageStandard>
++    </ClCompile>
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+@@ -1885,6 +1897,9 @@
+     <ClCompile Include="WebCtrl.cpp" />
+   </ItemGroup>
+   <ItemGroup>
++    <ClInclude Include="..\..\Modernization\DirectX12\RenderBackend.h" />
++    <ClInclude Include="..\..\Modernization\DirectX12\BackendInternal.h" />
++    <ClInclude Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.h" />
+     <ClInclude Include="..\_AIInterface\Action.h" />
+     <ClInclude Include="..\_AIInterface\ActionMover.h" />
+     <ClInclude Include="..\_AIInterface\ActionShip.h" />
+diff --git a/_Common/2DRender.cpp b/_Common/2DRender.cpp
+index fe27ede..d32fe94 100644
+--- a/_Common/2DRender.cpp
++++ b/_Common/2DRender.cpp
+@@ -5,6 +5,7 @@
+ #include "../_DirectX/RendererDrawResourceAdapter.h"
+ #include "targa.h"
+ #include "..\_UnhandledException\ExceptionHandler.h"
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ 
+ #ifdef _DEBUG
+ #define new DEBUG_NEW
+@@ -198,6 +199,7 @@ void C2DRender::SetViewport(CRect rect)
+ 	viewport.Height = rect.Height();
+ 	viewport.MinZ   = 0.0f;
+ 	viewport.MaxZ   = 1.0f;
++	if( Render2DBridge::Active() ) Render2DBridge::SetClip( viewport ); else
+ 	m_pd3dDevice->SetViewport(&viewport);
+ 	m_clipRect = rect;
+ 	//SetViewportOrg(rect.left,rect.top);
+@@ -212,6 +214,7 @@ void C2DRender::SetViewport(int nLeft,int nTop,int nRight,int nBottom)
+ 	viewport.Height = m_clipRect.Height();
+ 	viewport.MinZ   = 0.0f;
+ 	viewport.MaxZ   = 1.0f;
++	if( Render2DBridge::Active() ) Render2DBridge::SetClip( viewport ); else
+ 	m_pd3dDevice->SetViewport(&viewport);
+ 	//SetViewportOrg(nLeft,nTop);
+ }
+@@ -252,6 +255,19 @@ BOOL C2DRender::ResizeFillRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorRT
+ BOOL C2DRender::RenderFillRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB, LPDIRECT3DTEXTURE9 m_pTexture )
+ {
+ 	rect += m_ptOrigin;	//rect.right; rect.bottom;
++	if( Render2DBridge::Active() )
++	{
++		DRAWVERTEX v[ 4 ];
++		SetDrawVertex( &v[0], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
++		SetDrawVertex( &v[1], (FLOAT)rect.right, (FLOAT)rect.top, dwColorRT );
++		SetDrawVertex( &v[2], (FLOAT)rect.left, (FLOAT)rect.bottom, dwColorLB );
++		SetDrawVertex( &v[3], (FLOAT)rect.right, (FLOAT)rect.bottom, dwColorRB );
++		const BOOL bTranslucent = ( ( dwColorLT & dwColorRT & dwColorLB & dwColorRB ) & 0xff000000 ) != 0xff000000;
++		FlyffRender::Material2D m = Render2DBridge::TextureTimesDiffuse();
++		m.blend = bTranslucent ? FlyffRender::BlendMode::Alpha : FlyffRender::BlendMode::Opaque;
++		Render2DBridge::Draw( m_pTexture, m, D3DPT_TRIANGLESTRIP, 2, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 	ResizeFillRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBFillRect,m_pTexture );
+ 		// 알파값이 하나라도 0xff가 아닌게 있다면 반투명 처리.
+         if( ( dwColorLT & 0xff000000 ) != 0xff000000 || ( dwColorRT & 0xff000000 ) != 0xff000000 || ( dwColorLB & 0xff000000 ) != 0xff000000 || ( dwColorRB & 0xff000000 ) != 0xff000000 ) ////bSupportsAlphaBlend )
+@@ -377,6 +393,17 @@ BOOL C2DRender::ResizeRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorRT, DW
+ BOOL C2DRender::RenderRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB )
+ {
+ 	rect += m_ptOrigin;	rect.right--; rect.bottom--;
++	if( Render2DBridge::Active() )
++	{
++		DRAWVERTEX v[ 5 ];
++		SetDrawVertex( &v[0], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
++		SetDrawVertex( &v[1], (FLOAT)rect.right, (FLOAT)rect.top, dwColorRT );
++		SetDrawVertex( &v[2], (FLOAT)rect.right, (FLOAT)rect.bottom, dwColorRB );
++		SetDrawVertex( &v[3], (FLOAT)rect.left, (FLOAT)rect.bottom, dwColorLB );
++		SetDrawVertex( &v[4], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
++		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINESTRIP, 4, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 	ResizeRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBRect);
+ 	m_pd3dDevice->SetTexture( 0, NULL );
+ 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
+@@ -451,6 +478,18 @@ BOOL C2DRender::ResizeRoundRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorR
+ BOOL C2DRender::RenderRoundRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB, LPDIRECT3DTEXTURE9 m_pTexture)
+ {
+ 	rect += m_ptOrigin;	rect.right--; rect.bottom--;
++	if( Render2DBridge::Active() )
++	{
++		// ResizeRoundRectVB: four sides as a line list, corners left open.
++		DRAWVERTEX v[ 8 ];
++		const FLOAT l = (FLOAT)rect.left, t = (FLOAT)rect.top, r = (FLOAT)rect.right, b = (FLOAT)rect.bottom;
++		SetDrawVertex( &v[0], l + 1, t, dwColorLT ); SetDrawVertex( &v[1], r, t, dwColorRT );
++		SetDrawVertex( &v[2], r, t + 1, dwColorRT ); SetDrawVertex( &v[3], r, b, dwColorRB );
++		SetDrawVertex( &v[4], l + 1, b, dwColorLB ); SetDrawVertex( &v[5], r, b, dwColorRB );
++		SetDrawVertex( &v[6], l, t + 1, dwColorLT ); SetDrawVertex( &v[7], l, b, dwColorRB );
++		Render2DBridge::Draw( m_pTexture, Render2DBridge::TextureTimesDiffuse(), D3DPT_LINELIST, 4, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 	ResizeRoundRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBRoundRect );
+ 	m_pd3dDevice->SetTexture( 0, m_pTexture );
+ 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
+@@ -462,6 +501,14 @@ BOOL C2DRender::RenderLine( CPoint pt1, CPoint pt2, DWORD dwColor1, DWORD dwColo
+ {
+ 	pt1 += m_ptOrigin;
+ 	pt2 += m_ptOrigin;
++	if( Render2DBridge::Active() )
++	{
++		DRAWVERTEX v[ 2 ];
++		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
++		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
++		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINELIST, 1, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 
+ 	DRAWVERTEX* pDrawVertices;
+ 	HRESULT hr = m_pVBLine->Lock( 0,sizeof(DRAWVERTEX)*2,(void**)&pDrawVertices, D3DLOCK_DISCARD );
+@@ -666,6 +713,7 @@ BOOL C2DRender::RenderTexture2( CPoint pt, CTexture* pTexture, FLOAT fScaleX , F
+ 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color );
+ 	pVertices++;
+ 	
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
+@@ -714,6 +762,7 @@ BOOL C2DRender::RenderTextureColor( CPoint pt, CTexture* pTexture, FLOAT fScaleX
+ 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color );
+ 	pVertices++;
+ 	
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( NULL, Render2DBridge::TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
+@@ -762,6 +811,7 @@ BOOL C2DRender::RenderTextureEx( CPoint pt, CPoint pt2, CTexture* pTexture, DWOR
+ 	SetTextureVertex( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB);
+ 	pVertices++;
+ 	
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 
+@@ -819,6 +869,7 @@ BOOL C2DRender::RenderTextureEx2( CPoint pt, CPoint pt2, CTexture* pTexture, DWO
+ 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color);
+ 	pVertices++;
+ 	
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( NULL, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
+@@ -868,6 +919,7 @@ BOOL C2DRender::RenderTexture( CPoint pt, CTexture* pTexture, DWORD dwBlendFacto
+ 	SetTextureVertex( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB);
+ 	pVertices++;
+ 
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
+@@ -942,6 +994,7 @@ BOOL C2DRender::RenderTextureRotate( CPoint pt, CTexture* pTexture, DWORD dwBlen
+ 	SetTextureVertex( pVertices, cx + v4.x, cy + v4.y, pTexture->m_fuRB, pTexture->m_fvRB);
+ 	pVertices++;
+ 	
++	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
+@@ -969,6 +1022,15 @@ BOOL C2DRender::RenderFillTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dw
+ 	pt1 += m_ptOrigin;
+ 	pt2 += m_ptOrigin;
+ 	pt3 += m_ptOrigin;
++	if( Render2DBridge::Active() )
++	{
++		DRAWVERTEX v[ 3 ];
++		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
++		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
++		SetDrawVertex( &v[2], (FLOAT)pt3.x, (FLOAT)pt3.y, dwColor3 );
++		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_TRIANGLELIST, 1, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 
+ 	DRAWVERTEX* pDrawVertices;
+ 	HRESULT hr = m_pVBFillTriangle->Lock( 0, sizeof(DRAWVERTEX) * 3 , (void**)&pDrawVertices, D3DLOCK_DISCARD );
+@@ -1005,6 +1067,16 @@ BOOL C2DRender::RenderTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dwColo
+ 	pt1 += m_ptOrigin;
+ 	pt2 += m_ptOrigin;
+ 	pt3 += m_ptOrigin;
++	if( Render2DBridge::Active() )
++	{
++		DRAWVERTEX v[ 4 ];
++		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
++		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
++		SetDrawVertex( &v[2], (FLOAT)pt3.x, (FLOAT)pt3.y, dwColor3 );
++		SetDrawVertex( &v[3], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
++		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINESTRIP, 3, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
++		return TRUE;
++	}
+ 
+ 	DRAWVERTEX* pDrawVertices;
+ 	HRESULT hr = m_pVBTriangle->Lock( 0, sizeof(DRAWVERTEX) * 4, (void**)&pDrawVertices, D3DLOCK_DISCARD );
+@@ -1696,6 +1768,13 @@ void CTexturePack::Render( LPDIRECT3DDEVICE9 pd3dDevice, TEXTUREVERTEX* pVertice
+ {
+ 	if( nVertexNum == 0 )
+ 		return;
++	if( Render2DBridge::Active() )
++	{
++		FlyffRender::Material2D m = Render2DBridge::TextureTimesFactorAlpha( 255 );
++		m.filter = FlyffRender::Filter::Point;
++		Render2DBridge::Draw( m_pTexture, m, D3DPT_TRIANGLELIST, nVertexNum / 3, pVertices, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
++		return;
++	}
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_POINT );		
+@@ -1723,6 +1802,11 @@ void CTexturePack::Render( LPDIRECT3DDEVICE9 pd3dDevice, TEXTUREVERTEX2* pVertic
+ {
+ 	if( nVertexNum == 0 )
+ 		return;
++	if( Render2DBridge::Active() )
++	{
++		Render2DBridge::Draw( m_pTexture, Render2DBridge::TextureTimesDiffuse( false ), D3DPT_TRIANGLELIST, nVertexNum / 3, pVertices, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 );
++		return;
++	}
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
+ 	pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_POINT );		
+diff --git a/_DirectX/d3dapp.cpp b/_DirectX/d3dapp.cpp
+index 33c0a8b..415db8b 100644
+--- a/_DirectX/d3dapp.cpp
++++ b/_DirectX/d3dapp.cpp
+@@ -23,6 +23,10 @@
+ #include "D3DApp.h"
+ #include "RendererDeviceLifecycle.h"
+ #include "D3DRes.h"
++#ifdef __CLIENT
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
++static HWND s_hWndD3D9Hidden = NULL;   // D3D9 renders here while DirectX 12 presents to m_hWnd
++#endif
+ #ifndef __SFXEDITOR
+ #include "lang.h"
+ #endif
+@@ -840,6 +844,9 @@ HRESULT CD3DApplication::HandlePossibleSizeChange( bool bInteractive )
+ 
+         m_d3dpp.BackBufferWidth  = m_rcWindowClient.right - m_rcWindowClient.left;
+         m_d3dpp.BackBufferHeight = m_rcWindowClient.bottom - m_rcWindowClient.top;
++#ifdef __CLIENT
++        Render2DBridge::Resize( m_d3dpp.BackBufferWidth, m_d3dpp.BackBufferHeight );
++#endif
+     
+         if( m_pd3dDevice != NULL )
+         {
+@@ -880,6 +887,22 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
+ 
+     // Prepare window for possible windowed/fullscreen change
+     AdjustWindowForChange();
++#ifdef __CLIENT
++    // Opt-in DirectX 12 UI preview (windowed only). Any failure keeps plain Direct3D 9.
++    if( m_bWindowed && !Render2DBridge::Active() && Render2DBridge::RequestedD3D12( GetCommandLineA() ) )
++    {
++        RECT rc; ::GetClientRect( m_hWnd, &rc );
++        const char* pszError = NULL;
++        if( Render2DBridge::Start( m_hWnd, rc.right - rc.left, rc.bottom - rc.top, &pszError ) )
++        {
++            s_hWndD3D9Hidden = Render2DBridge::CreateHiddenWindow( m_hInstance );
++            if( s_hWndD3D9Hidden == NULL )
++                Render2DBridge::Stop();
++        }
++        else
++            OutputDebugStringA( pszError ? pszError : "DirectX 12 unavailable; using Direct3D 9\n" );
++    }
++#endif
+ 
+     // Set up the presentation parameters
+     BuildPresentParamsFromSettings();
+@@ -1098,6 +1121,9 @@ void CD3DApplication::BuildPresentParamsFromSettings()
+     m_d3dpp.SwapEffect             = D3DSWAPEFFECT_DISCARD;
+     m_d3dpp.EnableAutoDepthStencil = m_d3dEnumeration.AppUsesDepthBuffer;
+     m_d3dpp.hDeviceWindow          = m_hWnd;
++#ifdef __CLIENT
++    if( s_hWndD3D9Hidden ) m_d3dpp.hDeviceWindow = s_hWndD3D9Hidden;
++#endif
+ #ifdef __BEAST // BMP 출력을 위해서 백버퍼를 얻기 위해서 이 기능을 셋.
+ 	m_d3dpp.Flags     = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+ #else
+@@ -1262,6 +1288,10 @@ HRESULT CD3DApplication::ToggleFullscreen()
+ 		if( g_Option.m_nToggleScreen == 0 )
+ 		return S_OK;
+ #endif // not xAltTab
++#endif
++#ifdef __CLIENT
++    if( Render2DBridge::Active() )
++        return S_OK;   // DirectX 12 UI preview is windowed only
+ #endif
+     HRESULT hr;
+     int AdapterOrdinalOld = m_d3dSettings.AdapterOrdinal();
+@@ -1680,6 +1710,25 @@ HRESULT CD3DApplication::Render3DEnvironment()
+ #endif
+ 	
+ //#ifdef __CLIENT //!defined(__BEAST) && !defined(__DAISY) && !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
++#ifdef __CLIENT
++	if( Render2DBridge::Active() )
++	{
++		// DirectX 12 UI preview: D3D9 still renders the frame offscreen; 2D draws go to DirectX 12, which presents.
++		if( Render2DBridge::NeedsRecovery() && !Render2DBridge::Recover() )
++			return S_OK;
++		if( !m_bMinimized && IsDrawTiming() && Render2DBridge::BeginFrame( 0xff000000 ) )
++		{
++			hr = Render();
++			Render2DBridge::EndFrame();
++			if( FAILED( hr ) )
++				return hr;
++			UpdateStats();
++		}
++		SetFST();
++		g_nCounter ++;
++		return S_OK;
++	}
++#endif
+ #if defined(__CLIENT) || defined(__COLA) //&& !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
+ 	if( IsDrawTiming() )
+ #endif
+@@ -1837,6 +1886,10 @@ void CD3DApplication::Pause( bool bPause )
+ //-----------------------------------------------------------------------------
+ void CD3DApplication::Cleanup3DEnvironment()
+ {
++#ifdef __CLIENT
++    Render2DBridge::Stop();   // drops the mirrored D3D9 texture references first
++    if( s_hWndD3D9Hidden ) { ::DestroyWindow( s_hWndD3D9Hidden ); s_hWndD3D9Hidden = NULL; }
++#endif
+     if( m_pd3dDevice != NULL )
+     {
+         if( m_bDeviceObjectsRestored )
+diff --git a/_DirectX/d3dfont.cpp b/_DirectX/d3dfont.cpp
+index ddc9047..d931bac 100644
+--- a/_DirectX/d3dfont.cpp
++++ b/_DirectX/d3dfont.cpp
+@@ -14,6 +14,8 @@
+ #include "D3DUtil.h"
+ #include "DXUtil.h"
+ #include "..\_UnhandledException\ExceptionHandler.h"
++#include <vector>
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ 
+ //-----------------------------------------------------------------------------
+ // Name: CD3DFontAPI()
+@@ -495,6 +497,35 @@ inline FONT2DVERTEX InitFont2DVertex( const D3DXVECTOR4& p, D3DCOLOR color,
+     return v;
+ }
+ 
++// DirectX 12 UI preview: glyph quads are collected per font page with the
++// same layout and vertex order as the Direct3D 9 loops, then drawn in page order.
++struct Render2DFontPage { LPDIRECT3DTEXTURE9 pTexture; std::vector<FONT2DVERTEX> v; };
++
++static void Render2DFontQuad( std::vector<Render2DFontPage>& pages, LPDIRECT3DTEXTURE9 pTex, FLOAT sx, FLOAT sy,
++                              FLOAT w, FLOAT h, DWORD c, FLOAT tx1, FLOAT ty1, FLOAT tx2, FLOAT ty2 )
++{
++	size_t i = 0;
++	while( i < pages.size() && pages[i].pTexture != pTex ) ++i;
++	if( i == pages.size() ) { Render2DFontPage page; page.pTexture = pTex; pages.push_back( page ); }
++	std::vector<FONT2DVERTEX>& v = pages[i].v;
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx1, ty2 ) );
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx1, ty1 ) );
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx2, ty2 ) );
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx2, ty1 ) );
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx2, ty2 ) );
++	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx1, ty1 ) );
++}
++
++static void Render2DFontFlush( std::vector<Render2DFontPage>& pages, CPtrArray& apTexture, bool bFiltered )
++{
++	const FlyffRender::Material2D m = Render2DBridge::FontText( bFiltered );
++	for( int t = 0; t < apTexture.GetSize(); t++ )
++		for( size_t i = 0; i < pages.size(); ++i )
++			if( pages[i].pTexture == (LPDIRECT3DTEXTURE9)apTexture.GetAt( t ) && !pages[i].v.empty() )
++				Render2DBridge::Draw( pages[i].pTexture, m, D3DPT_TRIANGLELIST, (UINT)( pages[i].v.size() / 3 ),
++				                      &pages[i].v[0], sizeof( FONT2DVERTEX ), D3DFVF_FONT2DVERTEX );
++}
++
+ CD3DFont::CD3DFont( const char* strFontName, DWORD dwHeight, DWORD dwFlags )// : CD3DFontAPI( strFontName, dwHeight,  dwFlags ) 
+ {
+     _tcsncpy( m_strFontName, strFontName, sizeof(m_strFontName) / sizeof(char) );
+@@ -969,6 +1000,7 @@ void CD3DFont::CopyToTexture( LPDIRECT3DTEXTURE9 pTex, CSize size, DWORD dwBgCol
+ 	}
+ 
+ 	pTex->UnlockRect(0);
++	Render2DBridge::Invalidate( pTex );   // DirectX 12 UI preview: glyph page changed
+ }
+ /*----------------------------------------------------------------------------*/ 
+ FONTTEX* CD3DFont::GetFontTex(const char* begin, const char* end, WORD wCodePage )
+@@ -1113,6 +1145,30 @@ HRESULT CD3DFont::DrawText( FLOAT sx, FLOAT sy, FLOAT fXScale, FLOAT fYScale, DW
+         return E_FAIL;
+ 
+ 	wCodePage = wCodePage ? wCodePage : m_wCodePage;
++	if( Render2DBridge::Active() )
++	{
++		std::vector<Render2DFontPage> pages;
++		const FLOAT fLineStartX = sx;
++		const char* iter = strText;
++		while( *iter )
++		{
++			if( *iter == _T('\n') )
++			{
++				sx = fLineStartX;
++				sy += m_dwMaxHeight;
++			}
++			const char* next = CharNextEx( iter, wCodePage );
++			LPFONTTEX lpFontTex = GetFontTex( iter, next, wCodePage );
++			const FLOAT w = (lpFontTex->tx2-lpFontTex->tx1) * m_dwTexWidth  * fXScale;
++			const FLOAT h = (lpFontTex->ty2-lpFontTex->ty1) * m_dwTexHeight * fYScale;
++			if( *(BYTE*)iter > ' ' )
++				Render2DFontQuad( pages, lpFontTex->pTexture, sx, sy, w, h, dwColor, lpFontTex->tx1, lpFontTex->ty1, lpFontTex->tx2, lpFontTex->ty2 );
++			sx += w - ( m_nOutLine * 2 );
++			iter = next;
++		}
++		Render2DFontFlush( pages, m_apTexture, ( dwFlags & D3DFONT_FILTERED ) != 0 );
++		return S_OK;
++	}
+ 
+     // Setup renderstate
+     m_pStateBlockSaved->Capture();
+@@ -1220,6 +1276,40 @@ HRESULT CD3DFont::DrawText( FLOAT sx, FLOAT sy, FLOAT fXScale, FLOAT fYScale, DW
+ {
+     if( m_pd3dDevice == NULL )
+         return E_FAIL;
++	if( Render2DBridge::Active() )
++	{
++		std::vector<Render2DFontPage> pages;
++		if( nLines == 0 )
++			nLines = strEditString.GetLineCount();
++		int nLast = nPos + nLines;
++		if( nLast > strEditString.GetLineCount() )
++			nLast = strEditString.GetLineCount();
++		const FLOAT fLineStartX = sx;
++		for( int i = nPos; i < nLast; i++ )
++		{
++			CString string = strEditString.GetLine( i );
++			DWORD dwOffset = strEditString.GetLineOffset( i );
++			const char* begin = string;
++			const char* iter = begin;
++			while( *iter )
++			{
++				DWORD dwCharColor = strEditString.m_adwColor[ dwOffset + (iter - begin) ];
++				WORD wCodePage = strEditString.m_awCodePage[ dwOffset + (iter - begin) ];
++				const char* next = CharNextEx( iter, wCodePage );
++				LPFONTTEX lpFontTex = GetFontTex( iter, next, wCodePage );
++				const FLOAT w = (lpFontTex->tx2-lpFontTex->tx1) * m_dwTexWidth  * fXScale;
++				const FLOAT h = (lpFontTex->ty2-lpFontTex->ty1) * m_dwTexHeight * fYScale;
++				if( *(BYTE*)iter > ' ' )
++					Render2DFontQuad( pages, lpFontTex->pTexture, sx, sy, w, h, dwCharColor, lpFontTex->tx1, lpFontTex->ty1, lpFontTex->tx2, lpFontTex->ty2 );
++				sx += w - ( m_nOutLine * 2 );
++				iter = next;
++			}
++			sx = fLineStartX;
++			sy += m_dwMaxHeight + nLineSpace;
++		}
++		Render2DFontFlush( pages, m_apTexture, ( dwFlags & D3DFONT_FILTERED ) != 0 );
++		return S_OK;
++	}
+ 
+     // Setup renderstate
+     m_pStateBlockSaved->Capture();
+diff --git a/_Interface/ITheme.cpp b/_Interface/ITheme.cpp
+index a991e8d..bc11888 100644
+--- a/_Interface/ITheme.cpp
++++ b/_Interface/ITheme.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "stdafx.h"
+ //#include  "version.h"
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ #ifdef _DEBUG
+ #define new DEBUG_NEW
+ #undef THIS_FILE
+@@ -483,6 +484,9 @@ void CTheme::RenderDesktop( C2DRender* p2DRender )
+ 	texture.SetAutoFree( FALSE );
+ 	p2DRender->m_pd3dDevice->SetRenderState( D3DRS_ZWRITEENABLE, FALSE );
+ 	CRect rectWindow = p2DRender->m_clipRect;
++	if( Render2DBridge::Active() && ( m_dwWallPaperType == WPT_STRETCH || m_dwWallPaperType == WPT_CENTER ||
++	                                  m_dwWallPaperType == WPT_CENTERSTRETCH || m_dwWallPaperType == WPT_TILE ) )
++		Render2DBridge::Clear( m_d3dcBackground );   // each branch below clears the D3D9 target first
+ 	if( m_dwWallPaperType == WPT_STRETCH ) // 전체 늘리기 
+ 	{
+ 		texture.m_size.cx = rectWindow.Width();
+@@ -602,6 +606,8 @@ void CTheme::RenderWndBaseFrame( C2DRender* p2DRender, CRect* pRect )
+ 		
+ 		TEXTUREVERTEX* pVertices;
+ 		m_pVBTexture->Lock( 0, sizeof(TEXTUREVERTEX) * 24, (void**) &pVertices, 0 );
++		TEXTUREVERTEX aBridgeVertices[ 24 ];
++		if( Render2DBridge::Active() ) pVertices = aBridgeVertices;   // DirectX 12 UI preview: same vertices, drawn below
+ 
+ 		// horizon
+ 
+@@ -717,6 +723,12 @@ void CTheme::RenderWndBaseFrame( C2DRender* p2DRender, CRect* pRect )
+ 		//pVertices->x = (FLOAT)rect.left ; pVertices->y = (FLOAT)rect.bottom; pVertices->z = 0.0f; pVertices->rhw = 1.0f; pVertices->u = texture.m_fuLB + 0.000001f; pVertices->v = texture.m_fvLB + 0.000001f; pVertices++;
+ 		//pVertices->x = (FLOAT)rect.right; pVertices->y = (FLOAT)rect.bottom; pVertices->z = 0.0f; pVertices->rhw = 1.0f; pVertices->u = texture.m_fuRB + 0.000001f; pVertices->v = texture.m_fvRB + 0.000001f; pVertices++;
+ 
++		if( Render2DBridge::Active() )
++		{
++			FlyffRender::Material2D m = Render2DBridge::TextureTimesFactorAlpha( 255 );
++			m.alphaOp = FlyffRender::TexOp::SelectArg1;   // ALPHAOP SELECTARG1 / TEXTURE as set below
++			Render2DBridge::Draw( texture.m_pTexture, m, D3DPT_TRIANGLELIST, 8, aBridgeVertices, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
++		}
+ 		m_pVBTexture->Unlock(); 
+ 
+ 		
+diff --git a/_Interface/WndBase.cpp b/_Interface/WndBase.cpp
+index 5f30491..c095f7c 100644
+--- a/_Interface/WndBase.cpp
++++ b/_Interface/WndBase.cpp
+@@ -3,6 +3,7 @@
+ //////////////////////////////////////////////////////////////////////
+ 
+ #include "stdafx.h"
++#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ 
+ #ifdef _DEBUG
+ #define new DEBUG_NEW
+@@ -713,6 +714,18 @@ void CWndBase::RenderWnd()
+ {
+ 	if( m_pTexture == NULL || m_pVB == NULL )
+ 		return;
++	if( Render2DBridge::Active() )
++	{
++		// Same quad as MakeVertexBuffer, drawn with the recipe below.
++		CPoint pt = GetScreenRect().TopLeft() - m_pTexture->m_ptCenter;
++		TEXTUREVERTEX v[ 4 ];
++		SetTextureVertex( &v[0], (FLOAT)pt.x, (FLOAT)pt.y, m_pTexture->m_fuLT, m_pTexture->m_fvLT );
++		SetTextureVertex( &v[1], (FLOAT)( pt.x + m_pTexture->m_size.cx ), (FLOAT)pt.y, m_pTexture->m_fuRT, m_pTexture->m_fvRT );
++		SetTextureVertex( &v[2], (FLOAT)pt.x, (FLOAT)( pt.y + m_pTexture->m_size.cy ), m_pTexture->m_fuLB, m_pTexture->m_fvLB );
++		SetTextureVertex( &v[3], (FLOAT)( pt.x + m_pTexture->m_size.cx ), (FLOAT)( pt.y + m_pTexture->m_size.cy ), m_pTexture->m_fuRB, m_pTexture->m_fvRB );
++		Render2DBridge::Draw( m_pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( m_nAlphaCount ), D3DPT_TRIANGLESTRIP, 2, v, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
++		return;
++	}
+ 	LPDIRECT3DDEVICE9 m_pd3dDevice = m_pApp->m_pd3dDevice;
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
+ 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );

@@ -90,7 +90,7 @@ UINT64 AlignUp(UINT64 v, UINT64 a) { return (v + a - 1) & ~(a - 1); }
 const char kShader[] = R"HLSL(
 cbuffer Frame : register(b0)
 {
-    float2 scale; float pixelOffset; uint flags;     // flags: bit0 linear filter, bit1 clamp addressing
+    float2 scale; float pixelOffset; uint flags;     // flags: bit0 linear, bit1 clamp, bits 8-15 alpha-test reference
     uint colorOp; uint alphaOp; uint textureFactor; uint pad;
 };
 Texture2D tex : register(t0);
@@ -125,7 +125,9 @@ float4 ps(PSIn i) : SV_Target
     if (flags & 2) t = (flags & 1) ? tex.Sample(linearClamp, i.uv) : tex.Sample(pointClamp, i.uv);
     else           t = (flags & 1) ? tex.Sample(linearWrap, i.uv) : tex.Sample(pointWrap, i.uv);
     const float4 f = Unpack(textureFactor);
-    return float4(Combine(colorOp, t, i.color, f).rgb, Combine(alphaOp, t, i.color, f).a);
+    const float a = Combine(alphaOp, t, i.color, f).a;
+    if (a * 255.0 < (float)((flags >> 8) & 255) - 0.5) discard;   // D3DCMP_GREATEREQUAL on 8-bit alpha
+    return float4(Combine(colorOp, t, i.color, f).rgb, a);
 }
 )HLSL";
 
@@ -1154,8 +1156,8 @@ private:
             if (!materialBound_ || m.filter != boundMaterial_.filter || m.address != boundMaterial_.address ||
                 PackOp(m.colorOp, m.colorArg1, m.colorArg2) != PackOp(boundMaterial_.colorOp, boundMaterial_.colorArg1, boundMaterial_.colorArg2) ||
                 PackOp(m.alphaOp, m.alphaArg1, m.alphaArg2) != PackOp(boundMaterial_.alphaOp, boundMaterial_.alphaArg1, boundMaterial_.alphaArg2) ||
-                m.textureFactor != boundMaterial_.textureFactor) {
-                const UINT c[4] = { (m.filter == Filter::Linear ? 1u : 0u) | (m.address == Address::Clamp ? 2u : 0u),
+                m.textureFactor != boundMaterial_.textureFactor || m.alphaRef != boundMaterial_.alphaRef) {
+                const UINT c[4] = { (m.filter == Filter::Linear ? 1u : 0u) | (m.address == Address::Clamp ? 2u : 0u) | (UINT)m.alphaRef << 8,
                                     PackOp(m.colorOp, m.colorArg1, m.colorArg2), PackOp(m.alphaOp, m.alphaArg1, m.alphaArg2),
                                     m.textureFactor };
                 list_->SetGraphicsRoot32BitConstants(0, 4, c, 3);

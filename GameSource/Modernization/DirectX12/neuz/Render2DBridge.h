@@ -18,8 +18,12 @@
 //
 // No D3D9 calls are intercepted or translated; drawing goes through
 // FlyffRender::IRenderDevice. MFC-free so it can be tested standalone.
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #include <d3d9.h>
 #include "../RenderBackend.h"
@@ -67,6 +71,9 @@ void ReleaseUnused(size_t maxChecks = 64);  // also runs in EndFrame
 void Draw(IDirect3DTexture9* texture, const FlyffRender::Material2D& material, D3DPRIMITIVETYPE type,
           UINT primitiveCount, const void* vertices, UINT stride, DWORD fvf);
 
+// IDirect3DDevice9::Clear(D3DCLEAR_TARGET) equivalent: fills the current clip rect.
+void Clear(DWORD color);
+
 // Viewport clipping (pre-transformed vertices are clipped to the D3D9 viewport).
 void SetClip(const D3DVIEWPORT9& viewport);
 void ResetClip();
@@ -75,5 +82,6 @@ void ResetClip();
 FlyffRender::Material2D TextureTimesFactorAlpha(DWORD alpha255);   // RenderTexture/RenderTextureEx
 FlyffRender::Material2D TextureTimesDiffuse(bool linear = true);   // RenderTexture2/RenderTextureColor, fonts
 FlyffRender::Material2D VertexColour(bool blend);                  // fill rects, lines, gauges
+FlyffRender::Material2D FontText(bool filtered);                   // CD3DFont: modulate, alpha test >= 8
 
 } // namespace Render2DBridge

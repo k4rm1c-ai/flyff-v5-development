@@ -33,12 +33,14 @@ struct Material2D {
     TexOp alphaOp = TexOp::Modulate;
     TexArg alphaArg1 = TexArg::Texture, alphaArg2 = TexArg::Diffuse;
     uint32_t textureFactor = 0xFFFFFFFFu;   // D3DRS_TEXTUREFACTOR (0xAARRGGBB)
+    uint8_t alphaRef = 0;                    // alpha test: keep pixels with alpha >= alphaRef/255 (0 = keep all)
 
     static Material2D Simple(BlendMode b, Filter f) { Material2D m; m.blend = b; m.filter = f; return m; }
     bool operator==(const Material2D& o) const {
         return blend == o.blend && filter == o.filter && address == o.address && colorOp == o.colorOp &&
                colorArg1 == o.colorArg1 && colorArg2 == o.colorArg2 && alphaOp == o.alphaOp &&
-               alphaArg1 == o.alphaArg1 && alphaArg2 == o.alphaArg2 && textureFactor == o.textureFactor;
+               alphaArg1 == o.alphaArg1 && alphaArg2 == o.alphaArg2 && textureFactor == o.textureFactor &&
+               alphaRef == o.alphaRef;
     }
     bool operator!=(const Material2D& o) const { return !(*this == o); }
 };
