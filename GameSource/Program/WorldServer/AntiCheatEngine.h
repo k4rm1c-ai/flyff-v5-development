@@ -297,6 +297,10 @@ namespace FlyffAntiCheat
             const float radius = Finite(targetRadius) && targetRadius > 0 && targetRadius < 100 ? targetRadius : 0.0f;
             const float range = (ranged ? m_cfg.rangedRange : m_cfg.meleeRange) + radius;
             const double d = Dist3D(attacker, target);
+            // An attack sent just before a server move (summon, teleport) arrives measured
+            // from the new spot: stale, not scored. Block modes still ignore the attack.
+            if (Finite(attacker) && Finite(target) && d > range && p.grace && (int)(now - p.graceUntil) < 0)
+                return DROP;
             if (!Finite(attacker) || !Finite(target) || d > range)
                 return Flag(id, p, now, CHECK_ATTACK_RANGE,
                     Fmt("%s attack at distance %.1f (max %.1f)", ranged ? "ranged" : "melee", d, range), true);

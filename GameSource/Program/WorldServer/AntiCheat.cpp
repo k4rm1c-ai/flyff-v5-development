@@ -242,6 +242,8 @@ BOOL AntiCheat_CheckAttack( CUser* pUser, CMover* pTarget, BOOL bRanged )
     t_ctx.packetType = 0;
     FlyffAntiCheat::Verdict v = g_engine.OnAttack( pUser->m_idPlayer, GetTickCount(),
         V( pUser->GetPos() ), V( pTarget->GetPos() ), bRanged != FALSE, pTarget->GetRadiusXZ() );
+    if( v == FlyffAntiCheat::DROP )                 // stale attack from before a server move
+        return g_mode == FlyffAntiCheat::MODE_LOG;
     return Apply( pUser, v ) == FlyffAntiCheat::ALLOW;
 }
 

@@ -244,6 +244,17 @@ int main()
         e.SetConfig(c);
     }
 
+    // 23. An attack request in flight during a summon is not scored as AttackRange;
+    //     a far attack after the grace period still is.
+    {
+        unsigned now = 1000; Vec3 pos(0, 0, 0);
+        Walk(e, 23, now, pos, 5.0f, 6.0f, 1.0, 100);
+        Vec3 summoned(50, 0, 0), monster(pos.x + 5, 0, 0);
+        e.ServerMoved(23, now, summoned, 0);
+        EXPECT(e.OnAttack(23, now + 30, summoned, monster, false) == DROP);
+        EXPECT(e.OnAttack(23, now + 3000, summoned, monster, false) != ALLOW && e.ViolationCount(23, CHECK_ATTACK_RANGE) == 1);
+    }
+
     e.Remove(1);
     EXPECT(e.Score(1, 5000) == 0);
 
