@@ -417,13 +417,13 @@ private:
         if (!Routing()) return Kind::Pass;
         IDirect3DVertexShader9* vs = nullptr;
         if (SUCCEEDED(r_->GetVertexShader(&vs)) && vs) { vs->Release(); return Kind::ThreeD; }
+        // The bound declaration is the truth: SetFVF binds an FVF-ordered one, and
+        // GetFVF may report a converted FVF even for a declaration in another order.
         DWORD fvf = 0;
-        r_->GetFVF(&fvf);                          // 0 when a vertex declaration is bound
-        if (!fvf) {
-            const DeclResult d = FvfFromDeclaration(&fvf);
-            if (d == DeclResult::NotPreTransformed) return Kind::ThreeD;
-            if (d == DeclResult::Unsupported) { Fallback("pre-transformed vertex declaration with an unusual layout"); return Kind::ThreeD; }
-        }
+        const DeclResult d = FvfFromDeclaration(&fvf);
+        if (d == DeclResult::NoDeclaration) r_->GetFVF(&fvf);
+        else if (d == DeclResult::NotPreTransformed) return Kind::ThreeD;
+        else if (d == DeclResult::Unsupported) { Fallback("pre-transformed vertex declaration with an unusual layout"); return Kind::ThreeD; }
         if ((fvf & D3DFVF_POSITION_MASK) != D3DFVF_XYZRHW) return Kind::ThreeD;
         if (const char* why = WhyNotRoutable(t)) { Fallback(why); return Kind::ThreeD; }
         *fvfOut = fvf;
@@ -452,11 +452,11 @@ private:
 
     // Vertex declarations: POSITIONT (+ COLOR0, COLOR1, TEXCOORD0 float2) in
     // stream 0, in FVF order, is the same as an XYZRHW FVF.
-    enum class DeclResult { NotPreTransformed, Ok, Unsupported };
+    enum class DeclResult { NoDeclaration, NotPreTransformed, Ok, Unsupported };
     DeclResult FvfFromDeclaration(DWORD* fvf)
     {
         IDirect3DVertexDeclaration9* decl = nullptr;
-        if (FAILED(r_->GetVertexDeclaration(&decl)) || !decl) return DeclResult::NotPreTransformed;
+        if (FAILED(r_->GetVertexDeclaration(&decl)) || !decl) return DeclResult::NoDeclaration;
         D3DVERTEXELEMENT9 e[MAXD3DDECLLENGTH + 1]; UINT n = MAXD3DDECLLENGTH + 1;
         const HRESULT hr = decl->GetDeclaration(e, &n);
         decl->Release();

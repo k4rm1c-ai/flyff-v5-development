@@ -739,6 +739,8 @@ void RecordFontBlock(bool values)
 }
 void Draw9_FontOverPreview()
 {
+    RestoreClientState();                      // both runs start from the client's UI state
+    g_dev->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
     IDirect3DStateBlock9 *saved = nullptr, *drawText = nullptr;
     for (int which = 0; which < 2; ++which) {
         g_dev->BeginStateBlock();
@@ -918,9 +920,10 @@ void TestDeclarations()
 }
 
 // Screenshots read the DirectX 12 frame (UI included).
+void Draw12_TexturesShapes() { Draw12_Textures(); Draw12_Shapes(); }
 void TestCaptureFrame()
 {
-    Begin9(0xFF203040); Draw9_Textures(); Draw9_Shapes(); auto a = End9();
+    auto a = Frame12(Draw12_TexturesShapes);             // known rendering, read back by EndFrame(capture)
     wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
     char path[MAX_PATH]; std::snprintf(path, sizeof(path), "%lsflyff-capture-test.bmp", tmp);
     DeleteFileA(path);
@@ -934,7 +937,7 @@ void TestCaptureFrame()
     CHECK(got && w == (int)W && h == (int)H, "frame captured %dx%d", w, h);
     std::vector<uint32_t> b(W * H);
     if (got && bgra.size() == b.size() * 4) std::memcpy(b.data(), bgra.data(), bgra.size());
-    ExpectParity(a, b, 1, "captured DirectX 12 frame vs D3D9 back buffer");
+    ExpectParity(a, b, 0, "RequestCapture frame vs the same frame read back by EndFrame");
     // BMP: 24-bit, bottom-up, same pixels.
     FILE* f = nullptr; std::vector<uint8_t> file;
     if (!fopen_s(&f, path, "rb") && f) { fseek(f, 0, SEEK_END); file.resize((size_t)ftell(f)); fseek(f, 0, SEEK_SET); if (fread(file.data(), 1, file.size(), f) != file.size()) file.clear(); fclose(f); }
