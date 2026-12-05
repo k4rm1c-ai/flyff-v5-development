@@ -6,6 +6,8 @@
 //    retiring the old buffer until that frame's fence passes.
 //  - Shader-visible SRV heap with a free list; descriptors and resources are
 //    released only after the GPU has finished with them (deferred release).
+//  - Textures are placed resources sub-allocated from 32 MB heaps (first fit,
+//    coalescing free list) instead of one committed allocation each.
 //  - Texture uploads are batched: staging comes from a shared ring and the
 //    copies are recorded into one setup command list that is submitted with
 //    the next frame (or earlier when 64 MB is pending). No CPU wait.
@@ -46,6 +48,7 @@ const UINT kMaxQuadsPerDraw = 16384;     // 65536 vertices: fits 16-bit indices
 const UINT64 kUploadChunk = 4ull << 20;
 const UINT64 kSetupChunk = 8ull << 20;          // staging ring for texture uploads
 const UINT64 kSetupSubmitThreshold = 64ull << 20;
+const UINT64 kTextureHeapSize = 32ull << 20;
 const DXGI_FORMAT kFormat = DXGI_FORMAT_B8G8R8A8_UNORM;   // same byte order as D3DCOLOR / A8R8G8B8
 
 struct Fail { const char* what; HRESULT hr; };
@@ -252,7 +255,7 @@ public:
             Frame& f = frames_[frameIndex_];
             f.fence = Signal();
             f.timingPending = timestamps_;
-            for (Deferred& d : frameDeferred_) Defer(d.resource, d.descriptor, f.fence);
+            for (Deferred& d : frameDeferred_) { d.fence = f.fence; deferred_.push_back(d); }
             frameDeferred_.clear();
             frameIndex_ = (frameIndex_ + 1) % kFramesInFlight;
             if (capture) { Wait(f.fence); CopyCapture(capture); }
@@ -267,8 +270,9 @@ public:
         if (!w || !h || w > 16384 || h > 16384 || !pixels || pitch < w * 4) return out;
         if (status_ == DeviceStatus::Lost || status_ == DeviceStatus::Failed || freeDescriptors_.empty()) return out;
         Guard([&] {
-            const D3D12_RESOURCE_DESC desc = TextureDesc(w, h);
-            ComPtr<ID3D12Resource> res = Committed(desc, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COPY_DEST);
+            D3D12_RESOURCE_DESC desc = TextureDesc(w, h);
+            HeapBlock block;
+            ComPtr<ID3D12Resource> res = PlaceTexture(desc, block);
             ID3D12GraphicsCommandList* list = BeginSetup();
             RecordTextureCopy(list, res.Get(), desc, 0, 0, w, h, pixels, pitch, nullptr);
             Barrier(list, res.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
@@ -281,7 +285,7 @@ public:
             while (slot < textures_.size() && textures_[slot].alive) ++slot;
             if (slot == textures_.size()) textures_.push_back(Texture());
             Texture& t = textures_[slot];
-            t.resource = res; t.descriptor = descriptor; t.width = w; t.height = h;
+            t.resource = res; t.descriptor = descriptor; t.width = w; t.height = h; t.block = block;
             t.generation = ++nextGeneration_; t.alive = true;
             out.index = slot; out.generation = t.generation;
             ++stats_.texturesCreated;
@@ -321,10 +325,10 @@ public:
         if (inFrame_) {
             if (batch_.descriptor == t->descriptor) Flush();
             // Released after this frame's own fence (assigned in EndFrame).
-            frameDeferred_.push_back(Deferred{ 0, t->resource, (int)t->descriptor });
+            frameDeferred_.push_back(Deferred{ 0, t->resource, (int)t->descriptor, t->block });
         } else {
             // Outside a frame the next signal is the pending upload batch or later.
-            Defer(t->resource, (int)t->descriptor, lastSignaled_ + 1);
+            deferred_.push_back(Deferred{ lastSignaled_ + 1, t->resource, (int)t->descriptor, t->block });
         }
         t->resource.Reset();
         t->alive = false;
@@ -366,13 +370,20 @@ private:
         bool timingPending = false;
         std::vector<ComPtr<ID3D12Resource>> retired;   // grown-out upload buffers
     };
+    struct HeapBlock { UINT heap = UINT_MAX; UINT64 offset = 0, size = 0; };
+    struct TextureHeap {
+        ComPtr<ID3D12Heap> heap;
+        UINT64 size = 0;
+        std::vector<std::pair<UINT64, UINT64>> free;   // (offset, size), sorted by offset
+    };
     struct Texture {
+        HeapBlock block;
         ComPtr<ID3D12Resource> resource;
         UINT descriptor = 0, width = 0, height = 0;
         uint32_t generation = 0;
         bool alive = false;
     };
-    struct Deferred { UINT64 fence; ComPtr<ID3D12Resource> resource; int descriptor; };
+    struct Deferred { UINT64 fence; ComPtr<ID3D12Resource> resource; int descriptor; HeapBlock block; };
     struct SetupAllocator { ComPtr<ID3D12CommandAllocator> allocator; UINT64 fence; };
     struct Batch {
         UINT descriptor = UINT_MAX;
@@ -424,7 +435,7 @@ private:
 
     void Defer(const ComPtr<ID3D12Resource>& r, int descriptor, UINT64 fence)
     {
-        deferred_.push_back(Deferred{ fence, r, descriptor });
+        deferred_.push_back(Deferred{ fence, r, descriptor, HeapBlock() });
     }
 
     void CollectDeferred()
@@ -434,11 +445,78 @@ private:
         for (size_t i = 0; i < deferred_.size(); ++i) {
             if (deferred_[i].fence <= done) {
                 if (deferred_[i].descriptor > 0) freeDescriptors_.push_back((UINT)deferred_[i].descriptor);
+                deferred_[i].resource.Reset();        // release the placed resource before reusing its memory
+                if (deferred_[i].block.heap != UINT_MAX) FreeBlock(deferred_[i].block);
             } else {
                 deferred_[keep++] = deferred_[i];
             }
         }
         deferred_.resize(keep);
+    }
+
+    // ---- texture heaps (placed resources) ---------------------------------
+    ComPtr<ID3D12Resource> PlaceTexture(D3D12_RESOURCE_DESC& desc, HeapBlock& block)
+    {
+        // Small textures may use 4 KB placement alignment when the driver allows it.
+        desc.Alignment = D3D12_SMALL_RESOURCE_PLACEMENT_ALIGNMENT;
+        D3D12_RESOURCE_ALLOCATION_INFO info = device_->GetResourceAllocationInfo(0, 1, &desc);
+        if (info.Alignment != D3D12_SMALL_RESOURCE_PLACEMENT_ALIGNMENT) {
+            desc.Alignment = 0;
+            info = device_->GetResourceAllocationInfo(0, 1, &desc);
+        }
+        if (info.SizeInBytes == UINT64_MAX) throw Fail{"texture allocation info", E_INVALIDARG};
+        if (!AllocBlock(info.SizeInBytes, info.Alignment, block)) throw Fail{"texture heap", E_OUTOFMEMORY};
+        ComPtr<ID3D12Resource> r;
+        const HRESULT hr = device_->CreatePlacedResource(heaps_[block.heap].heap.Get(), block.offset, &desc,
+                                                         D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&r));
+        if (FAILED(hr)) { FreeBlock(block); throw Fail{"placed texture", hr}; }
+        return r;
+    }
+
+    bool AllocBlock(UINT64 size, UINT64 align, HeapBlock& out)
+    {
+        for (UINT h = 0; h < heaps_.size(); ++h) {
+            auto& fl = heaps_[h].free;
+            for (size_t i = 0; i < fl.size(); ++i) {
+                const UINT64 start = AlignUp(fl[i].first, align);
+                const UINT64 end = fl[i].first + fl[i].second;
+                if (start + size > end) continue;
+                const UINT64 before = start - fl[i].first, after = end - (start + size);
+                const UINT64 blockStart = fl[i].first;
+                fl.erase(fl.begin() + i);
+                if (after) fl.insert(fl.begin() + i, std::make_pair(start + size, after));
+                if (before) fl.insert(fl.begin() + i, std::make_pair(blockStart, before));
+                out.heap = h; out.offset = start; out.size = size;
+                return true;
+            }
+        }
+        TextureHeap th;
+        th.size = std::max(kTextureHeapSize, AlignUp(size, D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT));
+        D3D12_HEAP_DESC hd = {};
+        hd.SizeInBytes = th.size;
+        hd.Properties = HeapProps(D3D12_HEAP_TYPE_DEFAULT);
+        hd.Alignment = D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT;
+        hd.Flags = D3D12_HEAP_FLAG_ALLOW_ONLY_NON_RT_DS_TEXTURES;
+        if (FAILED(device_->CreateHeap(&hd, IID_PPV_ARGS(&th.heap)))) return false;
+        th.free.push_back(std::make_pair(0ull, th.size));
+        heaps_.push_back(th);
+        ++stats_.textureHeaps;
+        return AllocBlock(size, align, out);
+    }
+
+    void FreeBlock(const HeapBlock& b)
+    {
+        if (b.heap >= heaps_.size()) return;
+        auto& fl = heaps_[b.heap].free;
+        auto it = std::lower_bound(fl.begin(), fl.end(), std::make_pair(b.offset, 0ull));
+        it = fl.insert(it, std::make_pair(b.offset, b.size));
+        // Coalesce with the next and previous free ranges.
+        auto next = it + 1;
+        if (next != fl.end() && it->first + it->second == next->first) { it->second += next->second; fl.erase(next); }
+        if (it != fl.begin()) {
+            auto prev = it - 1;
+            if (prev->first + prev->second == it->first) { prev->second += it->second; fl.erase(it); }
+        }
     }
 
     // ---- creation -------------------------------------------------------
@@ -740,6 +818,7 @@ private:
         textures_.clear();
         deferred_.clear();
         frameDeferred_.clear();
+        heaps_.clear();
         setupAllocators_.clear();
         setupStaging_.clear(); setupRing_.Reset(); setupRingMapped_ = nullptr; setupRingOffset_ = 0;
         setupOpen_ = false; setupPendingBytes_ = 0;
@@ -1086,6 +1165,7 @@ private:
     D3D12_INDEX_BUFFER_VIEW indexView_ = {};
 
     std::vector<Texture> textures_;
+    std::vector<TextureHeap> heaps_;
     std::vector<UINT> freeDescriptors_;
     std::vector<Deferred> deferred_, frameDeferred_;
     uint32_t nextGeneration_ = 0;

@@ -69,6 +69,7 @@ struct DeviceStats {
     uint64_t resizes = 0;
     uint64_t recoveries = 0;
     uint64_t deferredReleasesPending = 0;
+    uint64_t textureHeaps = 0;       // D3D12: texture memory heaps created (placed resources)
     uint64_t videoMemoryBytes = 0;   // adapter-local usage when the backend can report it
     uint64_t validationMessages = 0; // debug-layer errors/corruption (0 if validation inactive)
 };

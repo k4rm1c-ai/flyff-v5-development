@@ -246,11 +246,15 @@ void TestTextureChurn(Backend b)
     auto d = Make(b, hwnd, 64, 64);
     CHECK(d != nullptr, "device");
     if (!d) { DestroyWindow(hwnd); return; }
-    std::vector<uint32_t> pixels(32 * 32, 0xFF808080);
+    std::vector<uint32_t> pixels(256 * 256, 0xFF808080);
     const uint64_t before = d->Stats().texturesAlive;
+    const UINT sizes[3][2] = { {256, 256}, {32, 32}, {100, 60} };   // mixed sizes to provoke fragmentation
     for (int round = 0; round < 50; ++round) {
         std::vector<TextureHandle> made;
-        for (int i = 0; i < 200; ++i) made.push_back(d->CreateTexture(32, 32, pixels.data(), 128));
+        for (int i = 0; i < 200; ++i) {
+            const UINT* sz = sizes[(i + round) % 3];
+            made.push_back(d->CreateTexture(sz[0], sz[1], pixels.data(), sz[0] * 4));
+        }
         int valid = 0; for (auto& t : made) valid += t.Valid();
         if (valid != 200) { CHECK(valid == 200, "round %d: %d/200 created", round, valid); break; }
         if (d->BeginFrame(0)) {
@@ -267,6 +271,10 @@ void TestTextureChurn(Backend b)
     CHECK(s.texturesCreated == 10000, "created %llu", (unsigned long long)s.texturesCreated);
     CHECK(s.deferredReleasesPending == 0, "pending releases %llu", (unsigned long long)s.deferredReleasesPending);
     CHECK(d->Status() == DeviceStatus::Ok, "status");
+    if (b == Backend::D3D12)
+        CHECK(s.textureHeaps <= 2, "texture heap memory reused: %llu heaps created", (unsigned long long)s.textureHeaps);
+    char note[64]; std::snprintf(note, sizeof(note), "heaps=%llu", (unsigned long long)s.textureHeaps);
+    g_note = note;
     d.reset();
     DestroyWindow(hwnd);
 }
