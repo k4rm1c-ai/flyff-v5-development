@@ -499,6 +499,26 @@ void TestParity()
         if (m > 1) ++over1;
         if (m > 3) ++over3;
     }
+    // Report where differences are, grouped by scene element, so a failure is diagnosable.
+    {
+        int shown = 0;
+        for (size_t i = 0; i < a.size() && shown < 12; ++i) {
+            int m = 0;
+            for (int sft = 0; sft <= 16; sft += 8) m = std::max(m, std::abs(Channel(a[i], sft) - Channel(b[i], sft)));
+            if (m > 3) { std::printf("\n      diff at (%zu,%zu): d3d9=%08X d3d12=%08X", i % W, i / W, a[i], b[i]); ++shown; }
+        }
+        if (shown) std::printf("\n    ");
+        std::vector<int> cols(W, 0), rows(H, 0);
+        for (size_t i = 0; i < a.size(); ++i) {
+            int m = 0;
+            for (int sft = 0; sft <= 16; sft += 8) m = std::max(m, std::abs(Channel(a[i], sft) - Channel(b[i], sft)));
+            if (m > 3) { ++cols[i % W]; ++rows[i / W]; }
+        }
+        std::string cs, rs;
+        for (UINT x = 0; x < W; ++x) if (cols[x]) cs += std::to_string(x) + ":" + std::to_string(cols[x]) + " ";
+        for (UINT y = 0; y < H; ++y) if (rows[y]) rs += std::to_string(y) + ":" + std::to_string(rows[y]) + " ";
+        if (!cs.empty()) std::printf("  columns %s\n    rows %s\n    ", cs.c_str(), rs.c_str());
+    }
     const double pct = 100.0 * over1 / a.size();
     char note[160];
     std::snprintf(note, sizeof(note), "max channel diff=%d, pixels >1 off=%d (%.3f%%), >3 off=%d of %zu",
