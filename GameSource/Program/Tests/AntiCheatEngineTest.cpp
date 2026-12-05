@@ -255,6 +255,16 @@ int main()
         EXPECT(e.OnAttack(23, now + 3000, summoned, monster, false) != ALLOW && e.ViolationCount(23, CHECK_ATTACK_RANGE) == 1);
     }
 
+    // 24. Findings from outside the movement checks (heartbeat, integrity) score and log.
+    {
+        const int before = g_reports;
+        EXPECT(e.Report(24, 1000, CHECK_HEARTBEAT, "no answer to challenge 1") == BLOCK);
+        EXPECT(e.Report(24, 3000, CHECK_INTEGRITY, "foreign module inject.dll") == BLOCK);
+        EXPECT(e.ViolationCount(24, CHECK_HEARTBEAT) == 1 && e.ViolationCount(24, CHECK_INTEGRITY) == 1);
+        EXPECT(e.Score(24, 3000) >= 22 && g_reports == before + 2);
+        EXPECT(std::string(CheckName(CHECK_HEARTBEAT)) == "Heartbeat" && std::string(CheckName(CHECK_INTEGRITY)) == "Integrity");
+    }
+
     e.Remove(1);
     EXPECT(e.Score(1, 5000) == 0);
 
