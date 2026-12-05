@@ -617,12 +617,13 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
             m.filter = f ? Filter::Linear : Filter::Point;
             // Alpha test is compared with point sampling: with linear filtering, where the interpolated alpha
             // crosses the reference is a 1-bit filter-precision choice that differs between drivers.
+            // Diffuse alpha 0x3E keeps every texel alpha x diffuse product >= 1/255 away from the reference.
             m.alphaRef = (i == 9 && !f) ? 8 : 0;
             // 32x32 quads at D3D9 texel-aligned positions (corner at n - 0.5): with an
             // 8-texel texture no pixel centre lands exactly on a texel edge.
             const float x = 4.0f + (float)(i % 3) * 72 + (f ? 34 : 0) - 0.5f, y = 4.0f + (float)(i / 3) * 36 - 0.5f;
             const bool beyond = k.addr == Address::Clamp || i == 8;
-            Vertex2D v[4]; Quad(v, x, y, 32, 32, i == 9 ? 0x18FF8040 : 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
+            Vertex2D v[4]; Quad(v, x, y, 32, 32, i == 9 ? 0x3EFF8040 : 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
             d.DrawQuads(t, m, v, 1);
         }
     }
