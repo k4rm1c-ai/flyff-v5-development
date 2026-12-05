@@ -42,6 +42,7 @@ const DWORD FVF_TEX2 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 
 const UINT W = 256, H = 160;
 IDirect3D9* g_d3d = nullptr;
+D3DPRESENT_PARAMETERS g_pp = {};
 IDirect3DDevice9* g_dev = nullptr;
 HWND g_h9 = nullptr, g_h12 = nullptr;
 std::unique_ptr<IRenderDevice> g_d12;
@@ -71,6 +72,7 @@ bool Setup()
                           ? D3DFMT_A8R8G8B8 : D3DFMT_X8R8G8B8;
     pp.BackBufferWidth = W; pp.BackBufferHeight = H; pp.hDeviceWindow = g_h9;
     pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+    g_pp = pp;
     if (FAILED(g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, g_h9, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE, &pp, &g_dev)))
         return false;
     // Same global state the client sets before UI painting (CWndBase::PaintRoot, CNeuzApp).
@@ -653,6 +655,37 @@ void TestPerfLog()
     g_note = l.substr(l.find("renderer="));
 }
 
+// Device lifecycle: the client resets the D3D9 device on resize and device loss.
+// The wrapper's own D3DPOOL_DEFAULT panel surfaces must not block the Reset, and
+// previews must work again afterwards.
+void RestoreClientState()
+{
+    g_dev->SetRenderState(D3DRS_LIGHTING, FALSE);
+    g_dev->SetRenderState(D3DRS_ZENABLE, FALSE);
+    g_dev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    g_dev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+}
+HRESULT g_resetHr = E_FAIL;
+void Draw12_PanelThenReset()
+{
+    UseWrapper();
+    g_dev->BeginScene(); Draw9_Panel(); g_dev->EndScene();
+    D3DPRESENT_PARAMETERS pp = g_pp;
+    g_resetHr = g_dev->Reset(&pp);                // through the wrapper, as d3dapp does
+    if (SUCCEEDED(g_resetHr)) RestoreClientState();
+    UsePlain();
+}
+
+void TestDeviceReset()
+{
+    auto b0 = Frame12(Draw12_PanelThenReset);
+    CHECK(SUCCEEDED(g_resetHr), "Reset through the wrapper after a preview (hr=0x%08lx)", (unsigned long)g_resetHr);
+    Begin9(0xFF203040); Draw9_Panel(); auto a = End9();
+    auto b = Frame12(Draw12_WrappedPanel);
+    ExpectParity(a, b, 2, "3D preview after a device Reset");
+    CHECK(!b0.empty(), "frame completed");
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -685,6 +718,7 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.wrapper_offscreen_clear", TestOffscreenAndClear);
     Run("bridge.dxt_odd_size", TestDxtOddSize);
     Run("bridge.perf_log", TestPerfLog);
+    Run("bridge.wrapper_device_reset", TestDeviceReset);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;
