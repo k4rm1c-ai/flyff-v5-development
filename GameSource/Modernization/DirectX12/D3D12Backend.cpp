@@ -956,7 +956,7 @@ private:
         heaps_.clear();
         setupAllocators_.clear();
         setupStaging_.clear(); setupRing_.Reset(); setupRingMapped_ = nullptr; setupRingOffset_ = 0;
-        bigStaging_.clear();
+        bigStaging_.clear(); ringPool_.clear();
         setupOpen_ = false; setupPendingBytes_ = 0;
         pipelines_.clear();
         for (Frame& f : frames_) { f = Frame(); }
@@ -1012,6 +1012,7 @@ private:
         for (auto& r : setupStaging_) Defer(r, -1, v);   // retired staging chunks
         setupStaging_.clear();
         for (BigStaging& b : bigStaging_) if (b.fence == kBigInUse) b.fence = v;
+        for (BigStaging& b : ringPool_) if (b.fence == kBigInUse) b.fence = v;
         setupPendingBytes_ = 0;
         setupRingFence_ = v;
     }
@@ -1052,14 +1053,36 @@ private:
         }
         UINT64 at = AlignUp(setupRingOffset_, align);
         if (!setupRing_ || at + bytes > kSetupChunk) {
-            // Retire the full chunk: it stays alive until this batch completes,
-            // which is after every earlier batch that used it.
-            if (setupRing_) setupStaging_.push_back(setupRing_);
-            setupRing_ = Committed(BufferDesc(kSetupChunk), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
-            void* p = nullptr;
-            const D3D12_RANGE none = { 0, 0 };
-            Check(setupRing_->Map(0, &none, &p), "map setup ring");
-            setupRingMapped_ = (uint8_t*)p;
+            // Retire the full chunk: it is reused once this batch completes, which is
+            // after every earlier batch that used it. Steady per-frame uploads (a
+            // deferred readback every frame) then cycle through a few chunks instead
+            // of creating and mapping a new 8 MB buffer every couple of frames.
+            if (setupRing_) {
+                BigStaging old; old.res = setupRing_; old.mapped = setupRingMapped_; old.size = kSetupChunk; old.fence = kBigInUse;
+                ringPool_.push_back(old);
+            }
+            setupRing_.Reset(); setupRingMapped_ = nullptr;
+            const UINT64 done = Completed();
+            for (size_t i = 0; i < ringPool_.size(); ++i) {
+                if (ringPool_[i].fence != kBigInUse && ringPool_[i].fence <= done) {
+                    setupRing_ = ringPool_[i].res; setupRingMapped_ = ringPool_[i].mapped;
+                    ringPool_.erase(ringPool_.begin() + i);
+                    break;
+                }
+            }
+            while (ringPool_.size() > kRingPoolMax) {                // keep the pool small
+                auto victim = std::find_if(ringPool_.begin(), ringPool_.end(), [](const BigStaging& b) { return b.fence != kBigInUse; });
+                if (victim == ringPool_.end()) break;
+                Defer(victim->res, -1, victim->fence);
+                ringPool_.erase(victim);
+            }
+            if (!setupRing_) {
+                setupRing_ = Committed(BufferDesc(kSetupChunk), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+                void* p = nullptr;
+                const D3D12_RANGE none = { 0, 0 };
+                Check(setupRing_->Map(0, &none, &p), "map setup ring");
+                setupRingMapped_ = (uint8_t*)p;
+            }
             at = 0;
         }
         setupRingOffset_ = at + bytes;
@@ -1348,6 +1371,8 @@ private:
     static constexpr UINT64 kBigInUse = ~0ull;
     static constexpr size_t kBigStagingMax = 6;
     std::vector<BigStaging> bigStaging_;
+    static constexpr size_t kRingPoolMax = 4;
+    std::vector<BigStaging> ringPool_;              // retired setup-ring chunks awaiting reuse
     ComPtr<ID3D12Resource> setupRing_;
     uint8_t* setupRingMapped_ = nullptr;
     UINT64 setupRingOffset_ = 0, setupPendingBytes_ = 0, setupRingFence_ = 0;
