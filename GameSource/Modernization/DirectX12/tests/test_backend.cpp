@@ -613,9 +613,11 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
         m.colorOp = k.co; m.colorArg1 = k.c1; m.colorArg2 = k.c2;
         m.alphaOp = k.ao; m.alphaArg1 = k.a1; m.alphaArg2 = k.a2;
         m.textureFactor = k.factor; m.blend = k.blend; m.address = k.addr;
-        m.alphaRef = i == 9 ? 8 : 0;
         for (int f = 0; f < 2; ++f) {
             m.filter = f ? Filter::Linear : Filter::Point;
+            // Alpha test is compared with point sampling: with linear filtering, where the interpolated alpha
+            // crosses the reference is a 1-bit filter-precision choice that differs between drivers.
+            m.alphaRef = (i == 9 && !f) ? 8 : 0;
             // 32x32 quads at D3D9 texel-aligned positions (corner at n - 0.5): with an
             // 8-texel texture no pixel centre lands exactly on a texel edge.
             const float x = 4.0f + (float)(i % 3) * 72 + (f ? 34 : 0) - 0.5f, y = 4.0f + (float)(i / 3) * 36 - 0.5f;
