@@ -45,17 +45,17 @@ index 8835161..f796a3e 100644
      <ClCompile Include="..\_Common\billboard.cpp" />
      <ClCompile Include="..\_Common\Bone.cpp" />
 diff --git a/Neuz/Neuz.cpp b/Neuz/Neuz.cpp
-index 753911d..00705ca 100644
+index 753911d..f87e38a 100644
 --- a/Neuz/Neuz.cpp
 +++ b/Neuz/Neuz.cpp
-@@ -72,6 +72,7 @@ extern CSfxMeshMng      g_SfxMeshMng;
- /*
- #ifdef __DUNGEON_1118
- #include "yUtil.h"
+@@ -1,6 +1,7 @@
+ // Neuz.cpp : Defines the entry point for the application. 
+ //
+ #include "stdafx.h"
 +#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
- extern CFLASH g_Flash;
- #endif //__DUNGEON_1118
- */
+ #include "AppDefine.h"
+ #include "Material.h" 
+ #include "DialogMsg.h"
 @@ -1389,6 +1390,7 @@ HRESULT CNeuzApp::Render()
  		return S_FALSE;
  	// Clear the viewport
@@ -540,17 +540,17 @@ index ddc9047..d931bac 100644
      // Setup renderstate
      m_pStateBlockSaved->Capture();
 diff --git a/_Interface/ITheme.cpp b/_Interface/ITheme.cpp
-index a991e8d..bc11888 100644
+index a991e8d..b8c0ba9 100644
 --- a/_Interface/ITheme.cpp
 +++ b/_Interface/ITheme.cpp
-@@ -4,6 +4,7 @@
+@@ -3,6 +3,7 @@
+ //////////////////////////////////////////////////////////////////////
  
  #include "stdafx.h"
- //#include  "version.h"
 +#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+ //#include  "version.h"
  #ifdef _DEBUG
  #define new DEBUG_NEW
- #undef THIS_FILE
 @@ -483,6 +484,9 @@ void CTheme::RenderDesktop( C2DRender* p2DRender )
  	texture.SetAutoFree( FALSE );
  	p2DRender->m_pd3dDevice->SetRenderState( D3DRS_ZWRITEENABLE, FALSE );
