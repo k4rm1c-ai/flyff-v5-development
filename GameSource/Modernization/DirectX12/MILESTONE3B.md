@@ -71,9 +71,29 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone3b
 - GPU validation (needs Graphics Tools).
 - Re-recording with Auto HDR off for `Neuz.exe`.
 
+## Lifecycle hardening
+
+`tests/test_lifecycle.cpp` runs as part of `build.bat test`, on hardware and on WARP, x86 and x64. Every drawn frame is compared with plain D3D9 at the same size. It covers:
+
+- 50 window resizes, including 1x1, odd sizes and minimized 0x0
+- resizes that arrive mid-frame or while the D3D12 device is lost
+- 20 D3D9 Resets through the wrapper, with a preview open, a texture bound as render target, or a released render-target texture still mirrored
+- minimize and occlusion
+- 5,000 textures created and freed across 50 frames
+- wrapper reference counts
+- shutdown in both orders
+
+Fixes:
+
+- **D3D9 Reset failed (`D3DERR_INVALIDCALL`)** when a render-target texture the game had drawn and released was still mirrored. Reset now drops `D3DPOOL_DEFAULT` mirrors and all panel copy surfaces first.
+- **Mirrors piled up** when more textures were created per frame than the fixed 64-per-frame sweep checked: 3,112 left after 5,000. The sweep now scales with the number of new mirrors.
+- **Resizes were lost** when they arrived mid-frame or while the D3D12 device was lost (the backend ignores them then). The bridge now keeps the latest size and applies it before the next frame or after Recover.
+- **Hidden-window spin:** when DXGI reports the window occluded, the D3D12 backend skips frames until a test present says it is visible, and the bridge yields about one refresh per skipped frame instead of spinning.
+
 ## Known limits
 
 - Windowed only.
+- The D3D12 debug layer is not installed on the test PC, so the lifecycle runs report 0 debug-layer messages without it actually checking. DXGI did not report occlusion for a minimized window there either; that path is covered with a stand-in device.
 - Each 3D preview costs one small copy per frame (`panel_ms` in the log).
 - `DrawIndexedPrimitive` with pre-transformed vertices from a buffer is not routed. None was found in the UI code; if one appears, it's logged.
 - Screenshots (`CaptureBitmap`) are not migrated.
