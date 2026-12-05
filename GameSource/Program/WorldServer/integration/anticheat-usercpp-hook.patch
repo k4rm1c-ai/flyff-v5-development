@@ -1,7 +1,7 @@
-diff --git a/WorldServer/User.cpp b/WorldServer/User.cpp
-index 828289f..ebc3227 100644
---- a/WorldServer/User.cpp
-+++ b/WorldServer/User.cpp
+diff --git a/Source/Program/WorldServer/User.cpp b/Source/Program/WorldServer/User.cpp
+index 396a8d0..0112c23 100644
+--- a/Source/Program/WorldServer/User.cpp
++++ b/Source/Program/WorldServer/User.cpp
 @@ -13,6 +13,7 @@
  #include "User.h"
  #include "PetAibatt122.h"
@@ -10,7 +10,7 @@ index 828289f..ebc3227 100644
  #include "defineSkill.h"
  #include "DPDatabaseClient.h"
  #include "dpcoreclient.h"
-@@ -3594,6 +3595,9 @@ void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
+@@ -3605,6 +3606,9 @@ void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
  
  void CUserMng::AddSetPos( CCtrl* pCtrl, D3DXVECTOR3 & vPos )
  {
