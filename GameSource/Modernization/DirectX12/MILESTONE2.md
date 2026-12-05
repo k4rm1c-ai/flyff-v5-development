@@ -61,9 +61,11 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone2-
 - **Bridge tests** run the 2DRender recipes on real D3D9 and through the bridge (textures, fills, rects, lines, triangles, viewport clip): max difference 0. Texture invalidation, eviction and renderer selection also pass.
 - **Client build:** the patch applies cleanly to your local source. With it, `Neuz.vcxproj` Release|Win32 compiles and links (exit 0, rebuilt 11:27 from your source as of 11:25).
 
+- **Client login screen (your agent's QA, 11:41):** patch applied to your live source (`git apply --check` and apply exit 0, reverse check passes). Neuz Release|Win32 built (SHA256 `421F9C22…B2DB`). The client was started with `sunkist` and with `sunkist -renderer=d3d12`. In both runs the game data check passed and the login screen appeared. The DirectX 12 run had the hidden D3D9 window, which confirms the bridge was active.
+- **Screenshots at 1024×768:** 786,396 of 786,432 pixels are identical. The 36 that differ are all in the bottom-left and bottom-right corner triangles. That is the Windows 11 rounded window corner, which blends with the desktop behind the window when the screenshot is taken. The game's own pixels match exactly. Evidence is in `Build\Checks\dx12-milestone2-20261205`.
+
 ## Not tested yet
 
-- **The client on screen, in either renderer.** My sandbox copy of the client stops at startup with "Native JSON startup rejected: current definition provenance mismatch". It does this with the D3D9 default too, so DirectX 12 isn't the cause: game data changed while the copy was being built. This needs a build from your live source, then a look at the login screen with and without `-renderer=d3d12`.
 - GPU validation. It needs the Windows optional feature *Graphics Tools* (`d3d12SDKLayers.dll`).
 - Performance in the real client. The backend benchmarks from milestone 1 still run under `build.bat test`.
 
