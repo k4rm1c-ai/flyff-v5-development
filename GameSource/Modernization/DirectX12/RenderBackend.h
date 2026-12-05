@@ -171,6 +171,11 @@ public:
 
     virtual const FrameStats& LastFrame() const = 0;
     virtual DeviceStats Stats() const = 0;
+
+    // True while the last Present reported the window as fully hidden (minimized
+    // without a WM_SIZE, covered by a full-screen window, locked screen). BeginFrame
+    // returns false until it is visible again.
+    virtual bool Occluded() const { return false; }
 };
 
 // Returns null (with a reason in *error when given) if the backend can't start.

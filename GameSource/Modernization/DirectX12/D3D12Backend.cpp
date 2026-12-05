@@ -230,10 +230,18 @@ public:
         });
     }
 
+    bool Occluded() const override { return occluded_; }
+
     bool BeginFrame(uint32_t clearColor) override
     {
         if (status_ != DeviceStatus::Ok || inFrame_) return false;
         if (FAILED(device_->GetDeviceRemovedReason())) { status_ = DeviceStatus::Lost; return false; }
+        // A hidden window's Present returns at once (no vsync wait), so drawing on
+        // would spin. Skip frames until a test present says it is visible again.
+        if (occluded_) {
+            if (swap_->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED) return false;
+            occluded_ = false;
+        }
         return Guard([&] {
             const double start = NowMs();
             SubmitSetup();   // textures created since the last frame
@@ -329,6 +337,7 @@ public:
                 const HRESULT hr = swap_->Present(opt_.syncInterval, flags);
                 if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) throw Fail{"Present", hr};
                 Check(hr, "Present");
+                occluded_ = hr == DXGI_STATUS_OCCLUDED;
                 ++stats_.framesPresented;
             }
             Frame& f = frames_[frameIndex_];
@@ -441,6 +450,7 @@ public:
         if (status_ == DeviceStatus::Ok || status_ == DeviceStatus::Minimized) return true;
         if (status_ == DeviceStatus::Failed) return false;
         inFrame_ = false;
+        occluded_ = false;
         ReleaseAll();
         try {
             CreateCore();
@@ -1276,7 +1286,7 @@ private:
     HWND hwnd_;
     DeviceStatus status_ = DeviceStatus::Failed;
     HRESULT lastError_ = S_OK;
-    bool validation_ = false, inFrame_ = false, timestamps_ = false;
+    bool validation_ = false, inFrame_ = false, timestamps_ = false, occluded_ = false;
     UINT width_ = 0, height_ = 0;
 
     ComPtr<IDXGIFactory4> factory_;

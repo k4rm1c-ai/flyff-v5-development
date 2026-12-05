@@ -18,6 +18,7 @@ struct Mirrored {
     TextureHandle handle;
     UINT width = 0, height = 0;
     D3DFORMAT format = D3DFMT_UNKNOWN;
+    D3DPOOL pool = D3DPOOL_MANAGED;         // D3DPOOL_DEFAULT mirrors are dropped before a D3D9 Reset
     bool dirty = false;
     float uScale = 1.0f, vScale = 1.0f;     // block-compressed textures padded to a multiple of 4
 };
@@ -28,6 +29,11 @@ bool g_inFrame = false;
 std::unordered_map<IDirect3DTexture9*, Mirrored> g_mirrors;   // holds one reference per key
 std::vector<IDirect3DTexture9*> g_sweep;                        // round-robin eviction order
 size_t g_sweepPos = 0;
+size_t g_newMirrors = 0;                                        // mirrors created since the last sweep
+// Resize requests that arrive mid-frame or while the device is lost are kept
+// and applied before the next frame (the backend ignores them in those states).
+bool g_resizePending = false;
+UINT g_wantW = 0, g_wantH = 0;
 std::vector<Vertex2D> g_scratch;
 std::vector<uint8_t> g_convert;
 
@@ -155,6 +161,16 @@ void ClearMirrors()
     g_mirrors.clear();
     g_sweep.clear();
     g_sweepPos = 0;
+    g_newMirrors = 0;
+}
+
+void ApplyResize()
+{
+    if (!g_resizePending || !g_device || g_inFrame) return;
+    const DeviceStatus s = g_device->Status();
+    if (s == DeviceStatus::Lost || s == DeviceStatus::Failed) return;
+    g_resizePending = false;
+    g_device->Resize(g_wantW, g_wantH);
 }
 
 Vertex2D ReadVertex(const uint8_t* p, DWORD fvf)
@@ -382,6 +398,7 @@ void Stop()
     ReleaseCompose();
     ClearMirrors();
     g_inFrame = false;
+    g_resizePending = false;
     g_device = nullptr;
     g_owned.reset();
 }
@@ -395,6 +412,7 @@ void Attach(IRenderDevice* device)
     g_owned.reset();
     g_device = device;
     g_inFrame = false;
+    g_resizePending = false;
 }
 
 bool Active() { return g_device != nullptr && g_suspend == 0 && !g_offscreen; }
@@ -418,7 +436,11 @@ HWND CreateHiddenWindow(HINSTANCE instance)
 bool BeginFrame(DWORD clearColor)
 {
     if (!g_device || g_inFrame) return false;
+    ApplyResize();
     g_inFrame = g_device->BeginFrame(clearColor);
+    // Hidden window: Present no longer waits for vsync, so the game loop would spin
+    // at full speed doing nothing. Yield about one refresh instead.
+    if (!g_inFrame && g_device->Occluded()) Sleep(15);
     return g_inFrame;
 }
 
@@ -430,10 +452,17 @@ void EndFrame(DWORD* capture)
     g_suspend = 0;
     g_inFrame = false;
     g_device->EndFrame((uint32_t*)capture, true);
-    ReleaseUnused();
+    // Check at least twice as many mirrors as were created this frame, so a game that
+    // creates and frees textures every frame cannot outrun the sweep.
+    ReleaseUnused(64 + 2 * g_newMirrors);
+    ApplyResize();
 }
 
-void Resize(UINT width, UINT height) { if (g_device) g_device->Resize(width, height); }
+void Resize(UINT width, UINT height)
+{
+    g_wantW = width; g_wantH = height; g_resizePending = true;
+    ApplyResize();
+}
 
 bool NeedsRecovery() { return g_device && g_device->Status() == DeviceStatus::Lost; }
 
@@ -447,7 +476,9 @@ bool Recover()
     for (PanelSurface& p : g_panelSurfaces) p.tex = TextureHandle();   // D3D12 handles died with the device
     g_panelOpen = false;
     g_inFrame = false;
-    return g_device->Recover();
+    const bool ok = g_device->Recover();
+    if (ok) ApplyResize();
+    return ok;
 }
 
 TextureHandle Mirror(IDirect3DTexture9* tex)
@@ -460,7 +491,7 @@ TextureHandle Mirror(IDirect3DTexture9* tex)
     if (FAILED(tex->GetLevelDesc(0, &d))) return TextureHandle();
     TextureFormat f; bool forceAlpha = false;
     Mirrored m;
-    m.width = d.Width; m.height = d.Height; m.format = d.Format;
+    m.width = d.Width; m.height = d.Height; m.format = d.Format; m.pool = d.Pool;
     UINT pitch = 0;
     const bool known = ToFormat(d.Format, &f, &forceAlpha);
     // DXT data is stored in whole 4x4 blocks, so a 30x30 DXT texture holds 32x32 of
@@ -490,6 +521,7 @@ TextureHandle Mirror(IDirect3DTexture9* tex)
         tex->AddRef();
         g_mirrors.emplace(tex, m);
         g_sweep.push_back(tex);
+        ++g_newMirrors;
     }
     return m.handle;   // invalid if the format is unsupported: the draw is skipped
 }
@@ -506,6 +538,7 @@ void ReleaseUnused(size_t maxChecks)
 {
     // A key whose only remaining reference is ours (AddRef returns 2) has been
     // released by the game: drop the mirror and our reference.
+    g_newMirrors = 0;
     for (size_t n = 0; n < maxChecks && !g_sweep.empty(); ++n) {
         if (g_sweepPos >= g_sweep.size()) g_sweepPos = 0;
         IDirect3DTexture9* tex = g_sweep[g_sweepPos];
@@ -624,7 +657,21 @@ void ClearRect(const RECT& rc, DWORD color)
 void ReleaseDeviceSurfaces()
 {
     if (g_panelOpen) CompositePanel();
-    for (PanelSurface& p : g_panelSurfaces) if (p.rt) { p.rt->Release(); p.rt = nullptr; }
+    // Reset fails while anything holds a D3DPOOL_DEFAULT resource. The panel copy
+    // surfaces are recreated on demand.
+    ReleasePanels();
+    // A render-target texture the game drew through the bridge (and released in
+    // InvalidateDeviceObjects) is still referenced by its mirror: drop those too.
+    for (auto it = g_mirrors.begin(); it != g_mirrors.end();) {
+        if (it->second.pool == D3DPOOL_DEFAULT) {
+            Mirrored m = it->second;
+            IDirect3DTexture9* tex = it->first;
+            it = g_mirrors.erase(it);
+            ReleaseMirror(tex, m);       // g_sweep entries are skipped once the key is gone
+        } else {
+            ++it;
+        }
+    }
 }
 
 void CountUnsupported(const char* what)
@@ -638,7 +685,7 @@ void CountUnsupported(const char* what)
     if (g_perf.enabled) { FILE* f = nullptr; if (!fopen_s(&f, g_perf.path.c_str(), "a") && f) { fputs(msg, f); fclose(f); } }
 }
 
-InteropStats GetInteropStats() { return g_interop; }
+InteropStats GetInteropStats() { InteropStats s = g_interop; s.panelSurfaces = g_panelSurfaces.size(); return s; }
 void CountRouted() { ++g_interop.routedDraws; }
 
 void EnablePerfLog(const char* path, const char* rendererName, unsigned intervalSec)

@@ -56,7 +56,7 @@ HWND CreateHiddenWindow(HINSTANCE instance);
 // ---- frame -------------------------------------------------------------------
 bool BeginFrame(DWORD clearColor);
 void EndFrame(DWORD* capture = nullptr);   // capture: Width()*Height() 0xAARRGGBB, optional
-void Resize(UINT width, UINT height);
+void Resize(UINT width, UINT height);        // safe mid-frame / while lost: applied before the next frame
 bool NeedsRecovery();                       // device lost: call Recover()
 bool Recover();                             // drops every mirrored texture
 
@@ -128,6 +128,7 @@ void CountRouted();                                 // a direct 2D draw sent to 
 struct InteropStats {
     unsigned long long routedDraws = 0, panels = 0, unsupported = 0;
     double panelMs = 0;                             // total time spent copying panels
+    size_t panelSurfaces = 0;                       // cached panel copy surfaces (lifecycle checks)
 };
 InteropStats GetInteropStats();
 
