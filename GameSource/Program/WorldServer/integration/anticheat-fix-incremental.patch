@@ -1,0 +1,655 @@
+diff --git a/Source/Program/Tests/AntiCheatEngineTest.cpp b/Source/Program/Tests/AntiCheatEngineTest.cpp
+index 1d10307f..cc2269b2 100644
+--- a/Source/Program/Tests/AntiCheatEngineTest.cpp
++++ b/Source/Program/Tests/AntiCheatEngineTest.cpp
+@@ -128,6 +128,133 @@ int main()
+         float nan = std::sqrt(-1.0f);
+         EXPECT(e.OnMove(13, 1000, Vec3(0, 0, 0), Vec3(nan, 0, 0), 6.0f, false) != ALLOW);
+     }
++    // ---- Server-authorized movement (review of the 2026-12-05 Watch-mode log) ----
++    // 14. The logged case: an idle player summoned 45 units (below TeleportDistance)
++    //     with the AddSetPos hook. A stale in-flight packet from the old spot is
++    //     dropped, the new spot is accepted, nothing is scored.
++    {
++        unsigned now = 1000; Vec3 pos(100, 50, 100);
++        Walk(e, 14, now, pos, 5.0f, 9.0f, 1.0, 100);
++        now += 3000;                                            // idle: full allowance (24 units at 9 u/s)
++        Vec3 summoned(pos.x + 45.0f, pos.y + 5.0f, pos.z);
++        e.ServerMoved(14, now, summoned, 0);
++        now += 50;
++        EXPECT(e.OnMove(14, now, summoned, pos, 9.0f, false) == DROP);           // sent before the summon
++        now += 100;
++        EXPECT(e.OnMove(14, now, summoned, summoned, 9.0f, false) == ALLOW);
++        Vec3 p2 = summoned;
++        EXPECT(Walk(e, 14, now, p2, 6.0f, 9.0f, 3.0, 100) == 0);
++        EXPECT(e.ViolationCount(14, CHECK_SPEED) == 0 && e.Score(14, now) == 0);
++    }
++    // 15. Same summon on a path without the hook: flagged once, then the baseline
++    //     follows the server position, so the player is not flagged on every packet
++    //     (the old engine kept the pre-summon baseline: 8 -> 20 in three seconds).
++    {
++        unsigned now = 1000; Vec3 pos(100, 50, 100);
++        Walk(e, 15, now, pos, 5.0f, 9.0f, 1.0, 100);
++        now += 3000;
++        Vec3 summoned(pos.x + 45.0f, pos.y + 5.0f, pos.z);
++        now += 100;
++        EXPECT(e.OnMove(15, now, summoned, summoned, 9.0f, false) == BLOCK);
++        Vec3 p2 = summoned;
++        EXPECT(Walk(e, 15, now, p2, 6.0f, 9.0f, 3.0, 100) == 0);
++        EXPECT(e.ViolationCount(15, CHECK_SPEED) == 1);
++    }
++    // 16. Long GM teleport (> TeleportDistance): stale packets near the old spot are
++    //     dropped instead of scoring Teleport (25 points each).
++    {
++        unsigned now = 1000; Vec3 pos(0, 0, 0);
++        Walk(e, 16, now, pos, 5.0f, 6.0f, 1.0, 100);
++        Vec3 far(2000, 40, 2000);
++        e.ServerMoved(16, now, far, 0);
++        for (int i = 0; i < 3; ++i) { now += 60; EXPECT(e.OnMove(16, now, far, Vec3(pos.x + 0.3f * i, 0, 0), 6.0f, false) == DROP); }
++        now += 100;
++        EXPECT(e.OnMove(16, now, far, Vec3(2000.5f, 40, 2000), 6.0f, false) == ALLOW);
++        EXPECT(e.ViolationCount(16, CHECK_TELEPORT) == 0 && e.Score(16, now) == 0);
++    }
++    // 17. Map change: world key changes, stale old-map packets dropped, no hook needed.
++    {
++        unsigned now = 1000; Vec3 pos(500, 0, 500);
++        for (int i = 0; i < 10; ++i) { now += 100; Vec3 n(pos.x + 0.5f, 0, pos.z); if (e.OnMove(17, now, pos, n, 6.0f, false, 1) == ALLOW) pos = n; }
++        Vec3 town(6968, 100, 3328);
++        now += 80;
++        EXPECT(e.OnMove(17, now, town, Vec3(pos.x + 0.5f, 0, pos.z), 6.0f, false, 2) == DROP);
++        now += 100;
++        EXPECT(e.OnMove(17, now, town, Vec3(6968.4f, 100, 3328), 6.0f, false, 2) == ALLOW);
++        EXPECT(e.Score(17, now) == 0);
++    }
++    // 18. Grace cannot be abused: during it, a far position is dropped (never applied
++    //     in block modes) and the same claim after grace is flagged. Speed hacking
++    //     right after a summon is still caught. Anti-cheat snap-backs open no grace.
++    {
++        unsigned now = 1000; Vec3 pos(0, 0, 0);
++        Walk(e, 18, now, pos, 5.0f, 6.0f, 1.0, 100);
++        Vec3 summoned(40, 0, 0);
++        e.ServerMoved(18, now, summoned, 0);
++        now += 100;
++        EXPECT(e.OnMove(18, now, summoned, Vec3(300, 0, 0), 6.0f, false) == DROP);
++        now += 2500;                                             // grace over
++        EXPECT(e.OnMove(18, now, summoned, Vec3(300, 0, 0), 6.0f, false) == BLOCK);
++        Vec3 p2 = summoned;
++        EXPECT(Walk(e, 18, now, p2, 30.0f, 6.0f, 3.0, 100) > 0);  // 5x speed after the summon
++        e.ServerMoved(18, now, p2, 0, false);                    // snap-back: no grace
++        now += 100;
++        EXPECT(e.OnMove(18, now, p2, Vec3(p2.x + 200, 0, 0), 6.0f, false) != DROP);
++    }
++    // 19. Landing from flight: the last segment was flown at fly speed and is judged
++    //     at that speed, not at walking speed.
++    {
++        unsigned now = 1000; Vec3 pos(0, 200, 0);
++        EXPECT(Walk(e, 19, now, pos, 40.0f, 6.0f, 2.0, 100, true) == 0);
++        now += 1000;
++        Vec3 landed(pos.x + 40.0f, pos.y - 20.0f, pos.z);       // 1 s of flight, now on the ground
++        EXPECT(e.OnMove(19, now, pos, landed, 6.0f, false) == ALLOW);
++    }
++    // 20. A speed buff expiring mid-run: the interval is judged at the buffed speed.
++    {
++        unsigned now = 1000; Vec3 pos(0, 0, 0);
++        EXPECT(Walk(e, 20, now, pos, 12.0f, 12.0f, 3.0, 100) == 0);
++        now += 1500;
++        EXPECT(e.OnMove(20, now, pos, Vec3(pos.x + 18.0f, 0, 0), 6.0f, false) == ALLOW);
++    }
++    // 21. Reconnecting does not clear a suspicion score.
++    {
++        unsigned now = 1000; Vec3 pos(0, 0, 0);
++        for (int i = 0; i < 2; ++i) { now += 1000; e.OnMove(21, now, pos, Vec3(900, 0, 900), 6.0f, false); }
++        const int before = e.Score(21, now);
++        EXPECT(before >= 45);
++        e.Remove(21, now);
++        now += 10000;
++        e.OnPacket(21, now, false, false);
++        const int after = e.Score(21, now);
++        EXPECT(after >= before - 11 && after <= before - 9);
++    }
++    // 22. Watch mode with the server applying every allowed position (as the
++    //     WorldServer does): summon, stale packets, catch-up. Nothing is scored.
++    {
++        Config lc; lc.mode = MODE_LOG; e.SetConfig(lc);
++        unsigned now = 1000; Vec3 server(100, 50, 100);
++        for (int i = 0; i < 10; ++i) { now += 100; Vec3 n(server.x + 0.5f, 50, 100); if (e.OnMove(22, now, server, n, 9.0f, false) == ALLOW) server = n; }
++        Vec3 old = server; Vec3 summoned(server.x + 45, 55, 100);
++        server = summoned; e.ServerMoved(22, now, summoned, 0);
++        now += 40;  if (e.OnMove(22, now, server, old, 9.0f, false) != BLOCK) server = old;         // stale: Watch lets it through
++        now += 60;  if (e.OnMove(22, now, server, summoned, 9.0f, false) != BLOCK) server = summoned;
++        for (int i = 0; i < 20; ++i) { now += 100; Vec3 n(server.x + 0.6f, 55, 100); if (e.OnMove(22, now, server, n, 9.0f, false) != BLOCK) server = n; }
++        EXPECT(e.ViolationCount(22, CHECK_SPEED) == 0 && e.ViolationCount(22, CHECK_TELEPORT) == 0);
++        e.SetConfig(c);
++    }
++
++    // 23. An attack request in flight during a summon is not scored as AttackRange;
++    //     a far attack after the grace period still is.
++    {
++        unsigned now = 1000; Vec3 pos(0, 0, 0);
++        Walk(e, 23, now, pos, 5.0f, 6.0f, 1.0, 100);
++        Vec3 summoned(50, 0, 0), monster(pos.x + 5, 0, 0);
++        e.ServerMoved(23, now, summoned, 0);
++        EXPECT(e.OnAttack(23, now + 30, summoned, monster, false) == DROP);
++        EXPECT(e.OnAttack(23, now + 3000, summoned, monster, false) != ALLOW && e.ViolationCount(23, CHECK_ATTACK_RANGE) == 1);
++    }
++
+     e.Remove(1);
+     EXPECT(e.Score(1, 5000) == 0);
+ 
+diff --git a/Source/Program/WorldServer/ANTICHEAT-QA.md b/Source/Program/WorldServer/ANTICHEAT-QA.md
+new file mode 100644
+index 00000000..47154cdb
+--- /dev/null
++++ b/Source/Program/WorldServer/ANTICHEAT-QA.md
+@@ -0,0 +1,79 @@
++# Anti-cheat QA procedure
++
++Three stages, in order. Do not set `Mode` to 2 or 3 in the installed development runtime until stages 1–3 have passed and the results are posted on PR #1.
++
++| Stage | Where | Proves |
++| --- | --- | --- |
++| 1. Automated | Build machine | Detection rules, scoring, decay, modes, kick, server-move handling |
++| 2. Watch calibration | Installed runtime, `Mode=1` | Legitimate play produces **no** events |
++| 3. Controlled enforcement | Isolated QA runtime only | Block and Block + Kick do the right thing to a cheating test client and nothing to an honest one |
++
++Use two test characters: **Player A** (normal account) and **GM B** (`AUTH_GAMEMASTER`). Before each stage, note the line count of `AntiCheat.jsonl`; evidence is the lines added after it.
++
++## Stage 1: Automated
++
++- `cl /EHsc /W4 /I..\WorldServer ..\Tests\AntiCheatEngineTest.cpp && AntiCheatEngineTest.exe` → expect `57 passed, 0 failed`.
++- `python -m pytest ResourceStudio\test_anticheat_center.py` → 6 passed.
++- WorldServer Release|Win32 builds with `integration/anticheat-usercpp-hook.patch` applied.
++
++These cover:
++
++- speed, teleport, flood, attack speed and attack range detection
++- score accumulation, the once-per-second scoring cap, decay, and kick-once
++- Watch mode never blocking
++- tick wraparound and NaN positions
++- summon below and above `TeleportDistance`, stale in-flight positions and attacks, map change, and attempts to abuse the grace period
++- landing from flight, buff expiry, and reconnecting
++
++## Stage 2: Watch calibration (installed runtime, `Mode=1`)
++
++Player A does each action below on **every** channel unless the row says otherwise. Pass = **zero** new events for Player A across the whole table. Write down any event with its row number.
++
++| # | Action | Expect |
++| --- | --- | --- |
++| 1 | Walk and run continuously for 2 minutes, including slopes and stairs | no event |
++| 2 | Jump repeatedly; jump or fall off a high ledge | no event |
++| 3 | Fly on a broom: take off, fly at full speed for 2 minutes, dive, land at speed | no event |
++| 4 | Speed buff on, run, let it expire while running; equip and unequip speed gear | no event |
++| 5 | GM B summons Player A from about 20, 45 and 200 units away (Player A idle, then while running) | no event |
++| 6 | GM B teleports Player A on the same map, and to another map | no event |
++| 7 | Player A uses Blink 10× in a row, and a Blink Wing or town scroll | no event |
++| 8 | Die; revive in place; die and respawn in town | no event |
++| 9 | Map change through a portal or NPC teleporter | no event |
++| 10 | Switch channel Iblis → Bubble → Shade | no event |
++| 11 | Log out and back in quickly; kill the client and reconnect | no event |
++| 12 | Melee a monster at maximum reach; melee a large boss | no event |
++| 13 | Bow and wand attacks at maximum range | no event |
++| 14 | Fastest attack speed (buffs + fast weapon) for 1 minute | no event |
++| 15 | Attack a monster, then have GM B summon Player A mid-attack | no event |
++| 16 | Optional: add 300 ms latency and 2-second freezes with a network-lag tool, then walk and fight | note any events (calibrates `BurstSeconds`) |
++| 17 | GM B runs, flies and teleports freely | no event (GM exempt) |
++
++If a row produces events, post the log lines and the row number; the setting to adjust is usually obvious from `detail`. Repeat the row after changing `AntiCheat.ini`; it reloads within 10 seconds.
++
++## Stage 3: Controlled enforcement (isolated QA runtime only)
++
++Run a **separate copy** of the server folder with its own `Server\Resource\AntiCheat.ini` and log. Either stop the installed runtime first, or give the copy its own ports. Use existing test characters; no database changes are needed. Install the cheat tool only on the QA test client.
++
++**Speed hack** (a speed tool such as Cheat Engine's speedhack, on the test client only):
++
++| # | Mode | Action | Expect |
++| --- | --- | --- | --- |
++| 1 | 1 Watch | Player A at 2× speed for 20 s | `SpeedHack` events, `"action":"logged"`, score rising; the player is not stopped |
++| 2 | 1 Watch | Stop; stand still for 60 s | the console score falls by about 1 point per second |
++| 3 | 2 Block | 2× speed for 20 s | `"blocked"`; the player rubber-bands and can't get ahead of normal speed |
++| 4 | 2 Block | Speed tool off, walk for 60 s | no new events, no rubber-banding |
++| 5 | 3 Block + Kick | 5× speed | `"kicked"` once at score ≥ 100; the player is disconnected |
++| 6 | 3 Block + Kick | Reconnect within 10 minutes and repeat briefly | the score continues from where it was (minus decay), so the kick comes sooner |
++| 7 | 3 Block + Kick | GM B at 5× speed | no events (GM exempt) |
++| 8 | 2 Block | Rows 5–9 of stage 2 with the speed tool **off** | no events, no rubber-banding |
++
++**Channel independence:** do rows 1 and 3 on each channel. Every event must carry the right `"channel"`, and a score built up on one channel must not appear on another.
++
++**Teleport, packet flood, attack speed and attack range** can't be produced with an unmodified client: the client itself never sends those requests. They're covered by stage 1. Testing them live needs a QA-only client build with debug hotkeys, which is proposed as the next anti-cheat step.
++
++## After all stages pass
++
++1. Switch the installed runtime to `Mode=2` (Block) for a week, watching the log daily.
++2. Then switch to `Mode=3` only if the log has stayed clean for legitimate players.
++3. Rollback at any point: set `Mode=1` or `0`; it takes effect within 10 seconds, with no restart.
+diff --git a/Source/Program/WorldServer/ANTICHEAT.md b/Source/Program/WorldServer/ANTICHEAT.md
+index 447b3eed..f12a8038 100644
+--- a/Source/Program/WorldServer/ANTICHEAT.md
++++ b/Source/Program/WorldServer/ANTICHEAT.md
+@@ -7,7 +7,7 @@ Server-side checks on what clients send to the WorldServer. The server never tru
+ | Check | How | Where |
+ | --- | --- | --- |
+ | **SpeedHack** | Each client position is compared with the last accepted one. Allowed distance is the character's server-computed speed (`GetSpeed(m_fSpeed) × 60`) × tolerance. The allowance banks up for a couple of seconds, so lag bursts pass. | 7 position handlers |
+-| **Teleport** | A client position far from where the server has the character (`TeleportDistance`). Server-side moves (GM teleport, summon, revival, map change) reset the baseline from the server position, so they never trigger it. | 7 position handlers |
++| **Teleport** | A client position far from where the server has the character (`TeleportDistance`). | 7 position handlers |
+ | **PacketFlood** | Packets per player per window, total and movement-only. | `UserMessageHandler` |
+ | **AttackSpeed** | Melee, magic and range attack requests per window. | `UserMessageHandler` |
+ | **AttackRange** | Attacker–target distance, plus the target's body radius so big bosses aren't flagged. | `OnMeleeAttack`, `OnMeleeAttack2`, `OnMagicAttack`, `OnRangeAttack` |
+@@ -16,6 +16,34 @@ The position handlers are `OnPlayerMoved`, `OnPlayerMoved2`, `OnPlayerBehavior`,
+ 
+ Game masters (`AUTH_GAMEMASTER` and above) are exempt.
+ 
++## Server-authorized movement
++
++When the server itself moves a player (GM summon or teleport, Blink, revival, Blink Wing, the server's own position corrections), `CUserMng::AddSetPos` calls `AntiCheat_OnServerMove`. That position becomes the new baseline.
++
++For `ServerMoveGraceMs` afterwards (default 2 s), client positions far from the new spot are treated as **stale**: they were sent before the client heard about the move. Stale positions are never scored or logged. In Watch mode they pass through unchanged; in Block modes they are discarded quietly, because the server has already sent the new position. The first position near the new spot ends the grace period early.
++
++This opens no exemption a cheater can use:
++
++- Only server code opens a grace period; no client packet can.
++- During grace, a far-away claim is never applied in Block modes.
++- The anti-cheat's own snap-back opens no grace period.
++
++Map changes are recognized automatically from the world ID.
++
++The hook is one line in `User.cpp` (`integration/anticheat-usercpp-hook.patch`).
++
++Other movement rules:
++
++- **Speed changes:** the interval since the last position is judged at the higher of the previous and current speed, so landing from flight or a speed buff running out mid-run is not flagged.
++- **After a speed violation**, the next position is measured from the server's position, not from the old baseline. Previously, one missed relocation flagged every packet that followed; in Block mode it would have pinned the player in place.
++- **Reconnecting** within `RememberScoreSec` (default 10 minutes) keeps the suspicion score, minus decay.
++
++## Channels
++
++Iblis, Bubble and Shade are separate WorldServer processes. They share `Server\Resource`, so they share one `AntiCheat.ini` and one `AntiCheat.jsonl`. Each process keeps its own player state.
++
++Every log line carries `"channel"`, taken from `FV5_ORIGINAL_CHANNEL`. A suspicion score does not follow a player who switches channels.
++
+ ## Modes
+ 
+ Set `Mode` in `Server\Resource\AntiCheat.ini`:
+@@ -45,11 +73,14 @@ Each violation adds points to a per-player score (at most once a second per chec
+ Events go to `Server\Resource\AntiCheat.jsonl`, one JSON object per line:
+ 
+ ```json
+-{"time":"2026-12-05T09:38:13","playerId":110871,"name":"ZoomZoom","check":"SpeedHack","score":42,"action":"blocked","packet":0,"detail":"moved 9.8 (rise 0.0) allowed 3.4 at 9.0 u/s"}
++{"time":"2026-12-05T09:38:13","channel":"Iblis","playerId":110871,"name":"ZoomZoom","check":"SpeedHack","score":42,"action":"blocked","packet":0,"detail":"moved 9.8 (rise 0.0) allowed 3.4 at 9.0 u/s"}
+ ```
+ 
+ ## Limits
+ 
+ - Server-side checks can't see client memory edits that the server never hears about, such as wallhacks or auto-loot macros that send legal packets at legal speeds.
+-- Skills that move the character (Blink is already server-authorized through `TryAuthorizedBlink`) go through server code, not the client position handlers, and aren't affected.
++- Skills that move the character go through server code (Blink: `TryAuthorizedBlink` → `Replace` → `AddSetPos`), so they reset the baseline instead of being judged.
++- A server move that bypasses `AddSetPos` (if any exists) still scores **once** if it is shorter than `TeleportDistance`. Longer ones are recognized from the server position jump.
++- Skill packets (`USESKILL`) are not range- or rate-checked yet; only plain melee, magic and ranged attacks are.
++- `FlySpeedCapPerSec` (80) is a floor while flying, so flying faster than legitimate broom speed but under 80 u/s is not caught. Measure real broom speeds in Watch mode and lower it.
+ - The log file grows without limit. Rotate or delete it as needed; the console reads only the newest 5,000 lines.
+diff --git a/Source/Program/WorldServer/AntiCheat.cpp b/Source/Program/WorldServer/AntiCheat.cpp
+index 8f79fed2..04f16a62 100644
+--- a/Source/Program/WorldServer/AntiCheat.cpp
++++ b/Source/Program/WorldServer/AntiCheat.cpp
+@@ -20,10 +20,12 @@ namespace
+     DWORD g_lastReloadCheck = 0;
+     FILETIME g_iniWriteTime = { 0, 0 };
+     LONG g_mode = FlyffAntiCheat::MODE_LOG;
++    char g_channel[32] = "";                    // FV5_ORIGINAL_CHANNEL (Iblis / Bubble / Shade); all channels share one log
+ 
+     // Per-thread context for the reporter (the engine only knows player ids).
+     struct ReportContext { const char* name; DWORD packetType; };
+     thread_local ReportContext t_ctx = { "", 0 };
++    thread_local bool t_snapBack = false;       // our own snap-back: re-baseline without a grace period
+ 
+     float IniFloat( const char* key, float def )
+     {
+@@ -52,6 +54,9 @@ namespace
+         c.burstDistance           = IniFloat( "BurstDistance", c.burstDistance );
+         c.teleportDistance        = IniFloat( "TeleportDistance", c.teleportDistance );
+         c.verticalSlack           = IniFloat( "VerticalSlack", c.verticalSlack );
++        c.serverMoveGraceMs       = IniUInt( "ServerMoveGraceMs", c.serverMoveGraceMs );
++        c.rememberScoreMs         = IniUInt( "RememberScoreSec", c.rememberScoreMs / 1000 ) * 1000;
++        if( c.serverMoveGraceMs > 10000 ) c.serverMoveGraceMs = 10000;
+         c.windowMs                = IniUInt( "WindowMs", c.windowMs );
+         c.maxPacketsPerWindow     = IniUInt( "MaxPacketsPerWindow", c.maxPacketsPerWindow );
+         c.maxMovePacketsPerWindow = IniUInt( "MaxMovePacketsPerWindow", c.maxMovePacketsPerWindow );
+@@ -92,8 +97,10 @@ namespace
+         if( !f ) return;
+         SYSTEMTIME t;
+         GetLocalTime( &t );
+-        fprintf( f, "{\"time\":\"%04d-%02d-%02dT%02d:%02d:%02d\",\"playerId\":%lu,\"name\":",
+-            t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, v.playerId );
++        fprintf( f, "{\"time\":\"%04d-%02d-%02dT%02d:%02d:%02d\",\"channel\":",
++            t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond );
++        JsonString( f, g_channel );
++        fprintf( f, ",\"playerId\":%lu,\"name\":", v.playerId );
+         JsonString( f, t_ctx.name );
+         fprintf( f, ",\"check\":\"%s\",\"score\":%d,\"action\":\"%s\",\"packet\":%lu,\"detail\":",
+             FlyffAntiCheat::CheckName( v.check ), v.score, verdicts[(int)v.verdict], (unsigned long)t_ctx.packetType );
+@@ -127,6 +134,9 @@ namespace
+         if( InterlockedCompareExchange( &g_initState, 1, 0 ) == 0 )
+         {
+             InitializeCriticalSection( &g_cfgLock );
++            const DWORD nChannel = GetEnvironmentVariableA( "FV5_ORIGINAL_CHANNEL", g_channel, sizeof(g_channel) );
++            if( nChannel == 0 || nChannel >= sizeof(g_channel) )
++                lstrcpynA( g_channel, "default", sizeof(g_channel) );
+             g_engine.SetReporter( Report, NULL );
+             WIN32_FILE_ATTRIBUTE_DATA a;
+             if( GetFileAttributesExA( kIniFile, GetFileExInfoStandard, &a ) ) g_iniWriteTime = a.ftLastWriteTime;
+@@ -147,6 +157,12 @@ namespace
+ 
+     FlyffAntiCheat::Vec3 V( const D3DXVECTOR3& v ) { return FlyffAntiCheat::Vec3( v.x, v.y, v.z ); }
+ 
++    unsigned long WorldKey( CUser* pUser )
++    {
++        CWorld* pWorld = pUser->GetWorld();
++        return pWorld ? (unsigned long)pWorld->GetID() : 0;
++    }
++
+     void Kick( CUser* pUser )
+     {
+         g_DPSrvr.QueryDestroyPlayer( pUser->m_dpidCache, pUser->m_dpidUser, pUser->m_dwAuthKey );
+@@ -157,7 +173,9 @@ namespace
+         pUser->ClearDest();
+         pUser->ClearDestAngle();
+         memset( &pUser->m_CorrAction, 0, sizeof(CORR_ACTION) );
++        t_snapBack = true;
+         g_UserMng.AddSetPos( pUser, pUser->GetPos() );
++        t_snapBack = false;
+     }
+ 
+     bool IsMovePacket( DWORD dw )
+@@ -207,7 +225,9 @@ BOOL AntiCheat_CheckMove( CUser* pUser, const D3DXVECTOR3& vClient )
+     t_ctx.name = pUser->GetName();
+     t_ctx.packetType = 0;
+     FlyffAntiCheat::Verdict v = g_engine.OnMove( pUser->m_idPlayer, GetTickCount(),
+-        V( pUser->GetPos() ), V( vClient ), fSpeed, bFly != FALSE );
++        V( pUser->GetPos() ), V( vClient ), fSpeed, bFly != FALSE, WorldKey( pUser ) );
++    if( v == FlyffAntiCheat::DROP )                 // stale position from before a server move
++        return g_mode == FlyffAntiCheat::MODE_LOG;  // Watch: unchanged behaviour; block modes: discard quietly
+     if( Apply( pUser, v ) == FlyffAntiCheat::ALLOW ) return TRUE;
+     SnapBack( pUser );
+     return FALSE;
+@@ -222,11 +242,21 @@ BOOL AntiCheat_CheckAttack( CUser* pUser, CMover* pTarget, BOOL bRanged )
+     t_ctx.packetType = 0;
+     FlyffAntiCheat::Verdict v = g_engine.OnAttack( pUser->m_idPlayer, GetTickCount(),
+         V( pUser->GetPos() ), V( pTarget->GetPos() ), bRanged != FALSE, pTarget->GetRadiusXZ() );
++    if( v == FlyffAntiCheat::DROP )                 // stale attack from before a server move
++        return g_mode == FlyffAntiCheat::MODE_LOG;
+     return Apply( pUser, v ) == FlyffAntiCheat::ALLOW;
+ }
+ 
++void AntiCheat_OnServerMove( CUser* pUser, const D3DXVECTOR3& vPos )
++{
++    if( Exempt( pUser ) ) return;
++    EnsureReady();
++    if( g_mode == FlyffAntiCheat::MODE_OFF ) return;
++    g_engine.ServerMoved( pUser->m_idPlayer, GetTickCount(), V( vPos ), WorldKey( pUser ), !t_snapBack );
++}
++
+ void AntiCheat_OnLeave( CUser* pUser )
+ {
+     if( !pUser || g_initState != 2 ) return;
+-    g_engine.Remove( pUser->m_idPlayer );
++    g_engine.Remove( pUser->m_idPlayer, GetTickCount() );
+ }
+diff --git a/Source/Program/WorldServer/AntiCheat.h b/Source/Program/WorldServer/AntiCheat.h
+index 1b4d56aa..fdead562 100644
+--- a/Source/Program/WorldServer/AntiCheat.h
++++ b/Source/Program/WorldServer/AntiCheat.h
+@@ -24,6 +24,11 @@ BOOL AntiCheat_CheckMove( CUser* pUser, const D3DXVECTOR3& vClient );
+ // An attack request. FALSE = rejected (out of range); ignore the attack.
+ BOOL AntiCheat_CheckAttack( CUser* pUser, CMover* pTarget, BOOL bRanged );
+ 
++// The server placed the player at vPos (CUserMng::AddSetPos: summon, teleport,
++// Blink, revival, position corrections). It becomes the movement baseline, and
++// positions the client sent before it heard about the move are not scored.
++void AntiCheat_OnServerMove( CUser* pUser, const D3DXVECTOR3& vPos );
++
+ // Player left the world.
+ void AntiCheat_OnLeave( CUser* pUser );
+ 
+diff --git a/Source/Program/WorldServer/AntiCheatEngine.h b/Source/Program/WorldServer/AntiCheatEngine.h
+index d3161fcf..956ba015 100644
+--- a/Source/Program/WorldServer/AntiCheatEngine.h
++++ b/Source/Program/WorldServer/AntiCheatEngine.h
+@@ -25,7 +25,10 @@ namespace FlyffAntiCheat
+     // 3 = log + block + kick when the suspicion score reaches KickScore.
+     enum Mode { MODE_OFF = 0, MODE_LOG = 1, MODE_BLOCK = 2, MODE_KICK = 3 };
+ 
+-    enum Verdict { ALLOW = 0, BLOCK = 1, KICK = 2 };
++    // DROP: a stale position that arrived after a server-side move. Never scored or
++    // logged; block modes discard it (the server already sent the new position),
++    // Watch mode lets it through unchanged.
++    enum Verdict { ALLOW = 0, BLOCK = 1, KICK = 2, DROP = 3 };
+ 
+     enum Check
+     {
+@@ -83,6 +86,8 @@ namespace FlyffAntiCheat
+         float    burstDistance;          // flat extra allowance on top of the bank
+         float    teleportDistance;       // a single jump this far from the server position is a teleport
+         float    verticalSlack;          // extra y allowance (falling, slopes, stairs)
++        unsigned serverMoveGraceMs;      // after a server move, positions far from it are stale for this long
++        unsigned rememberScoreMs;        // a player who leaves and rejoins within this keeps their (decayed) score
+         // Packets.
+         unsigned windowMs;               // rate-limit window length
+         unsigned maxPacketsPerWindow;    // all packet types together
+@@ -108,6 +113,8 @@ namespace FlyffAntiCheat
+             burstDistance = 6.0f;
+             teleportDistance = 60.0f;
+             verticalSlack = 30.0f;
++            serverMoveGraceMs = 2000;
++            rememberScoreMs = 600000;
+             windowMs = 1000;
+             maxPacketsPerWindow = 200;
+             maxMovePacketsPerWindow = 60;
+@@ -138,9 +145,13 @@ namespace FlyffAntiCheat
+     struct PlayerState
+     {
+         bool     hasMove;
+-        Vec3     lastPos;          // last accepted client position
++        Vec3     lastPos;          // last accepted position (client, or server after a server move)
+         unsigned lastMoveTick;
+         double   budget;           // banked movement allowance (units)
++        unsigned long worldKey;    // world the baseline belongs to
++        double   lastSpeed;        // allowed speed at the previous check (fly/dismount, buff expiry)
++        bool     grace;            // a server move happened; stale client positions are dropped
++        unsigned graceUntil;
+ 
+         unsigned windowStart;
+         unsigned packets, movePackets, attacks;
+@@ -154,7 +165,8 @@ namespace FlyffAntiCheat
+         unsigned violations[CHECK_COUNT];
+         bool     kicked;
+ 
+-        PlayerState() : hasMove(false), lastMoveTick(0), budget(0), windowStart(0),
++        PlayerState() : hasMove(false), lastMoveTick(0), budget(0), worldKey(0), lastSpeed(0),
++            grace(false), graceUntil(0), windowStart(0),
+             packets(0), movePackets(0), attacks(0), score(0), lastDecayTick(0), kicked(false)
+         {
+             for (int i = 0; i < CHECK_COUNT; ++i)
+@@ -206,8 +218,9 @@ namespace FlyffAntiCheat
+         //   serverPos       where the server currently has the player
+         //   clientPos       where the client says it is
+         //   maxSpeedPerSec  server-computed movement speed (units/second)
++        //   worldKey        the player's current world; a change restarts tracking
+         Verdict OnMove(unsigned long id, unsigned now, const Vec3& serverPos, const Vec3& clientPos,
+-                       float maxSpeedPerSec, bool flying)
++                       float maxSpeedPerSec, bool flying, unsigned long worldKey = 0)
+         {
+             std::lock_guard<std::mutex> g(m_lock);
+             if (m_cfg.mode == MODE_OFF) return ALLOW;
+@@ -216,12 +229,31 @@ namespace FlyffAntiCheat
+                 return Flag(id, p, now, CHECK_TELEPORT, "non-finite position", true);
+ 
+             const double speed = AllowedSpeed(maxSpeedPerSec, flying);
+-
+-            // First move, or the server itself relocated the player (teleport,
+-            // summon, revival, map change): restart tracking from the server's
+-            // position. Never from the client's claim.
+-            if (!p.hasMove || Dist3D(serverPos, p.lastPos) > m_cfg.teleportDistance)
++            // Over the elapsed interval the player may have been faster than now
++            // (landing from flight, a speed buff that just expired).
++            const double accrue = speed > p.lastSpeed ? speed : p.lastSpeed;
++            p.lastSpeed = speed;
++
++            // First move, a world change, or the server relocated the player without
++            // telling us (a jump in the server's own position): restart tracking from
++            // the server's position. Never from the client's claim.
++            if (!p.hasMove || worldKey != p.worldKey || Dist3D(serverPos, p.lastPos) > m_cfg.teleportDistance)
++            {
++                const bool relocated = p.hasMove;
+                 Accept(p, now, serverPos, speed);
++                p.worldKey = worldKey;
++                if (relocated) StartGrace(p, now);
++            }
++
++            // Shortly after a server move, positions the client sent before it heard
++            // about the move are still in flight. Drop those without scoring. The
++            // first position near the new spot ends the grace period early.
++            if (p.grace)
++            {
++                if ((int)(now - p.graceUntil) >= 0) p.grace = false;
++                else if (Dist3D(serverPos, clientPos) <= Cap(speed) && Dist2D(p.lastPos, clientPos) <= Cap(speed)) p.grace = false;
++                else return DROP;
++            }
+ 
+             const double fromServer = Dist3D(serverPos, clientPos);
+             if (fromServer > m_cfg.teleportDistance)
+@@ -230,15 +262,21 @@ namespace FlyffAntiCheat
+                         serverPos.x, serverPos.y, serverPos.z, clientPos.x, clientPos.y, clientPos.z), true);
+ 
+             const double dt = (double)(unsigned)(now - p.lastMoveTick) / 1000.0;
+-            const double cap = speed * m_cfg.burstSeconds + m_cfg.burstDistance;
+-            double budget = p.budget + speed * dt;
++            const double cap = Cap(accrue);
++            double budget = p.budget + accrue * dt;
+             if (budget > cap) budget = cap;
+ 
+             const double moved = Dist2D(p.lastPos, clientPos);
+             const double rise = std::fabs((double)clientPos.y - p.lastPos.y);
+             if (moved > budget || rise > budget + m_cfg.verticalSlack)
+             {
+-                p.budget = budget;          // keep the bank; do not move the baseline
++                // Measure the next position from where the server has the player, not
++                // from the old baseline: otherwise one missed relocation flags every
++                // packet that follows (and Block mode would pin the player in place).
++                // A real speed hacker gains nothing: in block modes the server position
++                // is the snapped-back one.
++                p.budget = budget;
++                p.lastPos = serverPos;
+                 p.lastMoveTick = now;
+                 return Flag(id, p, now, CHECK_SPEED,
+                     Fmt("moved %.1f (rise %.1f) allowed %.1f at %.1f u/s%s", moved, rise, budget, speed, flying ? " flying" : ""), true);
+@@ -259,6 +297,10 @@ namespace FlyffAntiCheat
+             const float radius = Finite(targetRadius) && targetRadius > 0 && targetRadius < 100 ? targetRadius : 0.0f;
+             const float range = (ranged ? m_cfg.rangedRange : m_cfg.meleeRange) + radius;
+             const double d = Dist3D(attacker, target);
++            // An attack sent just before a server move (summon, teleport) arrives measured
++            // from the new spot: stale, not scored. Block modes still ignore the attack.
++            if (Finite(attacker) && Finite(target) && d > range && p.grace && (int)(now - p.graceUntil) < 0)
++                return DROP;
+             if (!Finite(attacker) || !Finite(target) || d > range)
+                 return Flag(id, p, now, CHECK_ATTACK_RANGE,
+                     Fmt("%s attack at distance %.1f (max %.1f)", ranged ? "ranged" : "melee", d, range), true);
+@@ -273,10 +315,35 @@ namespace FlyffAntiCheat
+             if (it != m_players.end()) it->second.hasMove = false;
+         }
+ 
+-        void Remove(unsigned long id)
++        // The server placed the player at `pos` (summon, teleport, Blink, revival,
++        // position correction). That position becomes the baseline. With `grace`,
++        // client positions far from it are treated as stale for serverMoveGraceMs.
++        // Only server code calls this; nothing a client sends can open a grace period.
++        void ServerMoved(unsigned long id, unsigned now, const Vec3& pos, unsigned long worldKey, bool grace = true)
+         {
+             std::lock_guard<std::mutex> g(m_lock);
+-            m_players.erase(id);
++            if (m_cfg.mode == MODE_OFF || !Finite(pos)) return;
++            PlayerState& p = State(id, now);
++            const double speed = p.lastSpeed > m_cfg.minSpeedPerSec ? p.lastSpeed : m_cfg.minSpeedPerSec;
++            Accept(p, now, pos, speed);
++            p.worldKey = worldKey;
++            if (grace) StartGrace(p, now); else p.grace = false;
++        }
++
++        void Remove(unsigned long id, unsigned now = 0)
++        {
++            std::lock_guard<std::mutex> g(m_lock);
++            std::map<unsigned long, PlayerState>::iterator it = m_players.find(id);
++            if (it == m_players.end()) return;
++            const unsigned t = now ? now : it->second.lastDecayTick;
++            for (std::map<unsigned long, Left>::iterator l = m_left.begin(); l != m_left.end(); )
++                if ((unsigned)(t - l->second.tick) >= m_cfg.rememberScoreMs) l = m_left.erase(l); else ++l;
++            Decay(it->second, t);
++            if (it->second.score >= 1.0 && m_cfg.rememberScoreMs) {
++                Left l; l.score = it->second.score; l.tick = now ? now : it->second.lastDecayTick;
++                m_left[id] = l;        // reconnecting does not clear a suspicion score
++            }
++            m_players.erase(it);
+         }
+ 
+         int Score(unsigned long id, unsigned now)
+@@ -316,6 +383,15 @@ namespace FlyffAntiCheat
+             return s;
+         }
+ 
++        double Cap(double speed) const { return speed * m_cfg.burstSeconds + m_cfg.burstDistance; }
++
++        void StartGrace(PlayerState& p, unsigned now)
++        {
++            if (!m_cfg.serverMoveGraceMs) return;
++            p.grace = true;
++            p.graceUntil = now + m_cfg.serverMoveGraceMs;
++        }
++
+         void Accept(PlayerState& p, unsigned now, const Vec3& pos, double speed)
+         {
+             p.hasMove = true;
+@@ -331,6 +407,15 @@ namespace FlyffAntiCheat
+             PlayerState& p = m_players[id];
+             p.windowStart = now;
+             p.lastDecayTick = now;
++            std::map<unsigned long, Left>::iterator l = m_left.find(id);
++            if (l != m_left.end()) {
++                const unsigned away = (unsigned)(now - l->second.tick);
++                if (away < m_cfg.rememberScoreMs) {
++                    p.score = l->second.score - (double)away / 1000.0 * m_cfg.decayPerSec;
++                    if (p.score < 0) p.score = 0;
++                }
++                m_left.erase(l);
++            }
+             return p;
+         }
+ 
+@@ -388,6 +473,8 @@ namespace FlyffAntiCheat
+         std::mutex m_lock;
+         Config m_cfg;
+         std::map<unsigned long, PlayerState> m_players;
++        struct Left { double score; unsigned tick; };
++        std::map<unsigned long, Left> m_left;      // recently disconnected players with a score
+         ReportFn m_report;
+         void* m_ctx;
+     };
+diff --git a/Source/Program/WorldServer/User.cpp b/Source/Program/WorldServer/User.cpp
+index 828289f..ebc3227 100644
+--- a/Source/Program/WorldServer/User.cpp
++++ b/Source/Program/WorldServer/User.cpp
+@@ -13,6 +13,7 @@
+ #include "User.h"
+ #include "PetAibatt122.h"
+ #include "RequestValidation.h"
++#include "AntiCheat.h"
+ #include "defineSkill.h"
+ #include "DPDatabaseClient.h"
+ #include "dpcoreclient.h"
+@@ -3594,6 +3595,9 @@ void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
+ 
+ void CUserMng::AddSetPos( CCtrl* pCtrl, D3DXVECTOR3 & vPos )
+ {
++	// Server-authorized position (summon, teleport, Blink, revival, corrections): new anti-cheat baseline.
++	if( pCtrl && pCtrl->GetType() == OT_MOVER && ( (CMover*)pCtrl )->IsPlayer() )
++		AntiCheat_OnServerMove( (CUser*)pCtrl, vPos );
+ 	CAr ar;
+ 
+ 	ar << GETID( pCtrl ) << SNAPSHOTTYPE_SETPOS;
