@@ -613,9 +613,11 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
         m.textureFactor = k.factor; m.blend = k.blend; m.address = k.addr;
         for (int f = 0; f < 2; ++f) {
             m.filter = f ? Filter::Linear : Filter::Point;
-            const float x = 4.5f + (float)(i % 3) * 52 + (f ? 26 : 0) - 0.5f, y = 4.5f + (float)(i / 3) * 40 - 0.5f;
+            // 32x32 quads at D3D9 texel-aligned positions (corner at n - 0.5): with an
+            // 8-texel texture no pixel centre lands exactly on a texel edge.
+            const float x = 4.0f + (float)(i % 3) * 72 + (f ? 34 : 0) - 0.5f, y = 4.0f + (float)(i / 3) * 36 - 0.5f;
             const bool beyond = k.addr == Address::Clamp || i == 8;
-            Vertex2D v[4]; Quad(v, x, y, 24, 32, 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
+            Vertex2D v[4]; Quad(v, x, y, 32, 32, 0xC0FF8040, beyond ? -0.5f : 0, beyond ? -0.5f : 0, beyond ? 1.5f : 1, beyond ? 1.5f : 1);
             d.DrawQuads(t, m, v, 1);
         }
     }
@@ -624,7 +626,7 @@ void DrawMaterialScene(IRenderDevice& d, void* c)
 void TestMaterialParity()
 {
     PairCtx p;
-    CHECK(MakePair(p, 160, 124), "devices");
+    CHECK(MakePair(p, 220, 112), "devices");
     if (!p.d9 || !p.d12) { FreePair(p); return; }
     uint32_t tex[8 * 8];
     for (int i = 0; i < 64; ++i) tex[i] = (uint32_t)((i * 37) & 255) << 24 | (uint32_t)(i * 4) << 16 | (uint32_t)(255 - i * 4) << 8 | (uint32_t)((i * 53) & 255);
