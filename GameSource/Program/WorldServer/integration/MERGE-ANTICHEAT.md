@@ -5,7 +5,6 @@ Patches are applied from the `FlyffOriginalV5` folder, in this order.
 | # | Patch | Files | Shared? | Preimage SHA256 |
 | --- | --- | --- | --- | --- |
 | 1 | `anticheat-own-files.patch` | Anti-cheat files only: `WorldServer/AntiCheat.cpp`, `AntiCheat.h`, `AntiCheatEngine.h`, `ANTICHEAT.md`, `Tests/AntiCheatEngineTest.cpp` (changed). New: `WorldServer/AntiCheatHeartbeat.h`, `ANTICHEAT-QA.md`, `_Common/AntiCheatProtocol.h`, `Neuz/AntiCheatClient.cpp/.h`, `Neuz/AntiCheatClientGlue.cpp/.h`, `Neuz/AntiCheatQA.cpp` (QA project only), `Tests/AntiCheatHeartbeatTest.cpp`, `Tests/AntiCheatClientTest.cpp` | No | `49d2f806…`, `25524299…`, `4624fd04…`, `4162fbee…`, `7eb89741…` |
-| 1b | `anticheat-own-files-update-from-826d2130.patch` | Same files. **Use instead of 1** only if the previous own-files patch (commit `826d2130`) is already applied | No | the files as patch 826d2130 left them |
 | 2 | `anticheat-usercpp-hook.patch` | `WorldServer/User.cpp` | **Yes** | `3ce447ba9cf602b2…` |
 | 3 | `anticheat-phase2-hooks.patch` (+26/-0) | `_Network/MsgHdr.h`, `WorldServer/DPSrvr.h`, `DPSrvr.cpp`, `Neuz/DPClient.cpp`, `Neuz.vcxproj`, `Neuz.ResizeQA.vcxproj`, `Neuz.Inventory88QA.vcxproj` | **Yes** | `anticheat-phase2-base-hashes.sha256` |
 
