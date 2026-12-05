@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AntiCheat · Resource Studio</title>
+<style>
+:root{
+  --bg:#FAF9F5; --surface:#FFFFFF; --sunk:#F0EEE6; --line:#E6E3DA; --line-strong:#D6D2C4;
+  --text:#141413; --text-2:#3D3D3A; --muted:#75736C;
+  --clay:#D97757; --clay-ink:#B4532F; --clay-soft:#F6E5DC;
+  --ok:#4F7D52; --ok-soft:#E3EEDF; --warn:#A87A12; --warn-soft:#F5ECD2; --bad:#B5473C; --bad-soft:#F6DFDB;
+  --serif:ui-serif,"Tiempos Headline","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --r:14px; --r-sm:9px; --shadow:0 1px 2px rgba(20,20,19,.04),0 4px 14px rgba(20,20,19,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#262624; --surface:#30302E; --sunk:#1F1E1D; --line:#3D3C38; --line-strong:#4C4A45;
+  --text:#FAF9F5; --text-2:#DEDCD3; --muted:#A3A097;
+  --clay:#D97757; --clay-ink:#EB9A7B; --clay-soft:#45322A;
+  --ok:#8FBF8F; --ok-soft:#2E3A2D; --warn:#E3B95A; --warn-soft:#3E3522; --bad:#E58A80; --bad-soft:#452B28;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.18);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--clay-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 28px 64px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.crumb{font-size:13px;color:var(--muted);text-decoration:none}
+.crumb:hover{color:var(--clay-ink)}
+h1{font:500 34px/1.15 var(--serif);letter-spacing:-.01em;margin:6px 0 4px;display:flex;align-items:center;gap:12px}
+h1 svg{color:var(--clay)}
+.sub{color:var(--muted);margin:0}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(79,125,82,.5);animation:pulse 2.4s infinite}
+.dot.paused{background:var(--muted);animation:none}.dot.err{background:var(--bad);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,119,87,.35)}70%{box-shadow:0 0 0 7px rgba(217,119,87,0)}100%{box-shadow:0 0 0 0 rgba(217,119,87,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.primary:hover{background:var(--clay-ink);border-color:var(--clay-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:550;background:var(--sunk);color:var(--text-2);border:1px solid var(--line)}
+.pill.off{color:var(--muted)} .pill.watch{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.block{background:var(--clay-soft);color:var(--clay-ink);border-color:transparent} .pill.kick{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:18px;color:var(--text-2)}
+.banner.err{border-left-color:var(--bad)} .banner b{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:14px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.kpi{padding:16px 18px}
+.kpi .label{font-size:13px;color:var(--muted)}
+.kpi .value{font:500 30px/1.2 var(--serif);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.accent .value{color:var(--clay-ink)}
+.spark{padding:14px 18px;display:flex;flex-direction:column}
+.spark svg{flex:1;width:100%;min-height:54px;margin-top:6px}
+.spark rect{fill:var(--clay);opacity:.85} .spark rect.zero{fill:var(--line-strong);opacity:1}
+.tabs{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:16px}
+.tabs button{border:0;background:transparent;border-radius:999px;padding:7px 18px;cursor:pointer;color:var(--muted);font-weight:550}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.tabs .count{font-weight:450;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.search{flex:1;min-width:200px;border:1px solid var(--line-strong);background:var(--bg);border-radius:999px;padding:8px 14px}
+.chip{border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--text-2)}
+.chip[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.chip .n{opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s} tbody tr:hover{background:var(--sunk)} tbody tr:last-child td{border-bottom:0}
+.name{font-weight:600} .pid{color:var(--muted);font-size:12px;font-family:var(--mono)}
+.meter{display:flex;align-items:center;gap:10px;min-width:150px}
+.meter .bar{flex:1;height:6px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;border-radius:99px;background:var(--ok)}
+.meter .fill.mid{background:var(--warn)} .meter .fill.high{background:var(--bad)}
+.meter .num{font-variant-numeric:tabular-nums;width:38px;text-align:right;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--text-2);margin:2px 4px 2px 0;white-space:nowrap}
+.act{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.act.logged{background:var(--warn-soft);color:var(--warn)} .act.blocked{background:var(--clay-soft);color:var(--clay-ink)} .act.kicked{background:var(--bad-soft);color:var(--bad)}
+.time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:150px 170px 120px 80px 1fr;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+.feed li:last-child{border-bottom:0}
+.detail{font-family:var(--mono);font-size:12.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:56px 24px;text-align:center;color:var(--muted)}
+.empty h3{font:500 20px var(--serif);color:var(--text);margin:0 0 6px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 26px}
+.mode{display:flex;flex-direction:column;justify-content:flex-start;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:14px;background:var(--surface);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.mode:hover{border-color:var(--line-strong)}
+.mode[aria-checked=true]{border-color:var(--clay);background:var(--clay-soft)}
+.mode b{display:block;font-size:15px;margin-bottom:4px}
+.mode span{font-size:13px;color:var(--muted);line-height:1.4}
+.settings{padding:22px 24px}
+.settings h2{font:500 22px var(--serif);margin:0 0 4px}
+.settings h3{font:500 17px var(--serif);margin:24px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px 22px}
+.field{display:grid;grid-template-columns:1fr 150px;gap:4px 14px;align-items:center;padding:8px 0}
+.field label{font-weight:550}
+.field .help{grid-column:1 / -1;font-size:12.5px;color:var(--muted);line-height:1.4}
+.field .help.changed::before{content:"● ";color:var(--clay)}
+.inp{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--bg);overflow:hidden}
+.inp input{border:0;background:transparent;width:100%;padding:7px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.inp input:focus{outline:none} .inp:focus-within{border-color:var(--clay);box-shadow:0 0 0 3px var(--clay-soft)}
+.inp span{font-size:12px;color:var(--muted);padding:0 10px 0 2px;white-space:nowrap}
+.inp.invalid{border-color:var(--bad)}
+.savebar{position:sticky;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;padding:12px 14px 12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.savebar .msg{font-size:14px;color:var(--muted)}
+.drawer-bg{position:fixed;inset:0;background:rgba(20,20,19,.32);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.08)}
+.drawer.open{transform:none}.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer header{padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.drawer h2{font:500 24px var(--serif);margin:0}
+.drawer .body{overflow:auto;padding:12px 24px 24px}
+.drawer .ev{padding:12px 0;border-bottom:1px solid var(--line)}
+.drawer .ev .detail{white-space:normal;margin-top:4px}
+.x{float:right;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media (max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}.spark{grid-column:1 / -1}.modes{grid-template-columns:repeat(2,1fr)}.feed li{grid-template-columns:1fr 1fr;row-gap:4px}.feed .detail{grid-column:1 / -1}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="crumb" href="/studio">← Studio</a>
+      <h1><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>AntiCheat</h1>
+      <p class="sub">WorldServer detection for speed, teleport, packet flood, attack speed and attack range.</p>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="modePill">—</span>
+      <span class="live"><span class="dot" id="dot"></span><span id="updated">Loading…</span></span>
+      <button class="btn" id="pauseBtn" type="button" aria-pressed="false">Pause</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hide" role="status"></div>
+
+  <section class="kpis" aria-label="Last 24 hours">
+    <div class="card kpi"><div class="label">Events · 24h</div><div class="value" id="kEvents">0</div></div>
+    <div class="card kpi accent"><div class="label">Blocked · 24h</div><div class="value" id="kBlocked">0</div></div>
+    <div class="card kpi"><div class="label">Kicked · 24h</div><div class="value" id="kKicked">0</div></div>
+    <div class="card kpi"><div class="label">Players flagged</div><div class="value" id="kPlayers">0</div></div>
+    <div class="card spark"><div class="kpi label" style="padding:0">Events per hour · last 24h</div><svg id="spark" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="Events per hour"></svg></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" aria-controls="vPlayers" id="tPlayers">Players<span class="count" id="cPlayers"></span></button>
+    <button role="tab" aria-selected="false" aria-controls="vFeed" id="tFeed">Live feed<span class="count" id="cFeed"></span></button>
+    <button role="tab" aria-selected="false" aria-controls="vSettings" id="tSettings">Settings</button>
+  </div>
+
+  <section id="vPlayers" class="card" role="tabpanel" aria-labelledby="tPlayers">
+    <div class="toolbar"><input class="search" id="pSearch" type="search" placeholder="Search player name or ID" aria-label="Search players"></div>
+    <table>
+      <thead><tr><th>Player</th><th>Score now</th><th class="hide-sm">Peak</th><th>Detected</th><th class="hide-sm">Last action</th><th>Last seen</th></tr></thead>
+      <tbody id="pRows"></tbody>
+    </table>
+    <div class="empty hide" id="pEmpty"><h3>No flagged players</h3><p>When the WorldServer catches something, the player shows up here with their suspicion score.</p></div>
+  </section>
+
+  <section id="vFeed" class="card hide" role="tabpanel" aria-labelledby="tFeed">
+    <div class="toolbar" id="fChips"></div>
+    <ul class="feed" id="fRows"></ul>
+    <div class="empty hide" id="fEmpty"><h3>Nothing to show</h3><p>Events appear here as the WorldServer writes them.</p></div>
+  </section>
+
+  <section id="vSettings" class="hide" role="tabpanel" aria-labelledby="tSettings">
+    <div class="card settings">
+      <h2>Detection mode</h2>
+      <p class="sub">Start in Watch, play normally for a while, and check that honest players aren't flagged before switching to Block.</p>
+      <div class="modes" role="radiogroup" aria-label="Detection mode" id="modes"></div>
+      <div id="groups"></div>
+      <div class="savebar">
+        <span class="msg" id="saveMsg">No changes.</span>
+        <span><button class="btn" id="resetBtn" type="button">Reset to defaults</button>
+        <button class="btn" id="revertBtn" type="button" disabled>Discard</button>
+        <button class="btn primary" id="saveBtn" type="button" disabled>Save changes</button></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dName">
+  <header><button class="x" id="dClose" aria-label="Close">×</button><div class="pid" id="dId"></div><h2 id="dName"></h2><div id="dTags" style="margin-top:8px"></div></header>
+  <div class="body" id="dBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const MODE_KEYS = ['off', 'watch', 'block', 'kick'];
+  let state = null, paused = false, lastOk = 0, timer = null;
+  let checkFilter = 'all', dirty = null, view = 'Players';
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
+  function ago(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso.replace(' ', 'T')); const s = Math.round((Date.now() - d.getTime()) / 1000);
+    if (isNaN(s)) return iso;
+    if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return d.toLocaleDateString();
+  }
+  function fmtTime(iso) { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'}); }
+
+  async function load() {
+    try {
+      const r = await fetch('/api/anticheat', {headers: {'X-Studio-Profile': 'original'}, cache: 'no-store'});
+      const data = await r.json();
+      if (!r.ok || data.error) throw new Error(data.error || r.statusText);
+      state = data; lastOk = Date.now(); render(); setLive();
+    } catch (e) {
+      $('dot').className = 'dot err'; $('updated').textContent = 'Can’t reach the Studio server';
+      showBanner('err', 'Couldn’t load anti-cheat data', e.message);
+    }
+  }
+  function setLive() {
+    $('dot').className = 'dot' + (paused ? ' paused' : '');
+    const s = Math.round((Date.now() - lastOk) / 1000);
+    $('updated').textContent = paused ? 'Paused' : (s < 2 ? 'Live' : 'Updated ' + s + 's ago');
+  }
+  function schedule() { clearInterval(timer); timer = setInterval(() => { if (!paused && !document.hidden) load(); setLive(); }, 5000); }
+
+  function showBanner(kind, title, text) {
+    const b = $('banner'); b.className = 'banner' + (kind === 'err' ? ' err' : ''); b.replaceChildren();
+    const box = el('div'); box.append(el('b', '', title)); if (text) { box.append(document.createTextNode(' ')); box.append(el('span', '', text)); }
+    b.append(box);
+  }
+
+  function render() {
+    const cfg = state.config, mode = state.modes[cfg.mode];
+    const pill = $('modePill'); pill.className = 'pill ' + MODE_KEYS[cfg.mode]; pill.textContent = 'Mode: ' + mode.label;
+    if (!state.log.exists) showBanner('', 'No events yet.', 'The WorldServer creates AntiCheat.jsonl the first time it flags something. Make sure the new WorldServer build is running.');
+    else if (cfg.mode === 1) showBanner('', 'Watching only.', 'Nobody is being blocked. Switch to Block in Settings once the log looks clean.');
+    else if (cfg.mode === 0) showBanner('', 'Anti-cheat is off.', 'No checks are running. Choose a mode in Settings.');
+    else $('banner').className = 'banner hide';
+
+    const a = state.last24h.actions || {};
+    $('kEvents').textContent = state.last24h.events.toLocaleString();
+    $('kBlocked').textContent = (a.blocked || 0).toLocaleString();
+    $('kKicked').textContent = (a.kicked || 0).toLocaleString();
+    $('kPlayers').textContent = state.players.length.toLocaleString();
+    $('cPlayers').textContent = state.players.length || '';
+    $('cFeed').textContent = state.feed.length || '';
+    renderSpark(state.last24h.hourly);
+    renderPlayers(); renderFeed();
+    if (!dirty) renderSettings();
+  }
+
+  function renderSpark(h) {
+    const svg = $('spark'); svg.replaceChildren();
+    const max = Math.max(1, ...h), w = 240 / h.length;
+    h.forEach((v, i) => {
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const ht = v ? Math.max(3, (v / max) * 58) : 2;
+      r.setAttribute('x', i * w + 1.5); r.setAttribute('width', w - 3); r.setAttribute('y', 60 - ht); r.setAttribute('height', ht); r.setAttribute('rx', 2);
+      if (!v) r.setAttribute('class', 'zero');
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = v + ' events, ' + (23 - i) + 'h ago'; r.append(t);
+      svg.append(r);
+    });
+  }
+
+  function meter(score) {
+    const kick = state.config.values.KickScore || 100, pct = Math.min(100, score / kick * 100);
+    const m = el('div', 'meter'), bar = el('div', 'bar'), fill = el('div', 'fill' + (pct >= 75 ? ' high' : pct >= 35 ? ' mid' : ''));
+    fill.style.width = pct + '%'; bar.append(fill); m.append(bar, el('span', 'num', score)); m.title = score + ' of ' + kick + ' (kick score)';
+    return m;
+  }
+
+  function renderPlayers() {
+    const q = $('pSearch').value.trim().toLowerCase();
+    const rows = state.players.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.playerId).includes(q));
+    const body = $('pRows'); body.replaceChildren();
+    rows.forEach(p => {
+      const tr = el('tr'); tr.tabIndex = 0;
+      const who = el('td'); who.append(el('div', 'name', p.name || '(unknown)'), el('div', 'pid', '#' + p.playerId));
+      const sc = el('td'); sc.append(meter(p.score));
+      const tags = el('td'); Object.entries(p.checks).slice(0, 3).forEach(([c, n]) => tags.append(el('span', 'tag', c + ' ×' + n)));
+      const act = el('td', 'hide-sm'); act.append(el('span', 'act ' + p.lastAction, p.lastAction));
+      tr.append(who, sc, el('td', 'hide-sm', p.peakScore), tags, act, el('td', 'time', ago(p.lastSeen)));
+      tr.onclick = () => openDrawer(p);
+      tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(p); } };
+      body.append(tr);
+    });
+    $('pEmpty').classList.toggle('hide', rows.length > 0);
+    body.parentElement.classList.toggle('hide', rows.length === 0);
+  }
+
+  function renderFeed() {
+    const chips = $('fChips'); chips.replaceChildren();
+    const counts = {}; state.feed.forEach(e => counts[e.check] = (counts[e.check] || 0) + 1);
+    const mk = (key, label, n) => {
+      const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', checkFilter === key);
+      if (n !== undefined) b.append(el('span', 'n', n));
+      b.title = key === 'all' ? 'Show every check' : (state.checks[key] || '');
+      b.onclick = () => { checkFilter = key; renderFeed(); }; chips.append(b);
+    };
+    mk('all', 'All', state.feed.length);
+    Object.keys(state.checks).forEach(c => mk(c, c, counts[c] || 0));
+    const list = $('fRows'); list.replaceChildren();
+    const rows = state.feed.filter(e => checkFilter === 'all' || e.check === checkFilter);
+    rows.forEach(e => {
+      const li = el('li');
+      const who = el('span', 'name', e.name || '#' + e.playerId); who.title = '#' + e.playerId;
+      const act = el('span'); act.append(el('span', 'act ' + e.action, e.action));
+      const chk = el('span'); chk.append(el('span', 'tag', e.check));
+      const det = el('span', 'detail', e.detail); det.title = e.detail;
+      li.append(el('span', 'time', fmtTime(e.time)), who, chk, act, det);
+      list.append(li);
+    });
+    $('fEmpty').classList.toggle('hide', rows.length > 0);
+  }
+
+  function openDrawer(p) {
+    $('dId').textContent = 'Player #' + p.playerId; $('dName').textContent = p.name || '(unknown)';
+    const tags = $('dTags'); tags.replaceChildren();
+    tags.append(el('span', 'tag', 'Score ' + p.score), el('span', 'tag', 'Peak ' + p.peakScore), el('span', 'tag', p.events + ' events'));
+    if (p.kicks) tags.append(el('span', 'act kicked', 'Kicked ×' + p.kicks));
+    const body = $('dBody'); body.replaceChildren();
+    const evs = state.feed.filter(e => e.playerId === p.playerId);
+    if (!evs.length) body.append(el('p', 'sub', 'Older events for this player are no longer in the recent feed.'));
+    evs.forEach(e => {
+      const d = el('div', 'ev'); const top = el('div');
+      top.append(el('span', 'tag', e.check), el('span', 'act ' + e.action, e.action), document.createTextNode(' '), el('span', 'time', fmtTime(e.time) + ' · score ' + e.score));
+      d.append(top, el('div', 'detail', e.detail)); body.append(d);
+    });
+    $('drawer').classList.add('open'); $('drawerBg').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false'); $('dClose').focus();
+  }
+  function closeDrawer() { $('drawer').classList.remove('open'); $('drawerBg').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); }
+
+  // Settings
+  function current() { return dirty || {mode: state.config.mode, values: Object.assign({}, state.config.values)}; }
+  function renderSettings() {
+    const cur = current(), saved = state.config;
+    const modes = $('modes'); modes.replaceChildren();
+    state.modes.forEach(m => {
+      const b = el('button', 'mode'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', cur.mode === m.value);
+      b.append(el('b', '', m.label), el('span', '', m.help));
+      b.onclick = () => {
+        if (m.value === 3 && cur.mode !== 3 && !confirm('Block + Kick disconnects players automatically when their score reaches ' + cur.values.KickScore + '. Only use it after Watch mode has run cleanly. Continue?')) return;
+        edit(c => c.mode = m.value);
+      };
+      modes.append(b);
+    });
+    const host = $('groups'); host.replaceChildren();
+    const groups = {};
+    state.settings.forEach(s => (groups[s.group] = groups[s.group] || []).push(s));
+    Object.entries(groups).forEach(([g, items]) => {
+      host.append(el('h3', '', g));
+      const grid = el('div', 'grid');
+      items.forEach(s => {
+        const f = el('div', 'field'), id = 'f_' + s.key;
+        const lab = el('label', '', s.label); lab.htmlFor = id;
+        const box = el('div', 'inp'), inp = el('input');
+        inp.id = id; inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = s.min; inp.max = s.max; inp.step = s.type === 'int' ? 1 : 'any';
+        inp.value = cur.values[s.key];
+        const help = el('div', 'help' + (cur.values[s.key] !== saved.values[s.key] ? ' changed' : ''), s.help + ' Default ' + s.default + '.');
+        inp.oninput = () => {
+          const v = Number(inp.value), ok = inp.value !== '' && isFinite(v) && v >= s.min && v <= s.max && (s.type !== 'int' || Number.isInteger(v));
+          box.classList.toggle('invalid', !ok);
+          inp.setAttribute('aria-invalid', !ok);
+          if (ok) edit(c => c.values[s.key] = v, false);
+          else { $('saveMsg').textContent = s.label + ' must be between ' + s.min + ' and ' + s.max + '.'; $('saveBtn').disabled = true; }
+        };
+        box.append(inp, el('span', '', s.unit)); f.append(lab, box, help); grid.append(f);
+      });
+      host.append(grid);
+    });
+    updateSavebar();
+  }
+  function edit(fn, rerender = true) {
+    const c = current(); const copy = {mode: c.mode, values: Object.assign({}, c.values)}; fn(copy); dirty = copy;
+    if (rerender) renderSettings(); else updateSavebar();
+  }
+  function changes() {
+    if (!dirty) return 0; let n = dirty.mode !== state.config.mode ? 1 : 0;
+    for (const k in dirty.values) if (dirty.values[k] !== state.config.values[k]) n++;
+    return n;
+  }
+  function updateSavebar() {
+    const n = changes(), invalid = document.querySelector('.inp.invalid');
+    $('saveBtn').disabled = !n || !!invalid; $('revertBtn').disabled = !n;
+    if (!invalid) $('saveMsg').textContent = n ? n + ' unsaved change' + (n > 1 ? 's' : '') + '.' : (state.config.exists ? 'No changes. Settings are saved in AntiCheat.ini.' : 'Using built-in defaults. Saving creates AntiCheat.ini.');
+    document.querySelectorAll('.field').forEach(f => {
+      const key = f.querySelector('input').id.slice(2), h = f.querySelector('.help');
+      h.classList.toggle('changed', !!dirty && dirty.values[key] !== state.config.values[key]);
+    });
+  }
+  async function save() {
+    $('saveBtn').disabled = true; $('saveMsg').textContent = 'Saving…';
+    try {
+      const r = await fetch('/api/anticheat/config', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Studio-Profile': 'original'}, body: JSON.stringify(dirty)});
+      const data = await r.json();
+      if (!r.ok || data.error) throw new Error(data.error || r.statusText);
+      state.config = data; dirty = null; render();
+      toast('Saved. The WorldServer applies it within 10 seconds.');
+    } catch (e) { $('saveMsg').textContent = 'Not saved: ' + e.message; $('saveBtn').disabled = false; }
+  }
+
+  function selectTab(name) {
+    view = name;
+    ['Players', 'Feed', 'Settings'].forEach(n => { $('t' + n).setAttribute('aria-selected', n === name); $('v' + n).classList.toggle('hide', n !== name); });
+  }
+  ['Players', 'Feed', 'Settings'].forEach(n => $('t' + n).onclick = () => selectTab(n));
+  $('tPlayers').parentElement.onkeydown = e => {
+    const order = ['Players', 'Feed', 'Settings'], i = order.indexOf(view);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const next = order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; selectTab(next); $('t' + next).focus(); }
+  };
+  $('pSearch').oninput = renderPlayers;
+  $('pauseBtn').onclick = () => { paused = !paused; $('pauseBtn').textContent = paused ? 'Resume' : 'Pause'; $('pauseBtn').setAttribute('aria-pressed', paused); setLive(); if (!paused) load(); };
+  $('saveBtn').onclick = save;
+  $('revertBtn').onclick = () => { dirty = null; renderSettings(); };
+  $('resetBtn').onclick = () => edit(c => { state.settings.forEach(s => c.values[s.key] = s.default); c.mode = 1; });
+  $('dClose').onclick = closeDrawer; $('drawerBg').onclick = closeDrawer;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  window.addEventListener('beforeunload', e => { if (changes()) { e.preventDefault(); e.returnValue = ''; } });
+  load(); schedule();
+})();
+</script>
+</body>
+</html>

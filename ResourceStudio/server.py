@@ -32,6 +32,7 @@ import legacy_blocks as blocks
 import resource_help as help_docs
 import server_db_snapshot
 import server_control
+import anticheat_center
 import database_health
 import source_center
 import source_symbol_index
@@ -390,6 +391,19 @@ class Handler(BaseHTTPRequestHandler):
             package_dir = os.environ.get('FLYFF_RIOKA_DATABASE')
             package = Path(package_dir) if package_dir else None
             self.respond(server_db_snapshot.snapshot(profile_data()[0], package))
+        elif uri.path == '/anticheat':
+            data = (HERE / 'anticheat.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+        elif uri.path == '/api/anticheat':
+            try:
+                self.respond(anticheat_center.status(workspace_profile.original_runtime()))
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.respond({'error': str(exc)}, 503)
         elif uri.path == '/api/server-control':
             try:
                 self.respond(server_control.status(workspace_profile.original_runtime()))
@@ -779,6 +793,22 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_PROFILE.reset(token)
 
     def _do_POST(self):
+        if self.path == '/api/anticheat/config':
+            try:
+                if ACTIVE_PROFILE.get() != 'original':
+                    raise ValueError('Select Original final to change anti-cheat settings.')
+                origin = self.headers.get('Origin', '')
+                expected = 'http://' + self.headers.get('Host', '')
+                if origin != expected or not expected.startswith('http://127.0.0.1:'):
+                    raise ValueError('Settings must be saved from this local Studio page.')
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length < 8192:
+                    raise ValueError('Invalid settings request size.')
+                data = json.loads(self.rfile.read(length))
+                self.respond(anticheat_center.save_config(workspace_profile.original_runtime(), data))
+            except (ValueError, OSError, KeyError, TypeError, RuntimeError) as exc:
+                self.respond({'error': str(exc)}, 400)
+            return
         if self.path in ('/api/server-control/preview', '/api/server-control/execute'):
             try:
                 if ACTIVE_PROFILE.get() != 'original':

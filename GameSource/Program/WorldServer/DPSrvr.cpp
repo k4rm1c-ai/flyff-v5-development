@@ -33,6 +33,7 @@ void StopVoiceWorldControl() { g_voiceWorldControlWorker.Stop(); }
 #include "defineObj.h"
 #include "user.h"
 #include "RequestValidation.h"
+#include "AntiCheat.h"
 #include "worldmng.h"
 #include "misc.h"
 #include "lang.h"
@@ -416,6 +417,7 @@ void CDPSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID i
         CUser* stale=g_UserMng.GetUser(idFrom,*(UNALIGNED LPDPID)lpMsg);
         if(stale && stale->m_expStaleDiscard) pfn=NULL;
     }
+    if( pfn && !AntiCheat_CheckPacket( g_UserMng.GetUser( idFrom, *(UNALIGNED LPDPID)lpMsg ), dw ) ) pfn = NULL;
 
 	if( pfn ) {
 		if( dw != PACKETTYPE_PING && dw != PACKETTYPE_PLAYERMOVED && dw != PACKETTYPE_PLAYERMOVED2 )
@@ -571,6 +573,7 @@ void CDPSrvr::OnRemoveUser( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_l
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	if( pUser ) 
 	{
+		AntiCheat_OnLeave( pUser );
 		pUser->OnTradeRemoveUser();
 		prj.m_AddRemoveLock.Enter( theLineFile );	
 		g_UserMng.RemoveUser( dpidCache, dpidUser, TRUE );	//	CUserMng::DestroyPlayer() -> SAFE_DELETE( pUser )
@@ -3579,6 +3582,7 @@ void CDPSrvr::OnPlayerMoved( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 #ifdef __BUGFIX_BOT0415
 	FLOAT d;
@@ -3712,6 +3716,7 @@ void CDPSrvr::OnPlayerBehavior( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 	ar >> nLoop >> dwMotionOption;
 	ar >> nTickCount;
@@ -3818,6 +3823,7 @@ void CDPSrvr::OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
@@ -3923,6 +3929,7 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
     if (ar.IsOverrun()) return;
 #ifdef _DEBUG
@@ -3998,6 +4005,8 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 			return;
 		}
 #endif	// __BUGFIX_BOT0415
+
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		int delay	= (int)( (float)g_TickCount.GetOffset( nTickCount ) / 66.6667f );
 
@@ -4449,6 +4458,7 @@ void CDPSrvr::OnPlayerCorr( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		if( pUser->m_pActMover->IsFly() == FALSE )
 		{
@@ -4517,6 +4527,7 @@ void CDPSrvr::OnPlayerCorr2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		if( pUser->m_pActMover->IsFly() )
 		{
@@ -6682,7 +6693,7 @@ void CDPSrvr::OnMeleeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pTargetObj	= prj.GetMover( objid );
-		if( IsValidObj( (CObj*)pTargetObj ) )
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, FALSE ) )
 		{
 //			if( pUser->IsPosAttrDif( pTargetObj ) )
 //			{
@@ -6729,7 +6740,7 @@ void CDPSrvr::OnMeleeAttack2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pTargetObj	= prj.GetMover( objid );
-		if( IsValidObj( (CObj*)pTargetObj ) )
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, FALSE ) )
 		{			
 			pUser->Lock( theLineFile );	// lock2
 			int nRet = pUser->SendActMsg( (OBJMSG)dwAtkMsg, objid, nParam2, nParam3 );
@@ -6769,7 +6780,7 @@ void CDPSrvr::OnMagicAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 
 		CMover* pTargetObj	= prj.GetMover( objid );
 
-		if( IsValidObj( (CObj*)pTargetObj ) ) {
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, TRUE ) ) {
 //			if( pUser->IsPosAttrDif( pTargetObj ) )
 //			{
 //				prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -6810,7 +6821,7 @@ void CDPSrvr::OnRangeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 
 		CMover* pTargetObj	= prj.GetMover( objid );
 
-		if( IsValidObj( (CObj*)pTargetObj ) ) 
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, TRUE ) ) 
 		{
 			pUser->Lock( theLineFile );		// lock2
 			int nRet = pUser->DoAttackRange( pTargetObj, dwItemID, idSfxHit );
