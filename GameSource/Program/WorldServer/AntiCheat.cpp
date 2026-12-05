@@ -401,7 +401,7 @@ void AntiCheat_OnReport( CUser* pUser, CAr& ar )
     EnsureReady();
     if( !g_heartbeatOn || g_mode == FlyffAntiCheat::MODE_OFF ) return;
     using namespace FlyffAntiCheat;
-    Report r;
+    FlyffAntiCheat::Report r;
     WORD version = 0, foreign = 0; DWORD seq = 0, tick = 0, perf = 0; BYTE dbg = 0, names = 0;
     uint8_t mac[kMacBytes] = {};
     ar >> version >> seq;
@@ -421,8 +421,7 @@ void AntiCheat_OnReport( CUser* pUser, CAr& ar )
     std::vector<Finding> findings;
     if( ar.IsOverrun() || names > kMaxForeignNames )
     {
-        Finding f; f.kind = Finding::BadMac; f.detail = "malformed report";
-        findings.push_back( f );
+        findings.push_back( Finding( Finding::BadMac, "malformed report" ) );
     }
     else
     {
