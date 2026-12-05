@@ -29,6 +29,11 @@ BOOL AntiCheat_CheckAttack( CUser* pUser, CMover* pTarget, BOOL bRanged );
 // positions the client sent before it heard about the move are not scored.
 void AntiCheat_OnServerMove( CUser* pUser, const D3DXVECTOR3& vPos );
 
+// Phase 2 (off unless Heartbeat=1 in AntiCheat.ini): a client's integrity report
+// (PACKETTYPE_ANTICHEAT_REPORT). The handler in DPSrvr.cpp only forwards here.
+class CAr;
+void AntiCheat_OnReport( CUser* pUser, CAr& ar );
+
 // Player left the world.
 void AntiCheat_OnLeave( CUser* pUser );
 

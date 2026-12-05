@@ -1,6 +1,11 @@
 #include "stdafx.h"
 #include "AntiCheat.h"
 #include "AntiCheatEngine.h"
+#include "AntiCheatHeartbeat.h"
+#include <bcrypt.h>
+#include <set>
+#include <string>
+#pragma comment( lib, "bcrypt.lib" )
 #include "user.h"
 #include "dpsrvr.h"
 
@@ -15,6 +20,11 @@ namespace
     const DWORD kReloadCheckMs = 10000;
 
     FlyffAntiCheat::Engine g_engine;
+    FlyffAntiCheat::Heartbeat g_heartbeat;
+    LONG g_heartbeatOn = 0;                     // Heartbeat=1 in AntiCheat.ini; server AND client must be updated first
+    CRITICAL_SECTION g_hbLock;
+    std::set<unsigned long> g_hbStarted;        // players with a heartbeat session
+    std::set<unsigned long> g_hbLogged;         // players whose client hashes were logged this session
     CRITICAL_SECTION g_cfgLock;
     volatile LONG g_initState = 0;              // 0 = not started, 1 = starting, 2 = ready
     DWORD g_lastReloadCheck = 0;
@@ -39,6 +49,26 @@ namespace
     unsigned IniUInt( const char* key, unsigned def )
     {
         return (unsigned)GetPrivateProfileIntA( "AntiCheat", key, (int)def, kIniFile );
+    }
+
+    // Comma-separated lowercase hex hashes; empty = accept any.
+    std::vector<std::string> IniList( const char* key )
+    {
+        char buf[2048] = "";
+        GetPrivateProfileStringA( "AntiCheat", key, "", buf, sizeof(buf), kIniFile );
+        std::vector<std::string> out;
+        std::string cur;
+        for( const char* p = buf; ; ++p )
+        {
+            if( *p == ',' || *p == ' ' || *p == 0 ) { if( cur.size() == 64 ) out.push_back( cur ); cur.clear(); if( !*p ) break; }
+            else cur += (char)tolower( (unsigned char)*p );
+        }
+        return out;
+    }
+
+    void Rng( uint8_t* p, size_t n )
+    {
+        BCryptGenRandom( NULL, p, (ULONG)n, BCRYPT_USE_SYSTEM_PREFERRED_RNG );
     }
 
     void LoadConfig()
@@ -72,8 +102,21 @@ namespace
         c.decayPerSec             = IniFloat( "DecayPerSec", c.decayPerSec );
         if( c.windowMs < 100 ) c.windowMs = 100;
         if( c.kickScore < 1 ) c.kickScore = 1;
+        c.weight[CHECK_HEARTBEAT]  = (int)IniUInt( "ScoreHeartbeat", c.weight[CHECK_HEARTBEAT] );
+        c.weight[CHECK_INTEGRITY]  = (int)IniUInt( "ScoreIntegrity", c.weight[CHECK_INTEGRITY] );
         g_engine.SetConfig( c );
         InterlockedExchange( &g_mode, c.mode );
+
+        FlyffAntiCheat::Heartbeat::Config h = g_heartbeat.GetConfig();
+        h.intervalMs    = IniUInt( "HeartbeatIntervalSec", h.intervalMs / 1000 ) * 1000;
+        h.timeoutMs     = IniUInt( "HeartbeatTimeoutSec", h.timeoutMs / 1000 ) * 1000;
+        h.maxClockRatio = IniFloat( "MaxClockRatio", (float)h.maxClockRatio );
+        h.allowedExeHashes  = IniList( "AllowedExeHashes" );
+        h.allowedDataHashes = IniList( "AllowedDataHashes" );
+        if( h.intervalMs < 5000 ) h.intervalMs = 5000;
+        if( h.timeoutMs < 5000 ) h.timeoutMs = 5000;
+        g_heartbeat.SetConfig( h );
+        InterlockedExchange( &g_heartbeatOn, IniUInt( "Heartbeat", 0 ) == 1 ? 1 : 0 );
     }
 
     void JsonString( FILE* f, const char* s )
@@ -134,6 +177,8 @@ namespace
         if( InterlockedCompareExchange( &g_initState, 1, 0 ) == 0 )
         {
             InitializeCriticalSection( &g_cfgLock );
+            InitializeCriticalSection( &g_hbLock );
+            g_heartbeat.SetRng( Rng );
             const DWORD nChannel = GetEnvironmentVariableA( "FV5_ORIGINAL_CHANNEL", g_channel, sizeof(g_channel) );
             if( nChannel == 0 || nChannel >= sizeof(g_channel) )
                 lstrcpynA( g_channel, "default", sizeof(g_channel) );
@@ -196,6 +241,99 @@ namespace
         if( v == FlyffAntiCheat::KICK ) Kick( pUser );
         return v;
     }
+
+    // ---- Phase 2: heartbeat ----
+    // Server -> client: SNAPSHOTTYPE_ANTICHEAT, sub-type 1 = session key, 2 = challenge.
+    void SendKey( CUser* pUser, const uint8_t key[FlyffAntiCheat::kKeyBytes] )
+    {
+        if( pUser->IsDelete() ) return;
+        pUser->m_Snapshot.Lock( theLineFile );
+        pUser->m_Snapshot.cb++;
+        pUser->m_Snapshot.ar << NULL_ID << SNAPSHOTTYPE_ANTICHEAT << (BYTE)1 << (WORD)FlyffAntiCheat::kProtocolVersion;
+        pUser->m_Snapshot.ar.Write( key, FlyffAntiCheat::kKeyBytes );
+        pUser->m_Snapshot.Unlock( theLineFile );
+    }
+
+    void SendChallenge( CUser* pUser, const FlyffAntiCheat::Challenge& c )
+    {
+        if( pUser->IsDelete() ) return;
+        pUser->m_Snapshot.Lock( theLineFile );
+        pUser->m_Snapshot.cb++;
+        pUser->m_Snapshot.ar << NULL_ID << SNAPSHOTTYPE_ANTICHEAT << (BYTE)2 << (DWORD)c.seq;
+        pUser->m_Snapshot.ar.Write( c.nonce, FlyffAntiCheat::kNonceBytes );
+        pUser->m_Snapshot.Unlock( theLineFile );
+    }
+
+    const char* KindName( FlyffAntiCheat::Finding::Kind k )
+    {
+        using FlyffAntiCheat::Finding;
+        switch( k )
+        {
+        case Finding::MissingResponse:    return "no answer";
+        case Finding::BadMac:             return "bad signature";
+        case Finding::UnexpectedResponse: return "unexpected answer";
+        case Finding::UnknownExe:         return "unknown client exe";
+        case Finding::DataMismatch:       return "modified data files";
+        case Finding::ClockDrift:         return "client clock runs fast";
+        case Finding::Debugger:           return "debugger attached";
+        case Finding::ForeignModules:     return "foreign modules";
+        default:                          return "?";
+        }
+    }
+
+    void ReportFindings( CUser* pUser, const std::vector<FlyffAntiCheat::Finding>& findings )
+    {
+        using FlyffAntiCheat::Finding;
+        for( size_t i = 0; i < findings.size(); ++i )
+        {
+            const Finding& f = findings[i];
+            const bool protocol = f.kind == Finding::MissingResponse || f.kind == Finding::BadMac || f.kind == Finding::UnexpectedResponse;
+            t_ctx.name = pUser->GetName();
+            t_ctx.packetType = 0;
+            const std::string detail = std::string( KindName( f.kind ) ) + ( f.detail.empty() ? "" : ": " + f.detail );
+            Apply( pUser, g_engine.Report( pUser->m_idPlayer, GetTickCount(),
+                protocol ? FlyffAntiCheat::CHECK_HEARTBEAT : FlyffAntiCheat::CHECK_INTEGRITY, detail ) );
+        }
+    }
+
+    // One info line per session with the client's hashes (to build the allow-lists).
+    void LogClientHashes( CUser* pUser, const FlyffAntiCheat::Report& r )
+    {
+        FILE* f = fopen( kLogFile, "a" );
+        if( !f ) return;
+        SYSTEMTIME t; GetLocalTime( &t );
+        fprintf( f, "{\"time\":\"%04d-%02d-%02dT%02d:%02d:%02d\",\"channel\":", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond );
+        JsonString( f, g_channel );
+        fprintf( f, ",\"playerId\":%lu,\"name\":", pUser->m_idPlayer );
+        JsonString( f, pUser->GetName() );
+        fprintf( f, ",\"check\":\"ClientInfo\",\"score\":0,\"action\":\"info\",\"packet\":0,\"detail\":\"exe=%s data=%s\"}\n",
+            FlyffAntiCheat::Hex( r.exeHash, FlyffAntiCheat::kHashBytes ).c_str(), FlyffAntiCheat::Hex( r.dataHash, FlyffAntiCheat::kHashBytes ).c_str() );
+        fclose( f );
+    }
+
+    // Called on every packet from a joined, non-GM player (AntiCheat_CheckPacket).
+    void PollHeartbeat( CUser* pUser )
+    {
+        if( !g_heartbeatOn || g_mode == FlyffAntiCheat::MODE_OFF ) return;
+        const unsigned long id = pUser->m_idPlayer;
+        const DWORD now = GetTickCount();
+        bool start = false;
+        EnterCriticalSection( &g_hbLock );
+        if( g_hbStarted.insert( id ).second ) start = true;
+        LeaveCriticalSection( &g_hbLock );
+        if( start )
+        {
+            uint8_t key[FlyffAntiCheat::kKeyBytes];
+            g_heartbeat.StartSession( id, now, key );
+            SendKey( pUser, key );
+            SecureZeroMemory( key, sizeof(key) );
+            return;
+        }
+        FlyffAntiCheat::Challenge c;
+        std::vector<FlyffAntiCheat::Finding> findings;
+        if( g_heartbeat.Poll( id, now, &c, &findings ) ) SendChallenge( pUser, c );
+        ReportFindings( pUser, findings );
+    }
 }
 
 BOOL AntiCheat_CheckPacket( CUser* pUser, DWORD dwPacketType )
@@ -208,7 +346,9 @@ BOOL AntiCheat_CheckPacket( CUser* pUser, DWORD dwPacketType )
     t_ctx.packetType = dwPacketType;
     FlyffAntiCheat::Verdict v = g_engine.OnPacket( pUser->m_idPlayer, GetTickCount(),
         IsMovePacket( dwPacketType ), IsAttackPacket( dwPacketType ) );
-    return Apply( pUser, v ) == FlyffAntiCheat::ALLOW;
+    if( Apply( pUser, v ) != FlyffAntiCheat::ALLOW ) return FALSE;
+    PollHeartbeat( pUser );
+    return TRUE;
 }
 
 BOOL AntiCheat_CheckMove( CUser* pUser, const D3DXVECTOR3& vClient )
@@ -255,8 +395,54 @@ void AntiCheat_OnServerMove( CUser* pUser, const D3DXVECTOR3& vPos )
     g_engine.ServerMoved( pUser->m_idPlayer, GetTickCount(), V( vPos ), WorldKey( pUser ), !t_snapBack );
 }
 
+void AntiCheat_OnReport( CUser* pUser, CAr& ar )
+{
+    if( Exempt( pUser ) ) return;
+    EnsureReady();
+    if( !g_heartbeatOn || g_mode == FlyffAntiCheat::MODE_OFF ) return;
+    using namespace FlyffAntiCheat;
+    Report r;
+    WORD version = 0, foreign = 0; DWORD seq = 0, tick = 0, perf = 0; BYTE dbg = 0, names = 0;
+    uint8_t mac[kMacBytes] = {};
+    ar >> version >> seq;
+    ar.Read( r.exeHash, kHashBytes );
+    ar.Read( r.dataHash, kHashBytes );
+    ar >> tick >> perf >> dbg >> foreign >> names;
+    for( BYTE i = 0; i < names && i < kMaxForeignNames && !ar.IsOverrun(); ++i )
+    {
+        BYTE len = 0; ar >> len;
+        if( len > kMaxNameChars ) { ar.OnOverrun( NULL, 0 ); break; }
+        char s[kMaxNameChars + 1] = "";
+        ar.Read( s, len );
+        r.foreignNames.push_back( std::string( s, len ) );
+    }
+    ar.Read( mac, kMacBytes );
+    r.version = version; r.seq = seq; r.tickMs = tick; r.perfMs = perf; r.debugger = dbg; r.foreignModules = foreign;
+    std::vector<Finding> findings;
+    if( ar.IsOverrun() || names > kMaxForeignNames )
+    {
+        Finding f; f.kind = Finding::BadMac; f.detail = "malformed report";
+        findings.push_back( f );
+    }
+    else
+    {
+        findings = g_heartbeat.OnResponse( pUser->m_idPlayer, GetTickCount(), r, mac );
+        bool first = false;
+        EnterCriticalSection( &g_hbLock );
+        if( g_hbLogged.insert( pUser->m_idPlayer ).second ) first = true;
+        LeaveCriticalSection( &g_hbLock );
+        if( first ) LogClientHashes( pUser, r );
+    }
+    ReportFindings( pUser, findings );
+}
+
 void AntiCheat_OnLeave( CUser* pUser )
 {
     if( !pUser || g_initState != 2 ) return;
     g_engine.Remove( pUser->m_idPlayer, GetTickCount() );
+    g_heartbeat.EndSession( pUser->m_idPlayer );
+    EnterCriticalSection( &g_hbLock );
+    g_hbStarted.erase( pUser->m_idPlayer );
+    g_hbLogged.erase( pUser->m_idPlayer );
+    LeaveCriticalSection( &g_hbLock );
 }
