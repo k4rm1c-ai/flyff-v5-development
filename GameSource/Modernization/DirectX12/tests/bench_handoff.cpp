@@ -245,7 +245,8 @@ int wmain(int argc, wchar_t** argv)
         else if (!wcscmp(argv[i], L"--json")) json = argv[i + 1];
         else if (!wcscmp(argv[i], L"--modes")) {
             modes.clear(); char b[128]; std::snprintf(b, sizeof(b), "%ls", argv[i + 1]);
-            for (char* tok = std::strtok(b, ","); tok; tok = std::strtok(nullptr, ",")) modes.push_back(tok);
+            char* ctx = nullptr;
+            for (char* tok = strtok_s(b, ",", &ctx); tok; tok = strtok_s(nullptr, ",", &ctx)) modes.push_back(tok);
         }
     }
     SetProcessDPIAware();
