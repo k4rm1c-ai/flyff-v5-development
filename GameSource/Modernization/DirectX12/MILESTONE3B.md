@@ -60,7 +60,7 @@ The backend also reuses its large upload buffers instead of creating and mapping
 
 `FLYFF_DX12_READBACK=immediate` in the environment switches back to the old per-composite copy, as a fallback.
 
-`bench_handoff.exe` (built by `build.bat`) results on the development PC (x64, AMD, no vsync). The test world is 40 full-screen blended quads on D3D9, the UI is 1,440 quads through the wrapper, and each preview is a 200-triangle mesh. The figure is the median of 3 alternating runs × 240 frames, as average frame ms:
+`bench_handoff.exe` (built by `build.bat`, which runs a short smoke pass; the full run is `bench_handoff.exe --frames 240 --reps 3`) results on the development PC (x64, AMD, no vsync). The test world is 40 full-screen blended quads on D3D9, the UI is 1,440 quads through the wrapper, and each preview is a 200-triangle mesh. The figure is the median of 3 alternating runs × 240 frames, as average frame ms:
 
 | Resolution | Previews | Immediate | Deferred | Change |
 | --- | --- | --- | --- | --- |

@@ -51,6 +51,6 @@ echo === benchmark x64 hardware ===
 echo === benchmark x64 WARP ===
 "%OUT%\x64\bench_2d.exe" --warp --frames 200 --json "%RESULTS%\bench-x64-warp.json" || set TFAIL=1
 echo === handoff benchmark x64 hardware (D3D9 to D3D12, immediate vs deferred readback) ===
-"%OUT%\x64\bench_handoff.exe" --frames 200 --json "%RESULTS%\handoff-x64-hardware.json" || set TFAIL=1
+"%OUT%\x64\bench_handoff.exe" --frames 120 --reps 1 --json "%RESULTS%\handoff-x64-hardware.json" || set TFAIL=1
 if %TFAIL%==1 (echo SOME TESTS FAILED & exit /b 1)
 echo ALL TESTS PASSED. Results: %RESULTS%
