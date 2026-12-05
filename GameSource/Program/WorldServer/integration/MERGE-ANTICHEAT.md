@@ -4,7 +4,7 @@ Two patches, both applied from the `FlyffOriginalV5` folder.
 
 | Patch | Files | Shared? | Preimage SHA256 |
 | --- | --- | --- | --- |
-| `anticheat-own-files.patch` | `WorldServer/AntiCheat.cpp`, `AntiCheat.h`, `AntiCheatEngine.h`, `ANTICHEAT.md`, `ANTICHEAT-QA.md` (new), `Tests/AntiCheatEngineTest.cpp` | No, anti-cheat files only | `49d2f806…`, `25524299…`, `4624fd04…`, `4162fbee…`, new, `7eb89741…` |
+| `anticheat-own-files.patch` | `WorldServer/AntiCheat.cpp`, `AntiCheat.h`, `AntiCheatEngine.h`, `ANTICHEAT.md`, `ANTICHEAT-QA.md` (new), `Tests/AntiCheatEngineTest.cpp`, `Neuz/AntiCheatQA.cpp` (new, built only by the QA project) | No, anti-cheat files only | `49d2f806…`, `25524299…`, `4624fd04…`, `4162fbee…`, new, `7eb89741…` |
 | `anticheat-usercpp-hook.patch` | `Source/Program/WorldServer/User.cpp` | **Yes** | `3ce447ba9cf602b2…` (includes the Monster Collection GM natural-kill test changes) |
 
 ## The User.cpp hook: 4 lines in 2 places
