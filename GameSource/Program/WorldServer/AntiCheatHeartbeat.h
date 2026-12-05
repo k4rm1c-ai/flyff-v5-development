@@ -64,12 +64,17 @@ typedef void (*RandomFn)(uint8_t* out, size_t n);
 
 class Heartbeat {
 public:
-    explicit Heartbeat(RandomFn rng) : m_rng(rng) {}
+    typedef HeartbeatConfig Config;
 
-    void SetConfig(const HeartbeatConfig& c) { std::lock_guard<std::mutex> g(m_lock); m_cfg = c; }
-    HeartbeatConfig GetConfig() { std::lock_guard<std::mutex> g(m_lock); return m_cfg; }
+    explicit Heartbeat(RandomFn rng = nullptr) : m_rng(rng) {}
 
-    // A player joined: new random session key (to send to the client).
+    void SetConfig(const Config& c) { std::lock_guard<std::mutex> g(m_lock); m_cfg = c; }
+    Config GetConfig() { std::lock_guard<std::mutex> g(m_lock); return m_cfg; }
+    // Source of session keys and challenge nonces (WorldServer: BCryptGenRandom).
+    void SetRng(RandomFn rng) { std::lock_guard<std::mutex> g(m_lock); m_rng = rng; }
+
+    // A player joined: new random session key (to send to the client). An id
+    // that already has a session is restarted.
     void StartSession(unsigned long id, unsigned now, uint8_t keyOut[kKeyBytes])
     {
         std::lock_guard<std::mutex> g(m_lock);

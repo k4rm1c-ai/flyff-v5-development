@@ -195,7 +195,24 @@ int main()
         Report r; uint8_t mac[kMacBytes]; cl.Answer(c, now, &r, mac);
         EXPECT(Has(h.OnResponse(12, now, r, mac), Finding::UnexpectedResponse));
     }
-    // 13. Session keys are random per session.
+    // 13. API used by the WorldServer glue: Heartbeat::Config, SetRng, restart, unknown ids.
+    {
+        Heartbeat h2; h2.SetRng(Rng);
+        Heartbeat::Config c2 = h2.GetConfig(); c2.intervalMs = 5000; h2.SetConfig(c2);
+        EXPECT(h2.GetConfig().intervalMs == 5000 && h2.GetConfig().timeoutMs == 20000 && h2.GetConfig().maxClockRatio == 1.10);
+        unsigned now = 1000; Client cl = Join(h2, 30, now);
+        Challenge c; std::vector<Finding> f;
+        EXPECT(h2.Poll(30, now + c2.firstChallengeMs, &c, &f) && c.seq == 1);
+        uint8_t k2[kKeyBytes]; h2.StartSession(30, now + 20000, k2);                    // restart
+        EXPECT(!SameBytes(k2, cl.key, kKeyBytes));
+        EXPECT(!h2.Poll(30, now + 20000 + c2.firstChallengeMs - 1, &c, &f));            // fresh schedule
+        EXPECT(h2.Poll(30, now + 20000 + c2.firstChallengeMs, &c, &f) && c.seq == 1);
+        EXPECT(!h2.Poll(999, now, &c, &f) && f.empty());
+        Report r; uint8_t mac[kMacBytes] = {};
+        std::vector<Finding> u = h2.OnResponse(999, now, r, mac);
+        EXPECT(u.size() == 1 && u[0].kind == Finding::UnexpectedResponse);
+    }
+    // 14. Session keys are random per session.
     {
         uint8_t a[kKeyBytes], b[kKeyBytes];
         h.StartSession(13, 1000, a); h.StartSession(14, 1000, b);
