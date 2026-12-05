@@ -1,0 +1,124 @@
+diff --git a/Source/Program/Neuz/DPClient.cpp b/Source/Program/Neuz/DPClient.cpp
+index 4f77433..8859ff4 100644
+--- a/Source/Program/Neuz/DPClient.cpp
++++ b/Source/Program/Neuz/DPClient.cpp
+@@ -14,6 +14,7 @@ extern void ResetMoonVisual();
+ #include "dpclient.h"
+ #include "SkillRedistributionNativeV1.h"
+ #include "MsgHdr.h"
++#include "AntiCheatClientGlue.h"	// anti-cheat phase 2
+ #include "dialogmsg.h"
+ #include "misc.h"
+ #include "defineObj.h" 
+@@ -564,6 +565,7 @@ void CDPClient::OnSnapshot( CAr & ar )
+                 break;
+             }
+ 			case SNAPSHOTTYPE_SETPOS:	OnSetPos( objid, ar );	break;
++			case SNAPSHOTTYPE_ANTICHEAT:	AntiCheatClient_OnSnapshot( ar );	break;
+ 			case SNAPSHOTTYPE_SETPOSANGLE:	OnSetPosAngle( objid, ar );	break;
+ 			case SNAPSHOTTYPE_REPLACE:	OnReplace( ar );	break;
+ 			case SNAPSHOTTYPE_SETEXPERIENCE:	OnSetExperience( objid, ar );	break;
+diff --git a/Source/Program/Neuz/Neuz.Inventory88QA.vcxproj b/Source/Program/Neuz/Neuz.Inventory88QA.vcxproj
+index fb550e2..a8458d2 100644
+--- a/Source/Program/Neuz/Neuz.Inventory88QA.vcxproj
++++ b/Source/Program/Neuz/Neuz.Inventory88QA.vcxproj
+@@ -1654,6 +1654,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="AntiCheatClient.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
++    <ClCompile Include="AntiCheatClientGlue.cpp" />
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+diff --git a/Source/Program/Neuz/Neuz.ResizeQA.vcxproj b/Source/Program/Neuz/Neuz.ResizeQA.vcxproj
+index 7df5486..43bde4d 100644
+--- a/Source/Program/Neuz/Neuz.ResizeQA.vcxproj
++++ b/Source/Program/Neuz/Neuz.ResizeQA.vcxproj
+@@ -1654,6 +1654,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="AntiCheatClient.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
++    <ClCompile Include="AntiCheatClientGlue.cpp" />
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+diff --git a/Source/Program/Neuz/Neuz.vcxproj b/Source/Program/Neuz/Neuz.vcxproj
+index 77316a1..4c834ba 100644
+--- a/Source/Program/Neuz/Neuz.vcxproj
++++ b/Source/Program/Neuz/Neuz.vcxproj
+@@ -1654,6 +1654,10 @@
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+       <LanguageStandard>stdcpp17</LanguageStandard>
+     </ClCompile>
++    <ClCompile Include="AntiCheatClient.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
++    <ClCompile Include="AntiCheatClientGlue.cpp" />
+     <ClCompile Include="..\_Common\2DRender.cpp" />
+     <ClCompile Include="..\_Common\billboard.cpp" />
+     <ClCompile Include="..\_Common\Bone.cpp" />
+diff --git a/Source/Program/WorldServer/DPSrvr.cpp b/Source/Program/WorldServer/DPSrvr.cpp
+index f34b80c..608d13c 100644
+--- a/Source/Program/WorldServer/DPSrvr.cpp
++++ b/Source/Program/WorldServer/DPSrvr.cpp
+@@ -180,6 +180,7 @@ CDPSrvr::CDPSrvr()
+ 	ON_MSG( PACKETTYPE_PLAYERMOVED2, &CDPSrvr::OnPlayerMoved2 );
+ 	ON_MSG( PACKETTYPE_PLAYERBEHAVIOR2, &CDPSrvr::OnPlayerBehavior2 );
+ 	ON_MSG( PACKETTYPE_PLAYERANGLE, &CDPSrvr::OnPlayerAngle );
++	ON_MSG( PACKETTYPE_ANTICHEAT_REPORT, &CDPSrvr::OnAntiCheatReport );
+ #ifdef __J0703
+ 	ON_MSG( PACKETTYPE_PLAYERCORR, &CDPSrvr::OnPlayerCorr );
+ 	ON_MSG( PACKETTYPE_PLAYERCORR2, &CDPSrvr::OnPlayerCorr2 );
+@@ -3991,6 +3992,14 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
+ 
+ // Ŭ��κ��� �ö�� ������ ����.
+ // ���� ������ ���.
++// Anti-cheat phase 2: client integrity report (all logic in AntiCheat.cpp).
++void CDPSrvr::OnAntiCheatReport( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
++{
++	CUser* pUser = g_UserMng.GetUser( dpidCache, dpidUser );
++	if( IsValidObj( pUser ) )
++		AntiCheat_OnReport( pUser, ar );
++}
++
+ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
+ {
+ 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
+diff --git a/Source/Program/WorldServer/DPSrvr.h b/Source/Program/WorldServer/DPSrvr.h
+index 819b44f..589346c 100644
+--- a/Source/Program/WorldServer/DPSrvr.h
++++ b/Source/Program/WorldServer/DPSrvr.h
+@@ -132,6 +132,7 @@ public:
+ 	void	OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+ 	void	OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+ 	void	OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
++	void	OnAntiCheatReport( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+ 		
+ #ifdef __J0703
+ 	void	OnPlayerCorr( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+diff --git a/Source/Program/_Network/MsgHdr.h b/Source/Program/_Network/MsgHdr.h
+index 9d1d432..3b65c6e 100644
+--- a/Source/Program/_Network/MsgHdr.h
++++ b/Source/Program/_Network/MsgHdr.h
+@@ -303,6 +303,7 @@
+ #define PACKETTYPE_DUELPARTYYES			(DWORD)0xffffff27
+ #define PACKETTYPE_DUELPARTYNO			(DWORD)0xffffff28
+ #define	PACKETTYPE_PLAYERANGLE			(DWORD)0xffffff29
++#define	PACKETTYPE_ANTICHEAT_REPORT	(DWORD)0xffffac01	// anti-cheat phase 2: client integrity report
+ 
+ #define	PACKETTYPE_SETPARTYDUEL		(DWORD)0xffffff2a
+ 
+@@ -568,6 +569,7 @@
+ 
+ #define SNAPSHOTTYPE_SETPOS	(BYTE)0x10
+ #define SNAPSHOTTYPE_SETLEVEL	(BYTE)0x11
++#define SNAPSHOTTYPE_ANTICHEAT	(BYTE)0xbb	// anti-cheat phase 2: session key / challenge (off unless Heartbeat=1)
+ #define	SNAPSHOTTYPE_SETEXPERIENCE	(BYTE)0x12
+ #define	SNAPSHOTTYPE_DAMAGE	(BYTE)0x13
+ #define	SNAPSHOTTYPE_OPENSHOPWND	(BYTE)0x14
