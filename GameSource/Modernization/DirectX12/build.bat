@@ -21,6 +21,7 @@ for %%A in (x86 x64) do (
     echo === %%A ===
     cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_backend.exe" "%SRC%tests\test_backend.cpp" %FILES% %LIBS% || set FAILED=1
     cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\bench_2d.exe" "%SRC%tests\bench_2d.cpp" %FILES% %LIBS% || set FAILED=1
+    cl %FLAGS% /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_2d_bridge.exe" "%SRC%tests\test_2d_bridge.cpp" "%SRC%neuz\Render2DBridge.cpp" %FILES% %LIBS% || set FAILED=1
     rem Original foundation test, unchanged. /U NDEBUG keeps its asserts active in this optimized build.
     cl /nologo /EHsc /std:c++17 /O2 /MT /U NDEBUG /DUNICODE /D_UNICODE /Fo"!ARCHOUT!\\" /Fe"!ARCHOUT!\test_offscreen.exe" "%SRC%test_offscreen.cpp" d3d12.lib dxgi.lib d3dcompiler.lib || set FAILED=1
 )
@@ -36,6 +37,8 @@ for %%A in (x86 x64) do (
     "%OUT%\%%A\test_backend.exe" --validation --json "%RESULTS%\tests-%%A-hardware.json" || set TFAIL=1
     echo === tests %%A WARP ===
     "%OUT%\%%A\test_backend.exe" --warp --validation --json "%RESULTS%\tests-%%A-warp.json" || set TFAIL=1
+    echo === 2D bridge test %%A ===
+    "%OUT%\%%A\test_2d_bridge.exe" --json "%RESULTS%\bridge-%%A.json" || set TFAIL=1
     echo === foundation test %%A ===
     "%OUT%\%%A\test_offscreen.exe" || set TFAIL=1
     "%OUT%\%%A\test_offscreen.exe" --warp || set TFAIL=1

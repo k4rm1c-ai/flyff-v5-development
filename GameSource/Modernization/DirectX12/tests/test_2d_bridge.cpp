@@ -1,0 +1,439 @@
+// Render2DBridge tests: each case renders once with real Direct3D 9 using the
+// exact state recipe of the corresponding _Common/2DRender.cpp function
+// (the reference), and once through Render2DBridge onto Direct3D 12 using
+// textures mirrored from the same Direct3D 9 objects. Pixels must match.
+//
+//   test_2d_bridge.exe [--json results.json]
+//
+// Explicit checks (valid in Release). Exit code 0 = all passed.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <d3d9.h>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#include "../RenderBackend.h"
+#include "../neuz/Render2DBridge.h"
+
+using namespace FlyffRender;
+
+namespace {
+
+int g_checks = 0, g_failures = 0;
+bool g_failed = false;
+std::string g_note;
+struct Result { std::string name, status, note; };
+std::vector<Result> g_results;
+
+#define CHECK(cond, ...) do { ++g_checks; if (!(cond)) { ++g_failures; g_failed = true; \
+    std::printf("    FAIL line %d: %s ", __LINE__, #cond); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+
+// FlyFF vertex layouts (_Common/2DRender.h)
+struct DRAWVERTEX { float x, y, z, rhw; DWORD color; };
+struct TEXTUREVERTEX { float x, y, z, rhw, u, v; };
+struct TEXTUREVERTEX2 { float x, y, z, rhw; DWORD color; float u, v; };
+const DWORD FVF_DRAW = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
+const DWORD FVF_TEX = D3DFVF_XYZRHW | D3DFVF_TEX1;
+const DWORD FVF_TEX2 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
+
+const UINT W = 256, H = 160;
+IDirect3D9* g_d3d = nullptr;
+IDirect3DDevice9* g_dev = nullptr;
+HWND g_h9 = nullptr, g_h12 = nullptr;
+std::unique_ptr<IRenderDevice> g_d12;
+
+HWND MakeWindow()
+{
+    static bool reg = false;
+    if (!reg) {
+        WNDCLASSW wc = {}; wc.lpfnWndProc = DefWindowProcW; wc.hInstance = GetModuleHandleW(nullptr);
+        wc.lpszClassName = L"Flyff2DBridgeTest"; RegisterClassW(&wc); reg = true;
+    }
+    RECT r = { 0, 0, (LONG)W, (LONG)H };
+    AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
+    return CreateWindowW(L"Flyff2DBridgeTest", L"2D bridge test", WS_OVERLAPPEDWINDOW, 50, 50, r.right - r.left, r.bottom - r.top,
+                         nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+}
+
+bool Setup()
+{
+    g_h9 = MakeWindow(); g_h12 = MakeWindow();
+    g_d3d = Direct3DCreate9(D3D_SDK_VERSION);
+    if (!g_d3d) return false;
+    D3DPRESENT_PARAMETERS pp = {};
+    pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+    pp.BackBufferWidth = W; pp.BackBufferHeight = H; pp.hDeviceWindow = g_h9;
+    pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+    if (FAILED(g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, g_h9, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE, &pp, &g_dev)))
+        return false;
+    // Same global state the client sets before UI painting (CWndBase::PaintRoot, CNeuzApp).
+    g_dev->SetRenderState(D3DRS_LIGHTING, FALSE);
+    g_dev->SetRenderState(D3DRS_ZENABLE, FALSE);
+    g_dev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    g_dev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    CreateOptions o; o.window = g_h12; o.width = W; o.height = H; o.syncInterval = 0;
+    g_d12 = CreateDevice(Backend::D3D12, o);
+    if (!g_d12) return false;
+    Render2DBridge::Attach(g_d12.get());
+    return true;
+}
+
+void Teardown()
+{
+    Render2DBridge::Attach(nullptr);
+    g_d12.reset();
+    if (g_dev) g_dev->Release();
+    if (g_d3d) g_d3d->Release();
+    DestroyWindow(g_h9); DestroyWindow(g_h12);
+}
+
+// ---- reference (Direct3D 9) side -----------------------------------------
+void Begin9(DWORD clear)
+{
+    g_dev->Clear(0, nullptr, D3DCLEAR_TARGET, clear, 1, 0);
+    g_dev->BeginScene();
+    D3DVIEWPORT9 vp = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&vp);
+}
+
+std::vector<uint32_t> End9()
+{
+    g_dev->EndScene();
+    std::vector<uint32_t> px(W * H);
+    IDirect3DSurface9 *rt = nullptr, *sys = nullptr;
+    g_dev->GetRenderTarget(0, &rt);
+    g_dev->CreateOffscreenPlainSurface(W, H, D3DFMT_X8R8G8B8, D3DPOOL_SYSTEMMEM, &sys, nullptr);
+    D3DLOCKED_RECT lr;
+    if (rt && sys && SUCCEEDED(g_dev->GetRenderTargetData(rt, sys)) && SUCCEEDED(sys->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
+        for (UINT y = 0; y < H; ++y) std::memcpy(&px[y * W], (uint8_t*)lr.pBits + y * lr.Pitch, W * 4);
+        sys->UnlockRect();
+    }
+    if (sys) sys->Release();
+    if (rt) rt->Release();
+    g_dev->Present(nullptr, nullptr, nullptr, nullptr);
+    return px;
+}
+
+// C2DRender::RenderTexture / RenderTextureEx state recipe, verbatim.
+void Recipe9_RenderTexture(IDirect3DTexture9* t, DWORD alpha)
+{
+    g_dev->SetSamplerState(0, D3DSAMP_ADDRESSU, 1);
+    g_dev->SetSamplerState(0, D3DSAMP_ADDRESSV, 1);
+    g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    g_dev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    g_dev->SetRenderState(D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB(alpha, 0, 0, 0));
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+    g_dev->SetVertexShader(nullptr);
+    g_dev->SetTexture(0, t);
+    g_dev->SetFVF(FVF_TEX);
+}
+
+// C2DRender::RenderTexture2 / RenderTextureColor: texture modulated by diffuse.
+void Recipe9_RenderTexture2(IDirect3DTexture9* t)
+{
+    g_dev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    g_dev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    g_dev->SetTexture(0, t);
+    g_dev->SetFVF(FVF_TEX2);
+}
+
+// C2DRender::RenderFillRect: blend only when a corner is translucent; alpha
+// modulate(texture, diffuse); colour op left as the stage default (MODULATE).
+void Recipe9_FillRect(bool translucent)
+{
+    g_dev->SetRenderState(D3DRS_ALPHABLENDENABLE, translucent ? TRUE : FALSE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    g_dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    g_dev->SetTexture(0, nullptr);
+    g_dev->SetFVF(FVF_DRAW);
+}
+
+// ---- helpers ----------------------------------------------------------------
+std::vector<uint32_t> Frame12(void (*draw)())
+{
+    std::vector<uint32_t> px(W * H);
+    if (!Render2DBridge::BeginFrame(0xFF203040)) return std::vector<uint32_t>();
+    draw();
+    Render2DBridge::EndFrame((DWORD*)px.data());
+    return px;
+}
+
+int Channel(uint32_t c, int s) { return (int)((c >> s) & 255); }
+
+int Compare(const std::vector<uint32_t>& a, const std::vector<uint32_t>& b, int tol, int* worst, std::string* where)
+{
+    int bad = 0; *worst = 0;
+    if (a.size() != b.size()) return -1;
+    for (size_t i = 0; i < a.size(); ++i) {
+        int m = 0;
+        for (int s = 0; s <= 16; s += 8) m = std::max(m, std::abs(Channel(a[i], s) - Channel(b[i], s)));
+        *worst = std::max(*worst, m);
+        if (m > tol) {
+            if (!bad) { char t[96]; std::snprintf(t, sizeof(t), " first at (%zu,%zu) d3d9=%08X d3d12=%08X", i % W, i / W, a[i], b[i]); *where = t; }
+            ++bad;
+        }
+    }
+    return bad;
+}
+
+void ExpectParity(const std::vector<uint32_t>& a, const std::vector<uint32_t>& b, int tol, const char* what)
+{
+    int worst = 0; std::string where;
+    const int bad = Compare(a, b, tol, &worst, &where);
+    char note[200]; std::snprintf(note, sizeof(note), "%s: %d px differ by >%d (max %d)%s", what, bad, tol, worst, where.c_str());
+    g_note = note;
+    CHECK(!b.empty() && bad == 0, "%s", note);
+}
+
+IDirect3DTexture9* MakeTex9(UINT w, UINT h, D3DFORMAT f, D3DPOOL pool = D3DPOOL_MANAGED)
+{
+    IDirect3DTexture9* t = nullptr;
+    if (FAILED(g_dev->CreateTexture(w, h, 1, 0, f, pool, &t, nullptr))) return nullptr;
+    D3DLOCKED_RECT lr;
+    if (SUCCEEDED(t->LockRect(0, &lr, nullptr, 0))) {
+        for (UINT y = 0; y < h; ++y) {
+            uint8_t* row = (uint8_t*)lr.pBits + y * lr.Pitch;
+            for (UINT x = 0; x < w; ++x) {
+                const UINT i = y * w + x;
+                if (f == D3DFMT_A1R5G5B5) {   // what D3DX + colour key produces: 1-bit alpha
+                    const uint16_t v = (uint16_t)(((x + y) % 5 ? 0x8000 : 0) | ((i * 3 & 31) << 10) | ((i * 7 & 31) << 5) | (31 - (i & 31)));
+                    std::memcpy(row + x * 2, &v, 2);
+                } else if (f == D3DFMT_A8R8G8B8) {
+                    const uint32_t v = (uint32_t)((i * 29) & 255) << 24 | (uint32_t)(x * 8) << 16 | (uint32_t)(y * 8) << 8 | (uint32_t)(i & 255);
+                    std::memcpy(row + x * 4, &v, 4);
+                }
+            }
+        }
+        t->UnlockRect(0);
+    }
+    return t;
+}
+
+void TexQuad(TEXTUREVERTEX* v, float l, float t, float r, float b)
+{
+    // SetTextureVertex subtracts 0.5 from positions.
+    v[0] = { l - 0.5f, t - 0.5f, 0, 1, 0, 0 }; v[1] = { r - 0.5f, t - 0.5f, 0, 1, 1, 0 };
+    v[2] = { l - 0.5f, b - 0.5f, 0, 1, 0, 1 }; v[3] = { r - 0.5f, b - 0.5f, 0, 1, 1, 1 };
+}
+
+void TexQuad2(TEXTUREVERTEX2* v, float l, float t, float r, float b, DWORD c)
+{
+    v[0] = { l - 0.5f, t - 0.5f, 0, 1, c, 0, 0 }; v[1] = { r - 0.5f, t - 0.5f, 0, 1, c, 1, 0 };
+    v[2] = { l - 0.5f, b - 0.5f, 0, 1, c, 0, 1 }; v[3] = { r - 0.5f, b - 0.5f, 0, 1, c, 1, 1 };
+}
+
+void FillVerts(DRAWVERTEX* v, float l, float t, float r, float b, DWORD lt, DWORD rt, DWORD lb, DWORD rb)
+{
+    // ResizeFillRectVB: integer corners, no -0.5.
+    v[0] = { l, t, 0, 1, lt }; v[1] = { r, t, 0, 1, rt }; v[2] = { l, b, 0, 1, lb }; v[3] = { r, b, 0, 1, rb };
+}
+
+// ---- cases -------------------------------------------------------------------
+IDirect3DTexture9 *g_t1555 = nullptr, *g_t8888 = nullptr;
+
+void Draw9_Textures()
+{
+    TEXTUREVERTEX v[4];
+    Recipe9_RenderTexture(g_t1555, 255); TexQuad(v, 10, 10, 42, 42);   // 1:1
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(TEXTUREVERTEX));
+    Recipe9_RenderTexture(g_t1555, 128); TexQuad(v, 50, 10, 98, 58);   // scaled 1.5x, half alpha
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(TEXTUREVERTEX));
+    Recipe9_RenderTexture(g_t8888, 200); TexQuad(v, 110, 10, 142, 42);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(TEXTUREVERTEX));
+    TEXTUREVERTEX2 v2[4];
+    Recipe9_RenderTexture2(g_t8888); TexQuad2(v2, 150, 10, 198, 58, 0xC080FF40);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v2, sizeof(TEXTUREVERTEX2));
+    Recipe9_RenderTexture2(g_t1555); TexQuad2(v2, 205, 10, 237, 42, 0xFFFFFFFF);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v2, sizeof(TEXTUREVERTEX2));
+}
+
+void Draw12_Textures()
+{
+    using namespace Render2DBridge;
+    TEXTUREVERTEX v[4];
+    TexQuad(v, 10, 10, 42, 42);   Draw(g_t1555, TextureTimesFactorAlpha(255), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX);
+    TexQuad(v, 50, 10, 98, 58);   Draw(g_t1555, TextureTimesFactorAlpha(128), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX);
+    TexQuad(v, 110, 10, 142, 42); Draw(g_t8888, TextureTimesFactorAlpha(200), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX);
+    TEXTUREVERTEX2 v2[4];
+    TexQuad2(v2, 150, 10, 198, 58, 0xC080FF40); Draw(g_t8888, TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, v2, sizeof(v2[0]), FVF_TEX2);
+    TexQuad2(v2, 205, 10, 237, 42, 0xFFFFFFFF); Draw(g_t1555, TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, v2, sizeof(v2[0]), FVF_TEX2);
+}
+
+void Draw9_Shapes()
+{
+    DRAWVERTEX v[5];
+    Recipe9_FillRect(false); FillVerts(v, 10, 70, 60, 100, 0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFFFFFFFF);   // gradient
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(DRAWVERTEX));
+    Recipe9_FillRect(true); FillVerts(v, 40, 85, 90, 120, 0x80FFFF00, 0x80FFFF00, 0x40FF00FF, 0x40FF00FF);  // translucent
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(DRAWVERTEX));
+    // RenderRect: 5-point line strip; RenderLine: line list; RenderFillTriangle: triangle list
+    Recipe9_FillRect(true);
+    DRAWVERTEX r[5] = { { 100, 70, 0, 1, 0xFFFFFFFF }, { 150, 70, 0, 1, 0xFFFFFFFF }, { 150, 110, 0, 1, 0xFFFFFFFF },
+                        { 100, 110, 0, 1, 0xFFFFFFFF }, { 100, 70, 0, 1, 0xFFFFFFFF } };
+    g_dev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, r, sizeof(DRAWVERTEX));
+    DRAWVERTEX l[2] = { { 160, 70, 0, 1, 0xFF00FFFF }, { 230, 120, 0, 1, 0xFFFF8000 } };
+    g_dev->DrawPrimitiveUP(D3DPT_LINELIST, 1, l, sizeof(DRAWVERTEX));
+    DRAWVERTEX t[3] = { { 170, 130, 0, 1, 0xFFFF0000 }, { 240, 150, 0, 1, 0xFF00FF00 }, { 180, 155, 0, 1, 0xC00000FF } };
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, t, sizeof(DRAWVERTEX));
+    // Clipped by viewport (child window clipping)
+    D3DVIEWPORT9 vp = { 20, 125, 60, 25, 0, 1 };
+    g_dev->SetViewport(&vp);
+    Recipe9_FillRect(false); FillVerts(v, 0, 0, 255, 159, 0xFF8040C0, 0xFF8040C0, 0xFF8040C0, 0xFF8040C0);
+    g_dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(DRAWVERTEX));
+    D3DVIEWPORT9 full = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&full);
+}
+
+void Draw12_Shapes()
+{
+    using namespace Render2DBridge;
+    DRAWVERTEX v[5];
+    FillVerts(v, 10, 70, 60, 100, 0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFFFFFFFF);
+    Draw(nullptr, VertexColour(false), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_DRAW);
+    FillVerts(v, 40, 85, 90, 120, 0x80FFFF00, 0x80FFFF00, 0x40FF00FF, 0x40FF00FF);
+    Draw(nullptr, VertexColour(true), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_DRAW);
+    DRAWVERTEX r[5] = { { 100, 70, 0, 1, 0xFFFFFFFF }, { 150, 70, 0, 1, 0xFFFFFFFF }, { 150, 110, 0, 1, 0xFFFFFFFF },
+                        { 100, 110, 0, 1, 0xFFFFFFFF }, { 100, 70, 0, 1, 0xFFFFFFFF } };
+    Draw(nullptr, VertexColour(true), D3DPT_LINESTRIP, 4, r, sizeof(r[0]), FVF_DRAW);
+    DRAWVERTEX l[2] = { { 160, 70, 0, 1, 0xFF00FFFF }, { 230, 120, 0, 1, 0xFFFF8000 } };
+    Draw(nullptr, VertexColour(true), D3DPT_LINELIST, 1, l, sizeof(l[0]), FVF_DRAW);
+    DRAWVERTEX t[3] = { { 170, 130, 0, 1, 0xFFFF0000 }, { 240, 150, 0, 1, 0xFF00FF00 }, { 180, 155, 0, 1, 0xC00000FF } };
+    Draw(nullptr, VertexColour(true), D3DPT_TRIANGLELIST, 1, t, sizeof(t[0]), FVF_DRAW);
+    D3DVIEWPORT9 vp = { 20, 125, 60, 25, 0, 1 };
+    SetClip(vp);
+    FillVerts(v, 0, 0, 255, 159, 0xFF8040C0, 0xFF8040C0, 0xFF8040C0, 0xFF8040C0);
+    Draw(nullptr, VertexColour(false), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_DRAW);
+    ResetClip();
+}
+
+void TestTextures()
+{
+    Begin9(0xFF203040); Draw9_Textures(); auto a = End9();
+    auto b = Frame12(Draw12_Textures);
+    ExpectParity(a, b, 1, "RenderTexture/Ex (A1R5G5B5 + A8R8G8B8, factor alpha 255/128/200) + RenderTexture2 (diffuse)");
+}
+
+void TestShapes()
+{
+    Begin9(0xFF203040); Draw9_Shapes(); auto a = End9();
+    auto b = Frame12(Draw12_Shapes);
+    ExpectParity(a, b, 1, "FillRect (opaque gradient, translucent), RenderRect strip, RenderLine, FillTriangle, viewport clip");
+}
+
+void Draw12_One() { TEXTUREVERTEX v[4]; TexQuad(v, 10, 10, 42, 42); Render2DBridge::Draw(g_t8888, Render2DBridge::TextureTimesFactorAlpha(255), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX); }
+
+void TestInvalidate()
+{
+    auto before = Frame12(Draw12_One);
+    // Rewrite the D3D9 texture (as CD3DFont does for its glyph cache), then invalidate.
+    D3DLOCKED_RECT lr;
+    if (SUCCEEDED(g_t8888->LockRect(0, &lr, nullptr, 0))) {
+        for (UINT y = 0; y < 32; ++y) for (UINT x = 0; x < 32; ++x) ((uint32_t*)((uint8_t*)lr.pBits + y * lr.Pitch))[x] = 0xFF00FF00;
+        g_t8888->UnlockRect(0);
+    }
+    auto stale = Frame12(Draw12_One);
+    Render2DBridge::Invalidate(g_t8888);
+    auto after = Frame12(Draw12_One);
+    const uint32_t s = stale.empty() ? 0 : stale[26 * W + 26], n = after.empty() ? 0 : after[26 * W + 26];
+    CHECK(!before.empty() && stale == before, "without Invalidate the cached mirror is used");
+    CHECK((n & 0xFFFFFF) == 0x00FF00, "after Invalidate the new contents draw (got %08X, stale %08X)", n, s);
+    char note[96]; std::snprintf(note, sizeof(note), "stale=%08X after Invalidate=%08X", s, n); g_note = note;
+}
+
+void TestEviction()
+{
+    const size_t base = Render2DBridge::MirroredCount();
+    std::vector<IDirect3DTexture9*> made;
+    for (int i = 0; i < 50; ++i) made.push_back(MakeTex9(16, 16, D3DFMT_A1R5G5B5));
+    Render2DBridge::BeginFrame(0);
+    TEXTUREVERTEX v[4]; TexQuad(v, 0, 0, 16, 16);
+    for (auto* t : made) Render2DBridge::Draw(t, Render2DBridge::TextureTimesFactorAlpha(255), D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), FVF_TEX);
+    Render2DBridge::EndFrame();
+    CHECK(Render2DBridge::MirroredCount() == base + 50, "50 mirrors (got %zu)", Render2DBridge::MirroredCount() - base);
+    for (int i = 0; i < 25; ++i) made[i]->Release();     // the game frees half of them
+    Render2DBridge::ReleaseUnused(1000);
+    CHECK(Render2DBridge::MirroredCount() == base + 25, "freed textures evicted (left %zu)", Render2DBridge::MirroredCount() - base);
+    for (int i = 25; i < 50; ++i) made[i]->Release();
+    Render2DBridge::ReleaseUnused(1000);
+    CHECK(Render2DBridge::MirroredCount() == base, "all evicted");
+    for (int i = 0; i < 3; ++i) { Render2DBridge::BeginFrame(0); Render2DBridge::EndFrame(); }
+    CHECK(g_d12->Stats().deferredReleasesPending == 0, "D3D12 resources released");
+    char note[64]; std::snprintf(note, sizeof(note), "50 mirrored, evicted as released"); g_note = note;
+}
+
+void TestSelection()
+{
+    char path[MAX_PATH]; GetTempPathA(MAX_PATH, path);
+    std::string ini = std::string(path) + "flyff-bridge-test.ini";
+    CHECK(!Render2DBridge::RequestedD3D12("Neuz.exe sunkist", nullptr), "default is D3D9");
+    CHECK(Render2DBridge::RequestedD3D12("Neuz.exe sunkist -Renderer=D3D12", nullptr), "command line switch");
+    FILE* f = nullptr; fopen_s(&f, ini.c_str(), "wb"); if (f) { std::fputs("[Option]\r\nRenderer = d3d12\r\n", f); fclose(f); }
+    CHECK(Render2DBridge::RequestedD3D12("Neuz.exe", ini.c_str()), "neuz.ini switch");
+    CHECK(!Render2DBridge::RequestedD3D12("Neuz.exe -renderer=d3d9", ini.c_str()), "command line d3d9 overrides ini");
+    DeleteFileA(ini.c_str());
+}
+
+void Run(const char* name, void (*fn)())
+{
+    g_failed = false; g_note.clear();
+    std::printf("  %-28s ", name); std::fflush(stdout);
+    fn();
+    std::printf("%s%s%s\n", g_failed ? "FAIL" : "PASS", g_note.empty() ? "" : "  ", g_note.c_str());
+    g_results.push_back({ name, g_failed ? "fail" : "pass", g_note });
+}
+
+} // namespace
+
+int wmain(int argc, wchar_t** argv)
+{
+    const wchar_t* json = nullptr;
+    for (int i = 1; i + 1 < argc; ++i) if (!wcscmp(argv[i], L"--json")) json = argv[i + 1];
+    SetProcessDPIAware();
+    std::printf("Render2DBridge tests (%d-bit): D3D9 2DRender recipes vs bridge on D3D12\n", (int)(sizeof(void*) * 8));
+    if (!Setup()) { std::printf("setup failed\n"); Teardown(); return 2; }
+    g_t1555 = MakeTex9(32, 32, D3DFMT_A1R5G5B5);
+    g_t8888 = MakeTex9(32, 32, D3DFMT_A8R8G8B8);
+    Run("bridge.textures", TestTextures);
+    Run("bridge.shapes_lines_clip", TestShapes);
+    Run("bridge.invalidate", TestInvalidate);
+    Run("bridge.eviction", TestEviction);
+    Run("bridge.renderer_selection", TestSelection);
+    g_t1555->Release(); g_t8888->Release();
+    Teardown();
+    int passed = 0, failed = 0;
+    for (auto& r : g_results) (r.status == "pass" ? passed : failed)++;
+    std::printf("\n%d tests passed, %d failed (%d checks, %d failed)\n", passed, failed, g_checks, g_failures);
+    if (json) {
+        FILE* f = nullptr;
+        if (!_wfopen_s(&f, json, L"w") && f) {
+            std::fprintf(f, "{\n  \"bits\": %d,\n  \"tests\": [\n", (int)(sizeof(void*) * 8));
+            for (size_t i = 0; i < g_results.size(); ++i)
+                std::fprintf(f, "    {\"name\": \"%s\", \"status\": \"%s\", \"note\": \"%s\"}%s\n", g_results[i].name.c_str(),
+                             g_results[i].status.c_str(), g_results[i].note.c_str(), i + 1 < g_results.size() ? "," : "");
+            std::fprintf(f, "  ],\n  \"passed\": %d, \"failed\": %d\n}\n", passed, failed);
+            fclose(f);
+        }
+    }
+    return failed ? 1 : 0;
+}
