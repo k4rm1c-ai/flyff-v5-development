@@ -70,7 +70,32 @@ Run a **separate copy** of the server folder with its own `Server\Resource\AntiC
 
 **Channel independence:** do rows 1 and 3 on each channel. Every event must carry the right `"channel"`, and a score built up on one channel must not appear on another.
 
-**Teleport, packet flood, attack speed and attack range** can't be produced with an unmodified client: the client itself never sends those requests. They're covered by stage 1. Testing them live needs a QA-only client build with debug hotkeys, which is proposed as the next anti-cheat step.
+**Teleport, packet flood, attack speed and attack range** need the QA client, because an unmodified client never sends those requests.
+
+### The QA client
+
+The QA client is a separate executable, `Neuz_ACQA.exe`, built by a separate project. The normal `Neuz.vcxproj` and `Neuz.exe` are not changed, and no shared client source file is touched.
+
+1. **Generate the project:** `powershell -ExecutionPolicy Bypass -File Source\Program\WorldServer\integration\Make-AntiCheatQAProject.ps1 -Neuz Source\Program\Neuz`. It writes `Neuz.AntiCheatQA.vcxproj` from the current `Neuz.vcxproj`, adding only `AntiCheatQA.cpp` and `__ANTICHEAT_QA`. Re-run it whenever `Neuz.vcxproj` changes.
+2. **Build:** `Neuz.AntiCheatQA.vcxproj` Release|Win32. Output: `Build\AntiCheatQA\Client\Neuz_ACQA.exe`. It never writes to `Run\Client`.
+3. **Set up an isolated QA client folder:** a copy of the client, with `Neuz_ACQA.exe` and `integration\AntiCheatQA.ini` (`Enabled=1`) placed in it.
+4. **Start it** with `Neuz_ACQA.exe sunkist` against the **isolated QA server only**.
+
+The tools refuse to run unless the ini says `Enabled=1` **and** the client's server address is loopback (127.x or localhost). Every action goes to `AntiCheatQA.log` and appears in chat.
+
+**Never copy `Neuz_ACQA.exe` or `AntiCheatQA.ini` into the release client.**
+
+| # | Mode | Keys (Player A) | Expect |
+| --- | --- | --- | --- |
+| 9 | 1 Watch | Ctrl+Alt+F5 (teleport claim 200 units away) | `Teleport` event, `"logged"` |
+| 10 | 2 Block | Ctrl+Alt+F5 | `"blocked"`; the player stays where the server has them |
+| 11 | 1 Watch | Ctrl+Alt+F6 (25 u/s for 3 s, no external tool) | `SpeedHack` events |
+| 12 | 1 Watch | Ctrl+Alt+F7 (400 packets at once) | one `PacketFlood` event per window |
+| 13 | 1 Watch | Select a monster in reach, Ctrl+Alt+F8 (40 attacks at once) | `AttackSpeed` event |
+| 14 | 1 Watch | Select a monster 20+ units away, Ctrl+Alt+F9 | `AttackRange` event |
+| 15 | 3 Block + Kick | F5 repeatedly | kicked once at score ≥ 100 |
+| 16 | any | GM B presses F5–F9 | no events (GM exempt) |
+| 17 | any | Rename or delete `AntiCheatQA.ini`, press F5 | nothing is sent; the log says nothing new |
 
 ## After all stages pass
 
