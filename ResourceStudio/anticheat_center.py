@@ -44,6 +44,7 @@ SETTINGS = [
     ('TeleportDistance', float, 60.0, 5.0, 2000.0, 'Movement', 'Teleport distance', 'A single jump this far from the server position counts as a teleport.', 'units'),
     ('VerticalSlack', float, 30.0, 0.0, 500.0, 'Movement', 'Vertical slack', 'Extra height change allowed for falling and slopes.', 'units'),
     ('ServerMoveGraceMs', int, 2000, 0, 10000, 'Movement', 'Server move grace', 'After a summon, teleport or other server move, positions far from the new spot are treated as stale (never scored) for this long.', 'ms'),
+    ('Heartbeat', int, 0, 0, 1, 'Heartbeat & integrity', 'Heartbeat on', '1 = send challenges and check client integrity reports. Turn on only after the server AND every client are updated.', '0/1'),
     ('HeartbeatIntervalSec', int, 30, 5, 600, 'Heartbeat & integrity', 'Heartbeat interval', 'Seconds between integrity challenges sent to each client.', 's'),
     ('HeartbeatTimeoutSec', int, 20, 5, 300, 'Heartbeat & integrity', 'Heartbeat timeout', 'A client that has not answered a challenge after this long is reported.', 's'),
     ('MaxClockRatio', float, 1.10, 1.01, 3.0, 'Heartbeat & integrity', 'Clock speed limit', 'A client clock running faster than this multiple of server time (speed hack tools) is reported.', '×'),
@@ -65,6 +66,8 @@ SETTINGS = [
     ('RememberScoreSec', int, 600, 0, 86400, 'Scoring', 'Remember score after logout', 'A player who reconnects within this time keeps their suspicion score (minus decay).', 's'),
 ]
 SPEC = {row[0]: row for row in SETTINGS}
+# Text settings edited in the file itself (not in the console); kept as they are on save.
+PRESERVED_KEYS = ('AllowedExeHashes', 'AllowedDataHashes')
 
 
 def _resource(root: Path) -> Path:
@@ -109,7 +112,7 @@ def config(root: Path) -> dict:
             'exists': (_resource(root) / INI_NAME).is_file()}
 
 
-def render_ini(mode: int, values: dict) -> str:
+def render_ini(mode: int, values: dict, preserved: dict | None = None) -> str:
     lines = ['; WorldServer anti-cheat settings. Edited by the Resource Studio AntiCheat console.',
              '; The WorldServer re-reads this file within 10 seconds of a change.',
              '; Mode: 0 = off, 1 = watch (log only), 2 = block, 3 = block + kick.',
@@ -123,6 +126,10 @@ def render_ini(mode: int, values: dict) -> str:
         text = str(int(value)) if kind is int else f'{float(value):g}'
         lines.append(f'; {label} ({unit.replace("×", "x")})')
         lines.append(f'{key}={text}')
+    lines += ['', '; Allow-lists (comma-separated SHA-256, lowercase hex). Empty = report only.',
+              '; Copy the exe= and data= values from ClientInfo lines in AntiCheat.jsonl.']
+    for key in PRESERVED_KEYS:
+        lines.append(f'{key}={(preserved or {}).get(key, "")}')
     return '\r\n'.join(lines) + '\r\n'
 
 
@@ -139,6 +146,8 @@ def save_config(root: Path, data: dict) -> dict:
     if unknown:
         raise ValueError('Unknown setting: ' + ', '.join(unknown))
     current = config(root)['values']
+    raw = read_ini(_resource(root) / INI_NAME)
+    preserved = {key: raw.get(key.lower(), '') for key in PRESERVED_KEYS}
     for key, value in incoming.items():
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f'{key} must be a number.')
@@ -150,7 +159,7 @@ def save_config(root: Path, data: dict) -> dict:
     fd, tmp = tempfile.mkstemp(prefix='.AntiCheat.', suffix='.tmp', dir=target.parent)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8', newline='') as handle:
-            handle.write(render_ini(mode, current))
+            handle.write(render_ini(mode, current, preserved))
         os.replace(tmp, target)
     except BaseException:
         if os.path.exists(tmp):
