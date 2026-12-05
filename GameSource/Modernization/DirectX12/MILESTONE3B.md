@@ -23,14 +23,58 @@ Other changes:
 
 ## Performance log
 
-`-perflog` on the command line, or `PerfLog=1` in `neuz.ini`, appends one line every 10 s to `Render2D.log` next to the exe, in **both** renderers:
+`-perflog` on the command line, or `PerfLog=1` in `neuz.ini`, appends one line every 10 s to `Render2D.log` next to the exe, in **both** renderers. Both modes time the frame the same way: the interval between consecutive presented frames, taken right after Present (D3D9) or after the DirectX 12 EndFrame, which presents.
 
 ```
-2026-12-05 17:21:28 renderer=d3d9 frames=627 fps=62.7 avg_ms=15.96 p99_ms=17.10 max_ms=18.85
-2026-12-05 17:21:58 renderer=d3d12 frames=602 fps=60.2 avg_ms=16.62 p99_ms=17.62 max_ms=30.89 world_copy_ms=0.00 panels_per_frame=0.00 panel_ms=0.00 routed=0 unsupported=0 draws=15 gpu_ms=1.12 mirrored=10
+2026-12-05 21:10:10 renderer=d3d9 mode=dx9 res=1024x768 frames=627 fps=62.7 avg_ms=15.96 p50_ms=15.90 p99_ms=17.10 max_ms=18.85
+2026-12-05 21:20:10 renderer=d3d12 mode=dx12 res=1024x768 frames=602 fps=60.2 avg_ms=16.62 p50_ms=16.60 p99_ms=17.62 max_ms=30.89 world_copy_ms=2.10 panels_per_frame=1.00 panel_ms=0.40 resolve_ms=2.30 readback=deferred routed=40 unsupported=0 draws=15 gpu_ms=1.12 mirrored=10
+2026-12-05 21:25:31 summary renderer=d3d12 mode=dx12 res=1024x768 seconds=321.0 frames=19300 fps=60.1 avg_ms=16.63 p50_ms=16.62 p99_ms=17.70 max_ms=30.89 world_copy_ms=2.10 ...
 ```
 
-These two lines are from the login screen on this PC (vsync on in both modes). In DirectX 12 mode, the extra fields show the per-frame cost of the world copy and of previews, the number of draws routed, and anything unsupported.
+| Field | Meaning |
+| --- | --- |
+| `mode`, `res` | `dx9`/`dx12` and the client area size |
+| `fps`, `avg_ms`, `p50_ms`, `p99_ms`, `max_ms` | frame rate and frame time (average, median, 99th percentile, worst) |
+| `world_copy_ms` | DirectX 12: time per frame spent handing the D3D9 world to DirectX 12, including the wait for the D3D9 GPU |
+| `panels_per_frame`, `panel_ms` | DirectX 12: 3D previews per frame, and the cost of each |
+| `resolve_ms` | DirectX 12: the end-of-frame readback pass (deferred readback) |
+| `readback` | `deferred` (default) or `immediate` |
+| `summary` | one line for the whole session, written when the client exits normally, with exact session-wide percentiles |
+
+### Comparing DX9 and DX12
+
+1. Add `PerfLog=1` to `neuz.ini` (or start with `-perflog`). Use the same window size, the same vsync setting and the same place in game for both runs. Turn Windows Auto HDR off for `Neuz.exe`.
+2. Run 1, Direct3D 9 (the default): play the route for ~5 minutes, exit normally, then rename `Render2D.log` to `Render2D-dx9.log`.
+3. Run 2, DirectX 12 (`Renderer=D3D12` in `neuz.ini`, or `-renderer=d3d12`): same route, exit normally, then rename it to `Render2D-dx12.log`.
+4. `python GameSource\Modernization\DirectX12\tools\compare_perflog.py Render2D-dx9.log Render2D-dx12.log`
+
+The tool prints a Markdown table and flags anything over 10% worse in DirectX 12 (`--threshold N` changes the limit). It uses the last session in each file and its summary line. Add `--skip 1` to drop the first 10 s window (loading) and use window lines instead. Exit status 1 means a regression was flagged.
+
+## Deferred readback (performance)
+
+DirectX 12 mode reads the D3D9 world and each 3D preview back to the CPU. Each readback waits for the D3D9 GPU. Previously that wait happened once for the world and again for every preview, in the middle of the frame.
+
+Now each composite only takes a GPU-side snapshot (`StretchRect` into its own render target), flushes D3D9 without waiting, and records the DirectX 12 draw. At `EndFrame`, one pass reads every snapshot back and uploads it with `UpdateTextureDataForFrame`, which DirectX 12 runs before the frame's draws. The result is the same frame with the same pixels and one wait instead of 1 + previews, and the D3D9 GPU renders the world while the CPU records the UI.
+
+The backend also reuses its large upload buffers instead of creating and mapping new 8 MB buffers every frame or two.
+
+`FLYFF_DX12_READBACK=immediate` in the environment switches back to the old per-composite copy, as a fallback.
+
+`bench_handoff.exe` (built by `build.bat`) results on the development PC (x64, AMD, no vsync). The test world is 40 full-screen blended quads on D3D9, the UI is 1,440 quads through the wrapper, and each preview is a 200-triangle mesh. The figure is the median of 3 alternating runs × 240 frames, as average frame ms:
+
+| Resolution | Previews | Immediate | Deferred | Change |
+| --- | --- | --- | --- | --- |
+| 1024x768 | 0 | 8.39 | 6.61 | −21% |
+| 1024x768 | 1 | 8.08 | 6.12 | −24% |
+| 1024x768 | 4 | 7.91 | 7.33 | −7% |
+| 1280x720 | 0 | 6.94 | 6.54 | −6% |
+| 1280x720 | 1 | 7.74 | 6.96 | −10% |
+| 1280x720 | 4 | 8.83 | 8.17 | −7% |
+| 1920x1080 | 0 | 16.70 | 16.71 | 0% |
+| 1920x1080 | 1 | 17.48 | 16.24 | −7% |
+| 1920x1080 | 4 | 17.92 | 17.38 | −3% |
+
+At 1080p, the remaining cost is the 8 MB copy across the bus each frame (`world_copy_ms` ≈ 14–15 ms with this GPU load, about 4 ms without load). Removing that copy needs GPU-to-GPU sharing (a D3D9Ex shared surface), which means a change to how `d3dapp.cpp` creates the device. It's left for a later milestone.
 
 ## Changed shared files
 
@@ -60,7 +104,11 @@ git apply --whitespace=nowarn ..\Modernization\DirectX12\integration\milestone3b
   - `wrapper_3d_preview`: window background, a 3D model (opaque and translucent triangles) drawn over it, and a label over the model. Max difference 1/255. The game's blend state is restored afterwards.
   - `wrapper_offscreen_clear`: render-to-texture is untouched and `Clear(rect)` is mirrored. 0 differing pixels.
   - `wrapper_device_reset`: `Reset` through the wrapper after a preview succeeds, and previews still match afterwards (max 1).
-  - `perf_log`: the log line format and the `-perflog` switch.
+  - `perf_log`: the log line format, the session summary and the `-perflog` switch.
+  - `deferred_readback`: world + two same-size previews in one frame, 3 frames in a row, pixel parity with D3D9 in both readback modes; one resolve per frame.
+  - `deferred_world_1080p`: 8 frames at 1920x1080 each show their own world (never the previous frame's), through the large-staging pool.
+  - Backend `update_for_frame`: pixels supplied after the draw apply to that frame, 6 frames, 1x1 and 5 MB textures.
+  - `tools/test_compare_perflog.py`: 8 tests for the comparison tool.
 - **Client build:** with the patch applied to a mirror of your current source, Neuz Release|Win32 builds (exit 0). The apply and reverse checks pass.
 - **Startup in the client:** in the sandbox, the wrapped client starts and draws the login screen in DX12 mode, and the perf log works in both modes.
 
