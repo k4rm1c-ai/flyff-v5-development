@@ -346,6 +346,33 @@ void TestMidFrameUpdate(Backend b)
     DestroyWindow(hwnd);
 }
 
+void TestMidFrameCreateDestroy(Backend b)
+{
+    // A texture created, drawn and destroyed inside one frame must still render,
+    // and its memory must outlive that frame's GPU work.
+    HWND hwnd = MakeWindow(64, 32);
+    auto d = Make(b, hwnd, 64, 32);
+    CHECK(d != nullptr, "device");
+    if (!d) { DestroyWindow(hwnd); return; }
+    auto px = Frame(*d, 0, [](IRenderDevice& dev, void*) {
+        for (int i = 0; i < 64; ++i) {
+            const uint32_t c = i == 63 ? 0xFF0000FF : 0xFF00FF00;
+            std::vector<uint32_t> pixels(64 * 64, c);
+            TextureHandle t = dev.CreateTexture(64, 64, pixels.data(), 256);
+            Vertex2D v[4]; Quad(v, (float)(i % 2) * 32, 0, 32, 32, 0xFFFFFFFF);
+            dev.DrawQuads(t, BlendMode::Opaque, Filter::Point, v, 1);
+            dev.DestroyTexture(t);
+        }
+    }, nullptr);
+    CHECK(!px.empty() && Near(At(px, 64, 48, 16), 0xFF0000FF, 0), "last texture drawn (got %08X)", px.empty() ? 0 : At(px, 64, 48, 16));
+    CHECK(!px.empty() && Near(At(px, 64, 16, 16), 0xFF00FF00, 0), "earlier texture drawn");
+    for (int i = 0; i < 3; ++i) Frame(*d, 0, nullptr, nullptr);
+    CHECK(d->Stats().texturesAlive == 0 && d->Stats().deferredReleasesPending == 0, "all released after the frame");
+    CHECK(d->Status() == DeviceStatus::Ok, "status");
+    d.reset();
+    DestroyWindow(hwnd);
+}
+
 void TestResize(Backend b)
 {
     HWND hwnd = MakeWindow(320, 240);
@@ -583,6 +610,7 @@ int wmain(int argc, wchar_t** argv)
     Run("d3d12.descriptor_exhaustion", [] { TestDescriptorExhaustion(); });
     Run("d3d12.upload_ring_growth", [] { TestUploadGrowth(current); });
     Run("d3d12.mid_frame_update_order", [] { TestMidFrameUpdate(current); });
+    Run("d3d12.mid_frame_create_destroy", [] { TestMidFrameCreateDestroy(current); });
     Run("d3d12.resize_min_max_restore", [] { TestResize(current); });
     Run("d3d12.device_removal_recovery", [] { TestDeviceRemoval(); });
     Run("d3d12.sustained_600_frames", [] { TestSustained(current); });
@@ -628,6 +656,7 @@ int wmain(int argc, wchar_t** argv)
         Run("d3d9.blend_modes", [] { TestBlendModes(current); });
         Run("d3d9.stale_handles", [] { TestStaleHandles(current); });
         Run("d3d9.mid_frame_update_order", [] { TestMidFrameUpdate(current); });
+        Run("d3d9.mid_frame_create_destroy", [] { TestMidFrameCreateDestroy(current); });
         Run("d3d9.resize_min_max_restore", [] { TestResize(current); });
         std::printf("Parity:\n");
         Run("parity.d3d9_vs_d3d12", [] { TestParity(); });
