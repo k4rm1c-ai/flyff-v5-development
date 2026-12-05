@@ -140,10 +140,11 @@ int main()
     EXPECT(!SameBytes(check, mac, kMacBytes), "MAC bound to the nonce");
 
     // clocks advance with real time
-    Report r2; uint8_t mac2[kMacBytes];
+    Report r1, r2; uint8_t mac1[kMacBytes], mac2[kMacBytes];
+    ci.Answer(c, &r1, mac1);
     Sleep(500);
     EXPECT(ci.Answer(c, &r2, mac2), "answer 2");
-    const uint32_t dt = r2.tickMs - r.tickMs, dp = r2.perfMs - r.perfMs;
+    const uint32_t dt = r2.tickMs - r1.tickMs, dp = r2.perfMs - r1.perfMs;
     EXPECT(dt >= 400 && dt <= 1200, "tickMs advanced %u", dt);
     EXPECT(dp >= 450 && dp <= 1200, "perfMs advanced %u", dp);
     EXPECT(r2.debugger == 0, "no debugger (bits %u)", (unsigned)r2.debugger);
