@@ -78,6 +78,24 @@ void Clear(DWORD color);
 void SetClip(const D3DVIEWPORT9& viewport);
 void ResetClip();
 
+// ---- Direct3D 9 sections (world interop) -------------------------------------
+// Inside a section, Active() is false, so 2D code takes its Direct3D 9 path and
+// everything renders on the hidden D3D9 device as before. When the section ends,
+// the D3D9 back buffer is copied once, at the next bridged draw (or EndFrame),
+// and drawn full-screen beneath what follows. Used around the world window,
+// which clears the whole target and is the bottom layer.
+void BeginD3D9Section();
+void EndD3D9Section(IDirect3DDevice9* device);
+struct D3D9Section {
+    explicit D3D9Section(IDirect3DDevice9* device) : device_(device), on_(Active()) { if (on_) BeginD3D9Section(); }
+    ~D3D9Section() { if (on_) EndD3D9Section(device_); }
+    D3D9Section(const D3D9Section&) = delete; D3D9Section& operator=(const D3D9Section&) = delete;
+private:
+    IDirect3DDevice9* device_; bool on_;
+};
+struct ComposeStats { unsigned long long frames = 0; double lastMs = 0, totalMs = 0; };
+ComposeStats GetComposeStats();
+
 // Common 2D materials.
 FlyffRender::Material2D TextureTimesFactorAlpha(DWORD alpha255);   // RenderTexture/RenderTextureEx
 FlyffRender::Material2D TextureTimesDiffuse(bool linear = true);   // RenderTexture2/RenderTextureColor, fonts

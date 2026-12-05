@@ -29,6 +29,15 @@ size_t g_sweepPos = 0;
 std::vector<Vertex2D> g_scratch;
 std::vector<uint8_t> g_convert;
 
+// Direct3D 9 sections
+int g_suspend = 0;
+IDirect3DDevice9* g_pending = nullptr;        // a section ended; its output is not composited yet
+IDirect3DSurface9* g_readback = nullptr;      // system-memory copy of the D3D9 back buffer
+D3DSURFACE_DESC g_readbackDesc = {};
+TextureHandle g_composeTex;
+UINT g_composeW = 0, g_composeH = 0;
+ComposeStats g_composeStats;
+
 std::string Lower(std::string s)
 {
     for (char& c : s) c = (char)std::tolower((unsigned char)c);
@@ -132,6 +141,63 @@ Vertex2D ReadVertex(const uint8_t* p, DWORD fvf)
     return v;
 }
 
+void ReleaseCompose()
+{
+    if (g_readback) { g_readback->Release(); g_readback = nullptr; }
+    if (g_composeTex.Valid() && g_device) g_device->DestroyTexture(g_composeTex);
+    g_composeTex = TextureHandle(); g_composeW = g_composeH = 0;
+    g_pending = nullptr; g_suspend = 0;
+}
+
+// Copies the D3D9 back buffer into a D3D12 texture and draws it full-screen.
+void ComposePending()
+{
+    IDirect3DDevice9* dev = g_pending;
+    g_pending = nullptr;
+    if (!dev || !g_device || !g_inFrame) return;
+    LARGE_INTEGER t0, t1, f; QueryPerformanceCounter(&t0);
+    IDirect3DSurface9* bb = nullptr;
+    if (FAILED(dev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return;
+    D3DSURFACE_DESC d; bb->GetDesc(&d);
+    TextureFormat fmt; bool forceAlpha = false;
+    if (d.MultiSampleType != D3DMULTISAMPLE_NONE || !ToFormat(d.Format, &fmt, &forceAlpha) || IsBC(fmt)) { bb->Release(); return; }
+    if (!g_readback || g_readbackDesc.Width != d.Width || g_readbackDesc.Height != d.Height || g_readbackDesc.Format != d.Format) {
+        if (g_readback) { g_readback->Release(); g_readback = nullptr; }
+        if (FAILED(dev->CreateOffscreenPlainSurface(d.Width, d.Height, d.Format, D3DPOOL_SYSTEMMEM, &g_readback, nullptr))) { bb->Release(); return; }
+        g_readbackDesc = d;
+    }
+    const HRESULT hr = dev->GetRenderTargetData(bb, g_readback);
+    bb->Release();
+    D3DLOCKED_RECT lr;
+    if (FAILED(hr) || FAILED(g_readback->LockRect(&lr, nullptr, D3DLOCK_READONLY))) return;
+    if (!g_composeTex.Valid() || g_composeW != d.Width || g_composeH != d.Height) {
+        if (g_composeTex.Valid()) g_device->DestroyTexture(g_composeTex);
+        g_composeTex = g_device->CreateTextureData(d.Width, d.Height, fmt, lr.pBits, (uint32_t)lr.Pitch);
+        g_composeW = d.Width; g_composeH = d.Height;
+    } else {
+        g_device->UpdateTextureData(g_composeTex, 0, 0, d.Width, d.Height, lr.pBits, (uint32_t)lr.Pitch);
+    }
+    g_readback->UnlockRect();
+    if (!g_composeTex.Valid()) return;
+
+    // Full screen, opaque: the D3D9 image already contains everything below this point.
+    g_device->ResetClipRect();
+    const float w = (float)g_device->Width() - 0.5f, h = (float)g_device->Height() - 0.5f;
+    Vertex2D v[4] = { { -0.5f, -0.5f, 0xFFFFFFFF, 0, 0 }, { w, -0.5f, 0xFFFFFFFF, 1, 0 },
+                      { -0.5f, h, 0xFFFFFFFF, 0, 1 }, { w, h, 0xFFFFFFFF, 1, 1 } };
+    Material2D m;
+    m.blend = BlendMode::Opaque; m.filter = Filter::Point; m.address = Address::Clamp;
+    m.colorOp = TexOp::SelectArg1; m.colorArg1 = TexArg::Texture;
+    m.alphaOp = TexOp::SelectArg2; m.alphaArg2 = TexArg::Diffuse;
+    g_device->DrawQuads(g_composeTex, m, v, 1);
+    D3DVIEWPORT9 vp;   // 2D clipping continues from the D3D9 viewport the section left behind
+    if (SUCCEEDED(dev->GetViewport(&vp))) g_device->SetClipRect((int)vp.X, (int)vp.Y, (int)vp.Width, (int)vp.Height);
+
+    QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
+    g_composeStats.lastMs = 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / (double)f.QuadPart;
+    g_composeStats.totalMs += g_composeStats.lastMs; ++g_composeStats.frames;
+}
+
 } // namespace
 
 bool RequestedD3D12(const char* commandLine, const char* iniPath)
@@ -168,6 +234,7 @@ bool Start(HWND window, UINT width, UINT height, const char** error)
 
 void Stop()
 {
+    ReleaseCompose();
     ClearMirrors();
     g_inFrame = false;
     g_device = nullptr;
@@ -177,12 +244,13 @@ void Stop()
 void Attach(IRenderDevice* device)
 {
     ClearMirrors();
+    ReleaseCompose();
     g_owned.reset();
     g_device = device;
     g_inFrame = false;
 }
 
-bool Active() { return g_device != nullptr; }
+bool Active() { return g_device != nullptr && g_suspend == 0; }
 IRenderDevice* Device() { return g_device; }
 
 HWND CreateHiddenWindow(HINSTANCE instance)
@@ -209,6 +277,8 @@ bool BeginFrame(DWORD clearColor)
 void EndFrame(DWORD* capture)
 {
     if (!g_device || !g_inFrame) return;
+    if (g_pending) ComposePending();
+    g_suspend = 0;
     g_inFrame = false;
     g_device->EndFrame((uint32_t*)capture, true);
     ReleaseUnused();
@@ -224,6 +294,7 @@ bool Recover()
     // Every handle dies with the old device; forget mirrors without destroying them.
     for (auto& kv : g_mirrors) kv.first->Release();
     g_mirrors.clear(); g_sweep.clear(); g_sweepPos = 0;
+    g_composeTex = TextureHandle(); g_composeW = g_composeH = 0; g_pending = nullptr; g_suspend = 0;
     g_inFrame = false;
     return g_device->Recover();
 }
@@ -296,6 +367,7 @@ void Draw(IDirect3DTexture9* tex, const Material2D& material, D3DPRIMITIVETYPE t
           const void* vertices, UINT stride, DWORD fvf)
 {
     if (!g_device || !g_inFrame || !vertices || !prims || !(fvf & D3DFVF_XYZRHW)) return;
+    if (g_pending) ComposePending();
     TextureHandle h;
     if (tex) { h = Mirror(tex); if (!h.Valid()) return; }
     const uint8_t* p = (const uint8_t*)vertices;
@@ -335,11 +407,22 @@ void Draw(IDirect3DTexture9* tex, const Material2D& material, D3DPRIMITIVETYPE t
 void Clear(DWORD color)
 {
     if (!g_device || !g_inFrame) return;
+    if (g_pending) ComposePending();
     const float w = (float)g_device->Width(), h = (float)g_device->Height();
     Vertex2D v[4] = { { -0.5f, -0.5f, color, 0, 0 }, { w - 0.5f, -0.5f, color, 0, 0 },
                       { -0.5f, h - 0.5f, color, 0, 0 }, { w - 0.5f, h - 0.5f, color, 0, 0 } };
     g_device->DrawQuads(TextureHandle(), VertexColour(false), v, 1);   // clipped like D3D9 Clear (viewport)
 }
+
+void BeginD3D9Section() { if (g_device) ++g_suspend; }
+
+void EndD3D9Section(IDirect3DDevice9* device)
+{
+    if (g_suspend > 0) --g_suspend;
+    if (g_suspend == 0 && g_device && g_inFrame && device) g_pending = device;
+}
+
+ComposeStats GetComposeStats() { return g_composeStats; }
 
 void SetClip(const D3DVIEWPORT9& vp)
 {

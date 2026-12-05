@@ -394,6 +394,46 @@ void TestSelection()
     DeleteFileA(ini.c_str());
 }
 
+// World interop: a D3D9 section (the world window) followed by bridged UI.
+bool g_activeInSection = true;
+void WorldOnD3D9()
+{
+    Render2DBridge::BeginD3D9Section();
+    g_activeInSection = Render2DBridge::Active();
+    g_dev->Clear(0, nullptr, D3DCLEAR_TARGET, 0xFF305070, 1, 0);   // CWndWorld::OnEraseBkgnd clears the whole target
+    g_dev->BeginScene();                                             // the composite is taken mid-scene, as in the client
+    D3DVIEWPORT9 vp = { 0, 0, W, H, 0, 1 };
+    g_dev->SetViewport(&vp);
+    Draw9_Shapes();
+    Render2DBridge::EndD3D9Section(g_dev);
+}
+void Draw12_WorldThenUi() { WorldOnD3D9(); Draw12_Textures(); }
+void Draw12_WorldOnly() { WorldOnD3D9(); }
+
+void TestWorldComposite()
+{
+    const unsigned long long before = Render2DBridge::GetComposeStats().frames;
+    Begin9(0xFF305070); Draw9_Shapes(); Draw9_Textures(); auto a = End9();
+    auto b = Frame12(Draw12_WorldThenUi);
+    g_dev->EndScene(); g_dev->Present(nullptr, nullptr, nullptr, nullptr);
+    CHECK(!g_activeInSection, "Active() is false inside a D3D9 section");
+    CHECK(Render2DBridge::Active(), "Active() again after the section");
+    ExpectParity(a, b, 1, "world on D3D9 composited beneath bridged UI");
+    const std::string note = g_note;
+
+    Begin9(0xFF305070); Draw9_Shapes(); auto c = End9();
+    auto d = Frame12(Draw12_WorldOnly);   // no 2D draw after the section: composited at EndFrame
+    g_dev->EndScene(); g_dev->Present(nullptr, nullptr, nullptr, nullptr);
+    ExpectParity(c, d, 1, "world only (composited at EndFrame)");
+    const Render2DBridge::ComposeStats st = Render2DBridge::GetComposeStats();
+    CHECK(st.frames == before + 2, "one composite per frame (got %llu)", st.frames - before);
+
+    auto e = Frame12(Draw12_Textures);    // no section: no composite, no readback
+    CHECK(Render2DBridge::GetComposeStats().frames == before + 2, "frames without a section are not composited");
+    char t[160]; std::snprintf(t, sizeof(t), "%s; EndFrame case ok; %.2f ms per composite (%ux%u)", note.c_str(), st.lastMs, W, H);
+    g_note = t;
+}
+
 void Run(const char* name, void (*fn)())
 {
     g_failed = false; g_note.clear();
@@ -419,6 +459,7 @@ int wmain(int argc, wchar_t** argv)
     Run("bridge.invalidate", TestInvalidate);
     Run("bridge.eviction", TestEviction);
     Run("bridge.renderer_selection", TestSelection);
+    Run("bridge.world_composite", TestWorldComposite);
     g_t1555->Release(); g_t8888->Release();
     Teardown();
     int passed = 0, failed = 0;
