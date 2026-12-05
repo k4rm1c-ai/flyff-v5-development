@@ -71,7 +71,7 @@ Each edit is an early `if (Render2DBridge::Active()) { …new path…; return �
 | L1062, L1577, L1587 | `CTexture::DeleteDeviceObjects`, `CTexture::Invalidate`, `CTexture::SetInvalidate` | Release/recreate handle |
 | L1614, L1620, L1628 | `CTexturePack::DeleteDeviceObjects`, `RestoreDeviceObjects`, `InvalidateDeviceObjects` | Handle lifetime |
 | L1695, L1722 | `CTexturePack::Render` (2 overloads) | D3D12 branch |
-| L1756 | `CTexturePack::LoadScript` (+ `CTexturePack::LoadTexture`) | Decode via bridge |
+| L1756 | `CTexturePack::LoadScript` | Decode via bridge (`CTexturePack::LoadTexture` is declared in the header but has no definition, so it isn't touched) |
 | L2002, L2019 | `CTextureMng::AddTexture` (2 overloads) | Pass through (no logic change) |
 
 ### `_DirectX/d3dfont.h`, `_DirectX/d3dfont.cpp` (`CD3DFont`)
