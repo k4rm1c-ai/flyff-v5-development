@@ -1233,7 +1233,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 		{ m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 #endif // __ADDNEWGUILD
 
-        if(!m_saveDelivery.CanRegister(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+        if(!m_saveDelivery.CanRegisterAuthoritative(saveBinding,(ULONGLONG)expJoinRevision,(ULONGLONG)expJoinValue,lpDbOverlappedPlus->AccountInfo.szAccount))
         {
             WriteLog("SAVE_DELIVERY_JOIN_HELD owner=%u",uidPlayer);
             m_pDbIOData->Free(lpDbOverlappedPlus);return;
@@ -1430,7 +1430,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
             if((__int64)pMover->m_nExp1!=expJoinValue)
             { WriteLog("Join: EXP revision mismatch for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
             ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox)); ar.Write(&expJoinDeadline,sizeof(expJoinDeadline)); ar.Write(&expJoinChannel,sizeof(expJoinChannel)); ar.Write(&collectionJoin,sizeof(collectionJoin));
-            if(!m_saveDelivery.Register(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+            if(!m_saveDelivery.RegisterAuthoritative(saveBinding,(ULONGLONG)expJoinRevision,(ULONGLONG)expJoinValue,lpDbOverlappedPlus->AccountInfo.szAccount))
             {WriteError("SAVE_DELIVERY_REGISTER_INVARIANT");m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 			SEND( ar, &g_DPDBSrvr, lpDbOverlappedPlus->dpid );
 
@@ -1607,7 +1607,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
             if((__int64)pMover->m_nExp1!=expJoinValue)
             { WriteLog("Join: EXP revision mismatch for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
             ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox)); ar.Write(&expJoinDeadline,sizeof(expJoinDeadline)); ar.Write(&expJoinChannel,sizeof(expJoinChannel)); ar.Write(&collectionJoin,sizeof(collectionJoin));
-            if(!m_saveDelivery.Register(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+            if(!m_saveDelivery.RegisterAuthoritative(saveBinding,(ULONGLONG)expJoinRevision,(ULONGLONG)expJoinValue,lpDbOverlappedPlus->AccountInfo.szAccount))
             {WriteError("SAVE_DELIVERY_REGISTER_INVARIANT");m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 			SEND( ar, &g_DPDBSrvr, lpDbOverlappedPlus->dpid );
 

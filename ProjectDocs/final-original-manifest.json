@@ -206389,8 +206389,8 @@
     {
       "source": "Source/Program/_Common/SaveDeliveryV1.h",
       "target": "GameSource/Program/_Common/SaveDeliveryV1.h",
-      "sha256": "ef9718dfd916c90fa9428580a1a33dc3afa413684164e023af27ad27c87a03ff",
-      "bytes": 12794,
+      "sha256": "7aab65401d50e1c136872f857c3c7dc8a7681a234c367179da9c81c308044038",
+      "bytes": 14820,
       "lfs_required": false
     },
     {
@@ -206907,8 +206907,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "ca39aee9ba38a80fa06ebaa9db9df3dc75a627692a4bd358f810bc982a6103ac",
-      "bytes": 253572,
+      "sha256": "7d2418bfb5f763b9964c4d84c197dcae301ecbfbc0db8f0b0c916e40d2c44e4f",
+      "bytes": 253683,
       "lfs_required": false
     },
     {
@@ -239835,8 +239835,8 @@
     {
       "source": "Tests/SaveDeliveryRecoveryV1.cpp",
       "target": "GameTests/SaveDeliveryRecoveryV1.cpp",
-      "sha256": "daffb32a083a50d12de73e8734ad2b3f0a2c5ca26d3c16ee81fe5ba8a99b4afa",
-      "bytes": 13166,
+      "sha256": "227846d4defae105ce559eb86ffb001c0d687071a7fa6b831931391c2095efcf",
+      "bytes": 16184,
       "lfs_required": false
     },
     {
@@ -295534,8 +295534,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "bc8ced712a46f6ec5dc3fd62fcc6681afce0b47d1746cef94c092d01922eed41",
-      "bytes": 14542,
+      "sha256": "1bfde73510b235c21dd430a2c1ffc1192ed6b82c64a9cbf884af24db0e7ca566",
+      "bytes": 16085,
       "lfs_required": false
     },
     {
@@ -498911,8 +498911,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "2e7cd3dd15a08118c313fe4988ed4b9a63619fc3",
-  "candidate_note": "Phase03 shared paired FIFO and cold startup recovery compiled in native DB project; two-owner registry and actual SQL regressions pass. Live admission compile-disabled, no receiver or paired World publication. No linked build or installed binary change.",
+  "base_commit": "c200631515d751c1b73e6805dd5bddbc546efdd5",
+  "candidate_note": "Phase03 disconnected ordinary terminal save fresh rejoin guard; focused registry and native selected Release Win32 source compilation passed. Live paired admission disabled; full linked build and connected acceptance pending. Historical installed binaries unchanged.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

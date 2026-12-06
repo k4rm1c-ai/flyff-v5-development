@@ -78,11 +78,48 @@ public:
   for(const auto& x:entries_)if(x.second.account==name)return false;
   return true;
  }
+ // Only a fully retired, rejected ordinary snapshot on a disconnected
+ // World connection may enter the fresh authentication path. Its retained
+ // rejection journal is not replayed, removed, or used as state.
+ bool CanRequestJoin(const Binding& b,const char* account)const{
+  if(CanRegister(b,0,account))return true;
+  const auto name=Account(account);
+  if(!accepting_||name.empty()||!Valid(b)||!connected_.count(b.route.server))return false;
+  auto it=entries_.find(b.owner);
+  if(it==entries_.end())return false;
+  const auto& old=it->second;
+  if(old.account!=name||!old.disconnected||old.binding.session==b.session||
+     old.phase!=Terminal||old.result.outcome!=3||old.request.tagged||
+     HasId(old.request.pairId)||old.job||old.result.revision<0||old.result.exp<0)
+     return false;
+  for(const auto& entry:entries_)
+   if(entry.first!=b.owner&&(entry.second.account==name||Equal(entry.second.binding.route,b.route)))
+      return false;
+  return true;
+ }
+ // The caller must hold the delivery/snapshot locks, consume a fresh
+ // AccountServer ticket, verify SQL account and slot ownership, and finish
+ // the native authoritative character load before registering.
+ bool CanRegisterAuthoritative(const Binding& b,uint64_t revision,uint64_t exp,const char* account)const{
+  if(revision>=INT64_MAX||exp>INT64_MAX)return false;
+  if(CanRegister(b,revision,account))return true;
+  if(!CanRequestJoin(b,account))return false;
+  const auto& old=entries_.find(b.owner)->second;
+  return (uint64_t)old.result.revision==revision&&(uint64_t)old.result.exp==exp;
+ }
+ bool RegisterAuthoritative(const Binding& b,uint64_t revision,uint64_t exp,const char* account){
+  if(!CanRegisterAuthoritative(b,revision,exp,account))return false;
+  Entry<Job> next;next.binding=b;next.account=Account(account);next.initialRevision=revision;
+  auto old=entries_.find(b.owner);
+  if(old!=entries_.end())old->second=std::move(next);
+  else entries_.emplace(b.owner,std::move(next));
+  return true;
+ }
  // Under the existing delivery lock: bind the AccountServer round trip
  // to the exact current connection, account, slot and World nonce.
  bool BeginJoin(const Binding& b,uint32_t auth,uint32_t slot,const char* account,uint32_t now){
   const auto name=Account(account);
-  if(!Endpoint(auth)||slot>=3||!CanRegister(b,0,account))return false;
+  if(!Endpoint(auth)||slot>=3||!CanRequestJoin(b,account))return false;
   for(auto it=pendingJoins_.begin();it!=pendingJoins_.end();)
    if(!FreshJoinTicket(it->second.issued,now))it=pendingJoins_.erase(it);else ++it;
   if(pendingJoins_.size()>=MaxSessions||pendingJoins_.count(b.owner))return false;
@@ -96,7 +133,7 @@ public:
   if(!FreshJoinTicket(it->second.issued,now)){pendingJoins_.erase(it);return false;}
   const auto& ticket=it->second;
   if(!Same(ticket.binding,b)||ticket.auth!=auth||ticket.slot!=slot||ticket.account!=Account(account)||
-     !CanRegister(b,0,account))return false;
+     !CanRequestJoin(b,account))return false;
   pendingJoins_.erase(it);return true;
  }
  bool CancelJoin(const Binding& b){

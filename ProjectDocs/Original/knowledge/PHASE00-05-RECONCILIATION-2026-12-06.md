@@ -67,6 +67,13 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Actual Release Win32 MSBuild selected-file compilation of DbManager.cpp and the required native PCH passed with zero errors and ten warnings. No game executable was linked, installed or restarted.
 - The attempted next live receiver source edit was blocked before execution. The live paired trade receiver, participant projection/mutation fencing, paired result consumer, full connected build and restart/trade acceptance remain unfinished. Do not enable live pair admission or deploy its candidate migration independently.
 
+## Follow-up: disconnected ordinary-save rejoin and native compilation
+- A terminally rejected ordinary save no longer necessarily holds a disconnected World session forever. A fresh account-authorized join with a different nonce may replace the old process-local entry only after the existing queue/readiness/snapshot gates, authoritative SQL account-slot and exact terminal revision/EXP checks, and native full character load. The rejected journal remains unchanged. Old session packets remain denied.
+- Tagged, paired, prepared/admitted and unknown-authority stale records remain held; this does not restore old sessions or release an active World stale character. Live paired admission is unchanged and disabled.
+- The expanded SaveDeliveryRecoveryV1 fixture passed 120,750 checks per architecture, covering the registry, isolated journal files and disconnected ordinary-save recovery; SQL completion in this fixture is simulated. Native resource gate 84/84.
+- Release Win32 selected-file compilation passed 10/10 initial translation units in AccountServer, DatabaseServer, WorldServer and Neuz, and 5/5 affected units after the rejoin change. Native compiler errors: zero; existing warnings remain. These are selected source compilations, not a full linked executable build.
+- The live paired receiver remains unapplied from the previously blocked edit. The full matched build, connected restart/login and atomic-trade acceptance gates remain open. No database schema/record, historical workspace or installed executable changes.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

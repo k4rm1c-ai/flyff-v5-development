@@ -255,6 +255,53 @@ int main(int argc,char** argv) {
     CHECK(pairs.Probe(nextPairA,e)==Denied);
     CHECK(pairs.CompletePair(nextPairA,nextPairB,Done(nextPairA),Done(nextPairB),&pairedNotify)&&!pairedNotify);
     CHECK(pairs.Size()==0&&pairs.Outstanding()==0);
+    // Recovery is a fresh authenticated login, not a rebinding of an old
+    // session. The stale SQL outcome must have finished, and its World
+    // connection must have disconnected before any recovery ticket exists.
+    Registry reconnect;
+    Binding oldBinding={201,811,{51,52,53}},newBinding={201,812,{61,62,63}};
+    CHECK(reconnect.Connect(51)&&reconnect.Connect(61));
+    CHECK(reconnect.Register(oldBinding,7,"Recovery-Test"));
+    auto oldRequest=Make(oldBinding,7,121);
+    CHECK(reconnect.Prepare(oldRequest,Job(oldRequest),e));
+    CHECK(!reconnect.BeginJoin(newBinding,92,0,"recovery-test",100));
+    CHECK(!reconnect.RegisterAuthoritative(newBinding,8,100,"recovery-test"));
+    CHECK(reconnect.PublishPrepared(*e,publish)&&queue.Retire());
+    CHECK(!reconnect.BeginJoin(newBinding,92,0,"recovery-test",101));
+    CHECK(reconnect.Complete(oldRequest.identity,{3,9,90,0,0},&notify)&&notify);
+    CHECK(!reconnect.BeginJoin(newBinding,92,0,"recovery-test",102));
+    reconnect.Disconnect(51);
+    CHECK(reconnect.Size()==1&&reconnect.Outstanding()==0);
+    CHECK(reconnect.Connect(51));
+    CHECK(!reconnect.BeginJoin({201,811,{61,62,63}},92,0,"recovery-test",103));
+    CHECK(!reconnect.BeginJoin(newBinding,92,0,"wrong-account",103));
+    CHECK(!reconnect.BeginJoin({202,813,{61,62,63}},92,0,"recovery-test",103));
+    CHECK(reconnect.BeginJoin(newBinding,92,0,"recovery-test",103));
+    CHECK(!reconnect.ConsumeJoin(newBinding,93,0,"recovery-test",104));
+    CHECK(reconnect.ConsumeJoin(newBinding,92,0,"recovery-test",104));
+    CHECK(!reconnect.ConsumeJoin(newBinding,92,0,"recovery-test",104));
+    CHECK(!reconnect.CanRegisterAuthoritative(newBinding,8,90,"recovery-test"));
+    CHECK(!reconnect.CanRegisterAuthoritative(newBinding,9,100,"recovery-test"));
+    CHECK(!reconnect.RegisterAuthoritative(newBinding,8,90,"recovery-test"));
+    CHECK(reconnect.Size()==1&&reconnect.Probe(oldRequest,e)==Denied);
+    CHECK(reconnect.RegisterAuthoritative(newBinding,9,90,"recovery-test"));
+    CHECK(reconnect.Size()==1&&reconnect.Outstanding()==0);
+    CHECK(reconnect.Probe(oldRequest,e)==Denied);
+    CHECK(reconnect.Probe(Make(newBinding,8,122),e)==Denied);
+    CHECK(reconnect.Probe(Make(newBinding,9,122),e)==Fresh);
+    // Never clear tagged/paired/unresolved or non-authoritative stale state.
+    for(int kind=0;kind<3;++kind){
+        Registry held;CHECK(held.Connect(51)&&held.Connect(61));
+        CHECK(held.Register(oldBinding,7,"recovery-test"));
+        auto request=oldRequest;request.tagged=kind==0;
+        CHECK(held.Prepare(request,Job(request),e));
+        CHECK(held.PublishPrepared(*e,publish)&&queue.Retire());
+        if(kind!=2)CHECK(held.Complete(request.identity,kind==1?Result{3,-1,-1,0,0}:Result{3,9,90,0,0}));
+        held.Disconnect(51);
+        CHECK(!held.BeginJoin(newBinding,92,0,"recovery-test",105));
+        CHECK(!held.RegisterAuthoritative(newBinding,9,90,"recovery-test"));
+        CHECK(held.Size()==1);
+    }
     CHECK(RemoveDirectoryA("PendingSavesV2"));
     std::printf("PASS %u checks; actual FVS2 file round trips; simulated SQL completion only\n",checks);
     return 0;
