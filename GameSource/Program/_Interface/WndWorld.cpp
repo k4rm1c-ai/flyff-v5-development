@@ -2835,7 +2835,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 #endif
 					if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader(g_pPlayer->m_idPlayer) )
                     {
-                        if(g_Party.m_nSizeofMember<MAX_PTpFocusMover->m_idPlayer_SIZE_SPECIAL)
+                        if(g_Party.m_nSizeofMember<MAX_PTMEMBER_SIZE_SPECIAL)
                             g_DPlay.SendPartyMemberRequest(g_pPlayer, pFocusMover->m_idPlayer, FALSE);
                         else
                             g_WndMng.PutString(prj.GetText(TID_GAME_FULLPARTY3),NULL,prj.GetTextColor(TID_GAME_FULLPARTY1));

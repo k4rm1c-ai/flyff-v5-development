@@ -1122,7 +1122,7 @@ BOOL CWndFriendCtrl::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 			{
 				if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader(g_pPlayer->m_idPlayer) )
                     {
-                        if(g_Party.m_nSizeofMember<MAX_PTuidPlayer_SIZE_SPECIAL)
+                        if(g_Party.m_nSizeofMember<MAX_PTMEMBER_SIZE_SPECIAL)
                             g_DPlay.SendPartyMemberRequest(g_pPlayer, uidPlayer, FALSE);
                         else
                             g_WndMng.PutString(prj.GetText(TID_GAME_FULLPARTY3),NULL,prj.GetTextColor(TID_GAME_FULLPARTY1));

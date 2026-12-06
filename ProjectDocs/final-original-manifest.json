@@ -203321,9 +203321,9 @@
       "target": "GameSource/docs/integration/inventory-88-transfer.md"
     },
     {
-      "bytes": 3504,
+      "bytes": 5186,
       "lfs_required": false,
-      "sha256": "1901471687b7207f781dc937f30919c6be755fcf1149c91ea3b626971fe7d51c",
+      "sha256": "17b9e90dbc6b7f09f262e54f18d0e2b6cc99631bff7a17468a80b05ab73d1129",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -208916,8 +208916,8 @@
     {
       "source": "Source/Program/_Interface/WndFriendCtrl.cpp",
       "target": "GameSource/Program/_Interface/WndFriendCtrl.cpp",
-      "sha256": "890fade505413cf358eced2f6595d4d80288ae07f6c41c4e107b692c6703f97d",
-      "bytes": 35712,
+      "sha256": "db76b3cdbd019d278f72457576fadc499f2e7cc6dca9f0b1eee542696fa0e82c",
+      "bytes": 35709,
       "lfs_required": false
     },
     {
@@ -209749,8 +209749,8 @@
     {
       "source": "Source/Program/_Interface/WndWorld.cpp",
       "target": "GameSource/Program/_Interface/WndWorld.cpp",
-      "sha256": "ed54a7f23dc3f73b5cd00518ce1b0c6f6108160eab5b3fad969e729a5e81a61b",
-      "bytes": 181457,
+      "sha256": "dc532e397804cedce00ed172ff834d58f5eecb7f91c670839a0e82b21ec0b4cf",
+      "bytes": 181440,
       "lfs_required": false
     },
     {
@@ -295534,8 +295534,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "1bfde73510b235c21dd430a2c1ffc1192ed6b82c64a9cbf884af24db0e7ca566",
-      "bytes": 16085,
+      "sha256": "ba45eb2708c69a3b5fbbd3936dc2f1202937ae71e6439e05f64be18264c177ef",
+      "bytes": 17720,
       "lfs_required": false
     },
     {
@@ -498911,8 +498911,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "c200631515d751c1b73e6805dd5bddbc546efdd5",
-  "candidate_note": "Phase03 disconnected ordinary terminal save fresh rejoin guard; focused registry and native selected Release Win32 source compilation passed. Live paired admission disabled; full linked build and connected acceptance pending. Historical installed binaries unchanged.",
+  "base_commit": "5c3d962d540bf194ca9da03e65c062dbbeae9047",
+  "candidate_note": "Coordinated linked Release Win32 candidate built successfully, ten Run output hashes verified; updated build manifest is candidate evidence only. Historical installed runtime snapshot remains unchanged. Live paired trade remains disabled; no connected acceptance.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

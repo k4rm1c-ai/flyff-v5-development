@@ -74,6 +74,13 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Release Win32 selected-file compilation passed 10/10 initial translation units in AccountServer, DatabaseServer, WorldServer and Neuz, and 5/5 affected units after the rejoin change. Native compiler errors: zero; existing warnings remain. These are selected source compilations, not a full linked executable build.
 - The live paired receiver remains unapplied from the previously blocked edit. The full matched build, connected restart/login and atomic-trade acceptance gates remain open. No database schema/record, historical workspace or installed executable changes.
 
+## Follow-up: coordinated native build and compiler blockers
+- Eight normal Release Win32 project profiles passed the source and stopped-process audit. The initial voice dependency failure was caused by PowerShell merging native stderr warnings into terminating errors, not a failed CMake exit. Capturing native streams separately allowed the existing unmodified dependency script to succeed.
+- A full coordinated incremental build exposed two malformed Neuz party invitation capacity identifiers in WndFriendCtrl.cpp and WndWorld.cpp. Restored both to the existing MAX_PTMEMBER_SIZE_SPECIAL constant, matching the current CoreServer admission guard; no capacity or other gameplay rule change.
+- The coordinated retry succeeded: all eight game executables plus VoiceRelayServer and VoiceKeyTool built in the normal Original Run tree. Exit code zero. All ten output hashes and sizes and the voice configuration hashes verified against the new build manifest. Native resource gate 84/84; existing compiler warnings remain.
+- Build source fingerprint: EEA8A46B50AE7366844556BCE68AEF509B4493D8FA636A44095A9DD7F2D2964F. The installed executable set remains historical and has not been overwritten. No character data, schema, prior workspace files or live services changed. This is a successful coordinated linked candidate build, not activation or connected Alpha acceptance.
+- Phase 03 remains open: previously blocked live paired-trade receiver and matched World terminal path are not applied/enabled; connected trade, restart and rejoin testing remains outstanding. Full native V15 party capacity parity is a separate open item.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.
