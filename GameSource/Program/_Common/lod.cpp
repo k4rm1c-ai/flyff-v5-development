@@ -303,11 +303,11 @@ for( i = 0; i < MAX_OBJARRAY; i++)
 		int j = 0;
 	for( j = 0; j < int( m_adwObjNum[ i ] ); j++ )
 		{
-			if( m_pWorld->m_pObjFocus == apObject[ j ] )
+			if( m_pWorld && m_pWorld->m_pObjFocus == apObject[ j ] )
 				m_pWorld->SetObjFocus( NULL );
 			if( CObj::m_pObjHighlight == apObject[ j ] )
 				CObj::m_pObjHighlight = NULL;
-			SAFE_DELETE_ARRAY( apObject[ j ] );
+			SAFE_DELETE( apObject[ j ] ); // ReadObj/CreateObj allocate individual polymorphic objects
 		}
 		SAFE_DELETE_ARRAY( apObject );
 	}
@@ -3028,7 +3028,7 @@ CLandLayer::~CLandLayer()
 {
 	SAFE_RELEASE( m_pLightMap );
 #ifdef __BEAST
-	delete m_pTempLightMap;
+	SAFE_DELETE_ARRAY( m_pTempLightMap );
 #endif
 }
 

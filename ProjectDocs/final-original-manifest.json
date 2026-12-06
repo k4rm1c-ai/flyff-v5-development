@@ -121808,7 +121808,7 @@
     {
       "bytes": 10373632,
       "lfs_required": true,
-      "sha256": "b361279c4eb27ab5cedf7ae3ab6af284c9aee9c46346933037475fbba184ae92",
+      "sha256": "2c7905124c2667ac0c1753fc781b140d20bda69e27ff43959102e433ad4306cb",
       "source": "Client/Neuz.exe",
       "target": "FinalRuntime/Client/Neuz.exe"
     },
@@ -159804,7 +159804,7 @@
     {
       "bytes": 3278,
       "lfs_required": false,
-      "sha256": "b32bab5495c906559e3fca2ab17753bfdca6d76fc3b5b806e2d3da74c748ae20",
+      "sha256": "a11ff195f9bee5cdde2a0df4b9ef2e6f7b2d4c4b8391ba4224e1dc31f5545b4f",
       "source": "Server/inventory88-activation.json",
       "target": "FinalRuntime/Server/inventory88-activation.json"
     },
@@ -191031,7 +191031,7 @@
     {
       "bytes": 96768,
       "lfs_required": true,
-      "sha256": "48d3b697f36bdb52d4dbd2d68eb924678046eb9f442ba546aeada6c995241ee6",
+      "sha256": "65b7bcb7136c3ac2b195ef19472cad172a083ba3ebd0390afda379714bfa72b8",
       "source": "Server/Resource/VoiceKeyTool.exe",
       "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
     },
@@ -191045,7 +191045,7 @@
     {
       "bytes": 662528,
       "lfs_required": true,
-      "sha256": "6cc9b75085dd5acff432b74b6000f6853c82d490da3755abb2622e3f11219397",
+      "sha256": "da4330060da9736aa6f5e6a8a3cdbebbfae3a937fc083a5b613da574d0d421b4",
       "source": "Server/Resource/VoiceRelayServer.exe",
       "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
     },
@@ -202873,9 +202873,9 @@
       "target": "FinalRuntime/Server/Resource/WorldDialog.dll"
     },
     {
-      "bytes": 7887360,
+      "bytes": 7889920,
       "lfs_required": true,
-      "sha256": "f544246786397071dea433fe80cf90032f2d1a21022ecb3e29e5bbff2859d838",
+      "sha256": "8ad4f6c8f45ee3c5679dead4dc43936c5248613fa7542a0048d7f5da3e4f0e20",
       "source": "Server/Resource/WorldServer.exe",
       "target": "FinalRuntime/Server/Resource/WorldServer.exe"
     },
@@ -203323,7 +203323,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "c18c8728ad808a4b140722a8a456e9a88b446bc35bf9956b12de7f51409e1b7a",
+      "sha256": "1e62c2bf8e0eb5c287f69e22cccfaac60c905158edf44fd9524d0d0343f059ac",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205143,8 +205143,8 @@
     {
       "source": "Source/Program/_AIInterface/aihuman.cpp",
       "target": "GameSource/Program/_AIInterface/aihuman.cpp",
-      "sha256": "a98f3862eff21e12ee49e9c8d90178f6fdef7e0141b424123b9b943fb722793c",
-      "bytes": 31520,
+      "sha256": "a7095f4e89f9b0f76af4a78b2e37c3d5c3ae5f9cf7ca488bc99bed9b4fde626d",
+      "bytes": 33104,
       "lfs_required": false
     },
     {
@@ -205197,24 +205197,31 @@
       "target": "GameSource/Program/_AIInterface/AIMover.h"
     },
     {
-      "bytes": 559,
+      "bytes": 600,
       "lfs_required": false,
-      "sha256": "41811ce0ccf20c19e8196e50603e60a8deff30fce44a5ba5914aa8111cbee915",
+      "sha256": "bbe1ebe4bbb3235b5704b30b0228dcb1443c6973c1f6df70cd0875c738f14007",
       "source": "Source/Program/_AIInterface/GroundPickupRights120.h",
       "target": "GameSource/Program/_AIInterface/GroundPickupRights120.h"
     },
     {
+      "source": "Source/Program/_AIInterface/LooterPetBehaviorV1.h",
+      "target": "GameSource/Program/_AIInterface/LooterPetBehaviorV1.h",
+      "sha256": "8563cfc8a5672e95a0a6eabfda801321b9bafc03386804cd5fa82f9d27fb5826",
+      "bytes": 774,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_AIInterface/PetAibatt122.cpp",
       "target": "GameSource/Program/_AIInterface/PetAibatt122.cpp",
-      "sha256": "2049712af094804b7bdf03cc9edde867e4f88d3592bf3ce67c8f4223bc537e3f",
-      "bytes": 10419,
+      "sha256": "35c4fb6dbb8604bbaf28f232330a3bfe8593554fce2f45e34128be57381747a8",
+      "bytes": 13151,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_AIInterface/PetAibatt122.h",
       "target": "GameSource/Program/_AIInterface/PetAibatt122.h",
-      "sha256": "bebdc728b04cb6172ab552775976003e56bd0c1cfd791d4b00c77b9e65cb213d",
-      "bytes": 1332,
+      "sha256": "c3294fe59aec58ec8de36e47e8e61b2fbc1fb5fe408b0aa74c6bb08c9d7ddf61",
+      "bytes": 1385,
       "lfs_required": false
     },
     {
@@ -205890,9 +205897,9 @@
       "target": "GameSource/Program/_Common/Light.h"
     },
     {
-      "bytes": 98104,
+      "bytes": 98185,
       "lfs_required": false,
-      "sha256": "2fa6e7749498e7bb5d9fd29b14d017b06363b25c178bb56834a45d66df1d404e",
+      "sha256": "9cd5a3b308a62c4c1731de4e141a6183819edb2343b2f57b5e48730d02ba6caf",
       "source": "Source/Program/_Common/lod.cpp",
       "target": "GameSource/Program/_Common/lod.cpp"
     },
@@ -239788,6 +239795,20 @@
       "target": "GameTests/JobScrollRefundV1.cpp",
       "sha256": "cfbbeddc8b9aad82e087514798689302a5c332683e3245d83d2e65bbcd5e6650",
       "bytes": 490,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/LooterPetLandscapeV1.cpp.in",
+      "target": "GameTests/LooterPetLandscapeV1.cpp.in",
+      "sha256": "0d02526f7facf4f9bc12e4c8d512c3552ab451150ab6b5352633441d90a7112e",
+      "bytes": 8734,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/LooterPetLandscapeV1.py",
+      "target": "GameTests/LooterPetLandscapeV1.py",
+      "sha256": "da075c35e36b1fbf7dcab9d1d52a407ee5f03700743629fd8a3d2ee128c336d7",
+      "bytes": 2441,
       "lfs_required": false
     },
     {
@@ -295541,8 +295562,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "8210b05e0a5922f6a11e0fe8ac5c6e81f082bcda7a1f39820945facd8f1800f9",
-      "bytes": 19663,
+      "sha256": "f8500f0f45aea839ad91a5c65a0ab099164bc5101e3a284cbcdbeae202beaab6",
+      "bytes": 21665,
       "lfs_required": false
     },
     {
@@ -498918,8 +498939,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "957977f2c75411cf07a38e01200555326a6d5d59",
-  "candidate_note": "Matched installed native build and resource alias startup repair, actual three-channel startup passed, all ten executable hashes verified. Live paired trade disabled; connected login and full acceptance remain open. Local voice and network configs, database records, logs and backups excluded from this update.",
+  "base_commit": "e1303de9791206f35109e622b9617f91c0b9c41c",
+  "candidate_note": "V15-style looter pet pursuit/arrival repair and confirmed client landscape scalar deletion correction; focused regression and native build/install/startup passed. In-game pet/crash retest pending; atomic paired trade disabled.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

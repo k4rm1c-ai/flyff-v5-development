@@ -6,6 +6,6 @@ class CItem;
 // the existing CAIHuman arrival path remains the sole pickup commit path.
 BOOL CanOwnerTakeGroundItem( CMover* pOwner, CItem* pItem );
 // Returns TRUE once the original player pickup handling has completed.
-// Caller must pass the actual owner mover, never the visual pet mover.
-BOOL ProcessGroundItemPickup121( CMover* pOwner, CItem* pGroundItem, int& nErrorSeq );
+// Credit the actual owner; optional validated server pet suppresses owner pickup motion.
+BOOL ProcessGroundItemPickup121( CMover* pOwner, CItem* pGroundItem, int& nErrorSeq, CMover* pLootPet=NULL );
 #endif

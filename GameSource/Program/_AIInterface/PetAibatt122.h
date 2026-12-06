@@ -7,6 +7,8 @@ class CAIPet122 : public CAIInterface {
     OBJID m_idCage;
     DWORD m_dwCageSerial;
     DWORD m_dwNextLootTick;
+    OBJID m_idLootItem;
+    DWORD m_dwLootStarted;
     DWORD m_dwCageItemId;
     DWORD m_dwPetMoverId;
     DWORD m_collectionPlayer; // zero for an ordinary inventory cage

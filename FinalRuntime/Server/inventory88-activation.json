@@ -2,7 +2,7 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-06T22:47:59.9012688Z",
+    "builtUtc":  "2026-12-06T23:31:25.4845336Z",
     "binaries":  [
                      {
                          "path":  "Server\\Program\\AccountServer\\AccountServer.exe",
@@ -30,19 +30,19 @@
                      },
                      {
                          "path":  "Server\\Resource\\WorldServer.exe",
-                         "sha256":  "F544246786397071DEA433FE80CF90032F2D1A21022ECB3E29E5BBFF2859D838"
+                         "sha256":  "8AD4F6C8F45EE3C5679DEAD4DC43936C5248613FA7542A0048D7F5DA3E4F0E20"
                      },
                      {
                          "path":  "Client\\Neuz.exe",
-                         "sha256":  "B361279C4EB27AB5CEDF7AE3AB6AF284C9AEE9C46346933037475FBBA184AE92"
+                         "sha256":  "2C7905124C2667AC0C1753FC781B140D20BDA69E27FF43959102E433AD4306CB"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
-                         "sha256":  "6CC9B75085DD5ACFF432B74B6000F6853C82D490DA3755ABB2622E3F11219397"
+                         "sha256":  "DA4330060DA9736AA6F5E6A8A3CDBEBBFAE3A937FC083A5B613DA574D0D421B4"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
-                         "sha256":  "48D3B697F36BDB52D4DBD2D68EB924678046EB9F442BA546AEADA6C995241EE6"
+                         "sha256":  "65B7BCB7136C3AC2B195EF19472CAD172A083BA3EBD0390AFDA379714BFA72B8"
                      }
                  ],
     "voiceConfigs":  [

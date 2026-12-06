@@ -1,0 +1,189 @@
+// Native function bodies inserted verbatim by the runner; isolated actors
+// simulate World movement and ground objects, not a connected game.
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+#include <limits>
+#include <cmath>
+#include <cstdlib>
+#include "LooterPetBehaviorV1.h"
+using DWORD=uint32_t;using OBJID=uint32_t;using BOOL=int;using BYTE=uint8_t;
+#define TRUE 1
+#define FALSE 0
+#define NULL_ID 0xffffffffu
+#define DPID_UNKNOWN 0xffffffffu
+#define __POSTAIMSG1008
+#define MPU 4
+#define OT_ITEM 5
+#define OBJSTA_DMG_FLY_ALL 4
+#define OBJMSG_STOP 99
+#define AIMSG_PROCESS 1
+struct AIMSG{DWORD dwMessage;};
+struct D3DXVECTOR3 {
+ float x,y,z;
+ D3DXVECTOR3(float a=0,float b=0,float c=0):x(a),y(b),z(c){}
+ D3DXVECTOR3 operator-(const D3DXVECTOR3& b)const{return {x-b.x,y-b.y,z-b.z};}
+};
+static float D3DXVec3LengthSq(const D3DXVECTOR3* v){return v->x*v->x+v->y*v->y+v->z*v->z;}
+struct CWorld;
+struct CObj{
+ static CObj* m_pObjHighlight;
+ static constexpr DWORD linkDynamic=1;
+ OBJID id=0;bool deleted=false;CWorld* world=nullptr;D3DXVECTOR3 pos;
+ int type=0;
+ virtual ~CObj()=default;
+ static void operator delete[](void*){std::abort();} // array-deleting a scalar must fail the fixture
+ OBJID GetId()const{return id;}
+ CWorld* GetWorld()const{return world;}
+ D3DXVECTOR3 GetPos()const{return pos;}
+ int GetType()const{return type;}
+ bool IsDelete()const{return deleted;}
+};
+CObj* CObj::m_pObjHighlight=nullptr;
+struct CWorld{
+ CObj* m_pObjFocus=nullptr;
+ std::vector<CObj*> drops;
+ void SetObjFocus(CObj* p){m_pObjFocus=p;}
+};
+static bool IsValidObj(const CObj* obj){return obj&&!obj->deleted;}
+struct Act {float m_fSpeed=1;DWORD state=0;DWORD GetState()const{return state;}};
+struct CMover: CObj{
+ DWORD index=5,m_idPlayer=1;bool player=false,dead=false,fly=false;
+ Act act;Act* m_pActMover=&act;
+ D3DXVECTOR3 dest;int m_nCorr=0;unsigned stops=0;
+ bool IsPlayer()const{return player;}
+ bool IsDie()const{return dead;}
+ bool IsFly()const{return fly;}
+ DWORD GetIndex()const{return index;}
+ void SetDestPos(D3DXVECTOR3 p){dest=p;}
+ void ClearDest(){dest={};}
+ bool IsEmptyDest()const{return dest.x==0&&dest.z==0;}
+ D3DXVECTOR3 GetDestPos()const{return dest;}
+ void SendActMsg(int m){if(m==OBJMSG_STOP)++stops;}
+};
+struct CItemElem{
+ DWORD m_dwItemId=33,m_dwSerialNumber=77;
+ int m_nItemNum=1;
+ void* GetProp(){return this;}
+};
+struct CItem:CObj{
+ CItemElem base;CItemElem* m_pItemBase=&base;
+ DWORD m_idHolder=0;bool allowed=true;int attr=0;
+ CItem(){type=OT_ITEM;}
+ int GetPosAttr()const{return attr;}
+};
+struct CUser:CMover{
+ struct Inv{CItemElem cage;CItemElem* GetAtId(OBJID){return &cage;}} m_Inventory;
+ OBJID m_idLooterPet=0;
+ bool m_expStateReady=true,m_expStaleDiscard=false,m_expLogoutPending=false;
+ DWORD m_dpidCache=1;
+ CUser(){player=true;}
+};
+struct Project{
+ CMover* owner=nullptr;
+ CWorld* world=nullptr;
+ CMover* GetMover(OBJID id){return owner&&owner->id==id?owner:nullptr;}
+ CItem* GetItem(OBJID id){
+  for(auto p:world->drops)if(p&&p->id==id&&p->type==OT_ITEM)return static_cast<CItem*>(p);
+  return nullptr;
+ }
+}prj;
+struct UserManager {
+ unsigned moves=0,motions=0;CMover* actor=nullptr;
+ void AddSetDestPos(CMover* p,D3DXVECTOR3,BYTE){++moves;actor=p;}
+ void AddMotion(CMover* p,DWORD){++motions;actor=p;}
+}g_UserMng;
+static DWORD tick;
+static DWORD GetTickCount(){return tick;}
+static unsigned credits=0;
+static CMover* creditedOwner=nullptr;static CMover* creditedActor=nullptr;
+static BOOL CanOwnerTakeGroundItem(CMover*,CItem* i){return i->allowed;}
+static BOOL ProcessGroundItemPickup121(CMover* owner,CItem* item,int&,CMover* actor){
+ ++credits;creditedOwner=owner;creditedActor=actor;item->deleted=true;return TRUE;
+}
+static unsigned GetActiveCollectionBonus129(CMover*){return 1;}
+static void RetireOwnedPet129(CMover* p,CMover*){if(p)p->deleted=true;}
+#define FOR_LINKMAP(w,pos,obj,range,type) for(CObj* candidate:(w)->drops){obj=candidate;
+#define END_LINKMAP }
+struct CAIPet122{
+ CMover* pet=nullptr;
+ OBJID m_idOwner=1,m_idCage=2,m_idLootItem=NULL_ID;
+ DWORD m_dwPetMoverId=5,m_dwCageSerial=77,m_dwCageItemId=33,m_dwNextLootTick=0,m_dwLootStarted=0;
+ CMover* GetMover(){return pet;}
+ bool IsCollection(){return false;}
+ BOOL StateIdle(const AIMSG&);
+};
+// @PET_STATE@
+
+#define MAX_OBJARRAY 2
+#define MAX_LINKLEVEL 2
+#define MAX_LINKTYPE 2
+#define SAFE_DELETE(p) do{delete (p);(p)=nullptr;}while(0)
+#define SAFE_DELETE_ARRAY(p) do{delete[] (p);(p)=nullptr;}while(0)
+static unsigned destroyed=0,freedTerrain=0,destroyedLayers=0;
+struct DerivedObj:CObj{~DerivedObj()override{++destroyed;}};
+struct CLandLayer{~CLandLayer(){++destroyedLayers;}};
+struct CLandscape{
+ CWorld* m_pWorld=nullptr;
+ CObj** m_apObject[MAX_OBJARRAY]={};
+ DWORD m_adwObjNum[MAX_OBJARRAY]={};
+ CObj** m_apObjLink[MAX_LINKTYPE][MAX_LINKLEVEL]={};
+ struct Layers{std::vector<CLandLayer*> p;int GetSize(){return (int)p.size();}void* GetAt(int i){return p[i];}}m_aLayer;
+ void FreeTerrain(){++freedTerrain;}
+ ~CLandscape();
+};
+// @LANDSCAPE_DESTRUCTOR@
+static unsigned checks=0;
+#define CHECK(x) do{++checks;if(!(x)){std::printf("FAIL %d %s\n",__LINE__,#x);return 1;}}while(0)
+int main(){
+ CWorld world,other;CUser owner;CMover pet;CItem close,far,protectedItem,wrongWorld,held;
+ owner.id=1;owner.world=&world;owner.pos={100,0,100};
+ pet.id=2;pet.world=&world;pet.pos=owner.pos;owner.m_idLooterPet=2;
+ close.id=11;close.pos={108,0,100};close.world=&world;
+ far.id=12;far.pos={114,0,100};far.world=&world;
+ protectedItem.id=13;protectedItem.pos={101,0,100};protectedItem.world=&world;protectedItem.allowed=false;
+ wrongWorld.id=14;wrongWorld.pos={101,0,100};wrongWorld.world=&other;
+ held.id=15;held.pos={101,0,100};held.world=&world;held.m_idHolder=99;
+ world.drops={&far,&protectedItem,&wrongWorld,&held,&close};prj.owner=&owner;prj.world=&world;
+ CAIPet122 ai;ai.pet=&pet;AIMSG process={AIMSG_PROCESS};
+ tick=500;CHECK(ai.StateIdle(process));
+ CHECK(ai.m_idLootItem==close.id&&g_UserMng.moves==1&&g_UserMng.actor==&pet&&credits==0);
+ CHECK(pet.dest.x==108&&owner.IsEmptyDest()&&owner.stops==0);
+ tick=550;pet.pos={104,0,100};CHECK(ai.StateIdle(process)&&credits==0&&g_UserMng.moves==1);
+ owner.pos={99,0,100};tick=600;CHECK(ai.StateIdle(process)&&pet.dest.x==108&&credits==0);
+ pet.pos={107,0,100};tick=650;CHECK(ai.StateIdle(process)&&credits==1);
+ CHECK(creditedOwner==&owner&&creditedActor==&pet&&close.deleted&&owner.stops==0&&ai.m_idLootItem==NULL_ID);
+ CHECK(ai.StateIdle(process)&&credits==1);
+ tick=1150;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==far.id&&credits==1);
+ far.deleted=true;tick=1200;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==1);
+ CHECK(pet.dest.x==99); // return to owner; do not select protected/foreign/held drop
+ close.deleted=false;tick=1700;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id);
+ close.allowed=false;tick=1750;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==1);
+ close.allowed=true;tick=2250;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id);
+ owner.m_expLogoutPending=true;tick=2300;CHECK(ai.StateIdle(process)&&pet.deleted&&credits==1);
+ for(uint32_t elapsed=0;elapsed<20000;++elapsed){
+  CHECK(LooterPetBehaviorV1::ScanReady(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed>=500));
+  CHECK(LooterPetBehaviorV1::Expired(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed>=8000));
+ }
+ CHECK(!LooterPetBehaviorV1::Arrived(std::numeric_limits<float>::quiet_NaN()));
+ CHECK(!LooterPetBehaviorV1::WithinLeash(std::numeric_limits<float>::infinity()));
+ CHECK(LooterPetBehaviorV1::Arrived(4)&&!LooterPetBehaviorV1::Arrived(4.01f));
+ CHECK(LooterPetBehaviorV1::BetterTarget(225,225,false)&&!LooterPetBehaviorV1::BetterTarget(226,225,false));
+ // Actual native destructor, including scalar virtual dispatch, pointer-array
+ // release, sparse slots, focus/highlight clearing and null World.
+ for(int k=0;k<1000;++k){
+  CWorld w;auto* land=new CLandscape;land->m_pWorld=k%2?&w:nullptr;
+  for(int i=0;i<MAX_OBJARRAY;++i){
+   land->m_apObject[i]=new CObj*[3]{new DerivedObj,nullptr,new DerivedObj};
+   land->m_adwObjNum[i]=3;
+  }
+  w.m_pObjFocus=land->m_apObject[0][0];CObj::m_pObjHighlight=land->m_apObject[1][2];
+  for(int i=0;i<MAX_LINKTYPE;++i)for(int j=0;j<MAX_LINKLEVEL;++j)land->m_apObjLink[i][j]=new CObj*[2]{};
+  land->m_aLayer.p.push_back(new CLandLayer);
+  delete land;CHECK(!CObj::m_pObjHighlight);
+  if(k%2)CHECK(!w.m_pObjFocus);
+  CHECK(destroyed==4u*(k+1)&&freedTerrain==(unsigned)(k+1)&&destroyedLayers==(unsigned)(k+1));
+ }
+ std::printf("PASS %u checks; actual pet state and landscape destructor; isolated simulated actors\n",checks);
+ return 0;
+}

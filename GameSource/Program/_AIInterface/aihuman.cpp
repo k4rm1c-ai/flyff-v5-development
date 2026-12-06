@@ -41,6 +41,10 @@ extern	CDPCoreClient	g_DPCoreClient;
 
 #include "Party.h"
 #include "GroundPickupRights120.h"
+#ifdef __WORLDSERVER
+#include "PetAibatt122.h"
+#include "LooterPetBehaviorV1.h"
+#endif
 extern	CPartyMng	g_PartyMng;
 
 #ifdef _DEBUG
@@ -79,7 +83,7 @@ BOOL CanOwnerTakeGroundItem( CMover* pOwner, CItem* pItem )
 }
 
 // B121: the same locked pickup commit for player arrival and future pet-owner use.
-BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i )
+BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CMover* pLootPet )
 {
 
 #ifdef __SCHOOL0701
@@ -100,6 +104,27 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i )
 					pItem->Unlock( theLineFile );
 					return TRUE;
 				}
+#endif
+#ifdef __WORLDSERVER
+                // Pet pickup is internal server AI only; validate the actor again
+                // under the ground-item lock before using the same owner credit path.
+                if(pLootPet)
+                {
+                    if(!pMover->IsPlayer() || !IsOwnedOriginalLooterPet129(pLootPet,pMover->GetId()) ||
+                       pLootPet->IsDie() || pMover->IsFly() ||
+                       pLootPet->GetWorld()!=pMover->GetWorld() ||
+                       ((CUser*)pMover)->m_idLooterPet!=pLootPet->GetId() ||
+                       !((CUser*)pMover)->m_expStateReady || ((CUser*)pMover)->m_expStaleDiscard ||
+                       ((CUser*)pMover)->m_expLogoutPending || ((CUser*)pMover)->m_dpidCache==DPID_UNKNOWN)
+                    {pItem->Unlock(theLineFile);return TRUE;}
+                    const D3DXVECTOR3 petDistance=pItem->GetPos()-pLootPet->GetPos();
+                    const D3DXVECTOR3 ownerDistance=pItem->GetPos()-pMover->GetPos();
+                    const D3DXVECTOR3 leashDistance=pLootPet->GetPos()-pMover->GetPos();
+                    if(!LooterPetBehaviorV1::Arrived(D3DXVec3LengthSq(&petDistance)) ||
+                       !LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&ownerDistance)) ||
+                       !LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&leashDistance)))
+                    {pItem->Unlock(theLineFile);return TRUE;}
+                }
 #endif
 				if( pItem->IsDelete() ||
 					( pItem->m_idHolder != 0 && pItem->m_idHolder != pMover->m_idPlayer ) )
@@ -524,7 +549,7 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i )
 #ifdef __WORLDSERVER
 					ADDERRORSEQ( _i, 1031 );
 //					g_UserMng.AddActMsg( pMover, OBJMSG_PICKUP, 0, 0, TRUE );		// 클라에 줍는동작하도록 보냄.
-					g_UserMng.AddMotion( pMover, OBJMSG_PICKUP );
+					if(!pLootPet)g_UserMng.AddMotion( pMover, OBJMSG_PICKUP );
 					ADDERRORSEQ( _i, 1032 );
  #ifdef __XSKILL0806					
 					ADDERRORSEQ( _i, 1033 );
