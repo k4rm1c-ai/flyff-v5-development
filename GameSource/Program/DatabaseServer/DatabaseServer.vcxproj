@@ -193,67 +193,79 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseTWNTest\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseTWNTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\DebugTWNMain\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\DebugTWNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseJPNMain\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseJPNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseTWNMain\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseTWNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\DebugJPNMain\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\DebugJPNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\DebugTWNTest\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\DebugTWNTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseIDC\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\</IntDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">
-    <OutDir>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\</OutDir>
-    <IntDir>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\bin\</OutDir>
+    <TargetName>DatabaseServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">
@@ -269,17 +281,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseTWNTest\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTest\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseTWNTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseTWNTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseTWNTest\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -289,14 +301,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTest\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTest\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTest\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -314,17 +326,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -334,14 +346,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMainIDC\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMainIDC\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -358,19 +370,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\DebugTWNMain\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\DebugTWNMain\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\DebugTWNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\DebugTWNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\DebugTWNMain\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -380,14 +392,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugTWNMain\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugTWNMain\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNMain\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -405,17 +417,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -425,14 +437,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMainIDC\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMainIDC\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -450,17 +462,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseJPNMain\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMain\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseJPNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseJPNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseJPNMain\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -470,14 +482,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMain\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseJPNMain\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseJPNMain\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -495,17 +507,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseTWNMain\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMain\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseTWNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseTWNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseTWNMain\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -515,14 +527,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMain\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNMain\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNMain\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -539,19 +551,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\DebugJPNMain\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\DebugJPNMain\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\DebugJPNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\DebugJPNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\DebugJPNMain\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -561,14 +573,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugJPNMain\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugJPNMain\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugJPNMain\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -585,19 +597,19 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -607,14 +619,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\DatabaseServer\Debug\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Run\Server\Resource\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Debug\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -631,19 +643,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\DebugTWNTest\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\DebugTWNTest\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\DebugTWNTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\DebugTWNTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\DebugTWNTest\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -653,14 +665,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugTWNTest\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\DebugTWNTest\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\DebugTWNTest\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -678,17 +690,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;__IDC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseIDC\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseIDC\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseIDC\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -698,14 +710,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseIDC\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseIDC\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseIDC\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -723,17 +735,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;__FV5_SAVE_PAIR179;__FV5_FINAL_FVS2;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>NoListing</AssemblerOutput>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -743,7 +755,7 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\DatabaseServer\Release\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\Release\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -769,17 +781,17 @@
       <AdditionalIncludeDirectories>.;..\_Network\Net\Include;..\_Network\Misc\Include;..\_Network\Mcl\Include;..\_network;..\_DirectX;..\_Common;..\..\resource;..\_database;..\_Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\DatabaseServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\DatabaseServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\DatabaseServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\DatabaseServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -789,14 +801,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\DatabaseServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\obj\DatabaseServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\DatabaseServer\ReleaseTWNTestIDC\DatabaseServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\DatabaseServer\Win32\ReleaseTWNTestIDC\bin\DatabaseServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ws2_32.lib;winmm.lib;pdh.lib;odbc32.lib;odbccp32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>

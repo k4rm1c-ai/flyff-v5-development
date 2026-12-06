@@ -2,6 +2,7 @@
 #include "defineText.h"
 #include "defineSkill.h"
 #include "party.h"
+#include "PartyScrollPortV1.h"
 
 #ifdef __CORESERVER
 #include "dpcoresrvr.h"
@@ -89,7 +90,7 @@ int CParty::FindMember( u_long uPlayerId )
 //	CMclAutoLock	Lock( m_AddRemoveLock );
 
 	int i = 0;
-for( i = 0; i < m_nSizeofMember; i++ )
+for( i = 0; i < m_nSizeofMember && i < MAX_PTMEMBER_SIZE; i++ )
 		if( m_aMember[i].m_uPlayerId == uPlayerId )
 			return i;
 	return -1;
@@ -107,7 +108,8 @@ BOOL CParty::NewMember( u_long uPlayerId, LONG nLevel, LONG nJob, BYTE nSex, LPS
 		m_aMember[m_nSizeofMember].m_nLevel = nLevel;
 		m_aMember[m_nSizeofMember].m_nJob = nJob;
 		m_aMember[m_nSizeofMember].m_nSex = nSex;
-		strcpy( m_aMember[m_nSizeofMember].m_szName, szName );
+        m_aMember[m_nSizeofMember].m_bRemove = FALSE;
+		lstrcpyn( m_aMember[m_nSizeofMember].m_szName, szName ? szName : "", _countof(m_aMember[m_nSizeofMember].m_szName) );
 		m_nSizeofMember++;
 		return TRUE;
 	}
@@ -125,6 +127,7 @@ for( i = Findid ; i < m_nSizeofMember-1 ; i++ )
 			memcpy( &m_aMember[i], &m_aMember[i+1], sizeof(PartyMember) );
 		}
 		m_nSizeofMember--;
+        m_aMember[m_nSizeofMember]=PartyMember();
 		return TRUE;
 	}
 	return FALSE;
@@ -227,6 +230,15 @@ void CParty::SetPartyLevel( CUser* pUser, DWORD dwLevel, DWORD dwPoint )
 void CParty::GetPoint( int nTotalLevel, int nMemberSize, int nDeadLeavel )
 {
 #ifdef __WORLDSERVER
+    if(nMemberSize<=0||nMemberSize>MAX_PTMEMBER_SIZE||m_nSizeofMember<=0||m_nSizeofMember>MAX_PTMEMBER_SIZE)return;
+    unsigned flags=0;
+#ifdef __SM_CODE_0729
+    CMover* leader=GetLeader();
+    if(IsValidObj(leader)){
+        if(leader->IsSMMode(SM_PARTYBLESS))flags|=PartyScrollPortV1::Bless;
+        if(leader->IsSMMode(SM_PARTYEXP1)||leader->IsSMMode(SM_PARTYEXP7)||leader->IsSMMode(SM_PARTYEXP15))flags|=PartyScrollPortV1::ExpUp;
+    }
+#endif
 #ifndef __PARTYDEBUG
 	if( (nTotalLevel / nMemberSize) - nDeadLeavel < 5 )
 #endif // __PARTYDEBUG
@@ -235,12 +247,12 @@ void CParty::GetPoint( int nTotalLevel, int nMemberSize, int nDeadLeavel )
 		{
 			if( m_nLevel < MAX_PARTYLEVEL )
 			{
-				g_DPCoreClient.SendAddPartyExp( m_uPartyId, nDeadLeavel );
+				g_DPCoreClient.SendAddPartyExp( m_uPartyId, nDeadLeavel, flags );
 			}	
 		}
 		else // 순회극단
 		{
-			g_DPCoreClient.SendAddPartyExp( m_uPartyId, nDeadLeavel );
+			g_DPCoreClient.SendAddPartyExp( m_uPartyId, nDeadLeavel, flags );
 		}
 	}
 #endif // __WORLDSERVER
@@ -251,6 +263,13 @@ void CParty::DoUsePartySkill( u_long uPartyId, u_long uLeaderid, int nSkill )
 #ifdef __WORLDSERVER
 	CUser* pMember	= NULL;
 	int		i;
+    if(nSkill<ST_CALL||nSkill>ST_GIFTBOX||m_nSizeofMember<=0||m_nSizeofMember>MAX_PTMEMBER_SIZE)return;
+    BOOL stack=FALSE;
+#ifdef __SM_CODE_0729
+    CMover* leader=GetLeader();
+    if(!IsValidObj(leader))return;
+    stack=leader->IsSMMode(SM_PARTYEXTEND1)||leader->IsSMMode(SM_PARTYEXTEND7)||leader->IsSMMode(SM_PARTYEXTEND15);
+#endif
 	
 	if( IsLeader( uLeaderid ) && m_nKindTroup == 1 )
 	{
@@ -429,28 +448,28 @@ void CParty::DoUsePartySkill( u_long uPartyId, u_long uLeaderid, int nSkill )
 					case ST_LINKATTACK:
 						{
 							// 데미지 증가
-							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_LINKATTACK_MODE, pItemProp->dwSkillTime, pItemProp->dwExp );
+							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_LINKATTACK_MODE, pItemProp->dwSkillTime, pItemProp->dwExp, stack );
 //							SetPartyMode( PARTY_LINKATTACK_MODE );
 						}
 						break;
 					case ST_FORTUNECIRCLE:
 						{
 							// 유니크 아이템 발생확률 증가
-							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_FORTUNECIRCLE_MODE, pItemProp->dwSkillTime, pItemProp->dwExp );
+							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_FORTUNECIRCLE_MODE, pItemProp->dwSkillTime, pItemProp->dwExp, stack );
 //							SetPartyMode( PARTY_FORTUNECIRCLE_MODE );
 						}
 						break;
 					case ST_STRETCHING:
 						{
 							// 쉬는경우 회복속도 높여줌
-							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_STRETCHING_MODE, pItemProp->dwSkillTime, pItemProp->dwExp );
+							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_STRETCHING_MODE, pItemProp->dwSkillTime, pItemProp->dwExp, stack );
 //							SetPartyMode( PARTY_STRETCHING_MODE );
 						}
 						break;
 					case ST_GIFTBOX:
 						{
 							// 아이템 양이 두배
-							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_GIFTBOX_MODE, pItemProp->dwSkillTime, pItemProp->dwExp );
+							g_DPCoreClient.SendUserPartySkill( uLeaderid, PARTY_GIFTBOX_MODE, pItemProp->dwSkillTime, pItemProp->dwExp, stack );
 //							SetPartyMode( PARTY_GIFTBOX_MODE );
 						}
 						break;
@@ -1069,6 +1088,7 @@ void CPartyMng::PartyMapInfo( )
 		for( C2PartyPtr::iterator i	= m_2PartyPtr.begin(); i != m_2PartyPtr.end(); ++i )
 		{
 			CParty* pParty = (CParty*)i->second;
+            if(!pParty || pParty->GetSizeofMember()<1 || pParty->GetSizeofMember()>MAX_PTMEMBER_SIZE)continue;
 			int j = 0;
 	for( j = 0 ; j < pParty->GetSizeofMember() ; ++j )
 			{
@@ -1076,8 +1096,8 @@ void CPartyMng::PartyMapInfo( )
 				if( IsValidObj( pMover ) )
 				{
 					vPosBuf = pMover->GetPos() - pParty->GetPos( j );
-					fDist = D3DXVec3Length( &vPosBuf );
-					if( fDist >= PARTY_MAP_LENGTH )
+					fDist = D3DXVec3LengthSq( &vPosBuf );
+					if( fDist >= (float)PARTY_MAP_LENGTH * PARTY_MAP_LENGTH )
 					{
 						pParty->SetPos( j, pMover->GetPos() );
 						CMover* pSendMover;
@@ -1089,8 +1109,8 @@ void CPartyMng::PartyMapInfo( )
 								if( IsValidObj( pSendMover ) )
 								{
 									vPosBuf = pSendMover->GetPos() - pMover->GetPos();
-									fDist = D3DXVec3Length( &vPosBuf );
-									if( fDist >= PARTY_MAP_AROUND )
+									fDist = D3DXVec3LengthSq( &vPosBuf );
+									if( fDist >= (float)PARTY_MAP_AROUND * PARTY_MAP_AROUND )
 									{
 										((CUser*)pSendMover)->AddPartyMapInfo( j, pMover->GetPos() );		
 									}

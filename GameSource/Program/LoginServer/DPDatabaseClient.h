@@ -22,11 +22,11 @@ public:
 //	Operations	
 	void	SendToServer( DPID idFrom, LPVOID lpMsg, DWORD dwMsgSize );
 #ifdef __J0519
-	void	SendLeave( const char* lpszAccount, u_long idPlayer, DWORD dwPlayTime );
+	void	SendLeave( const char* lpszAccount, u_long idPlayer, DWORD dwPlayTime,DWORD authKey );
 #else	// __J0519
-	void	SendLeave( const char* lpszAccount, const char* lpszPlayer, DWORD dwPlayTime );
+	void	SendLeave( const char* lpszAccount, const char* lpszPlayer, DWORD dwPlayTime,DWORD authKey );
 #endif	// __J0519
-	void	SendCloseError( const char* lpszAccount );
+	void	SendCloseError( const char* lpszAccount,DWORD authKey );
 
 #ifdef __MSVR
 	void	SendGetPlayerList( DPID idFrom, const char* lpszAccount, const char* lpszPassword, DWORD dwAuthKey, u_long uIdofMulti );
@@ -37,6 +37,7 @@ public:
 	void	OnPlayerList( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize );
 	void	OnCloseExistingConnection( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize );
 	void	OnFail( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize );
+    void OnError(CAr& ar,DPID dpid,LPBYTE lpBuf,u_long bytes);
 	void	OnOneHourNotify( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize );
 };
 

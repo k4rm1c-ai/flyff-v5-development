@@ -1737,7 +1737,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "ConvItem::InventorySave: << 프로퍼티 없음. %s -> %d", pMover->m_szName, pMover->m_Inventory.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "프로퍼티", MB_OK );
+						AfxMessageBox( "Property error", MB_OK );
 						return FALSE;
 					}
 				}
@@ -1885,7 +1885,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "ConvItem::BankSave: << 프로퍼티 없음. %s -> %d", pMover->m_szName, pMover->m_Bank.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "프로퍼티", MB_OK );
+						AfxMessageBox( "Property error", MB_OK );
 						return FALSE;
 					}
 				}
@@ -2048,7 +2048,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "GuileSave GuildBank: << 프로퍼티 없음. GuildBank -> %d", GuildBank.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "GuildBank 프로퍼티", MB_OK );
+						AfxMessageBox( "Guild Bank property error", MB_OK );
 						return FALSE;
 					}
 					

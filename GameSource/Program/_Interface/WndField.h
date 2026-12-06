@@ -603,6 +603,7 @@ public:
 	BOOL m_bObjFilterParty  ;
 	BOOL m_bObjFilterNPC    ;
 	BOOL m_bObjFilterMonster;
+    BOOL m_bObjFilterKiller,m_bObjFilterGuild,m_bObjFilterBoss,m_bObjFilterCatcher;
 	
 
 	void RenderPartyMember( C2DRender* p2DRender, TEXTUREVERTEX** pVertices, CRect rect, D3DXVECTOR3 vPos, u_long uIdPlayer, LPCTSTR lpStr );

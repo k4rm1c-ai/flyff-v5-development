@@ -19,6 +19,7 @@ CPlayer::CPlayer(  DPID dpidUser )
 	m_dwAuthKey		= 0;
     m_commandSession=0;
     m_commandRevision=0;
+    m_worldAttachment=0;
 	*m_lpszPlayer	= '\0';
 	*m_lpszAccount	= '\0';
 	*m_lpszpw	= '\0';
@@ -42,7 +43,7 @@ CPlayer::CPlayer(  DPID dpidUser )
 
 CPlayer::~CPlayer()
 {
-
+    SecureZeroMemory(m_lpszpw,sizeof(m_lpszpw));
 }
 
 CPlayerMng::CPlayerMng()
@@ -73,6 +74,7 @@ BOOL CPlayerMng::AddPlayer( ULONG uKey )
 {
 	CMclAutoLock Lock( m_AddRemoveLock );
 	CPlayer* pPlayer;	//GetPlayer( uKey );
+    if(Lookup(uKey,pPlayer))return FALSE;
 //	ASSERT( pPlayer == NULL );
 	pPlayer	= new CPlayer( uKey );
 
@@ -124,7 +126,7 @@ void CPlayerMng::DestroyPlayer( CDPClient* pClient )
 			pPlayer		= pBucket->m_value;
 			if( pPlayer->m_pClient == pClient )
 			{
-				g_DPCoreClient.SendHdr( pPlayer->m_dpid, PACKETTYPE_DESTROY_PLAYER );	// SendQueryRemovePlayer()
+				g_DPCoreClient.SendRemovePlayer(pPlayer->m_dpid,pPlayer->m_dwAuthKey,pPlayer->m_commandSession);	// SendQueryRemovePlayer()
 				g_DPCacheSrvr.DestroyPlayer( pPlayer->m_dpid );
 			}
 			pBucket		= pBucket->pNext;

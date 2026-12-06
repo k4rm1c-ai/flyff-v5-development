@@ -150,6 +150,22 @@ MATERIAL*	CTextureManager :: AddMaterial( LPDIRECT3DDEVICE9 pd3dDevice, D3DMATER
 		strPath = MakePath( szPath, strFileName );		// 경로가 지정되어 있을땐 그걸쓴다.
 	}
 	
+#ifndef __WORLDSERVER
+	// Imported model art can omit medium/low copies. Keep native quality
+	// textures when present and use the original only if the selected
+	// resource path is absent from both loose files and resource packs.
+	if( szPath == NULL )
+	{
+		CString originalPath = MakePath( DIR_MODELTEX, strFileName );
+		if( strPath.CompareNoCase( originalPath ) != 0 )
+		{
+			CResFile selectedTexture;
+			if( !selectedTexture.Open( strPath, "rb" ) )
+				strPath = originalPath;
+		}
+	}
+#endif
+
 	if( FAILED( LoadTextureFromRes( pd3dDevice, strPath, 
 			  D3DX_DEFAULT, D3DX_DEFAULT, 4, 0, D3DFMT_UNKNOWN, //D3DFMT_A4R4G4B4, 
 			  D3DPOOL_MANAGED,  D3DX_FILTER_TRIANGLE|D3DX_FILTER_MIRROR              , 

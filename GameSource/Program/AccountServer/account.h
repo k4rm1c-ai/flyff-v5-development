@@ -91,7 +91,6 @@ private:
 	map<DWORD, CAccount*>	m_adpidToPAccount[MAX_CERTIFIER];
 	int		m_nSizeof;
 	int		m_nOldHour;
-	DWORD	m_dwSerial;
 public:
 	int						m_nCount;
 	map<DWORD, DWORD>		m_2IdofServer;

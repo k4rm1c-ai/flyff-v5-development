@@ -27,7 +27,7 @@ public:
 	void	SendToServer( DPID dpidUser, LPVOID lpMsg, DWORD dwMsgSize );
 	void	SendAddPlayer( DPID dpid, const CPlayer* pPlayer, CMessenger & messenger );
 	void	SendHdr( DPID dpid/*player*/, DWORD dwHdr );
-	void	SendRemovePlayer( DPID dpidUser );
+	void	SendRemovePlayer( DPID dpidUser,DWORD key,__int64 generation );
     void SendCommandWorldRoute(CPlayer* player, BOOL ready=TRUE);
     void SendGMCommandResult(const GMCommand::Context&,BYTE status);
     void OnGMInfoResult(CAr&,DPID);

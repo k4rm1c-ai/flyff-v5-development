@@ -20,8 +20,10 @@ struct Entry {
     unsigned long claimSlot,claimIndex;
     unsigned long retryTick;
     Phase phase;
+    bool ownerOnly;
+    unsigned long long claimSession;
     Entry() : objectId(0), ownerId(0), claimantId(0), claimSlot(0),
-        claimIndex(0), retryTick(0), phase(PUBLISHING) {
+        claimIndex(0), retryTick(0), phase(PUBLISHING),ownerOnly(true),claimSession(0) {
         memset(claimId,0,sizeof(claimId));
     }
 };
@@ -33,11 +35,11 @@ inline bool HasId(const unsigned char id[16]) {
 class Book {
     std::map<std::string,Entry> entries;
 public:
-    bool ReservePublication(const unsigned char eventId[16],unsigned long ownerId) {
+    bool ReservePublication(const unsigned char eventId[16],unsigned long ownerId,bool ownerOnly=true) {
         if(!HasId(eventId)||!ownerId)return false;
         const std::string key((const char*)eventId,16);
         if(entries.find(key)!=entries.end())return false;
-        Entry e;e.ownerId=ownerId;
+        Entry e;e.ownerId=ownerId;e.ownerOnly=ownerOnly;
         return entries.insert(std::make_pair(key,e)).second;
     }
     bool CancelUnpublished(const unsigned char eventId[16]) {
@@ -65,12 +67,12 @@ public:
         it->second.objectId=objectId;it->second.phase=ACTIVE;return true;
     }
     bool BeginClaim(const unsigned char eventId[16],unsigned long objectId,
-                    unsigned long claimantId,const unsigned char claimId[16]) {
+                    unsigned long claimantId,const unsigned char claimId[16],unsigned long long session=0) {
         if(!HasId(eventId)||!HasId(claimId)||!objectId||!claimantId)return false;
         std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)eventId,16));
         if(it==entries.end()||it->second.phase!=ACTIVE||it->second.objectId!=objectId||
-           it->second.ownerId!=claimantId)return false;
-        it->second.claimantId=claimantId;memcpy(it->second.claimId,claimId,16);
+           (it->second.ownerOnly && it->second.ownerId!=claimantId))return false;
+        it->second.claimantId=claimantId;it->second.claimSession=session;memcpy(it->second.claimId,claimId,16);
         it->second.phase=CLAIMING;return true;
     }
     bool SetClaimPacket(const unsigned char eventId[16],const unsigned char claimId[16],
@@ -130,7 +132,7 @@ public:
         if(!HasId(eventId)||!HasId(claimId))return false;
         std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)eventId,16));
         if(it==entries.end()||it->second.phase!=CLAIMING||memcmp(it->second.claimId,claimId,16))return false;
-        it->second.claimantId=0;memset(it->second.claimId,0,16);
+        it->second.claimantId=0;it->second.claimSession=0;memset(it->second.claimId,0,16);
         it->second.claimPacket.clear();it->second.itemPayload.clear();
         it->second.claimSlot=it->second.claimIndex=0;
         it->second.phase=ACTIVE;return true;

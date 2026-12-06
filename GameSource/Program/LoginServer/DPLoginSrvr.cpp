@@ -4,6 +4,7 @@
 extern	CDPCoreClient	g_dpCoreClient;
 #include "DPLoginSrvr.h"
 #include "User.h"
+#include "LegacyLoginIngressV1.h"
 
 extern	CDPDatabaseClient	g_dpDBClient;
 extern	CUserMng			g_UserMng;
@@ -57,15 +58,10 @@ void CDPLoginSrvr::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DP
 
 void CDPLoginSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
-	static size_t	nSize	= sizeof(DPID);
-	CAr ar( (LPBYTE)lpMsg + nSize, dwMsgSize - nSize );		// Skip dpid
-
-	if( dwMsgSize < 8 )		// INVALID PACKET
-	{
-		WriteError( "PACKET//0" );
-		return;
-	}
-
+    if(!lpMsg || dwMsgSize<sizeof(DPID)+sizeof(DWORD))
+    {WriteError("LOGIN_SHORT_PACKET");return;}
+    static const size_t nSize=sizeof(DPID);
+    CAr ar((LPBYTE)lpMsg+nSize,dwMsgSize-nSize);
 	GETTYPE( ar );
 	void ( theClass::*pfn )( theParameters )	=	GetHandler( dw );
 	
@@ -73,10 +69,21 @@ void CDPLoginSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, D
 	{
 		( this->*( pfn ) )( ar, idFrom );
 	}
-	else
-	{
-		g_dpDBClient.SendToServer( idFrom, lpMsg, dwMsgSize );
-	}
+    else
+    {
+        // Internal DB messages are never accepted from game clients.
+        if(dw!=PACKETTYPE_CREATE_PLAYER && dw!=PACKETTYPE_DEL_PLAYER)return;
+        CMclAutoLock lock(g_UserMng.m_AddRemoveLock);
+        CUser* user=g_UserMng.GetUser(idFrom);
+        if(!user || user->m_bIllegal || user->m_preJoinPlayer ||
+           !LegacyLoginIngressV1::Mutation((LPBYTE)lpMsg+nSize+sizeof(DWORD),
+              dwMsgSize-nSize-sizeof(DWORD),dw==PACKETTYPE_CREATE_PLAYER,
+              user->m_pKey,user->m_dwAuthKey,user->m_bPlayerListReady!=FALSE))
+        {SendError(ERROR_ILLEGAL_ACCESS,idFrom);return;}
+        user->m_bPlayerListReady=FALSE;
+        user->m_ownedRoster=CharacterHandoffV1::Empty();
+        g_dpDBClient.SendToServer(idFrom,lpMsg,dwMsgSize);
+    }
 }
 
 void CDPLoginSrvr::AddCahce( const char* lpCacheAddr )
@@ -127,60 +134,43 @@ void CDPLoginSrvr::SendHdr( DWORD dwHdr, DPID dpid )
 
 void CDPLoginSrvr::OnAddConnection( CAr & ar, DPID dpid )
 {
-char lpszAddress[16], lpszAccount[MAX_ACCOUNT], lpszPassword[MAX_PASSWORD], lpVer[32];
+char lpszAddress[16]={0}, lpszAccount[MAX_ACCOUNT]={0}, lpszPassword[MAX_PASSWORD]={0}, lpVer[32]={0};
+    struct ClearPassword {char* value;~ClearPassword(){SecureZeroMemory(value,MAX_PASSWORD);}} clear={lpszPassword};
 	DWORD dwAuthKey;
 
 	// .masq//: SEC-03. Bounded reads; a bad length drops the socket before login.
-	if( !ar.ReadString( lpVer, sizeof(lpVer) ) )
+	if(!LegacyLoginIngressV1::ReadField(ar,lpVer,LegacyLoginIngressV1::VersionBytes))
 	{
 		DestroyPlayer( dpid );
 		return;
 	}
 	ar >> dwAuthKey;
-	if( !ar.ReadString( lpszAccount, sizeof(lpszAccount) ) || !ar.ReadString( lpszPassword, sizeof(lpszPassword) ) )
+	if(!LegacyLoginIngressV1::ReadField(ar,lpszAccount,LegacyLoginIngressV1::SqlAccountBytes) || !LegacyLoginIngressV1::ReadField(ar,lpszPassword,LegacyLoginIngressV1::SqlPasswordBytes))
 	{
 		DestroyPlayer( dpid );
 		return;
 	}
 	DWORD dwID;
 	ar >> dwID;
-	if(ar.IsOverrun()||ar.GetRemaining()!=0||!lpszAccount[0]) { DestroyPlayer(dpid); return; }
+	if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(dwAuthKey)) { DestroyPlayer(dpid); return; }
 	if(strcmp(lpVer,g_szMSG_VER)!=0) { SendError(ERROR_ILLEGAL_VER,dpid); return; }
 
 	GetPlayerAddr( dpid, lpszAddress );
 
-	CMclAutoLock Lock( g_UserMng.m_AddRemoveLock );
-//	CUser* pUser	= g_UserMng.GetUser( lpszAccount );
-/*
-	if( pUser )
-	{
-		DestroyPlayer( pUser->m_dpid );
-		g_UserMng.RemoveUser( pUser->m_dpid );
-		TRACE( "^%s\n", lpszAccount );
-	}
-*/
-//	if( NULL == pUser )
-//	{
-		if( g_UserMng.AddUser( lpszAccount, dpid, dwAuthKey ) )
-		{
+    CMclAutoLock lock(g_UserMng.m_AddRemoveLock);
+    if(g_UserMng.GetUser(dpid))return;
+    if(g_UserMng.AddUser(lpszAccount,dpid,dwAuthKey))
+    {
 #ifdef __MSVR
-			g_dpDBClient.SendGetPlayerList( dpid, lpszAccount, lpszPassword, dwAuthKey, (u_long)dwID );
-#endif	// __MSVR
-		}
-		else
-		{
-			WriteError( "OnAddUser(): AddUser() return 0, %s", lpszAccount );
-			CUser* pUser	= g_UserMng.GetUser( lpszAccount );
-			if( pUser )
-				DestroyPlayer( pUser->m_dpid );	// disconnect existing player
-			else
-//			{
-				WriteLog( "OnAddUser(): pUser is NULL, %s", lpszAccount );	// ^
-//				g_dpDBClient.SendCloseError( lpszAccount );
-//			}
-			DestroyPlayer( dpid );
-		}
-//	}
+        g_dpDBClient.SendGetPlayerList(dpid,lpszAccount,lpszPassword,dwAuthKey,(u_long)dwID);
+#endif
+    }
+    else
+    {
+        WriteLog("LOGIN_DUPLICATE_NEW_CONNECTION_REJECTED");
+        SendError(ERROR_FLYFF_ACCOUNT,dpid);
+        DestroyPlayer(dpid);
+    }
 }
 
 void CDPLoginSrvr::OnRemoveConnection( DPID dpid )
@@ -190,44 +180,26 @@ void CDPLoginSrvr::OnRemoveConnection( DPID dpid )
 
 void CDPLoginSrvr::OnPreJoin( CAr & ar, DPID dpid )
 {
-static	\
-char	lpszAccount[MAX_ACCOUNT], lpszPlayer[MAX_PLAYER];
-	u_long idPlayer;
-
-	CMclAutoLock	Lock( g_UserMng.m_AddRemoveLock );
-	// .masq//: SEC-03. Bounded reads.
-	if( !ar.ReadString( lpszAccount, sizeof(lpszAccount) ) )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	ar >> idPlayer;
-	if( !ar.ReadString( lpszPlayer, sizeof(lpszPlayer) ) )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	CUser* pUser	= g_UserMng.GetUser( dpid );
-	if( pUser )
-	{
-		if( lstrcmp( lpszAccount, pUser->m_pKey ) == 0 )	// ^
-		{
+    char account[MAX_ACCOUNT]={0}, name[MAX_PLAYER]={0};u_long id=0;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))
+    {DestroyPlayer(dpid);return;}
+    ar >> id;
+    if(!LegacyLoginIngressV1::ReadField(ar,name,16)||ar.IsOverrun()||ar.GetRemaining()!=0||!id)
+    {DestroyPlayer(dpid);return;}
+    CMclAutoLock lock(g_UserMng.m_AddRemoveLock);
+    CUser* user=g_UserMng.GetUser(dpid);
+    if(!user||user->m_bIllegal||!user->m_bPlayerListReady||
+       strcmp(account,user->m_pKey)||!CharacterHandoffV1::Owns(user->m_ownedRoster,id,name))
+    {SendError(ERROR_ILLEGAL_ACCESS,dpid);return;}
+    if(user->m_preJoinPlayer)return; // one selection per connection
+    user->m_preJoinPlayer=id;
+    strcpy_s(user->m_preJoinName,sizeof(user->m_preJoinName),name);
 #ifdef __J0519
-			pUser->m_idPlayer	= idPlayer;
-#else	// __J0519
-			lstrcpy( pUser->m_lpszPlayer, lpszPlayer );	// o
-#endif	// __J0519
-			g_dpCoreClient.SendPreJoin( pUser->m_dwAuthKey, lpszAccount, idPlayer, lpszPlayer );	// o
-		}
-		else
-		{
-			WriteLog( "OnPreJoin(): Different lpszAccount, %s", lpszAccount );
-		}
-	}
-	else
-	{
-		WriteLog( "OnPreJoin(): dpid not found, %s", lpszAccount );
-	}
+    user->m_idPlayer=id;
+#else
+    strcpy_s(user->m_lpszPlayer,sizeof(user->m_lpszPlayer),name);
+#endif
+    g_dpCoreClient.SendPreJoin(user->m_dwAuthKey,account,id,name);
 }
 
 void CDPLoginSrvr::OnPing( CAr & ar, DPID dpid )

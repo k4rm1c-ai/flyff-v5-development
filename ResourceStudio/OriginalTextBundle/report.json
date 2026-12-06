@@ -1,8 +1,1 @@
-{
-  "schema": "flyff-original-text-bundle-report-v1",
-  "command": "verify",
-  "passed": 508,
-  "native_bytes": 24739549,
-  "failed": [],
-  "output": "C:\\Users\\jenca\\FlyffOriginalV5\\ResourceStudio\\OriginalTextBundle"
-}
+{"schema":"flyff-original-text-bundle-report-v1","command":"verify","passed":505,"native_bytes":24796809,"failed":[],"output":"C:\\Users\\jenca\\FlyffOriginalV5\\ResourceStudio\\OriginalTextBundle"}

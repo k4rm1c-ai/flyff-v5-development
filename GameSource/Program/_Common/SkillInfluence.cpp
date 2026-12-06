@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "skillinfluence.h"
+#include "StatPortV15.h"
 #include "defineSkill.h"
 #include "..\_UnhandledException\ExceptionHandler.h"
 
@@ -194,6 +195,24 @@ void CSkillInfluence::Reset( void )
 
 
 #if !( defined( __CORESERVER ) || defined( __DBSERVER ) ) 
+
+int CSkillInfluence::ClearGoodSkillBuffs(int count)
+{
+    int remaining=StatPortV15::DispelLimit(count,MAX_SKILLINFLUENCE);
+    if(!m_pMover || !remaining)return 0;
+    int removed=0;
+    m_AddRemoveLock.Enter(theLineFile);
+    for(int i=0;i<MAX_SKILLINFLUENCE && remaining>0;++i) {
+        SKILLINFLUENCE* node=&m_aSkillInfluence[i];
+        if(node->wType!=BUFF_SKILL || !node->wID)continue;
+        ItemProp* prop=prj.GetSkillProp(node->wID);
+        if(!prop || prop->nEvildoing<0)continue;
+        RemoveSkillInfluence(node);
+        --remaining;++removed;
+    }
+    m_AddRemoveLock.Leave(theLineFile);
+    return removed;
+}
 
 BOOL CSkillInfluence::RemoveAllSkillInfluence()
 {

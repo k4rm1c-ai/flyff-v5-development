@@ -42,7 +42,9 @@ CWndGuildTabMember::~CWndGuildTabMember()
 //	SAFE_DELETE( m_pListCtrl );
 } 
 void CWndGuildTabMember::OnDraw( C2DRender* p2DRender ) 
-{ 
+{
+	if(!g_pPlayer || m_nMax<=0 || m_nMax>MAX_MEMBER)return;
+	if(m_nCurrentList<0 || m_nCurrentList>=m_nMax)m_nCurrentList=0; 
 #ifdef __S0809_GM_SCROLL
 	int nPage = 0, nRange = 0;
 	if( 1 ) //m_dwListCtrlStyle == WLVS_REPORT )
@@ -56,6 +58,7 @@ void CWndGuildTabMember::OnDraw( C2DRender* p2DRender )
 		m_nCurrentList = m_wndScrollBar.GetScrollPos(); 
 	if( m_nMax < m_wndScrollBar.GetScrollPos() )
 		m_nCurrentList = 0;
+    if(m_nCurrentList<0 || m_nCurrentList>=m_nMax)m_nCurrentList=0;
 #endif // __S0809_GM_SCROLL
 //	m_pListCtrl->OnDraw( p2DRender );
 	int		i, sx, sy;
@@ -68,7 +71,8 @@ void CWndGuildTabMember::OnDraw( C2DRender* p2DRender )
 	
 	CWndWorld* pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
 
-	TEXTUREVERTEX2* pVertex = new TEXTUREVERTEX2[ ((m_nMax > MAX_MEMBER_LIST_DRAW) ? MAX_MEMBER_LIST_DRAW: m_nMax) * 6 * 4 ];
+	if(!pWndWorld)return;
+	TEXTUREVERTEX2* pVertex = new TEXTUREVERTEX2[ ((m_nMax > MAX_MEMBER_LIST_DRAW) ? MAX_MEMBER_LIST_DRAW: m_nMax) * 6 * 6 ];
 	TEXTUREVERTEX2* pVertices = pVertex;
 
 	for( i = m_nCurrentList; i < m_nCurrentList + MAX_MEMBER_LIST_DRAW; i ++ )
@@ -86,6 +90,8 @@ void CWndGuildTabMember::OnDraw( C2DRender* p2DRender )
 		int j;
 		int nClass = pMember->nClass;
 		++nClass;
+		if(nClass<0)nClass=0;
+		if(nClass>4)nClass=4;
 		switch( pMember->nMemberLv )
 		{
 		case 0:
@@ -138,21 +144,23 @@ void CWndGuildTabMember::OnDraw( C2DRender* p2DRender )
 		else
 			Color = 0xffff6464;
 		
-		if( prj.m_aJob[ pMember->nJob ].dwJobType == JTYPE_PRO )
-			pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, CPoint( sx +  50, sy-3 ), ( 70 + pMember->nJob - 6 ) + ( 8 * pMember->nSex ), &pVertices, Color );
-		else
-			pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, CPoint( sx +  50, sy-3 ), 12 + pMember->nJob + ( 6 * pMember->nSex ), &pVertices, Color );
-
-		p2DRender->TextOut( sx + 95, sy, pMember->nLevel, dwColor );
-		p2DRender->TextOut( sx + 135, sy, pMember->szName, dwColor );
+		if(pMember->nJob>=0 && pMember->nJob<MAX_JOB && pMember->nSex>=0 && pMember->nSex<=1)
+        {
+            if(prj.m_aJob[pMember->nJob].dwJobType==JTYPE_PRO && pMember->nJob>=6 && pMember->nJob<14)
+                pWndWorld->m_texMsgIcon.MakeVertex(p2DRender,CPoint(sx+80,sy-3),70+pMember->nJob-6+8*pMember->nSex,&pVertices,Color);
+            else if(pMember->nJob<6)
+                pWndWorld->m_texMsgIcon.MakeVertex(p2DRender,CPoint(sx+80,sy-3),12+pMember->nJob+6*pMember->nSex,&pVertices,Color);
+        }
+        p2DRender->TextOut( sx + 122, sy, pMember->nLevel, dwColor );
+		p2DRender->TextOut( sx + 168, sy, pMember->szName, dwColor );
 		
 #ifdef __ADDNEWGUILD
-		p2DRender->TextOut( sx + 220, sy, pMember->szAlias , dwColor );
+		p2DRender->TextOut( sx + 280, sy, pMember->szAlias , dwColor );
 #endif // __ADDNEWGUILD
 		sy += MEMBER_LIST_HEIGHT;
 	}
 
-	pWndWorld->m_texMsgIcon.Render( m_pApp->m_pd3dDevice, pVertex, ( (int) pVertices - (int) pVertex ) / sizeof( TEXTUREVERTEX2 ) );
+	pWndWorld->m_texMsgIcon.Render( m_pApp->m_pd3dDevice, pVertex, (int)(pVertices-pVertex) );
 	//	delete pVertex;
 	SAFE_DELETE_ARRAY( pVertex );
 } 
@@ -396,13 +404,13 @@ void CWndGuildTabMember::OnLButtonUp( UINT nFlags, CPoint point )
 } 
 void CWndGuildTabMember::OnLButtonDown( UINT nFlags, CPoint point ) 
 { 
-	int mx = point.x - 8;
-	int my = point.y - 32;
-	m_nSelect = m_nCurrentList + my / MEMBER_LIST_HEIGHT;
-	if( m_nSelect < 0 )
-		m_nSelect = 0;
-	if( m_nSelect >= m_nMax )
-		m_nSelect = m_nMax - 1;
+	m_nSelect=-1;
+    const int my=point.y-32;
+    if(my<0 || point.x<4 || point.x>=GetClientRect().Width() || m_nMax<=0 || m_nMax>MAX_MEMBER)return;
+    const int row=my/MEMBER_LIST_HEIGHT;
+    if(row>=MAX_MEMBER_LIST_DRAW || m_nCurrentList<0)return;
+    const int selected=m_nCurrentList+row;
+    if(selected>=0 && selected<m_nMax)m_nSelect=selected;
 } 
 
 void CWndGuildTabMember::OnRButtonDown( UINT nFlags, CPoint point ) 
@@ -412,6 +420,8 @@ void CWndGuildTabMember::OnRButtonDown( UINT nFlags, CPoint point )
 
 void CWndGuildTabMember::OnRButtonUp( UINT nFlags, CPoint point ) 
 { 
+    OnLButtonDown(nFlags,point);
+    if(m_nSelect<0 || m_nSelect>=m_nMax)return;
 	m_wndMenu.DeleteAllMenu();
 	m_wndMenu.AppendMenu( 0, MGI_APPELL_UP,		prj.GetText( TID_GAME_GUILD_APPELLATIONUP ) );
 	m_wndMenu.AppendMenu( 0, MGI_APPELL_DOWN,	prj.GetText( TID_GAME_GUILD_APPELLATIONDOWN ) );
@@ -456,14 +466,11 @@ void CWndGuildTabMember::OnMouseMove(UINT nFlags, CPoint point )
 }
 void CWndGuildTabMember::OnMouseWndSurface( CPoint point )
 {
-	int mx = point.x - 8;
-	int my = point.y - 32;
-	int nSelect = m_nCurrentList + my / MEMBER_LIST_HEIGHT;
-
-	if( nSelect < 0 )
-		nSelect = 0;
-	if( nSelect >= m_nMax )
-		nSelect = m_nMax - 1;
+	const int my=point.y-32;
+    if(my<0 || m_nCurrentList<0 || m_nMax<=0 || m_nMax>MAX_MEMBER)return;
+    const int row=my/MEMBER_LIST_HEIGHT;
+    const int nSelect=m_nCurrentList+row;
+    if(row>=MAX_MEMBER_LIST_DRAW || nSelect<0 || nSelect>=m_nMax)return;
 	
 	int nMax = (m_nMax > MAX_MEMBER_LIST_DRAW) ? MAX_MEMBER_LIST_DRAW : m_nMax;
 
@@ -524,6 +531,8 @@ BOOL CWndGuildTabMember::OnMouseWheel( UINT nFlags, short zDelta, CPoint pt )
 
 void CWndGuildTabMember::UpdateData()
 {
+	m_nSelect=-1;
+    if(!g_pPlayer){m_nMax=0;m_nCurrentList=0;return;}
 	CGuild* pGuild = g_pPlayer->GetGuild();
 	if( pGuild )
 	{
@@ -532,6 +541,9 @@ void CWndGuildTabMember::UpdateData()
 		for( map<u_long, CGuildMember*>::iterator i = pGuild->m_mapPMember.begin(); i != pGuild->m_mapPMember.end(); ++i )
 		{
 			pMember		= i->second;
+			if(!pMember)continue;
+			if(m_nMax>=MAX_MEMBER)break;
+			memset(&m_aList[m_nMax],0,sizeof(m_aList[m_nMax]));
 
 			m_aList[ m_nMax ].idPlayer       = pMember->m_idPlayer;
 			m_aList[ m_nMax ].nMemberLv      = pMember->m_nMemberLv;			// È£Äª
@@ -547,12 +559,12 @@ void CWndGuildTabMember::UpdateData()
 			m_aList[ m_nMax ].nLevel = pMember->m_nLevel;			// ·¹º§
 			LPCSTR pszPlayer	= prj.GetPlayerString( pMember->m_idPlayer );
 			if( pszPlayer )
-				lstrcpy( m_aList[m_nMax].szName, pszPlayer );
+				lstrcpyn( m_aList[m_nMax].szName, pszPlayer, _countof(m_aList[m_nMax].szName) );
 			else
 				g_DPlay.SendQueryPlayerString( pMember->m_idPlayer, QPS_GUILD_MEMBER );
 
 #ifdef __ADDNEWGUILD
-			strcpy( m_aList[ m_nMax ].szAlias, pMember->m_szAlias );
+			lstrcpyn( m_aList[ m_nMax ].szAlias, pMember->m_szAlias, _countof(m_aList[m_nMax].szAlias) );
 			m_aList[ m_nMax ].nClass		= pMember->m_nClass;
 #endif // __ADDNEWGUILD
 

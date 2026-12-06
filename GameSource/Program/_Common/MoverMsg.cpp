@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "StatPortV15.h"
 #include "defineSkill.h"
 #include "defineText.h"
 #ifdef __CLIENT
@@ -123,19 +124,22 @@ void CMover::SetDestPos( CONST D3DXVECTOR3 & vDestPos, bool bForward, BOOL fTran
 }
 FLOAT	CMover::GetAttackRange( DWORD dwAttackRange )
 {
-	switch( dwAttackRange )
-	{
-	case AR_SHORT:	return 2.0f;	
-	case AR_LONG:	return 3.0f;	
-	case AR_FAR:	return 4.0f;	
-	case AR_RANGE:	return 10.0f;	
-	case AR_WAND:	return 15.0f;	
+    float range=0.f;
+    switch(dwAttackRange){
+        case AR_SHORT:range=2.f;break;
+        case AR_LONG:range=3.f;break;
+        case AR_FAR:range=4.f;break;
+        case AR_RANGE:range=10.f;break;
+        case AR_WAND:range=15.f;break;
 #ifdef __ACROBAT_0504
-	case AR_HRANGE: return 6.0f;
+        case AR_HRANGE:range=6.f;break;
 #endif
-	default:		return 0.0f;	
-	}
-	return .0f;
+        default:return 0.f;
+    }
+    ItemProp* p=GetActiveHandItemProp();
+    if(IsPlayer()&&p&&p->dwItemKind3==IK3_BOW&&GetParam(DST_HAWKEYE_RATE,0)>0)
+        range*=static_cast<float>(StatPortV15::Factor(GetParam(DST_HAWKEYE_RATE,0)));
+    return range;
 }
 
 //

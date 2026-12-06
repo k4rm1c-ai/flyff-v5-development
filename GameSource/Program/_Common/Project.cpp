@@ -973,11 +973,10 @@ BOOL CProject::LoadText( LPCTSTR lpszFileName )
 					CString str = token;//scanner.token;
 					if( str.IsEmpty() )
 						str = "Empty";
-#ifdef _DEBUG
-					if( strArray.GetSize() > dwId )
-						if( strArray.GetAt( dwId ).IsEmpty() == FALSE )
-							Message( "CProject::LoadText : 같은 아이디 존재 %d - %s", dwId, str );
-#endif					
+                    if(strArray.GetSize()>dwId && !strArray.GetAt(dwId).IsEmpty())
+                        WriteError("RESOURCE_TEXT_DUPLICATE file=%s line=%d id=%lu language=%lu",
+                            lpszFileName,scanner.GetLineNum()+1,(unsigned long)dwId,
+                            (unsigned long)dwNation);					
 					strArray.SetAtGrow( dwId, str );
 					colorArray.SetAtGrow( dwId, dwColor );
 				}

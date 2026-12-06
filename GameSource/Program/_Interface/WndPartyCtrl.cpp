@@ -26,6 +26,7 @@ static char THIS_FILE[] = __FILE__;
 CWndPartyCtrl::CWndPartyCtrl() 
 {
 	m_nCurSelect = -1;
+    m_nFontHeight=20;
 	m_bDrag = FALSE;
 	m_pVBGauge = NULL;
 }
@@ -89,17 +90,20 @@ void CWndPartyCtrl::OnDraw( C2DRender* p2DRender )
 	CWndWorld* pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
 	
 	int nMax = g_Party.m_nSizeofMember;
+    if(!pWndWorld || nMax<=0 || nMax>MAX_PTMEMBER_SIZE || m_nFontHeight<=0)return;
+    const int scroll=m_wndScrollBar.GetScrollPos();
+    if(scroll<0 || scroll>=nMax)return;
 	// 눈에 보이는 갯수가 페이지라인수 보다 크면 보이는 갯수를 페이지라인수로 조정 
 	if( nMax - m_wndScrollBar.GetScrollPos() > m_wndScrollBar.GetScrollPage() )
 		nMax = m_wndScrollBar.GetScrollPage() + m_wndScrollBar.GetScrollPos();
 	if( nMax < m_wndScrollBar.GetScrollPos() )
 		nMax = 0;
 	
-	TEXTUREVERTEX2* pVertex = new TEXTUREVERTEX2[ 6 * 2 * nMax ];
+	TEXTUREVERTEX2 pVertex[6 * 2 * MAX_PTMEMBER_SIZE];
 	TEXTUREVERTEX2* pVertices = pVertex;
 	
 	int i = 0;
-for( i = m_wndScrollBar.GetScrollPos(); i < nMax; i++ ) 
+for( i = scroll; i < nMax; i++ ) 
 	{
 		CMover* pObjMember = prj.GetUserByID( g_Party.m_aMember[i].m_uPlayerId );
 		CString strMember;
@@ -111,16 +115,16 @@ for( i = m_wndScrollBar.GetScrollPos(); i < nMax; i++ )
 			if( pObjMember->GetHitPoint() == 0 ) 
 				dwColor = 0xffff0000; // 죽은놈
 			else 
-				if( ((FLOAT)pObjMember->GetHitPoint()) / ((FLOAT)pObjMember->GetMaxHitPoint()) <.1f ) 
+				if(pObjMember->GetMaxHitPoint()>0 && ((FLOAT)pObjMember->GetHitPoint()) / ((FLOAT)pObjMember->GetMaxHitPoint()) <.1f ) 
 					dwColor = 0xffffff00; // HP 10% 이하인놈
-			strMember.Format( "%d %s", pObjMember->GetLevel(), g_Party.m_aMember[ i ].m_szName );
+			strMember.Format( "%d %.19s", pObjMember->GetLevel(), g_Party.m_aMember[ i ].m_szName );
 		}
 		else
 		{
 			dwColor = 0xff878787; // 디폴트는 주위에 없는놈
 			if( g_Party.m_aMember[ i ].m_bRemove ) 
 				dwColor = 0xff000000; // 서버에 업ㅂ은놈
-			strMember.Format( "?? %s", g_Party.m_aMember[ i ].m_szName );
+			strMember.Format( "?? %.19s", g_Party.m_aMember[ i ].m_szName );
 		}
 		if( i == m_nCurSelect )
 			dwColor = 0xff6060ff; 
@@ -130,39 +134,34 @@ for( i = m_wndScrollBar.GetScrollPos(); i < nMax; i++ )
 		CRect rect( x, pt.y, x + nWidth, pt.y + m_nFontHeight );
 
 		rect.SetRect( x + 20, pt.y + 18, x + nWidth - 10, pt.y + 30 ); 
-		nWidth	= pObjMember ? pObjMember->GetHitPointPercent( rect.Width() ) : 0;
+		nWidth = IsValidObj(pObjMember) && pObjMember->GetMaxHitPoint()>0 && rect.Width()>0 ? pObjMember->GetHitPointPercent(rect.Width()) : 0;
+        if(nWidth<0)nWidth=0;
 		CRect rectTemp = rect; 
 		rectTemp.right = rectTemp.left + nWidth;
 		if( rect.right < rectTemp.right )
 			rectTemp.right = rect.right;
 
-		m_pTheme->RenderGauge( p2DRender, &rect, 0xffffffff, m_pVBGauge, &m_texGauEmptyNormal );
-		m_pTheme->RenderGauge( p2DRender, &rectTemp, 0x64ff0000, m_pVBGauge, &m_texGauFillNormal );
+		if(m_pVBGauge && m_pTheme && rect.Width()>0)m_pTheme->RenderGauge( p2DRender, &rect, 0xffffffff, m_pVBGauge, &m_texGauEmptyNormal );
+		if(m_pVBGauge && m_pTheme && rect.Width()>0)m_pTheme->RenderGauge( p2DRender, &rectTemp, 0x64ff0000, m_pVBGauge, &m_texGauFillNormal );
 
 		rect.SetRect( x + 3, pt.y, x + 3 + 32, pt.y + 6 + 32 ); 
 
 		p2DRender->TextOut( x + 20, pt.y + 3, strMember, dwColor ); 
-#ifdef __11_MONTH_JOB_PRO
-		if( MAX_EXPERT <= g_Party.m_aMember[ i ].m_nJob )
-		{
-			pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, CPoint( 2, pt.y ),  ( 70 + g_Party.m_aMember[ i ].m_nJob - 6 ) + ( 8 * g_Party.m_aMember[ i ].m_nSex ), &pVertices, 0xffffffff );
-		}
-		else
-		{
-			pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, CPoint( 2, pt.y ),  12 + g_Party.m_aMember[ i ].m_nJob + ( 6 * g_Party.m_aMember[ i ].m_nSex ), &pVertices, 0xffffffff );
-		}
-#else // __11_MONTH_JOB_PRO
-		pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, CPoint( 2, pt.y ), 12 + g_Party.m_aMember[ i ].m_nJob + ( 6 * g_Party.m_aMember[ i ].m_nSex ), &pVertices, 0xffffffff );
-#endif // __11_MONTH_JOB_PRO	
+        const int job=g_Party.m_aMember[i].m_nJob;
+        const int sex=g_Party.m_aMember[i].m_nSex;
+        if(job>=0 && job<14 && job<MAX_JOB && sex>=0 && sex<=1){
+            int icon=job<6 ? 12+job+6*sex : 70+job-6+8*sex;
+            pWndWorld->m_texMsgIcon.MakeVertex(p2DRender,CPoint(2,pt.y),icon,&pVertices,0xffffffff);
+        }	
 
 		pt.y += m_nFontHeight + 3;
 	}
-	pWndWorld->m_texMsgIcon.Render( m_pApp->m_pd3dDevice, pVertex, ( (int) pVertices - (int) pVertex ) / sizeof( TEXTUREVERTEX2 ) );
-	delete pVertex;
+	if(pVertices>pVertex)pWndWorld->m_texMsgIcon.Render(m_pApp->m_pd3dDevice,pVertex,(int)(pVertices-pVertex));
 }
 void CWndPartyCtrl::OnLButtonUp( UINT nFlags, CPoint point )
 {
 	m_bDrag = FALSE;
+    if(!g_pPlayer || !g_WorldMng() || g_Party.m_nSizeofMember<1 || g_Party.m_nSizeofMember>MAX_PTMEMBER_SIZE || m_wndScrollBar.GetScrollPos()<0)return;
 
 	CPoint pt( 3, 3 );
 	CRect rect;
@@ -199,9 +198,10 @@ void CWndPartyCtrl::OnLButtonDblClk( UINT nFlags, CPoint point )
 	CRect rect;
 	
 	int nMax = g_Party.m_nSizeofMember;
+    if(!g_pPlayer || nMax<=0 || nMax>MAX_PTMEMBER_SIZE || m_wndScrollBar.GetScrollPos()<0 || m_wndScrollBar.GetScrollPos()>=nMax)return;
 	// 눈에 보이는 갯수가 페이지라인수 보다 크면 보이는 갯수를 페이지라인수로 조정 
 	if( nMax - m_wndScrollBar.GetScrollPos() > m_wndScrollBar.GetScrollPage() )
-		nMax = m_wndScrollBar.GetScrollPage();
+		nMax = m_wndScrollBar.GetScrollPos()+m_wndScrollBar.GetScrollPage();
 	
 	int i = 0;
 for( i = m_wndScrollBar.GetScrollPos(); i < nMax; i++ ) 

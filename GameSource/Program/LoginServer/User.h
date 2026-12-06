@@ -11,6 +11,7 @@ using	namespace	std;
 #endif	// __REMOVE_MYMAP21209
 #include "MyMap.h"
 #include "mempooler.h"
+#include "CharacterHandoffV1.h"
 #ifdef __CSAUTH2
 #include "ggsrv.h"
 #include "dpmng.h"
@@ -32,6 +33,11 @@ public:
 	DWORD	m_tPingRecvd;
 	DWORD	m_dwAuthKey;
 	BOOL	m_bIllegal;
+    BOOL m_bPlayerListReady;
+    CharacterHandoffV1::Roster m_ownedRoster;
+    DWORD m_preJoinPlayer;
+    char m_preJoinName[17];
+    BOOL m_preJoinAccepted;
 #ifdef __CSAUTH2
 	CCSAuth2	m_csa;
 	int		m_nWrite;

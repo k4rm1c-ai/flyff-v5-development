@@ -1,0 +1,76 @@
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <climits>
+#include "RequestValidation.h"
+typedef uint32_t DWORD;
+typedef int BOOL;
+#define TRUE 1
+#define FALSE 0
+#define NULL_ID 0xffffffffu
+#define ITYPE_ITEM 0
+struct ItemProp { DWORD dwPackMax; };
+struct CItemElem {
+ DWORD m_dwObjId=0,m_dwObjIndex=0,m_dwItemId=0;
+ short m_nItemNum=0;
+ ItemProp prop={99};
+ bool IsEmpty(){return m_dwItemId==0;}
+ ItemProp* GetProp(){return &prop;}
+};
+template<class T> struct CItemContainer {
+ DWORD m_dwItemMax=3,m_dwIndexNum=3,m_dwItemType=ITYPE_ITEM;
+ T* m_apItem=nullptr;DWORD* m_apIndex=nullptr;
+ T* GetAtId(DWORD);
+ T* GetAt(DWORD);
+ BOOL IsEquip(DWORD);
+ void Swap2(DWORD,DWORD);
+ void Swap(DWORD,DWORD);
+ // Model only the remove operation's ordinary physical-slot behavior.
+ void RemoveAtId(DWORD i){m_apItem[i].m_dwItemId=0;m_apItem[i].m_nItemNum=0;}
+};
+
+// @ACTUAL_CONTAINER_METHODS@
+static unsigned long long checks=0;
+#define CHECK(x) do { ++checks; if(!(x)){std::printf("FAIL line %d\n",__LINE__);return 1;} }while(0)
+int main(){
+ CItemContainer<CItemElem> bag;
+ CHECK(!bag.GetAt(0));CHECK(!bag.GetAtId(0));CHECK(!bag.IsEquip(0));bag.Swap(0,1);
+ CItemElem a[3];DWORD ix[3]={0,1,2};bag.m_apItem=a;bag.m_apIndex=ix;
+ for(DWORD i=0;i<3;++i){a[i].m_dwObjIndex=i;a[i].m_dwObjId=i;a[i].m_dwItemId=10;a[i].m_nItemNum=10;}
+ CHECK(!bag.GetAt(3));CHECK(!bag.GetAt(0xffffffffu));CHECK(!bag.GetAtId(3));CHECK(!bag.IsEquip(3));
+ ix[1]=4;CHECK(!bag.GetAt(1));bag.Swap(0,1);CHECK(ix[0]==0&&ix[1]==4);
+ ix[1]=0;bag.Swap(0,1);CHECK(ix[0]==0&&ix[1]==0&&a[0].m_nItemNum==10);
+ ix[1]=1;
+ for(int x=1;x<=99;++x)for(int y=1;y<=99;++y){
+  a[0].m_dwItemId=a[1].m_dwItemId=10;a[0].m_nItemNum=(short)x;a[1].m_nItemNum=(short)y;
+  bag.Swap(0,1);
+  CHECK(a[0].m_nItemNum+a[1].m_nItemNum==x+y);
+  CHECK(a[1].m_nItemNum<=99);
+  CHECK(a[0].m_nItemNum>=0);
+  CHECK(a[1].m_nItemNum==(x+y<=99?x+y:99));
+  CHECK(a[0].m_nItemNum==(x+y<=99?0:x+y-99));
+ }
+ a[0].m_dwItemId=a[1].m_dwItemId=10;a[0].m_nItemNum=99;a[1].m_nItemNum=100;
+ bag.Swap(0,1);CHECK(a[0].m_nItemNum==99&&a[1].m_nItemNum==100);
+ a[0].m_nItemNum=-1;a[1].m_nItemNum=2;bag.Swap(0,1);CHECK(a[0].m_nItemNum==-1&&a[1].m_nItemNum==2);
+ a[0].m_nItemNum=1;a[1].m_nItemNum=1;a[0].prop.dwPackMax=32768;
+ bag.Swap(0,1);CHECK(a[0].m_nItemNum==1&&a[1].m_nItemNum==1);
+ a[0].prop.dwPackMax=99;a[0].m_dwItemId=11;a[1].m_dwItemId=12;
+ bag.Swap(0,1);CHECK(ix[0]==1&&ix[1]==0&&a[0].m_dwObjIndex==1&&a[1].m_dwObjIndex==0);
+ int out=-7;
+ using FlyffRequestValidation::TradeGoldResult;
+ CHECK(TradeGoldResult(100,30,40,out)&&out==110);
+ CHECK(TradeGoldResult(INT_MAX-1,0,1,out)&&out==INT_MAX);
+ CHECK(!TradeGoldResult(INT_MAX,1,1,out)&&out==INT_MAX);
+ CHECK(!TradeGoldResult(0,1,0,out));CHECK(!TradeGoldResult(-1,0,0,out));
+ CHECK(!TradeGoldResult(1,0,~0ULL,out));CHECK(!TradeGoldResult(1,~0ULL,0,out));
+ const int balances[]={0,1,42,99999,INT_MAX-1,INT_MAX};
+ const unsigned long long amounts[]={0,1,42,99999,(unsigned)INT_MAX-1,(unsigned)INT_MAX,(unsigned long long)INT_MAX+1,~0ULL};
+ for(int b:balances)for(auto g:amounts)for(auto v:amounts){
+  int result=-7;bool ok=TradeGoldResult(b,g,v,result);
+  bool expected=g<=(unsigned long long)b && v<=(unsigned long long)(INT_MAX-b);
+  CHECK(ok==expected);CHECK(ok?result==(long long)b-(long long)g+(long long)v:result==-7);
+ }
+ std::printf("PASS %llu checks\n",checks);return 0;
+}

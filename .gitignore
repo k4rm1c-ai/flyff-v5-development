@@ -45,3 +45,29 @@
 
 # Regenerable comparison against retired repair workspace, never a final release gate.
 /ProjectDocs/original-promotion-audit.json
+
+# Local runtime state and obsolete generated snapshots (2026-12-06)
+/FinalRuntime/Client/DisconnectLog.txt
+/FinalRuntime/Client/connect.txt
+/FinalRuntime/Client/error.txt
+/FinalRuntime/Client/regInfo.dat
+/FinalRuntime/Client/resolution
+/FinalRuntime/Server/CQuery-LogFile.txt
+/FinalRuntime/Server/error.txt
+/FinalRuntime/Server/errorseq.txt
+/FinalRuntime/Server/mymap.txt
+/ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt
+/ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt
+/ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt
+/ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json
+/ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json
+/ResourceStudio/OriginalTextBundle/Json/client/error.txt.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json
+/ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json

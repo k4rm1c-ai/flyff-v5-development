@@ -1,5 +1,6 @@
 #include "stdafx.h"  
 #include "defineObj.h"
+#include "defineWorld.h"
 #include "region.h"
 #include "WorldMng.h"
 #include "lang.h"
@@ -1064,7 +1065,12 @@ BOOL CWorld::ReadRespawn( CScript& s )
 #endif	// __IVERSION_NOFLY
 
 #ifdef __WORLDSERVER
-	short nAttr1, nAttr2;
+    if(dwType==OT_MOVER && dwIndex==MI_GUARDIAN){
+        if(!g_eLocal.GetState(EVE_PK))return TRUE;
+        WriteLog("PK_GUARD_REGION_V1 world=%lu x=%ld z=%ld",
+            (unsigned long)GetID(),ri.m_rect.left,ri.m_rect.top);
+    }
+    short nAttr1,nAttr2;
 	nAttr1	= GetPosAttr( D3DXVECTOR3( ri.m_rect.left, 0, ri.m_rect.top ) );
 	nAttr2	= GetPosAttr( D3DXVECTOR3( ri.m_rect.right, 0, ri.m_rect.bottom ) );
 

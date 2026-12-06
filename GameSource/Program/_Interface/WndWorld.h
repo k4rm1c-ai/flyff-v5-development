@@ -113,6 +113,7 @@ class CWndWorld : public CWndNeuz
 {
 	CDeathFade m_deathFade;
 	void RenderDeathFade( C2DRender* p2DRender );
+	void RenderMoonAtmosphere( C2DRender* p2DRender );
 
 	BOOL m_bBGM;
 	FLOAT m_fHigh;

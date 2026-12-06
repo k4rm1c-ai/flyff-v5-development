@@ -2,6 +2,7 @@
 #include "dpaccountclient.h"
 #include "dpcertifier.h"
 #include "dbmanager.h"
+#include "LegacyLoginIngressV1.h"
 
 #ifdef __TRACE1027
 #include "..\_UnhandledException\exceptionhandler.h"
@@ -175,6 +176,7 @@ for( i = 0; i < m_dwSizeofServerset; i++ )
 #endif	// __MSVR
 		ar << pServer->lEnable;
 		ar << pServer->lMax;
+		ar << pServer->bPKChannel;
 	}
 	SEND( ar, this, dpId );
 }
@@ -198,56 +200,29 @@ void CDPCertifier::OnRemoveConnection( DPID dpid )
 
 void CDPCertifier::OnCertify( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 {
+    static_assert(sizeof(TCHAR)==1,"Legacy account packet requires ANSI");
+    LegacyLoginIngressV1::Request request={};
 #ifdef __BOT1021
-	char pszVer[32]	= { 0, };
-	if( !ar.ReadString( pszVer, sizeof(pszVer) ) )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	if( strcmp( m_szVer, pszVer ) )
-	{
-		SendError( ERROR_ILLEGAL_VER, dpid );
-		return;
-	}
-#endif	// __BOT1021
-
+    const bool versioned=true;
+#else
+    const bool versioned=false;
+#endif
 #ifdef __BOT1018
-	char pszAccount[MAX_ACCOUNT], pszPwd[MAX_PASSWORD];
-	// .masq//: SEC-03. Bounded reads; a bad length drops the socket before login.
-	if( !ar.ReadString( pszAccount, sizeof(pszAccount) ) || !ar.ReadString( pszPwd, sizeof(pszPwd) ) )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	if( StringFind( pszAccount, '\'' ) >= 0 || StringFind( pszPwd, '\'' ) >= 0 )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-#endif	// __BOT1018
-
+    const bool rejectQuote=true;
+#else
+    const bool rejectQuote=false;
+#endif
+    if(!LegacyLoginIngressV1::Parse(lpBuf,uBufSize,versioned,rejectQuote,request))
+    { DestroyPlayer(dpid);return; }
+#ifdef __BOT1021
+    if(!LegacyLoginIngressV1::Equal(request.version,m_szVer))
+    { SendError(ERROR_ILLEGAL_VER,dpid);return; }
+#endif
 #ifdef __LIMITLOGIN_PERSECOND_0825
-	if( m_limit.Check() )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-#endif // __LIMITLOGIN_PERSECOND_0825
-
-	// .masq//: SEC-03. The DB thread's copy buffer is only 512 bytes.
-	if( uBufSize > sizeof( ((LPDB_OVERLAPPED_PLUS)0)->lpBuf ) )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	
-	LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus		= g_DbManager.m_pDbIOData->Alloc();
-	memcpy( lpDbOverlappedPlus->lpBuf, lpBuf, uBufSize );
-	lpDbOverlappedPlus->uBufSize	= uBufSize;
-	lpDbOverlappedPlus->dpId	= dpid;
-	lpDbOverlappedPlus->nQueryMode	= CERTIFY;
-	PostQueuedCompletionStatus( g_DbManager.m_hDbCompletionPort, 1, NULL, &lpDbOverlappedPlus->Overlapped );
+    if(m_limit.Check()){DestroyPlayer(dpid);return;}
+#endif
+    if(!g_DbManager.QueueRequest(lpBuf,uBufSize,dpid,CERTIFY))
+        SendError(ERROR_FLYFF_DB_JOB_ING,dpid);
 }
 
 void CDPCertifier::OnPing( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
@@ -257,22 +232,14 @@ void CDPCertifier::OnPing( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 
 void CDPCertifier::OnCloseExistingConnection( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 {
-	// .masq//: SEC-03. Same pre-login checks as OnCertify: bounded strings and a
-	// packet that fits the 512-byte DB copy buffer.
-	char pszAccount[MAX_ACCOUNT], pszPwd[MAX_PASSWORD];
-	if( uBufSize > sizeof( ((LPDB_OVERLAPPED_PLUS)0)->lpBuf )
-		|| !ar.ReadString( pszAccount, sizeof(pszAccount) ) || !ar.ReadString( pszPwd, sizeof(pszPwd) )
-		|| StringFind( pszAccount, '\'' ) >= 0 || StringFind( pszPwd, '\'' ) >= 0 )
-	{
-		DestroyPlayer( dpid );
-		return;
-	}
-	LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus		= g_DbManager.m_pDbIOData->Alloc();
-	memcpy( lpDbOverlappedPlus->lpBuf, lpBuf, uBufSize );
-	lpDbOverlappedPlus->uBufSize	= uBufSize;
-	lpDbOverlappedPlus->dpId	= dpid;
-	lpDbOverlappedPlus->nQueryMode	= CLOSE_EXISTING_CONNECTION;
-	PostQueuedCompletionStatus( g_DbManager.m_hDbCompletionPort, 1, NULL, &lpDbOverlappedPlus->Overlapped );
+    LegacyLoginIngressV1::Request request={};
+    if(!LegacyLoginIngressV1::Parse(lpBuf,uBufSize,false,true,request))
+    {DestroyPlayer(dpid);return;}
+#ifdef __LIMITLOGIN_PERSECOND_0825
+    if(m_limit.Check()){DestroyPlayer(dpid);return;}
+#endif
+    if(!g_DbManager.QueueRequest(lpBuf,uBufSize,dpid,CLOSE_EXISTING_CONNECTION))
+        SendError(ERROR_FLYFF_DB_JOB_ING,dpid);
 }
 
 #ifdef __KEEP_ALIVE1116

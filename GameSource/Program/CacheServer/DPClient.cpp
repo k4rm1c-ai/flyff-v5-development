@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "WorldAttachmentV1.h"
 
 #include "DPCacheSrvr.h"
 #include "DPCoreClient.h"
@@ -56,6 +57,7 @@ void CDPClient::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID 
 
 void CDPClient::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
+    if(!lpMsg||dwMsgSize<sizeof(DPID)+sizeof(DWORD))return;
 	static size_t	nSize	= sizeof(DPID);
 
 	LPBYTE lpBuf	= (LPBYTE)lpMsg + nSize;
@@ -198,38 +200,31 @@ void CDPClient::SendJoin( const CPlayer* pPlayer )
 }
 
 #ifdef __BUGFIX_ROLLBACK1207
-void CDPClient::OnQueryDestroyPlayer( CAr & ar, DPID dpid, LPVOID lpBuffer, u_long uBufSize )
+#include "WorldReconnectCleanupV1.h"
+void CDPClient::OnQueryDestroyPlayer( CAr & ar, DPID dpid, LPVOID, u_long )
 {
-	DWORD dwAuthKey;
-	ar >> dwAuthKey;
-
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( dpid );
-/*
-	if( pPlayer && pPlayer->m_dwAuthKey == dwAuthKey )
-	{
-		WriteError( "PACKETTYPE_QUERY_DESTROY_PLAYER//0" );
-		g_DPCacheSrvr.DestroyPlayer( dpid );
-	}
-*/
-	if( pPlayer )
-	{
-		if( pPlayer->m_dwAuthKey == dwAuthKey )
-		{
-			g_DPCacheSrvr.DestroyPlayer( dpid );
-		}
-		else
-		{
-			WriteError( "PACKETTYPE_QUERY_DESTROY_PLAYER\t// 1" );
-		}
-	}
-	else
-	{
-		WriteError( "PACKETTYPE_QUERY_DESTROY_PLAYER\t// 0" );
-		BEFORESENDSOLE( ar, PACKETTYPE_LEAVE, DPID_UNKNOWN );
-		LPBYTE lpBuf	= ar.GetBuffer( &nBufSize );
-		SendToServer( dpid, lpBuf, nBufSize );
-	}
+    WorldAttachmentV1::Identity incoming={};
+    if(!WorldAttachmentV1::Read(ar,incoming))return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(dpid);
+    const WorldAttachmentV1::Identity current=player?
+        WorldAttachmentV1::Identity{player->m_dwAuthKey,player->m_commandSession,
+            player->m_worldAttachment}:WorldAttachmentV1::Identity{};
+    const WorldReconnectCleanupV1::CacheAction action=
+        WorldReconnectCleanupV1::Teardown(incoming,current,player!=NULL,
+            player && player->m_pClient==this);
+    if(action==WorldReconnectCleanupV1::DestroyExact)
+    {
+        g_DPCacheSrvr.DestroyPlayer(dpid);
+        return;
+    }
+    if(action!=WorldReconnectCleanupV1::EchoExactOld)return;
+    if(player)WriteLog("CACHE_STALE_WORLD_KICK_IGNORED; ECHO_OLD_ATTACHMENT");
+    // A missing or recycled endpoint is not the requested old attachment.
+    // Echo only its full identity; never disconnect the current Cache player.
+    BEFORESENDSOLE(reply,PACKETTYPE_LEAVE,dpid);
+    reply << incoming.auth << incoming.generation << incoming.attachment;
+    SEND(reply,this,DPID_SERVERPLAYER);
 }
 #endif	// __BUGFIX_ROLLBACK1207
 
@@ -440,6 +435,7 @@ void CDPClient::OnCommandWorldReady(CAr& ar, DPID user, LPVOID, u_long)
     CPlayer* player=g_PlayerMng.GetPlayer(user);
     if (!player || player->m_pClient!=this || player->m_idPlayer!=id ||
         player->m_dwAuthKey!=auth || player->m_commandSession!=session ||
-        player->m_commandRevision!=revision || !session) return;
+        player->m_commandRevision!=revision ||
+        !WorldAttachmentV1::ReadyRevision({auth,session,player->m_worldAttachment},revision)) return;
     g_DPCoreClient.SendCommandWorldRoute(player);
 }

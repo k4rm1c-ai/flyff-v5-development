@@ -16,7 +16,8 @@ static const BOOL ACTIVATION_READY=FALSE;
 #endif
 inline bool IdPath(const UnifiedJournal176::Record& r,ULONGLONG order,std::string& path) {
     if (!UnifiedJournal176::Valid(r) ||
-        (r.kind!=UnifiedJournal176::EXP_ORDINARY && r.kind!=UnifiedJournal176::PK_DROP &&
+        (r.kind!=UnifiedJournal176::EXP_ORDINARY && r.kind!=UnifiedJournal176::EXP_DEATH &&
+         r.kind!=UnifiedJournal176::EXP_CLAIM && r.kind!=UnifiedJournal176::PK_DROP &&
          r.kind!=UnifiedJournal176::PK_CLAIM)) return false;
     char name[128];
     const unsigned char* id=r.saveId;
@@ -144,12 +145,15 @@ inline bool Recover(std::vector<PLAYER_SAVE_JOB*>& jobs,DWORD server) {
         job->hasSaveFence=TRUE;job->expectedRevision=record.revision;
         job->expBefore=record.expBefore;job->expAfter=record.expAfter;job->sessionId=record.session;
         job->fvs2Kind=record.kind;
-        if(record.kind==UnifiedJournal176::PK_DROP && record.expEvent) {
+        if((record.kind==UnifiedJournal176::PK_DROP && record.expEvent) ||
+           record.kind==UnifiedJournal176::EXP_DEATH || record.kind==UnifiedJournal176::EXP_CLAIM) {
             job->hasExpBoxTag=TRUE;
-            job->expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,record.player,
+            job->expBoxTag=ExpBox125::Make(record.kind==UnifiedJournal176::EXP_CLAIM ?
+                ExpBox125::CLAIM : ExpBox125::DEATH_LOSS,record.player,
                 record.expEvent,record.revision,record.world,record.layer,
                 record.x,record.y,record.z,record.amount,
-                record.expBefore,record.expAfter);
+                record.expBefore,record.expAfter,0,record.levelBefore,record.levelAfter,
+                record.boundary,record.loss);
             if(!ExpBox125::Valid(job->expBoxTag)) { delete job; return false; }
         }
         memcpy(job->pkEventId,record.eventId,16);memcpy(job->pkClaimId,record.claimId,16);

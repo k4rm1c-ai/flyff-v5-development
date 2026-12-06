@@ -257,8 +257,16 @@ AddTail( -1, 1, "TEST", "192.168.0.103" );
 #endif	// __18
 				pServer->lEnable	= (long)s.GetNumber();
 				s.GetToken();	// ,
-				pServer->lMax	= (long)s.GetNumber();
-				s.GetToken();	// )
+                pServer->lMax=(long)s.GetNumber();
+                s.GetToken(); // optional final PK mode field, then ')'
+                pServer->bPKChannel=0;
+                if(s.Token==","){
+                    s.GetToken();
+                    if(s.Token!="0" && s.Token!="1")return FALSE;
+                    pServer->bPKChannel=(s.Token=="1")?1:0;
+                    s.GetToken();
+                }
+                if(s.Token!=")")return FALSE;
 
 //				if( pServer->dwParent != NULL_ID )
 				{

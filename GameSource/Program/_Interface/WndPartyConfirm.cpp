@@ -109,15 +109,8 @@ BOOL CWndPartyConfirm::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult 
 	if( nID == WIDC_YES ) 
 	{
 		// 여기다가 승락하는 처리 추가하시오
-		if( bTroup == FALSE ) // 단막극단
-		{
-			g_DPlay.SendAddPartyMember( m_uLeader, m_nLeaderLevel, m_nLeaderJob, m_dwLeaderSex, m_uMember, m_nMemberLevel, m_nMemberJob, m_dwMemberSex );		
-		}
-		else
-		{
-			g_DPlay.SendAddPartyMemberSkill( m_uLeader, m_nLeaderLevel, m_nLeaderJob, m_dwLeaderSex, m_uMember, m_nMemberLevel, m_nMemberJob, m_dwMemberSex );	
-		}
-		Destroy();	// 수동파괴로 바꿈 -XUZHU- 09/16
+		g_DPlay.SendAddPartyMember( m_uLeader, m_nLeaderLevel, m_nLeaderJob, m_dwLeaderSex, m_uMember, m_nMemberLevel, m_nMemberJob, m_dwMemberSex );
+        Destroy();	// 수동파괴로 바꿈 -XUZHU- 09/16
 	}
 	else if(nID==WIDC_NO || nID==WTBID_CLOSE)
 	{

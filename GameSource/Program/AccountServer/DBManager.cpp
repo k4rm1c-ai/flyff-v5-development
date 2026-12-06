@@ -166,7 +166,7 @@ BOOL CDbManager::AllOff()
 
 	if( FALSE == qry.Exec( szQuery ) )
 	{
-		AfxMessageBox( " DB Qry : ALL_OFF 구문 실패 " );
+		AfxMessageBox( "Database query failed: ALL_OFF" );
 		return FALSE;
 	}
 	return TRUE;
@@ -273,7 +273,7 @@ void CDbManager::QueryReloadProject( CQuery& query, LPDB_OVERLAPPED_PLUS pOV )
 	
 	if( FALSE == query.Exec( szQuery ) )
 	{
-		AfxMessageBox( " DB Qry : Load_ReloadAccount 구문 실패 : LOGIN_RELOAD_STR" );
+		AfxMessageBox( "Database query failed: Load_ReloadAccount / LOGIN_RELOAD_STR" );
 	}
 
 	m_OutAccount_List.clear();

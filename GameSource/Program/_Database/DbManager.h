@@ -15,6 +15,7 @@
 
 #include "Query.h"
 #include "SaveJournal.h"
+#include "SaveDeliveryV1.h"
 #include "DPlay.h"
 #include "Ar.h"
 #include "DPMng.h"
@@ -329,6 +330,7 @@ struct ACCOUNT_CACHE
 
 	ACSTATE							m_state;
 	time_t							m_tmLogout;
+    DWORD m_loginAuthKey;
 	BOOL							bActive[3];
 	CMover*							pMover[3];
 	u_long							m_idPlayerBank[3];
@@ -346,6 +348,7 @@ inline void ACCOUNT_CACHE::Init()
 {
 	SetState( ACSTATE_INITIAL );
 	m_tmLogout = 0;
+    m_loginAuthKey=0;
 
 	int i = 0;
 for( i = 0 ; i < 3 ; ++i )
@@ -441,6 +444,8 @@ public:
 	int				m_nJoin;
 	CMclCritSec		m_csSavePlayerset;
     CMclCritSec m_csJournalPublish; // Persist and IOCP enqueue order across producers
+    CMclCritSec m_csSaveDelivery; // acquired before cache lock; worker never holds cache lock here
+    SaveDeliveryV1::Book<PLAYER_SAVE_JOB> m_saveDelivery;
 	map<string, ULONGLONG> m_saveVersions; // protected by m_csSavePlayerset
     map<DWORD, ExpBox125::Tag> m_pendingExpBoxTags; // protected by m_AddRemoveLock
     set<u_long> m_retiredPlayerIds; // protected by m_AddRemoveLock
@@ -490,8 +495,8 @@ public:
     BOOL BuildFencedSave(CMover* pMover, const ExpBox125::SaveEnvelope& envelope, PLAYER_SAVE_JOB& job);
     enum SAVE_RESULT { SAVE_RETRY=0, SAVE_APPLIED=1, SAVE_DUPLICATE=2, SAVE_STALE=3 };
     SAVE_RESULT ExecutePlayerSave(CQuery& query, const PLAYER_SAVE_JOB& job);
-    BOOL PublishSaveWithReservedSlot(PLAYER_SAVE_JOB* job);
-    BOOL TryPublishImmutableSave(PLAYER_SAVE_JOB* job);
+    BOOL PublishSaveWithReservedSlot(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
+    BOOL TryPublishImmutableSave(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
 
 	void	RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );
 	void	SavePlayTime( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );	
@@ -715,7 +720,7 @@ public:
 	BOOL	InitItemHitPoint( void );
 #endif	// __INITITEMHITPOINT
 
-	void	SetLogoutState( LPCTSTR lpszAccount );
+	BOOL	SetLogoutState( LPCTSTR lpszAccount,DWORD authKey=0 );
 	BOOL	OpenWanted( CAr& ar );
 
 private:

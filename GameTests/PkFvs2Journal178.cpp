@@ -17,6 +17,7 @@ int main() {
     // exact EXP loss so replay cannot commit only one half of the death.
     record.expBefore=100;record.expAfter=90;record.session=11;
     record.expEvent=12;record.amount=3;record.world=1;record.layer=0;
+    record.levelBefore=record.levelAfter=1;record.loss=10;
     record.x=2;record.y=3;record.z=4;
     record.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,12,1,7,100,90,3,1,0,2,3,4";
     assert(UnifiedJournal176::Encode(record,bytes));
@@ -31,6 +32,7 @@ int main() {
     assert(UnifiedJournal176::Encode(record,bytes));
     assert(UnifiedJournal176::Decode(bytes,decoded));
     decoded.expEvent=0;decoded.amount=0;decoded.session=0;
+    decoded.levelBefore=decoded.levelAfter=0;decoded.loss=0;
     decoded.expAfter=decoded.expBefore;
     decoded.world=0;decoded.layer=0;decoded.x=decoded.y=decoded.z=0;
     decoded.statements.back()="EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 4,7,100,100";

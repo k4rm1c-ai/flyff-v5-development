@@ -13,7 +13,7 @@ inline std::string SqlDate(__int64 unixMs) {
     return s.str();
 }
 inline BOOL DropSql(const PkGroundWire161::Drop& d,std::string& sql) {
-    char id[39];if(!FencedSave159::GuidText(d.eventId,id)||d.item.empty())return FALSE;
+    char id[39];if(d.payloadVersion>2 || !FencedSave159::GuidText(d.eventId,id)||d.item.empty())return FALSE;
     std::ostringstream s;s.imbue(std::locale::classic());s<<std::setprecision(9);
     s<<"EXEC dbo.PK_DROP_STAGE_V1 '"<<id<<"',"<<d.ownerId<<","<<d.expectedRevision
      <<","<<d.itemId<<","<<d.itemSerial<<","<<(unsigned)d.payloadVersion

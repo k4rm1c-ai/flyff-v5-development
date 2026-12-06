@@ -15,6 +15,7 @@ typedef	struct	tagSERVER_DESC
 #endif	// __18
 	long	lEnable;
 	long	lMax;
+	BYTE bPKChannel;
 	tagSERVER_DESC()
 		{
 #ifdef __MSVR
@@ -33,6 +34,7 @@ typedef	struct	tagSERVER_DESC
 #endif	// __18
 			lEnable		= 0;
 			lMax	= 0;
+			bPKChannel=0;
 		}
 }
 SERVER_DESC, *LPSERVER_DESC;

@@ -4,9 +4,11 @@
 param(
     [switch]$AuditOnly,
     [switch]$BuildOnly,
-    [switch]$Install
+    [switch]$Install,
+    [switch]$Incremental
 )
 $ErrorActionPreference = 'Stop'
+if ($Incremental -and -not $BuildOnly) { throw '-Incremental is valid only with -BuildOnly.' }
 if ([int]$AuditOnly.IsPresent + [int]$BuildOnly.IsPresent + [int]$Install.IsPresent -ne 1) {
     throw 'Specify exactly one of -AuditOnly, -BuildOnly, or -Install.'
 }
@@ -97,7 +99,8 @@ if ($BuildOnly) {
     if (-not $?) { throw 'Original voice dependency build failed.' }
     foreach ($p in $programs) {
         $project = Join-Path $root "Source\Program\$($p.name)\$($p.name).vcxproj"
-        & $msbuild $project '/t:Rebuild' '/p:Configuration=Release' '/p:Platform=Win32' '/m:1' '/v:minimal'
+        $target=if($Incremental){'/t:Build'}else{'/t:Rebuild'}
+        & $msbuild $project $target '/p:Configuration=Release' '/p:Platform=Win32' '/m:1' '/v:minimal'
         if ($LASTEXITCODE -ne 0) { throw "Normal Original build failed: $($p.name)" }
     }
     & (Join-Path $root 'Source\Program\VoiceRelay\build-relay.cmd')
@@ -112,7 +115,7 @@ if ($BuildOnly) {
         if (-not (Test-Path -LiteralPath $config -PathType Leaf)) { throw "Missing voice config: $config" }
         [ordered]@{path=$_;sha256=(Hash $config)}
     })
-    $manifest = [ordered]@{kind='inventory88-final-original-build';layout='inventory88-v2';socketLayout='socket-v2';voice='voice-control-v1';builtUtc=[DateTime]::UtcNow.ToString('o');sourceFingerprint=(Source-Fingerprint);binaries=$entries;voiceConfigs=$configEntries}
+    $manifest = [ordered]@{kind='inventory88-final-original-build';layout='inventory88-fashion31-v3';socketLayout='socket-v2';voice='voice-control-v1';builtUtc=[DateTime]::UtcNow.ToString('o');sourceFingerprint=(Source-Fingerprint);binaries=$entries;voiceConfigs=$configEntries}
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding utf8
     Write-Output "Built eight game programs and two voice tools in Original. Manifest: $manifestPath"
     return
@@ -120,7 +123,7 @@ if ($BuildOnly) {
 
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'Final build manifest is missing.' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-if ($manifest.kind -cne 'inventory88-final-original-build' -or $manifest.layout -cne 'inventory88-v2' -or
+if ($manifest.kind -cne 'inventory88-final-original-build' -or $manifest.layout -cne 'inventory88-fashion31-v3' -or
     $manifest.socketLayout -cne 'socket-v2' -or $manifest.voice -cne 'voice-control-v1' -or
     @($manifest.binaries).Count -ne $installedPrograms.Count -or
     @($manifest.voiceConfigs).Count -ne $voiceConfigPaths.Count -or
@@ -144,7 +147,7 @@ try {
     $connection.Open(); $command = $connection.CreateCommand()
     $command.CommandText = "SELECT CASE WHEN COL_LENGTH('dbo.INVENTORY_TBL','inventory_format_version') IS NOT NULL THEN 1 ELSE 0 END"
     if ([int]$command.ExecuteScalar() -ne 1) { throw 'Inventory format column is missing.' }
-    $command.CommandText = 'SELECT COUNT(*) FROM dbo.INVENTORY_TBL WHERE inventory_format_version<>2'
+    $command.CommandText = 'SELECT COUNT(*) FROM dbo.INVENTORY_TBL WHERE inventory_format_version<>3'
     if ([int]$command.ExecuteScalar() -ne 0) { throw 'Legacy inventory rows remain.' }
     $command.CommandText = @'
 SELECT CASE WHEN OBJECT_ID(N'dbo.ITEM_SOCKET_V1_TBL',N'U') IS NOT NULL
@@ -203,7 +206,7 @@ try {
             throw "Installed binary hash mismatch: $($p.name)"
         }
     }
-    $activation = [ordered]@{layout='inventory88-v2';socketLayout='socket-v2';voice='voice-control-v1';builtUtc=$manifest.builtUtc;binaries=@($manifest.binaries | ForEach-Object { [ordered]@{path=$_.path;sha256=$_.sha256} });voiceConfigs=$manifest.voiceConfigs}
+    $activation = [ordered]@{layout='inventory88-fashion31-v3';socketLayout='socket-v2';voice='voice-control-v1';builtUtc=$manifest.builtUtc;binaries=@($manifest.binaries | ForEach-Object { [ordered]@{path=$_.path;sha256=$_.sha256} });voiceConfigs=$manifest.voiceConfigs}
     $activation | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $activationPath -Encoding utf8
     & (Join-Path $root 'scripts\start-original.ps1') -PreflightOnly -NoClient
     if (-not $?) { throw 'Original launcher preflight failed after install.' }

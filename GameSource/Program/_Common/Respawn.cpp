@@ -1,5 +1,9 @@
 #include "stdafx.h"
 #include "Respawn.h"
+#ifdef __WORLDSERVER
+#include "MoonGameplayV1.h"
+#include "../WorldServer/BlueMoonEvent.h"
+#endif
 #ifdef __J0315
 #include "dpdatabaseclient.h"
 extern	CDPDatabaseClient	g_dpDBClient;
@@ -404,7 +408,16 @@ for( i = 0; i < nSize; i++ )			// 04.10.11 - 480개 정도 이다.
 					continue;
 			}
 
-			pi->m_cbTime--;									// 리스폰 타이머 시간 감소 
+			// Speed up only natural regional monster/boss respawn clocks, not
+            // capacity, item spawns, scripted encounters or GM-created groups.
+#ifdef __WORLDSERVER
+            const MoverProp* moonProp=(nType==RESPAWNTYPE_REGION&&pi->m_dwType==OT_MOVER)?prj.GetMoverProp(pi->m_dwIndex):NULL;
+            if(moonProp&&(moonProp->dwAI==AII_MONSTER||moonProp->dwAI==AII_CLOCKWORKS)&&
+               moonProp->dwClass!=RANK_MATERIAL&&moonProp->dwClass!=RANK_GUARD)
+                pi->m_cbTime=(short)MoonGameplayV1::AdvanceRespawn(pi->m_cbTime,BlueMoonEvent::GameplayKind());
+            else
+#endif
+                pi->m_cbTime--;									// 리스폰 타이머 시간 감소 
 			if( pi->m_cbTime < 0 )							// 0 이면 리스폰 시작
 			{
 	#ifdef __RANDOMRESPAWN0315
@@ -584,6 +597,11 @@ for( i = 0; i < nSize; i++ )			// 04.10.11 - 480개 정도 이다.
 
 					//( (CCtrl*)pObj )->SetRespawn( i, nType );
 					( (CCtrl*)pObj )->SetRespawn( pi->m_nGMIndex, nType );
+#ifdef __WORLDSERVER
+                    if(pObj->GetType()==OT_MOVER && nType==RESPAWNTYPE_REGION &&
+                       !((CMover*)pObj)->IsPlayer())
+                        ((CMover*)pObj)->m_collectionNaturalRegion=TRUE;
+#endif
 	#ifdef __S1108_BACK_END_SYSTEM
 					int nMaxAttckNum = 0;
 					if( nType == RESPAWNTYPE_BACKEND )	// 운영자가 설정을 해놓은것은 적용을 안시킴(선공갯수를 적용시킬수 없음)

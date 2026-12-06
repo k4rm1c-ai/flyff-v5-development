@@ -2,13 +2,14 @@
 #define V5_PK_GROUND_WIRE_161_H
 #include <vector>
 #include <float.h>
+#include "../../_Common/SocketPayloadV3.h"
 namespace PkGroundWire161 {
 static const DWORD MAX_ITEM=16384,MAX_SNAPSHOT=524288;
 struct Drop {
  BYTE eventId[16],saveId[16];DWORD ownerId;
  ULONGLONG expectedRevision,sessionId,expBefore,expAfter;
  DWORD itemId,itemSerial,slot;BYTE payloadVersion;std::vector<BYTE> item;
- BYTE socketCount;DWORD cards[8];DWORD worldId,layer;float x,y,z;
+ BYTE socketCount;DWORD cards[SocketPayloadV3::Physical];DWORD worldId,layer;float x,y,z;
  __int64 createdUnixMs,expiresUnixMs;std::vector<BYTE> ownerSnapshot;
 };
 struct Claim {
@@ -27,7 +28,11 @@ inline BOOL Read(CAr& ar,Drop& d) {
  ar.Read(&d.expBefore,8);ar.Read(&d.expAfter,8);
  ar>>d.itemId>>d.itemSerial>>d.slot>>d.payloadVersion;
  if(ar.IsOverrun() || !ReadBounded(ar,d.item,MAX_ITEM))return FALSE;
- ar>>d.socketCount;for(int i=0;i<8;++i)ar>>d.cards[i];
+ ar>>d.socketCount;
+ const int fields=SocketPayloadV3::WireCards(d.payloadVersion);
+ if(ar.IsOverrun() || !fields)return FALSE;
+ memset(d.cards,0,sizeof(d.cards));
+ for(int i=0;i<fields;++i)ar>>d.cards[i];
  ar>>d.worldId>>d.layer>>d.x>>d.y>>d.z;
  ar.Read(&d.createdUnixMs,8);ar.Read(&d.expiresUnixMs,8);
  if(ar.IsOverrun() || !ReadBounded(ar,d.ownerSnapshot,MAX_SNAPSHOT))return FALSE;
@@ -35,11 +40,9 @@ inline BOOL Read(CAr& ar,Drop& d) {
     !HasId(d.saveId,16)||!d.ownerId||!d.sessionId||
     d.expAfter<d.expBefore||d.expAfter>0x7fffffffffffffffULL||!d.itemId ||
     d.expectedRevision>0x7fffffffffffffffULL ||
-    (d.payloadVersion!=1 && d.payloadVersion!=2) ||
-    d.socketCount>(d.payloadVersion==2 ? 8 : 4) ||
+    !SocketPayloadV3::Valid(d.payloadVersion,d.socketCount,d.cards,SocketPayloadV3::Physical) ||
     !d.worldId || !_finite(d.x)||!_finite(d.y)||!_finite(d.z)||d.createdUnixMs<0||
     d.expiresUnixMs<=d.createdUnixMs || d.expiresUnixMs-d.createdUnixMs>600000)return FALSE;
- for(int i=0;i<8;++i)if(d.cards[i]>65535 || (i>=d.socketCount && d.cards[i]!=0))return FALSE;
  return TRUE;
 }
 inline BOOL Read(CAr& ar,Claim& c) {

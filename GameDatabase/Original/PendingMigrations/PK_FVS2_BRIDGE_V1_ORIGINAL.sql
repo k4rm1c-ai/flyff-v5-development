@@ -98,7 +98,7 @@ BEGIN
  DECLARE @actual bigint,@state tinyint,@owner int;
  SELECT @actual=revision FROM dbo.EXP_BOX_STATE_V1 WITH(UPDLOCK,HOLDLOCK) WHERE owner_player_id=@claimant;
  SELECT @state=state,@owner=owner_player_id FROM dbo.PK_GROUND_FVS2_V1 WITH(UPDLOCK,HOLDLOCK) WHERE event_id=@event;
- IF @owner<>@claimant OR @owner IS NULL
+ IF @owner IS NULL OR @actual IS NULL
  BEGIN SELECT 3 AS PkOutcome;RETURN;END;
  IF @state=2
  BEGIN

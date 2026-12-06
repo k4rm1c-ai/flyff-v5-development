@@ -8,6 +8,7 @@
 extern	CDPClient	g_DPlay;
 
 #include "WndManager.h"
+#include "WndPiercing.h"
 
 #ifdef __V050322_CACHEQUEST
 #include "WndText.h"
@@ -634,6 +635,19 @@ for( i = pt.y; i < m_pItemContainer->GetSize(); i++ )
 				//	p2DRender->RenderRect( rectHittest, 0xffa0a0a0 );
 			}
 
+			// A small shaded blue dot marks each physical bag slot. Stack counts
+			// remain at the opposite corner and item icons retain their full area.
+			const int nVisible = nWidth * nHeight;
+			for( int nCell = 0; nCell < nVisible && pt.y + nCell < m_pItemContainer->GetSize(); ++nCell )
+			{
+				const int nX = ( nCell % nWidth ) * 32;
+				const int nY = ( nCell / nWidth ) * 32;
+				p2DRender->RenderRect( CRect( nX + 3, nY + 2, nX + 6, nY + 3 ), 0xff2362aa );
+				p2DRender->RenderRect( CRect( nX + 2, nY + 3, nX + 7, nY + 5 ), 0xff2f80d0 );
+				p2DRender->RenderRect( CRect( nX + 3, nY + 5, nX + 6, nY + 6 ), 0xff235b9c );
+				p2DRender->RenderRect( CRect( nX + 3, nY + 3, nX + 5, nY + 4 ), 0xff8ed3ff );
+			}
+
 		}
 		else
 		{
@@ -929,8 +943,12 @@ void CWndItemCtrl::OnLButtonDown( UINT nFlags, CPoint point )
 		// 인첸트할 아이템을 선택하였다면 실행한다.
 		CWndInventory* pWndInventory	= (CWndInventory*)GetWndBase( APP_INVENTORY );
 		
-		if( pWndInventory )
-			pWndInventory->RunUpgrade(m_pFocusItem);	
+        CWndPiercing* piercing=(CWndPiercing*)g_WndMng.GetWndBase(APP_PIERCING);
+        CWndBase* upgrade=g_WndMng.GetWndBase(APP_TEST);
+        if(pWndInventory && ((piercing && !piercing->IsDestroy()) || (upgrade && !upgrade->IsDestroy())))
+            pWndInventory->BaseMouseCursor();
+        else if(pWndInventory)
+            pWndInventory->RunUpgrade(m_pFocusItem);	
 #endif //__YENCHANT_0608
 		
 		
@@ -954,6 +972,7 @@ void CWndItemCtrl::OnLButtonUp( UINT nFlags, CPoint point )
 #endif	// __OPTIMIZEMOVERITEM1203
 
 	//ReleaseCapture();
+    const BOOL singleClick=m_bDrag && CWndBase::m_GlobalShortcut.IsEmpty();
 	m_bDrag = FALSE;
 	//if(	CWndBase::m_GlobalShortcut.IsEmpty() == FALSE )
 	//	return;
@@ -991,6 +1010,20 @@ void CWndItemCtrl::OnLButtonUp( UINT nFlags, CPoint point )
 
 	if( pItemBase )
 	{
+        // Only a non-drag click in the local player's inventory is routed.
+        // Preserve ordinary drag/drop and Ctrl multiselect behavior.
+        if(singleClick && g_pPlayer && m_dwFrame==APP_INVENTORY &&
+           m_dwItemType==ITYPE_ITEM && m_pItemContainer==&g_pPlayer->m_Inventory &&
+           !(GetAsyncKeyState(VK_LCONTROL)&0x8000) && nItem==m_nCurSelect)
+        {
+#ifdef __UPGRADEBASE
+            CWndUpgradeBase* upgrade=(CWndUpgradeBase*)g_WndMng.GetWndBase(APP_TEST);
+            if(upgrade && !upgrade->IsDestroy() && upgrade->RouteInventoryClick((CItemElem*)pItemBase)) return;
+#endif
+            CWndPiercing* piercing=(CWndPiercing*)g_WndMng.GetWndBase(APP_PIERCING);
+            if(piercing && !piercing->IsDestroy() &&
+               piercing->RouteInventoryClick((CItemElem*)pItemBase)) return;
+        }
 		if( (GetAsyncKeyState( VK_LCONTROL ) & 0x8000 ) )
 		{
 			int j = 0;

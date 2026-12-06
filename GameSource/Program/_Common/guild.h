@@ -25,7 +25,7 @@ const int MAX_GM_SIZE			= 128;
 const int MAX_SQL_G_NAME		= 16;
 const int MAX_G_NAME			= 48;
 const int MAX_BYTE_NOTICE		= 128;		// 길드공지사항 버퍼 최대길이 
-const int MAX_GUILD_LEVEL		= 20;		// 길드 최대레벨 	
+const int MAX_GUILD_LEVEL		= 50;		// 길드 최대레벨 	
 const int MAX_BYTE_VOTETITLE	= 26;		// 투표 제목 버퍼 최대 길이 
 const int MAX_BYTE_VOTEQUESTION	= 171;		// 투표 내용 버퍼 최대 길이 
 const int MAX_BYTE_VOTESELECT   = 21;		// 투표 선택사항 버퍼 최대 길이 
@@ -232,10 +232,10 @@ enum CONTRIBUTION_RESULT
 
 #define	GF_WARTIME		(DWORD)0x00000001
 #define GM_MASTER 1
-#define GM_KINGPIN 3
-#define GM_CAPTAIN 6
-#define GM_SUPPORTER 12
-#define GM_ROOKIE 40
+#define GM_KINGPIN 5
+#define GM_CAPTAIN 10
+#define GM_SUPPORTER 20
+#define GM_ROOKIE 80
 
 typedef	struct	_GUILD_MEMBER_INFO
 {

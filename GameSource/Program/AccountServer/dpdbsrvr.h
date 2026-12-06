@@ -26,8 +26,8 @@ public:
 	void	SendOneHourNotify( CAccount* pAccount );
 	void	SendPlayerCount( void );
 	void	OnRemoveConnection( DPID dpid );
-	void	SendCloseExistingConnection( const char*lpszAccount, LONG lError );
-	void	SendFail( long lError, const char* lpszAccount, DPID dpid );
+	void	SendCloseExistingConnection( const char*lpszAccount, LONG lError, DWORD authKey );
+	void	SendFail( long lError, const char* lpszAccount, DPID dpid, DWORD authKey, DPID client );
 	void	SendBuyingInfo( PBUYING_INFO2 pbi2 );
 	void	SendLogSMItem( );
 	

@@ -79,7 +79,7 @@ CString MakePath( LPCTSTR lpDir, DWORD dwLan, LPCTSTR lpFile )
 			strFullPath += "Taiwan\\";
 			break;
 		default:
-			AfxMessageBox( "알수없는 언어 설정" );
+			AfxMessageBox( "Unknown language setting" );
 			break;
 	}
 

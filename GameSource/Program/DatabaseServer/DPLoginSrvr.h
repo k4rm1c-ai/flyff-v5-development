@@ -25,9 +25,9 @@ public:
 
 //	void	SendPlayerList( CAccount* pAccount, DPID dpid );
 	void	SendPlayerList( const char* lpszAccount, const char* lpszPassword, DPID dpid, DWORD dwAuthKey );
-	void	SendError( LONG lError, DPID dpid );	//
-	void	SendCloseExistingConnection( const char* lpszAccount, LONG lError );
-	void	SendFail( long lError, const char*lpszAccount );
+	void	SendError( LONG lError, DPID dpid,DWORD authKey=0 );	//
+	void	SendCloseExistingConnection( const char* lpszAccount, LONG lError,DWORD authKey );
+	void	SendFail( long lError, const char*lpszAccount,DWORD authKey,DPID client );
 	void	SendOneHourNotify( const char* lpszAccount);
 
 	void	OnAddConnection( DPID dpid );

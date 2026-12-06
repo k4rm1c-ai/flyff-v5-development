@@ -1,6 +1,10 @@
 #include "stdafx.h"
+#include "ExpBoxChannelV1.h"
+#include "MonsterCollectionStateV1.h"
 #include "ExpBoxProtocol125.h"
 #include "SaveRetryOwnership187.h"
+#include "SavePair179Fvs2.h"
+#include "SaveDeliveryV1.h"
 #include "../_Database/UnifiedSaveJournal176.h"
 #include "../_PendingPk/PKDeathDropGate156.h"
 #include "../_PendingPk/Database/PkFvs2StageSql179.h"
@@ -25,6 +29,7 @@ CDPDatabaseSrvr::CDPDatabaseSrvr()
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX, &CDPDatabaseSrvr::OnSavePlayerTagged );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_V3, &CDPDatabaseSrvr::OnSavePlayerV3 );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX_V3, &CDPDatabaseSrvr::OnSavePlayerTaggedV3 );
+    ON_MSG(PACKETTYPE_SAVE_DELIVERY_RELEASE_V1,&CDPDatabaseSrvr::OnSaveDeliveryRelease);
 	ON_MSG( PACKETTYPE_PK_GROUND_DROP_V1, &CDPDatabaseSrvr::OnPkGroundDrop179 );
 	ON_MSG( PACKETTYPE_PK_GROUND_CLAIM_V1, &CDPDatabaseSrvr::OnPkGroundClaim180 );
 	ON_MSG( PACKETTYPE_PK_GROUND_RECOVER_V1, &CDPDatabaseSrvr::OnPkGroundRecover180 );
@@ -102,6 +107,10 @@ void CDPDatabaseSrvr::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize,
 		case DPSYS_CREATEPLAYERORGROUP:
 			{
 				LPDPMSG_CREATEPLAYERORGROUP lpCreatePlayer	= (LPDPMSG_CREATEPLAYERORGROUP)lpMsg;
+                {
+                    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+                    g_DbManager.m_saveDelivery.Connect(lpCreatePlayer->dpId);
+                }
 				SendAllPlayerID( lpCreatePlayer->dpId );
 
 #ifdef __S1108_BACK_END_SYSTEM
@@ -122,6 +131,7 @@ void CDPDatabaseSrvr::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize,
 
 void CDPDatabaseSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
+    if(!lpMsg||dwMsgSize<sizeof(DPID)*2+sizeof(DWORD))return;
 	static size_t	nSize	= sizeof(DPID);
 
 	CAr ar( (LPBYTE)lpMsg + ( nSize + nSize ), dwMsgSize - ( nSize + nSize ) );
@@ -138,7 +148,8 @@ void CDPDatabaseSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize
 
 void CDPDatabaseSrvr::OnRemoveConnection( DPID dpid )
 {
-
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+    g_DbManager.m_saveDelivery.Disconnect(dpid);
 }
 
 void CDPDatabaseSrvr::SendAllPlayerID( DPID dpId )
@@ -357,10 +368,10 @@ void CDPDatabaseSrvr::SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,
     SEND(ar,this,dpid);
 }
 void CDPDatabaseSrvr::SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,
-    DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16])
+    DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline)
 {
     BEFORESENDDUAL(ar,PACKETTYPE_SAVE_COMMIT_V3,dpidCache,dpidUser);
-    ar << owner; ar.Write(&revision,sizeof(revision)); ar.Write(&expAfter,sizeof(expAfter)); ar.Write(&sessionId,sizeof(sessionId)); ar << outcome; ar.Write(&currentRevision,sizeof(currentRevision)); ar.Write(&currentExp,sizeof(currentExp)); ar.Write(saveId,16);
+    ar << owner; ar.Write(&revision,sizeof(revision)); ar.Write(&expAfter,sizeof(expAfter)); ar.Write(&sessionId,sizeof(sessionId)); ar << outcome; ar.Write(&currentRevision,sizeof(currentRevision)); ar.Write(&currentExp,sizeof(currentExp)); ar.Write(saveId,16); ar.Write(&deathDeadline,sizeof(deathDeadline));
     SEND(ar,this,dpid);
 }
 void CDPDatabaseSrvr::SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpidUser,const ExpBoxClaim174::Result& result)
@@ -388,8 +399,63 @@ void CDPDatabaseSrvr::SendPkGroundResultV1(DPID route,DPID cache,DPID user,
         SEND(reply,this,route);
     }
 }
+// Called under m_csSaveDelivery. Retry the exact prepared job or reply;
+// never rebuild SQL or reapply a cached mover for the same save identity.
+static void DeliverSaveV1(CDPDatabaseSrvr& server,SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>& e)
+{
+    const auto& i=e.request.identity;const auto& binding=i.binding;const auto& route=binding.route;
+    if(e.phase==SaveDeliveryV1::Prepared)
+    {
+        PLAYER_SAVE_JOB* job=e.job.release();
+        if(g_DbManager.TryPublishImmutableSave(job,TRUE))
+        {
+            if(!g_DbManager.m_saveDelivery.Admit(e))WriteError("SAVE_DELIVERY_ADMIT_INVARIANT");
+        }
+        else
+        {
+            e.job.reset(job);
+            server.SendSaveReceiptV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,FALSE,i.id.data());
+        }
+        return;
+    }
+    server.SendSaveReceiptV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,TRUE,i.id.data());
+    if(e.phase!=SaveDeliveryV1::Terminal)return;
+    const auto& result=e.result;
+    server.SendSaveCommitV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,
+        result.outcome,result.revision,result.exp,i.id.data(),result.deadline);
+    if(result.claimEvent && SaveDeliveryV1::Success(result))
+    {
+        ExpBoxClaim174::Result claim={ExpBoxClaim174::MAGIC,1,(uint16_t)sizeof(ExpBoxClaim174::Result),
+            binding.owner,result.claimEvent,i.revision,binding.session,result.outcome,i.revision+1};
+        server.SendExpBoxClaimResultV1(route.server,route.cache,route.user,claim);
+    }
+}
+
+void CDPDatabaseSrvr::OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID user,LPBYTE,u_long)
+{
+    BYTE action=0;DWORD owner=0;ULONGLONG session=0,revision=0,after=0;
+    SaveDeliveryV1::SaveId id={};
+    ar >> action >> owner;ar.Read(&session,sizeof(session));ar.Read(&revision,sizeof(revision));
+    ar.Read(&after,sizeof(after));ar.Read(id.data(),16);
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||action>1||!session||!owner)return;
+    const SaveDeliveryV1::Binding binding={owner,session,{dpid,cache,user}};
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+    if(action==0 && !revision && !after && !SaveDeliveryV1::HasId(id))
+        g_DbManager.m_saveDelivery.CancelIdle(binding);
+    else if(action==1 && g_DbManager.m_saveDelivery.ReleaseLogout({binding,revision,after,id}))
+    {
+        // Return the exact terminal release identity. Duplicate requests
+        // use the bounded completed-release history, never a newer entry.
+        BEFORESENDDUAL(out,PACKETTYPE_SAVE_DELIVERY_RELEASE_V1,cache,user);
+        out << (BYTE)1 << owner;out.Write(&session,sizeof(session));
+        out.Write(&revision,sizeof(revision));out.Write(&after,sizeof(after));
+        out.Write(id.data(),16);SEND(out,this,dpid);
+    }
+}
+
 void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced )
 {
+	if(tagged && fenced) WriteLog("EXP_BOX_DB_RECEIVED bytes=%lu",(unsigned long)uBufSize);
 	CHAR sPlayer[36]	= { 0, };
 	DWORD dwWorldID;
 	D3DXVECTOR3 vPos;
@@ -406,7 +472,7 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 #endif // __S0105_ACCOUNT_CACHE
 	ar >> dwWorldID >> vPos;
     if(ar.IsOverrun() || !sPlayer[0] || (bLogout!=FALSE && bLogout!=TRUE) ||
-		!_finite(vPos.x)||!_finite(vPos.y)||!_finite(vPos.z)) return;
+		!_finite(vPos.x)||!_finite(vPos.y)||!_finite(vPos.z)) { if(tagged && fenced) WriteLog("EXP_BOX_DB_REJECT header"); return; }
 #ifdef __S0105_ACCOUNT_CACHE
     if( nSlot >= MAX_CHARACTER_LIST ) return;
 #endif
@@ -415,6 +481,35 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 	BOOL bFound;
     PLAYER_SAVE_JOB* directJob=NULL;
     ExpBox125::SaveEnvelope saveEnvelope;
+    MonsterCollectionV1::State collectionState=MonsterCollectionV1::Empty(0);
+    SaveDeliveryV1::Request request={};
+    SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>* delivery=NULL;
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+    if(fenced)
+    {
+        if(!lpBuf||uBufSize<=sizeof(saveEnvelope)||uBufSize>UnifiedJournal176::MAX_BYTES)return;
+        memcpy(&saveEnvelope,lpBuf+uBufSize-sizeof(saveEnvelope),sizeof(saveEnvelope));
+        if(!ExpBox125::Valid(saveEnvelope))return;
+        request.identity={{saveEnvelope.owner,saveEnvelope.sessionId,{dpid,dpidCache,dpidUser}},
+            saveEnvelope.revision,saveEnvelope.expAfter,{}};
+        memcpy(request.identity.id.data(),saveEnvelope.saveId,16);
+        request.tagged=tagged!=FALSE;request.logout=bLogout!=FALSE;
+        const std::vector<uint8_t> wire(lpBuf,lpBuf+uBufSize);
+        if(!SavePair179::HashBytes(wire,request.digest.data()))return;
+        const auto probe=g_DbManager.m_saveDelivery.Probe(request,delivery);
+#ifdef __S0105_ACCOUNT_CACHE
+        if(delivery&&!g_DbManager.m_saveDelivery.AccountMatches(*delivery,sPlayer))return;
+#endif
+        if(probe==SaveDeliveryV1::RetryPrepared||probe==SaveDeliveryV1::RetryAdmitted||
+           probe==SaveDeliveryV1::RetryTerminal)
+        {DeliverSaveV1(*this,*delivery);return;}
+        if(probe!=SaveDeliveryV1::Fresh)
+        {
+            SendSaveReceiptV3(dpid,dpidCache,dpidUser,saveEnvelope.owner,saveEnvelope.revision,
+                saveEnvelope.expAfter,saveEnvelope.sessionId,FALSE,saveEnvelope.saveId);
+            WriteLog("SAVE_DELIVERY_REJECT owner=%u reason=%u",saveEnvelope.owner,(unsigned)probe);return;
+        }
+    }
     {
 	CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
 #ifdef __MEM_RELEASE1209
@@ -438,28 +533,41 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 #endif // __S0105_ACCOUNT_CACHE
 #endif	// __MEM_RELEASE1209
 
-    if( !bFound || !pMover || g_DbManager.m_retiredPlayerIds.count(pMover->m_idPlayer) ) return;
+    if( !bFound || !pMover || g_DbManager.m_retiredPlayerIds.count(pMover->m_idPlayer) ) { if(tagged && fenced) WriteLog("EXP_BOX_DB_REJECT cache_lookup account=%s",sPlayer); return; }
 
-	if(!lpBuf || CObj::GetMethod()!=METHOD_NONE || !ar.GetRemaining() || ar.GetRemaining()>uBufSize) return;
+	if(!lpBuf || CObj::GetMethod()!=METHOD_NONE || !ar.GetRemaining() || ar.GetRemaining()>uBufSize) { if(tagged && fenced) WriteLog("EXP_BOX_DB_REJECT packet_bounds"); return; }
 	const u_int remaining=ar.GetRemaining();
     LPBYTE snapshot=lpBuf+(uBufSize-remaining);
     size_t snapshotBytes=remaining;
     ExpBox125::Tag expBoxTag;
+    DWORD expChannelKey=0;
     BOOL hasExpBoxTag=FALSE;
     if(fenced)
     {
-        if(snapshotBytes<=sizeof(saveEnvelope)) return;
+        if(snapshotBytes<=sizeof(saveEnvelope)) { if(tagged) WriteLog("EXP_BOX_DB_REJECT envelope_bounds"); return; }
         memcpy(&saveEnvelope,snapshot+snapshotBytes-sizeof(saveEnvelope),sizeof(saveEnvelope));
-        if(!ExpBox125::Valid(saveEnvelope)) return;
+        if(!ExpBox125::Valid(saveEnvelope)) { if(tagged) WriteLog("EXP_BOX_DB_REJECT envelope"); return; }
         snapshotBytes-=sizeof(saveEnvelope);
+        if(snapshotBytes<=sizeof(collectionState))return;
+        snapshotBytes-=sizeof(collectionState);
+        memcpy(&collectionState,snapshot+snapshotBytes,sizeof(collectionState));
+        if(!MonsterCollectionV1::Valid(collectionState,saveEnvelope.owner))
+        {WriteLog("MONSTER_COLLECTION_DB_REJECT owner=%u",saveEnvelope.owner);return;}
     }
     if(tagged)
     {
+        // Matched internal World/DB extension; server-provided channel.
+        if(!fenced || snapshotBytes<=sizeof(expBoxTag)+sizeof(expChannelKey))return;
+        snapshotBytes-=sizeof(expChannelKey);
+        memcpy(&expChannelKey,snapshot+snapshotBytes,sizeof(expChannelKey));
+        if(!ExpBoxChannelV1::Valid(expChannelKey))
+        { WriteLog("EXP_BOX_DB_REJECT channel_key");return; }
         if(snapshotBytes<=sizeof(expBoxTag) ||
            !ExpBox125::Decode(snapshot+snapshotBytes-sizeof(expBoxTag),sizeof(expBoxTag),expBoxTag) ||
-           (expBoxTag.kind!=ExpBox125::DEATH_LOSS && expBoxTag.kind!=ExpBox125::CLAIM)) return;
+           (expBoxTag.kind!=ExpBox125::DEATH_LOSS && expBoxTag.kind!=ExpBox125::CLAIM)) { WriteLog("EXP_BOX_DB_REJECT tag_decode"); return; }
         snapshotBytes-=sizeof(expBoxTag);
         hasExpBoxTag=TRUE;
+        WriteLog("EXP_BOX_DB_TAG owner=%u rev=%I64u event=%I64u amount=%I64u",expBoxTag.owner,expBoxTag.revision,expBoxTag.event,expBoxTag.amount);
     }
     CMclAutoLock moverLock(pMover->m_AccessLock);
 	const u_long expectedId=pMover->m_idPlayer;
@@ -480,17 +588,17 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 		,expectedSlot
 #endif
 		)) { WriteLog("OnSavePlayer: rejected malformed snapshot"); return; }
-    if(fenced && (saveEnvelope.owner!=expectedId || saveEnvelope.expAfter!=(uint64_t)pending.m_nExp1)) return;
+    if(fenced && (saveEnvelope.owner!=expectedId || saveEnvelope.expAfter!=(uint64_t)pending.m_nExp1)) { if(tagged) WriteLog("EXP_BOX_DB_REJECT envelope_snapshot owner=%u expected=%u after=%I64u snapshot=%I64d",saveEnvelope.owner,expectedId,saveEnvelope.expAfter,(LONGLONG)pending.m_nExp1); return; }
     if(fenced && hasExpBoxTag && (expBoxTag.revision!=saveEnvelope.revision ||
-        expBoxTag.expBefore!=saveEnvelope.expBefore || expBoxTag.expAfter!=saveEnvelope.expAfter)) return;
+        expBoxTag.expBefore!=saveEnvelope.expBefore || expBoxTag.expAfter!=saveEnvelope.expAfter)) { WriteLog("EXP_BOX_DB_REJECT tag_envelope"); return; }
     if(hasExpBoxTag)
     {
         if(expBoxTag.owner!=expectedId || expBoxTag.expAfter!=(uint64_t)pending.m_nExp1 ||
            !expBoxTag.world || (expBoxTag.kind==ExpBox125::CLAIM &&
            (expBoxTag.amount==0 || expBoxTag.expAfter<expBoxTag.expBefore ||
-            expBoxTag.expAfter-expBoxTag.expBefore!=expBoxTag.amount))) return;
+            expBoxTag.expAfter-expBoxTag.expBefore!=expBoxTag.amount))) { WriteLog("EXP_BOX_DB_REJECT tag_snapshot"); return; }
         map<DWORD, ExpBox125::Tag>::const_iterator oldTag=g_DbManager.m_pendingExpBoxTags.find(expectedId);
-        if(oldTag!=g_DbManager.m_pendingExpBoxTags.end() && oldTag->second.event!=expBoxTag.event) return;
+        if(oldTag!=g_DbManager.m_pendingExpBoxTags.end() && oldTag->second.event!=expBoxTag.event) { WriteLog("EXP_BOX_DB_REJECT prior_tag owner=%u",expectedId); return; }
     }
     // Replay the same checked wire bytes to preserve existing cache object identity and non-wire fields.
     char bankPass[sizeof(pMover->m_szBankPass)]; memcpy(bankPass,pMover->m_szBankPass,sizeof(bankPass));
@@ -538,7 +646,29 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
         directJob=new PLAYER_SAVE_JOB;
         directJob->routeServer=dpid; directJob->routeCache=dpidCache; directJob->routeUser=dpidUser;
         if(!g_DbManager.BuildFencedSave(pMover,saveEnvelope,*directJob))
-        { delete directJob; return; }
+        { if(tagged) WriteLog("EXP_BOX_DB_REJECT build_fenced_save owner=%u",expectedId); delete directJob; return; }
+        if(hasExpBoxTag)
+        {
+            // Include the origin in immutable SQL before FVS2 hashing.
+            const char* prefix="EXEC dbo.EXP_BOX_APPLY_V2 ";
+            if(directJob->statements.empty() ||
+               directJob->statements.back().compare(0,strlen(prefix),prefix)!=0)
+            {delete directJob;return;}
+            char parameter[64];
+            sprintf_s(parameter,sizeof(parameter),",@channel_key=%u",expChannelKey);
+            directJob->statements.back()+=parameter;
+        }
+        // Insert before the original final EXP advance. The resulting
+        // SQL is part of the existing immutable save identity and replay.
+        char collectionSql[256];
+        if(directJob->statements.size()>=SaveJournal::MAX_STATEMENTS ||
+           sprintf_s(collectionSql,sizeof(collectionSql),
+             "EXEC dbo.MONSTER_COLLECTION_SAVE_V1 %u,%I64u,%u,%u,%u,%u,%u",
+             collectionState.owner,saveEnvelope.revision,collectionState.smallCount,
+             collectionState.normalCount,collectionState.captainCount,collectionState.giantCount,
+             collectionState.unlocked)<0)
+        {delete directJob;return;}
+        directJob->statements.insert(directJob->statements.end()-1,collectionSql);
     }
     else
     {
@@ -551,25 +681,18 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
     } // Drop cache and mover locks before durable disk I/O.
     if(fenced)
     {
-        if(!g_DbManager.TryPublishImmutableSave(directJob))
-        {
-            SendSaveReceiptV3(dpid,dpidCache,dpidUser,saveEnvelope.owner,
-                saveEnvelope.revision,saveEnvelope.expAfter,saveEnvelope.sessionId,FALSE,saveEnvelope.saveId);
-            delete directJob;
-            return;
-        }
-        if(directJob->hasExpBoxTag)
+        const BOOL hasTag=directJob->hasExpBoxTag;
+        const ULONGLONG event=hasTag?directJob->expBoxTag.event:0;
+        if(!g_DbManager.m_saveDelivery.Prepare(request,std::unique_ptr<PLAYER_SAVE_JOB>(directJob),delivery))
+        {WriteError("SAVE_DELIVERY_PREPARE_INVARIANT owner=%u",saveEnvelope.owner);return;}
+        if(hasTag)
         {
             CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
-            map<DWORD,ExpBox125::Tag>::iterator oldTag=g_DbManager.m_pendingExpBoxTags.find(directJob->playerId);
-            if(oldTag!=g_DbManager.m_pendingExpBoxTags.end() &&
-               oldTag->second.event==directJob->expBoxTag.event)
+            auto oldTag=g_DbManager.m_pendingExpBoxTags.find(saveEnvelope.owner);
+            if(oldTag!=g_DbManager.m_pendingExpBoxTags.end() && oldTag->second.event==event)
                 g_DbManager.m_pendingExpBoxTags.erase(oldTag);
         }
-        SaveRetry187::SendReceiptThenRetireRetry(directJob,[&]() {
-            SendSaveReceiptV3(dpid,dpidCache,dpidUser,saveEnvelope.owner,
-                saveEnvelope.revision,saveEnvelope.expAfter,saveEnvelope.sessionId,TRUE,saveEnvelope.saveId);
-        });
+        DeliverSaveV1(*this,*delivery);
     }
 }
 

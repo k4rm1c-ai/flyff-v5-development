@@ -163,7 +163,7 @@ void CMover::ProcessMoveArrival( CCtrl *pObj )
 					TRACE( "OBJACT_USESKILL %d\n", nSkillIdx );
 					g_DPlay.SendUseSkill( 0, nSkillIdx, idTarget, sutType );	// 목표지점에 도착하면 스킬쓴다고 알림.
 #ifdef __XUZHU
-					g_WndMng.PutString( "스킬전송", NULL, 0xffffffff );
+					g_WndMng.PutString( "Skill sent", NULL, 0xffffffff );
 #endif
 					m_dwReqFlag |= REQ_USESKILL;	// 응답 요청중
 					

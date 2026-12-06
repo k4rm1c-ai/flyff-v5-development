@@ -23,6 +23,7 @@ static char THIS_FILE[] = __FILE__;
 CWndParty::CWndParty() 
 { 
 	m_WndPartyChangeTroup = NULL;
+    m_pWndLeave=m_pWndChange=m_pWndTransfer=NULL;
 } 
 CWndParty::~CWndParty() 
 { 
@@ -42,17 +43,19 @@ void CWndParty::SerializeRegInfo( CAr& ar, DWORD& dwVersion )
 		{
 			int nCurSel;
 			ar >> nCurSel;
-			lpTabCtrl->SetCurSel( nCurSel );
+			if(lpTabCtrl && nCurSel>=0 && nCurSel<2)lpTabCtrl->SetCurSel(nCurSel);
 		}
 	}
 	else
 	{
 		dwVersion = 1;
-		ar << lpTabCtrl->GetCurSel();
+		ar << (lpTabCtrl ? lpTabCtrl->GetCurSel() : 0);
 	}
 }
 void CWndParty::OnDraw( C2DRender* p2DRender ) 
 { 
+    if(!g_pPlayer || !m_pWndLeave || !m_pWndTransfer || !m_pWndChange)return;
+    if(g_Party.GetSizeofMember()<0 || g_Party.GetSizeofMember()>MAX_PTMEMBER_SIZE)return;
 	if( g_Party.GetSizeofMember() < 2 )
 	{
 		m_pWndLeave->EnableWindow( FALSE );
@@ -78,30 +81,30 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 	}
 	else 
 	{
-		if( 0 == strlen( g_Party.m_sParty ) )
+		if( g_Party.m_sParty[0]=='\0' )
 			strTemp.Format("%s",prj.GetText(TID_GAME_PARTY2));
 		else
-			strTemp.Format("%s",g_Party.m_sParty);
+			strTemp.Format("%.32s",g_Party.m_sParty);
 	}
 	pWndStatic = (CWndStatic*)GetDlgItem( WIDC_NAME );
-	pWndStatic->SetTitle(strTemp);
+	if(pWndStatic)pWndStatic->SetTitle(strTemp);
 	strTemp.Format("%d",g_Party.m_nLevel);
 	pWndStatic = (CWndStatic*)GetDlgItem( WIDC_LEVEL );
-	pWndStatic->SetTitle(strTemp);
+	if(pWndStatic)pWndStatic->SetTitle(strTemp);
 	
-	if( g_Party.m_nLevel >= 10 )
-	{
-		strTemp.Format("%.2f %%", (float)g_Party.m_nExp * 100 / (float)( ( ( 50 + g_Party.GetLevel() ) * g_Party.GetLevel() / 13 ) * 10 ));
-	}
-	else
-	{
-		strTemp.Format("%.2f %%", (float)g_Party.m_nExp * 100 / (float)prj.m_aExpParty[g_Party.m_nLevel].Exp );
-	}
+    const int level=g_Party.GetLevel();
+    long long target=0;
+    if(level>=MAX_PARTYLEVEL)target=((50LL+level)*level/13)*10;
+    else if(level>=0)target=prj.m_aExpParty[level].Exp;
+    double progress=target>0?(100.0*g_Party.m_nExp/target):0.0;
+    if(progress<0.0)progress=0.0;
+    if(progress>100.0)progress=100.0;
+    strTemp.Format("%.2f %%",progress);
 	pWndStatic = (CWndStatic*)GetDlgItem( WIDC_EXP );
-	pWndStatic->SetTitle(strTemp);
+	if(pWndStatic)pWndStatic->SetTitle(strTemp);
 	strTemp.Format("%d",g_Party.m_nPoint);
 	pWndStatic = (CWndStatic*)GetDlgItem( WIDC_POINT );
-	pWndStatic->SetTitle(strTemp);
+	if(pWndStatic)pWndStatic->SetTitle(strTemp);
 	// 아이템 경험치 분배방식 상태 갱신
 	CWndButton* pWndButton;
 	switch( g_Party.m_nTroupsShareExp) 
@@ -109,9 +112,9 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 	case 0:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_EXP_SHARE );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO6 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 //			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO7 );
 //			pWndButton->SetCheck(FALSE);
 		}
@@ -119,9 +122,9 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 	case 1:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_EXP_SHARE );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO6 );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 //			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO7 );
 //			pWndButton->SetCheck(FALSE);
 		}
@@ -129,9 +132,9 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 	case 2:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_EXP_SHARE );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO6 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 //			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO7 );
 //			pWndButton->SetCheck(TRUE);
 		}
@@ -142,49 +145,49 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 	case 0:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_ITEM_SHARE );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO2 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO3 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO4 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 		}
 		break;
 	case 1:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_ITEM_SHARE );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO2 );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO3 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO4 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 		}
 		break;
 	case 2:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_ITEM_SHARE );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO2 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO3 );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO4 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 		}
 		break;
 	case 3:
 		{
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_ITEM_SHARE );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO2 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO3 );
-			pWndButton->SetCheck(FALSE);
+			if(pWndButton)pWndButton->SetCheck(FALSE);
 			pWndButton = (CWndButton*)GetDlgItem( WIDC_RADIO4 );
-			pWndButton->SetCheck(TRUE);
+			if(pWndButton)pWndButton->SetCheck(TRUE);
 		}
 		break;
 	}
@@ -200,14 +203,15 @@ void CWndParty::OnInitialUpdate()
 	
 	if( g_Party.GetSizeofMember() < 2 )
 	{
-		m_pWndTransfer->EnableWindow( FALSE );
-		m_pWndLeave->EnableWindow( FALSE );
+		if(m_pWndTransfer)m_pWndTransfer->EnableWindow( FALSE );
+		if(m_pWndLeave)m_pWndLeave->EnableWindow( FALSE );
 	}
-	m_pWndChange->EnableWindow( FALSE );
+	if(m_pWndChange)m_pWndChange->EnableWindow( FALSE );
 	
 	
 
 	CWndTabCtrl* pWndTabCtrl = (CWndTabCtrl*)GetDlgItem( WIDC_TABCTRL1 );
+    if(!pWndTabCtrl)return;
 	CRect rect = GetClientRect();
 	rect.left = 5;
 	rect.top = 15;
@@ -270,6 +274,11 @@ void CWndParty::OnLButtonDown( UINT nFlags, CPoint point )
 } 
 BOOL CWndParty::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ) 
 { 
+	if( !g_pPlayer ) return FALSE;
+	const int count = g_Party.GetSizeofMember();
+	if( count < 0 || count > MAX_PTMEMBER_SIZE ) return FALSE;
+	if( m_wndPartyInfo.m_nSelected < 0 || m_wndPartyInfo.m_nSelected >= count )
+		m_wndPartyInfo.m_nSelected = -1;
 	if( nID == WIDC_LEAVE ) 
 	{ // 탈퇴 눌렸다...
 #ifdef __XDUELPARTY0531
@@ -325,6 +334,7 @@ BOOL CWndParty::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 			if( g_Party.IsLeader( g_pPlayer->m_idPlayer ) && m_wndPartyInfo.m_nSelected != -1 )
 			{
 				u_long  nLeadMember = g_Party.m_aMember[m_wndPartyInfo.m_nSelected].m_uPlayerId;
+				if( g_Party.m_aMember[m_wndPartyInfo.m_nSelected].m_bRemove ) return TRUE;
 				if( g_Party.IsLeader( nLeadMember ) == FALSE )
 				{
 #ifdef __NPP_050308
@@ -441,110 +451,90 @@ CWndPartyInfo::~CWndPartyInfo()
 { 
 	DeleteDeviceObjects();
 } 
-void CWndPartyInfo::OnDraw( C2DRender* p2DRender ) 
+void CWndPartyInfo::OnDraw( C2DRender* p2DRender )
 {
-	CString strTemp;
-	
-	// 현재 선택된 놈 표시
-	if( m_nSelected != -1 ) 
-	{
-		CRect rect( 5, 8 + m_nSelected * 15, 315, 22 + m_nSelected * 15 );
-		p2DRender->RenderFillRect( rect, 0x60ffff00 );
-	}
-	// 파티원 정보 출력
-	if( g_Party.GetSizeofMember() < m_nSelected + 1 ) 
-	{
-		m_nSelected = -1;
-	}
-	int y = 10;
-	DWORD dwColor = 0xff000000;
-	int i = 0;
-for( i = 0; i < g_Party.m_nSizeofMember; i++ ) 
-	//int i = 0;
-for( i = 0; i < 8; i++ )//g_Party.m_nSizeofMember; i++ ) 
-	{
-		CMover* pObjMember = prj.GetUserByID( g_Party.m_aMember[ i ].m_uPlayerId );
-
-		CRect rectTemp,rect;
-		CString strClass(prj.GetText(TID_GAME_MEMBER));
-		CString strName;
-		if( i == 0 ) strClass = prj.GetText(TID_GAME_LEADER); // 맨 위에놈이 단장
-		rectTemp = CRect( 10, y, 20, y + 10 );
-		p2DRender->RenderFillRect( rectTemp, dwColor );
-		rectTemp = CRect( 11, y + 1, 19, y + 9 );
-
-		// 상태에 따라 색 변경
-		DWORD colorStatus = 0xff0000ff; // 디폴트는 이상없음
-		if( IsValidObj(pObjMember) )
-		{
-			if( pObjMember->GetHitPoint() == 0 ) 
-				colorStatus = 0xffff0000; // 죽은놈
-			else 
-			if( ((FLOAT)pObjMember->GetHitPoint()) / ((FLOAT)pObjMember->GetMaxHitPoint()) <.1f ) 
-				colorStatus = 0xffffff00; // HP 10% 이하인놈
-		}
-		else
-		{
-			colorStatus = 0xff878787; // 디폴트는 주위에 없는놈
-			if( g_Party.m_aMember[ i ].m_bRemove ) 
-				colorStatus = 0xff000000; // 서버에 업ㅂ은놈
-		}
-		p2DRender->RenderFillRect( rectTemp, colorStatus );
-		
-		// 레벨 계급 직업
-		if( IsValidObj(pObjMember) )
-		{
-			strTemp.Format( "%d", pObjMember->GetLevel() );
-			p2DRender->TextOut( 30, y, 1.0f, 1.0f, strTemp, dwColor );
-			strTemp.Format( "%s", strClass );
-			p2DRender->TextOut( 50, y, 1.0f, 1.0f, strTemp, dwColor );
-			strTemp.Format( "%s", pObjMember->GetJobString() );
-			p2DRender->TextOut( 80, y, 1.0f, 1.0f, strTemp, dwColor );
-			strName = pObjMember->GetName();
-		}
-		else
-		{
-			strTemp.Format("%d",g_Party.m_aMember[i].m_nLevel);
-			p2DRender->TextOut(30,y,1.0f,1.0f,strTemp,dwColor);
-			strTemp.Format("%s",strClass);
-			p2DRender->TextOut(50,y,1.0f,1.0f,strTemp,dwColor);
-			strTemp.Format("%s",prj.m_aJob[g_Party.m_aMember[i].m_nJob].szName);
-			p2DRender->TextOut(80,y,1.0f,1.0f,strTemp,dwColor);
-			strName = g_Party.m_aMember[i].m_szName;
-		}
-		// 이름은 10바이트째에서 짜른다
-		if( strName.GetLength() > 8 ) 
-		{
-			int i = 0;
-for( i = 0; i < 8; )
-			{
-				if( IsDBCSLeadByte( strName[ i ] ) )
-					i+=2;
-				else
-					i++;
-			}
-			strName = strName.Left( i ); // 10바이트째에서 한글이 두동강날거같으면 9바이트에서 짜르기
-			strName+="..."; // 이름 짤린놈은 이게 끝이 아니라고 표시하자... 기획에는 없지만 내멋대로 붙였음
-		}
-		strTemp.Format("%s",strName);
-		p2DRender->TextOut( 135, y, 1.0f, 1.0f, strTemp, dwColor );
-		
-		// HP 게이지
-		int nWidth	= ( IsValidObj( pObjMember ) ? 110 * pObjMember->GetHitPoint() / pObjMember->GetMaxHitPoint() : 0 );
-		rect.SetRect( 200, y, 200 + 110, y + 12 );
-		rectTemp = rect; 
-		rectTemp.right = rectTemp.left + nWidth;
-		//rectTemp.DeflateRect( 1, 1 );
-		//if( rectTemp.Width() > 5 )
-		//	m_pTheme->RenderWndGauge( p2DRender, &rectTemp, D3DCOLOR_ARGB( 255, 255, 0, 0 ) );
-		//m_pTheme->RenderWndGauge( p2DRender, &rect,  D3DCOLOR_ARGB( 100, 255, 255, 255 )  );
-		m_pTheme->RenderGauge( p2DRender, &rect, 0xffffffff, m_pVBGauge, &m_texGauEmptyNormal );
-		if( IsValidObj(pObjMember) )
-			m_pTheme->RenderGauge( p2DRender, &rectTemp, 0x64ff0000, m_pVBGauge, &m_texGauFillNormal );
-	
-		y+=15; // 다음줄
-	}
-} 
+    // V15 single-pass roster, adapted to V5 member storage and columns.
+    const int count = g_Party.GetSizeofMember();
+    if( count < 0 || count > MAX_PTMEMBER_SIZE )
+    {
+        m_nSelected = -1;
+        return;
+    }
+    if( m_nSelected < 0 || m_nSelected >= count )
+        m_nSelected = -1;
+    if( m_nSelected != -1 )
+    {
+        CRect rect( 5, 8 + m_nSelected * 15, 410, 22 + m_nSelected * 15 );
+        p2DRender->RenderFillRect( rect, 0x60ffff00 );
+    }
+    int y = 10;
+    for( int i = 0; i < count; ++i, y += 15 )
+    {
+        const PartyMember& member = g_Party.m_aMember[i];
+        if( !member.m_uPlayerId )
+            continue;
+        CMover* pObjMember = prj.GetUserByID( member.m_uPlayerId );
+        const bool live = IsValidObj( pObjMember ) ? true : false;
+        const bool leader = g_Party.IsLeader( member.m_uPlayerId ) != FALSE;
+        const DWORD dwColor = leader ? 0xff1fb72d : 0xff000000;
+        int hp = live ? pObjMember->GetHitPoint() : 0;
+        const int maxHp = live ? pObjMember->GetMaxHitPoint() : 0;
+        if( hp < 0 ) hp = 0;
+        if( maxHp > 0 && hp > maxHp ) hp = maxHp;
+        DWORD colorStatus = member.m_bRemove ? 0xff000000 : 0xff878787;
+        if( live )
+        {
+            colorStatus = 0xff0000ff;
+            if( hp == 0 ) colorStatus = 0xffff0000;
+            else if( maxHp > 0 && (double)hp / maxHp < .1 ) colorStatus = 0xffffff00;
+        }
+        CRect rectTemp( 10, y, 20, y + 10 );
+        p2DRender->RenderFillRect( rectTemp, 0xff000000 );
+        rectTemp.SetRect( 11, y + 1, 19, y + 9 );
+        p2DRender->RenderFillRect( rectTemp, colorStatus );
+        CString level, strName;
+        level.Format( "%d", live ? (int)pObjMember->GetLevel() : (int)member.m_nLevel );
+        const int job = live ? pObjMember->GetJob() : (int)member.m_nJob;
+        if( live )
+            strName = pObjMember->GetName();
+        else
+        {
+            TCHAR name[_countof(member.m_szName) + 1] = { 0 };
+            memcpy( name, member.m_szName, sizeof(member.m_szName) );
+            strName = name;
+        }
+        // Native MFC CString is not a printf-style variadic string argument.
+        if( strName.GetLength() > 10 )
+        {
+            int n = 0;
+            while( n < 10 )
+                n += IsDBCSLeadByte( strName[n] ) ? 2 : 1;
+            strName = strName.Left( n ) + "...";
+        }
+        p2DRender->TextOut( 30, y, 1.0f, 1.0f, (LPCTSTR)level, dwColor );
+        // V15 roster coordinates, with the corresponding native V5 job icons.
+        CWndWorld* world=(CWndWorld*)g_WndMng.GetWndBase(APP_WORLD);
+        const int sex=(int)member.m_nSex;
+        if(world && sex>=0 && sex<=1 && job>=0 && job<MAX_JOB)
+        {
+            int icon=-1;
+            if(prj.m_aJob[job].dwJobType==JTYPE_PRO && job>=6 && job<14)
+                icon=70+job-6+8*sex;
+            else if(job<6)icon=12+job+6*sex;
+            if(icon>=0)world->m_texMsgIcon.Render(p2DRender,CPoint(114,y),icon,255,0.9f,0.85f);
+        }
+        while(strName.GetLength()>1&&p2DRender->m_pFont->GetTextExtent(strName).cx>158)
+            strName=strName.Left(strName.GetLength()-1);
+        p2DRender->TextOut(135,y,(LPCTSTR)strName,dwColor);
+        const int width = maxHp > 0 ? (int)(110LL * hp / maxHp) : 0;
+        CRect rect( 300, y, 410, y + 12 );
+        rectTemp = rect;
+        rectTemp.right = rectTemp.left + width;
+        if(m_pVBGauge)m_pTheme->RenderGauge( p2DRender, &rect, 0xffffffff, m_pVBGauge, &m_texGauEmptyNormal );
+        if( live && width > 0 && m_pVBGauge )
+            m_pTheme->RenderGauge( p2DRender, &rectTemp, 0x64ff0000, m_pVBGauge, &m_texGauFillNormal );
+    }
+}
 HRESULT CWndPartyInfo::RestoreDeviceObjects()
 {
 	CWndNeuz::RestoreDeviceObjects();
@@ -572,7 +562,7 @@ void CWndPartyInfo::OnInitialUpdate()
 
 	RestoreDeviceObjects();
 	m_texGauEmptyNormal.LoadTexture( m_pApp->m_pd3dDevice, MakePath( DIR_THEME, "GauEmptyNormal.bmp" ), 0xffff00ff, TRUE );
-	m_texGauFillNormal.LoadTexture( m_pApp->m_pd3dDevice, MakePath( DIR_THEME, "GauEmptyNormal.bmp" ), 0xffff00ff, TRUE );
+	m_texGauFillNormal.LoadTexture( m_pApp->m_pd3dDevice, MakePath( DIR_THEME, "GauFillNormal.bmp" ), 0xffff00ff, TRUE );
 	
 	CRect rectRoot = m_pWndRoot->GetLayoutRect();
 	CRect rectWindow = GetWindowRect();
@@ -610,9 +600,11 @@ void CWndPartyInfo::OnLButtonUp( UINT nFlags, CPoint point )
 void CWndPartyInfo::OnLButtonDown( UINT nFlags, CPoint point ) 
 { 
 	// 파티창에서 어떤놈 눌렀는지 색출
-	CRect rect( 10, 10, 365, 10 + g_Party.GetSizeofMember() * 15 );
+	const int count = g_Party.GetSizeofMember();
+	if( count < 0 || count > MAX_PTMEMBER_SIZE || !g_WorldMng() ) { m_nSelected = -1; return; }
+	CRect rect( 5, 8, min(GetClientRect().right,410), 10 + count * 15 );
 	if( rect.PtInRect( point ) ) 
-		m_nSelected = ( point.y - 10 ) / 15;
+		m_nSelected = max(0,point.y-10)/15;
 	else 
 		m_nSelected = -1;
 	if( m_nSelected != -1 ) 

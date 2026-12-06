@@ -64,7 +64,7 @@ class CModelGlobal
 public:
 	D3DXVECTOR3		m_vCameraPos, m_vCameraDest, m_vCameraForward;
 #ifdef __XEFFECT0530
-	LPDIRECT3DTEXTURE9	m_pElecTexture[3 * 5];
+	LPDIRECT3DTEXTURE9	m_pElecTexture[3 * 6];
 #else
 	LPDIRECT3DTEXTURE9	m_pElecTexture[3];
 #endif
@@ -109,7 +109,7 @@ public:
 	int		m_nType;
 
 	CPartsEffect() { m_nType = 0; }
-	~CPartsEffect() {}
+	virtual ~CPartsEffect() {}
 
 	virtual HRESULT InvalidateDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice ) { return S_OK; }
 	virtual HRESULT RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice ) { return S_OK; }
@@ -137,7 +137,7 @@ public:
 		m_nType = nType;
 		memset( m_pList, 0, sizeof(m_pList) );
 	}
-	~CPartsFire() {}
+	~CPartsFire();
 
 #ifdef __XEFFECT1006
 	void	Create( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXVECTOR3 &vPos, DWORD dwSfx );
@@ -179,7 +179,7 @@ public:
 		memset( m_vBeam, 0, sizeof(m_vBeam) );
 		memset( m_vList, 0, sizeof(m_vList) );
 		memset( m_vCenter, 0, sizeof(m_vCenter) );
-		memset( m_nLevel, 0, sizeof(m_nType) );
+		memset( m_nLevel, 0, sizeof(m_nLevel) );
 	}
 	~CPartsBeam() {};
 	

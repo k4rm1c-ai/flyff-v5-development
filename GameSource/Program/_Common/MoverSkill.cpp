@@ -1,5 +1,7 @@
 
 #include "stdafx.h"
+#include "SocketCombatV1.h"
+#include "StatPortV15.h"
 #ifdef __WORLDSERVER
 #include "PetAibatt122.h"
 #endif
@@ -53,6 +55,22 @@ int		CMover::EstimateMagicHit( CMover* pAttacker )
 	return 1;
 }
 
+DWORD CMover::GetEffectiveSkillLevel(LPSKILL skill)
+{
+    if(!skill || !skill->dwLevel || skill->dwLevel>0x7fffffffu)return 0;
+    const int change=GetChgParam(DST_SKILL_LEVEL);
+#ifdef __XSKILL1206
+    const bool overridden=change!=0x7fffffff;
+#else
+    const bool overridden=change!=0;
+#endif
+    const int adjustment=GetAdjParam(DST_SKILL_LEVEL);
+    if(!adjustment && !overridden)return skill->dwLevel;
+    ItemProp* prop=prj.GetSkillProp(skill->dwSkill);
+    if(!prop || !prop->dwExpertMax || prop->dwExpertMax>0x7fffffffu)return 0;
+    return (DWORD)StatPortV15::EffectiveSkillLevel((int)skill->dwLevel,(int)prop->dwExpertMax,adjustment,overridden,change);
+}
+
 #ifdef __WORLDSERVER
 // 스킬큐에 들어 있는 마법들의 총 캐스팅 시간을 계산.
 int		CMover::GetQueueCastingTime( void )
@@ -84,7 +102,7 @@ int		CMover::GetQueueCastingTime( void )
 			
 			AddSkillProp* pAddSkillProp;
 			
-			if( !( pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel ) ) )					// JobSkill 리스트에서 꺼낸 스킬의 프로퍼티를 꺼냄.
+			if( !( pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) ) ) )					// JobSkill 리스트에서 꺼낸 스킬의 프로퍼티를 꺼냄.
 			{
 #ifdef __XDEBUG
 				Error( "CMover::GetQueueCastingTime : %s. 애드스킬(%d)의 프로퍼티가 없다.", m_szName, pSkill->dwSkill );
@@ -150,7 +168,8 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		}
 		
 		dwSkill	= pSkill->dwSkill;
-		dwLevel	= pSkill->dwLevel;
+		dwLevel	= GetEffectiveSkillLevel(pSkill);
+        if(!dwLevel)return FALSE;
 	}
 
 #ifdef __WORLDSERVER
@@ -171,6 +190,9 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		{
 	#ifdef __WORLDSERVER
 			nCastingTime = GetQueueCastingTime();
+#ifdef __PIERCING_SM_TIME
+            nCastingTime=SocketCombatV1::CastingTime(nCastingTime,GetParam(DST_SPELL_RATE,0));
+#endif
 	#endif
 			dwMsg = OBJMSG_MAGICCASTING;
 		} else
@@ -185,6 +207,9 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		{								// 일반적인 마법 스킬 사용 - 캐스팅 동작 있음.
 	#ifdef __WORLDSERVER
 			nCastingTime = (int)((pAddSkillProp->dwSkillReady / 1000.0f) * SEC1);
+#ifdef __PIERCING_SM_TIME
+            nCastingTime=SocketCombatV1::CastingTime(nCastingTime,GetParam(DST_SPELL_RATE,0));
+#endif
 	#endif
 			dwMsg = OBJMSG_MAGICCASTING;
 		}
@@ -517,7 +542,7 @@ BOOL CMover::DoUseSkill( DWORD dwSkill, int nLevel, OBJID idFocusObj, SKILLUSETY
 	if( pSkillProp->dwSkillType == KT_SKILL )
 	{
 #ifdef __WORLDSERVER
-		if( GetFatiguePoint() - (int)pAddSkillProp->nReqFp < 0 )	// FP가 모자르므로 취소
+		if( GetFatiguePoint() - GetRequiredFp((int)pAddSkillProp->nReqFp) < 0 )	// FP가 모자르므로 취소
 		{
 			if( TRUE == IsPlayer() )
 				( (CUser*)this )->AddDefinedText( TID_GAME_REQFP, "" );
@@ -525,9 +550,9 @@ BOOL CMover::DoUseSkill( DWORD dwSkill, int nLevel, OBJID idFocusObj, SKILLUSETY
 		}
 
 		// KT_SKILL중에 MP가 소모되는 값이있으면 FP와 같이 소모시켜준다.
-		if( (int)pAddSkillProp->nReqMp > 0 )
+		if( GetRequiredMp((int)pAddSkillProp->nReqMp) > 0 )
 		{
-			if( GetManaPoint() - (int)pAddSkillProp->nReqMp < 0 )		// 마나가 모자르므로 취소
+			if( GetManaPoint() - GetRequiredMp((int)pAddSkillProp->nReqMp) < 0 )		// 마나가 모자르므로 취소
 			{
 				if( TRUE == IsPlayer() )
 					( (CUser*)this )->AddDefinedText( TID_GAME_REQMP, "" );
@@ -548,7 +573,7 @@ BOOL CMover::DoUseSkill( DWORD dwSkill, int nLevel, OBJID idFocusObj, SKILLUSETY
 			return FALSE;
 		}
  #endif // acrobat_0504
-		if( GetManaPoint() - (int)pAddSkillProp->nReqMp < 0 )		// 마나가 모자르므로 취소
+		if( GetManaPoint() - GetRequiredMp((int)pAddSkillProp->nReqMp) < 0 )		// 마나가 모자르므로 취소
 		{
 			if( TRUE == IsPlayer() )
 				( (CUser*)this )->AddDefinedText( TID_GAME_REQMP, "" );
@@ -587,11 +612,11 @@ BOOL CMover::DoUseSkill( DWORD dwSkill, int nLevel, OBJID idFocusObj, SKILLUSETY
 		if( pSkillProp->dwSkillType == KT_SKILL )
 		{
 			// 근접스킬은 사용하는 즉시 fp감소.
-			if( (int)pAddSkillProp->nReqFp > 0 )
-				IncFatiguePoint( -pAddSkillProp->nReqFp );			// FP감소
+			if( GetRequiredFp((int)pAddSkillProp->nReqFp) > 0 )
+				IncFatiguePoint( -GetRequiredFp((int)pAddSkillProp->nReqFp) );			// FP감소
 
-			if( (int)pAddSkillProp->nReqMp > 0 )
-				IncManaPoint( -pAddSkillProp->nReqMp );
+			if( GetRequiredMp((int)pAddSkillProp->nReqMp) > 0 )
+				IncManaPoint( -GetRequiredMp((int)pAddSkillProp->nReqMp) );
 			
 			if( IsPlayer() )
 			{
@@ -858,7 +883,8 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		}
 
 		dwSkill	= pSkill->dwSkill;
-		dwLevel	= pSkill->dwLevel;
+		dwLevel	= GetEffectiveSkillLevel(pSkill);
+        if(!dwLevel)return FALSE;
 
 		pSkillProp	= pSkill->GetProp();
 	}
@@ -1167,7 +1193,7 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 	if( pSkillProp->dwSkillType == KT_SKILL )
 	{
 #ifdef __WORLDSERVER
-		if( GetFatiguePoint() - (int)pAddSkillProp->nReqFp < 0 )	// FP가 모자르므로 취소
+		if( GetFatiguePoint() - GetRequiredFp((int)pAddSkillProp->nReqFp) < 0 )	// FP가 모자르므로 취소
 		{
 			if( TRUE == IsPlayer() )
 				( (CUser*)this )->AddDefinedText( TID_GAME_REQFP, "" );
@@ -1175,9 +1201,9 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		}
 
 		// KT_SKILL중에 MP가 소모되는 값이있으면 FP와 같이 소모시켜준다.
-		if( (int)pAddSkillProp->nReqMp > 0 )
+		if( GetRequiredMp((int)pAddSkillProp->nReqMp) > 0 )
 		{
-			if( GetManaPoint() - (int)pAddSkillProp->nReqMp < 0 )		// 마나가 모자르므로 취소
+			if( GetManaPoint() - GetRequiredMp((int)pAddSkillProp->nReqMp) < 0 )		// 마나가 모자르므로 취소
 			{
 				if( TRUE == IsPlayer() )
 					( (CUser*)this )->AddDefinedText( TID_GAME_REQMP, "" );
@@ -1196,7 +1222,7 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 //				( (CUser*)this )->AddDefinedText( TID_NOTUSESKILL, "" );		// 스킬을 사용할 수 없습니다.
 			return FALSE;
 		}
-		if( GetManaPoint() - (int)pAddSkillProp->nReqMp < 0 )		// 마나가 모자르므로 취소
+		if( GetManaPoint() - GetRequiredMp((int)pAddSkillProp->nReqMp) < 0 )		// 마나가 모자르므로 취소
 		{
 			if( TRUE == IsPlayer() )
 				( (CUser*)this )->AddDefinedText( TID_GAME_REQMP, "" );
@@ -1209,6 +1235,9 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 			{
 #ifdef __WORLDSERVER
 				nCastingTime = GetQueueCastingTime();
+#ifdef __PIERCING_SM_TIME
+            nCastingTime=SocketCombatV1::CastingTime(nCastingTime,GetParam(DST_SPELL_RATE,0));
+#endif
 #endif
 				dwMsg = OBJMSG_MAGICCASTING;
 			}
@@ -1224,6 +1253,9 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		{								// 일반적인 마법 스킬 사용 - 캐스팅 동작 있음.
 #ifdef __WORLDSERVER
 			nCastingTime = (int)((pAddSkillProp->dwSkillReady / 1000.0f) * SEC1);
+#ifdef __PIERCING_SM_TIME
+            nCastingTime=SocketCombatV1::CastingTime(nCastingTime,GetParam(DST_SPELL_RATE,0));
+#endif
 #endif
 			dwMsg = OBJMSG_MAGICCASTING;
 		}
@@ -1248,11 +1280,11 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
 		if( pSkillProp->dwSkillType == KT_SKILL )
 		{
 			// 근접스킬은 사용하는 즉시 fp감소.
-			if( (int)pAddSkillProp->nReqFp > 0 )			
-				IncFatiguePoint( -pAddSkillProp->nReqFp );			// FP감소
+			if( GetRequiredFp((int)pAddSkillProp->nReqFp) > 0 )			
+				IncFatiguePoint( -GetRequiredFp((int)pAddSkillProp->nReqFp) );			// FP감소
 
-			if( (int)pAddSkillProp->nReqMp > 0 )
-				IncManaPoint( -pAddSkillProp->nReqMp );
+			if( GetRequiredMp((int)pAddSkillProp->nReqMp) > 0 )
+				IncManaPoint( -GetRequiredMp((int)pAddSkillProp->nReqMp) );
  #ifdef __XPXP0303
 			DecPXP( pAddSkillProp->dwExp, nIdx );		// pxp깎음
  #endif
@@ -2825,7 +2857,7 @@ int	 CMover::DoAttackMagic( CObj *pTargetObj, int nMagicPower, int idSfxHit )
 				((CUser*)this)->m_playTaskBar.m_nActionPoint ++;
 		}
 		if( nMagicPower == 3 )		// 4단계짜리를 쓰면 마나 5포인트 감소
-			IncManaPoint( -(pItemProp->dwReqMp) );	
+			IncManaPoint( -GetRequiredMp((int)pItemProp->dwReqMp) );	
 		g_UserMng.AddMagicAttack( this, OBJMSG_ATK_MAGIC1, idTarget, 0, 0, nMagicPower, idSfxHit );
 #else	// __WORLDSERVER
 #ifdef __ONLINE

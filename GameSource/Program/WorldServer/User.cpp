@@ -1,4 +1,8 @@
 #include "stdafx.h"
+#include "WorldSaveDetachedRouteV1.h"
+#include "SaveDeliveryV1.h"
+#include "ExpBoxExpiryV1.h"
+#include "ExpBoxChannelV1.h"
 #include "BlueMoonEvent.h"
 #include <bcrypt.h>
 #pragma comment(lib,"bcrypt.lib")
@@ -9,6 +13,7 @@
 #include "User.h"
 #include "PetAibatt122.h"
 #include "RequestValidation.h"
+#include "AntiCheat.h"
 #include "defineSkill.h"
 #include "DPDatabaseClient.h"
 #include "dpcoreclient.h"
@@ -93,6 +98,14 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
     m_hasLastGMCommand=FALSE;
     m_lastGMCommand.Clear();
     m_idLooterPet = NULL_ID;
+    m_collectionProgress=MonsterCollectionV1::Empty(0);
+    m_collectionCommitted=MonsterCollectionV1::Empty(0);
+    m_collectionCommitStates.clear();
+    m_collectionPublished=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    m_collectionSummonTick=0;
+    m_partySummonToken=m_partySummonLeaderNonce=m_partySummonActiveToken=0;
+    m_partySummonTick=m_partySummonActiveTick=m_partySummonLeader=0;
+    m_partySummonParty=m_partySummonWorld=0;
     m_idPendingTradeFrom = NULL_ID;
     m_dwPendingTradeTick = 0;
     m_dwLastMessengerSearchTick = 0;
@@ -120,9 +133,15 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
 	m_idSetTarget	= NULL_ID;
     m_expRevision=0; m_expBaseline=0; m_expCommittedRevision=0; m_expStateReady=FALSE; m_expStaleDiscard=FALSE;
     m_expActiveBox=ExpBoxJoin173::Empty(0,0);
+    m_expBoxDeadlineMs=0;
+    m_expBoxChannelKey=0;
     m_expDeathTaggedGeneration=0; m_expDeathTaggedRevision=0;
     m_expBoxObject=NULL;
+    m_expCollection.Reset();
+    m_expClaimBefore=m_expClaimAfter=0;
     m_expSaveNonce=0; memset(m_expSaveId,0,sizeof(m_expSaveId));
+    m_expRetiredCache=m_expRetiredUser=DPID_UNKNOWN;
+    m_expJoinOwner=0;m_expAwaitingCommit=m_expPendingIsLogout=m_expFinalAckPending=FALSE;
     if(!BCRYPT_SUCCESS(BCryptGenRandom(NULL,(PUCHAR)&m_expSaveNonce,sizeof(m_expSaveNonce),BCRYPT_USE_SYSTEM_PREFERRED_RNG)) || !m_expSaveNonce)
         m_expSaveNonce=0; // fail closed: no v4 save may be sent
     m_expAwaitingReceipt=FALSE; m_expDirty=FALSE; m_expLogoutPending=FALSE;
@@ -137,6 +156,7 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
 	memset( &m_playAccount, 0, sizeof(PLAY_ACCOUNT) );
 	m_2npc.SetSize( 32, 64, 32 );
 	m_upgradeNpcId=NULL_ID; m_upgradeNpcMode=0; m_upgradeNpcOpenedAt=0;
+    m_lastNpcUpgradeRequest=0;
 
 #ifdef __SCHOOL0701
 	m_bSchool	= FALSE;
@@ -299,6 +319,8 @@ void CUser::Notify( void )
 	int nBufSize;
 
 	const DWORD now = GetTickCount();
+    TickExpBoxCollection(now);
+    PublishCollectionStatus();
 	if( m_idPlayer && m_dpidCache != DPID_UNKNOWN && now - m_dwMessengerPositionTick >= 1000 )
 	{
 		const D3DXVECTOR3 pos = GetPos();
@@ -368,10 +390,116 @@ void CUser::AddHdr( OBJID objid, BYTE nHdr )
 }
 
 //this: ��, pCtrl: �� 
+static bool CollectionGmNaturalQaEnabled()
+{
+#ifdef __FV5_ISOLATED_PORTS
+    char value[2]={0,0};
+    return GetEnvironmentVariableA("FV5_COLLECTION_GM_QA",value,sizeof(value))==1 && value[0]=='1';
+#else
+    return false;
+#endif
+}
+// Only the native combat-death path can call this method. No Neuz command
+// or item grants progression. A natural region spawn can be counted once.
+void CUser::RecordCollectionKill(CMover* victim)
+{
+    if(!victim || victim->IsPlayer() || !victim->m_collectionNaturalRegion ||
+       !GetWorld() || victim->GetWorld()!=GetWorld() ||
+       (m_dwAuthorization>=AUTH_GAMEMASTER && !CollectionGmNaturalQaEnabled()) || IsDie())return;
+    Lock(theLineFile);
+    if(!m_expStateReady || m_expStaleDiscard || m_expLogoutPending ||
+       !MonsterCollectionV1::Valid(m_collectionProgress,m_idPlayer))
+    {Unlock(theLineFile);return;}
+    MonsterCollectionV1::State next=m_collectionProgress;
+    const MonsterCollectionV1::Credit result=MonsterCollectionV1::Count(next,m_idPlayer,
+        victim->GetIndex(),GetWorld()->GetID(),MonsterCollectionV1::NaturalRegion);
+    if(result==MonsterCollectionV1::Ignored ||
+       InterlockedCompareExchange(&victim->m_collectionDeathCredited,1,0)!=0)
+    {Unlock(theLineFile);return;}
+    m_collectionProgress=next;
+    if(m_dwAuthorization>=AUTH_GAMEMASTER)
+        WriteLog("COLLECTION_GM_QA_NATURAL_KILL owner=%u mover=%u",m_idPlayer,victim->GetIndex());
+    const DWORD world=GetWorld()->GetID();
+    const D3DXVECTOR3 position=GetPos();
+    Unlock(theLineFile);
+    // Native ordered save coalesces concurrent activity and retains immutable
+    // retry bytes. Unlock notification is emitted only after SQL commit.
+    g_dpDBClient.SavePlayer(this,world,position);
+}
+
+// A private absolute snapshot, not a reusable stat-delta buff. New
+// clients receive it after their own AddObj, and repeated messages cannot
+// stack the bonus. The server getter independently derives eligibility.
+void CUser::PublishCollectionStatus(BOOL force)
+{
+    if(IsDelete() || !GetWorld() || m_dpidCache==DPID_UNKNOWN)return;
+    Lock(theLineFile);
+    const unsigned bonus=GetActiveCollectionBonus129(this);
+    const MonsterCollectionV1::PetStatusV1 next=
+        MonsterCollectionV1::MakeStatus(m_collectionCommitted,m_idLooterPet,bonus);
+    if(!MonsterCollectionV1::ValidStatus(next,m_idPlayer) ||
+        (!force && !memcmp(&next,&m_collectionPublished,sizeof(next))))
+    {Unlock(theLineFile);return;}
+    const bool reduced=m_collectionPublished.bonus>next.bonus;
+    m_collectionPublished=next;
+    m_Snapshot.Lock(theLineFile);
+    ++m_Snapshot.cb;
+    m_Snapshot.ar << GetId() << SNAPSHOTTYPE_MONSTER_COLLECTION_V1;
+    m_Snapshot.ar.Write(&next,sizeof(next));
+    m_Snapshot.Unlock(theLineFile);
+    Unlock(theLineFile);
+    // Removing the pet must not leave vitals above the new native maxima.
+    // Never refill health or mana as a result of toggling the pet.
+    if(reduced && !IsDie())
+    {
+        if(GetHitPoint()>GetMaxHitPoint())SetPointParam(DST_HP,GetMaxHitPoint());
+        if(GetManaPoint()>GetMaxManaPoint())SetPointParam(DST_MP,GetMaxManaPoint());
+        if(GetFatiguePoint()>GetMaxFatiguePoint())SetPointParam(DST_FP,GetMaxFatiguePoint());
+    }
+}
+
+void CUser::ShowCollectionStatus()
+{
+    Lock(theLineFile);
+    const MonsterCollectionV1::State committed=m_collectionCommitted;
+    const bool ready=m_expStateReady&&!m_expStaleDiscard&&!m_expLogoutPending &&
+        MonsterCollectionV1::Valid(committed,m_idPlayer);
+    const bool pending=memcmp(&committed,&m_collectionProgress,sizeof(committed))!=0;
+    const unsigned bonus=GetActiveCollectionBonus129(this);
+    Unlock(theLineFile);
+    if(!ready){AddText("Collection unavailable until character state is ready.");return;}
+    char text[240];
+    sprintf_s(text,sizeof(text),"Monster Pet Collection: Baby Aibatt. Small %u/50, normal %u/30, captain %u/20 OR giant %u/25.",
+        committed.smallCount,committed.normalCount,committed.captainCount,committed.giantCount);
+    AddText(text);
+    if(pending)AddText("New kills are awaiting a character save.");
+    if(committed.unlocked)
+    {
+        AddText(bonus?"Collection Baby Aibatt summoned: +1 STR/STA/DEX/INT.":
+            "Baby Aibatt entitlement unlocked. /collection summon to summon.");
+        AddText("Later collection stages are not yet enabled.");
+    }
+    else AddText("Complete either hunt route to unlock the character-bound Baby Aibatt.");
+}
+
+// Caller holds the user lock. A submitted claim keeps its row until
+// SQL resolves it, even when its visual deadline has elapsed.
+BOOL CUser::ExpireExpBoxIfDue()
+{
+    if(!m_expActiveBox.hasBox || m_expPendingClaim.active ||
+       ExpBoxExpiryV1::Active(m_expBoxDeadlineMs,ExpBoxExpiryV1::UtcNowMs()))return FALSE;
+    WriteLog("EXP_BOX_EXPIRED owner=%u event=%I64u",m_idPlayer,m_expActiveBox.event);
+    m_expActiveBox=ExpBoxJoin173::Empty(m_idPlayer,m_expActiveBox.stateRevision);
+    m_expBoxDeadlineMs=0;
+    m_expBoxChannelKey=0;
+    return TRUE;
+}
+
 void CUser::SendExpBoxMarker()
 {
     if(!GetWorld()) return;
     const BOOL active=m_expActiveBox.hasBox &&
+        ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey) &&
         ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expActiveBox.stateRevision);
     BEFORESENDSOLE(ar,PACKETTYPE_EXP_BOX_MARKER_V1,m_dpidUser);
     ar << m_idPlayer << active;
@@ -382,37 +510,167 @@ void CUser::SendExpBoxMarker()
 
 void CUser::SyncExpBoxObject()
 {
+    Lock(theLineFile);
+    ExpireExpBoxIfDue();
+    Unlock(theLineFile);
     SendExpBoxMarker();
     if(m_expBoxObject)
     {
-        if(m_expBoxObject->GetWorld() && m_expActiveBox.hasBox &&
+        if(!m_expBoxObject->IsDelete() && m_expBoxObject->GetWorld() && m_expBoxObject->GetWorld()==GetWorld() && m_expActiveBox.hasBox &&
+           ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey) &&
            m_expBoxObject->m_expBoxOwner==m_idPlayer &&
            m_expBoxObject->m_expBoxEvent==m_expActiveBox.event) return;
+        CancelExpBoxCollection();
         if(m_expBoxObject->GetWorld()) m_expBoxObject->Delete();
         m_expBoxObject=NULL;
     }
     if(!GetWorld() || !m_expActiveBox.hasBox ||
+       !ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey) ||
        !ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expActiveBox.stateRevision) ||
        GetWorld()->GetID()!=m_expActiveBox.world) return;
     CObj* raw=CreateObj(D3DDEVICE,OT_CTRL,CI_EXPBOX);
-    if(!raw) return;
+    if(!raw) { WriteLog("EXP_BOX_OBJECT_CREATE_FAILED");return; }
     CCommonCtrl* box=(CCommonCtrl*)raw;
     box->m_expBoxOwner=m_idPlayer; box->m_expBoxEvent=m_expActiveBox.event;
     box->SetPos(D3DXVECTOR3(m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z));
     GetWorld()->AddObj(box,TRUE);
-    if(box->GetWorld()==GetWorld()) m_expBoxObject=box;
-    else SAFE_DELETE(box);
+    if(box->GetWorld()==GetWorld())
+    {
+        m_expBoxObject=box;
+        WriteLog("EXP_BOX_OBJECT_QUEUED");
+    }
+    else
+    {
+        WriteLog("EXP_BOX_OBJECT_ADMISSION_FAILED");
+        SAFE_DELETE(box);
+    }
+}
+
+// The donor starts its collection on authoritative object arrival. Use the
+// existing V5 model-aware arrival radius (the ordinary control's zero range).
+BOOL CUser::CanCollectExpBox(CCommonCtrl* box)
+{
+    return box && box==m_expBoxObject && !box->IsDelete() &&
+        box->m_expBoxOwner==m_idPlayer && box->m_expBoxEvent==m_expActiveBox.event &&
+        m_expActiveBox.hasBox && ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey) &&
+        ExpBoxExpiryV1::Active(m_expBoxDeadlineMs,ExpBoxExpiryV1::UtcNowMs()) &&
+        GetWorld() && box->GetWorld()==GetWorld() &&
+        !IsDie() && !IsFly() && GetModel() && box->GetModel() && box->IsRangeObj(this,0.0f);
+}
+
+void CUser::SendExpBoxCollection(DWORD remaining)
+{
+    if(!m_expCollection.active || m_dpidCache==DPID_UNKNOWN || IsDelete()) return;
+    BEFORESENDSOLE(ar,PACKETTYPE_EXP_BOX_COLLECTION_V1,m_dpidUser);
+    ar << m_idPlayer << (OBJID)m_expCollection.object;
+    ar.Write(&m_expCollection.event,sizeof(m_expCollection.event));
+    ar << remaining;
+    SEND(ar,&g_DPSrvr,m_dpidCache);
+}
+
+void CUser::ClearExpBoxCollection()
+{
+    if(!m_expCollection.active) return;
+    SendExpBoxCollection(0);
+    m_expCollection.Reset();
+}
+
+void CUser::CancelExpBoxCollection(OBJID id,ULONGLONG event)
+{
+    Lock(theLineFile);
+    // A client cancellation is bound to the exact active box. Once the
+    // durable claim is submitted, it is too late to revoke the transaction.
+    if((id==0 && event==0) ||
+       (m_expCollection.Matches(id,event) && !m_expCollection.submitted))
+        ClearExpBoxCollection();
+    Unlock(theLineFile);
+}
+
+BOOL CUser::IsExpBoxCollecting(OBJID id)
+{
+    Lock(theLineFile);
+    const BOOL result=m_expCollection.active && m_expCollection.object==id;
+    Unlock(theLineFile);
+    return result;
+}
+
+BOOL CUser::BeginExpBoxCollection(CCommonCtrl* box)
+{
+    Lock(theLineFile);
+    if(g_dpDBClient.HasPkReservation179(m_idPlayer) || g_dpDBClient.HasPkClaim180(m_idPlayer))
+    {
+        Unlock(theLineFile);
+        AddText("Finish the pending PK item transaction before collecting the EXP Box.");
+        return FALSE;
+    }
+    if(!CanCollectExpBox(box) || !m_expStateReady || m_expStaleDiscard ||
+       m_expPendingClaim.active || m_expDeath.awaitingLoss || m_expDeath.resolved)
+    { Unlock(theLineFile); return FALSE; }
+    if(m_expCollection.Matches(box->GetId(),box->m_expBoxEvent))
+    { Unlock(theLineFile); return TRUE; }
+    if(!m_expCollection.Begin(box->GetId(),box->m_expBoxEvent,GetTickCount()))
+    { Unlock(theLineFile); return FALSE; }
+    // Publish unsaved EXP normally during the donor's ten-second cast.
+    // The eventual claim still requires the exact committed baseline.
+    if(!m_expAwaitingReceipt && !m_expAwaitingCommit && m_nExp1>=0 && (uint64_t)m_nExp1!=m_expBaseline)
+        m_dwTimeout4Save=1;
+    SendExpBoxCollection(ExpBoxCollectionV1::DURATION_MS);
+    WriteLog("EXP_BOX_COLLECTION_BEGIN owner=%u event=%I64u",m_idPlayer,m_expCollection.event);
+    Unlock(theLineFile);
+    return TRUE;
+}
+
+void CUser::TickExpBoxCollection(DWORD now)
+{
+    Lock(theLineFile);
+    if(ExpireExpBoxIfDue())
+    {
+        SyncExpBoxObject();
+        Unlock(theLineFile);return;
+    }
+    if(!m_expCollection.active || m_expCollection.submitted)
+    { Unlock(theLineFile); return; }
+    CCommonCtrl* box=m_expBoxObject;
+    if(!m_expStateReady || m_expStaleDiscard || !CanCollectExpBox(box) ||
+       !m_expCollection.Matches(box->GetId(),box->m_expBoxEvent) ||
+       m_expDeath.awaitingLoss || m_expDeath.resolved ||
+       g_dpDBClient.HasPkReservation179(m_idPlayer) || g_dpDBClient.HasPkClaim180(m_idPlayer) || !m_pActMover ||
+       !m_pActMover->IsState(OBJSTA_STAND) || m_pActMover->GetMoveState()==OBJSTA_BMOVE)
+    {
+        WriteLog("EXP_BOX_COLLECTION_CANCEL owner=%u event=%I64u",m_idPlayer,m_expCollection.event);
+        ClearExpBoxCollection(); Unlock(theLineFile); return;
+    }
+    if(!m_expAwaitingReceipt && !m_expAwaitingCommit && m_expCommittedRevision==m_expRevision &&
+       m_nExp1>=0 && (uint64_t)m_nExp1!=m_expBaseline)
+    {
+        // The regular save thread serializes the earned EXP first. Never
+        // project a claim against an uncommitted or different EXP value.
+        m_dwTimeout4Save=1;
+        Unlock(theLineFile); return;
+    }
+    if(!m_expCollection.Ready(now) || m_expAwaitingReceipt || m_expAwaitingCommit ||
+       m_expCommittedRevision!=m_expRevision || m_expPendingClaim.active)
+    { Unlock(theLineFile); return; }
+    if(TryClaimExpBox(box))
+    {
+        m_expCollection.submitted=true;
+        WriteLog("EXP_BOX_COLLECTION_SUBMITTED owner=%u event=%I64u",m_idPlayer,m_expCollection.event);
+        // SyncExpBoxObject clears the gauge only after the SQL claim result.
+    }
+    else
+    {
+        WriteLog("EXP_BOX_COLLECTION_CLAIM_REJECTED owner=%u event=%I64u",m_idPlayer,m_expCollection.event);
+        ClearExpBoxCollection();
+    }
+    Unlock(theLineFile);
 }
 
 BOOL CUser::TryClaimExpBox(CCommonCtrl* box)
 {
-    if(!box || box!=m_expBoxObject || box->IsDelete() ||
-       box->m_expBoxOwner!=m_idPlayer || box->m_expBoxEvent!=m_expActiveBox.event ||
-       !GetWorld() || box->GetWorld()!=GetWorld() || IsDie()) return FALSE;
-    const D3DXVECTOR3 distance=GetPos()-box->GetPos();
-    if(D3DXVec3LengthSq(&distance)>9.0f) return FALSE;
     Lock(theLineFile);
-    if(!m_expStateReady || m_expAwaitingReceipt || m_expPendingClaim.active ||
+    if(!CanCollectExpBox(box) || !m_expCollection.Matches(box->GetId(),box->m_expBoxEvent) ||
+       !m_expCollection.Ready(GetTickCount()) ||
+       !m_expStateReady || m_expAwaitingReceipt || m_expAwaitingCommit || m_expPendingClaim.active ||
        m_expCommittedRevision!=m_expRevision ||
        !ExpBoxJoin173::Valid(m_expActiveBox,m_idPlayer,m_expRevision) ||
        !m_expActiveBox.hasBox || m_expActiveBox.amount>0x7fffffffffffffffULL ||
@@ -421,15 +679,24 @@ BOOL CUser::TryClaimExpBox(CCommonCtrl* box)
        !ExpBoxClaim174::Begin(m_expActiveBox,m_expRevision,m_expSaveNonce,m_expPendingClaim))
     { Unlock(theLineFile); return FALSE; }
     const ULONGLONG before=m_expBaseline, after=before+m_expActiveBox.amount;
+    // A claim must not silently cross a level boundary: that would require the
+    // full AddExperience level-up side effects in the same durable save.
+    if(m_nLevel>=MAX_LEVEL || after >= (uint64_t)prj.m_aExpCharacter[m_nLevel+1].nExp1)
+    {
+        m_expPendingClaim=ExpBoxClaim174::Pending(); Unlock(theLineFile);
+        AddText(m_nLevel>=MAX_LEVEL ? "This EXP Box cannot be claimed at maximum level." :
+            "This EXP Box would cross a level boundary. Gain the next level before collecting it.");
+        return FALSE;
+    }
     ExpBox125::Tag tag=ExpBox125::Make(ExpBox125::CLAIM,m_idPlayer,m_expActiveBox.event,
         m_expRevision,m_expActiveBox.world,m_expActiveBox.layer,
-        m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z,m_expActiveBox.amount,before,after);
+        m_expActiveBox.x,m_expActiveBox.y,m_expActiveBox.z,m_expActiveBox.amount,
+        before,after,0,m_nLevel,m_nLevel,0,0);
     m_expClaimBefore=before; m_expClaimAfter=after;
     m_nExp1=(EXPINTEGER)after;
     g_dpDBClient.SavePlayer(this,GetWorld()->GetID(),GetPos(),FALSE,&tag);
     m_nExp1=(EXPINTEGER)before; // expose credit only after SQL commit and journal retirement
-    const BOOL queued=m_expAwaitingReceipt && m_expPendingRevision==tag.revision;
-    if(!queued) { m_expPendingClaim=ExpBoxClaim174::Pending(); m_expClaimBefore=m_expClaimAfter=0; }
+    const BOOL queued=m_expAwaitingReceipt && m_expPendingRevision==tag.revision;    if(!queued) { m_expPendingClaim=ExpBoxClaim174::Pending(); m_expClaimBefore=m_expClaimAfter=0; }
     Unlock(theLineFile);
     return queued;
 }
@@ -1244,7 +1511,18 @@ void CUser::AddPartyExpLevel( int Exp, int Level, int nPoint )
 	m_Snapshot.Unlock( theLineFile );
 }
 
-void CUser::AddSetPartyMode( int nMode, BOOL bOnOff, LONG nPoint )
+void CUser::AddPartySummonInvite(DWORD leader,DWORD party,ULONGLONG token)
+{
+    if(IsDelete() || !token)return;
+    m_Snapshot.Lock(theLineFile);
+    ++m_Snapshot.cb;
+    m_Snapshot.ar << GetId() << SNAPSHOTTYPE_PARTY_SUMMON_INVITE_V1;
+    m_Snapshot.ar << leader << party;
+    m_Snapshot.ar.Write(&token,sizeof(token));
+    m_Snapshot.Unlock(theLineFile);
+}
+
+void CUser::AddSetPartyMode( int nMode, BOOL bOnOff, LONG nPoint,DWORD duration )
 {
 	if( IsDelete() )	return;
 	m_Snapshot.Lock( theLineFile );
@@ -1252,7 +1530,7 @@ void CUser::AddSetPartyMode( int nMode, BOOL bOnOff, LONG nPoint )
 	m_Snapshot.ar << GetId();
 	m_Snapshot.ar << SNAPSHOTTYPE_SETPARTYMODE;
 	m_Snapshot.ar << nMode;
-	m_Snapshot.ar << bOnOff;
+	m_Snapshot.ar << bOnOff << duration;
 	if( bOnOff == TRUE )
 	{
 		m_Snapshot.ar << nPoint;
@@ -2428,6 +2706,11 @@ void CUser::UpdatePlayerEnemy( BYTE byType, OBJID objid )
 
 void CUser::ScheduleDestory( DWORD dwDestoryTime  )
 {
+    // Preserve the old endpoint only for DB save and claim results.
+    WorldSaveDetachedRouteV1::Route retired={m_expRetiredCache,m_expRetiredUser};
+    const WorldSaveDetachedRouteV1::Route current={m_dpidCache,m_dpidUser};
+    if(WorldSaveDetachedRouteV1::Remember(current,retired))
+    {m_expRetiredCache=retired.cache;m_expRetiredUser=retired.user;}
 	m_dpidCache		= DPID_UNKNOWN;		// �ٸ� �÷��̾�� �����Ǵ� ���� ������Ų��.
 	m_dpidUser		= DPID_UNKNOWN;
 
@@ -2466,20 +2749,18 @@ CUserMng::~CUserMng()
  
 BOOL CUserMng::AddCache( DPID dpidCache )
 {
-	UINT uIndex;
-
-//	CMclAutoLock Lock( m_AddRemoveLock );
-	m_AddRemoveLock.Enter( theLineFile );	// lock1
-
-	if( GetCache( dpidCache ) == INVALID_CACHE_SERVER ) {
-		uIndex	= (UINT)m_mapCache.GetCount();
-		m_mapCache.SetAt( dpidCache, uIndex );
-		m_AddRemoveLock.Leave( theLineFile );	// unlock1
-		return TRUE;
-	}
-
-	m_AddRemoveLock.Leave( theLineFile );	// unlock1
-	return FALSE;
+    CMclAutoLock lock(m_AddRemoveLock);
+    if(!dpidCache || dpidCache==DPID_UNKNOWN || GetCache(dpidCache)!=INVALID_CACHE_SERVER)return FALSE;
+    bool used[MAX_CACHE_SERVER]={};
+    for(CMyBucket<UINT>* b=m_mapCache.GetFirstActive();b;b=b->pNext)
+    {
+        if(b->m_value>=MAX_CACHE_SERVER)return FALSE;
+        used[b->m_value]=true;
+    }
+    for(UINT i=0;i<MAX_CACHE_SERVER;++i)
+        if(!used[i] && m_mapUser[i].GetCount()==0)
+        {m_mapCache.SetAt(dpidCache,i);return TRUE;}
+    return FALSE;
 }
 
 BOOL CUserMng::RemoveCache( DPID dpidCache )
@@ -2707,52 +2988,104 @@ void CUserMng::WaitForExpSaveAcceptance()
         }
         if(!pending) return;
         if(++polls%300==0)
-            WriteLog("World shutdown: waiting for %u logout save receipt(s)",(unsigned)pending);
+            WriteLog("World shutdown: waiting for %u logout save completion(s)",(unsigned)pending);
         Sleep(100);
     }
+}
+
+CUser* CUserMng::FindSaveResultUser(DPID cache,DPID route,DWORD owner,ULONGLONG session)
+{
+    if(!owner || owner==NULL_ID || !session)return NULL;
+    const auto matches=[&](CUser* user) {
+        if(!user || user->IsDelete())return false;
+        const WorldSaveDetachedRouteV1::Route current={user->m_dpidCache,user->m_dpidUser};
+        const WorldSaveDetachedRouteV1::Route retired={user->m_expRetiredCache,user->m_expRetiredUser};
+        const WorldSaveDetachedRouteV1::Route received={cache,route};
+        return WorldSaveDetachedRouteV1::Matches(user->m_idPlayer,user->m_expSaveNonce,
+            current,retired,owner,session,received);
+    };
+    CUser* active=GetUser(cache,route);
+    if(matches(active))return active;
+    std::map<DWORD,CUser*>::iterator pending=m_expPendingDeletes.find(owner);
+    if(pending!=m_expPendingDeletes.end() && matches(pending->second))
+        return pending->second;
+#ifdef __NPP_050308
+    CUser* departing=GetUserByPlayerID(owner);
+    if(matches(departing) && departing->m_dwDestroyTime)return departing;
+#endif
+    return NULL;
 }
 
 BOOL CUserMng::HandleExpSaveReceipt(DPID dpidCache,DPID dpidUser,DWORD owner,
     ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16])
 {
     CMclAutoLock managerLock(m_AddRemoveLock);
-    CUser* user=NULL;
-    std::map<DWORD,CUser*>::iterator pending=m_expPendingDeletes.find(owner);
-    if(pending!=m_expPendingDeletes.end()) user=pending->second;
-    else user=GetUser(dpidCache,dpidUser);
-    if(!user || user->m_idPlayer!=owner || user->m_dpidCache!=dpidCache ||
-       user->m_dpidUser!=dpidUser || user->m_expSaveNonce!=sessionId) return FALSE;
+    if(!sessionId)return FALSE;
+    CUser* user=FindSaveResultUser(dpidCache,dpidUser,owner,sessionId);
+    if(!user)return FALSE;
     user->Lock(theLineFile);
-    if(!user->m_expAwaitingReceipt || user->m_expPendingRevision!=revision ||
-       user->m_expPendingAfter!=expAfter || !saveId || memcmp(user->m_expSaveId,saveId,16))
-    { user->Unlock(theLineFile); return FALSE; }
-    if(!accepted)
+    if((!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit) ||
+       user->m_expPendingRevision!=revision || user->m_expPendingAfter!=expAfter ||
+       !saveId || memcmp(user->m_expSaveId,saveId,16))
+    {user->Unlock(theLineFile);return FALSE;}
+    if(accepted && user->m_expAwaitingReceipt)
     {
-        user->m_expRetryTick=GetTickCount()+1000;
-        user->Unlock(theLineFile);
-        return TRUE;
+        // Preserve the native durable-admission baseline for gameplay.
+        // Retain the exact packet and UUID; no new ordinary save or logout
+        // retirement until the matching terminal SQL result.
+        user->m_expAwaitingReceipt=FALSE;user->m_expAwaitingCommit=TRUE;
+        user->m_expRevision=revision+1;user->m_expBaseline=expAfter;
     }
-    user->m_expAwaitingReceipt=FALSE;
-    user->m_expPendingPacket.clear(); memset(user->m_expSaveId,0,sizeof(user->m_expSaveId));
-    user->m_expRevision=revision+1;
-    user->m_expBaseline=expAfter;
-    const BOOL dirty=user->m_expDirty;
-    const DWORD dirtyWorld=user->m_expDirtyWorld;
-    const D3DXVECTOR3 dirtyPos=user->m_expDirtyPos;
-    const BOOL dirtyLogout=user->m_expDirtyLogout;
-    user->m_expDirty=FALSE;
-    const BOOL removeAfter=!dirty && pending!=m_expPendingDeletes.end();
+    user->m_expRetryTick=GetTickCount()+(accepted?2000:1000);
     user->Unlock(theLineFile);
-    if(dirty)
-        g_dpDBClient.SavePlayer(user,dirtyWorld,dirtyPos,dirtyLogout);
-    else if(removeAfter)
-    {
-        m_expPendingDeletes.erase(pending);
-        CWorld* world=user->GetWorld();
-        if(world && !world->DoNotAdd(user)) user->Delete();
-        else SAFE_DELETE(user);
-    }
     return TRUE;
+}
+
+static bool CanRetireDelivery(CUser* user)
+{
+    return user->m_expStateReady&&!user->m_expStaleDiscard&&
+        SaveDeliveryV1::CanRetire(true,user->m_expPendingIsLogout!=FALSE,
+        user->m_expFinalAckPending!=FALSE,user->m_expAwaitingReceipt||user->m_expAwaitingCommit,
+        user->m_expDirty!=FALSE,user->m_expPendingClaim.active,
+        user->m_expDeath.awaitingLoss||user->m_expDeath.resolved,
+        g_dpDBClient.HasPkReservation179(user->m_idPlayer)||g_dpDBClient.HasPkClaim180(user->m_idPlayer),
+        user->m_expCommitIds.size(),user->m_expRevision,user->m_expCommittedRevision);
+}
+
+void CUserMng::TryRetireCommittedLogout(CUser* user,DPID cache,DPID route)
+{
+    if(!user)return;
+    CMclAutoLock managerLock(m_AddRemoveLock);
+    auto pending=m_expPendingDeletes.find(user->m_idPlayer);
+    if(pending==m_expPendingDeletes.end()||pending->second!=user)return;
+    user->Lock(theLineFile);
+    if(CanRetireDelivery(user))
+    {
+        user->m_expRetryTick=GetTickCount()+2000;
+        g_dpDBClient.SendSaveDeliveryRelease(cache,route,user->m_idPlayer,user->m_expSaveNonce,
+            user->m_expPendingRevision,user->m_expPendingAfter,user->m_expSaveId,1);
+    }
+    user->Unlock(theLineFile);
+}
+
+void CUserMng::ConfirmCommittedLogout(DPID cache,DPID route,DWORD owner,ULONGLONG session,
+    ULONGLONG revision,ULONGLONG after,const BYTE* saveId)
+{
+    CMclAutoLock managerLock(m_AddRemoveLock);
+    CUser* user=FindSaveResultUser(cache,route,owner,session);
+    auto pending=m_expPendingDeletes.find(owner);
+    if(!user||pending==m_expPendingDeletes.end()||pending->second!=user)return;
+    user->Lock(theLineFile);
+    if(!CanRetireDelivery(user)||user->m_expPendingRevision!=revision||user->m_expPendingAfter!=after||
+       !saveId||memcmp(user->m_expSaveId,saveId,16))
+    {user->Unlock(theLineFile);return;}
+    user->m_expFinalAckPending=FALSE;
+    user->m_expPendingPacket.clear();memset(user->m_expSaveId,0,16);
+    user->Unlock(theLineFile);
+    m_expPendingDeletes.erase(pending);
+    CWorld* world=user->GetWorld();
+    if(world && !world->DoNotAdd(user))user->Delete();
+    else SAFE_DELETE(user);
 }
 
 void CUserMng::DestroyPlayer( CUser* pUser )
@@ -2763,10 +3096,13 @@ void CUserMng::DestroyPlayer( CUser* pUser )
 		return;
 	}
 
-	{ CMclAutoLock pendingLock(m_AddRemoveLock); if(m_expPendingDeletes.count(pUser->m_idPlayer)) return; }
 	CWorld* pWorld = pUser->GetWorld();
+    { CMclAutoLock pendingLock(m_AddRemoveLock); if(pWorld && m_expPendingDeletes.count(pUser->m_idPlayer)) return; }
 	if( !pWorld ) 	
 	{
+        if(pUser->m_expJoinOwner && pUser->m_expSaveNonce)
+            g_dpDBClient.SendSaveDeliveryRelease(pUser->m_dpidCache,pUser->m_dpidUser,
+                pUser->m_expJoinOwner,pUser->m_expSaveNonce,0,0,NULL,0);
 		SAFE_DELETE( pUser );   // ??raiders
 		return;
 	}
@@ -2852,20 +3188,24 @@ for( i = 0 ; i < pChatting->GetChattingMember() ; ++i )
     {
         // SQL is authoritative after a stale commit. No death EXP, logout
         // snapshot, dirty save, or pending-delete receipt may originate here.
+        WriteLog("SAVE_DELIVERY_STALE_REJOIN_HELD owner=%u",pUser->m_idPlayer);
         WriteLog("DiscardStale172: player %u; old World snapshot retired without save",pUser->m_idPlayer);
         if(pWorld && !pWorld->DoNotAdd(pUser)) pUser->Delete();
         else SAFE_DELETE(pUser);
         return;
     }
-    g_dpDBClient.SavePlayer(pUser,dwWorldId,vPos,TRUE);
-    g_dpDBClient.SendLogConnect(pUser);
-    // The World object survives until DatabaseServer confirms durable journal acceptance.
+    // Register before the save can produce a receipt.
     {
         CMclAutoLock pendingLock(m_AddRemoveLock);
+        if(m_expPendingDeletes.count(pUser->m_idPlayer))return;
         m_expPendingDeletes[pUser->m_idPlayer]=pUser;
+        pUser->m_expLogoutPending=TRUE;
+        pUser->CancelExpBoxCollection();
+        g_dpDBClient.SavePlayer(pUser,dwWorldId,vPos,TRUE);
+        g_dpDBClient.SendLogConnect(pUser);
+        if(!pUser->m_expStateReady)
+            WriteLog("DestroyPlayer: no EXP revision for player %u; deletion deferred",pUser->m_idPlayer);
     }
-    if(!pUser->m_expStateReady)
-        WriteLog("DestroyPlayer: no EXP revision for player %u; deletion deferred",pUser->m_idPlayer);
     return;
 }
 
@@ -3170,6 +3510,15 @@ void CUserMng::AddUseSkill( CMover* pMover, WORD wType, WORD wIdx, OBJID objid, 
 	NEXT_VISIBILITYRANGE( pMover )
 }
 
+void CUserMng::AddElementChangedV1(CMover* pMover,int part,DWORD item,int option)
+{
+    CAr ar;ar<<GETID(pMover)<<SNAPSHOTTYPE_ELEMENT_CHANGE_V1<<part<<item<<option;
+    GETBLOCK(ar,lpBuf,nBufSize);
+    FOR_VISIBILITYRANGE(pMover)
+        if(USERPTR->IsOrigin())USERPTR->AddBlock(lpBuf,nBufSize);
+    NEXT_VISIBILITYRANGE(pMover)
+}
+
 void CUserMng::AddDoEquip( CMover* pMover, int nPart, BYTE nId, DWORD dwItemId, int nOption, BYTE fEquip )
 {
 	CAr ar;
@@ -3288,6 +3637,9 @@ void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
 
 void CUserMng::AddSetPos( CCtrl* pCtrl, D3DXVECTOR3 & vPos )
 {
+	// Server-authorized position (summon, teleport, Blink, revival, corrections): new anti-cheat baseline.
+	if( pCtrl && pCtrl->GetType() == OT_MOVER && ( (CMover*)pCtrl )->IsPlayer() )
+		AntiCheat_OnServerMove( (CUser*)pCtrl, vPos );
 	CAr ar;
 
 	ar << GETID( pCtrl ) << SNAPSHOTTYPE_SETPOS;

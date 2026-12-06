@@ -118,24 +118,18 @@ SELECT CONVERT(int,c.m_idPlayer),c.m_nExp1,0
 COMMIT TRANSACTION;
 GO
 
--- Call both procedures inside one ordered ODBC PLAYER_SAVE_JOB transaction,
--- with CHARACTER_STR U1 between them.
+-- Disposable restored database only. Call both procedures inside one ordered
+-- ODBC PLAYER_SAVE_JOB transaction, with CHARACTER_STR U1 between them.
 CREATE OR ALTER PROCEDURE dbo.EXP_BOX_SAVE_GUARD_V1
- @owner int, @expected_revision bigint, @exp_before bigint, @exp_after bigint
+ @owner int, @expected_revision bigint, @exp_before bigint
 AS
 BEGIN
  SET NOCOUNT ON;
- IF @owner<=0 OR @expected_revision<0 OR @exp_before<0 OR @exp_after<0
- BEGIN SELECT 3 AS SaveFenceOutcome; RETURN; END;
- DECLARE @revision bigint,@stored_exp bigint,@character_exp bigint;
- SELECT @revision=revision,@stored_exp=exp_value FROM dbo.EXP_BOX_STATE_V1 WITH (UPDLOCK,HOLDLOCK)
-  WHERE owner_player_id=@owner;
- SELECT @character_exp=m_nExp1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
-  WHERE m_idPlayer=@owner;
- IF @revision=@expected_revision AND @stored_exp=@exp_before AND @character_exp=@exp_before
+ IF EXISTS(SELECT 1 FROM dbo.EXP_BOX_STATE_V1 WITH (UPDLOCK,HOLDLOCK)
+    WHERE owner_player_id=@owner AND revision=@expected_revision AND exp_value=@exp_before)
+    AND EXISTS(SELECT 1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
+    WHERE m_idPlayer=@owner AND m_nExp1=@exp_before)
   SELECT 1 AS SaveFenceOutcome;
- ELSE IF @revision=@expected_revision+1 AND @stored_exp=@exp_after AND @character_exp=@exp_after
-  SELECT 2 AS SaveFenceOutcome;
  ELSE SELECT 3 AS SaveFenceOutcome;
 END;
 GO
@@ -154,18 +148,21 @@ BEGIN
 END;
 
 GO
--- B175 procedure matches U1-before-claim ordering. Call within the ordered
--- ODBC save transaction; do not call from WorldServer.
+-- Disposable restored DB only. This B175 procedure matches U1-before-claim ordering,
+-- not installed into the live database. Call within the ordered ODBC save
+-- transaction; do not wrap in another transaction or call from WorldServer.
 CREATE OR ALTER PROCEDURE dbo.EXP_BOX_APPLY_V2
  @owner int, @event bigint, @kind tinyint, @expected_revision bigint,
  @exp_before bigint, @exp_after bigint, @amount bigint,
- @world int, @layer int, @x real, @y real, @z real
+ @world int, @layer int, @x real, @y real, @z real,
+ @level_before int=0, @level_after int=0, @boundary bigint=0, @loss bigint=0
 AS
 BEGIN
  SET NOCOUNT ON;
  DECLARE @outcome int=3, @revision bigint, @stored_exp bigint, @applied tinyint;
  IF @owner<=0 OR @event<=0 OR @expected_revision<0 OR @amount<0 OR
-    @kind NOT IN (1,2) OR @exp_before<0 OR @exp_after<0
+    @kind NOT IN (1,2) OR @exp_before<0 OR @exp_after<0 OR @boundary<0 OR @loss<0 OR
+    @level_before<0 OR @level_after<0
  BEGIN SELECT 3 AS ExpBoxOutcome; RETURN; END;
  SELECT @applied=outcome FROM dbo.EXP_BOX_APPLIED_V1 WITH (UPDLOCK,HOLDLOCK)
   WHERE owner_player_id=@owner AND event_id=@event AND operation=@kind;
@@ -178,9 +175,14 @@ BEGIN
  BEGIN
   -- CHARACTER_STR U1 ran earlier in this same ODBC transaction. Its EXP must
   -- match the tagged after-value; rollback on duplicate/stale undoes that U1.
-  IF @exp_after>@exp_before OR @amount<>((@exp_before-@exp_after)*3)/10 OR
+  IF ((@level_before=@level_after AND (@boundary<>0 OR @exp_after>@exp_before OR @loss<>@exp_before-@exp_after)) OR
+      (@level_before=@level_after+1 AND (@boundary<=0 OR @exp_before>=@boundary OR @exp_after>=@boundary OR
+        @loss<>@exp_before+@boundary-@exp_after)) OR
+      (@level_before<>@level_after AND @level_before<>@level_after+1)) OR
+     @amount<>((@loss/10)*3+((@loss%10)*3)/10) OR
      NOT EXISTS(SELECT 1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
-                WHERE m_idPlayer=@owner AND m_nExp1=@exp_after)
+                WHERE m_idPlayer=@owner AND m_nExp1=@exp_after AND
+                 (@level_after=0 OR m_nLevel=@level_after))
   BEGIN SELECT 3 AS ExpBoxOutcome; RETURN; END;
   UPDATE dbo.EXP_BOX_STATE_V1 SET exp_value=@exp_after,revision=revision+1
    WHERE owner_player_id=@owner;
@@ -193,7 +195,11 @@ BEGIN
  BEGIN
   -- Claim is a standalone FIFO job. Exact owner/event/location and one-claim
   -- condition are server-owned; both EXP stores change in this transaction.
-  IF @exp_after<>@exp_before+@amount OR @amount<=0 OR
+  IF @amount<=0 OR @loss<>0 OR
+     ((@level_before=@level_after AND (@boundary<>0 OR @exp_after<>@exp_before+@amount)) OR
+      (@level_after=@level_before+1 AND (@boundary<=0 OR @exp_before>=@boundary OR
+        @exp_after<>@exp_before+@amount-@boundary)) OR
+      (@level_before<>@level_after AND @level_after<>@level_before+1)) OR
      NOT EXISTS(SELECT 1 FROM dbo.EXP_BOX_EVENT_V1 WITH (UPDLOCK,HOLDLOCK)
        WHERE owner_player_id=@owner AND event_id=@event AND world_id=@world
          AND layer_id=@layer AND pos_x=@x AND pos_y=@y AND pos_z=@z
@@ -205,7 +211,8 @@ BEGIN
   -- CHARACTER_STR U1 has already written the projected claim snapshot in
   -- this same transaction. The earlier save guard verified the before value.
   IF NOT EXISTS(SELECT 1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
-    WHERE m_idPlayer=@owner AND m_nExp1=@exp_after)
+    WHERE m_idPlayer=@owner AND m_nExp1=@exp_after AND
+     (@level_after=0 OR m_nLevel=@level_after))
   BEGIN SELECT 3 AS ExpBoxOutcome; RETURN; END;
   UPDATE dbo.EXP_BOX_STATE_V1 SET exp_value=@exp_after,revision=revision+1
    WHERE owner_player_id=@owner;
@@ -711,8 +718,6 @@ IF @iGu = 'S8' -- The data whole bringing,
 								B.m_Bank,
 								B.m_BankPw,
 								B.m_apIndex_Bank,
-								B.m_dwObjIndex_Bank,
-								B.m_dwGoldBank,
 
 								BE.m_extBank,
 								BE.m_BankPiercing,
@@ -789,7 +794,6 @@ IF @iGu = 'S8' -- The data whole bringing,
 								C.m_nDeathExp,
 								C.m_nDeathLevel,
 								C.m_aJobSkill,
-								C.m_aLicenseSkill,
 								C.m_aJobLv,
 								C.m_lpQuestCntArray,
 								C.m_dwIndex,

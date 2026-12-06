@@ -422,11 +422,11 @@ void CDPCoreClient::SendPartyLevel( CUser* pUser, DWORD dwLevel, DWORD dwPoint )
 }
 
 
-void CDPCoreClient::SendAddPartyExp( u_long uPartyId, int nMonLv )
+void CDPCoreClient::SendAddPartyExp( u_long uPartyId, int nMonLv,DWORD flags )
 {
 	//극단에 속해있으면 포인트를 올려줌( core에서는 포인터만 가지고 있고 월드에서는 포인터를 이용하여~ 극단레벨을 구함)
 	BEFORESENDDUAL( ar, PACKETTYPE_ADDPARTYEXP, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << uPartyId << nMonLv;
+	ar << uPartyId << nMonLv << flags;
 	PASS( ar );
 }
 
@@ -1782,13 +1782,13 @@ void CDPCoreClient::SendPartyChat( CUser* pUser, const CHAR* lpString )
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
-void CDPCoreClient::SendUserPartySkill( u_long uidPlayer, int nMode, DWORD dwSkillTime, int nRemovePoint )
+void CDPCoreClient::SendUserPartySkill( u_long uidPlayer, int nMode, DWORD dwSkillTime, int nRemovePoint,BOOL stack )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_PARTYSKILLUSE, DPID_UNKNOWN, DPID_UNKNOWN );
 	ar << uidPlayer;
 	ar << nMode;
 	ar << dwSkillTime;
-	ar << nRemovePoint;
+	ar << nRemovePoint << stack;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -1944,6 +1944,12 @@ void CDPCoreClient::SendSystem( const CHAR* lpString )
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
+void CDPCoreClient::SendWeatherOverrideV1(int action)
+{
+    BEFORESENDDUAL(ar,PACKETTYPE_WEATHER_OVERRIDE_V1,DPID_UNKNOWN,DPID_UNKNOWN);
+    ar << action;
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
 void CDPCoreClient::SendFallSnow( )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_FALLSNOW, DPID_UNKNOWN, DPID_UNKNOWN );
@@ -2408,10 +2414,12 @@ void CDPCoreClient::OnSetPartyMode( CAr & ar, DPID, DPID, OBJID )
 	u_long uPartyId;
 	int nMode;
 	BOOL bOnOfff;
-	LONG nPoint;
-	ar >> uPartyId >> nMode >> bOnOfff;
+	LONG nPoint=0;
+    DWORD duration=0;
+	ar >> uPartyId >> nMode >> bOnOfff >> duration;
 	if( bOnOfff == TRUE )
 		ar >> nPoint;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||nMode<0||nMode>=MAX_PARTYMODE||duration>0x7fffffffu||(bOnOfff!=TRUE&&bOnOfff!=FALSE)||(bOnOfff?(duration==0):(duration!=0)))return;
 
 //	CMclAutoLock	Lock( prj.m_AddRemoveLock );
 //	CMclAutoLock	Lock2( g_PartyMng.m_AddRemoveLock );
@@ -2423,14 +2431,14 @@ void CDPCoreClient::OnSetPartyMode( CAr & ar, DPID, DPID, OBJID )
 	{
 		if( bOnOfff == TRUE )
 			pParty->m_nPoint = nPoint;
-		pParty->m_nModeTime[nMode] = bOnOfff;
+		pParty->m_nModeTime[nMode] = bOnOfff?(int)duration:0;
 		
 		int i = 0;
 for( i = 0 ; i < pParty->m_nSizeofMember ; i++ )
 		{
 			CUser* pUser = g_UserMng.GetUserByPlayerID( pParty->m_aMember[i].m_uPlayerId );
 			if( IsValidObj( (CObj*)pUser ) )
-				pUser->AddSetPartyMode( nMode, bOnOfff, pParty->m_nPoint );
+				pUser->AddSetPartyMode( nMode, bOnOfff, pParty->m_nPoint,duration );
 		}
 	}
 
@@ -2823,17 +2831,15 @@ void CDPCoreClient::OnEnvironmentRain( CAr & ar, DPID, DPID, OBJID )
 	g_UserMng.AddBlock( lpBlock, uBlockSize );
 }
 
-void CDPCoreClient::OnEnvironmentAll( CAr & ar, DPID, DPID, OBJID )
+void CDPCoreClient::OnEnvironmentAll(CAr& ar,DPID,DPID,OBJID)
 {
-	ar >> g_Environment.m_bRain;
-	ar >> g_Environment.m_bSnow;
-	
-	CAr arBlock;
-	arBlock << NULL_ID << SNAPSHOTTYPE_ENVIRONMENTALL;
-	arBlock << g_Environment.m_bRain;
-	arBlock << g_Environment.m_bSnow;
-	GETBLOCK( arBlock, lpBlock, uBlockSize );
-	g_UserMng.AddBlock( lpBlock, uBlockSize );
+    g_Environment.Serialize(ar);
+    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    CAr arBlock;
+    arBlock << NULL_ID << SNAPSHOTTYPE_ENVIRONMENTALL;
+    g_Environment.Serialize(arBlock);
+    GETBLOCK(arBlock,lpBlock,uBlockSize);
+    g_UserMng.AddBlock(lpBlock,uBlockSize);
 }
 
 void CDPCoreClient::OnPartyChat( CAr & ar , DPID, DPID, OBJID )
@@ -3802,55 +3808,23 @@ void CDPCoreClient::OnChangeGuildJobLevel( CAr & ar, DPID, DPID, OBJID )
 
 void CDPCoreClient::OnGuildSetName( CAr & ar, DPID, DPID, OBJID )
 {
-	u_long idGuild;
-	char lpszGuild[MAX_G_NAME];
-	
-	ar >> idGuild;
-	ar.ReadString( lpszGuild );
+    u_long idGuild=0;char name[MAX_G_NAME]={};
+    ar>>idGuild;ar.ReadString(name,sizeof(name));
 #ifdef __J0524
-	u_long idPlayer;
-	BYTE nId, nError;
-	ar >> idPlayer >> nId >> nError;
-#endif	// __J0524
-
-	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
-	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
-	
-	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );
-	if( pGuild )
-	{
+    u_long idPlayer=0;BYTE nId=0xff,nError=0;
+    ar>>idPlayer>>nId>>nError;
+#endif
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idGuild)return;
 #ifdef __J0524
-		if( nError == 0 )	// no error
-			g_GuildMng.SetName( pGuild, lpszGuild );
-		CUser* pUser	= g_UserMng.GetUserByPlayerID( idPlayer );
-		if( IsValidObj( (CObj*)pUser ) )
-		{
-			CItemElem* pItemElem	= (CItemElem*)pUser->GetItemId( ITYPE_ITEM, nId );
-			if( pItemElem )
-				pItemElem->m_bOnQuerying	= FALSE;
-			switch( nError )
-			{
-				case 1:
-					// error message
-					break;
-				case 2:
-					// error message
-					break;
-				case 3:
-					// error message
-					break;
-				case 0:
-						if( pItemElem )
-							pUser->UpdateItem( ITYPE_ITEM, nId, UI_NUM, pItemElem->m_nItemNum - 1 );
-						break;
-			}
-		}
-#else	// __J0524
-		g_GuildMng.SetName( pGuild, lpszGuild );
-#endif	// __J0524
-	}
-	g_GuildMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
-	prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1	
+    // A matched candidate accepts only non-item legacy administrative
+    // broadcasts. The future durable scroll receipt has its own protocol.
+    if(nId!=0xff||nError!=0)return;
+#endif
+    CMclAutoLock project(prj.m_AddRemoveLock);
+    CMclAutoLock guilds(g_GuildMng.m_AddRemoveLock);
+    CGuild* guild=g_GuildMng.GetGuild(idGuild);
+    if(guild&&strcmp(guild->m_szGuild,name)!=0)
+        g_GuildMng.SetName(guild,name);
 }
 
 void CDPCoreClient::OnGuildMsgControl( CAr & ar, DPID, DPID, OBJID )
@@ -4397,22 +4371,23 @@ void CDPCoreClient::OnCWWantedReward( CAr & ar, DPID, DPID, DPID )
 }
 
 // 코어서버에 현상금을 누적 요청
-void CDPCoreClient::SendWCWantedGold( LPCTSTR szPlayer, u_long idPlayer, int nGold, LPCTSTR szMsg )
+void CDPCoreClient::SendWCWantedGold( LPCTSTR szPlayer, u_long idPlayer, int nGold, LPCTSTR szMsg, LPCTSTR szPoster )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_WC_WANTED_GOLD, DPID_UNKNOWN, DPID_UNKNOWN );
 	ar.WriteString( szPlayer );
 	ar << idPlayer << nGold;
 	ar.WriteString( szMsg );
+    ar.WriteString(szPoster);
 
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
 // 코어서버에 (현상금얻기 & 현상금 clear) 요청  
-void CDPCoreClient::SendWCWantedReward( u_long idPlayer, u_long idAttacker, LPCTSTR szFormat, DWORD dwWorldID, const D3DXVECTOR3& vPos )
+void CDPCoreClient::SendWCWantedReward( u_long idPlayer, u_long idAttacker, LPCTSTR szAttacker, DWORD dwWorldID, const D3DXVECTOR3& vPos )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_WC_WANTED_REWARD, DPID_UNKNOWN, DPID_UNKNOWN );
 	ar << idPlayer << idAttacker << dwWorldID << vPos;
-	ar.WriteString( szFormat );
+	ar.WriteString( szAttacker );
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -4494,14 +4469,13 @@ void CDPCoreClient::OnSetPlayerName( CAr& ar, DPID, DPID, OBJID )
 #endif	// __J0519
 
 #ifdef __J0524
-void CDPCoreClient::SendQuerySetGuildName( u_long idPlayer, u_long idGuild, const char* lpszPlayer, BYTE nId )
+void CDPCoreClient::SendQuerySetGuildName( u_long idPlayer, u_long, const char*, BYTE )
 {
-	BEFORESENDDUAL( ar, PACKETTYPE_QUERYSETGUILDNAME, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << idPlayer << idGuild;
-	ar.WriteString( lpszPlayer );
-	ar << nId;
-	SEND( ar, this, DPID_SERVERPLAYER );
+    CUser* actor=(CUser*)prj.GetUserByID(idPlayer);
+    if(IsValidObj(actor)&&actor->m_dwAuthorization>=AUTH_GAMEMASTER)
+        actor->AddText("Guild rename is excluded from this test build. No item was consumed.");
 }
+
 #endif	// __J0524
 
 #ifdef __J0601

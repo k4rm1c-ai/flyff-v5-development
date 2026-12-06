@@ -94,7 +94,8 @@ struct O3D_ELEMENT
 	int		m_nEffect;						// 각 파츠의 외부지정 이펙트 설정.
 };
 
-#define		MAX_ELEMENT		16
+// Fashion meshes occupy part slots 26-30; model elements use those indices.
+#define		MAX_ELEMENT		31
 
 // 애니메이션 개체. 게임내 오브젝트의 최소단위.
 // 모션이 여기에 포함되어 있기때문에 바이페드든 일반이든 애니메이션을 시킨다면
@@ -129,7 +130,12 @@ public:
 	D3DXMATRIX	*m_mUpdateBone;		// 뼈대의 애니메이션 계산후 변환된 매트릭스 - 뼈대 갯수만큼 생성됨 - 뼈대가 없는 오브젝트는 이것을 사용하지 않음.
 	CPartsEffect	*m_pPartsEffect;		// 파츠에 붙는 이펙트.
 	CPartsEffect	*m_pPartsEffect2;		// 왼손 무기에 붙는 이펙트.
-	D3DXVECTOR3	m_vForce1, m_vForce2;
+#ifdef __CLIENT
+    CSfxModel* m_setAuraV1[14];
+    void ClearSetAuraV1();
+    void RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,bool enabled);
+#endif
+    D3DXVECTOR3 m_vForce1,m_vForce2;
 
 //	BOOL		m_bLocal;			// 로컬 애니메이션 모드
 //	D3DXVECTOR3	m_vLastKeyPos;		// 마지막으로 계산됐던 키포지션값

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "StatPortV15.h"
 #include "DefineObj.h"
 #include "defineSkill.h"
 #include "ActionMover.h"
@@ -149,7 +150,13 @@ int CAttackArbiter::OnDamageMsgW()
 			if( n > 0 )
 			{
 				ProcessAbnormal( n, &info );				// 스턴, 암흑, 독, 반사 상태처리 
-				StealHP( n );								// 흡혈 
+				StealHP( n );
+                if(info.GetAtkType()==ATK_GENERIC && !info.IsRangeAttack() && m_pAttacker->IsPlayer() && m_pAttacker->IsLive()){
+                    const int available=max(0,m_pDefender->GetHitPoint()-nDamage);
+                    const int amount=StatPortV15::PercentOf(min(n,available),m_pAttacker->GetParam(DST_MELEE_STEALHP,0));
+                    const int credit=StatPortV15::Credit(m_pAttacker->GetHitPoint(),m_pAttacker->GetMaxHitPoint(),amount);
+                    if(credit>0)m_pAttacker->SetDestParam(DST_HP,credit,0);
+                }								// 흡혈 
 				nDamage += n;
 			}
 		}
@@ -246,7 +253,12 @@ int CAttackArbiter::CalcATK( ATTACK_INFO* pInfo )
 	if( nCount > 0 )															// 지속데미지는 계산된 ATK 10%
 		nATK *= 0.1f;
 
-	return nATK;
+	if(pInfo->GetAtkType()!=ATK_FORCE){
+        nATK=StatPortV15::Add(nATK,m_pAttacker->GetParam(DST_ATKPOWER,0));
+        if(pInfo->GetAtkType()==ATK_MAGICSKILL)
+            nATK=StatPortV15::Reduce(nATK,m_pDefender->GetParam(DST_RESIST_MAGIC_RATE,0));
+    }
+    return nATK;
 }
 
 
@@ -260,7 +272,42 @@ int CAttackArbiter::CalcDamage( ATTACK_INFO* pInfo )
 
 	int nDamage = m_pDefender->PostCalcDamage( nATK, pInfo );					// 공격계산 후처리 
 	nDamage += PostAsalraalaikum( pInfo->GetSkill() );
-	if( nDamage < 0 )
+	// V15 donor's separate attacker/target/status/element factors, retaining V5 combat rules.
+    const ATK_TYPE attackType=pInfo->GetAtkType();
+    if(attackType!=ATK_FORCE && nDamage>0){
+        const bool player=m_pAttacker->IsPlayer()!=FALSE;
+        const bool target=m_pDefender->IsPlayer()!=FALSE;
+        const bool magic=attackType==ATK_MAGICSKILL||attackType==ATK_MAGIC;
+        long long percent=0;
+        if(target){
+            const int dst=player?(magic?DST_TAKE_PVP_DMG_MAGIC_RATE:DST_TAKE_PVP_DMG_PHYSICAL_RATE):
+                (magic?DST_TAKE_PVE_DMG_MAGIC_RATE:DST_TAKE_PVE_DMG_PHYSICAL_RATE);
+            percent+=m_pDefender->GetParam(dst,0);
+        }
+        if(player&&!target&&m_pDefender->GetProp()){
+            switch(m_pDefender->GetProp()->eElementType){
+            case SAI79::FIRE:percent+=m_pAttacker->GetParam(DST_GIVE_PVE_DMG_ELEMENT_FIRE_RATE,0);break;
+            case SAI79::WATER:percent+=m_pAttacker->GetParam(DST_GIVE_PVE_DMG_ELEMENT_WATER_RATE,0);break;
+            case SAI79::ELECTRICITY:percent+=m_pAttacker->GetParam(DST_GIVE_PVE_DMG_ELEMENT_ELECT_RATE,0);break;
+            case SAI79::WIND:percent+=m_pAttacker->GetParam(DST_GIVE_PVE_DMG_ELEMENT_WIND_RATE,0);break;
+            case SAI79::EARTH:percent+=m_pAttacker->GetParam(DST_GIVE_PVE_DMG_ELEMENT_EARTH_RATE,0);break;
+            }
+        }
+        const DWORD states=m_pDefender->GetAdjParam(DST_CHRSTATE);
+        static const struct {DWORD state;int dst;} bonuses[]={
+            {CHS_STUN,DST_GIVE_DMG_RATE_ENEMY_STUN},{CHS_DARK,DST_GIVE_DMG_RATE_ENEMY_DARK},
+            {CHS_POISON,DST_GIVE_DMG_RATE_ENEMY_POISON},{CHS_SLOW,DST_GIVE_DMG_RATE_ENEMY_SLOW},
+            {CHS_BLEEDING,DST_GIVE_DMG_RATE_ENEMY_BLEEDING},{CHS_SILENT,DST_GIVE_DMG_RATE_ENEMY_SILENT},
+            {CHS_LOOT,DST_GIVE_DMG_RATE_ENEMY_LOOT}};
+        for(unsigned i=0;i<sizeof(bonuses)/sizeof(bonuses[0]);++i)
+            if(states&bonuses[i].state)percent+=m_pAttacker->GetParam(bonuses[i].dst,0);
+        nDamage=StatPortV15::Scale(nDamage,StatPortV15::ClampInt(percent));
+        if(player&&target)nDamage=StatPortV15::Reduce(nDamage,m_pDefender->GetParam(DST_PVP_DMG_RATE,0));
+        // The donor's boss-resistance branch was unreachable; apply it to a player receiving boss damage.
+        if(!player&&target&&m_pAttacker->GetProp()&&m_pAttacker->GetProp()->dwClass==RANK_SUPER)
+            nDamage=StatPortV15::Reduce(nDamage,m_pDefender->GetParam(DST_MONSTER_RESIST_BOSS,0));
+    }
+    if( nDamage < 0 )
 		nDamage = 0;
 
 	m_dwAtkFlags = pInfo->dwAtkFlags;
@@ -633,6 +680,7 @@ void CAttackArbiter::OnDamaged( int nDamage )
 // 공격당하고 죽는 경우 처리 
 void CAttackArbiter::OnDied()
 {
+    const BOOL deathRecordPrepared=m_pDefender->PrepareDeathRecordV1();
 	m_pDefender->SubPVP( m_pAttacker );					// m_pDefender가 죽고난 후 슬로터관련 처리.
 
 	OnDiedSchoolEvent();
@@ -659,7 +707,26 @@ void CAttackArbiter::OnDied()
 #ifdef __X0909
 	m_pAttacker->m_nAtkCnt = 0;							// 타겟을 죽였으면 공격자의 어택카운트 클리어
 #endif	// __X0909
-	m_pDefender->DoDie( m_pAttacker, m_dwMsg );			// m_pDefender야 죽어라. 
+    const BOOL collectionKill=m_pDefender->IsNPC() &&
+        m_pDefender->m_collectionNaturalRegion && !m_pDefender->IsDie() &&
+        IsValidObj(m_pAttacker) && m_pAttacker->IsPlayer() &&
+        m_pAttacker->GetWorld()==m_pDefender->GetWorld();
+    const int died=m_pDefender->DoDie( m_pAttacker, m_dwMsg, deathRecordPrepared );
+    // Once per confirmed monster death, never for a player death or duplicate callback.
+    if(died&&m_pDefender->IsNPC()&&IsValidObj(m_pAttacker)&&m_pAttacker->IsPlayer()&&m_pAttacker->IsLive()){
+        CMover* p=m_pAttacker;
+        int amount=StatPortV15::Recovery(p->GetParam(DST_KILL_HP,0),p->GetMaxOriginHitPoint(),p->GetParam(DST_KILL_HP_RATE,0));
+        int credit=StatPortV15::Credit(p->GetHitPoint(),p->GetMaxHitPoint(),amount);
+        if(credit>0)p->SetDestParam(DST_HP,credit,0);
+        amount=StatPortV15::Recovery(p->GetParam(DST_KILL_MP,0),p->GetMaxOriginManaPoint(),p->GetParam(DST_KILL_MP_RATE,0));
+        credit=StatPortV15::Credit(p->GetManaPoint(),p->GetMaxManaPoint(),amount);
+        if(credit>0)p->SetDestParam(DST_MP,credit,0);
+        amount=StatPortV15::Recovery(p->GetParam(DST_KILL_FP,0),p->GetMaxOriginFatiguePoint(),p->GetParam(DST_KILL_FP_RATE,0));
+        credit=StatPortV15::Credit(p->GetFatiguePoint(),p->GetMaxFatiguePoint(),amount);
+        if(credit>0)p->SetDestParam(DST_FP,credit,0);
+    }
+    if(died && collectionKill)
+        ((CUser*)m_pAttacker)->RecordCollectionKill(m_pDefender);
 
 	m_pAttacker->ClearDestObj();						// 목표를 죽였으면 이동목표도 클리어.
 }

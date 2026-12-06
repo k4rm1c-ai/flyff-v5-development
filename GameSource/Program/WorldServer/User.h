@@ -17,6 +17,8 @@ struct SaveCommitId179 { BYTE bytes[16]; };
 #include "ExpBoxJoin173.h"
 #include "ExpBoxClaim174.h"
 #include "ExpBoxDeath170.h"
+#include "ExpBoxCollectionV1.h"
+#include "MonsterCollectionSummonV1.h"
 class CCommonCtrl;
 #ifdef __NEWGUILD
 #include "guild.h"
@@ -51,6 +53,7 @@ public:
 	OBJID m_upgradeNpcId;
 	BYTE m_upgradeNpcMode;
 	DWORD m_upgradeNpcOpenedAt;
+    DWORD m_lastNpcUpgradeRequest;
 	DWORD			m_dwAuthKey;
     __int64 m_commandSession;
     DWORD m_commandRevision;
@@ -71,6 +74,17 @@ public:
     void NotifyGMCommandResult(BYTE kind,BYTE status,u_long subjectId);
     // Server-owned, short-lived authorizations; never serialized from the client.
     OBJID m_idLooterPet;
+    MonsterCollectionV1::State m_collectionProgress,m_collectionCommitted;
+    std::map<ULONGLONG,MonsterCollectionV1::State> m_collectionCommitStates;
+    void RecordCollectionKill(CMover* victim);
+    MonsterCollectionV1::PetStatusV1 m_collectionPublished;
+    DWORD m_collectionSummonTick;
+    void PublishCollectionStatus(BOOL force=FALSE);
+    void ShowCollectionStatus();
+    // Transient invitation, bound to the current leader and this login.
+    ULONGLONG m_partySummonToken, m_partySummonLeaderNonce, m_partySummonActiveToken;
+    DWORD m_partySummonTick, m_partySummonActiveTick, m_partySummonLeader;
+    DWORD m_partySummonParty, m_partySummonWorld;
     OBJID m_idPendingTradeFrom;
     DWORD m_dwPendingTradeTick;
     DWORD m_dwLastMessengerSearchTick;
@@ -112,15 +126,29 @@ public:
     BOOL m_expStateReady;
     BOOL m_expStaleDiscard; // B172: discard old World state without a save
     ULONGLONG m_expSaveNonce; // per-CUser CSPRNG nonce, echoed by DB
+    DPID m_expRetiredCache,m_expRetiredUser; // DB results only, never gameplay routing
+    DWORD m_expJoinOwner; // expected owner of authenticated DB join
+    BOOL m_expAwaitingCommit,m_expPendingIsLogout,m_expFinalAckPending;
     BYTE m_expSaveId[16]; // one random ID per immutable ordinary-save revision
     std::map<ULONGLONG,SaveCommitId179> m_expCommitIds; // multiple durable saves may await SQL commit
     ExpBoxJoin173::Row m_expActiveBox; // SQL-authoritative row; no spawned object yet
+    ULONGLONG m_expBoxDeadlineMs; // absolute SQL death-save UTC deadline
+    DWORD m_expBoxChannelKey; // durable native origin channel
+    BOOL ExpireExpBoxIfDue();
     ExpBoxClaim174::Pending m_expPendingClaim; // dormant until claim producer is paired
     ExpBoxDeath170::Pending m_expDeath; // death site and actual revival loss; no published box yet
     ULONGLONG m_expDeathTaggedGeneration, m_expDeathTaggedRevision; // exact in-flight death event
     CCommonCtrl* m_expBoxObject; // world object visible only to this owner
     void SyncExpBoxObject();
     void SendExpBoxMarker();
+    ExpBoxCollectionV1::State m_expCollection;
+    BOOL CanCollectExpBox(CCommonCtrl* box);
+    BOOL BeginExpBoxCollection(CCommonCtrl* box);
+    BOOL IsExpBoxCollecting(OBJID id);
+    void TickExpBoxCollection(DWORD now);
+    void SendExpBoxCollection(DWORD remaining);
+    void ClearExpBoxCollection(); // caller holds user lock
+    void CancelExpBoxCollection(OBJID id=0,ULONGLONG event=0);
     BOOL TryClaimExpBox(CCommonCtrl* box);
     ULONGLONG m_expClaimBefore, m_expClaimAfter;
     BOOL m_expAwaitingReceipt, m_expDirty, m_expLogoutPending;
@@ -267,12 +295,13 @@ public:
 	void			AddPartyMemberFlightLevel( int nMemberIndex, int nLevel);
 	void			AddPartyChangeTroup( const char * szPartyName );
 	void			AddPartyChangeName( const char * szPartyName );
-	void			AddSetPartyMode( int nMode, BOOL bOnOff, LONG nPoint );
+	void			AddSetPartyMode( int nMode, BOOL bOnOff, LONG nPoint,DWORD duration );
 	void			AddPartyChangeItemMode( int nItemMode );
 	void			AddPartyChangeExpMode( int nExpMode );
 	void			AddSetPartyMemberParam( u_long idPlayer, BYTE nParam, int nVal );
 	void			AddPartyName();
 	void			AddPartySkillCall( const D3DXVECTOR3 &vLeader );
+    void AddPartySummonInvite(DWORD leader,DWORD party,ULONGLONG token);
 	void			AddPartySkillBlitz( OBJID idTarget );
 	void			AddFriendChangeJob( u_long uidPlayer, int nJob );
 	void			AddFriendGameJoin();
@@ -492,8 +521,13 @@ private:
 
 public:
     std::map<DWORD,CUser*> m_expPendingDeletes;
+    // Database results only; caller holds m_AddRemoveLock.
+    CUser* FindSaveResultUser(DPID cache,DPID route,DWORD owner,ULONGLONG session);
     BOOL HandleExpSaveReceipt(DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16]);
     void WaitForExpSaveAcceptance();
+    void TryRetireCommittedLogout(CUser* user,DPID cache,DPID route);
+    void ConfirmCommittedLogout(DPID cache,DPID route,DWORD owner,ULONGLONG session,
+        ULONGLONG revision,ULONGLONG after,const BYTE* saveId);
 	void			DestroyPlayer( CUser* pUser );
 	LONG			GetCount()	{	return m_lCount;	}
 	BOOL			AddCache( DPID dpidCache );
@@ -517,6 +551,7 @@ public:
 	void			AddDlgEmoticon( CCtrl* pCtrl, int nIdx );
 	void			AddDamage( CMover* pMover, OBJID objidAttacker, DWORD dwHit, DWORD dwAtkFlags );
 	void			AddDoEquip( CMover* pMover, int nPart, BYTE nId, DWORD dwItemId, int nOption, BYTE fEquip );
+    void AddElementChangedV1(CMover* pMover,int part,DWORD item,int option);
 	void			AddDoEquip( CMover* pMover, int nPart, CItemElem *pItemElem, BYTE fEquip );	// 간단 파라메터 버전.
 	void			AddVendor( CMover* pVendor );
 #ifdef __ITEMNUM1025

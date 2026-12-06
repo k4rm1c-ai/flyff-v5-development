@@ -48,6 +48,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 #include "WndExtra.h"
+#include "WndMonsterCollectionV1.h"
 #include "WndQuest.h"
 #include "WndMotion.h"
 #include "WndPvp.h"
@@ -120,6 +121,7 @@ DECLAREAPPLET( AppMain_WndOptTheme     , new CWndOptTheme    );
 #ifdef __VOICE_CONTROL_V1
 DECLAREAPPLET( AppMain_WndVoiceChat, new CWndVoiceChat );
 #endif
+DECLAREAPPLET( AppMain_WndMonsterCollection, new CWndMonsterCollectionV1 );
 DECLAREAPPLET( AppMain_WndOptSound     , new CWndOptSound    );
 DECLAREAPPLET( AppMain_WndOptMusic     , new CWndOptMusic    );
 DECLAREAPPLET( AppMain_WndOptWindow    , new CWndOptWindow   );
@@ -252,6 +254,7 @@ void CWndMgr::AddAllApplet()
 #ifdef __VOICE_CONTROL_V1
 	AddAppletFunc( AppMain_WndVoiceChat, APP_VOICE_CHAT, _T("WndVoiceChat"), _T("Icon_OptSound.dds"), _T("Voice Chat"), 0 );
 #endif
+    AddAppletFunc(AppMain_WndMonsterCollection,APP_MONSTER_COLLECTION,_T("Monster Pet Collection"),_T("Icon_Quest.dds"),_T("Monster Pet Collection"),0);
 	AddAppletFunc( AppMain_WndOptSound     , APP_OPTION_SOUND            , _T( "WndOptSound" )     , _T( "Icon_OptSound.dds" )     , GETTEXT( TID_TIP_OPTION_SOUND          ),  0  );
 	AddAppletFunc( AppMain_WndOptMusic     , APP_OPTION_MUSIC            , _T( "WndOptMusic" )     , _T( "Icon_OptMusic.dds" )     , GETTEXT( TID_TIP_OPTION_MUSIC          ),  0  );
 	AddAppletFunc( AppMain_WndOptPassword  , APP_OPTION_PASSWORD         , _T( "WndOptPassword" )  , _T( "Icon_Applet.dds"      )  , GETTEXT( TID_TIP_OPTION_PASSWORD       ),  0  );

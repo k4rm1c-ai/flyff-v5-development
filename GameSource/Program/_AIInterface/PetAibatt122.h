@@ -9,9 +9,13 @@ class CAIPet122 : public CAIInterface {
     DWORD m_dwNextLootTick;
     DWORD m_dwCageItemId;
     DWORD m_dwPetMoverId;
+    DWORD m_collectionPlayer; // zero for an ordinary inventory cage
 public:
     CAIPet122(CObj* pObj);
     void Bind(OBJID owner,OBJID cage,DWORD serial,DWORD cageItemId,DWORD petMoverId);
+    void BindCollection(OBJID owner,DWORD player,DWORD cageItemId,DWORD petMoverId);
+    DWORD CollectionPlayer() const { return m_collectionPlayer; }
+    bool IsCollection() const { return m_collectionPlayer!=0; }
     OBJID Owner() const { return m_idOwner; }
     DWORD CageItemId() const { return m_dwCageItemId; }
     DWORD PetMoverId() const { return m_dwPetMoverId; }
@@ -26,6 +30,8 @@ public:
 BOOL ToggleOriginalLooterPet129(CMover* pOwner,CItemElem* pCage);
 BOOL IsOriginalLooterPetCage129(DWORD cageItemId);
 BOOL IsOwnedOriginalLooterPet129(CMover* pet,OBJID owner);
+BOOL SetCollectionPetActive129(CMover* owner,BOOL active);
+unsigned GetActiveCollectionBonus129(CMover* owner);
 #endif
 
 

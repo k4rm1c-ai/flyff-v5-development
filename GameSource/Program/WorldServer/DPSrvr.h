@@ -63,6 +63,9 @@ public:
 	void	OnBuyPVendorItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnEnchant( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize);
 	void	OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize);
+    void OnPiercingRemoveV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
+    void OnElementChangeV1(CAr&,DPID,DPID,LPBYTE,u_long);
+    void OnPartySummonReplyV1(CAr&,DPID,DPID,LPBYTE,u_long);
 	void	OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize);
 #ifdef __UPGRADEBASE
 	void	OnUpgradeBase( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
@@ -131,12 +134,14 @@ public:
 	void	OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+	void	OnAntiCheatReport( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 		
 #ifdef __J0703
 	void	OnPlayerCorr( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnPlayerCorr2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 #endif	// __J0703
 	void	OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
+    void OnExpBoxCollectionCancel(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
 	void	OnCorrReq( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnCreateGuildCloak( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnQueryGetPos( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
@@ -289,6 +294,7 @@ public:
 //	void	SendControl( DPID dpidCache, DPID dpidUser );
 #ifdef __BUGFIX_ROLLBACK1207
 	void	QueryDestroyPlayer( DPID dpidCache, DPID dpidUser, DWORD dwAuthKey );
+    void QueryDestroyPlayer(DPID cache,DPID user,DWORD key,__int64 generation,DWORD attachment);
 #endif	// __BUGFIX_ROLLBACK1207
 
 #ifdef __MSVR

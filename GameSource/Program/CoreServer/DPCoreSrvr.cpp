@@ -14,6 +14,7 @@ extern	CDPCacheSrvr	g_DPCacheSrvr;
 extern	CDPDatabaseClient	g_dpDatabaseClient;
 extern	CMyTrace	g_MyTrace;
 #include "party.h"
+#include "PartyScrollPortV1.h"
 extern	CPartyMng	g_PartyMng;
 #ifdef __NEWGUILD
 #include "guild.h"
@@ -70,6 +71,7 @@ CDPCoreSrvr::CDPCoreSrvr()
 	ON_MSG( PACKETTYPE_MEMBERLEVEL, &CDPCoreSrvr::OnMemberLevel );
 	ON_MSG( PACKETTYPE_MEMBERJOB, &CDPCoreSrvr::OnMemberJob );
 	ON_MSG( PACKETTYPE_CHANGEJOB, &CDPCoreSrvr::OnFriendChangeJob );
+	ON_MSG( PACKETTYPE_WEATHER_OVERRIDE_V1, &CDPCoreSrvr::OnWeatherOverrideV1 );
 	ON_MSG( PACKETTYPE_FALLSNOW, &CDPCoreSrvr::OnFallSnow );
 	ON_MSG( PACKETTYPE_FALLRAIN, &CDPCoreSrvr::OnFallRain );
 	ON_MSG( PACKETTYPE_STOPSNOW, &CDPCoreSrvr::OnStopSnow );
@@ -259,6 +261,7 @@ void CDPCoreSrvr::OnAddConnection( CAr & ar, DPID dpid, DPID, DPID, u_long )
 		GetPlayerAddr( dpid, pServerDesc->m_szAddr );
 		m_apServer.SetAt( dpid, pServerDesc );
 		m_toHandle.SetAt( uWorldSrvr, dpid );
+		WriteLog("CHANNEL_REGISTER_V1 key=%lu",(unsigned long)uWorldSrvr);
 		/* objid */
 		SendRecharge( (u_long)10240, dpid );
 		/* */
@@ -289,7 +292,7 @@ void CDPCoreSrvr::OnAddConnection( CAr & ar, DPID dpid, DPID, DPID, u_long )
 		g_MyTrace.Add( uWorldSrvr, FALSE, "%02d", uWorldSrvr );
 #endif	// __MSVR
 
-	#if defined(__NPP_050308) && defined(__INTERNALSERVER)
+	#ifdef __NPP_050308
 		SendCWWantedList( dpid );
 	#endif
 	}
@@ -1054,6 +1057,8 @@ void CDPCoreSrvr::OnAddPartyExp( CAr & ar, DPID, DPID, DPID, u_long )
 	int nMonLv;
 	ar >> uPartyId;
 	ar >> nMonLv;
+    DWORD flags=0;ar >> flags;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyScrollPortV1::ValidFlags(flags)||nMonLv<=0||nMonLv>65535)return;
 	
 	CMclAutoLock	Lock( g_PartyMng.m_AddRemoveLock );
 	CParty* pParty	= g_PartyMng.GetParty( uPartyId );
@@ -1069,7 +1074,7 @@ void CDPCoreSrvr::OnAddPartyExp( CAr & ar, DPID, DPID, DPID, u_long )
 				if( s_bDblPartyExp )
 					nAddExp		*= 2;
 #	endif	// __DBL_PARTYEXP
-				pParty->m_nExp += nAddExp;
+				pParty->m_nExp=PartyScrollPortV1::AddExp(pParty->m_nExp,PartyScrollPortV1::ScaleExp(nAddExp,flags));
 #else // __PARTYDEBUG
 				pParty->m_nExp = g_PartyMng.m_aExpParty[pParty->m_nLevel].Exp;
 #endif // __PARTYDEBUG
@@ -1090,7 +1095,7 @@ void CDPCoreSrvr::OnAddPartyExp( CAr & ar, DPID, DPID, DPID, u_long )
 			if( s_bDblPartyExp )
 				nAddExp		*= 2;
 #	endif	// __DBL_PARTYEXP
-			pParty->m_nExp	+= nAddExp;
+			pParty->m_nExp=PartyScrollPortV1::AddExp(pParty->m_nExp,PartyScrollPortV1::ScaleExp(nAddExp,flags));
 #else // __PARTYDEBUG
 			pParty->m_nExp = int( ( ( 50 + pParty->GetLevel() ) * pParty->GetLevel() / 13 ) * 10 );
 #endif // __PARTYDEBUG
@@ -1398,6 +1403,8 @@ void CDPCoreSrvr::OnPartySkillUse( CAr & ar, DPID, DPID, DPID, u_long uBufSize )
 	ar >> nMode;
 	ar >> dwSkillTime;
 	ar >> nRemovePoint;
+    BOOL stack=FALSE;ar >> stack;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||nMode<0||nMode>=MAX_PARTYMODE||nRemovePoint<0||(stack!=TRUE&&stack!=FALSE))return;
 
 	CPlayer* pSender;
 	
@@ -1419,9 +1426,13 @@ void CDPCoreSrvr::OnPartySkillUse( CAr & ar, DPID, DPID, DPID, u_long uBufSize )
 		
 		if( pParty )
 		{
-			pParty->m_nPoint -= nRemovePoint;
-			pParty->SetPartyMode( nMode, dwSkillTime );
-			SendSetPartyMode( pParty->m_uPartyId, nMode, TRUE, pParty->m_nPoint );
+			int next=0;
+            if(!pParty->IsLeader(uidPlayer)||pParty->m_nKindTroup!=1||
+               pParty->m_nPoint<nRemovePoint||
+               !PartyScrollPortV1::ExtendMode(pParty->m_nModeTime[nMode],dwSkillTime,stack!=FALSE,next))return;
+            pParty->m_nPoint-=nRemovePoint;
+            pParty->SetPartyMode(nMode,(DWORD)next);
+            SendSetPartyMode(pParty->m_uPartyId,nMode,TRUE,pParty->m_nPoint,(DWORD)next);
 		}
 		else
 		{
@@ -1487,33 +1498,32 @@ static	\
 	}
 }
 
-void CDPCoreSrvr::OnFallSnow( CAr & ar, DPID, DPID, DPID, u_long )
+void CDPCoreSrvr::OnWeatherOverrideV1(CAr& ar,DPID source,DPID,DPID,u_long)
 {
-	g_Environment.m_Authority = TRUE;
-	g_Environment.m_bSnow = TRUE;
-	g_Environment.m_bRain = FALSE;
+    int action=0;ar>>action;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!m_apServer.GetAt(source))return;
+    g_Environment.QueueWeather(action);
 }
-void CDPCoreSrvr::OnFallRain( CAr & ar, DPID, DPID, DPID, u_long )
+void CDPCoreSrvr::OnFallSnow(CAr& ar,DPID source,DPID,DPID,u_long)
 {
-	g_Environment.m_Authority = TRUE;
-	g_Environment.m_bRain = TRUE;
-	g_Environment.m_bSnow = FALSE;
+    if(!ar.IsOverrun()&&ar.GetRemaining()==0&&m_apServer.GetAt(source))
+        g_Environment.QueueWeather(WeatherClimateV1::Snowy+1);
 }
-void CDPCoreSrvr::OnStopSnow( CAr & ar, DPID, DPID, DPID, u_long )
+void CDPCoreSrvr::OnFallRain(CAr& ar,DPID source,DPID,DPID,u_long)
 {
-	g_Environment.m_Authority = FALSE;
-	g_Environment.m_bSnow = FALSE;
-	g_Environment.m_bRain = FALSE;
-	SendEnvironment( g_Environment.m_bRain, g_Environment.m_bSnow );
+    if(!ar.IsOverrun()&&ar.GetRemaining()==0&&m_apServer.GetAt(source))
+        g_Environment.QueueWeather(WeatherClimateV1::Rainy+1);
 }
-void CDPCoreSrvr::OnStopRain( CAr & ar, DPID, DPID, DPID, u_long )
+void CDPCoreSrvr::OnStopSnow(CAr& ar,DPID source,DPID,DPID,u_long)
 {
-	g_Environment.m_Authority = FALSE;
-	g_Environment.m_bRain = FALSE;
-	g_Environment.m_bSnow = FALSE;
-	SendEnvironment( g_Environment.m_bRain, g_Environment.m_bSnow );
+    if(!ar.IsOverrun()&&ar.GetRemaining()==0&&m_apServer.GetAt(source))
+        g_Environment.QueueWeather(-(WeatherClimateV1::Snowy+1));
 }
-
+void CDPCoreSrvr::OnStopRain(CAr& ar,DPID source,DPID,DPID,u_long)
+{
+    if(!ar.IsOverrun()&&ar.GetRemaining()==0&&m_apServer.GetAt(source))
+        g_Environment.QueueWeather(-(WeatherClimateV1::Rainy+1));
+}
 void CDPCoreSrvr::SendShout( u_long idPlayer, DWORD dwWorldID, const D3DXVECTOR3 & vPos, const CHAR* lpString, DPID dpid )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_SHOUT, DPID_UNKNOWN, DPID_UNKNOWN );
@@ -1556,10 +1566,10 @@ void CDPCoreSrvr::SendPlaySound( u_long idsound, DWORD dwWorldID, DPID dpid )
 	SEND( ar, this, dpid );
 }
 
-void CDPCoreSrvr::SendSetPartyMode( u_long idParty, int nMode, BOOL bOnOff, LONG nPoint )
+void CDPCoreSrvr::SendSetPartyMode( u_long idParty, int nMode, BOOL bOnOff, LONG nPoint,DWORD duration )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_SETPARTYMODE, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << idParty << nMode << bOnOff;
+	ar << idParty << nMode << bOnOff << duration;
 	if( bOnOff == TRUE )
 	{
 		ar << nPoint;
@@ -1646,7 +1656,8 @@ void CDPCoreSrvr::SendEnvironmentRain( BOOL bRain )
 void CDPCoreSrvr::SendEnvironment( BOOL bRain, BOOL bSnow )
 {
 	BEFORESENDDUAL( ar, PACKETTYPE_ENVIRONMENTALL, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << bRain << bSnow;
+	UNUSED_ALWAYS(bRain);UNUSED_ALWAYS(bSnow);
+    g_Environment.Serialize(ar);
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 
@@ -2506,9 +2517,7 @@ void CDPCoreSrvr::SendRuneq( DWORD dwWorldId, DWORD dwAddId, DPID dpid )
 
 void CDPCoreSrvr::UpdateWantedList()
 {
-#ifdef __INTERNALSERVER
-	SendCWWantedList();
-#endif
+    SendCWWantedList();
 }
 
 // 현상금을 누적 요청
@@ -2518,16 +2527,27 @@ void CDPCoreSrvr::OnWCWantedGold( CAr & ar, DPID, DPID, DPID, u_long )
 	int		nGold;
 	char    szPlayer[64];
 	char    szMsg[WANTED_MSG_MAX + 1];
+    char    szPoster[MAX_PLAYER]={0};
 
-	ar.ReadString( szPlayer );
-	ar >> idPlayer >> nGold;
-	ar.ReadString( szMsg );
-
-	ASSERT( nGold > 0 );
+    if(!ar.ReadString(szPlayer,sizeof(szPlayer)))return;
+    ar>>idPlayer>>nGold;
+    if(!ar.ReadString(szMsg,sizeof(szMsg)) ||
+       !ar.ReadString(szPoster,sizeof(szPoster)))return;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !idPlayer || idPlayer==NULL_ID ||
+       !szPlayer[0] || !szMsg[0] || !szPoster[0] ||
+       nGold<MIN_INPUT_REWARD || nGold>MAX_INPUT_REWARD)return;
 
 	CWantedList& wantedList = CWantedList::GetInstance();
-	if( wantedList.SetEntry( idPlayer, szPlayer, nGold, szMsg ) )
-		UpdateWantedList();
+    wantedList.SetEntry(idPlayer,szPlayer,nGold,szMsg);
+    UpdateWantedList();
+    char amount[64];
+    sprintf_s(amount,sizeof(amount),"%d",nGold);
+    CString formatted=GetNumberFormatEx(amount);
+    CString notice;
+    notice.Format("[Bounty] %s placed %s bounty for %s. Good luck all!",
+        szPoster,(LPCTSTR)formatted,szPlayer);
+    g_DPCacheSrvr.SendSystem((LPCTSTR)notice);
+    WriteLog("BOUNTY_POST_V1 target=%lu amount=%d",(unsigned long)idPlayer,nGold);
 }
 
 // 코어서버에 (현상금얻기 & 현상금 clear) 요청  
@@ -2536,11 +2556,13 @@ void CDPCoreSrvr::OnWCWantedReward( CAr & ar, DPID dpid, DPID, DPID, u_long )
 	u_long	idPlayer, idAttacker;
 	DWORD	dwWorldID;		// 월드아이디 
 	D3DXVECTOR3 vPos;		// 아이템을 떨굴 위치  
-	char szFormat[256];
-	char szReward[64];
+    char szAttacker[MAX_PLAYER]={0};
+	char szReward[64]={0};
 
 	ar >> idPlayer >> idAttacker >> dwWorldID >> vPos;
-	ar.ReadString( szFormat );
+    if(!ar.ReadString(szAttacker,sizeof(szAttacker)) || ar.IsOverrun() ||
+       ar.GetRemaining()!=0 || !szAttacker[0] || !idPlayer ||
+       idPlayer==NULL_ID || !idAttacker || idAttacker==NULL_ID)return;
 
 	CWantedList& wantedList = CWantedList::GetInstance();
 	BOOL bUpdatable;
@@ -2552,17 +2574,16 @@ void CDPCoreSrvr::OnWCWantedReward( CAr & ar, DPID dpid, DPID, DPID, u_long )
 		out << idPlayer << idAttacker << nGold << dwWorldID << vPos;
 		SEND( out, this, dpid );		
 
-		char szMsg[1024];
-		char szGold[64];
-		sprintf( szGold, "%I64d", nGold );
+        char szGold[64];
+        sprintf_s(szGold,sizeof(szGold),"%I64d",nGold);
+        CString strGold=GetNumberFormatEx(szGold);
+        CString notice;
+        notice.Format("[Bounty] %s killed %s for %s. Congratulations!",
+            szAttacker,szReward,(LPCTSTR)strGold);
+        g_DPCacheSrvr.SendSystem((LPCTSTR)notice);
 
-		CString strGold = GetNumberFormatEx( szGold );
-		//sprintf( szMsg, "%s님이 현상범 %s를 잡아 현상금 %s페냐를 얻었습니다.", szAttacker, szReward, strGold );
-		sprintf( szMsg, szFormat, szReward, strGold );
-		g_DPCacheSrvr.SendSystem( szMsg );
-
-		if( bUpdatable )
-			UpdateWantedList();
+        UpdateWantedList();
+        WriteLog("BOUNTY_REWARD_V1 target=%lu hunter=%lu amount=%I64d",(unsigned long)idPlayer,(unsigned long)idAttacker,nGold);
 	}
 }
 
@@ -2607,52 +2628,14 @@ void CDPCoreSrvr::SendSetPlayerName( u_long idPlayer, const char* lpszPlayer, DW
 #endif	// __J0519
 
 #ifdef __J0524
-void CDPCoreSrvr::OnQuerySetGuildName( CAr & ar, DPID, DPID, DPID, u_long )
+void CDPCoreSrvr::OnQuerySetGuildName( CAr &, DPID, DPID, DPID, u_long )
 {
-	u_long idPlayer;
-	u_long idGuild;
-	char lpszGuild[MAX_G_NAME];
-	BYTE nId;
-
-	ar >> idPlayer >> idGuild;
-	ar.ReadString( lpszGuild );
-	ar >> nId;
-
-	BYTE err	= 0;
-
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
-
-	if( !pPlayer )
-		return;
-
-	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );
-	if( pGuild )
-	{
-		if( pGuild->IsMaster( idPlayer )  )
-		{
-			if( g_GuildMng.SetName( pGuild, lpszGuild ) )
-			{
-				g_dpDatabaseClient.SendGuildSetName( idGuild, pGuild->m_szGuild );	// trans
-				SendGuildSetName( idGuild, pGuild->m_szGuild );		// client
-			}
-			else
-			{
-				err		= 3;	// already exists
-			}
-		}
-		else
-		{
-			err		= 2;	// is not kingpin
-		}
-	}
-	else
-	{
-		err		= 1;		// guild not found
-	}
-	g_dpCoreSrvr.SendGuildSetName( idGuild, pGuild->m_szGuild, idPlayer, nId, err );		// world
+    // Optional guild rename is deliberately excluded from this QA candidate.
+    // Keep initial guild creation/naming on the existing Cache route.
+    // Do not consume an item or publish a non-durable guild name here.
+    return;
 }
+
 #endif	// __J0524
 
 

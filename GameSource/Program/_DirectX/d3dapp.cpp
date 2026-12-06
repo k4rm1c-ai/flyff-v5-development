@@ -23,6 +23,10 @@
 #include "D3DApp.h"
 #include "RendererDeviceLifecycle.h"
 #include "D3DRes.h"
+#ifdef __CLIENT
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+static HWND s_hWndD3D9Hidden = NULL;   // D3D9 renders here while DirectX 12 presents to m_hWnd
+#endif
 #ifndef __SFXEDITOR
 #include "lang.h"
 #endif
@@ -102,7 +106,10 @@ CD3DApplication::CD3DApplication()
     m_bDeviceLost       = false;
     m_bMinimized        = false;
     m_bMaximized        = false;
-    m_bIgnoreSizeChange = false;
+    m_bIgnoreSizeChange = false;
+    m_bInteractiveSizing = false;
+    SetRectEmpty( &m_rcInteractiveSize );
+    m_dwInteractiveSizeTick = 0;
     m_bDeviceObjectsInited = false;
     m_bDeviceObjectsRestored = false;
     m_dwCreateFlags     = 0;
@@ -544,7 +551,7 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
         case WM_PAINT:
             // Handle paint messages when the app is paused
             if( m_pd3dDevice && !m_bActive && m_bWindowed &&
-                m_bDeviceObjectsInited && m_bDeviceObjectsRestored )
+                !m_bInteractiveSizing && m_bDeviceObjectsInited && m_bDeviceObjectsRestored )
             {
                 Render();
                 m_pd3dDevice->Present( NULL, NULL, NULL, NULL );
@@ -553,13 +560,21 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
 
         case WM_GETMINMAXINFO:
             // Keep the legacy interface usable at the smallest supported size.
-            ((MINMAXINFO*)lParam)->ptMinTrackSize.x = 640;
-            ((MINMAXINFO*)lParam)->ptMinTrackSize.y = 480;
+            {
+                RECT minimum={0,0,800,600};
+                AdjustWindowRect(&minimum,GetWindowLong(hWnd,GWL_STYLE),GetMenu(hWnd)!=NULL);
+                ((MINMAXINFO*)lParam)->ptMinTrackSize.x=minimum.right-minimum.left;
+                ((MINMAXINFO*)lParam)->ptMinTrackSize.y=minimum.bottom-minimum.top;
+            }
             break;
 
         case WM_ENTERSIZEMOVE:
-            // Halt frame movement while the app is sizing or moving
-            Pause( true );
+            // Keep the existing frame and controls intact during native drag.
+            if( !m_bInteractiveSizing )
+            {
+                Pause( true );
+                m_bInteractiveSizing = true;
+            }
             break;
 
         case WM_SIZE:
@@ -588,7 +603,7 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
                     Pause( false ); // Unpause since we're no longer minimized
                 m_bMinimized = false;
                 m_bMaximized = true;
-                HandlePossibleSizeChange();
+                // Apply the final backbuffer size on the next idle frame.
             }
             else if( SIZE_RESTORED == wParam )
             {
@@ -608,13 +623,13 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
                                       rcDefault.bottom - rcDefault.top,
                                       SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
                     }
-                    HandlePossibleSizeChange();
+                    // Defer reset until the nested restore/size messages finish.
                 }
                 else if( m_bMinimized)
                 {
                     Pause( false ); // Unpause since we're no longer minimized
                     m_bMinimized = false;
-                    HandlePossibleSizeChange();
+                    // Defer reset to the idle render loop.
                 }
                 else
                 {
@@ -626,9 +641,14 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
             }
             break;
 
-        case WM_EXITSIZEMOVE:
-            Pause( false );
-            HandlePossibleSizeChange();
+        case WM_EXITSIZEMOVE:
+            if( m_bInteractiveSizing )
+            {
+                m_bInteractiveSizing = false;
+                Pause( false );
+            }
+            // Avoid a reentrant D3D9 Reset inside the window sizing loop.
+            // Render3DEnvironment applies the final size on the next idle frame.
             break;
 
         case WM_SETCURSOR:
@@ -797,7 +817,7 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
 // Name: HandlePossibleSizeChange()
 // Desc: Reset the device if the client area size has changed.
 //-----------------------------------------------------------------------------
-HRESULT CD3DApplication::HandlePossibleSizeChange()
+HRESULT CD3DApplication::HandlePossibleSizeChange( bool bInteractive )
 {
     HRESULT hr = S_OK;
     RECT rcClientOld;
@@ -815,10 +835,8 @@ HRESULT CD3DApplication::HandlePossibleSizeChange()
         m_rcWindowClient.bottom <= m_rcWindowClient.top )
         return S_OK;
 
-    if( rcClientOld.right - rcClientOld.left !=
-        m_rcWindowClient.right - m_rcWindowClient.left ||
-        rcClientOld.bottom - rcClientOld.top !=
-        m_rcWindowClient.bottom - m_rcWindowClient.top)
+    if( m_d3dsdBackBuffer.Width != (UINT)(m_rcWindowClient.right - m_rcWindowClient.left) ||
+        m_d3dsdBackBuffer.Height != (UINT)(m_rcWindowClient.bottom - m_rcWindowClient.top) )
     {
         // A new window size will require a new backbuffer
         // size, so the 3D structures must be changed accordingly.
@@ -826,6 +844,9 @@ HRESULT CD3DApplication::HandlePossibleSizeChange()
 
         m_d3dpp.BackBufferWidth  = m_rcWindowClient.right - m_rcWindowClient.left;
         m_d3dpp.BackBufferHeight = m_rcWindowClient.bottom - m_rcWindowClient.top;
+#ifdef __CLIENT
+        Render2DBridge::Resize( m_d3dpp.BackBufferWidth, m_d3dpp.BackBufferHeight );
+#endif
     
         if( m_pd3dDevice != NULL )
         {
@@ -866,6 +887,25 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
 
     // Prepare window for possible windowed/fullscreen change
     AdjustWindowForChange();
+#ifdef __CLIENT
+    // Opt-in DirectX 12 UI preview (windowed only). Any failure keeps plain Direct3D 9.
+    if( m_bWindowed && !Render2DBridge::Running() && Render2DBridge::RequestedD3D12( GetCommandLineA() ) )
+    {
+        RECT rc; ::GetClientRect( m_hWnd, &rc );
+        const char* pszError = NULL;
+        if( Render2DBridge::Start( m_hWnd, rc.right - rc.left, rc.bottom - rc.top, &pszError ) )
+        {
+            s_hWndD3D9Hidden = Render2DBridge::CreateHiddenWindow( m_hInstance );
+            if( s_hWndD3D9Hidden == NULL )
+                Render2DBridge::Stop();
+        }
+        else
+            OutputDebugStringA( pszError ? pszError : "DirectX 12 unavailable; using Direct3D 9\n" );
+    }
+    // Opt-in frame-time log (both renderers): "-perflog" or PerfLog=1 in neuz.ini -> Render2D.log
+    if( !Render2DBridge::PerfLogEnabled() && Render2DBridge::RequestedPerfLog( GetCommandLineA() ) )
+        Render2DBridge::EnablePerfLog( "Render2D.log", Render2DBridge::Running() ? "d3d12" : "d3d9" );
+#endif
 
     // Set up the presentation parameters
     BuildPresentParamsFromSettings();
@@ -887,6 +927,10 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
         behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
     else
         behaviorFlags = 0; // TODO: throw exception
+#ifdef __CLIENT
+    if( s_hWndD3D9Hidden )
+        behaviorFlags &= ~D3DCREATE_PUREDEVICE;   // DirectX 12 mode reads device state (Render2DBridge::WrapDevice)
+#endif
 
 
 #ifdef __XUZHU
@@ -908,6 +952,10 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
 	
     if( SUCCEEDED(hr) )
     {
+#ifdef __CLIENT
+        if( s_hWndD3D9Hidden )
+            m_pd3dDevice = Render2DBridge::WrapDevice( m_pd3dDevice );   // routes direct 2D draws and 3D previews
+#endif
         // When moving from fullscreen to windowed mode, it is important to
         // adjust the window size after recreating the device rather than
         // beforehand to ensure that you get the window size you want.  For
@@ -1084,6 +1132,16 @@ void CD3DApplication::BuildPresentParamsFromSettings()
     m_d3dpp.SwapEffect             = D3DSWAPEFFECT_DISCARD;
     m_d3dpp.EnableAutoDepthStencil = m_d3dEnumeration.AppUsesDepthBuffer;
     m_d3dpp.hDeviceWindow          = m_hWnd;
+#ifdef __CLIENT
+    if( s_hWndD3D9Hidden )
+    {
+        m_d3dpp.hDeviceWindow = s_hWndD3D9Hidden;
+        // An alpha channel lets 3D previews carry transparency into DirectX 12.
+        if( m_pD3D && SUCCEEDED( m_pD3D->CheckDeviceType( m_d3dSettings.AdapterOrdinal(), D3DDEVTYPE_HAL,
+                                                          D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8, TRUE ) ) )
+            m_d3dpp.BackBufferFormat = D3DFMT_A8R8G8B8;
+    }
+#endif
 #ifdef __BEAST // BMP 출력을 위해서 백버퍼를 얻기 위해서 이 기능을 셋.
 	m_d3dpp.Flags     = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
 #else
@@ -1167,6 +1225,7 @@ HRESULT CD3DApplication::Reset3DEnvironment()
     // Reset the device
     if( FAILED( hr = RendererDeviceLifecycle::ResetDevice( m_pd3dDevice, &m_d3dpp ) ) )
 	{
+		WriteError( "Resize ResetDevice failed hr=0x%08lx width=%u height=%u", (unsigned long)hr, m_d3dpp.BackBufferWidth, m_d3dpp.BackBufferHeight );
 		if(D3DERR_DEVICELOST == hr)
 		{
 			ADDERRORMSG( "CD3DApplication::Reset3DEnvironment()에 Reset리턴값 : D3DERR_DEVICELOST가 나왔다." );
@@ -1247,6 +1306,10 @@ HRESULT CD3DApplication::ToggleFullscreen()
 		if( g_Option.m_nToggleScreen == 0 )
 		return S_OK;
 #endif // not xAltTab
+#endif
+#ifdef __CLIENT
+    if( Render2DBridge::Running() )
+        return S_OK;   // DirectX 12 UI preview is windowed only
 #endif
     HRESULT hr;
     int AdapterOrdinalOld = m_d3dSettings.AdapterOrdinal();
@@ -1547,13 +1610,13 @@ HRESULT CD3DApplication::Render3DEnvironment()
 
     // Reconcile native resize with the backbuffer before every frame.
     if( m_bWindowed && m_hWnd && m_pd3dDevice && !m_bMinimized &&
-        !m_bIgnoreSizeChange )
+        !m_bIgnoreSizeChange && !m_bInteractiveSizing && !m_bDeviceLost )
     {
         RECT rcClient;
         if( ::GetClientRect( m_hWnd, &rcClient ) &&
             rcClient.right > 0 && rcClient.bottom > 0 &&
-            ( (UINT)rcClient.right != m_d3dpp.BackBufferWidth ||
-              (UINT)rcClient.bottom != m_d3dpp.BackBufferHeight ) )
+            ( (UINT)rcClient.right != m_d3dsdBackBuffer.Width ||
+              (UINT)rcClient.bottom != m_d3dsdBackBuffer.Height ) )
         {
             if( FAILED( hr = HandlePossibleSizeChange() ) )
                 return hr;
@@ -1622,7 +1685,13 @@ HRESULT CD3DApplication::Render3DEnvironment()
         if( !m_bDeviceObjectsRestored )
         {
             if( FAILED( hr = Reset3DEnvironment() ) )
-                return S_OK;
+            {
+                // Only real lost-device transitions are retryable. Do not
+                // repeatedly issue an invalid Reset against a stalled device.
+                if( hr == D3DERR_DEVICELOST || hr == D3DERR_DEVICENOTRESET )
+                    return S_OK;
+                return DisplayErrorMsg( D3DAPPERR_RESETFAILED, MSGERR_APPMUSTEXIT );
+            }
         }
         m_bDeviceLost = false;
     }
@@ -1659,6 +1728,30 @@ HRESULT CD3DApplication::Render3DEnvironment()
 #endif
 	
 //#ifdef __CLIENT //!defined(__BEAST) && !defined(__DAISY) && !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
+#ifdef __CLIENT
+	if( Render2DBridge::Running() )
+	{
+		// DirectX 12 UI preview: D3D9 still renders the frame offscreen; 2D draws go to DirectX 12, which presents.
+		if( Render2DBridge::NeedsRecovery() && !Render2DBridge::Recover() )
+			return S_OK;
+		// The hidden D3D9 device can still be lost (lock screen, UAC prompt, display mode change).
+		HRESULT hrCoop = m_pd3dDevice->TestCooperativeLevel();
+		if( hrCoop == D3DERR_DEVICELOST ) { Sleep( 50 ); return S_OK; }
+		if( hrCoop == D3DERR_DEVICENOTRESET && FAILED( Reset3DEnvironment() ) ) return S_OK;
+		if( !m_bMinimized && IsDrawTiming() && Render2DBridge::BeginFrame( 0xff000000 ) )
+		{
+			hr = Render();
+			Render2DBridge::EndFrame();
+			Render2DBridge::PerfFrame();
+			if( FAILED( hr ) )
+				return hr;
+			UpdateStats();
+		}
+		SetFST();
+		g_nCounter ++;
+		return S_OK;
+	}
+#endif
 #if defined(__CLIENT) || defined(__COLA) //&& !defined(__SFXEDITOR) && !defined(__SFXEDITOR)
 	if( IsDrawTiming() )
 #endif
@@ -1675,6 +1768,9 @@ HRESULT CD3DApplication::Render3DEnvironment()
 		CHECK1();
 		hr = m_pd3dDevice->Present( NULL, NULL, NULL, NULL );
 		CHECK2( "Present" );
+#ifdef __CLIENT
+		Render2DBridge::PerfFrame();   // no-op unless -perflog
+#endif
 		if( D3DERR_DEVICELOST == hr )
 		{
 			ADDERRORMSG( "CD3DApplication::Render3DEnvironment()에 Present리턴값 : D3DERR_DEVICELOST" );
@@ -1816,6 +1912,10 @@ void CD3DApplication::Pause( bool bPause )
 //-----------------------------------------------------------------------------
 void CD3DApplication::Cleanup3DEnvironment()
 {
+#ifdef __CLIENT
+    Render2DBridge::Stop();   // drops the mirrored D3D9 texture references first
+    if( s_hWndD3D9Hidden ) { ::DestroyWindow( s_hWndD3D9Hidden ); s_hWndD3D9Hidden = NULL; }
+#endif
     if( m_pd3dDevice != NULL )
     {
         if( m_bDeviceObjectsRestored )

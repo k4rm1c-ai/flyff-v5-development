@@ -457,17 +457,17 @@ static const HeaderPin Headers[]={
     {"defineNeuz.h","e09439f26aace8a3ab5a85ac6ad6bbda993787d1f70f5de15eb059df0612c4fe"},
     {"defineQuest.h","624ca7c86cce937892f86a81491444385ba4fd3f0ea08e1f21f218a68001ab60"},
     {"defineJob.h","3fbbac26128913bee3e0733ed427f035581c34eb4aba6431aeef80f0d390afb0"},
-    {"defineItem.h","ef63160374ff44c3787f2fcad10d60d341224a38c00dd550aafe7c83217d8918"},
+    {"defineItem.h","de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33"},
     {"defineWorld.h","074c208f90213c61b14b0e068a38fa8488ee5bef343c0e9be07300043eaf5289"},
     {"defineItemkind.h","b7ea525ab2c15118a3b6494a6614edbf0d5ac8a4023c4b6d5d84b15ba4fce76b"},
     {"lang.h","a285c1df3a7771c2463c94359e55a4071fa9f20f32b1c31a5630b89a4cb7b7d7"},
-    {"defineObj.h","c893b100d9a7190c7fa123b2e4dd5fccce2dac630f185891e4f6f66b60ca0ff8"},
-    {"defineAttribute.h","8d473d916550ef89060f0b2434585b17cae0d25dd2d852efcd22e07ce07583f2"},
+    {"defineObj.h","5ce7133e6874b73f0e88dfd1dabc255395ceccb264bcbbdd931c732610dd470f"},
+    {"defineAttribute.h","d11070194afcd3b26b167a358c6b2a96ace7c317b0d609f02b4852d5467d753a"},
     {"defineSkill.h","c5cd4dea4bb8a64f5dd6a662d612af9cc9fb9715886e327b1436b0938a390b79"},
     {"defineText.h","bcf6c8d7f7a82ccee40b08ab3628a669deee06d2977b98a090c60e15d769a117"},
     {"defineSound.h","33fc3b903aabe9cf8fb3ff9ac26aaa44a0a9d1bcffc505c7a0c2eb20d0692b99"},
 };
-static const char* ManifestPin="916bdbbb3b224b4b3caa3edae90ad2f8656012c68ca7fe2b56dd63e810ce27a8";
+static const char* ManifestPin="a916184aff5c3aa180de6b986ab2d475c25d62dab341fbfaef0fff9dc0723352";
 static const char* ProjectPin="074dd2b82421b321de465ef0f2ffa9a3791241d8a248fa449bf913fdee8e992e";
 int64_t integerValue(const Json& v, Kind k)
 {
@@ -592,7 +592,25 @@ const CoreJsonRow* CoreJsonRows(const CoreJsonSession* s,unsigned t,size_t* coun
 bool CoreJsonReceipt(const CoreJsonSession* s) noexcept
 {
     if(!s)return false;
+    const DWORD pid=GetCurrentProcessId();
+#ifdef WEBCTRL_AUTOINIT
+    // Concurrent Neuz clients must publish independent startup receipts.
+    // Keep the original shared file as an atomic, best-effort compatibility view.
+    char receipt[64]={0}, latest[80]={0};
+    if(std::snprintf(receipt,sizeof(receipt),"CoreJsonStartup-%lu.log",pid)<=0 ||
+       std::snprintf(latest,sizeof(latest),"CoreJsonStartup-%lu.latest.tmp",pid)<=0)return false;
+    FILE* f=nullptr;if(fopen_s(&f,receipt,"wb")!=0||!f)return false;
+#else
     FILE* f=nullptr;if(fopen_s(&f,"CoreJsonStartup.log","wb")!=0||!f)return false;
-    const int n=std::fprintf(f,"CORE_JSON_READY %s PID %lu LANG %d CP %u ROWS %zu %zu %zu %zu\n",ManifestPin,GetCurrentProcessId(),s->language,s->codepage,s->rows[0].size(),s->rows[1].size(),s->rows[2].size(),s->rows[3].size());
-    const int result=std::fclose(f);return n>0&&result==0;
+#endif
+    const int n=std::fprintf(f,"CORE_JSON_READY %s PID %lu LANG %d CP %u ROWS %zu %zu %zu %zu\n",ManifestPin,pid,s->language,s->codepage,s->rows[0].size(),s->rows[1].size(),s->rows[2].size(),s->rows[3].size());
+    const int result=std::fclose(f);
+    if(n<=0||result!=0)return false;
+#ifdef WEBCTRL_AUTOINIT
+    if(CopyFileA(receipt,latest,FALSE)){
+        if(!MoveFileExA(latest,"CoreJsonStartup.log",MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))
+            DeleteFileA(latest);
+    }
+#endif
+    return true;
 }

@@ -4,13 +4,14 @@
 #include <set>
 #include <string>
 #include <float.h>
+#include "../../_Common/SocketPayloadV3.h"
 #include <bcrypt.h>
 #pragma comment(lib,"bcrypt.lib")
 namespace PkGroundRecovery164 {
 static const DWORD kMaxRows=8,kMaxPacket=262144,kMaxItem=16384;
 struct Row {
  BYTE eventId[16],payloadSha256[32],payloadVersion,socketCount,rightsKind;
- DWORD ownerId,itemId,serial,cards[8],worldId,layer;
+ DWORD ownerId,itemId,serial,cards[SocketPayloadV3::Physical],worldId,layer;
  ULONGLONG sourceRevision;
  float x,y,z;
  __int64 createdUnixMs,expiresUnixMs;
@@ -38,18 +39,19 @@ inline bool Read(CAr& ar,std::vector<Row>& rows,__int64 nowUnixMs) {
   ar>>r.itemId>>r.serial>>r.payloadVersion>>length;
   if(ar.IsOverrun()||!length||length>kMaxItem||ar.GetRemaining()<length)return false;
   r.item.resize(length);ar.Read(&r.item[0],length);ar.Read(r.payloadSha256,32);
-  ar>>r.socketCount;for(int i=0;i<8;++i)ar>>r.cards[i];
+  ar>>r.socketCount;
+  const int fields=SocketPayloadV3::WireCards(r.payloadVersion);
+  if(ar.IsOverrun()||!fields)return false;
+  for(int i=0;i<fields;++i)ar>>r.cards[i];
   ar>>r.worldId>>r.layer>>r.x>>r.y>>r.z>>r.rightsKind;
   ar.Read(&r.createdUnixMs,8);ar.Read(&r.expiresUnixMs,8);
   if(ar.IsOverrun()||!HasId(r.eventId,16)||!r.ownerId||!r.itemId||!r.worldId||
      r.sourceRevision>=0x7fffffffffffffffULL||
-     (r.payloadVersion!=1&&r.payloadVersion!=2)||
-     r.socketCount>(r.payloadVersion==2 ? 8 : 4)||
+     !SocketPayloadV3::Valid(r.payloadVersion,r.socketCount,r.cards,SocketPayloadV3::Physical)||
      r.rightsKind!=0||!_finite(r.x)||!_finite(r.y)||!_finite(r.z)||
      r.createdUnixMs<0||r.expiresUnixMs<=r.createdUnixMs||
      r.expiresUnixMs-r.createdUnixMs>600000||r.expiresUnixMs<=nowUnixMs||
      !ids.insert(std::string((const char*)r.eventId,16)).second||!HashMatches(r.item,r.payloadSha256))return false;
-  for(int i=0;i<8;++i)if(r.cards[i]>65535||(i>=r.socketCount&&r.cards[i]!=0))return false;
   CAr itemAr(&r.item[0],(u_int)r.item.size());CItemElem item;item.Serialize(itemAr);
   if(itemAr.IsOverrun()||itemAr.GetRemaining()!=0||item.m_dwItemId!=r.itemId||
      item.m_dwSerialNumber!=r.serial||item.m_bEquip||item.m_nItemNum<=0||!item.GetProp())return false;

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Music.h"
 #include "defineText.h"
 #include "AppDefine.h"
 //#ifdef __CHARGEDITEM0728
@@ -512,6 +513,11 @@ int g_nOldVirtKey = 0;
 
 LRESULT CNeuzApp::MsgProc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam )
 {
+    if(msg==WM_ACTIVATEAPP && !wParam)SetMusicOutputSuppressed(TRUE);
+    // Capture-loss and native resizing must be delivered even while a native
+    // edit control owns focus.
+    if(msg==WM_CAPTURECHANGED || msg==WM_CANCELMODE || msg==WM_ENTERSIZEMOVE)
+        g_WndMng.WindowRootProc(msg==WM_ENTERSIZEMOVE?WM_CANCELMODE:msg,wParam,lParam);
 	CWndEdit* pWndEdit = CWndEdit::GetWndEditCtrl();
 	if( pWndEdit )
 	{

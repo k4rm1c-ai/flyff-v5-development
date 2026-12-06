@@ -1028,7 +1028,7 @@ static bool ValidateMeshResource(CResFile* file,LPCTSTR requested)
 #ifndef __BEAST
     if(!MeshNameMatches(requested,name)) return false;
 #endif
-    if(!r.Int(version) || version<VER_MESH || !r.Skip(80) ||
+    if(!r.Int(version) || version<VER_MESH || !r.Skip(version>=22 ? 104 : 80) ||
        !r.Int(frames) || frames<0 || !r.Int(events) || events<0 || events>MAX_MDL_EVENT ||
        !r.Skip((unsigned long long)events*sizeof(D3DXVECTOR3)) || !r.Int(coll)) return false;
     if(coll && !CheckMeshGeometry(r,GMT_NORMAL,totalFaces)) return false;
@@ -1146,6 +1146,9 @@ int		CObject3D :: LoadObject( LPCTSTR szFileName )
 	resFp.Read( &m_nID, 4, 1 );		// Serial ID
 	resFp.Read( &m_vForce1, sizeof(D3DXVECTOR3), 1 );		// 검광1,2의 좌표인데 일단 이렇게 하자.
 	resFp.Read( &m_vForce2, sizeof(D3DXVECTOR3), 1 );
+	// V15 mesh version 22 stores Force3/4 before texture scrolling.
+	// The v5 renderer does not use these forces, but must advance past them.
+	if( nVer >= 22 ) resFp.Seek( sizeof(D3DXVECTOR3) * 2, SEEK_CUR );
 	resFp.Read( &m_fScrlU, sizeof(float), 1 );
 	resFp.Read( &m_fScrlV, sizeof(float), 1 );
 	resFp.Seek( 16, SEEK_CUR );		// reserved

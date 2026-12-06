@@ -284,67 +284,79 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMain|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNMain\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseIDC\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainIDC|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\WorldServer\Server\Resource\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\debug-bin\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\WorldServer\Server\Resource\</OutDir>
+    <TargetName>WorldServer</TargetName>
     <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMain|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\DebugJPNMain\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\DebugJPNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMain|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\DebugTWNMain\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\DebugTWNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestIDC|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTest|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseTWNTest\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseTWNTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTest|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\DebugTWNTest\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\DebugTWNTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMain|Win32'">
-    <OutDir>.\..\..\Output\WorldServer\ReleaseJPNMain\</OutDir>
-    <IntDir>.\..\..\Output\WorldServer\ReleaseJPNMain\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\</OutDir>
+    <TargetName>WorldServer</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainIDC|Win32'">
@@ -359,18 +371,18 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -380,14 +392,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMainIDC\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMainIDC\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -404,17 +416,17 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNMain\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -424,14 +436,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMain\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMain\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -448,18 +460,18 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;__IDC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -469,14 +481,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseIDC\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseIDC\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -493,18 +505,18 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -514,14 +526,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNMainIDC\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNMainIDC\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -538,19 +550,19 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -560,14 +572,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\WorldServer.Debug\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\WorldServer\Server\Resource\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\debug-bin\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>legacy_stdio_definitions.lib;d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
@@ -630,19 +642,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugJPNMain\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\DebugJPNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugJPNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -652,14 +664,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\DebugJPNMain\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugJPNMain\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -676,19 +688,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugTWNMain\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\DebugTWNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugTWNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -698,14 +710,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\DebugTWNMain\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNMain\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -722,18 +734,18 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__IDC;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -743,14 +755,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTestIDC\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTestIDC\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -767,17 +779,17 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseTWNTest\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseTWNTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseTWNTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -787,14 +799,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseTWNTest\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseTWNTest\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -811,19 +823,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\DebugTWNTest\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\DebugTWNTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\DebugTWNTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -833,14 +845,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\DebugTWNTest\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\DebugTWNTest\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -857,17 +869,17 @@
       <AdditionalIncludeDirectories>..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\WorldServer\ReleaseJPNMain\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\WorldServer\ReleaseJPNMain\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\WorldServer\ReleaseJPNMain\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -877,14 +889,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\WorldServer\ReleaseJPNMain\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\legacy\ReleaseJPNMain\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -1026,6 +1038,7 @@
     </ClCompile>
     <ClCompile Include="ThreadMng.cpp" />
     <ClCompile Include="BlueMoonEvent.cpp" />
+    <ClCompile Include="AntiCheat.cpp" />
     <ClCompile Include="User.cpp" />
     <ClCompile Include="UserLux.cpp" />
     <ClCompile Include="WantedListSnapshot.cpp" />
@@ -1134,6 +1147,8 @@
     <ClInclude Include="..\_network\net\include\serversocke.h" />
     <ClInclude Include="..\_Network\Net\Include\Sock.h" />
     <ClInclude Include="..\_UnhandledException\ExceptionHandler.h" />
+    <ClInclude Include="AntiCheat.h" />
+    <ClInclude Include="AntiCheatEngine.h" />
     <ClInclude Include="AttackArbiter.h" />
     <ClInclude Include="Compile.h" />
     <ClInclude Include="DPCoreClient.h" />

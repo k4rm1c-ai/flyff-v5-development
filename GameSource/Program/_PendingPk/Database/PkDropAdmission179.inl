@@ -1,4 +1,5 @@
 // Compiled in DPDatabaseSrvr.cpp. SQL and World activation remain closed.
+#include "PkInventoryCloneV1.h"
 static CMover* FindPkOwner179(DWORD player)
 {
 #ifdef __S0105_ACCOUNT_CACHE
@@ -17,7 +18,9 @@ static CMover* FindPkOwner179(DWORD player)
 static BOOL SamePkInventory179(CMover& cached,CMover& pending,
     const PkGroundWire161::Drop& request)
 {
-    if(request.slot>=cached.m_Inventory.m_dwItemMax ||
+    if(!PkInventoryCloneV1::ValidShape(cached.m_Inventory) ||
+       !PkInventoryCloneV1::ValidShape(pending.m_Inventory) ||
+       request.slot>=cached.m_Inventory.m_dwItemMax ||
        pending.m_Inventory.m_dwItemMax!=cached.m_Inventory.m_dwItemMax ||
        pending.m_nExp1<cached.m_nExp1 || pending.m_nExp1<0 ||
        (ULONGLONG)pending.m_nExp1!=request.expAfter)return FALSE;
@@ -47,8 +50,14 @@ static BOOL SamePkInventory179(CMover& cached,CMover& pending,
 #else
     if(request.socketCount)return FALSE;
 #endif
+    // Native Copy requires preallocated matching storage; a default
+    // container has no slots. Preserve reverse metadata for empty slots
+    // too, as the V15 Copy implementation does.
     CItemContainer<CItemElem> expected;
-    expected.Copy(cached.m_Inventory);
+    expected.SetItemContainer(cached.m_Inventory.m_dwItemType,
+        cached.m_Inventory.m_dwIndexNum,
+        cached.m_Inventory.m_dwItemMax-cached.m_Inventory.m_dwIndexNum);
+    if(!PkInventoryCloneV1::CopyExact(cached.m_Inventory,expected))return FALSE;
     CItemElem* planned=expected.GetAtId(request.slot);
     if(!planned)return FALSE;
     int removedPart=-1;
@@ -58,16 +67,16 @@ static BOOL SamePkInventory179(CMover& cached,CMover& pending,
         expected.GetEquip(PARTS_LWEAPON)!=NULL;
     const DWORD index=planned->m_dwObjIndex;
     if(index>=expected.m_dwItemMax || expected.m_apIndex[index]!=request.slot)return FALSE;
+    // Match the World projection and native physical-object removal.
     expected.RemoveAt(index);
-    if(index>=expected.m_dwIndexNum) {
-        expected.m_apIndex[index]=NULL_ID;
-        expected.m_apItem[request.slot].m_dwObjIndex=NULL_ID;
-    }
+    if(expected.GetAtId(request.slot)!=NULL)return FALSE;
 #ifdef __XDUALEQUIP
     if(shiftLeft)expected.Swap(expected.GetSize()+PARTS_LWEAPON,
                                expected.GetSize()+PARTS_RWEAPON);
 #endif
+    if(!PkInventoryCloneV1::ValidMapping(expected))return FALSE;
     CAr left,right;expected.Serialize(left);pending.m_Inventory.Serialize(right);
+    if(left.IsOverrun()||right.IsOverrun())return FALSE;
     int leftSize=0,rightSize=0;
     LPBYTE leftBytes=left.GetBuffer(&leftSize),rightBytes=right.GetBuffer(&rightSize);
     return leftBytes && rightBytes && leftSize==rightSize &&
@@ -124,6 +133,7 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
     }
     BOOL published=FALSE;
     BOOL duplicateCommitted=FALSE;
+    const char* rejection="owner_not_ready";
     {
     CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
     CMover* cached=FindPkOwner179(request.ownerId);
@@ -132,6 +142,7 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
         CMover projected;
         CAr snapshot(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
         const BOOL cacheProjected=cached->m_Inventory.GetAtId(request.slot)==NULL;
+            rejection="snapshot_projection";
         if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
 #ifdef __SSVRBANK
             ,cached->m_nSlot
@@ -141,6 +152,7 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
              request.expBefore==(ULONGLONG)cached->m_nExp1) &&
            !g_DbManager.m_pendingExpBoxTags.count(request.ownerId)) {
             if(cacheProjected) {
+                rejection="committed_receipt_pending";
                 duplicateCommitted=ExactCommittedPk179(request);
             } else {
             ExpBox125::SaveEnvelope envelope={0};
@@ -155,14 +167,16 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
             char query[65536];std::string stage;
             projected.m_dwWorldID=request.worldId;
             projected.m_vPos=D3DXVECTOR3(request.x,request.y,request.z);
-            if(PkFvs2StageSql179::Drop(request,stage) &&
+            rejection="build_fenced_save";
+                if(PkFvs2StageSql179::Drop(request,stage) &&
                g_DbManager.BuildFencedSave(&projected,envelope,*job) &&
                !job->hasExpBoxTag && !job->statements.empty()) {
                 job->statements[0]=stage;
                 job->fvs2Kind=UnifiedJournal176::PK_DROP;
                 memcpy(job->pkEventId,request.eventId,16);
                 job->routeServer=dpid;job->routeCache=dpidCache;job->routeUser=dpidUser;
-                published=g_DbManager.TryPublishImmutableSave(job);
+                rejection="journal_publication";
+                    published=g_DbManager.TryPublishImmutableSave(job);
                 if(published) {
                     CAr replay(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
                     if(!ReadSaveSnapshot(replay,*cached,request.ownerId,cached->m_szName
@@ -181,14 +195,23 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
     if(duplicateCommitted)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
         request.eventId,noClaim,UnifiedJournal176::PK_DROP,2,
         request.expectedRevision+1,TRUE,TRUE);
-    else if(!published)SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,
-        noClaim,UnifiedJournal176::PK_DROP,5,~0ULL,FALSE,FALSE);
+    else if(!published) {
+        // No inventory payload or account identifiers in diagnostics.
+        static DWORD lastLog=0;const DWORD now=GetTickCount();
+        if(!lastLog || DWORD(now-lastLog)>=30000) {
+            lastLog=now?now:1;WriteLog("PK_DROP_RETRY_V2 reason=%s",rejection);
+        }
+        SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,
+            noClaim,UnifiedJournal176::PK_DROP,5,~0ULL,FALSE,FALSE);
+    }
 }
 
 static BOOL SamePkClaimInventory180(CMover& cached,CMover& pending,
     const PkGroundWire161::Claim& request)
 {
-    if(cached.m_idPlayer!=request.claimantId||
+    if(!PkInventoryCloneV1::ValidShape(cached.m_Inventory) ||
+       !PkInventoryCloneV1::ValidShape(pending.m_Inventory) ||
+       cached.m_idPlayer!=request.claimantId||
        cached.m_Inventory.m_dwItemMax!=pending.m_Inventory.m_dwItemMax||
        cached.m_nExp1!=pending.m_nExp1)return FALSE;
     BYTE digest[32];
@@ -207,12 +230,20 @@ static BOOL SamePkClaimInventory180(CMover& cached,CMover& pending,
         }
     }
     if(freeSlot==NULL_ID||freeIndex==NULL_ID)return FALSE;
+    // Native Copy requires preallocated matching storage; a default
+    // container has no slots. Preserve reverse metadata for empty slots
+    // too, as the V15 Copy implementation does.
     CItemContainer<CItemElem> expected;
-    expected.Copy(cached.m_Inventory);
+    expected.SetItemContainer(cached.m_Inventory.m_dwItemType,
+        cached.m_Inventory.m_dwIndexNum,
+        cached.m_Inventory.m_dwItemMax-cached.m_Inventory.m_dwIndexNum);
+    if(!PkInventoryCloneV1::CopyExact(cached.m_Inventory,expected))return FALSE;
     ground.m_dwObjIndex=freeIndex;
     expected.m_apItem[freeSlot]=ground;
     expected.m_apItem[freeSlot].m_dwObjId=freeSlot;
+    if(!PkInventoryCloneV1::ValidMapping(expected))return FALSE;
     CAr left,right;expected.Serialize(left);pending.m_Inventory.Serialize(right);
+    if(left.IsOverrun()||right.IsOverrun())return FALSE;
     int leftSize=0,rightSize=0;
     LPBYTE a=left.GetBuffer(&leftSize),b=right.GetBuffer(&rightSize);
     return a&&b&&leftSize==rightSize&&!memcmp(a,b,leftSize);
@@ -227,15 +258,22 @@ static BOOL ExactPkClaimRow180(const PkGroundWire161::Claim& request,
     BYTE snapshotHash[32]={0};
     if(committed&&!SavePair179::HashBytes(request.recipientSnapshot,snapshotHash))
         return FALSE;
+    CAr itemAr(const_cast<BYTE*>(&request.item[0]),(u_int)request.item.size());
+    CItemElem item;item.Serialize(itemAr);
+    const ItemProp* itemProp=prj.GetItemProp(item.m_dwItemId);
+    if(itemAr.IsOverrun()||itemAr.GetRemaining()!=0||!itemProp||item.m_bEquip)
+        return FALSE;
+    const bool ownerOnly=itemProp->dwItemKind3==IK3_QUEST;
     std::ostringstream sql;sql.imbue(std::locale::classic());
     sql<<"SELECT CASE WHEN EXISTS(SELECT 1 FROM dbo.PK_GROUND_FVS2_V1 g ";
     if(committed)
         sql<<"JOIN dbo.SAVE_IDEMPOTENCY_V2 s ON s.owner_player_id=g.claimant_player_id "
            <<"JOIN dbo.EXP_BOX_STATE_V1 x ON x.owner_player_id=s.owner_player_id ";
     sql
-       <<"WHERE g.event_id='"<<event<<"' AND g.owner_player_id="<<request.claimantId
+       <<"WHERE g.event_id='"<<event<<"' AND g.item_id="<<item.m_dwItemId
        <<" AND g.payload_sha256=0x"<<PkFvs2StageSql179::Hex(request.payloadSha256,32)
        <<" AND g.item_payload=0x"<<PkFvs2StageSql179::Hex(&request.item[0],request.item.size());
+    if(ownerOnly)sql<<" AND g.owner_player_id="<<request.claimantId;
     if(committed)sql<<" AND g.state=2 AND g.claim_id='"<<claim<<"'"
                     <<" AND g.claimant_player_id="<<request.claimantId
                     <<" AND g.claimant_revision_before="<<request.expectedRevision

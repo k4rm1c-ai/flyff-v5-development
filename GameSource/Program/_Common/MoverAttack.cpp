@@ -1,4 +1,13 @@
 #include "stdafx.h"
+#include "StatPortV15.h"
+#include "MoonGameplayV1.h"
+#include "SocketEquippedRatesV1.h"
+#ifdef __WORLDSERVER
+#include "../WorldServer/BlueMoonEvent.h"
+#endif
+#ifdef __CLIENT
+extern int g_nMoonEventKind;
+#endif
 #include "defineSound.h"
 #include "defineText.h"
 #include "resdata.h"
@@ -229,6 +238,7 @@ float CMover::GetAttackSpeed()
 	fSpeed += fDstParam;
 #endif
 	
+	fSpeed*=static_cast<float>(StatPortV15::Factor(GetParam(DST_ATTACKSPEED_RATE,0)));
 	if( fSpeed < 0.0f )
 		fSpeed = 0.1f;
 	if( fSpeed > 2.0f )
@@ -353,7 +363,15 @@ int CMover::GetPlusWeaponATK( DWORD dwWeaponType )
 	#endif	// __ACROBAT_0504
 	}
 #endif // __XSKILL0806
-	return nATK;
+	// V15 mastery dispatch, in addition to V5's original weapon-specific bonus.
+    if(IsDualWeapon())nATK=StatPortV15::Add(nATK,GetParam(DST_ONEHANDMASTER_DMG,0));
+    else switch(dwWeaponType){
+        case WT_MELEE_KNUCKLE:nATK=StatPortV15::Add(nATK,GetParam(DST_KNUCKLEMASTER_DMG,0));break;
+        case WT_MELEE_YOYO:nATK=StatPortV15::Add(nATK,GetParam(DST_YOYOMASTER_DMG,0));break;
+        case WT_RANGE_BOW:nATK=StatPortV15::Add(nATK,GetParam(DST_BOWMASTER_DMG,0));break;
+        case WT_MELEE_SWD:case WT_MELEE_AXE:nATK=StatPortV15::Add(nATK,GetParam(DST_TWOHANDMASTER_DMG,0));break;
+    }
+    return nATK;
 }
 
 
@@ -548,6 +566,9 @@ float CMover::GetDEFMultiplier( ATTACK_INFO* pInfo )
 	if( pInfo->GetSkill() == SI_BLD_DOUBLE_ARMORPENETRATE )	
 		fFactor *= 0.5f;
 
+#ifdef __PIERCING_SM_TIME
+    if(IsPlayer())fFactor*=static_cast<float>(SocketCombatV1::Factor(SocketEquippedRatesV1::Rate(this,DST_ADJDEF_RATE)));
+#endif
 	return fFactor;
 }
 
@@ -686,7 +707,7 @@ for( i = 0 ; i < pParty->m_nSizeofMember ; i++ )
 						{
 #ifdef __S0603_PATRTY_SKILL
 #ifdef __SM_PARTYSKILL_0728
-							if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) )	// 여기서 유료 아이템 사용중인지 확인
+							if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) || pLeader->IsSMMode(SM_PARTYSKILL1) )	// 여기서 유료 아이템 사용중인지 확인
 							{
 								nJoinMember++; // 참여한 단원수										
 							}
@@ -1203,17 +1224,44 @@ float CMover::GetATKMultiplier( CMover* pDefender, DWORD dwAtkFlags )
 			fMultiplier *= 1.1f;
 #endif // __S1201_NEW_SM_CODE
 
+#ifdef __PIERCING_SM_TIME
+        long long rate=GetParam(DST_ATKPOWER_RATE,0);
+        if(dwAtkFlags & AF_MAGICSKILL)rate+=GetParam(DST_ATKPOWER_RATE_MAGIC,0);
+        fMultiplier*=static_cast<float>(StatPortV15::Factor(rate));
+        if(pDefender && !(dwAtkFlags&AF_FORCE)){
+            long long extra=0;
+            if(pDefender->IsPlayer())extra=GetParam(DST_PVP_DMG,0);
+            else if(pDefender->IsNPC()){
+                extra=GetParam(DST_MONSTER_DMG,0);
+                if(pDefender->GetProp() && pDefender->GetProp()->dwClass==RANK_SUPER)
+                    extra+=GetParam(DST_MONSTER_DMG_BOSS,0);
+            }
+            if(extra>0)fMultiplier*=static_cast<float>(StatPortV15::Factor(extra));
+        }
+#endif
 		return fMultiplier;
 	}
 	else
 	{
+        float moonFactor=1.f;
+#if defined(__WORLDSERVER) || defined(__CLIENT)
+        if(IsMoonMonster())
+        {
+#ifdef __WORLDSERVER
+            moonFactor=MoonGameplayV1::Percent(BlueMoonEvent::GameplayKind())/100.f;
+#else
+            moonFactor=MoonGameplayV1::Percent(g_nMoonEventKind)/100.f;
+#endif
+        }
+#endif
 #ifdef __VCONSTANT
 	#ifdef __S1108_BACK_END_SYSTEM
-		return ( prj.m_fMonsterHitRate * GetProp()->m_fAttackPower_Rate );
+		return ( prj.m_fMonsterHitRate * GetProp()->m_fAttackPower_Rate * moonFactor );
 	#else 
-		return  prj.m_fMonsterHitRate;
+		return prj.m_fMonsterHitRate*moonFactor;
 	#endif 
 #endif // __VCONSTANT
+        return moonFactor;
 	}
 }
 
@@ -1364,6 +1412,13 @@ int CMover::GetHitPower( ATTACK_INFO* pInfo  )
 			nMin = nMin * 1.2f;
 			nMax = nMax * 2.0f;
 		}
+#ifdef __PIERCING_SM_TIME
+        if(IsPlayer()) {
+            const int bonus=GetParam(DST_CRITICAL_BONUS,0);
+            nMin=SocketCombatV1::ScalePositive(nMin,bonus);
+            nMax=SocketCombatV1::ScalePositive(nMax,bonus);
+        }
+#endif
 	}		
 
 	nATK = xRandom( nMin, nMax );						// 공격력에 랜덤적용  
@@ -1820,6 +1875,10 @@ int CMover::ApplyDPC( int nATK, ATTACK_INFO* pInfo )
 			if( CanFlyByAttack() && xRandom(100) < 30 )
 				pInfo->dwAtkFlags |= AF_FLYING;
 		}
+#ifdef __PIERCING_SM_TIME
+        if(pInfo->pAttacker->IsPlayer())
+            nDamage=SocketCombatV1::ScalePositive(nDamage,pInfo->pAttacker->GetParam(DST_CRITICAL_BONUS,0));
+#endif
 	}
 	return nDamage;
 }
@@ -1973,6 +2032,8 @@ HITTYPE	CMover::GetHitType2( CMover* pMover, BOOL bTarget )
 			return HITTYPE_WAR;
 		if( IsSchoolTarget( pMover ) )
 			return HITTYPE_SCHOOL;
+		// Normal channels allow consensual PvP and guild wars, not open PK.
+		if(!g_eLocal.GetState(EVE_PK))return HITTYPE_FAIL;
 /*
 		DWORD dwAttr	= GetPKPVPRegionAttr();		
 		if( dwAttr == RA_SAFETY || dwAttr != pMover->GetPKPVPRegionAttr() )
@@ -2042,6 +2103,8 @@ HITTYPE	CMover::GetHitType( CMover* pMover, BOOL bTarget )
 			return HITTYPE_WAR;
 		if( IsSchoolTarget( pMover ) )
 			return HITTYPE_SCHOOL;
+		// Normal channels allow consensual PvP and guild wars, not open PK.
+		if(!g_eLocal.GetState(EVE_PK))return HITTYPE_FAIL;
 
 		DWORD dwAttr	= GetPKPVPRegionAttr();		
 		if( dwAttr == RA_SAFETY || dwAttr != pMover->GetPKPVPRegionAttr() )

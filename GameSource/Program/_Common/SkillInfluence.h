@@ -34,6 +34,7 @@ private:
 public:
 #if !( defined( __CORESERVER ) || defined( __DBSERVER ) ) 	
 	BOOL	RemoveSkillInfluence( WORD wType, WORD wID );
+    int ClearGoodSkillBuffs(int count);
 	BOOL	RemoveSkillInfluenceState( DWORD dwChrState );
 	BOOL    RemoveAllSkillInfluence();
 	BOOL	RemoveAllSkillDebuff( void );

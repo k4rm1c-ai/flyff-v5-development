@@ -1,0 +1,147 @@
+#ifndef FV5_SAVE_DELIVERY_V1_H
+#define FV5_SAVE_DELIVERY_V1_H
+#include <stdint.h>
+#include <array>
+#include <map>
+#include <set>
+#include <deque>
+#include <string>
+#include <memory>
+#include <stddef.h>
+namespace SaveDeliveryV1 {
+// Process-local registry. Every session must originate in an authenticated
+// SQL join. Unknown sessions fail closed after DB restart. Lock externally.
+static const uint32_t Unknown=UINT32_MAX;
+static const size_t MaxSessions=4096,MaxOutstanding=64,MaxReleased=4096;
+struct Route {uint32_t server,cache,user;};
+inline bool Equal(Route a,Route b){return a.server==b.server&&a.cache==b.cache&&a.user==b.user;}
+inline bool Endpoint(uint32_t x){return x&&x!=Unknown;}
+inline bool Original(Route r){return Endpoint(r.server)&&Endpoint(r.cache)&&Endpoint(r.user);}
+inline bool Allowed(Route original,Route supplied){
+ return Original(original)&&original.server==supplied.server&&
+   (Equal(original,supplied)||(supplied.cache==Unknown&&supplied.user==Unknown));
+}
+struct Binding {uint32_t owner;uint64_t session;Route route;};
+inline bool Valid(const Binding& b){return Endpoint(b.owner)&&b.session&&Original(b.route);}
+inline bool Same(const Binding& a,const Binding& b){return a.owner==b.owner&&a.session==b.session&&Equal(a.route,b.route);}
+using SaveId=std::array<unsigned char,16>;
+using Digest=std::array<unsigned char,32>;
+struct Identity {Binding binding;uint64_t revision,after;SaveId id;};
+inline bool HasId(const SaveId& id){for(auto x:id)if(x)return true;return false;}
+inline bool Valid(const Identity& i){
+ return Endpoint(i.binding.owner)&&i.binding.session&&Endpoint(i.binding.route.server)&&
+  i.revision<INT64_MAX&&i.after<=INT64_MAX&&HasId(i.id);
+}
+inline bool Same(const Identity& a,const Identity& b){return Same(a.binding,b.binding)&&a.revision==b.revision&&a.after==b.after&&a.id==b.id;}
+struct Request {Identity identity;Digest digest;bool tagged,logout;};
+inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout;}
+struct Result {uint32_t outcome;int64_t revision,exp;uint64_t deadline,claimEvent;};
+inline bool Success(const Result& r){return r.outcome==1||r.outcome==2;}
+inline bool Valid(const Identity& i,const Result& r){
+ return Valid(i)&&((Success(r)&&r.revision==(int64_t)(i.revision+1)&&r.exp==(int64_t)i.after)||
+   (r.outcome==3&&r.deadline==0&&r.claimEvent==0));
+}
+enum Phase {Idle,Prepared,Admitted,Terminal};
+enum ProbeResult {Denied,Busy,Fresh,RetryPrepared,RetryAdmitted,RetryTerminal};
+template<class Job> struct Entry {
+ Binding binding{};std::string account;uint64_t initialRevision=0;Phase phase=Idle;
+ Request request{};Result result{};std::unique_ptr<Job> job;bool disconnected=false;
+};
+template<class Job> class Book {
+ std::map<uint32_t,Entry<Job>> entries_;
+ std::set<uint32_t> connected_;
+ std::deque<Identity> released_;
+ size_t outstanding_=0;
+public:
+ size_t Size()const{return entries_.size();}
+ size_t Outstanding()const{return outstanding_;}
+ bool Connect(uint32_t server){return Endpoint(server)&&connected_.insert(server).second;}
+ static std::string Account(const char* value){
+  if(!value)return {};
+  std::string result(value);
+  if(result.empty()||result.size()>32)return {};
+  for(auto& c:result)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
+  return result;
+ }
+ bool CanRegister(const Binding& b,uint64_t revision,const char* account)const{
+  const auto name=Account(account);
+  if(name.empty()||!Valid(b)||revision>=INT64_MAX||!connected_.count(b.route.server)||
+   entries_.size()>=MaxSessions||entries_.count(b.owner))return false;
+  for(const auto& x:entries_)if(x.second.account==name)return false;
+  return true;
+ }
+ bool Register(const Binding& b,uint64_t revision,const char* account){
+  if(!CanRegister(b,revision,account))return false;
+  auto& e=entries_[b.owner];e.binding=b;e.account=Account(account);e.initialRevision=revision;return true;
+ }
+ bool AccountMatches(const Entry<Job>& e,const char* account)const{
+  const auto name=Account(account);return !name.empty()&&name==e.account;
+ }
+ ProbeResult Probe(const Request& r,Entry<Job>*& e){
+  e=nullptr;const auto& i=r.identity;
+  if(!Valid(i))return Denied;
+  auto it=entries_.find(i.binding.owner);if(it==entries_.end())return Denied;
+  auto& v=it->second;
+  if(v.disconnected||v.binding.session!=i.binding.session||!Allowed(v.binding.route,i.binding.route))return Denied;
+  if(v.phase!=Idle&&Same(v.request,r)){
+   e=&v;return v.phase==Prepared?RetryPrepared:v.phase==Admitted?RetryAdmitted:RetryTerminal;
+  }
+  if(v.phase==Prepared||v.phase==Admitted)return Denied;
+  if(v.phase==Terminal&&(!Success(v.result)||i.revision<=v.request.identity.revision||i.id==v.request.identity.id))return Denied;
+  if(i.revision<v.initialRevision)return Denied;
+  if(outstanding_>=MaxOutstanding)return Busy;
+  e=&v;return Fresh;
+ }
+ bool Prepare(const Request& r,std::unique_ptr<Job> job,Entry<Job>*& e){
+  if(!job||Probe(r,e)!=Fresh)return false;
+  e->request=r;e->result={};e->job=std::move(job);e->phase=Prepared;++outstanding_;return true;
+ }
+ bool Admit(Entry<Job>& e){
+  if(e.phase!=Prepared||e.job)return false;
+  e.phase=Admitted;return true;
+ }
+ bool Complete(const Identity& id,const Result& r){
+  auto it=entries_.find(id.binding.owner);
+  if(it==entries_.end())return false;
+  auto& e=it->second;
+  if(e.phase!=Admitted||!Same(e.request.identity,id)||!Valid(id,r)||!outstanding_)return false;
+  e.result=r;e.phase=Terminal;--outstanding_;
+  if(e.disconnected&&Success(r))entries_.erase(it);
+  return true;
+ }
+ bool CancelIdle(const Binding& b){
+  auto it=entries_.find(b.owner);
+  if(it==entries_.end()||it->second.phase!=Idle||!Same(it->second.binding,b))return false;
+  entries_.erase(it);return true;
+ }
+ bool ReleaseLogout(const Identity& i){
+  if(!Valid(i))return false;
+  for(const auto& done:released_)if(Same(done,i))return true;
+  auto it=entries_.find(i.binding.owner);
+  if(it==entries_.end())return false;
+  auto& e=it->second;
+  if(e.phase!=Terminal||!e.request.logout||!Success(e.result)||!Same(e.request.identity,i))return false;
+  released_.push_back(i);
+  if(released_.size()>MaxReleased)released_.pop_front();
+  entries_.erase(it);return true;
+ }
+ void Disconnect(uint32_t server){
+  connected_.erase(server);
+  for(auto it=released_.begin();it!=released_.end();)
+   if(it->binding.route.server==server)it=released_.erase(it);else ++it;
+  for(auto it=entries_.begin();it!=entries_.end();){
+   auto& e=it->second;
+   if(e.binding.route.server!=server){++it;continue;}
+   if(e.phase==Idle||(e.phase==Terminal&&Success(e.result)))it=entries_.erase(it);
+   else{e.disconnected=true;++it;} // preserve unresolved/prepared snapshots
+  }
+ }
+};
+inline bool CanRetire(bool registered,bool finalLogout,bool terminalSuccess,bool awaiting,
+                      bool dirty,bool pendingClaim,bool pendingDeath,bool pendingPk,
+                      size_t outstanding,uint64_t revision,uint64_t committed){
+ return registered&&finalLogout&&terminalSuccess&&!awaiting&&!dirty&&!pendingClaim&&!pendingDeath&&!pendingPk&&
+        !outstanding&&revision==committed;
+}
+}
+#endif

@@ -28,6 +28,7 @@ public:
 	DPID	dpidCache;
 	DPID	dpidUser;
     CPlayerCommandRoute m_commandRoute;
+    DWORD m_loginAuthKey;
 	u_long	uKey;	// uPlayerId
 	CHAR	lpszPlayer[MAX_PLAYER];	// name
 	CHAR	lpAddr[16];		// ip
@@ -114,8 +115,8 @@ public:
 	BOOL	AddCache( DPID dpidCache );
 	BOOL	RemoveCache( DPID dpidCache );
 	u_long	GetCache( DPID dpidCache );
-	BOOL	AddPlayer( u_long idPlayer, const CHAR* lpszPlayer, const CHAR* lpszAccount );
-	void	RemovePlayer( CPlayer* pPlayer );
+	BOOL	AddPlayer( u_long idPlayer, const CHAR* lpszPlayer, const CHAR* lpszAccount,DWORD key );
+	void	RemovePlayer( CPlayer* pPlayer,BOOL graceful=TRUE );
 	BOOL	RegisterPlayerInfo( CPlayer* pPlayer );
 	BOOL	UnregisterPlayerInfo( CPlayer* pPlayer, BOOL bGraceful );
 	CPlayer*	GetPlayer( DPID dpidCache, DPID dpidUser );

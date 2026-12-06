@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "SessionCleanupV1.h"
 #include "dploginsrvr.h"
 extern	CDPLoginSrvr	g_dpLoginSrvr;
 
@@ -65,13 +66,15 @@ void CDPAccountClient::SendAddIdofServer( DWORD dwIdofServer )
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
-void CDPAccountClient::SendRemoveAccount( char* lpszAccount )
+BOOL CDPAccountClient::SendRemoveAccount( char* lpszAccount,DWORD authKey )
 {
-	g_DbManager.SetLogoutState( lpszAccount );		//lpszAccount 계정을 로그아웃 상태로 설정 
-
-	BEFORESEND( ar, PACKETTYPE_REMOVE_ACCOUNT );
-	ar.WriteString( lpszAccount );
-	SEND( ar, this, DPID_SERVERPLAYER );
+    // A stale leave must not transition a newly loaded account cache.
+    if(!lpszAccount||!*lpszAccount||!LegacyLoginIngressV1::ValidKey(authKey)||
+       !g_DbManager.SetLogoutState(lpszAccount,authKey))return FALSE;
+    BEFORESEND(ar,PACKETTYPE_REMOVE_ACCOUNT);
+    ar.WriteString(lpszAccount);ar << authKey;
+    SEND(ar,this,DPID_SERVERPLAYER);
+    return TRUE;
 }
 
 void CDPAccountClient::SendRemoveAllAccounts( void )
@@ -115,18 +118,17 @@ void CDPAccountClient::OnPlayerCount( CAr & ar, LPBYTE lpBuf, u_long uBufSize )
 	PostQueuedCompletionStatus( g_DbManager.m_hIOCPPut, 1, NULL, &lpDbOverlappedPlus->Overlapped );
 }
 
-void CDPAccountClient::OnCloseExistingConnection( CAr & ar, LPBYTE lpBuf, u_long uBufSize )
+void CDPAccountClient::OnCloseExistingConnection( CAr & ar, LPBYTE, u_long )
 {
-	char lpszAccount[MAX_ACCOUNT]	= { 0, };
-	LONG lError = 0;
-
-	ar.ReadString( lpszAccount );
-#if defined( __BILLING0712 ) || defined( __S0114_RELOADPRO )
-	ar >> lError;
-#endif // defined( __BILLING0712 ) || defined( __S0114_RELOADPRO )
-	g_dpLoginSrvr.SendCloseExistingConnection( lpszAccount, lError );
+    char account[MAX_ACCOUNT]={0};LONG error=0;DWORD key=0;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+#if defined(__BILLING0712) || defined(__S0114_RELOADPRO)
+    ar >> error;
+#endif
+    ar >> key;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(key))return;
+    g_dpLoginSrvr.SendCloseExistingConnection(account,error,key);
 }
-
 
 void CDPAccountClient::OnOneHourNotify( CAr & ar, LPBYTE lpBuf, u_long uBufSize )
 {
@@ -137,18 +139,13 @@ void CDPAccountClient::OnOneHourNotify( CAr & ar, LPBYTE lpBuf, u_long uBufSize 
 
 void CDPAccountClient::OnFail( CAr & ar, LPBYTE, u_long )
 {
-	long lError;
-	char lpszAccount[MAX_ACCOUNT]	= { 0, };
-	ar >> lError;
-	ar.ReadString( lpszAccount );
-	switch( lError )
-	{
-		case ERROR_FLYFF_ACCOUNT:
-			{
-				g_dpLoginSrvr.SendFail( lError, lpszAccount );
-				break;
-			}
-	}
+    LONG error=0;char account[MAX_ACCOUNT]={0};DWORD key=0;DPID client=0;
+    ar >> error;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+    ar >> key >> client;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(key)||
+       !LegacyLoginIngressV1::ValidKey(client)||error!=ERROR_FLYFF_ACCOUNT)return;
+    g_dpLoginSrvr.SendFail(error,account,key,client);
 }
 
 #ifdef __CHARGEDITEM0728

@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "defineObj.h"
+#include "ExpBoxCollectionV1.h"
+#include "UpgradeVisualV1.h"
 #include "guild.h"
 #include "authorization.h"
 #ifndef __BEAST
@@ -32,6 +34,11 @@ static char THIS_FILE[] = __FILE__;
 void CMover::SetRenderPartsEffect( int nParts )
 {
 	CModelObject* pModel = (CModelObject*)m_pModel;
+    if(!pModel)return;
+#ifdef __XEFFECT1006
+    const DWORD elementMask=0xff000000u|XE_ITEM_FIRE|XE_ITEM_ELEC|XE_ITEM_WATER|XE_ITEM_WIND|XE_ITEM_EARTH;
+    pModel->SetEffectOff(nParts,elementMask);
+#endif
 	CItemElem *pItemElem = NULL;
 	ItemProp *pItemProp = NULL;
 
@@ -86,22 +93,11 @@ void CMover::SetRenderPartsEffect( int nParts )
 			{
 				LPCTSTR szErr = Message( "m_nResistAbilityOption=%d %s", nAttrLevel, GetName() );
 				ADDERRORMSG( szErr );
-				nAttrLevel = 10;
+				nAttrLevel = nAttrLevel<0?0:10;
 			}
 			
-			if( nAttrLevel == 10 )
-				nEffLevel = 5;
-			else if( nAttrLevel == 9 )
-				nEffLevel = 4;
-			else if( nAttrLevel == 8 )
-				nEffLevel = 3;
-			else if( nAttrLevel == 7 )
-				nEffLevel = 2;
-			else if( nAttrLevel >= 4 )	// 4 ~ 6
-				nEffLevel = 1;
-			else 
-				nEffLevel = 0;
-			
+            nEffLevel=UpgradeVisualV1::Tier(nAttrLevel);
+            if(nAttr && nAttrLevel>0)pModel->SetEffectOff(nParts,elementMask);
 			nEffLevel <<= 24;
 			
 			switch( nAttr )
@@ -251,6 +247,9 @@ void CMover::Render( LPDIRECT3DDEVICE9 pd3dDevice )
 	ItemProp *pItemProp = NULL;
 
 	CModelObject* pModel = (CModelObject*)m_pModel;
+#if defined(__CLIENT) && defined(__YPARTS_EX)
+    PrepareFashionForRender(pModel);
+#endif
 	
 	if( IsActiveMover() )
 	{
@@ -389,41 +388,34 @@ void CMover::Render( LPDIRECT3DDEVICE9 pd3dDevice )
 			}
 #endif //__YSMOOTH_OBJ
 
-	#ifdef __YHAIR_HIDE
-			if( IsActiveMover() )
-			{
-				// 헬멧이 머리카락 날려야하는것이냐?  // 인벤이 있는 경우 
-				CItemElem* pItemElem	= GetEquipItem( PARTS_CAP );
-				if( pItemElem )
-				{
-					ItemProp* pItemProp = pItemElem->GetProp();
-					if( pItemProp && pItemProp->dwBasePartsIgnore == PARTS_HAIR )
-					{
-						O3D_ELEMENT* pElement = ((CModelObject*)m_pModel)->GetParts(PARTS_HAIR);
-						
-						if( pElement )
-							pElement->m_nEffect |= XE_HIDE;
-					}
-				}
-			}
-			else
-			{
-				// 헬멧이 머리카락 날려야하는것이냐?  // 인벤이 없는경우
-				DWORD dwId	= m_adwEquipment[PARTS_CAP];
-				if( dwId != NULL_ID )
-				{
-					ItemProp* pItemProp	= prj.GetItemProp( dwId );
-					
-					if( pItemProp && pItemProp->dwBasePartsIgnore == PARTS_HAIR )
-					{
-						O3D_ELEMENT* pElement = pModel->GetParts(PARTS_HAIR);
-						
-						if( pElement )
-							pElement->m_nEffect |= XE_HIDE;
-					}
-				}
-			}
-			
+	#if defined(__YHAIR_HIDE) && !(defined(__CLIENT) && defined(__YPARTS_EX))
+            if(pModel && pMoverProp->bIfParts)
+            {
+                int visibleHead=PARTS_CAP;
+#ifdef __YPARTS_EX
+                if(pModel->GetObject3D(PARTS_HAT))visibleHead=PARTS_HAT;
+#endif
+                ItemProp* headProp=NULL;
+                if(IsActiveMover())
+                {
+                    CItemElem* equipped=GetEquipItem(visibleHead);
+                    if(equipped)headProp=equipped->GetProp();
+                }
+                else if(m_adwEquipment[visibleHead]!=NULL_ID)
+                    headProp=prj.GetItemProp(m_adwEquipment[visibleHead]);
+                pModel->SetEffectOff(PARTS_HAIR,XE_HIDE);
+                pModel->SetEffectOff(PARTS_HEAD,XE_HIDE);
+                if(headProp)
+                {
+                    if(headProp->dwBasePartsIgnore==PARTS_HEAD)
+                    {
+                        pModel->SetEffect(PARTS_HEAD,XE_HIDE);
+                        pModel->SetEffect(PARTS_HAIR,XE_HIDE);
+                    }
+                    else if(headProp->dwBasePartsIgnore==PARTS_HAIR)
+                        pModel->SetEffect(PARTS_HAIR,XE_HIDE);
+                }
+            }
 	#endif //__YHAIR_HIDE
 			
 			m_pModel->SetBlendFactor(m_wBlendFactor);
@@ -492,7 +484,7 @@ void CMover::Render( LPDIRECT3DDEVICE9 pd3dDevice )
 				{
 					D3DXMATRIX mBoundY;
 					D3DXMatrixTranslation( &mBoundY, 0, pModel->GetMatrixBone(0)->_42, 0 );
-					D3DXMatrixMultiply( &mRide, &m_matWorld, &mBoundY );
+					D3DXMatrixMultiply( &mRide, &mBoundY, &m_matWorld );
 				}
 			}
  #endif // x0907
@@ -726,7 +718,24 @@ void CMover::RenderPartsEffect( LPDIRECT3DDEVICE9 pd3dDevice )
 	
 	m_pModel->SetGroup( 0 );
 	if( IsMode( TRANSPARENT_MODE ) == 0 )		// 투명상태가 아닐때만 렌더.
-		m_pModel->RenderEffect( pd3dDevice, &matWorld ); 
+        m_pModel->RenderEffect(pd3dDevice,&matWorld);
+#ifdef __CLIENT
+    if(IsPlayer() && !IsDisguise() && m_pModel) {
+        const int slots[4]={PARTS_CAP,PARTS_UPPER_BODY,PARTS_HAND,PARTS_FOOT};
+        int levels[4]={0,0,0,0};
+        for(int i=0;i<4;++i) {
+            const int slot=slots[i];
+            if(IsActiveMover()){
+                CItemElem* item=GetEquipItem(slot);
+                if(item)levels[i]=item->GetAbilityOption();
+            }else if(m_adwEquipment[slot]!=NULL_ID){
+                levels[i]=m_anEquipOption[slot]&0xff;
+            }
+        }
+        ((CModelObject*)m_pModel)->RenderSetAuraV1(pd3dDevice,matWorld,
+            !IsDie() && UpgradeVisualV1::FullSet10(levels));
+    }
+#endif
 
 #ifdef __XBOSS1
 	extern CPartsLaser g_Laser;
@@ -1534,6 +1543,41 @@ void CMover::RenderCasting(LPDIRECT3DDEVICE9 pd3dDevice)
 //		if( (g_nRenderCnt / 16) & 1 )
 			g_Neuz.m_TextureCastingGauge[1].Render(&(g_Neuz.m_2DRender), p, p2, 255, 0.8f, 0.55f);		
 	}
+}
+
+void CMover::RenderCtrlCasting(LPDIRECT3DDEVICE9 pd3dDevice,DWORD elapsed)
+{
+    // V21 MoverRender.cpp::RenderCtrlCasting, using the V5 position API.
+    if(!IsVisible() || !m_pModel || !GetWorld() || !GetWorld()->m_pCamera) return;
+    pd3dDevice->SetRenderState(D3DRS_FOGENABLE,FALSE);
+    D3DXVECTOR3 vOut,vPos=GetPos(),vPosHeight;
+    D3DVIEWPORT9 vp;
+    const BOUND_BOX* pBB=m_pModel->GetBBVector();
+    if(!pBB || FAILED(pd3dDevice->GetViewport(&vp))) return;
+    vp.X=0; vp.Y=0;
+    D3DXMATRIX matTrans,matWorld;
+    D3DXMatrixIdentity(&matWorld);
+    pd3dDevice->SetTransform(D3DTS_WORLD,&matWorld);
+    D3DXMatrixTranslation(&matTrans,vPos.x,vPos.y,vPos.z);
+    D3DXMatrixMultiply(&matWorld,&matWorld,&m_matScale);
+    D3DXMatrixMultiply(&matWorld,&matWorld,&m_matRotation);
+    D3DXMatrixMultiply(&matWorld,&matWorld,&matTrans);
+    vPosHeight=pBB->m_vPos[0]; vPosHeight.x=0; vPosHeight.z=0;
+    D3DXVec3Project(&vOut,&vPosHeight,&vp,&GetWorld()->m_matProj,
+        &GetWorld()->m_pCamera->m_matView,&matWorld);
+    vOut.y-=48;
+    const int nGaugeWidth=80;
+    CPoint point((int)(vOut.x-nGaugeWidth/2),(int)(vOut.y-3));
+    CRect rect(point.x-2,point.y-2,point.x+nGaugeWidth+2,point.y+5+2);
+    CPoint p(rect.left,rect.top);
+    MakeEven(p.x);
+    g_Neuz.m_TextureCastingGauge[0].RenderScal(&(g_Neuz.m_2DRender),p,200,0.8f,0.55f);
+    if(elapsed>ExpBoxCollectionV1::DURATION_MS) elapsed=ExpBoxCollectionV1::DURATION_MS;
+    int nWidth=(int)(g_Neuz.m_TextureHPGauge[1].m_size.cx*((float)elapsed/ExpBoxCollectionV1::DURATION_MS));
+    if(nWidth>112) nWidth=112;
+    if(nWidth<0) nWidth=0;
+    CPoint p2(nWidth,g_Neuz.m_TextureHPGauge[1].m_size.cy);
+    g_Neuz.m_TextureCastingGauge[1].Render(&(g_Neuz.m_2DRender),p,p2,255,0.8f,0.55f);
 }
 #endif // __S0504_FLY
 

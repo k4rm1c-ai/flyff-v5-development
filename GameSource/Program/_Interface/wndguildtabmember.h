@@ -22,7 +22,7 @@ struct MEMBERLIST
 #endif // __ADDNEWGUILD
 };
 
-#define MAX_MEMBER	64
+#define MAX_MEMBER	128
 
 class CWndGuildTabMember : public CWndNeuz 
 { 

@@ -9,6 +9,13 @@ int main() {
     VoiceNeuzRelayWorker worker;
     worker.SetPushToTalk(false);
     worker.SetPartyMode(false);
+    assert(!worker.IsPartyMode());
+    VoiceNeuzRelayWorker::Config nearby{};
+    nearby.host="127.0.0.1";nearby.port="1";
+    nearby.serverName="localhost";nearby.caFile="missing-voice-ca.crt";
+    nearby.character=42;
+    assert(worker.Start(nearby));
+    assert(!worker.IsPartyMode()); // Nearby selected before bind survives Start.
     worker.SetMuted(42,true);
     worker.Stop();
     assert(worker.GetState()==VoiceNeuzRelayWorker::Off);

@@ -2,14 +2,25 @@
 //
 //////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#include "StatPortV15.h"
+#include "MoonGameplayV1.h"
+#include "SocketEquippedRatesV1.h"
+#ifdef __WORLDSERVER
+#include "../WorldServer/BlueMoonEvent.h"
+#endif
+#ifdef __CLIENT
+extern int g_nMoonEventKind;
+#endif
 #include "defineSound.h"
 #include "defineText.h"
 #include "defineQuest.h"
 #include "resdata.h"
 #include "defineObj.h"
+#include "MonsterCollectionSummonV1.h"
 #ifdef __WORLDSERVER
 #include "DialogMsg.h"
 #include "user.h"
+#include "PetAibatt122.h"
 #include "dpcoreclient.h"
 
 extern	CUserMng	g_UserMng;
@@ -731,7 +742,7 @@ int CMover::IncSlaughterPoint( CMover *pDead )
 		break;
 
 	case CHAO_AND_NORMAL:		// 카오와 일반 유저 
-		if( IsRegionAttr( RA_PENALTY_PK ) )
+		if( IsRegionAttr( RA_PENALTY_PK ) || IsRegionAttr( RA_PK ) )
 		{
 			int nGrade = prj.GetKarmaProp( m_nSlaughter )->nGrade;
 			switch( nGrade )
@@ -2190,6 +2201,7 @@ void CMover::SetDestParam( int nItemIdx, BOOL bSend )
 // 목표 파라메타를 셋한다.
 void CMover::SetDestParam( int nDstParameter, int nAdjParameterValue, int nChgParameterValue, BOOL bSend )
 {
+    if(nDstParameter==DST_CLEARBUFF)return; // Instant effect, not a persistent stat.
 #ifndef __BEAST
 	BOOL fSuccess	= FALSE;
 	if( nDstParameter < 0 )
@@ -2203,6 +2215,37 @@ void CMover::SetDestParam( int nDstParameter, int nAdjParameterValue, int nChgPa
 	// HP, MP등은 SetPointParam으로 처리한다. 근디 SetDestParam 하나로 통일시켰으면 낫지 않을까?
 	switch( nDstParameter )
 	{
+    case DST_MASTRY_ALL:
+        SetDestParam(DST_MASTRY_EARTH,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MASTRY_FIRE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MASTRY_WATER,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MASTRY_ELECTRICITY,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MASTRY_WIND,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
+    case DST_ALL_RECOVERY:
+        SetDestParam(DST_HP_RECOVERY,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MP_RECOVERY,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_FP_RECOVERY,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
+    case DST_ALL_RECOVERY_RATE:
+        SetDestParam(DST_HP_RECOVERY_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_MP_RECOVERY_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_FP_RECOVERY_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
+    case DST_KILL_ALL:
+        SetDestParam(DST_KILL_HP,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_KILL_MP,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_KILL_FP,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
+    case DST_KILL_ALL_RATE:
+        SetDestParam(DST_KILL_HP_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_KILL_MP_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_KILL_FP_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
+    case DST_ALL_DEC_RATE:
+        SetDestParam(DST_MP_DEC_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        SetDestParam(DST_FP_DEC_RATE,nAdjParameterValue,nChgParameterValue,bSend);
+        return;
 #ifdef __SM_ITEM100_0728
 	case DST_HP:
 		{
@@ -2351,6 +2394,10 @@ void CMover::SetDestParam( int nDstParameter, int nAdjParameterValue, int nChgPa
 //			m_chgParamAry[nDstParameter] = nChgParameterValue;		// 발동될 스킬
 //			break;
 // #endif
+		case DST_HEAL:
+			m_nV15HealCount=(int)(PROCESS_COUNT*2.0f);
+			m_adjParamAry[nDstParameter]=StatPortV15::Add(m_adjParamAry[nDstParameter],nAdjParameterValue);
+			break;
 		default:
 			m_adjParamAry[nDstParameter] += nAdjParameterValue;		// 누적
 			break;
@@ -2381,9 +2428,41 @@ void CMover::SetDestParam( int nDstParameter, int nAdjParameterValue, int nChgPa
 //
 void CMover::ResetDestParam( int nDstParameter, int nAdjParameterValue, BOOL fSend )
 {
+    if(nDstParameter==DST_CLEARBUFF)return; // Nothing to undo for an instant effect.
 #ifndef __BEAST
 	switch( nDstParameter )
 	{
+    case DST_MASTRY_ALL:
+        ResetDestParam(DST_MASTRY_EARTH,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MASTRY_FIRE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MASTRY_WATER,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MASTRY_ELECTRICITY,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MASTRY_WIND,nAdjParameterValue,fSend);
+        return;
+    case DST_ALL_RECOVERY:
+        ResetDestParam(DST_HP_RECOVERY,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MP_RECOVERY,nAdjParameterValue,fSend);
+        ResetDestParam(DST_FP_RECOVERY,nAdjParameterValue,fSend);
+        return;
+    case DST_ALL_RECOVERY_RATE:
+        ResetDestParam(DST_HP_RECOVERY_RATE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_MP_RECOVERY_RATE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_FP_RECOVERY_RATE,nAdjParameterValue,fSend);
+        return;
+    case DST_KILL_ALL:
+        ResetDestParam(DST_KILL_HP,nAdjParameterValue,fSend);
+        ResetDestParam(DST_KILL_MP,nAdjParameterValue,fSend);
+        ResetDestParam(DST_KILL_FP,nAdjParameterValue,fSend);
+        return;
+    case DST_KILL_ALL_RATE:
+        ResetDestParam(DST_KILL_HP_RATE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_KILL_MP_RATE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_KILL_FP_RATE,nAdjParameterValue,fSend);
+        return;
+    case DST_ALL_DEC_RATE:
+        ResetDestParam(DST_MP_DEC_RATE,nAdjParameterValue,fSend);
+        ResetDestParam(DST_FP_DEC_RATE,nAdjParameterValue,fSend);
+        return;
 	case DST_RESIST_ALL:
 		ResetDestParam( DST_RESIST_ELECTRICITY,	nAdjParameterValue, TRUE );
 		ResetDestParam( DST_RESIST_FIRE,		nAdjParameterValue, TRUE );
@@ -2508,9 +2587,21 @@ int CMover::GetParam( int nDest, int nParam )
 // GetParam을 사용하여 수정된 값을 내준다.
 //
 // 히트 포인트 얻기 
+#if defined(__WORLDSERVER) || defined(__CLIENT)
+BOOL CMover::IsMoonMonster()
+{
+    if(IsPlayer()||!GetProp())return FALSE;
+    const MoverProp* p=GetProp();
+    return (p->dwAI==AII_MONSTER||p->dwAI==AII_CLOCKWORKS) &&
+        p->dwClass!=RANK_MATERIAL&&p->dwClass!=RANK_GUARD;
+}
+#endif
 int CMover::GetHitPoint()
 {
-	return GetParam( DST_HP, m_nHitPoint );
+#ifdef __WORLDSERVER
+    if(m_moonHpKind!=(int)BlueMoonEvent::GameplayKind()&&IsMoonMonster())GetMaxHitPoint();
+#endif
+    return GetParam(DST_HP,m_nHitPoint);
 }
 // 마나 포인트 얻기 
 int CMover::GetManaPoint()
@@ -2529,19 +2620,54 @@ int CMover::GetMaxHitPoint()
 	if( IsInvalidObj(this) )	
 		return 0;
 
-	return GetParam( DST_HP_MAX, GetMaxOriginHitPoint( FALSE ) ); 
+    int base=GetParam(DST_HP_MAX,GetMaxOriginHitPoint(FALSE));
+#ifdef __PIERCING_SM_TIME
+    if(IsPlayer())base=SocketCombatV1::ScalePositive(base,SocketEquippedRatesV1::Rate(this,DST_HP_MAX_RATE));
+#endif
+#if defined(__WORLDSERVER) || defined(__CLIENT)
+    if(IsMoonMonster())
+    {
+#ifdef __WORLDSERVER
+        const int kind=(int)BlueMoonEvent::GameplayKind();
+        const int maximum=MoonGameplayV1::MaxHp(base,kind);
+        if(m_moonHpKind!=kind)
+        {
+            const int old=m_moonHpKind;
+            m_moonHpKind=kind;
+            if(old>=0 && GetWorld() && !IsDelete() && m_nHitPoint>0)
+            {
+                const int hp=MoonGameplayV1::RelativeHp(m_nHitPoint,MoonGameplayV1::MaxHp(base,old),maximum);
+                m_nHitPoint=hp;
+                g_UserMng.AddSetPointParam(this,DST_HP,hp);
+            }
+        }
+        return maximum;
+#else
+        return MoonGameplayV1::MaxHp(base,g_nMoonEventKind);
+#endif
+    }
+#endif
+    return base;
 }
 
 // 최대 마나 포인트 얻기 
 int CMover::GetMaxManaPoint()
 {
-	return GetParam( DST_MP_MAX, GetMaxOriginManaPoint( FALSE ) );
+    int base=GetParam( DST_MP_MAX, GetMaxOriginManaPoint( FALSE ) );
+#ifdef __PIERCING_SM_TIME
+    if(IsPlayer())base=SocketCombatV1::ScalePositive(base,SocketEquippedRatesV1::Rate(this,DST_MP_MAX_RATE));
+#endif
+    return base;
 }
 
 // 최대 피로 포인트 얻기
 int CMover::GetMaxFatiguePoint()
 {
-	return GetParam( DST_FP_MAX, GetMaxOriginFatiguePoint( FALSE ) );
+    int base=GetParam( DST_FP_MAX, GetMaxOriginFatiguePoint( FALSE ) );
+#ifdef __PIERCING_SM_TIME
+    if(IsPlayer())base=SocketCombatV1::ScalePositive(base,SocketEquippedRatesV1::Rate(this,DST_FP_MAX_RATE));
+#endif
+    return base;
 }
 
 int CMover::GetMaxPoint(int nDest)
@@ -2689,6 +2815,8 @@ int CMover::GetFatiguePointPercent( int nPercent )
 	FP Recovery : 회복속도	PC/NPC : 휴식(정지)시 5초에 한번씩 회복하며 휴식하지 않는 상황에서는 12초에 한번씩 회복함 - AddFpRecoveryTime
 
   */
+int CMover::GetRequiredMp(int base) {return StatPortV15::Cost(base,GetParam(DST_MP_DEC_RATE,0));}
+int CMover::GetRequiredFp(int base) {return StatPortV15::Cost(base,GetParam(DST_FP_DEC_RATE,0));}
 int CMover::GetHPRecovery()
 {
 #ifdef __NEWATTACK0922
@@ -2705,7 +2833,7 @@ int CMover::GetHPRecovery()
 	int nValue =  (( ((GetLevel() * 1.5f) + GetSta()) / 1.7f ) + (GetStr()/4.2f)) / 2.0f;
 #endif
 
-	return GetParam( DST_HP_RECOVERY, nValue );
+	return StatPortV15::Recovery(GetParam(DST_HP_RECOVERY,nValue),GetMaxOriginHitPoint(),GetParam(DST_HP_RECOVERY_RATE,0));
 }
 // MP 회복 값 얻기
 int CMover::GetMPRecovery()
@@ -2724,7 +2852,7 @@ int CMover::GetMPRecovery()
 	int nValue = ((GetInt() / 5.0f) + (GetSta() / 6.0f) + 3.2f) / 2.0f;
 #endif
 
-	return GetParam( DST_MP_RECOVERY, nValue );
+	return StatPortV15::Recovery(GetParam(DST_MP_RECOVERY,nValue),GetMaxOriginManaPoint(),GetParam(DST_MP_RECOVERY_RATE,0));
 }
 // FP 회복 값 얻기 
 int CMover::GetFPRecovery()
@@ -2742,7 +2870,7 @@ int CMover::GetFPRecovery()
 	int nValue = (((GetStr() / 7.0f) + (GetDex() / 8.5f) + 3.87f)) / 2.0f;
 #endif
 
-	return GetParam( DST_FP_RECOVERY, nValue );
+	return StatPortV15::Recovery(GetParam(DST_FP_RECOVERY,nValue),GetMaxOriginFatiguePoint(),GetParam(DST_FP_RECOVERY_RATE,0));
 }
 
 #ifdef __CLIENT
@@ -2912,9 +3040,27 @@ int CMover::GetNaturalArmor()
 	return GetProp()->dwNaturalArmor;//GetParam(DST_NATURAL_ARMOR,GetProp()->m_dwNaturalArmor);
 }
 
+int CMover::GetCollectionStatBonus()
+{
+#ifdef __WORLDSERVER
+    return (int)GetActiveCollectionBonus129(this);
+#elif defined(__CLIENT)
+    if(!IsPlayer() || !GetWorld() || IsDie() || IsFly() ||
+       m_collectionClientBonus!=1 || !MonsterCollectionV1::ObjectIdValid(m_collectionPetObject))return 0;
+    CMover* pet=prj.GetMover(m_collectionPetObject);
+    const MonsterCollectionV1::Family* family=MonsterCollectionV1::GetFamily(1);
+    if(!family || !IsValidObj(pet) || pet->GetWorld()!=GetWorld() ||
+       pet->GetIndex()!=family->mover || pet->IsDie())return 0;
+    const D3DXVECTOR3 delta=GetPos()-pet->GetPos();
+    return D3DXVec3LengthSq(&delta)<=900.0f?1:0;
+#else
+    return 0;
+#endif
+}
+
 int CMover::GetStr()
 {
-	int nResult = m_nStr + GetParam( DST_STR, 0 );
+	int nResult = m_nStr + GetParam( DST_STR, 0 ) + GetCollectionStatBonus();
 #ifdef __NPP_050308
 	// 시련모드이고 시련제한상태이면 페널티 적용
 	if( IsMode( RECOVERCHAO_MODE ) && IsSMMode(SM_STR_DOWN) )
@@ -2927,11 +3073,11 @@ int CMover::GetStr()
 		}
 	}
 #endif //__NPP_050308
-	return nResult;
+	return StatPortV15::Scale(nResult,GetParam(DST_STR_PERCENT,0));
 }
 int CMover::GetDex()
 {
-	int nResult = m_nDex + GetParam( DST_DEX, 0 );
+	int nResult = m_nDex + GetParam( DST_DEX, 0 ) + GetCollectionStatBonus();
 #ifdef __NPP_050308
 	// 시련모드이고 시련제한상태이면 페널티 적용
 	if( IsMode( RECOVERCHAO_MODE ) && IsSMMode(SM_DEX_DOWN) )
@@ -2944,11 +3090,11 @@ int CMover::GetDex()
 		}
 	}
 #endif //__NPP_050308
-	return nResult;
+	return StatPortV15::Scale(nResult,GetParam(DST_DEX_PERCENT,0));
 }
 int CMover::GetInt()
 {
-	int nResult = m_nInt + GetParam( DST_INT, 0 );
+	int nResult = m_nInt + GetParam( DST_INT, 0 ) + GetCollectionStatBonus();
 #ifdef __NPP_050308
 	// 시련모드이고 시련제한상태이면 페널티 적용
 	if( IsMode( RECOVERCHAO_MODE ) && IsSMMode(SM_INT_DOWN) )
@@ -2961,11 +3107,11 @@ int CMover::GetInt()
 		}
 	}
 #endif //__NPP_050308
-	return nResult;
+	return StatPortV15::Scale(nResult,GetParam(DST_INT_PERCENT,0));
 }
 int CMover::GetSta()
 {
-	int nResult = m_nSta + GetParam( DST_STA, 0 );
+	int nResult = m_nSta + GetParam( DST_STA, 0 ) + GetCollectionStatBonus();
 #ifdef __NPP_050308
 	// 시련모드이고 시련제한상태이면 페널티 적용
 	if( IsMode( RECOVERCHAO_MODE ) && IsSMMode(SM_STA_DOWN) )
@@ -2978,7 +3124,7 @@ int CMover::GetSta()
 		}
 	}
 #endif //__NPP_050308
-	return nResult;
+	return StatPortV15::Scale(nResult,GetParam(DST_STA_PERCENT,0));
 }
 
 FLOAT CMover::GetSpeed(FLOAT fSrcSpeed)

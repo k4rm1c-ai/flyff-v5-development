@@ -14,7 +14,12 @@
 #endif
 #include "Material.h"
 #include "ModelGlobal.h"
+#include "UpgradeVisualV1.h"
 #include "ModelObject.h"
+#ifdef __CLIENT
+#include "sfxbase.h"
+#include "Project.h"
+#endif
 #include "..\_UnhandledException\ExceptionHandler.h"
 
 //#include "..\_DirectX\dxutil.h"
@@ -85,6 +90,9 @@ void CModelObject::Init( void )
 	m_pBone = NULL;
 	m_pForce = m_pForce2 = NULL;
 	m_pPartsEffect = m_pPartsEffect2 = NULL;
+#ifdef __CLIENT
+    memset(m_setAuraV1,0,sizeof(m_setAuraV1));
+#endif
 	m_pMotion = m_pMotionOld = NULL;
 	m_mUpdateBone = NULL;
 //	D3DXMatrixTranslation( &m_matPos, 0, 0, 0 );
@@ -142,6 +150,9 @@ void CModelObject::Destroy( void )
 	SAFE_DELETE( m_pForce2 );
 	SAFE_DELETE( m_pPartsEffect );
 	SAFE_DELETE( m_pPartsEffect2 );
+#ifdef __CLIENT
+    ClearSetAuraV1();
+#endif
 	Init();
 	// m_pBone를 직접 삭제하면 안된다.
 	// m_pMotion을 직접 삭제하면 안된다.
@@ -151,6 +162,8 @@ void CModelObject::Destroy( void )
 //
 BOOL CModelObject::Destroy( int nParts )
 {
+	if( nParts < 0 || nParts >= MAX_ELEMENT )
+		return FALSE;
 	O3D_ELEMENT	*pElem = &m_Element[ nParts ];
 	int		i;
 
@@ -202,6 +215,8 @@ void	CModelObject::CreateForce( int nParts )
 
 void	CModelObject::TakeOffParts( int nParts )
 {
+	if( nParts < 0 || nParts >= MAX_ELEMENT )
+		return;
 #ifdef __XDEBUG
 	if( nParts < 0 )
 		Error( "CModelObject::TakeOffParts : nParts 에러 - nParts = %d", nParts );
@@ -443,6 +458,8 @@ int	CModelObject::MovePart( int nDstPart, int nSrcPart )
 int		CModelObject::LoadElement( LPCTSTR szFileName, int nParts )
 {
 #ifndef __VIEWER_ONLY
+	if( nParts < 0 || nParts >= MAX_ELEMENT )
+		return FAIL;
 	CObject3D	*pObject3D;
 	O3D_ELEMENT	*pElem;
 #ifdef __XDEBUG
@@ -630,17 +647,18 @@ void	CModelObject::SetParent( int nParts, int nBoneIdx )
 //
 void	CModelObject::SetTextureMulti( LPCTSTR szBitmap, int nParts )
 {
+	if(nParts<0 || nParts>=MAX_ELEMENT || !szBitmap || !*szBitmap || !m_pd3dDevice)return;
 	D3DMATERIAL9	d3dmtrl;
 	MATERIAL		*mtrl;
 
 	mtrl = g_TextureMng.AddMaterial( m_pd3dDevice, &d3dmtrl, szBitmap );
-	m_Element[ nParts ].m_pTextureEx = mtrl->m_pTexture;		// m_pTextureEx에 포인터가 있으면 렌더링할때 멀티로 셋팅
+	if(mtrl)m_Element[ nParts ].m_pTextureEx = mtrl->m_pTexture;		// m_pTextureEx에 포인터가 있으면 렌더링할때 멀티로 셋팅
 }
 
 //
 void	CModelObject::ClearTextureEx( int nParts )
 {
-	m_Element[ nParts ].m_pTextureEx = NULL;
+	if(nParts>=0 && nParts<MAX_ELEMENT)m_Element[ nParts ].m_pTextureEx = NULL;
 }
 
 //
@@ -649,7 +667,8 @@ void	CModelObject::ChangeTexture( int nParts, LPCTSTR szSrc, LPCTSTR szDest )
 #ifdef __WORLDSERVER
 	return;
 #endif
-	m_Element[ nParts ].m_pObject3D->ChangeTexture( szSrc, szDest );
+	if(nParts>=0 && nParts<MAX_ELEMENT && m_Element[nParts].m_pObject3D && szSrc && szDest)
+		m_Element[ nParts ].m_pObject3D->ChangeTexture( szSrc, szDest );
 }
 
 #ifndef __WORLDSERVER
@@ -937,7 +956,50 @@ int		CModelObject::Render( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorl
 	return 1;
 }
 
-void	CModelObject::RenderEffect( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorld )
+#ifdef __CLIENT
+void CModelObject::ClearSetAuraV1()
+{
+    for(int i=0;i<14;++i)SAFE_DELETE(m_setAuraV1[i]);
+}
+void CModelObject::RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,bool enabled)
+{
+    if(!enabled || !m_pBone || !m_mUpdateBone || m_pBone->m_nMaxBone<30){
+        ClearSetAuraV1();return;
+    }
+    if(m_nNoEffect)return;
+    const int right=GetRHandIdx(),left=GetLHandIdx();
+    if(right<0 || left<0 || right>=m_pBone->m_nMaxBone || left>=m_pBone->m_nMaxBone)return;
+    const int anchors[14]={15,11,15,11,2,3,right,left,16,12,26,29,right,left};
+    // Preserve existing D3D render state around these linked effects.
+    IDirect3DStateBlock9* state=NULL;
+    if(FAILED(device->CreateStateBlock(D3DSBT_ALL,&state)) || !state)return;
+    for(int i=0;i<14;++i) {
+        CSfxModel*& fx=m_setAuraV1[i];
+        if(!fx) {
+            fx=(CSfxModel*)prj.m_modelMng.LoadModel(device,OT_SFX,
+                i>=12?XI_SETIEM_EFFECTHAND:XI_GEN_ITEM_SETITEM10);
+            if(!fx || !fx->m_pSfxBase){SAFE_DELETE(fx);continue;}
+        }
+        const D3DXMATRIX& bone=m_mUpdateBone[anchors[i]];
+        D3DXVECTOR3 pos(bone._41,bone._42,bone._43);
+        if(i==2 || i==3) {
+            const D3DXMATRIX& next=m_mUpdateBone[i==2?16:12];
+            D3DXVECTOR3 end(next._41,next._42,next._43);
+            pos=pos+(end-pos)*0.6f;
+        }
+        D3DXVec3TransformCoord(&fx->m_vPos,&pos,&world);
+        fx->m_vPos.y+=0.15f;
+        if(i==6 || i==7)fx->m_vPos.y-=0.1f;
+        if(i>=12)fx->m_vPos.y-=0.2f;
+        fx->m_vScale=(i==4)?D3DXVECTOR3(3.0f,4.5f,3.0f):
+                     (i==5)?D3DXVECTOR3(3.0f,3.0f,3.0f):D3DXVECTOR3(1,1,1);
+        if(fx->Process())fx->m_nCurFrame=0;
+        fx->Render(device,NULL);
+    }
+    state->Apply();state->Release();
+}
+#endif
+void CModelObject::RenderEffect( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorld )
 {
 	O3D_ELEMENT	*pElem;
 	int		i;
@@ -1075,6 +1137,9 @@ HRESULT CModelObject::RestoreDeviceObjects()
 }	
 HRESULT CModelObject::InvalidateDeviceObjects()
 {
+#ifdef __CLIENT
+    ClearSetAuraV1();
+#endif
 	DeleteDeviceObjects();
 
 	if( m_pPartsEffect )
@@ -1297,15 +1362,16 @@ void	CModelObject::CreateParticle( int nParts, const D3DXMATRIX *pmWorld )
  #endif
 	O3D_ELEMENT		*pElem = GetParts( nParts );		// 오른손 무기의 포인터
 	
-	if( pElem->m_pObject3D == NULL )		return;
-	
-	if( pElem->m_pObject3D->m_vForce1.x == 0 )	return;
-	if( pElem->m_pObject3D->m_vForce2.x == 0 )	return;
+    if(!pElem || !pElem->m_pObject3D || !pmWorld || !m_mUpdateBone ||
+        !m_pBone || pElem->m_nParentIdx<0 || pElem->m_nParentIdx>=m_pBone->m_nMaxBone)return;
+    const D3DXVECTOR3& anchor1=pElem->m_pObject3D->m_vForce1;
+    const D3DXVECTOR3& anchor2=pElem->m_pObject3D->m_vForce2;
+    if(!UpgradeVisualV1::ValidSegment(anchor1.x,anchor1.y,anchor1.z,anchor2.x,anchor2.y,anchor2.z))return;
 
 	D3DXMATRIX	m1, m2;
 	D3DXVECTOR3		v1, v2, v3;
 	
-	D3DXMATRIX *pmLocal;
+	D3DXMATRIX *pmLocal=NULL;
 	if( pElem->m_nParentIdx == GetRHandIdx() )
 		pmLocal = &pElem->m_mLocalRH;
 	else if( pElem->m_nParentIdx == GetLHandIdx() )
@@ -1315,6 +1381,7 @@ void	CModelObject::CreateParticle( int nParts, const D3DXMATRIX *pmWorld )
 	else if( pElem->m_nParentIdx == GetRArmIdx() )
 		pmLocal = &pElem->m_mLocalKnuckle;
 	
+    if(!pmLocal)return;
 	D3DXMatrixMultiply( &m1, pmLocal, &m_mUpdateBone[ pElem->m_nParentIdx ] );
 	m2 = m1 * *pmWorld;
 
@@ -1351,9 +1418,9 @@ void	CModelObject::CreateParticle( int nParts, const D3DXMATRIX *pmWorld )
 		
 		pFire = (CPartsFire *)m_pPartsEffect;
 	}
-	if( (g_nRenderCnt & 3) == 0 )
-	{
-		DWORD dwSfx = 0;
+    if(g_nRenderCnt%UpgradeVisualV1::ParticleInterval(nLevel)==0)
+    {
+        DWORD dwSfx = 0;
 		switch( nType )
 		{
 		case PE_FIRE : dwSfx = XI_NAT_FIRE01;	break;
@@ -1392,15 +1459,16 @@ void	CModelObject::RenderItemElec( int nParts, const D3DXMATRIX *pmWorld, int nL
 #ifdef __CLIENT
 	O3D_ELEMENT		*pElem = GetParts( nParts );		// 오른손 무기의 포인터
 	
-	if( pElem->m_pObject3D == NULL )		return;
-	
-	if( pElem->m_pObject3D->m_vForce1.x == 0 )	return;
-	if( pElem->m_pObject3D->m_vForce2.x == 0 )	return;
+    if(!pElem || !pElem->m_pObject3D || !pmWorld || !m_mUpdateBone ||
+        !m_pBone || pElem->m_nParentIdx<0 || pElem->m_nParentIdx>=m_pBone->m_nMaxBone)return;
+    const D3DXVECTOR3& anchor1=pElem->m_pObject3D->m_vForce1;
+    const D3DXVECTOR3& anchor2=pElem->m_pObject3D->m_vForce2;
+    if(!UpgradeVisualV1::ValidSegment(anchor1.x,anchor1.y,anchor1.z,anchor2.x,anchor2.y,anchor2.z))return;
 	
 	D3DXMATRIX	m1, m2;
 	D3DXVECTOR3		v1, v2, v3;
 	
-	D3DXMATRIX *pmLocal;
+	D3DXMATRIX *pmLocal=NULL;
 	if( pElem->m_nParentIdx == GetRHandIdx() )
 		pmLocal = &pElem->m_mLocalRH;
 	else if( pElem->m_nParentIdx == GetLHandIdx() )
@@ -1410,6 +1478,7 @@ void	CModelObject::RenderItemElec( int nParts, const D3DXMATRIX *pmWorld, int nL
 	else if( pElem->m_nParentIdx == GetRArmIdx() )
 		pmLocal = &pElem->m_mLocalKnuckle;
 	
+    if(!pmLocal)return;
 	D3DXMatrixMultiply( &m1, pmLocal, &m_mUpdateBone[ pElem->m_nParentIdx ] );
 	m2 = m1 * *pmWorld;
 	

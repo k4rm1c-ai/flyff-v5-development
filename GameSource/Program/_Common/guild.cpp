@@ -182,6 +182,7 @@ for( i=0; i<m_nCount; i++ )
 	else
 	{
 		ar >> m_nCount;
+        if(ar.IsOverrun() || m_nCount<1 || m_nCount>MAX_GUILD_LEVEL){m_nCount=0;ar.OnOverrun(NULL,0);return;}
 		int i = 0;
 for( i=0; i<m_nCount; i++ )
 		{
@@ -332,7 +333,7 @@ CGuildMember & CGuildMember::operator = ( CGuildMember & source )
 MemPooler<CGuild>*	CGuild::sm_pPool		= new MemPooler<CGuild>( 128 );
 
 int	CGuild::sm_anMaxMemberSize[MAX_GUILD_LEVEL]	=
-	{	10, 10, 12, 12, 14,	14,	16,	16,	18,	18,	20,	20,	22,	22,	24,	26,	30,	33,	36,	40	};
+	{	30, 30, 32, 32, 34, 34, 36, 36, 38, 38, 40, 40, 42, 42, 44, 44, 46, 46, 48, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 80 };
 
 int	CGuild::sm_anMaxMemberLvSize[MAX_GM_LEVEL]	=
 	{	GM_MASTER, GM_KINGPIN, GM_CAPTAIN, GM_SUPPORTER, GM_ROOKIE	};
@@ -461,7 +462,8 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
 		Clear();
 #endif	// __CLIENT
 		ar >> m_idGuild >> m_idMaster >> m_nLevel;
-		ar.ReadString( m_szGuild );
+		ar.ReadString(m_szGuild,sizeof(m_szGuild));
+        if(ar.IsOverrun())return;
 		ar >> m_dwLogo;
 		ar >> m_nGoldGuild;
 #ifdef __GUILDWAR
@@ -471,7 +473,8 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
 		{
 			ar.Read( m_adwPower, sizeof(m_adwPower) );
 			ar.Read( m_adwPenya, sizeof(m_adwPenya) );
-			ar.ReadString( m_szNotice );	// 공지사항 
+			ar.ReadString(m_szNotice,sizeof(m_szNotice));
+            if(ar.IsOverrun())return;	// 공지사항 
 			ar >> m_dwContributionPxp;		// 공헌된 PXP
 			ar >> m_nLevel;					// 레벨 
 #ifdef __GUILDWAR
@@ -527,6 +530,8 @@ int CGuild::GetMaxMemberLvSize( int nMemberLv )
 {
 	if( nMemberLv < 0 || nMemberLv >= MAX_GM_LEVEL )
 		return 0;
+	if( nMemberLv == GUD_ROOKIE )
+		return GetMaxMemberSize();
 	return( CGuild::sm_anMaxMemberLvSize[nMemberLv] );
 }
 

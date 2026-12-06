@@ -41,9 +41,23 @@ $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
 $start.WorkingDirectory = Join-Path $original 'Server\Resource'
-foreach ($argument in @($listen, [string]$port, $pipe,
-                        $certificate, $privateKey, $protectedKey)) {
-    [void]$start.ArgumentList.Add($argument)
+$relayArguments = @($listen, [string]$port, $pipe,
+                    $certificate, $privateKey, $protectedKey)
+if ($null -ne $start.PSObject.Properties['ArgumentList']) {
+    foreach ($argument in $relayArguments) {
+        [void]$start.ArgumentList.Add($argument)
+    }
+} else {
+    # Windows PowerShell 5.1 uses .NET Framework, without ArgumentList.
+    # These are host, port, pipe name and absolute file paths. Reject
+    # ambiguous quoting rather than allowing unexpected argument parsing.
+    $quotedArguments = foreach ($argument in $relayArguments) {
+        if ($argument -match '["\r\n]' -or $argument.EndsWith('\')) {
+            throw 'Unsupported voice relay argument quoting.'
+        }
+        '"' + $argument + '"'
+    }
+    $start.Arguments = $quotedArguments -join ' '
 }
 $process = [Diagnostics.Process]::Start($start)
 if (-not $process) { throw 'Voice relay process did not start.' }

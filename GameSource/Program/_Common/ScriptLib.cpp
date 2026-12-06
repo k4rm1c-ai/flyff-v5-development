@@ -1422,8 +1422,7 @@ for( i = 0; i < 6; i++ )
 		if( pQuestProp->m_nBeginCondJobNum == 0 )
 			nResult++;
 		else
-		int i = 0;
-for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
+for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		{
 			if( pQuestProp->m_nBeginCondJob[ i ] == pMover->GetJob() )
 			{
@@ -1604,8 +1603,7 @@ for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		if( pQuestProp->m_nBeginCondItemNum == 0 )
 			nResult += MAX_QUESTCONDITEM;
 		else
-		int i = 0;
-for( i = 0; i < MAX_QUESTCONDITEM; i++ )
+for( int i = 0; i < MAX_QUESTCONDITEM; i++ )
 		{
 			if( i < pQuestProp->m_nBeginCondItemNum )
 			{
@@ -1646,8 +1644,7 @@ for( i = 0; i < MAX_QUESTCONDITEM; i++ )
 		if( pQuestProp->m_nBeginCondItemNum == 0 )
 			nResult += 4 * MAX_JOB;
 		else
-		int i = 0;
-for( i = 0; i < MAX_JOB; i++ )
+for( int i = 0; i < MAX_JOB; i++ )
 		{
 			if( i < pQuestProp->m_nBeginCondItemNum )
 			{
@@ -3079,8 +3076,7 @@ int __IsBeginQuestCondition( CScript* pScript, int nQuestId )
 		if( pQuestProp->m_nBeginCondJobNum == 0 )
 			nResult++;
 		else
-		int i = 0;
-for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
+for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		{
 			if( pQuestProp->m_nBeginCondJob[ i ] == pUser->GetJob() )
 			{
@@ -3190,8 +3186,7 @@ for( i = 0; i < 4; i++ )
 		if( pQuestProp->m_nBeginCondJobNum == 0 )
 			nResult++;
 		else
-		int i = 0;
-for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
+for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		{
 			if( pQuestProp->m_nBeginCondJob[ i ] == pUser->GetJob() )
 			{
@@ -3540,8 +3535,7 @@ int IsBeginQuestCondition( CScript* pScript )
 		if( pQuestProp->m_nBeginCondJobNum == 0 )
 			nResult++;
 		else
-		int i = 0;
-for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
+for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		{
 			if( pQuestProp->m_nBeginCondJob[ i ] == pUser->GetJob() )
 			{
@@ -3592,8 +3586,7 @@ for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		if( pQuestProp->m_nBeginCondJobNum == 0 )
 			nResult++;
 		else
-		int i = 0;
-for( i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
+for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 		{
 			if( pQuestProp->m_nBeginCondJob[ i ] == pUser->GetJob() )
 			{

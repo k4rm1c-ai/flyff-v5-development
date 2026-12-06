@@ -5,8 +5,8 @@ int main() {
     PkGroundRegistry178::Book book;
     PkGroundRegistry178::Entry entry;
     assert(!book.ReservePublication(0,4));
-    assert(book.ReservePublication(eventId,4));
-    assert(!book.ReservePublication(eventId,4));
+    assert(book.ReservePublication(eventId,4,false));
+    assert(!book.ReservePublication(eventId,4,false));
     assert(!book.BeginClaim(eventId,9,5,claimId));
     assert(book.Published(eventId,9));
     assert(!book.Published(eventId,10));

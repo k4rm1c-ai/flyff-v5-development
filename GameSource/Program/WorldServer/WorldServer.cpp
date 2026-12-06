@@ -293,15 +293,41 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
 
 #ifdef __IDC
-//	if( Script( "c:\\neurospace\\script\\WorldServer.ini" ) == TRUE )
-	if( Script( "..\\script\\WorldServer.ini" ) == TRUE )
-#else	// __IDC
-	if( Script( "WorldServer.ini" ) == TRUE )
-#endif	// __IDC
-	{
-#ifdef __VOICE_CONTROL_V1
-        StartVoiceWorldControl(); // Missing protected config leaves voice disabled.
+    const char* channelIni="..\\script\\WorldServer.ini";
+#else
+    const char* channelIni="WorldServer.ini";
 #endif
+    DWORD expectedKey=0;
+    int expectedPK=-1;
+#ifdef __FV5_FINAL_FVS2
+    char channel[32]={0};
+    DWORD channelLength=GetEnvironmentVariableA("FV5_ORIGINAL_CHANNEL",channel,sizeof(channel));
+    if(channelLength>=sizeof(channel))return FALSE;
+    if(channelLength){
+        if(strcmp(channel,"Iblis")==0){channelIni="WorldServer.ini";expectedKey=301;expectedPK=1;}
+        else if(strcmp(channel,"Bubble")==0){channelIni="WorldServer.Bubble.ini";expectedKey=101;expectedPK=0;}
+        else if(strcmp(channel,"Shade")==0){channelIni="WorldServer.Shade.ini";expectedKey=201;expectedPK=0;}
+        else {WriteError("Unknown Original channel selection");return FALSE;}
+    }
+#endif
+    if(Script(channelIni)==TRUE)
+	{
+#ifdef __FV5_FINAL_FVS2
+        if(expectedKey && (g_uKey!=expectedKey ||
+            g_eLocal.GetState(EVE_PK)!=(BYTE)expectedPK ||
+            g_eLocal.GetState(EVE_PKCOST)!=(BYTE)expectedPK)) {
+            WriteError("Original channel key/PK configuration mismatch");
+            return FALSE;
+        }
+#endif
+#ifdef __VOICE_CONTROL_V1
+        // Existing relay supports one authenticated control connection.
+        // Preserve Iblis voice; normal channels never compete for that pipe.
+        if(g_uKey==301) StartVoiceWorldControl();
+#endif
+        WriteLog("CHANNEL_MODE_V1 key=%lu pk=%u pkcost=%u adult=%u",
+            (unsigned long)g_uKey,(unsigned int)g_eLocal.GetState(EVE_PK),
+            (unsigned int)g_eLocal.GetState(EVE_PKCOST),(unsigned int)g_eLocal.GetState(EVE_18));
 		if( FALSE == g_DPSrvr.StartServer( (u_short)( g_uKey + PN_WORLDSRVR ) ) )
 		{
 			AfxMessageBox( "Can't start server." );

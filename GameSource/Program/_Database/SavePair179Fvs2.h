@@ -11,6 +11,8 @@ inline bool EncodeJob(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
     if (!job.hasSaveFence || !job.playerId || !job.serverId ||
         !UnifiedJournal176::Has(job.saveId,16) ||
         (job.fvs2Kind!=UnifiedJournal176::EXP_ORDINARY &&
+         job.fvs2Kind!=UnifiedJournal176::EXP_DEATH &&
+         job.fvs2Kind!=UnifiedJournal176::EXP_CLAIM &&
          job.fvs2Kind!=UnifiedJournal176::PK_DROP && job.fvs2Kind!=UnifiedJournal176::PK_CLAIM)) return false;
     UnifiedJournal176::Record record;
     record.kind=job.fvs2Kind;
@@ -20,6 +22,21 @@ inline bool EncodeJob(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
         if(job.hasExpBoxTag || !job.sessionId || UnifiedJournal176::Has(job.pkEventId,16) ||
            UnifiedJournal176::Has(job.pkClaimId,16))return false;
         record.expBefore=job.expBefore;record.expAfter=job.expAfter;record.session=job.sessionId;
+    } else if(record.kind==UnifiedJournal176::EXP_DEATH || record.kind==UnifiedJournal176::EXP_CLAIM) {
+        if(!job.hasExpBoxTag || !job.sessionId ||
+           UnifiedJournal176::Has(job.pkEventId,16) || UnifiedJournal176::Has(job.pkClaimId,16))return false;
+        const ExpBox125::Tag& tag=job.expBoxTag;
+        if(!ExpBox125::Valid(tag) || tag.owner!=job.playerId ||
+           tag.revision!=job.expectedRevision || tag.expBefore!=job.expBefore ||
+           tag.expAfter!=job.expAfter ||
+           (record.kind==UnifiedJournal176::EXP_DEATH && tag.kind!=ExpBox125::DEATH_LOSS) ||
+           (record.kind==UnifiedJournal176::EXP_CLAIM && tag.kind!=ExpBox125::CLAIM))return false;
+        record.expBefore=job.expBefore;record.expAfter=job.expAfter;record.session=job.sessionId;
+        record.expEvent=tag.event;record.amount=tag.amount;
+        record.world=tag.world;record.layer=tag.layer;
+        record.x=tag.x;record.y=tag.y;record.z=tag.z;
+        record.levelBefore=tag.levelBefore;record.levelAfter=tag.levelAfter;
+        record.boundary=tag.boundary;record.loss=tag.loss;
     } else {
         if(!UnifiedJournal176::Has(job.pkEventId,16) ||
            (record.kind==UnifiedJournal176::PK_DROP && UnifiedJournal176::Has(job.pkClaimId,16)) ||
@@ -34,6 +51,8 @@ inline bool EncodeJob(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
             record.session=job.sessionId;record.expEvent=tag.event;record.amount=tag.amount;
             record.world=tag.world;record.layer=tag.layer;
             record.x=tag.x;record.y=tag.y;record.z=tag.z;
+            record.levelBefore=tag.levelBefore;record.levelAfter=tag.levelAfter;
+            record.boundary=tag.boundary;record.loss=tag.loss;
         } else {
             if((record.kind==UnifiedJournal176::PK_DROP && job.expAfter<job.expBefore) ||
                (record.kind==UnifiedJournal176::PK_CLAIM && job.expBefore!=job.expAfter))

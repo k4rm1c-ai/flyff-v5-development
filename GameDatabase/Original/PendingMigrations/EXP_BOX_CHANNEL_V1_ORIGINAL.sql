@@ -1,0 +1,11 @@
+SET XACT_ABORT ON;
+IF DB_NAME()<>'CHARACTER_01_DBF' OR CONVERT(varchar(128),SERVERPROPERTY('InstanceName'))<>'CIFRAPORTDEV'
+ THROW 51932,'Original channel migration requires CHARACTER_01_DBF',1;
+BEGIN TRANSACTION;
+IF OBJECT_ID('dbo.EXP_BOX_EVENT_V1','U') IS NULL
+ THROW 51930,'EXP box table missing',1;
+IF COL_LENGTH('dbo.EXP_BOX_EVENT_V1','origin_channel_key') IS NOT NULL
+ THROW 51931,'Origin channel column already exists; inspect migration',1;
+ALTER TABLE dbo.EXP_BOX_EVENT_V1 ADD origin_channel_key int NULL;
+EXEC(N'ALTER TABLE dbo.EXP_BOX_EVENT_V1 WITH CHECK ADD CONSTRAINT CK_EXP_BOX_ORIGIN_CHANNEL_V1 CHECK(origin_channel_key IS NULL OR origin_channel_key BETWEEN 1 AND 65535)');
+COMMIT TRANSACTION;

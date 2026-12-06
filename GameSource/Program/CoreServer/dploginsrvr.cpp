@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "CharacterHandoffV1.h"
 #include "dpcachesrvr.h"
 #include "dploginsrvr.h"
 #include "msghdr.h"
@@ -90,80 +91,53 @@ void CDPLoginSrvr::OnQueryTickCount( CAr & ar )
 
 void CDPLoginSrvr::OnPreJoin( CAr & ar )
 {
-static	\
-TCHAR lpszAccount[MAX_ACCOUNT], lpszPlayer[MAX_PLAYER];
-	u_long idPlayer;
-	DWORD dwAuthKey;
-
-	ar >> dwAuthKey;
-	ar.ReadString( lpszAccount );
-	ar >> idPlayer;
-	ar.ReadString( lpszPlayer );
-
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-
-	BOOL f	= g_PlayerMng.AddPlayer( idPlayer, lpszPlayer, lpszAccount );	// lock
-	if( f == FALSE )
-	{
-		WriteLog( "OnPreJoin(): AddPlayer() return false, %d, %s", idPlayer, lpszPlayer );
-		CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
-		if( !pPlayer )
-		{
-			WriteLog( "OnPreJoin(): ID not found" );
-			pPlayer		= g_PlayerMng.GetPlayer( lpszPlayer );
-		}
-		if( pPlayer )
-		{
-			if( *pPlayer->lpszAccount != '\0' )
-				SendQueryRemovePlayer( pPlayer->lpszAccount );
-			else
-				WriteLog( "OnPreJoin(): lpszAccount == '\0'" );
-			g_PlayerMng.RemovePlayer( pPlayer );
-		}
-		else
-			WriteLog( "OnPreJoin(): Player not found" );
-	}
-
-	BEFORESEND( ar1, PACKETTYPE_PRE_JOIN );	// result
-	ar1 << dwAuthKey;
-	ar1.WriteString( lpszAccount );
-	ar1 << idPlayer;
-	ar1.WriteString( lpszPlayer );
-	ar1 << (BYTE)f;	// o
-	SEND( ar1, this, DPID_ALLPLAYERS );
+    char account[MAX_ACCOUNT]={0},name[MAX_PLAYER]={0};DWORD key=0;u_long id=0;
+    ar >> key;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+    ar >> id;
+    if(!LegacyLoginIngressV1::ReadField(ar,name,16)||ar.IsOverrun()||ar.GetRemaining()!=0||
+       !id||!LegacyLoginIngressV1::ValidKey(key))return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* existing=g_PlayerMng.GetPlayer(id);
+    BOOL accepted=FALSE;
+    if(existing)
+        accepted=SessionCleanupV1::Recipient(existing->m_loginAuthKey,key,existing->lpszAccount,account) &&
+            !strcmp(existing->lpszPlayer,name);
+    else if(!g_PlayerMng.GetPlayer(name))
+        accepted=g_PlayerMng.AddPlayer(id,name,account,key);
+    if(!accepted)WriteLog("CORE_DUPLICATE_PREJOIN_REJECTED");
+    BEFORESEND(ar1,PACKETTYPE_PRE_JOIN);
+    ar1 << key;ar1.WriteString(account);ar1 << id;ar1.WriteString(name);ar1 << (BYTE)accepted;
+    SEND(ar1,this,DPID_ALLPLAYERS);
 }
 
 void CDPLoginSrvr::OnLeave( CAr & ar )
 {
-	static	char	lpszPlayer[MAX_PLAYER];
+    DWORD key=0;
 #ifdef __J0519
-	u_long idPlayer;
-	ar >> idPlayer;
-#else	// __J0519
-	ar.ReadString( lpszPlayer );
-#endif	// __J0519
-
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-
+    u_long id=0;ar >> id;
+#else
+    char name[MAX_PLAYER]={0};
+    if(!LegacyLoginIngressV1::ReadField(ar,name,16))return;
+#endif
+    ar >> key;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(key))return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
 #ifdef __J0519
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
-	if( pPlayer )
-		g_PlayerMng.RemovePlayer( pPlayer );
-	else
-		WriteLog( "OnLeave(): player not found, %d", idPlayer );
-#else	// __J0519
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( lpszPlayer );
-	if( pPlayer )
-		g_PlayerMng.RemovePlayer( pPlayer );
-	else
-		WriteLog( "OnLeave(): player not found, %s", lpszPlayer );
-#endif	// __J0519
+    CPlayer* player=g_PlayerMng.GetPlayer(id);
+#else
+    CPlayer* player=g_PlayerMng.GetPlayer(name);
+#endif
+    if(player&&SessionCleanupV1::Matches(player->m_loginAuthKey,key))
+        g_PlayerMng.RemovePlayer(player);
+    else WriteLog("CORE_STALE_LOGIN_LEAVE_IGNORED");
 }
 
-void CDPLoginSrvr::SendQueryRemovePlayer( const CHAR* lpszAccount )
+void CDPLoginSrvr::SendQueryRemovePlayer( const CHAR* lpszAccount,DWORD key,u_long id )
 {
 	BEFORESEND( ar, PACKETTYPE_DESTROY_PLAYER );
 	ar.WriteString( lpszAccount );
+    ar << key << id;
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 

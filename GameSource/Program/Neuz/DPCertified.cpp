@@ -265,6 +265,7 @@ for( i = 0; i < m_dwSizeofServerset; i++ )
 #ifdef __J0108
 		ar >> pServer->lMax;
 #endif	// __J0108
+		ar >> pServer->bPKChannel;
 	}
 
 	CWndBase* pWndBase	= g_WndMng.GetWndBase( APP_LOGIN );

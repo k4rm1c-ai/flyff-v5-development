@@ -230,6 +230,7 @@ void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
 // 캐릭터를 삭제하는 것 같음.......
 void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
+    CQuerySensitiveDiagnostics sensitive(*qry);
 	CAr arRead( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
 	
 	u_long idPlayer;
@@ -250,7 +251,7 @@ void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
 
 	if( FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
-		WriteLog( "%s, %d\t%s\r\n\t%s, %s", __FILE__, __LINE__, lpDbOverlappedPlus->szQuery, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword );
+		WriteLog("Character database request failed [%s:%d]",__FILE__,__LINE__);
 //		qry->Clear();
 		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
@@ -543,6 +544,7 @@ void CDbManager::DBQryNewItemLog( char* qryLog, const LogItemInfo& info )
 // 플레이어 리스트를 보냄(한계정에 있는 모든 플레이어)
 void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
+    CQuerySensitiveDiagnostics sensitive(*qry);
 	BEFORESENDSOLE( ar, PACKETTYPE_PLAYER_LIST, lpDbOverlappedPlus->dpid );
 	ar << lpDbOverlappedPlus->dwAuthKey;	
 //	qry->Clear();
@@ -550,7 +552,7 @@ void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappe
 
 	if( FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
-		WriteLog( "%s, %d\t%s\r\n\t%s, %s", __FILE__, __LINE__, lpDbOverlappedPlus->szQuery, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword );
+		WriteLog("Character database request failed [%s:%d]",__FILE__,__LINE__);
 //		qry->Clear();
 		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
@@ -572,7 +574,7 @@ void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappe
 		nError = qry->GetInt( "fError" );
 		if( nError == 1 || nError == 2 )	// 1 : 암호틀림 2 : 계정없음
 		{
-			WriteLog( "%s, %d\t%s, %s, %d", __FILE__, __LINE__, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword, nError );
+			WriteLog("Character list authentication rejected code=%d [%s:%d]",nError,__FILE__,__LINE__);
 //			qry->Clear();
 			g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 			return;
@@ -951,8 +953,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 	if(FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
 //		ASSERT( 0 );
-		WriteLog( "%s, %d\t%s\r\n\t%s, %s, %d", __FILE__, __LINE__,
-			lpDbOverlappedPlus->szQuery, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword, uidPlayer );
+		WriteLog("Character join database request failed player=%u [%s:%d]",uidPlayer,__FILE__,__LINE__);
 		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
 	}
@@ -8176,7 +8177,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "ConvItem::InventorySave: << 프로퍼티 없음. %s -> %d", pMover->m_szName, pMover->m_Inventory.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "프로퍼티", MB_OK );
+						AfxMessageBox( "Property error", MB_OK );
 						return FALSE;
 					}
 				}
@@ -8324,7 +8325,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "ConvItem::BankSave: << 프로퍼티 없음. %s -> %d", pMover->m_szName, pMover->m_Bank.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "프로퍼티", MB_OK );
+						AfxMessageBox( "Property error", MB_OK );
 						return FALSE;
 					}
 				}
@@ -8487,7 +8488,7 @@ BOOL CDbManager::ConvItem( void )
 						Error( "GuileSave GuildBank: << 프로퍼티 없음. GuildBank -> %d", GuildBank.m_apItem[ch].m_dwItemId );
 						SAFE_DELETE( pQueryChar );
 						SAFE_DELETE( pQuerySave );
-						AfxMessageBox( "GuildBank 프로퍼티", MB_OK );
+						AfxMessageBox( "Guild Bank property error", MB_OK );
 						return FALSE;
 					}
 					

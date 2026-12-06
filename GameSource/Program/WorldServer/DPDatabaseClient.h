@@ -59,12 +59,17 @@ public:
 
 	void	SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVECTOR3 & vPos, BOOL bLogout = FALSE, const ExpBox125::Tag* pExpBoxTag = NULL, const ExpBox125::SaveEnvelope* pSaveEnvelope = NULL );
     void RetryPendingSave(CUser* pUser);
+    BOOL SendSaveDeliveryRelease(DPID cache,DPID route,DWORD owner,ULONGLONG session,
+        ULONGLONG revision,ULONGLONG after,const BYTE* saveId,BYTE action);
     void OnSaveReceiptV3(CAr& ar,DPID dpidCache,DPID dpidUser);
     void OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser);
+    void OnSaveDeliveryReleaseV1(CAr& ar,DPID cache,DPID user);
     void OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUser);
     BOOL StagePkDeathDrop179(CUser* owner,const CItemElem* item,DWORD killerId);
     BOOL DispatchPkDeathDrop179(CUser* owner);
     BOOL HasPkReservation179(DWORD owner);
+    BOOL IsPkItemReserved179(DWORD owner,DWORD slot,DWORD serial);
+    void DispatchRemainingPkDrops179(CUser* owner);
     void OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpidUser);
     BOOL BeginPkGroundClaim180(CUser* owner,CItem* ground);
     BOOL HasPkClaim180(DWORD owner);

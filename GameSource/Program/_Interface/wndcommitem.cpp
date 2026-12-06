@@ -2,6 +2,7 @@
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndCommItem.h"
+#include "ScrollPortV1.h"
 #include "DPClient.h"
 extern	CDPClient	g_DPlay;
 #ifdef _DEBUG
@@ -32,7 +33,8 @@ void CWndCommItem::OnInitialUpdate()
 	Destroy();
 #endif // __TAIWAN__
 
-	CWndNeuz::OnInitialUpdate(); 
+	CWndNeuz::OnInitialUpdate();
+    SetTitle("Duration"); 
 	// 여기에 코딩하세요
 
 	CWndTabCtrl* pWndTabCtrl = (CWndTabCtrl*)GetDlgItem( WIDC_TABCTRL1 );
@@ -117,6 +119,7 @@ CWndCommItemCtrl::CWndCommItemCtrl()
 	pWndWorld = NULL;
 	memset( m_dwDraw, 0, sizeof( int ) * SM_MAX );
 	m_nMaxDraw = 0;
+    m_nFontHeight = 41;
 }
 CWndCommItemCtrl::~CWndCommItemCtrl()
 {
@@ -159,7 +162,7 @@ void CWndCommItemCtrl::OnInitialUpdate()
 	CRect rect = GetWindowRect();
 	m_wndScrollBar.AddWndStyle( WBS_DOCKING );
 	m_wndScrollBar.Create( WBS_VERT, rect, this, 1000 );//,m_pSprPack,-1);
-	m_nFontHeight = 33;
+	m_nFontHeight = 41;
 
 	pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
 
@@ -185,7 +188,7 @@ for( i = 0; i < m_nMaxDraw; i++ )
 
 //		int nRang = m_wndScrollBar.GetScrollPos() + i + nCountinueCount;
 
-		CRect rectHittest = CRect( x + 3, pt.y, x + 3 + nWidth, pt.y + 32 );// pt.x, pt.y+ 12, pt.x + m_rectWindow.Width() - m_wndScrollBar.GetClientRect().Width(), pt.y + m_nFontHeight+ 12 );
+		CRect rectHittest = CRect( x + 3, pt.y, x + 3 + nWidth, pt.y + m_nFontHeight );// pt.x, pt.y+ 12, pt.x + m_rectWindow.Width() - m_wndScrollBar.GetClientRect().Width(), pt.y + m_nFontHeight+ 12 );
 
 		if( rectHittest.PtInRect( point ) )
 		{
@@ -252,111 +255,78 @@ for( i = 0; i < m_nMaxDraw; i++ )
 	}
 }
 
-void CWndCommItemCtrl::OnDraw( C2DRender* p2DRender ) 
+static CString CompactEffectTime(DWORD value,bool absolute)
 {
-
-	if( NULL == pWndWorld )
-	{
-		pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
-		return;
-	}
-	if( NULL == g_pPlayer )
-		return;
-	
-	CPoint pt( 3, 3 );
-	CWndWorld* pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
-	
-	int nCount = 0;
-	for( int k = 0 ; k < SM_MAX ; ++k )
-	{
-		if( 0 < g_pPlayer->m_dwSMTime[k] )
-		{
-			++nCount;
-		}
-	}
-	
-	int nMax =  nCount;//Gg_Party.m_nSizeofMember;
-	// 눈에 보이는 갯수가 페이지라인수 보다 크면 보이는 갯수를 페이지라인수로 조정 
-	if( nMax - m_wndScrollBar.GetScrollPos() > m_wndScrollBar.GetScrollPage() )
-		nMax = m_wndScrollBar.GetScrollPage() + m_wndScrollBar.GetScrollPos();
-	if( nMax < m_wndScrollBar.GetScrollPos() )
-		nMax = 0;
-
-	int i = 0;
-for( i = 0; i < m_wndScrollBar.GetScrollPos() && i < nCount; ++i );
-	
-	int x = 0, nWidth = m_rectClient.Width();// - 1;
-	
-	CRect rect( x, pt.y, x + nWidth, pt.y + m_nFontHeight );
-	rect.SetRect( x + 3, pt.y + 6, x + 3 + 32, pt.y + 6 + 32 ); 
-
-	memset( m_dwDraw, 0, sizeof( int ) * SM_MAX );
-	m_nMaxDraw = 0;
-	for( i = 0 ; i < SM_MAX; ++i )
-	{
-		if( ( i >= m_wndScrollBar.GetScrollPos() ) == FALSE )
-			continue;
-		if( g_pPlayer->m_dwSMTime[i] <= 0 )
-			continue;
-			
-		ItemProp* pItem = prj.GetItemProp( g_AddSMMode.dwSMItemID[i] );
-
-#ifdef __S1201_NEW_SM_CODE		
-		int nResistTexture = 1000;
-		if( i == SM_RESIST_ATTACK_LEFT )
-			nResistTexture = g_pPlayer->m_nAttackResistLeft - 1;
-		else if( i == SM_RESIST_ATTACK_RIGHT )
-			nResistTexture = g_pPlayer->m_nAttackResistRight - 1;
-		else if( i == SM_RESIST_DEFENSE )
-			nResistTexture = g_pPlayer->m_nDefenseResist + 5 - 1;
-		if( pItem != NULL && 
-			( pWndWorld->m_dwSMItemTexture[i] != NULL || 
-			( ( i == SM_RESIST_ATTACK_LEFT || i == SM_RESIST_ATTACK_RIGHT || i == SM_RESIST_DEFENSE ) && pWndWorld->m_dwSMResistItemTexture[nResistTexture] != NULL && SAI79::END_PROP > nResistTexture ) 
-			) )
-#else // __S1201_NEW_SM_CODE
-		if( pItem != NULL && pWndWorld->m_dwSMItemTexture[i] != NULL )
-#endif // __S1201_NEW_SM_CODE
-		{
+    if(absolute){const time_t now=time(NULL);value=(now>=0 && (ULONGLONG)now<value)?value-(DWORD)now:0;}
+    CString result,part;
+    if(value>=86400){part.Format("%ud ",value/86400);result+=part;value%=86400;}
+    if(value>=3600){part.Format("%uh ",value/3600);result+=part;value%=3600;}
+    part.Format("%um %02us",value/60,value%60);result+=part;
+    return result;
+}
+void CWndCommItemCtrl::CancelAmpRow(CPoint point)
+{
+#ifdef __ONLINE
+    if(!g_pPlayer || m_nFontHeight<=0 || point.y<3 ||
+       point.x<0 || point.x>=GetClientRect().Width()-15)return;
+    const int row=(point.y-3)/m_nFontHeight;
+    if(row<0 || row>=m_nMaxDraw || row>=SM_MAX)return;
+    const int slot=m_dwDraw[row];
+    if(slot<0 || slot>=SM_MAX || !g_pPlayer->m_dwSMTime[slot])return;
+    const bool em=slot>=SM_AMP_EM_1 && slot<=SM_AMP_EM_5;
+    const bool es=slot>=SM_AMP_ES_S_1 && slot<=SM_AMP_ES_S_5;
+    if(!em && !es)return;
+    CString command;
+    command.Format(em?"/cancelampem %d":"/cancelampes %d",slot-(em?SM_AMP_EM_1:SM_AMP_ES_S_1)+1);
+    g_DPlay.SendChat(command);
+#endif
+}
+void CWndCommItemCtrl::OnLButtonDblClk(UINT nFlags,CPoint point)
+{
+    CancelAmpRow(point);
+}
+void CWndCommItemCtrl::OnRButtonUp(UINT nFlags,CPoint point)
+{
+    CancelAmpRow(point);
+}
+void CWndCommItemCtrl::OnDraw( C2DRender* p2DRender )
+{
+    m_nMaxDraw=0;
+    pWndWorld=(CWndWorld*)g_WndMng.GetWndBase(APP_WORLD);
+    if(!pWndWorld || !g_pPlayer)return;
+    const int first=max(0,m_wndScrollBar.GetScrollPos());
+    const int rows=max(1,(GetClientRect().Height()-6)/m_nFontHeight);
+    int ordinal=0;
+    for(int i=0;i<SM_MAX && m_nMaxDraw<rows;++i)
+    {
+        if(!g_pPlayer->m_dwSMTime[i])continue;
+        ItemProp* pItem=prj.GetItemProp(g_AddSMMode.dwSMItemID[i]);
+        if(!pItem)continue;
+        if(ordinal++<first)continue;
+        const int y=3+m_nMaxDraw*m_nFontHeight;
+        CTexture* texture=pWndWorld->m_dwSMItemTexture[i];
 #ifdef __S1201_NEW_SM_CODE
-			if( i == SM_RESIST_ATTACK_LEFT || i == SM_RESIST_ATTACK_RIGHT || i == SM_RESIST_DEFENSE )
-				p2DRender->RenderTexture( CPoint( 2, pt.y ), pWndWorld->m_dwSMResistItemTexture[nResistTexture], 192 );
-			else
-				p2DRender->RenderTexture( CPoint( 2, pt.y ), pWndWorld->m_dwSMItemTexture[i], 192 );
-#else // __S1201_NEW_SM_CODE
-			p2DRender->RenderTexture( CPoint( 2, pt.y ), pWndWorld->m_dwSMItemTexture[i], 192 );
-#endif // __S1201_NEW_SM_CODE
-			
-			m_dwDraw[m_nMaxDraw] = i;
-			++m_nMaxDraw;
-		}
-
-		DWORD dwColor = 0xff000000;
-		CString string;
-		string.Format( "%s", pItem->szName );
-		p2DRender->TextOut( x + 40, pt.y + 3, string, 0xff0000ff );
-		CTimeSpan ct( g_pPlayer->m_dwSMTime[i] );
-		CString strMessage;
-		if( pItem->dwCircleTime == 1 )
-		{
-#ifdef __S050524_SM_ITEM
-			string.Format( prj.GetText( TID_GAME_COND_USE ) );
-#endif // __S050524_SM_ITEM
-		}
-		else
-		{
-			string.Format( prj.GetText( TID_TOOLTIP_DATE ), ct.GetDays(), ct.GetHours(), ct.GetMinutes(), ct.GetSeconds() );
-		}
-		strMessage += string;
-		p2DRender->TextOut( x + 40, pt.y + 18, strMessage, dwColor );
-		pt.y += m_nFontHeight;// + 3;
-	}
+        int resist=-1;
+        if(i==SM_RESIST_ATTACK_LEFT)resist=g_pPlayer->m_nAttackResistLeft-1;
+        else if(i==SM_RESIST_ATTACK_RIGHT)resist=g_pPlayer->m_nAttackResistRight-1;
+        else if(i==SM_RESIST_DEFENSE)resist=g_pPlayer->m_nDefenseResist+4;
+        if(resist>=0 && resist<SAI79::END_PROP)texture=pWndWorld->m_dwSMResistItemTexture[resist];
+#endif
+        if(texture)p2DRender->RenderTexture(CPoint(2,y),texture,192);
+        m_dwDraw[m_nMaxDraw++]=i;
+        p2DRender->TextOut(40,y+3,pItem->szName,0xff0000ff);
+        CString remaining;
+        if(pItem->dwCircleTime==1)remaining="Until used";
+        else remaining=CompactEffectTime(g_pPlayer->m_dwSMTime[i],g_AddSMMode.bSMModetime[i]!=FALSE);
+        p2DRender->TextOut(40,y+21,remaining,0xff000000);
+    }
 }
 
 void CWndCommItemCtrl::SetScrollBar()
 {
 	int nPage = 0, nRange = 0;
 	nPage = GetClientRect().Height() / m_nFontHeight;
-	nRange = g_WndMng.m_Messenger.m_aFriend.size();//m_pItemContainer->m_dwIndexNum;// - nPage;
+	if(g_pPlayer)for(int i=0;i<SM_MAX;++i)if(g_pPlayer->m_dwSMTime[i])++nRange;
 	m_wndScrollBar.SetScrollRange( 0, nRange );
 	m_wndScrollBar.SetScrollPage( nPage );
 }
@@ -372,7 +342,7 @@ void CWndCommItemCtrl::OnSize( UINT nType, int cx, int cy )
 	int nCount = 0;
 	for( int k = 0 ; k < SM_MAX ; ++k )
 	{
-		if( 0 < g_pPlayer->m_dwSMTime[k] )
+		if( g_pPlayer && 0 < g_pPlayer->m_dwSMTime[k] )
 		{
 			++nCount;
 		}
@@ -401,7 +371,7 @@ void CWndCommItemCtrl::PaintFrame( C2DRender* p2DRender )
 		int nCount = 0;
 		for( int k = 0 ; k < SM_MAX ; ++k )
 		{
-			if( 0 < g_pPlayer->m_dwSMTime[k] )
+			if( g_pPlayer && 0 < g_pPlayer->m_dwSMTime[k] )
 			{
 				++nCount;
 			}
@@ -618,7 +588,7 @@ BOOL CWndCommercialElem::OnDropIcon( LPSHORTCUT pShortcut, CPoint point )
 				m_pItemElem[0] = pItemElem;
 			}
 			else
-			if( m_pItemElem[0] && m_pItemElem[1] == NULL && PtInRect(&m_Rect[1], point) && IsSMItem( pItemElem ) )
+			if( m_pItemElem[0] && m_pItemElem[1] == NULL && PtInRect(&m_Rect[1], point) && pItemElem->GetProp()->nLog < 2 && IsSMItem( pItemElem ) )
 			{
 				pItemElem->m_nTrade = 1;
 				m_pItemElem[1] = pItemElem;
@@ -651,12 +621,6 @@ BOOL CWndCommercialElem::IsRestrictionItem( CItemElem* pItemElem, BOOL bMessage 
 		return FALSE;
 	}
 	
-	if( pItemElem->GetProp()->nLog >=2 )
-	{
-		g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOUNICK), MB_OK, this );
-		return FALSE;
-	}
-
 	return TRUE;
 }
 

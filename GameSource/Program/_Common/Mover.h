@@ -493,7 +493,8 @@ public:
 	short			m_wPoisonDamage;	// 독으로 깎일 데미지.
 	short			m_wDarkCnt;			// 암흑 지속시간. - 이변수들이 많아지면 CState로 따로 만들어 쓰자
 	short			m_wDarkVal;			// 암흑동안 깎일 명중률 수정치
-	short			m_wBleedingCnt; 
+	short			m_wBleedingCnt;
+    int m_nV15HealCount; 
 	short			m_wBleedingDamage;	// 출혈로 깎일 데미지.
 #ifdef __ACROBAT_0504	
 	short			m_wDarkCover;		// 안보이게 숨기
@@ -544,6 +545,11 @@ public:
 	#ifdef __WORLDSERVER
 		CSfxHitArray	m_sfxHitArray;
 		BOOL		m_bLastPK;			// 마지막으로 죽었을때 플레이어에게(듀얼포함) 죽은건가 그외의 경우로 죽은건가.
+#ifdef __WORLDSERVER
+        int m_moonHpKind; // applied HP phase, never serialized into a player save
+        BOOL m_collectionNaturalRegion;
+        volatile LONG m_collectionDeathCredited;
+#endif
 		#ifdef __ADDNEWGUILD
 			CTime	m_tGuildMember;
 		#endif 
@@ -754,6 +760,7 @@ public:
 
 	LPSKILL			GetSkill( int nType, int nIdx );
 	LPSKILL			GetSkill( DWORD dwSkill );
+    DWORD GetEffectiveSkillLevel(LPSKILL skill);
 	int				GetSkillIdx( DWORD dwSkill );
 	void			OnEndSkillState( DWORD dwSkill, DWORD dwLevel );
 	BOOL			CheckSkill( DWORD dwSkill );
@@ -833,6 +840,11 @@ public:
 	int				GetDex();
 	int				GetInt();
 	int				GetSta();
+    int GetCollectionStatBonus();
+#ifdef __CLIENT
+    OBJID m_collectionPetObject;
+    DWORD m_collectionClientBonus;
+#endif
 	FLOAT			GetSpeed(FLOAT fSrcSpeed);    
 	int				GetGold();
 	void			SetGold( int nGold );
@@ -844,12 +856,17 @@ public:
 	int				GetManaPoint();
 	int				GetFatiguePoint();
 	int				GetMaxHitPoint();
+#if defined(__WORLDSERVER) || defined(__CLIENT)
+    BOOL IsMoonMonster();
+#endif
 	int				GetMaxManaPoint();
 	int				GetMaxFatiguePoint();
 	int				GetMaxOriginHitPoint( BOOL bOrinal = TRUE );
 	int				GetMaxOriginManaPoint( BOOL bOrinal = TRUE );
 	int				GetMaxOriginFatiguePoint( BOOL bOrinal = TRUE );
 	int				GetHPRecovery();
+    int GetRequiredMp(int base);
+    int GetRequiredFp(int base);
 	int				GetMPRecovery();
 	int				GetFPRecovery();
 	int				GetNaturalArmor();
@@ -1060,6 +1077,9 @@ public:
 	void			RenderGauge( LPDIRECT3DDEVICE9 pd3dDevice, int nValue );
 	void			RenderTurboGauge( LPDIRECT3DDEVICE9 pd3dDevice, DWORD nColor, int nValue, int nMaxValue );
 	virtual void	Render( LPDIRECT3DDEVICE9 pd3dDevice );
+#if defined(__CLIENT) && defined(__YPARTS_EX)
+    void PrepareFashionForRender(CModelObject* model);
+#endif
 	void			SetRenderPartsEffect( int nParts );
 	void			RenderPartsEffect( LPDIRECT3DDEVICE9 pd3dDevice );
 	void			RenderName( LPDIRECT3DDEVICE9 pd3dDevice, CD3DFont* pFont, DWORD dwColor = 0xffffffff );
@@ -1071,6 +1091,7 @@ public:
  #endif // __NPP_050308
  #ifdef __S0504_FLY
 	void			RenderCasting( LPDIRECT3DDEVICE9 pd3dDevice );
+    void RenderCtrlCasting(LPDIRECT3DDEVICE9 pd3dDevice,DWORD elapsed);
  #endif // __S0504_FLY
  #ifdef __NPP_050308
 	void			RenderPVPCount( LPDIRECT3DDEVICE9 pd3dDevice );
@@ -1152,8 +1173,11 @@ public:
 	int				DoAttackSP( CObj *pTargetObj, DWORD dwItemID );
 	int				DoAttackMelee( CMover *pTarget, OBJMSG dwMsg = OBJMSG_ATK1, DWORD dwItemID = 0 );
 	int				DoAttackMelee( OBJID idTarget, OBJMSG dwMsg = OBJMSG_ATK1, DWORD dwItemID = 0 );
-	int				DoDie( CCtrl *pAttackCtrl, DWORD dwMsg = 0 );	// 뒈져라.	
+	int				DoDie( CCtrl *pAttackCtrl, DWORD dwMsg = 0, BOOL deathRecordPrepared = FALSE );	// 뒈져라.	
 
+#ifdef __WORLDSERVER
+    BOOL PrepareDeathRecordV1();
+#endif
 	void			ChangeFame( CMover *pLose );
 	int				DuelResult( CMover *pLose );
 	PVP_MODE		GetPVPCase( CMover *pAttacker );

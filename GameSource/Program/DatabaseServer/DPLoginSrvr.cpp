@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "SessionCleanupV1.h"
 #include "dpaccountclient.h"
 #include "DPLoginSrvr.h"
 #include "MyTrace.h"
@@ -49,6 +50,7 @@ void CDPLoginSrvr::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DP
 
 void CDPLoginSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
+    if(!lpMsg || dwMsgSize<sizeof(DPID)+sizeof(DWORD))return;
 	static size_t	nSize	= sizeof(DPID);
 	
 	CAr ar( (LPBYTE)lpMsg + nSize, dwMsgSize - nSize );
@@ -79,28 +81,31 @@ void CDPLoginSrvr::OnRemoveConnection( DPID dpid )
 	}
 }
 
-void CDPLoginSrvr::SendError( LONG lError, DPID dpid )
+void CDPLoginSrvr::SendError( LONG lError, DPID dpid,DWORD authKey )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_ERROR, dpid );
 	ar << lError;
+    if(LegacyLoginIngressV1::ValidKey(authKey))ar << authKey;
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 
-void CDPLoginSrvr::SendFail( long lError, const char* lpszAccount )
+void CDPLoginSrvr::SendFail( long lError, const char* lpszAccount,DWORD authKey,DPID client )
 {
-	BEFORESENDSOLE( ar, PACKETTYPE_FAIL, DPID_UNKNOWN );
+	BEFORESENDSOLE( ar, PACKETTYPE_FAIL, client );
 	ar << lError;
 	ar.WriteString( lpszAccount );
+    ar << authKey;
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 
-void CDPLoginSrvr::SendCloseExistingConnection( const char* lpszAccount, LONG lError )
+void CDPLoginSrvr::SendCloseExistingConnection( const char* lpszAccount, LONG lError,DWORD authKey )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_CLOSE_EXISTING_CONNECTION, DPID_UNKNOWN );
 	ar.WriteString( lpszAccount );
 #if defined( __BILLING0712 ) || defined( __S0114_RELOADPRO )
 	ar << lError;
 #endif // defined( __BILLING0712 ) || defined( __S0114_RELOADPRO )
+    ar << authKey;
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 
@@ -155,33 +160,36 @@ void CDPLoginSrvr::OnGetPlayerList( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uB
 
 void CDPLoginSrvr::OnLeave( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 {
-	LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus		= g_DbManager.m_pDbIOData->Alloc();
-	DB_COPY_PACKET( lpDbOverlappedPlus, lpBuf, uBufSize );
-	lpDbOverlappedPlus->uBufSize	= uBufSize;
-	lpDbOverlappedPlus->dpid	= dpid;
-	lpDbOverlappedPlus->nQueryMode = SAVE_PLAY_TIME;
-	PostQueuedCompletionStatus( g_DbManager.m_hIOCPPut, 1, NULL, &lpDbOverlappedPlus->Overlapped );
-
-	char lpszAccount[MAX_ACCOUNT] = { 0, };
-	ar.ReadString( lpszAccount );
-	g_dpAccountClient.SendRemoveAccount( lpszAccount );
-
-#ifdef __INTERNALSERVER
-	time_t cur = time(NULL);
-	WriteLog( "CDPLoginSrvr::OnLeave(%s) - %s\n", lpszAccount, ctime( &cur ));
+    char account[MAX_ACCOUNT]={0};DWORD time=0,key=0;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+#ifdef __J0519
+    u_long player=0;ar >> player;
+#else
+    char player[MAX_PLAYER]={0};
+    if(!LegacyLoginIngressV1::ReadField(ar,player,16,false))return;
 #endif
+    ar >> time >> key;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||uBufSize<sizeof(DWORD)||
+       !LegacyLoginIngressV1::ValidKey(key))return;
+    if(!g_dpAccountClient.SendRemoveAccount(account,key))
+    {WriteLog("DB_STALE_LOGIN_LEAVE_IGNORED");return;}
+    const u_long originalBytes=uBufSize-sizeof(DWORD);
+    LPDB_OVERLAPPED_PLUS job=g_DbManager.m_pDbIOData->Alloc();
+    if(!job)return;
+    ZeroMemory(&job->Overlapped,sizeof(job->Overlapped));
+    DB_COPY_PACKET(job,lpBuf,originalBytes);
+    job->uBufSize=originalBytes;job->dpid=dpid;job->nQueryMode=SAVE_PLAY_TIME;
+    if(!PostQueuedCompletionStatus(g_DbManager.m_hIOCPPut,1,NULL,&job->Overlapped))
+    {g_DbManager.m_pDbIOData->Free(job);WriteError("LOGIN_PLAYTIME_QUEUE_POST_FAILED");}
 }
 
-void CDPLoginSrvr::OnCloseError( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
+void CDPLoginSrvr::OnCloseError( CAr & ar, DPID, LPBYTE, u_long )
 {
-	char lpszAccount[MAX_ACCOUNT]	= { 0, };
-	ar.ReadString( lpszAccount );
-	g_dpAccountClient.SendRemoveAccount( lpszAccount );
-
-#ifdef __INTERNALSERVER
-	time_t cur = time(NULL);
-	WriteLog( "CDPLoginSrvr::OnCloseError(%s) - %s\n", lpszAccount, ctime( &cur ));
-#endif
+    char account[MAX_ACCOUNT]={0};DWORD key=0;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+    ar >> key;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(key))return;
+    g_dpAccountClient.SendRemoveAccount(account,key);
 }
 
 CDPLoginSrvr	g_dpLoginSrvr;

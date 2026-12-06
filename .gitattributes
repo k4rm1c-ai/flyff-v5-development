@@ -94,3 +94,13 @@ ResourceStudio/ResourceStudioGroupedOriginal/items.json filter=lfs diff=lfs merg
 ResourceStudio/**/*.png filter=lfs diff=lfs merge=lfs -text
 ResourceStudio/**/*.dds filter=lfs diff=lfs merge=lfs -text
 ResourceStudio/ResourceStudioJsonOriginal/events.jsonl filter=lfs diff=lfs merge=lfs -text
+
+# Candidate source/resource LFS scope (2026-12-06)
+GameSource/resource/propItem.txt filter=lfs diff=lfs merge=lfs -text
+FinalRuntime/Client/propItem.txt filter=lfs diff=lfs merge=lfs -text
+FinalRuntime/Server/Resource/propItem.txt filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/propItem.txt filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/propItem.txt filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/propItem.txt filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/propItem.txt filter=lfs diff=lfs merge=lfs -text
+ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt filter=lfs diff=lfs merge=lfs -text

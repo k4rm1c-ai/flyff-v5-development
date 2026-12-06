@@ -5,6 +5,8 @@
 #include "Ar.h"
 //#include "MsgHdr.h"		// 이거 include 시키지 말것. 빌드 느려짐.
 #include "Obj.h"
+#include "ExpBoxCollectionV1.h"
+#include "MonsterCollectionSummonV1.h"
 #ifdef __VOICE_CONTROL_V1
 #include "..\VoiceRelay\VoiceNeuzRelayWorker.h"
 #endif
@@ -92,6 +94,9 @@ public:
 	DWORD m_expBoxMarkerWorld;
 	DWORD m_expBoxMarkerOwner;
 	D3DXVECTOR3 m_expBoxMarkerPos;
+    ExpBoxCollectionV1::State m_expBoxCollection;
+    MonsterCollectionV1::PetStatusV1 m_collectionStatus;
+    void SendExpBoxCollectionCancel();
 #ifdef __VOICE_CONTROL_V1
     BYTE m_voiceBindToken[16];
     DWORD m_voiceBindLifetimeMs;
@@ -146,6 +151,7 @@ public:
     void SetVoicePushToTalk(BOOL held);
     void SetVoiceMuted(DWORD character,BOOL mute);
     VoiceNeuzRelayWorker::State GetVoiceState() const;
+    BOOL IsVoicePartyMode() const;
 #endif
 	void	SendActMsg( CMover* pMover, DWORD dwMsg, int nParam1 = 0, int nParam2 = 0 );
 	void	SendDoEquip( CItemElem* pItemElem, int nPart = -1, BOOL bResult = TRUE );
@@ -357,12 +363,15 @@ public:
 							DWORD dwItemId2, DWORD dwItemCount2, 
 							DWORD dwItemId3, DWORD dwItemCount3, 
 							DWORD dwItemId4, DWORD dwItemCount4,
-							DWORD dwItemId5, DWORD dwItemCount5, DWORD dwProtectId );
+							DWORD dwItemId5, DWORD dwItemCount5, DWORD dwProtectId, DWORD request );
 #endif // __UPGRADEBASE
 
 	void	SendEnchant( OBJID objid, OBJID objMaterialId );
-	void	SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3 );
-	void	SendPiercing( OBJID objid1, OBJID objid2 );
+	void	SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3, DWORD request=0 );
+	void	SendPiercing( OBJID objid1, OBJID objid2, DWORD request=0 );
+    void SendPartySummonReplyV1(ULONGLONG token,bool accepted);
+    void SendElementChangeV1(DWORD scroll,DWORD scrollSerial,DWORD target,DWORD targetItem,DWORD targetSerial,int part,int oldElement,int oldLevel,int desired);
+    void SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int slot,DWORD card,DWORD request);
 	void SendUpgradeNpcOpen(OBJID npcId,BYTE mode);
 	
 
@@ -842,6 +851,7 @@ private:
 	void	OnGetCorePlayer( CAr & ar );
 	void	OnSystem( CAr & ar );
 	void OnExpBoxMarker(CAr & ar);
+    void OnExpBoxCollection(CAr& ar);
 
 	void    OnDisguise( OBJID objid, CAr & ar );
 	void    OnNoDisguise( OBJID objid, CAr & ar );

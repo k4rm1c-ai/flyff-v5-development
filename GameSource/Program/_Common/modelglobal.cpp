@@ -5,6 +5,7 @@
 #endif 
 #include "path.h"
 #include "ModelGlobal.h"
+#include "UpgradeVisualV1.h"
 #ifdef __CLIENT
 #include "Shader.h"
 #endif
@@ -135,9 +136,7 @@ extern CPartsLaser g_Laser;
 
 HRESULT CModelGlobal::InvalidateDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 {
-	SAFE_RELEASE( m_pElecTexture[0] );
-	SAFE_RELEASE( m_pElecTexture[1] );
-	SAFE_RELEASE( m_pElecTexture[2] );
+	for(unsigned i=0;i<sizeof(m_pElecTexture)/sizeof(m_pElecTexture[0]);++i)SAFE_RELEASE(m_pElecTexture[i]);
 
 #ifdef __XBOSS1
 #ifdef __CLIENT
@@ -179,7 +178,10 @@ HRESULT CModelGlobal::RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 	LoadTextureFromRes( pd3dDevice, MakePath( DIR_MODELTEX, "etc_elec12.tga" ), &m_pElecTexture[11] );
 	LoadTextureFromRes( pd3dDevice, MakePath( DIR_MODELTEX, "etc_elec13.tga" ), &m_pElecTexture[12] );
 	LoadTextureFromRes( pd3dDevice, MakePath( DIR_MODELTEX, "etc_elec14.tga" ), &m_pElecTexture[13] );
-	LoadTextureFromRes( pd3dDevice, MakePath( DIR_MODELTEX, "etc_elec15.tga" ), &m_pElecTexture[14] );
+    LoadTextureFromRes(pd3dDevice,MakePath(DIR_MODELTEX,"etc_elec15.tga"),&m_pElecTexture[14]);
+    LoadTextureFromRes(pd3dDevice,MakePath(DIR_MODELTEX,"etc_elec16.tga"),&m_pElecTexture[15]);
+    LoadTextureFromRes(pd3dDevice,MakePath(DIR_MODELTEX,"etc_elec17.tga"),&m_pElecTexture[16]);
+    LoadTextureFromRes(pd3dDevice,MakePath(DIR_MODELTEX,"etc_elec18.tga"),&m_pElecTexture[17]);
 #endif // xEffect0530
 
  #ifdef __XBOSS1
@@ -360,6 +362,10 @@ void ResetStateShadowMap( LPDIRECT3DDEVICE9 pd3dDevice, int nShadowStage )
 
 #if !defined( __COLA ) && !defined(__SFXEDITOR)
 ////////////////////////////////////////////////////////////////////////////
+CPartsFire::~CPartsFire()
+{
+    for(int i=0;i<MAX_PARTS_FIRE;++i)SAFE_DELETE(m_pList[i]);
+}
 #ifdef __XEFFECT1006
 void	CPartsFire::Create( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXVECTOR3 &vPos, DWORD dwSfx )
 #else
@@ -379,7 +385,15 @@ void	CPartsFire::Create( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXVECTOR3 &vPos )
 #else
 		m_pList[i] = (CSfxModel *)prj.m_modelMng.LoadModel( pd3dDevice, OT_SFX, XI_NAT_FIRE01 );
 #endif
-		m_pList[i]->m_matScale = m_mScale;
+        if(!m_pList[i])return;
+        if(!m_pList[i]->m_pSfxBase){SAFE_DELETE(m_pList[i]);return;}
+#ifdef __XEFFECT1006
+        const LPMODELELEM elem=prj.m_modelMng.GetModelElem(OT_SFX,dwSfx);
+        const float scale=(elem && elem->m_fScale>0.0f)?elem->m_fScale:1.0f;
+        m_pList[i]->m_vScale=D3DXVECTOR3(scale,scale,scale);
+        D3DXMatrixScaling(&m_mScale,scale,scale,scale);
+#endif
+        m_pList[i]->m_matScale=m_mScale;
 		m_vList[i] = vPos;
 		break;
 	}
@@ -400,7 +414,7 @@ void	CPartsFire::Render( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorld 
 		
 		if( pSfxModel->Process() )	// 1play 끝남.
 		{
-			m_pList[i] = NULL;
+			SAFE_DELETE(m_pList[i]);
 			continue;
 		}
 		D3DXVec3TransformCoord( &pSfxModel->m_vPos, &m_vList[i], mWorld );
@@ -486,7 +500,7 @@ void	CPartsBeam :: Generate( const D3DXVECTOR3 &v1, const D3DXVECTOR3 &v2, int n
 */
 
 	D3DXVECTOR3 v, vv;
-	float fSize = 0.025f + (xRandomF(1) / 10.0f);
+	float fSize = (0.025f + (xRandomF(1) / 10.0f)) * (1.0f + 0.22f * (UpgradeVisualV1::LightningIndex(nLevel,0)/3));
 
 	D3DXVec3Lerp( &v, &v1, &v2, 0.25f );		// 검광 사이의 임의의 점 선택
 	v.x += ((2.0f - xRandomF(4)) / 20.0f);
@@ -621,7 +635,7 @@ void CPartsBeam :: Render( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorl
 		m_vList[i * 4 + 3].tv = 1.0f;
 
 #ifdef __XEFFECT0530
-		pd3dDevice->SetTexture( 0, g_ModelGlobal.m_pElecTexture[m_nLevel[i] * 3 + xRandom(3)] );
+		pd3dDevice->SetTexture( 0, g_ModelGlobal.m_pElecTexture[UpgradeVisualV1::LightningIndex(m_nLevel[i],xRandom(3))] );
 #else
 		pd3dDevice->SetTexture( 0, g_ModelGlobal.m_pElecTexture[xRandom(3)] );
 #endif

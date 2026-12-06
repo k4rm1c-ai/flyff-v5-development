@@ -199,6 +199,7 @@ for( i = 0; i < g_dpCertifier.m_dwSizeofServerset; i++ )
 		ar >> pServer->lCount;
 		ar >> pServer->lEnable;
 		ar >> pServer->lMax;
+		ar >> pServer->bPKChannel;
 
 //		if( pServer->dwParent != NULL_ID )
 		{

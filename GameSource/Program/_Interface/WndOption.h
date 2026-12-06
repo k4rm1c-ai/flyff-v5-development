@@ -45,12 +45,17 @@ public:
 	virtual void OnLButtonDown( UINT nFlags, CPoint point ); 
 }; 
 #ifdef __VOICE_CONTROL_V1
+class VoiceLocalMicTest;
 class CWndVoiceChat : public CWndNeuz
 {
+    VoiceLocalMicTest* m_localMic;
 public:
+    CWndVoiceChat();
+    virtual ~CWndVoiceChat();
     virtual BOOL Initialize(CWndBase* parent=NULL,DWORD type=MB_OK);
     virtual void OnInitialUpdate();
     virtual void OnDraw(C2DRender* render);
+    virtual void OnDestroy();
     virtual BOOL OnChildNotify(UINT message,UINT id,LRESULT* result);
 };
 #endif

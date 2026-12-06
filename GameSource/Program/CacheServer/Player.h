@@ -31,6 +31,7 @@ public:
 	DWORD	m_dwAuthKey;
     __int64 m_commandSession;
     DWORD m_commandRevision;
+    DWORD m_worldAttachment; // fixed until the next World handoff
 	char	m_lpszPlayer[MAX_PLAYER];
 	char	m_lpszAccount[MAX_ACCOUNT];
 	char	m_lpszpw[MAX_PASSWORD];

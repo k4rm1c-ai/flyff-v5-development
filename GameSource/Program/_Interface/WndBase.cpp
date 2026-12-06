@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -713,6 +714,18 @@ void CWndBase::RenderWnd()
 {
 	if( m_pTexture == NULL || m_pVB == NULL )
 		return;
+	if( Render2DBridge::Active() )
+	{
+		// Same quad as MakeVertexBuffer, drawn with the recipe below.
+		CPoint pt = GetScreenRect().TopLeft() - m_pTexture->m_ptCenter;
+		TEXTUREVERTEX v[ 4 ];
+		SetTextureVertex( &v[0], (FLOAT)pt.x, (FLOAT)pt.y, m_pTexture->m_fuLT, m_pTexture->m_fvLT );
+		SetTextureVertex( &v[1], (FLOAT)( pt.x + m_pTexture->m_size.cx ), (FLOAT)pt.y, m_pTexture->m_fuRT, m_pTexture->m_fvRT );
+		SetTextureVertex( &v[2], (FLOAT)pt.x, (FLOAT)( pt.y + m_pTexture->m_size.cy ), m_pTexture->m_fuLB, m_pTexture->m_fvLB );
+		SetTextureVertex( &v[3], (FLOAT)( pt.x + m_pTexture->m_size.cx ), (FLOAT)( pt.y + m_pTexture->m_size.cy ), m_pTexture->m_fuRB, m_pTexture->m_fvRB );
+		Render2DBridge::Draw( m_pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( m_nAlphaCount ), D3DPT_TRIANGLESTRIP, 2, v, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
+		return;
+	}
 	LPDIRECT3DDEVICE9 m_pd3dDevice = m_pApp->m_pd3dDevice;
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
@@ -969,8 +982,23 @@ LRESULT CWndBase::WindowRootProc( UINT message, WPARAM wParam, LPARAM lParam )
 		ptOld = point;
 	}
 	// 루트에서 포커스 메시지가 날아오면 윈도가 날린 메시지다. 포커스는 CWndBase에서만 따로 사용한다. 따라서 그냥 리턴 
-	if(message == WM_SETFOCUS || message == WM_KILLFOCUS || message == WM_GETFONT || message == WM_CAPTURECHANGED )
-		return 0;
+    if(message==WM_CAPTURECHANGED || message==WM_CANCELMODE)
+    {
+        CWndBase* held=m_pWndCapture;
+        if(held && (message==WM_CANCELMODE || (HWND)lParam!=m_pApp->GetSafeHwnd()))
+        {
+            m_pWndCapture=NULL;
+            held->m_bPush=FALSE;
+            held->m_bPickup=FALSE;
+            held->m_bLButtonDown=held->m_bRButtonDown=held->m_bMButtonDown=FALSE;
+            held->m_bLButtonDowned=FALSE;
+            held->m_nResizeDir=0;
+            m_GlobalShortcut.Empty();
+            if(message==WM_CANCELMODE && ::GetCapture()==m_pApp->GetSafeHwnd())::ReleaseCapture();
+        }
+        return 0;
+    }
+    if(message==WM_SETFOCUS || message==WM_KILLFOCUS || message==WM_GETFONT)return 0;
 	// IME 메시지 걸러내기 
 	if(message == WM_IME_SETCONTEXT || message == WM_IME_NOTIFY || message == WM_IME_CONTROL || message == WM_IME_COMPOSITIONFULL || message == WM_IME_SELECT)
 		return 0;

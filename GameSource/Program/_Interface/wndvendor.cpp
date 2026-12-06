@@ -251,13 +251,13 @@ for( i = 0; i < strVendor.GetLength(); i++ )
 							DWORD word	= ( ( c << 8 ) & 0xff00 ) | ( c2 & 0x00ff );
 							if( IsHangul( word ) == FALSE )
 							{
-								g_WndMng.OpenMessageBox( _T( "명칭에 한자나 특수 문자를 사용할 수 없습니다." ) );
+								g_WndMng.OpenMessageBox( _T( "The shop name cannot contain Chinese characters or special symbols." ) );
 								return TRUE;
 							}
 						}
 						else if( isalnum( c ) == FALSE || iscntrl( c ) )
 						{
-							g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
+							g_WndMng.OpenMessageBox( _T( "The shop name cannot contain control characters, spaces, or special symbols." ) );
 							return TRUE;
 						}
 					}

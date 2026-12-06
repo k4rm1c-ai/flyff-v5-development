@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview: screenshots
 #include "defineSkill.h"
 #include "defineItem.h"
 #include "defineSound.h"
@@ -2531,12 +2532,12 @@ void CWndMgr::PutToolTip_Skill( DWORD dwSkill, DWORD dwLevel, CPoint point, CRec
 	char statebuf[30] = {0,};
 	if( pAddSkillProp->nReqMp != 0xffffffff )	
 	{
-		sprintf( statebuf, "\nMP : %d", pAddSkillProp->nReqMp );
+		sprintf( statebuf, "\nMP : %d", g_pPlayer?g_pPlayer->GetRequiredMp((int)pAddSkillProp->nReqMp):(int)pAddSkillProp->nReqMp );
 		string += statebuf;
 	}
 	if( pAddSkillProp->nReqFp != 0xffffffff )	
 	{
-		sprintf( statebuf, "\nFP : %d", pAddSkillProp->nReqFp );
+		sprintf( statebuf, "\nFP : %d", g_pPlayer?g_pPlayer->GetRequiredFp((int)pAddSkillProp->nReqFp):(int)pAddSkillProp->nReqFp );
 		string += statebuf;
 	}
 	/*
@@ -2670,12 +2671,12 @@ void CWndMgr::PutToolTip_Troupe( DWORD dwSkill, CPoint point, CRect* pRect )
 	char statebuf[30] = {0,};
 	if( pSkillProp->dwReqMp != 0xffffffff )	
 	{
-		sprintf( statebuf, "\nMP : %d", pSkillProp->dwReqMp );
+		sprintf( statebuf, "\nMP : %d", g_pPlayer?g_pPlayer->GetRequiredMp((int)pSkillProp->dwReqMp):(int)pSkillProp->dwReqMp );
 		string += statebuf;
 	}
 	if( pSkillProp->dwReqFp != 0xffffffff )	
 	{
-		sprintf( statebuf, "\nFP : %d", pSkillProp->dwReqFp );
+		sprintf( statebuf, "\nFP : %d", g_pPlayer?g_pPlayer->GetRequiredFp((int)pSkillProp->dwReqFp):(int)pSkillProp->dwReqFp );
 		string += statebuf;
 	}
 	if( _stricmp( pSkillProp->szCommand, "=" ) )
@@ -2763,8 +2764,11 @@ const DST_STRING g_DstString[] =
 
 // dst 파라메터이름을 스트링으로 리턴.
 // ex) nDstparam = DST_STR -> "힘"
+#include "SocketTooltipV1.h"
 char *FindDstString( int nDstParam )
 {
+    const SocketTooltipV1::Effect effect=SocketTooltipV1::Describe(nDstParam);
+    if(effect.name)return const_cast<char*>(effect.name);
 	int		i;
 	const DST_STRING *pList = g_DstString;
 
@@ -2781,6 +2785,30 @@ char *FindDstString( int nDstParam )
 	return "";
 }
 
+#ifdef __PIERCING_SM_TIME
+static void AppendSocketEffectsV1(CEditString& text,const PIERCINGAVAIL& pa,DWORD color)
+{
+    if(pa.nSize<0 || pa.nSize>MAX_PIERCING_DSTPARAM)return;
+    for(int i=0;i<pa.nSize;++i)
+    {
+        const int dst=pa.anDstParam[i], adj=pa.anAdjParam[i];
+        const SocketTooltipV1::Effect effect=SocketTooltipV1::Describe(dst);
+        const char* name=effect.name?effect.name:FindDstString(dst);
+        CString line;
+        if(!name||!*name)line.Format("\nStat %d %+d",dst,adj);
+        else if(effect.rate && effect.divisor!=1.0)
+        {
+            const double percent=adj/effect.divisor;
+            if(percent>=-2147483647.0 && percent<=2147483647.0 && percent==(int)percent)line.Format("\n%s %+d%%",name,(int)percent);
+            else line.Format("\n%s %+.2f%%",name,percent);
+        }
+        else if(effect.rate)line.Format("\n%s %+d%%",name,adj);
+        else line.Format("\n%s %+d",name,adj);
+        text.AddString(line,color);
+    }
+}
+#endif
+
 void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect, int flag )
 {
 	if( pItemBase == NULL )
@@ -2795,6 +2823,8 @@ void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect,
 	}
 #endif
 
+	if(!pItemProp)return;
+	const bool socketCard=pItemProp->dwItemKind3==IK3_SOCKETCARD || pItemProp->dwItemKind3==IK3_SOCKETCARD2;
 	CEditString strEdit;
 #ifdef __NEWGUILD
 	if( pItemProp->dwItemKind3 == IK3_CLOAK && ((CItemElem*)pItemBase)->m_idGuild )	// 길드번호가 박혀있으면.
@@ -2842,11 +2872,14 @@ void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect,
 			nOption = ((CItemElem*)pItemBase)->GetAbilityOption();
 		}
 	}
+	strEdit.SetStyle(ESSTY_BOLD);
 #ifdef __PIERCING_SM_TIME
 	if( pItemBase->m_dwItemType == ITYPE_ITEM )
 	{
 		PIERCINGINFO piercinginfo = ((CItemElem*)pItemBase)->m_piercingInfo;
-		int nSize = piercinginfo.nPiercedSize;
+		const int nSize = piercinginfo.nPiercedSize;
+        if(nSize>=0 && nSize<=MAX_PIERCING)
+        {
 
 		int nCount = 0;
 		int j = 0;
@@ -2861,9 +2894,22 @@ void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect,
 			CString str;
 			//strEdit+=strEnter;
 			str.Format( "    (%d/%d)", nCount, nSize );
-			strEdit.AddString( str, 0xff049E02 );
-		}
-	}		
+            strEdit.AddString(str,0xff049E02);
+            if(nCount)
+            {
+                PIERCINGAVAIL pa={};
+                ((CItemElem*)pItemBase)->GetPiercingAvail(&pa);
+                strEdit.AddString("\nSocket card effects",0xff39764a);
+                AppendSocketEffectsV1(strEdit,pa,0xff39764a);
+            }
+        }
+        }
+        if(pItemProp->dwItemKind3==IK3_SOCKETCARD || pItemProp->dwItemKind3==IK3_SOCKETCARD2)
+        {
+            const PIERCINGAVAIL* effects=CPiercingAvail::GetInstance()->GetPiercingAvail(pItemProp->dwID);
+            if(effects)AppendSocketEffectsV1(strEdit,*effects,0xff39764a);
+        }
+    }
 #endif //__PIERCING_SM_TIME
 	
 #ifdef __UPGRADEBASE
@@ -2991,7 +3037,7 @@ void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect,
 			}
 		}
 
-		if( strlen( pItemProp->szCommand ) )
+		if( !socketCard && strlen( pItemProp->szCommand ) )
 		{
 			strEdit += strEnter;
 			strTemp.Format( prj.GetText( TID_TOOLTIP_USE ), pItemProp->szCommand );	// 용도 :
@@ -3129,20 +3175,6 @@ void CWndMgr::PutToolTip_Item( CItemBase* pItemBase, CPoint point, CRect* pRect,
 				strEdit.AddString( strTemp, dwColor );
 			}
 
-#ifdef __PIERCING_SM_TIME			
-			
-			PIERCINGAVAIL pa;
-			memset( &pa, 0, sizeof(PIERCINGAVAIL) );
-			( (CItemElem*)pItemBase )->GetPiercingAvail( &pa );
-			int i = 0;
-for( i = 0; i < pa.nSize; i++ )
-			{
-				CString str;
-				str.Format( "\n%s%+d", FindDstString( (int)pa.anDstParam[i] ), (int)pa.anAdjParam[i] );
-				strEdit.AddString( str, 0xffff0000 );
-			}
-			
-#endif //__PIERCING_SM_TIME			
 
 			// 내구력 나는 나오게 하고 상점 인터페이스에서는 안나오게함 56은 나의 Invantory 개수
 			if(flag != 1 )
@@ -3180,7 +3212,10 @@ for( i = 0; i < pa.nSize; i++ )
 						} else
 #endif // x1012
 						{
-							strTemp.Format( "\n%s%+d", FindDstString( (int)pItemProp->dwDestParam[i] ), (int)pItemProp->nAdjParamVal[i] );
+							const SocketTooltipV1::Effect effect=SocketTooltipV1::Describe((int)pItemProp->dwDestParam[i]);
+                    if(effect.name&&effect.rate)
+                        strTemp.Format("\n%s %+.2f%%",effect.name,(double)pItemProp->nAdjParamVal[i]/effect.divisor);
+                    else strTemp.Format("\n%s %+d",FindDstString((int)pItemProp->dwDestParam[i]),(int)pItemProp->nAdjParamVal[i]);
 						}
 						strEdit += strTemp;
 					}
@@ -3364,7 +3399,10 @@ for( i = 0; i < pa.nSize; i++ )
 						} else
 #endif // x1012
 						{
-							strTemp.Format( "\n%s%+d", FindDstString( (int)pItemProp->dwDestParam[i] ), (int)pItemProp->nAdjParamVal[i] );
+							const SocketTooltipV1::Effect effect=SocketTooltipV1::Describe((int)pItemProp->dwDestParam[i]);
+                    if(effect.name&&effect.rate)
+                        strTemp.Format("\n%s %+.2f%%",effect.name,(double)pItemProp->nAdjParamVal[i]/effect.divisor);
+                    else strTemp.Format("\n%s %+d",FindDstString((int)pItemProp->dwDestParam[i]),(int)pItemProp->nAdjParamVal[i]);
 							strEdit += strTemp;
 						}
 					}
@@ -3537,7 +3575,7 @@ for( i = 0; i < pa.nSize; i++ )
 	}
 
 #ifdef __N_ITEMEXPLAIN_040916
-	if ( (pItemProp->dwItemKind3 == IK3_GEM		||
+	if ( !socketCard && (pItemProp->dwItemKind3 == IK3_GEM		||
 		pItemProp->dwItemKind3 == IK3_DICE		||
 		pItemProp->dwItemKind3 == IK3_ELECARD	||
 		pItemProp->dwItemKind3 == IK3_SUPSTONE	||
@@ -3704,6 +3742,11 @@ BOOL CWndMgr::ScreenCapture()
 }
 BOOL CWndMgr::SaveBitmap( LPCTSTR lpszName )
 {
+	if( Render2DBridge::Running() )	// DirectX 12: the UI is not in the D3D9 back buffer; the next presented frame is saved
+	{
+		Render2DBridge::RequestCapture( lpszName );
+		return TRUE;
+	}
 	LPBYTE  lpData = new BYTE[ g_Option.m_nResWidth * g_Option.m_nResHeight * 4 ];
 	LPDWORD lpdwData = (LPDWORD) lpData;
 	memset( lpData, 255, g_Option.m_nResWidth * g_Option.m_nResHeight * 4 );

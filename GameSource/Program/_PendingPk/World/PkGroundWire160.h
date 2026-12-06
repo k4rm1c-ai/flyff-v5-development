@@ -1,6 +1,7 @@
 #ifndef V5_PK_GROUND_WIRE_160_H
 #define V5_PK_GROUND_WIRE_160_H
 #include <float.h>
+#include "../../_Common/SocketPayloadV3.h"
 namespace PkGroundWire160 {
 static const DWORD kMaxItemPayload=16384;
 static const DWORD kMaxSnapshot=524288;
@@ -8,7 +9,7 @@ struct Drop {
  BYTE eventId[16],saveId[16]; DWORD ownerId;
  ULONGLONG expectedRevision,sessionId,expBefore,expAfter;
  DWORD itemId,itemSerial,slot; BYTE payloadVersion; const BYTE* itemPayload; DWORD itemPayloadLen;
- BYTE socketCount; DWORD cards[8]; DWORD worldId,layer; float x,y,z;
+ BYTE socketCount; DWORD cards[SocketPayloadV3::Physical]; DWORD worldId,layer; float x,y,z;
  __int64 createdUnixMs,expiresUnixMs; const BYTE* ownerSnapshot; DWORD ownerSnapshotLen;
 };
 struct Claim {
@@ -23,11 +24,9 @@ inline bool Validate(const Drop& d){
     !d.itemId||d.expectedRevision>0x7fffffffffffffffULL||!d.itemPayload||
     !d.itemPayloadLen||d.itemPayloadLen>kMaxItemPayload||!d.ownerSnapshot||
     !d.ownerSnapshotLen||d.ownerSnapshotLen>kMaxSnapshot||
-    (d.payloadVersion!=1 && d.payloadVersion!=2)||
-    d.socketCount>(d.payloadVersion==2 ? 8 : 4)||
+    !SocketPayloadV3::Valid(d.payloadVersion,d.socketCount,d.cards,SocketPayloadV3::Physical)||
     !d.worldId||!_finite(d.x)||!_finite(d.y)||!_finite(d.z)||d.createdUnixMs<0||
     d.expiresUnixMs<=d.createdUnixMs||d.expiresUnixMs-d.createdUnixMs>600000)return false;
- for(int i=0;i<8;++i)if(d.cards[i]>65535 || (i>=d.socketCount && d.cards[i]!=0))return false;
  return true;
 }
 inline bool Validate(const Claim& c){
@@ -43,7 +42,7 @@ inline bool WriteDrop(CAr& ar,const Drop& d){
  ar.Write(&d.expBefore,8);ar.Write(&d.expAfter,8);
  ar << d.itemId << d.itemSerial << d.slot << d.payloadVersion << d.itemPayloadLen;
  ar.Write(d.itemPayload,d.itemPayloadLen); ar << d.socketCount;
- for(int i=0;i<8;++i)ar << d.cards[i];
+ for(int i=0;i<SocketPayloadV3::WireCards(d.payloadVersion);++i)ar << d.cards[i];
  ar << d.worldId << d.layer << d.x << d.y << d.z;
  ar.Write(&d.createdUnixMs,8); ar.Write(&d.expiresUnixMs,8);
  ar << d.ownerSnapshotLen; ar.Write(d.ownerSnapshot,d.ownerSnapshotLen); return true;

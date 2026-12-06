@@ -1,0 +1,23 @@
+# Phase 00-05 reconciliation - 2026-12-06
+
+## Status
+Direct main-project source and authoring updates are not yet compiled as one matched game set.
+Original V5 gameplay and current currency cap remain unchanged, except for separately approved feature work.
+
+## Evidence
+- Phase 00: all 49 preserved knowledge/source-audit artifacts verified against their recorded hashes.
+- Phase 01: prior executable manifest is historical; current source changes need one coordinated build.
+- Phase 02: added server-side inventory slot and reservation checks, exact request framing and checked trade arithmetic. Extracted native container methods and the actual trade policy passed 49,794 focused checks each on x86 and x64. Run Tests/InventorySecurityV1.py. The focused fixture uses a mocked remove operation; it does not exercise a complete client/server trade.
+- Phase 03: read-only schema and save-queue review passed the recorded checks. Durable cross-player transactions and end-to-end interrupted-save/reconnect recovery remain open.
+- Phase 04: refreshed the Resource Studio catalog (27,718 native paths, 4,994 references); all 11 grouped domains generated 63 exact file occurrences; 505 lossless text records round-tripped. 27,693 exportable records checked, 393 regenerated, 7 excluded generic copies and 14 obsolete lossless copies removed. Existing drafts and native resources were untouched. 144 unresolved asset-reference tokens require classification; this is not a confirmed count of broken game assets.
+- Phase 05: all 84 native resource release checks passed. Full build and live acceptance remain pending.
+
+## Remaining gates
+1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
+2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.
+3. Perform one coordinated matched build and safe activation.
+4. Run all Tests 1-71 and record the actual outcomes.
+5. Perform Phase 07 release hardening before broad Phase 08 refactoring (64-bit Penya is planned separately).
+
+## Git hygiene
+Publish only reviewed source, resource and authoring data, test fixtures, migration scripts and documentation. Never publish active local configurations, credentials, private keys, database backups, live session/state files or generated game builds. A candidate source commit is not an activated release.

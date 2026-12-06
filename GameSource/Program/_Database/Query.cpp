@@ -28,6 +28,7 @@ CQuery::CQuery()
 {
 	m_nConnectionType = 3;
 	m_bFetchReachedEnd = FALSE;
+	m_bSensitiveDiagnostics = FALSE;
 	m_bInTransaction = m_bTransactionFailed = FALSE;
     m_bUsesDefaultColumnBuffers = FALSE;
 	DBName[0] = DBId[0] = DBPass[0] = 0;
@@ -600,10 +601,13 @@ void CQuery::PrintDiag( LPCTSTR szSQL, SQLSMALLINT type )
 		ret = SQLGetDiagRec( type, handle, nIndex, szState, &nError, szMsg, SQL_MAX_MESSAGE_LENGTH-1, &nLen );
 		if( (ret == SQL_SUCCESS || ret == SQL_SUCCESS_WITH_INFO) &&	lstrcmp((LPCTSTR)szState, "00000") != 0 )
 		{
-			if( szSQL )
-				WriteLogFile("query:%s\nSQLSTATE:%s error:%s", szSQL, (LPCTSTR)szState,(LPCTSTR)szMsg );
-			else
-				WriteLogFile("SQLSTATE:%s error:%s", (LPCTSTR)szState,(LPCTSTR)szMsg );
+            // Never print the SQL statement: it can contain credentials.
+            if(m_bSensitiveDiagnostics)
+                WriteLogFile("SQLSTATE:%s native=%ld [credential query; driver text omitted]",
+                    (LPCTSTR)szState,(long)nError);
+            else
+                WriteLogFile("SQLSTATE:%s native=%ld error:%s",
+                    (LPCTSTR)szState,(long)nError,(LPCTSTR)szMsg);
 			nIndex++;
 		}
 		else

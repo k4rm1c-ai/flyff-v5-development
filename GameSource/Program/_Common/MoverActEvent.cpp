@@ -142,7 +142,7 @@ BOOL CMover::OnMeleeSkill( int nType )
 	LPSKILL pSkill	= NULL;
 #ifndef __OPTIMIZETHAI0805
 	pSkill = GetSkill( 0, nSkillIdx );
-	pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );		// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
+	pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );		// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
 #else	// __OPTIMIZETHAI0805
 	if( nSkillIdx < 0 )
 	{
@@ -151,8 +151,8 @@ BOOL CMover::OnMeleeSkill( int nType )
 	else
 	{
 		pSkill = GetSkill( 0, nSkillIdx );
-		pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );		// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
-		dwLevel	= pSkill->dwLevel;
+		pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );		// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
+		dwLevel	= GetEffectiveSkillLevel(pSkill);
 	}
 #endif	// __OPTIMIZETHAI0805
 
@@ -373,7 +373,7 @@ BOOL CMover::IsFinishCastingTime( int nCount )
 	AddSkillProp* pAddSkillProp;
 #ifndef __OPTIMIZETHAI0805
 	LPSKILL pSkill = GetSkill( nSkill );
-	pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
+	pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
 #else	// __OPTIMIZETHAI0805
 	if( nSkillIdx < 0 )
 	{
@@ -382,7 +382,7 @@ BOOL CMover::IsFinishCastingTime( int nCount )
 	else
 	{
 		LPSKILL pSkill	= GetSkill( 0, nSkillIdx );
-		pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
+		pAddSkillProp = prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
 	}
 #endif	// __OPTIMIZETHAI0805
 	
@@ -586,6 +586,12 @@ void	CMover::ApplyParam( CCtrl *pSrc, ItemProp *pSkillProp, AddSkillProp *pAddSk
 	#endif // not xSkill0425
  #endif // xItem0914
 #endif // xSkill0806
+        case DST_CLEARBUFF:
+#if defined(__WORLDSERVER) && defined(__XITEMBUFF)
+            // Instant dispel: never replay an expired effect during saved-buff restoration.
+            if(bSend)pTarget->m_SkillState.ClearGoodSkillBuffs(nAdjParam);
+#endif
+            break;
 		case DST_CURECHR:		// 상태 해제
 			pTarget->RemoveDebuff( CHS_DARK_POISON_STUN );
 //			// 스킬로 걸린건 이걸로 해제해야하고
@@ -1053,7 +1059,7 @@ BOOL CMover::OnMagicSkill( int nType, int nCount )
 /*	if( nSkillIdx >= 0 )
 	{
 		pSkill = GetSkill( 0, nSkillIdx );
-		dwLevel = pSkill->dwLevel;
+		dwLevel = GetEffectiveSkillLevel(pSkill);
 	} */
 	
 	BOOL bRet = GetSkillProp( &pSkillProp, &pAddSkillProp, nSkill, dwLevel, "CMover::OnMagicSkill" );
@@ -1138,13 +1144,13 @@ BOOL CMover::OnMagicSkill( int nType, int nCount )
         if (nCount == 0 && IsPlayer() && pSkillProp->dwID == SI_MAG_MAG_BLINKPOOL)
             static_cast<CUser*>(this)->AuthorizeBlink(static_cast<float>(pAddSkillProp->dwSkillRange));
 		// 발사한 순간에 마나등을 깍는다.
-		int nReqMp = pAddSkillProp->nReqMp;
+		int nReqMp = GetRequiredMp((int)pAddSkillProp->nReqMp);
 		if( pAddSkillProp->nSkillCount > 1 )
 			nReqMp /= pAddSkillProp->nSkillCount;
 		IncManaPoint( -nReqMp );
 	 #ifdef __XSKILL0302
 		if( pAddSkillProp->nReqFp != NULL_ID )
-			IncFatiguePoint( -pAddSkillProp->nReqFp );
+			IncFatiguePoint( -GetRequiredFp((int)pAddSkillProp->nReqFp) );
 	 #endif
 		if( nCount == 0 )
 		{
@@ -1204,11 +1210,11 @@ BOOL CMover::OnMagicSkill( int nType )
 	if( nSkillIdx >= 0 )
 	{
 		pSkill = GetSkill( 0, nSkillIdx );
-		dwLevel = pSkill->dwLevel;
+		dwLevel = GetEffectiveSkillLevel(pSkill);
 	}
  #else
 	pSkill = GetSkill( 0, nSkillIdx );
-	dwLevel = pSkill->dwLevel;
+	dwLevel = GetEffectiveSkillLevel(pSkill);
  #endif
 	
 	BOOL bRet = GetSkillProp( &pSkillProp, &pAddSkillProp, nSkill, dwLevel, "CMover::OnMagicSkill" );
@@ -1227,8 +1233,8 @@ BOOL CMover::OnMagicSkill( int nType )
 
  #ifndef __OPTIMIZETHAI0805
 	pSkill = GetSkill( 0, nSkillIdx );
-	pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
-	dwLevel	= pSkill->dwLevel;
+	pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );	// UseSkill에서 사용한 스킬의 프로퍼티 꺼냄
+	dwLevel	= GetEffectiveSkillLevel(pSkill);
  #else	// not __OPTIMIZETHAI0805
 	if( nSkillIdx < 0 )
 	{
@@ -1237,8 +1243,8 @@ BOOL CMover::OnMagicSkill( int nType )
 	else
 	{
 		pSkill = GetSkill( 0, nSkillIdx );
-		pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, pSkill->dwLevel );
-		dwLevel	= pSkill->dwLevel;
+		pAddSkillProp	= prj.GetAddSkillProp( pSkillProp->dwSubDefine, GetEffectiveSkillLevel(pSkill) );
+		dwLevel	= GetEffectiveSkillLevel(pSkill);
 	}
  #endif	// __OPTIMIZETHAI0805
 
@@ -1262,7 +1268,7 @@ BOOL CMover::OnMagicSkill( int nType )
 	
 #ifdef __WORLDSERVER
 	// 발사한 순간에 마나등을 깍는다.
-	IncManaPoint( -pAddSkillProp->nReqMp );
+	IncManaPoint( -GetRequiredMp((int)pAddSkillProp->nReqMp) );
 
 #ifdef __NPP_050308
 	if( pSkillProp->dwID != SI_ASS_HEAL_RESURRECTION )	

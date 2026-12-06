@@ -2,6 +2,7 @@
 #define FLYFF_REQUEST_VALIDATION_H
 
 #include <float.h>
+#include <limits.h>
 
 // Pure request policy, shared by the handlers and the focused native tests.
 namespace FlyffRequestValidation
@@ -9,6 +10,16 @@ namespace FlyffRequestValidation
     inline bool Finite(float value)
     {
         return value == value && value >= -FLT_MAX && value <= FLT_MAX;
+    }
+
+    // Preserve the existing gross-credit admission cap; compute a checked net result.
+    inline bool TradeGoldResult(int balance, unsigned long long give,
+                                unsigned long long receive, int& result)
+    {
+        if(balance<0 || give>(unsigned long long)balance ||
+           receive>(unsigned long long)(INT_MAX-balance))return false;
+        result=balance-(int)give+(int)receive;
+        return true;
     }
 
     inline bool Fresh(unsigned int now, unsigned int issued, unsigned int lifetime)

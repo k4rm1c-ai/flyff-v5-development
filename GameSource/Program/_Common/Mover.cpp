@@ -2,11 +2,21 @@
 //
 //////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#include "StatPortV15.h"
+#include "ScrollPortV1.h"
+#include "SocketEquippedRatesV1.h"
+#if defined(__WORLDSERVER)||defined(__CLIENT)
+#include "ElementChangeV1.h"
+#endif
+#ifdef __WORLDSERVER
+#include "../WorldServer/BlueMoonEvent.h"
+#endif
 #include <memory>
 #include <float.h>
 #include "defineText.h"
 #include "defineItem.h"
 #include "defineObj.h"
+#include "defineWorld.h"
 #include "defineSound.h"
 #include "defineSkill.h"
 #include "lang.h"
@@ -143,6 +153,15 @@ for( i = 0; i < MAX_VENDOR_INVENTORY_TAB; i++ )
 
 void CMover::Init()
 {
+#ifdef __CLIENT
+    m_collectionPetObject=NULL_ID;
+    m_collectionClientBonus=0;
+#endif
+#ifdef __WORLDSERVER
+    m_moonHpKind=-1;
+    m_collectionNaturalRegion=FALSE;
+    m_collectionDeathCredited=0;
+#endif
 #ifdef __XSKILL1206
 	m_nCount			= xRandom( 128 );		// 리스폰 되는 몹마다 시작카운터를 약간씩 틀리게 해서 좀더 다양한 반응이 나오게 했다.
 #else
@@ -307,6 +326,7 @@ void CMover::Init()
 
 	m_idBleedingAttacker = NULL_ID;
 	m_wBleedingCnt = m_tmBleedingUnit = 0;
+    m_nV15HealCount=0;
 	m_wBleedingDamage = 0;
 	
   #ifdef	__XFLYAI0524
@@ -661,6 +681,7 @@ for( i = 0 ; i < SM_MAX ; ++i )
 
 BOOL CMover::SetSMMode( int nType, DWORD dwTime )
 {
+    if(nType<0 || nType>=SM_MAX)return FALSE;
 /*
 #ifndef __S1201_NEW_SM_CODE
 	if( 0 < m_dwSMTime[nType] )
@@ -1881,8 +1902,41 @@ void CMover::UpdateItem( CHAR cType, BYTE nId, CHAR cParam, DWORD dwValue )
 				{
 					if( cType == ITYPE_ITEM )
 					{
-						( (CItemElem*)pItemBase )->m_bItemResist	= dwValue;
-						UpdateParam();
+                        CItemElem* item=(CItemElem*)pItemBase;
+#if defined(__WORLDSERVER)||defined(__CLIENT)
+                        const int old=item->m_bItemResist;
+                        const int level=item->m_nResistAbilityOption;
+                        const ItemProp* prop=item->GetProp();
+                        const bool changed=IsPlayer()&&m_Inventory.IsEquip(nId)&&
+                            ScrollPortV1::CanChange(old,(int)dwValue,level,true,ElementChangeV1::EligibleKind(prop),false);
+#if defined(__H0531_PROP_OPT)
+                        const bool armor=changed&&prop->dwItemKind1==IK1_ARMOR;
+#ifdef __THAILAND_RESIST
+                        const bool thai=true;
+#else
+                        const bool thai=false;
+#endif
+                        const int dst[]={0,DST_RESIST_FIRE,DST_RESIST_WATER,DST_RESIST_ELECTRICITY,DST_RESIST_WIND,DST_RESIST_EARTH};
+                        if(armor) {
+                            const auto resist=ScrollPortV1::ArmorResist(old,level,thai);
+                            for(int e=1;e<=5;++e)if(resist.value[e])ResetDestParam(dst[e],resist.value[e],FALSE);
+                        }
+#endif
+#endif
+                        item->m_bItemResist=dwValue;
+#if defined(__WORLDSERVER)||defined(__CLIENT)
+#if defined(__H0531_PROP_OPT)
+                        if(armor) {
+                            const auto resist=ScrollPortV1::ArmorResist((int)dwValue,level,thai);
+                            for(int e=1;e<=5;++e)if(resist.value[e])SetDestParam(dst[e],resist.value[e],0,FALSE);
+                        }
+#endif
+#ifdef __XOPT0617
+                        if(changed)for(int part=0;part<MAX_HUMAN_PARTS;++part)
+                            if(GetEquipItem(part)==item)m_anEquipOption[part]=item->GetAttrOption();
+#endif
+#endif
+                        UpdateParam();
 					}
 					else
 					{
@@ -1992,11 +2046,13 @@ int	CMover::DoDropItemRandom( BOOL bExcludeEquip, CMover* pAttacker )
     if(IsPlayer() && PKDeathDropLedger156Ready())
     {
         // Every actual inventory item is eligible. The durable path either
-        // reserves one exact item or returns without a legacy ground drop.
+        // reserves each exact item or returns without a legacy ground drop.
         DWORD slots[MAX_INVENTORY+MAX_EQUIPMENT];int count=0;
         for(DWORD slot=0;slot<m_Inventory.m_dwItemMax && count<MAX_INVENTORY+MAX_EQUIPMENT;++slot)
             if(m_Inventory.m_apItem[slot].m_dwItemId &&
-               m_Inventory.m_apItem[slot].m_nItemNum>0)slots[count++]=slot;
+               m_Inventory.m_apItem[slot].m_nItemNum>0 &&
+               !g_dpDBClient.IsPkItemReserved179(m_idPlayer,slot,
+                   m_Inventory.m_apItem[slot].m_dwSerialNumber))slots[count++]=slot;
         UNUSED_ALWAYS(bExcludeEquip);UNUSED_ALWAYS(pAttacker);
         if(!count)return 0;
         CItemElem* selected=m_Inventory.GetAtId(slots[xRandom(count)]);
@@ -2368,7 +2424,11 @@ REGIONELEM* CMover::UpdateRegionAttr()
 	LPREGIONELEM lpRegionElem;
 	int nSize = GetWorld()->m_aRegion.GetSize();
 
-	BOOL bRegion  = FALSE;
+    BOOL bRegion=FALSE;
+#ifdef __NPP_050308
+    const BOOL channelMadrigalPK=(g_eLocal.GetState(EVE_PK) && GetWorld()->GetID()==WI_WORLD_MADRIGAL);
+    BOOL protectedArea=FALSE;
+#endif
 	int i = 0;
 for( i = 0; i < nSize; i++ )
 	{
@@ -2379,7 +2439,12 @@ for( i = 0; i < nSize; i++ )
 			m_dwOldRegionAttr = m_dwRegionAttr;
 			m_dwRegionAttr = 0;
 #endif // __NPP_050308
-			m_dwRegionAttr |= lpRegionElem->m_dwAttribute;
+            m_dwRegionAttr |= lpRegionElem->m_dwAttribute;
+#ifdef __NPP_050308
+            // Do not turn an explicit town, inn, or protected area into open PK.
+            if(lpRegionElem->m_dwAttribute & (RA_SAFETY|RA_TOWN|RA_INN|RA_NO_ATTACK|RA_NO_DAMAGE))
+                protectedArea=TRUE;
+#endif
 			if( lpRegionElem->m_dwIdTeleWorld != WI_WORLD_NONE )
 				pPortkey = lpRegionElem;
 
@@ -2392,12 +2457,19 @@ for( i = 0; i < nSize; i++ )
 		}
 	}
 #ifdef __NPP_050308
-	if( bRegion == FALSE )
-	{
-		m_dwOldRegionAttr = m_dwRegionAttr;
-		m_dwRegionAttr = 0;
-		m_dwRegionAttr |= GetWorld()->m_nPKMode;
-	}
+    if(channelMadrigalPK && protectedArea){
+        m_dwRegionAttr &= ~(RA_PK|RA_PENALTY_PK);
+        m_dwRegionAttr |= RA_SAFETY;
+        bRegion=TRUE;
+    }
+    if(!bRegion){
+        m_dwOldRegionAttr=m_dwRegionAttr;
+        m_dwRegionAttr=GetWorld()->m_nPKMode;
+        // Madrigal's legacy .wld has no pkmode. On a real PK channel only,
+        // open fields inherit penalty PK rather than the safety fallback.
+        if(channelMadrigalPK && !m_dwRegionAttr)
+            m_dwRegionAttr=RA_PENALTY_PK;
+    }
 #endif // __NPP_050308
 #endif
 
@@ -2901,6 +2973,9 @@ void CMover::Process(FLOAT fElapsedTime)
 
 	if( IsDelete() )
 		return;
+#ifdef __WORLDSERVER
+    if(m_moonHpKind!=(int)BlueMoonEvent::GameplayKind() && IsMoonMonster())GetMaxHitPoint();
+#endif
 	
 #ifdef _DEBUG
 	#ifdef __CLIENT
@@ -3413,7 +3488,16 @@ void CMover::Process(FLOAT fElapsedTime)
 					}
 				}
 			#endif // __XSKILL1206
-			if( m_nDead > 0 )		m_nDead --;
+			const int heal=GetAdjParam(DST_HEAL);
+    if(heal>0&&IsLive()){
+        if(m_nV15HealCount>0)--m_nV15HealCount;
+        if(m_nV15HealCount<=0){
+            m_nV15HealCount=(int)(PROCESS_COUNT*2.0f);
+            const int credit=StatPortV15::Credit(GetHitPoint(),GetMaxHitPoint(),heal);
+            if(credit>0)SetDestParam(DST_HP,credit,0,TRUE);
+        }
+    }else m_nV15HealCount=0;
+    if( m_nDead > 0 )		m_nDead --;
 		#endif // __WORLDSERVER
 
 		PROCESS_LOG( n, 20 );
@@ -4460,7 +4544,20 @@ void CMover::RemoveAllEnemies( void )
 //
 // this를 죽게 만드는 명령. - 외부에서 직접 호출해서 죽이기만 할때도 쓸수있다.
 // Attacker는 NULL일 수도 있다.  어느지역가면 걍 뒤지는 경우.
-int CMover::DoDie( CCtrl *pAttackCtrl, DWORD dwMsg )
+#ifdef __WORLDSERVER
+BOOL CMover::PrepareDeathRecordV1()
+{
+    if(!IsPlayer() || m_nDead || !GetWorld())return FALSE;
+    CUser* user=(CUser*)this;
+    const D3DXVECTOR3 pos=GetPos();
+    ExpBoxDeath170::Site site={GetWorld()->GetID(),0,pos.x,pos.y,pos.z};
+    const bool begun=ExpBoxDeath170::Begin(user->m_expDeath,user->m_idPlayer,site);
+    WriteLog("EXP_BOX_DEATH_BEGIN owner=%u world=%u gen=%I64u valid=%u level=%d exp=%I64d",
+        user->m_idPlayer,site.world,user->m_expDeath.generation,begun?1u:0u,GetLevel(),(LONGLONG)m_nExp1);
+    return begun?TRUE:FALSE;
+}
+#endif
+int CMover::DoDie( CCtrl *pAttackCtrl, DWORD dwMsg, BOOL deathRecordPrepared )
 {
 #ifdef __WORLDSERVER
 	if( IsPlayer() && m_nDead )
@@ -4469,19 +4566,8 @@ int CMover::DoDie( CCtrl *pAttackCtrl, DWORD dwMsg )
 		return 0;
 	}
 
-	if( IsPlayer() )
-	{
-		CUser* user = (CUser*)this;
-		CWorld* world = GetWorld();
-		if( world )
-		{
-			const D3DXVECTOR3 pos = GetPos();
-			ExpBoxDeath170::Site site = { world->GetID(), 0, pos.x, pos.y, pos.z };
-			ExpBoxDeath170::Begin(user->m_expDeath, user->m_idPlayer, site);
-		}
-	}
+    if(IsPlayer() && !deathRecordPrepared)PrepareDeathRecordV1();
 
-	// 클라이언트는 이쪽으로 오지 않음.
 	BOOL	bBehavior = FALSE;
 	CMover *pAttacker = NULL;
 
@@ -4856,27 +4942,27 @@ int	CMover::SubPK( CMover *pAttacker )
 		if( pWorld )
 		{
 			//"%s님이 현상범 %s를 잡아 현상금 %s페냐를 얻었습니다."
-			char szFormat[256];
-			strcpy( szFormat, pAttacker->GetName() );
-			strcat( szFormat, prj.GetText( TID_PK_REWARDNOTICE ) );
-			g_DPCoreClient.SendWCWantedReward( m_idPlayer, pAttacker->m_idPlayer, szFormat, pWorld->GetID(), GetPos() );
+			g_DPCoreClient.SendWCWantedReward( m_idPlayer, pAttacker->m_idPlayer,
+                pAttacker->GetName(), pWorld->GetID(), GetPos() );
 		}
 
 		if( g_eLocal.GetState( EVE_PKCOST ) )
 		{
 			if( bChaotic )		
 			{
-			#if !defined(__INTERNALSERVER)
-				if( m_dwAuthorization < AUTH_HELPER )
-			#endif
+				// Kill-the-GM events intentionally include staff in PK death penalties.
 				{
 					// 페냐드롭 
-					KarmaProp* pProp = prj.GetKarmaProp( m_nSlaughter );
-					float fRate = pProp->nDropGoldPercent / 100.0f;
+                    KarmaProp* pProp=prj.GetKarmaProp(m_nSlaughter);
+                    WriteLog("PK_DEATH_V1 karma=%d auth=%u itemAttempts=%d chance=%d penyaRate=%d",
+                        m_nSlaughter,(unsigned)m_dwAuthorization,pProp->nDropItem,pProp->nDropPercent,pProp->nDropGoldPercent);
+                    float fRate = pProp->nDropGoldPercent / 100.0f;
 					int nGold = GetGold() * fRate;
 				
-					if( nGold > 0 )
-						DropGold( nGold , GetPos(), TRUE );
+                    const DWORD goldBefore=GetGold();
+                    CItem* goldDrop=nGold>0?DropGold(nGold,GetPos(),TRUE):NULL;
+                    WriteLog("PK_PENYA_V1 owner=%u before=%lu requested=%d after=%lu published=%u",
+                        m_idPlayer,(unsigned long)goldBefore,nGold,(unsigned long)GetGold(),goldDrop?1u:0u);
 						
 					// 아이템 드롭 
 					int i = 0;
@@ -4884,11 +4970,12 @@ for( i=0; i<pProp->nDropItem; ++i )
 					{
 						BOOL bExcludeEquip = ( i == 0 );	// 1개 이하의 경우, 장착 아이템은 떨구지 않는다.
 
-						if( xRandom( 100 ) < pProp->nDropPercent )	
-						{
-							if( DoDropItemRandom( bExcludeEquip, pAttacker ) == 0 )	
-								break;
-						}
+                        const int roll=xRandom(100);
+                        const bool passed=roll<pProp->nDropPercent;
+                        int staged=0;
+                        if(passed)staged=DoDropItemRandom(bExcludeEquip,pAttacker);
+                        WriteLog("PK_DEATH_ROLL_V1 attempt=%d chance=%d roll=%d reserved=%d",i+1,pProp->nDropPercent,roll,staged);
+
 					}
 				}
 			}				
@@ -5047,6 +5134,7 @@ void CMover::SubPVP( CMover *pAttacker )
 
 void CMover::AddPartyMemberExperience( CUser * pUser, EXPINTEGER nExp, int nFxp )
 {
+
 	if( nFxp )	// 비행경험치가 0인경우는 아무 처리도 안해도 된다.
 	{
 		if( pUser->AddFxp( nFxp ) )
@@ -5067,8 +5155,12 @@ void CMover::AddPartyMemberExperience( CUser * pUser, EXPINTEGER nExp, int nFxp 
 	if( nExp > prj.m_aExpCharacter[pUser->m_nLevel].nLimitExp )
 		nExp	= prj.m_aExpCharacter[pUser->m_nLevel].nLimitExp;
 #endif // __Y0420_EXP
+#ifdef __SM_CODE_0729
+    nExp=ScrollPortV1::ScaleCombinedIntegerExp(nExp,ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+SM_AMP_ES_S_1),ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+SM_AMP_EM_1));
+#endif
 
-	if( pUser->AddExperience( nExp ) )
+	nExp=StatPortV15::Experience(nExp,pUser->GetParam(DST_EXPERIENCE,0));
+    if( pUser->AddExperience( nExp ) )
 	{
 		g_UserMng.AddSetLevel( pUser, (WORD)pUser->m_nLevel );
 //		g_DPCoreClient.SendSetGrowthLearningPoint( pUser, pUser->m_nRemainGP, pUser->m_nRemainLP );
@@ -5152,7 +5244,7 @@ void CMover::SubAroundExp( CMover *pAttacker, float fRange )
 		if( nExp > prj.m_aExpCharacter[pUser->m_nLevel].nLimitExp )
 			nExp	= prj.m_aExpCharacter[pUser->m_nLevel].nLimitExp;
 
-		if( pUser->AddExperience( nExp ) )
+		if( pUser->AddExperience( StatPortV15::Experience(nExp,pUser->GetParam(DST_EXPERIENCE,0)) ) )
 		{
 			// 레벨업 됐다.
 			g_UserMng.AddSetLevel( pUser, (WORD)pUser->m_nLevel );		// pUser의 주위사람에게 pUser가 레벨이 올랐다는걸 보냄.
@@ -5468,10 +5560,16 @@ void CMover::AddExperienceSolo( EXPFLOAT fExpValue, MoverProp* pMoverProp, float
 		EXPINTEGER	iLogExp		= GetExp1() * 100 / GetMaxExp1();
 		iLogExp	/= 20;
 
+
 #ifdef __Y0420_EXP
 		if( fExpValue > static_cast<EXPFLOAT>( prj.m_aExpCharacter[m_nLevel].nLimitExp ) )
 			fExpValue	= static_cast<EXPFLOAT>( prj.m_aExpCharacter[m_nLevel].nLimitExp );
 #endif // __Y0420_EXP
+#ifdef __SM_CODE_0729
+    const int ampStacks=ScrollPortV1::ActiveAmpSlots(m_dwSMTime+SM_AMP_ES_S_1);
+    const int emStacks=ScrollPortV1::ActiveAmpSlots(m_dwSMTime+SM_AMP_EM_1);
+    fExpValue*=static_cast<EXPFLOAT>(ScrollPortV1::CombinedExpFactor(ampStacks,emStacks));
+#endif
 
 		// 올릴 비행경험치가 없다면 실행안해도 된다.
 		if( fFxpValue )
@@ -5500,7 +5598,10 @@ void CMover::AddExperienceSolo( EXPFLOAT fExpValue, MoverProp* pMoverProp, float
 		TRACE(" 레벨업에 필요한:%d\n", prj.m_aExpCharacter[m_nLevel+1].nExp1 - m_nExp1 );
 #endif	// __EXPEXPAND1104
 
-		if( AddExperience( static_cast<EXPINTEGER>( fExpValue ) ) )	// lv up
+		if(GetParam(DST_EXPERIENCE,0)>0)fExpValue*=static_cast<EXPFLOAT>(StatPortV15::Factor(GetParam(DST_EXPERIENCE,0)));
+    const EXPINTEGER award=fExpValue>=static_cast<EXPFLOAT>((std::numeric_limits<EXPINTEGER>::max)())?
+        (std::numeric_limits<EXPINTEGER>::max)():static_cast<EXPINTEGER>(fExpValue);
+    if( AddExperience( award ) )	// lv up
 		{
 #		ifdef __WORLDSERVER
 			g_UserMng.AddSetLevel( this, (WORD)m_nLevel );
@@ -6096,7 +6197,20 @@ BOOL CMover::IsPKAttackAble( CMover* pMover )
 		return bResult;
 
 #ifdef __NPP_050308
-	bResult		= IsPKInspection( pMover );
+#ifdef __CLIENT
+    if(pMover && pMover->IsPlayer() &&
+       (GetPKPVPRegionAttr()==RA_SAFETY || pMover->GetPKPVPRegionAttr()==RA_SAFETY)){
+        static DWORD lastSafeNotice=0;
+        const DWORD now=GetTickCount();
+        if(IsActiveMover() && (!lastSafeNotice || now-lastSafeNotice>=1000)){
+            const DWORD text=GetPKPVPRegionAttr()==RA_SAFETY?TID_GAME_SAFEZONE:TID_GAME_SAFEZONENOTATTACK;
+            g_WndMng.PutString(prj.GetText(text),NULL,prj.GetTextColor(text));
+            lastSafeNotice=now;
+        }
+        return FALSE;
+    }
+#endif
+    bResult=IsPKInspection(pMover);
 #else // __NPP_050308
 	if( GetAsyncKeyState(VK_CONTROL) & 0x8000 )	// 공격키를 누르고 있을때
 	{
@@ -6278,31 +6392,31 @@ BOOL CMover::IsPKInspection( CMover* pMover, int nFlag )
 #ifdef __CLIENT
 	if( g_Party.IsMember( pMover->m_idPlayer ) )	// 극단 
 	{
-		g_WndMng.PutString( "같은 극단은 PK를 할수 없습니다", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
+		g_WndMng.PutString( "You cannot PK a member of your party.", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
 	}
 #endif // __CLIENT
 	else
 	if( GetGuild() != NULL && GetGuild()->IsMember( pMover->m_idPlayer ) )
 	{
 #ifdef __CLIENT
-		g_WndMng.PutString( "같은 길드는 PK를 할수 없습니다", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
+		g_WndMng.PutString( "You cannot PK a member of your guild.", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
 #endif // __CLIENT
 	}
 	else
 	if( m_nDuelState == 215 || pMover->m_nDuelState == 215 ) //
 	{
 #ifdef __CLIENT
-		g_WndMng.PutString( "교전후 15초가 지냐야 대전을 할수 있습니다", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
+		g_WndMng.PutString( "You must wait 15 seconds after combat before dueling.", NULL, prj.GetTextColor( TID_GAME_LACKSPACE ) ); 
 #endif // __CLIENT
 	}
 	else
 	if( m_nDuelState != 0 || pMover->m_nDuelState != 0 ) // 듀얼중
 	{
 #ifdef __CLIENT
-		g_WndMng.PutString( "듀얼중이나 피케이중이라 전투를 할수 없습니다", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
+		g_WndMng.PutString( "You cannot enter combat during a duel or PK fight.", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
 #endif // __CLIENT
 #ifdef __WORLDSERVER
-		((CUser*)this)->AddText( "듀얼중이나 피케이중이라 전투를 할수 없습니다" );
+		((CUser*)this)->AddText( "You cannot enter combat during a duel or PK fight." );
 #endif // __WORLDSERVER
 	}
 	else
@@ -6607,9 +6721,9 @@ BOOL CMover::IsPKPVPInspectionBase( CMover* pMover, int nFlag )
 
 		if( abs( nLevel - nLevel1 ) >= 30 )
 		{
-			((CUser*)this)->AddText( "레벨이 30이상 차이가 나면 안됩니다" );
+			((CUser*)this)->AddText( "Players 30 or more levels apart cannot duel." );
 			if( IsValidObj( pMover ) )
-				((CUser*)pMover)->AddText( "레벨이 30이상 차이가 나면 안됩니다" );
+				((CUser*)pMover)->AddText( "Players 30 or more levels apart cannot duel." );
 //			PrintString( pMover, TID_GAME_PVP_LOWLEVEL2 );
 			return FALSE;
 		}
@@ -6631,12 +6745,12 @@ BOOL CMover::IsPKPVPInspectionBase( CMover* pMover, int nFlag )
 		if( abs( GetLevel() - pMover->GetLevel() ) >= 30 )
 		{
 #ifdef __CLIENT
-			g_WndMng.PutString( "레벨이 30이상 차이가 나면 안됩니다", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
+			g_WndMng.PutString( "Players 30 or more levels apart cannot duel.", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
 #endif // __CLIENT
 #ifdef __WORLDSERVER
-			((CUser*)this)->AddText( "레벨이 30이상 차이가 나면 안됩니다" );
+			((CUser*)this)->AddText( "Players 30 or more levels apart cannot duel." );
 			if( IsValidObj( pMover ) )
-				((CUser*)pMover)->AddText( "레벨이 30이상 차이가 나면 안됩니다" );
+				((CUser*)pMover)->AddText( "Players 30 or more levels apart cannot duel." );
 #endif // __WORLDSERVER
 //			PrintString( pMover, TID_GAME_PVP_LOWLEVEL2 );
 			return FALSE;
@@ -6818,7 +6932,7 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 
 	if( m_bLastPK )		// 무조건 경험치 안깍는다...
 	{
-		if( expUser && ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore))
+		if( expUser && ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expBefore, nLevel, nLevel, 0))
         {
             expUser->m_dwTimeout4Save=1; // retire any older box after zero-loss PK
 #ifdef __FV5_EXPBOX_QA_PROFILE
@@ -6879,7 +6993,11 @@ float CMover::SubDieDecExp( BOOL bTransfer, DWORD dwDestParam )
 	if( expUser )
 	{
 		const uint64_t expAfter = m_nExp1 >= 0 ? (uint64_t)m_nExp1 : 0;
-		if(ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter))
+		const bool expBoxResolved=ExpBoxDeath170::Resolve(expUser->m_expDeath, deathGeneration, expBefore, expAfter, nLevel, GetLevel(), bLvDown ? (uint64_t)prj.m_aExpCharacter[nLevel].nExp1 : 0);
+		WriteLog("EXP_BOX_DEATH_RESOLVE owner=%u gen=%I64u awaiting=%u resolved=%u level=%d->%d exp=%I64u->%I64u amount=%I64u",
+			expUser->m_idPlayer,deathGeneration,expUser->m_expDeath.awaitingLoss ? 1u : 0u,expBoxResolved ? 1u : 0u,
+			nLevel,GetLevel(),expBefore,expAfter,expUser->m_expDeath.amount);
+		if(expBoxResolved)
         {
             expUser->m_dwTimeout4Save=1; // revival state is complete before the next save tick
 #ifdef __FV5_EXPBOX_QA_PROFILE
@@ -7254,7 +7372,7 @@ for( i = 0;i < 4; i++ )
 						CUser* pLeader = g_UserMng.GetUserByPlayerID( pParty->m_aMember[0].m_uPlayerId );
 						if( IsValidObj( (CObj*)pLeader )/* && pLeader->IsNearPC( (CUser*)pAttacker ) && IsOrigin()*/ )
 						{
-							if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) )	// 여기서 유료 아이템 사용중인지 확인
+							if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) || pLeader->IsSMMode(SM_PARTYSKILL1) )	// 여기서 유료 아이템 사용중인지 확인
 							{
 								if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] )
 								{
@@ -7319,7 +7437,9 @@ for( i = 0;i < 4; i++ )
 
 		D3DXVECTOR3 vPos;		// 드랍될 위치.
 		
-		for( int k = 0 ; k < nloop ; k++ )
+		nloop=StatPortV15::DropLoops(nloop,pAttacker->GetParam(DST_GIFTBOX,0));
+    const double dropFactor=StatPortV15::Factor(pAttacker->GetParam(DST_CHANCEDROP,0));
+    for( int k = 0 ; k < nloop ; k++ )
 		{
 			// 아이템 드롭 확률		
 			int nProbability	= 100, nPenyaRate	= 100;
@@ -7335,12 +7455,12 @@ for( i = 0;i < 4; i++ )
 
 	#ifdef __VCONSTANT		
 		#ifdef __S1108_BACK_END_SYSTEM
-			if( xRandom( 100 ) < nProbability * prj.m_fItemDropRate * lpMoverProp->m_fItemDrop_Rate )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.			
+			if( xRandom( 100 ) < nProbability * prj.m_fItemDropRate * lpMoverProp->m_fItemDrop_Rate * dropFactor )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.			
 		#else // __S1108_BACK_END_SYSTEM
-			if( xRandom( 100 ) < nProbability * prj.m_fItemDropRate )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.			
+			if( xRandom( 100 ) < nProbability * prj.m_fItemDropRate * dropFactor )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.			
 		#endif // __S1108_BACK_END_SYSTEM
 	#else
-			if( xRandom( 100 ) < nProbability * g_fX3 )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.
+			if( xRandom( 100 ) < nProbability * g_fX3 * dropFactor )	// 아이템을 드롭할지 말지 결정. 레벨차가 많이 나면 아예 떨어트리지 않는다.
 	#endif
 			{
 				int nSize	= lpMoverProp->m_DropItemGenerator.GetSize();
@@ -7497,6 +7617,9 @@ for( i = 0;i < 4; i++ )
 #						endif
 //	#					endif // __WORLDSERVER
 
+
+nNumGold=StatPortV15::Scale(nNumGold,pAttacker->GetParam(DST_GOLDDROP,0));
+                                if(nNumGold<=0)continue;
 
 #ifdef __NEWDROPITEM
 							if( lpMoverProp->dwFlying )
@@ -8026,7 +8149,7 @@ void CMover::ProcessRecovery()
 #ifdef __S0603_PATRTY_SKILL
 	#ifdef __SM_PARTYSKILL_0728
 					BOOL nMItem = FALSE;
-					if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) )	// 여기서 유료 아이템 사용중인지 확인
+					if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) || pLeader->IsSMMode(SM_PARTYSKILL1) )	// 여기서 유료 아이템 사용중인지 확인
 					{
 						nMItem = TRUE;
 					}
@@ -8504,7 +8627,8 @@ void CMover::SetDestParamPiercingAvail( CItemElem* pItemElem )
 	pItemElem->GetPiercingAvail( &piercingAvail );
 	int i = 0;
 for( i = 0; i < piercingAvail.nSize; i++ )
-		SetDestParam( piercingAvail.anDstParam[i], piercingAvail.anAdjParam[i], 0 );
+        if(!SocketEquippedRatesV1::IsDynamic(piercingAvail.anDstParam[i]))
+		    SetDestParam( piercingAvail.anDstParam[i], piercingAvail.anAdjParam[i], 0 );
 }
 
 void CMover::ResetDestParamPiercingAvail( CItemElem* pItemElem )
@@ -8515,7 +8639,8 @@ void CMover::ResetDestParamPiercingAvail( CItemElem* pItemElem )
 	pItemElem->GetPiercingAvail( &piercingAvail );
 	int i = 0;
 for( i = 0; i < piercingAvail.nSize; i++ )
-		ResetDestParam( piercingAvail.anDstParam[i], piercingAvail.anAdjParam[i], TRUE );
+        if(!SocketEquippedRatesV1::IsDynamic(piercingAvail.anDstParam[i]))
+		    ResetDestParam( piercingAvail.anDstParam[i], piercingAvail.anAdjParam[i], TRUE );
 }
 
 BOOL CMover::Pierce( CItemElem *pSuit, DWORD dwItemId )

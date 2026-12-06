@@ -120,7 +120,7 @@ public:
 	void	SendShout( CUser* pUser, const CHAR* lpString );
 	void	SendPartyChat( CUser* pUser, const CHAR* lpString );
 
-	void	SendUserPartySkill( u_long uidPlayer, int nMode, DWORD dwSkillTime, int nRemovePoint );
+	void	SendUserPartySkill( u_long uidPlayer, int nMode, DWORD dwSkillTime, int nRemovePoint,BOOL stack=FALSE );
 	void	SendGMSay( u_long idPlayer, DWORD dwWorldID, const CHAR* lpString );
 	void	SendPlayMusic( DWORD dwWorldID, u_long idmusic );
 	void	SendPlaySound( DWORD dwWorldID, u_long idsound );
@@ -146,7 +146,7 @@ public:
 
 	void	SendPartyMemberFlightLevel( CUser* pUser );
 	void	SendPartyMemberJob( CUser* pUser );
-	void	SendAddPartyExp( u_long uPartyId, int nMonLv );
+	void	SendAddPartyExp( u_long uPartyId, int nMonLv,DWORD flags=0 );
 	void	SendRemovePartyPoint( u_long uPartyId, int nRemovePoint );
 	void	SendAddPartyMemberSkill( u_long idLeader, LONG nLeaderLevel, LONG nLeaderJob, BYTE nLeaderSex, u_long idMember, LONG nMemberLevel, LONG nMemberJob, BYTE nMemberSex, DWORD dwPoint );
 	void	SendFriendChangeJob( CUser* pUser );
@@ -157,6 +157,7 @@ public:
 	void	SendSetItemEvent( u_long uidPlayer, int nStartYear, int nStartMonth, int nStartDay, int nStartHour, int nEndYear, int nEndMonth, int nEndDay, int nEndHour );
 	void	SendFallSnow();
 	void	SendFallRain();
+    void SendWeatherOverrideV1(int action);
 	void	SendStopSnow();
 	void	SendStopRain();
 //	void	SendSetPointParam( CMover* pMover, int nParam, int nVal );
@@ -196,8 +197,8 @@ public:
 
 	void	SendAddFriendNameReqest( u_long uLeaderid, LONG nLeaderJob, BYTE nLeaderSex, u_long uMember, const char * szLeaderName, const char * szMemberName );
 	void	SendBlock( BYTE nGu, u_long uidPlayerTo, char *szNameTo, u_long uidPlayerFrom );
-	void	SendWCWantedGold( LPCTSTR szPlayer, u_long idPlayer, int nGold, LPCTSTR szMsg );
-	void	SendWCWantedReward( u_long idPlayer, u_long idAttacker, LPCTSTR szFormat, DWORD dwWorldID, const D3DXVECTOR3& vPos );
+	void	SendWCWantedGold( LPCTSTR szPlayer, u_long idPlayer, int nGold, LPCTSTR szMsg, LPCTSTR szPoster );
+	void	SendWCWantedReward( u_long idPlayer, u_long idAttacker, LPCTSTR szAttacker, DWORD dwWorldID, const D3DXVECTOR3& vPos );
 
 #ifdef __J0524
 	void	SendQuerySetGuildName( u_long idPlayer, u_long idGuild, const char* lpszGuild, BYTE nId );

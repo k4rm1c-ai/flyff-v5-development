@@ -13,6 +13,7 @@ CDbManager::CDbManager()
 {
 	m_hDbCompletionPort		= CreateIoCompletionPort( INVALID_HANDLE_VALUE, NULL, 0, 0 );
 	ASSERT( m_hDbCompletionPort );
+    m_pDbIOData = new CMemPool<DB_OVERLAPPED_PLUS>(LegacyLoginIngressV1::QueueCapacity);
 	int i = 0;
 for( i = 0; i < DEFAULT_DB_WORKER_THREAD_NUM; i++ )
 	{
@@ -20,7 +21,6 @@ for( i = 0; i < DEFAULT_DB_WORKER_THREAD_NUM; i++ )
 		ASSERT( hThread );
 		m_hDbWorkerThreadTerminate[i]	= hThread;
 	}
-	m_pDbIOData		= new CMemPool<DB_OVERLAPPED_PLUS>(512);
 }
 
 CDbManager::~CDbManager()
@@ -40,10 +40,67 @@ for( i = 0; i < DEFAULT_DB_WORKER_THREAD_NUM; i++ )
 	SAFE_DELETE( m_pDbIOData );
 }
 
-void CDbManager::DBQryAccount( char* qryAccount, char* szAccount, char* szPass )
+BOOL CDbManager::QueueRequest(const BYTE* payload,u_long bytes,DPID dpid,int mode)
 {
-	wsprintf( qryAccount, 
-		"LOGIN_STR '%s', '%s'", szAccount, szPass );
+    if(!payload || !bytes || bytes>sizeof(((LPDB_OVERLAPPED_PLUS)0)->lpBuf) ||
+       (mode!=CERTIFY && mode!=CLOSE_EXISTING_CONNECTION) || !m_hDbCompletionPort ||
+       !m_loginQueue.Acquire())return FALSE;
+    LPDB_OVERLAPPED_PLUS job=m_pDbIOData->Alloc();
+    if(!job){m_loginQueue.Release();return FALSE;}
+    ZeroMemory(&job->Overlapped,sizeof(job->Overlapped));
+    memcpy(job->lpBuf,payload,bytes);
+    job->uBufSize=bytes;job->dpId=dpid;job->nQueryMode=mode;
+    if(!PostQueuedCompletionStatus(m_hDbCompletionPort,1,NULL,&job->Overlapped))
+    {ReleaseRequest(job);WriteError("CERTIFIER_QUEUE_POST_FAILED");return FALSE;}
+    return TRUE;
+}
+
+void CDbManager::ReleaseRequest(LPDB_OVERLAPPED_PLUS job)
+{
+    if(!job)return;
+    SecureZeroMemory(&job->AccountInfo,sizeof(job->AccountInfo));
+    SecureZeroMemory(job->lpBuf,sizeof(job->lpBuf));
+    SecureZeroMemory(job->szQuery,sizeof(job->szQuery));
+    job->uBufSize=0;
+    m_pDbIOData->Free(job);
+    if(!m_loginQueue.Release())WriteError("CERTIFIER_QUEUE_RELEASE_INVARIANT");
+}
+
+static BOOL DecodeLoginRequest(LPDB_OVERLAPPED_PLUS job,bool certify)
+{
+    LegacyLoginIngressV1::Request request={};
+    bool versioned=false,rejectQuote=!certify;
+#ifdef __BOT1021
+    versioned=certify;
+#endif
+#ifdef __BOT1018
+    rejectQuote=true;
+#endif
+    return job && LegacyLoginIngressV1::Parse(job->lpBuf,job->uBufSize,versioned,rejectQuote,request) &&
+        LegacyLoginIngressV1::Copy(request.account,job->AccountInfo.szAccount) &&
+        LegacyLoginIngressV1::Copy(request.password,job->AccountInfo.szPassword);
+}
+
+BOOL CDbManager::DBQryAccount(CQuery& query, char* szAccount, char* szPass)
+{
+    if(!szAccount || !szPass || !*szAccount || !*szPass ||
+       strlen(szAccount)>LegacyLoginIngressV1::SqlAccountBytes ||
+       strlen(szPass)>LegacyLoginIngressV1::SqlPasswordBytes ||
+       !query.EnsureConnected()) return FALSE;
+    query.Clear();
+    if(!SQL_SUCCEEDED(SQLFreeStmt(query.hStmt,SQL_RESET_PARAMS))) return FALSE;
+    SQLLEN accountLength=(SQLLEN)strlen(szAccount), passwordLength=(SQLLEN)strlen(szPass);
+    const BOOL bound=
+        SQL_SUCCEEDED(SQLBindParameter(query.hStmt,1,SQL_PARAM_INPUT,
+            SQL_C_CHAR,SQL_VARCHAR,32,0,szAccount,(SQLLEN)strlen(szAccount)+1,&accountLength)) &&
+        SQL_SUCCEEDED(SQLBindParameter(query.hStmt,2,SQL_PARAM_INPUT,
+            SQL_C_CHAR,SQL_CHAR,32,0,szPass,(SQLLEN)strlen(szPass)+1,&passwordLength));
+    // Exec is synchronous. Reset bound parameters before stack lengths expire;
+    // the existing result-set column bindings remain valid for Fetch().
+    const BOOL ok=bound && query.Exec("EXEC dbo.LOGIN_STR ?, ?");
+    if(query.hStmt && !SQL_SUCCEEDED(SQLFreeStmt(query.hStmt,SQL_RESET_PARAMS)))
+    { query.DisConnect(); return FALSE; }
+    return ok;
 }
 
 // AccountFlag를 얻는다.
@@ -111,22 +168,16 @@ void CDbManager::OnCertifyQueryOK( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverla
 
 void CDbManager::Certify( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
-	CAr ar( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
-
-#ifdef __BOT1021
-	char pszVer[32]	= { 0, };
-	ar.ReadString( pszVer );	// x
-#endif	// __BOT1021
-
-	// .masq//: SEC-03. Bounded re-read of the client packet (already checked on the network thread).
-	ar.ReadString( lpDbOverlappedPlus->AccountInfo.szAccount, sizeof(lpDbOverlappedPlus->AccountInfo.szAccount) );
-	ar.ReadString( lpDbOverlappedPlus->AccountInfo.szPassword, sizeof(lpDbOverlappedPlus->AccountInfo.szPassword) );
+    if(!DecodeLoginRequest(lpDbOverlappedPlus,true))
+    {
+        g_dpCertifier.SendError(ERROR_ILLEGAL_ACCESS,lpDbOverlappedPlus->dpId);
+        ReleaseRequest(lpDbOverlappedPlus);return;
+    }
 	_tcslwr( lpDbOverlappedPlus->AccountInfo.szAccount );
 
-	qry.Clear();
-	DBQryAccount( lpDbOverlappedPlus->szQuery, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword );
-
-	if( TRUE == qry.Exec( lpDbOverlappedPlus->szQuery ) )
+    CQuerySensitiveDiagnostics sensitive(qry);
+    if(DBQryAccount(qry,lpDbOverlappedPlus->AccountInfo.szAccount,
+        lpDbOverlappedPlus->AccountInfo.szPassword))
 	{
 		if( qry.Fetch() )
 		{
@@ -169,23 +220,27 @@ void CDbManager::Certify( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus 
 			{
 				g_dpCertifier.SendError( ERROR_FLYFF_ACCOUNT, lpDbOverlappedPlus->dpId );				
 			}
-		}
-	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+        }
+        else g_dpCertifier.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpId);
+    }
+    else
+        g_dpCertifier.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpId);
+    qry.Clear();
+    ReleaseRequest(lpDbOverlappedPlus);
 }
 
 void CDbManager::CloseExistingConnection( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
-	CAr ar( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
-	// .masq//: SEC-03. Bounded re-read of the client packet (already checked on the network thread).
-	ar.ReadString( lpDbOverlappedPlus->AccountInfo.szAccount, sizeof(lpDbOverlappedPlus->AccountInfo.szAccount) );
-	ar.ReadString( lpDbOverlappedPlus->AccountInfo.szPassword, sizeof(lpDbOverlappedPlus->AccountInfo.szPassword) );
+    if(!DecodeLoginRequest(lpDbOverlappedPlus,false))
+    {
+        g_dpCertifier.SendError(ERROR_ILLEGAL_ACCESS,lpDbOverlappedPlus->dpId);
+        ReleaseRequest(lpDbOverlappedPlus);return;
+    }
 	_tcslwr( lpDbOverlappedPlus->AccountInfo.szAccount );
 
-	qry.Clear();
-	DBQryAccount( lpDbOverlappedPlus->szQuery, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword );
-
-	if( TRUE == qry.Exec( lpDbOverlappedPlus->szQuery ) )
+    CQuerySensitiveDiagnostics sensitive(qry);
+    if(DBQryAccount(qry,lpDbOverlappedPlus->AccountInfo.szAccount,
+        lpDbOverlappedPlus->AccountInfo.szPassword))
 	{
 		if( qry.Fetch() )
 		{
@@ -193,7 +248,10 @@ void CDbManager::CloseExistingConnection( CQuery & qry, LPDB_OVERLAPPED_PLUS lpD
 				g_dpAccountClient.SendCloseExistingConnection( lpDbOverlappedPlus->AccountInfo.szAccount );
 		}
 	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+    else
+        g_dpCertifier.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpId);
+    qry.Clear();
+    ReleaseRequest(lpDbOverlappedPlus);
 }
 
 u_int __stdcall DbWorkerThread( LPVOID lpvDbManager )
@@ -217,16 +275,24 @@ u_int __stdcall DbWorkerThread( LPVOID lpvDbManager )
 
 	while( 1 )
 	{
+        lpDbOverlappedPlus=NULL;dwBytesTransferred=0;
 		fOk		= GetQueuedCompletionStatus( hCompletionPort,
 																	&dwBytesTransferred,
 																	(LPDWORD)&lpCompletionKey,
 																	(LPOVERLAPPED*)&lpDbOverlappedPlus,
 																	INFINITE );
-		if( fOk == FALSE ) {	// fatal error
-			ASSERT( 0 );
-		}
-		if( dwBytesTransferred == 0 )	// terminate
-			return( 0 );
+        if(!fOk)
+        {
+            WriteError("CERTIFIER_QUEUE_COMPLETION_FAILED");
+            if(lpDbOverlappedPlus){pDbManager->ReleaseRequest(lpDbOverlappedPlus);continue;}
+            return 0;
+        }
+        if(!lpDbOverlappedPlus)
+        {
+            if(!dwBytesTransferred)return 0;
+            continue;
+        }
+        CQuerySensitiveDiagnostics sensitive(qry);
 
 		if( bConnected == FALSE )
 		{
@@ -234,7 +300,7 @@ u_int __stdcall DbWorkerThread( LPVOID lpvDbManager )
 			if( bConnected == FALSE && bWarned == FALSE )
 			{
 				bWarned	= TRUE;
-				AfxMessageBox( "Error : Not Connect Login DB" );
+				WriteError("CERTIFIER_LOGIN_DB_UNAVAILABLE");
 			}
 		}
 		
@@ -246,6 +312,7 @@ u_int __stdcall DbWorkerThread( LPVOID lpvDbManager )
 			case CLOSE_EXISTING_CONNECTION:
 				pDbManager->CloseExistingConnection( qry, lpDbOverlappedPlus );
 				break;
+            default:pDbManager->ReleaseRequest(lpDbOverlappedPlus);break;
 		}
 	}
 	return( 0 );

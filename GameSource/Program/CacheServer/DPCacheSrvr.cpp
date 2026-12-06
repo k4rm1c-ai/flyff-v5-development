@@ -1,4 +1,6 @@
 #include "StdAfx.h"
+#include "WorldAttachmentV1.h"
+#include "CharacterHandoffV1.h"
 #include "DPClient.h"
 #include "DPCoreClient.h"
 #include "DPCacheSrvr.h"
@@ -77,6 +79,13 @@ void CDPCacheSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, D
 	CAr ar( (LPBYTE)lpMsg + nSize, dwMsgSize - nSize );
 	GETTYPE( ar );
 	if( ar.IsOverrun() ) return;
+    // These are internal server lifecycle messages, not Neuz requests.
+    switch(dw){
+    case PACKETTYPE_LEAVE:case PACKETTYPE_REPLACE:
+    case PACKETTYPE_QUERY_DESTROY_PLAYER:case PACKETTYPE_DESTROY_PLAYER:
+    case PACKETTYPE_COMMAND_WORLD_READY:case PACKETTYPE_COMMAND_WORLD_ROUTE:
+        return;
+    }
 
 #ifdef __TRACE1027
 	ADDERRORSEQ( 0, dw );
@@ -149,7 +158,8 @@ void CDPCacheSrvr::OnAddConnection( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uB
     D3DXVECTOR3 checkedPos;
     u_long checkedId = 0, checkedParty = 0, checkedGuild = 0, checkedWar = 0, checkedMulti = 0;
     BYTE checkedSlot = 0;
-    char checkedPlayer[MAX_PLAYER], checkedAccount[MAX_ACCOUNT], checkedPassword[MAX_PASSWORD];
+    char checkedPlayer[MAX_PLAYER]={0},checkedAccount[MAX_ACCOUNT]={0},checkedPassword[MAX_PASSWORD]={0};
+    struct Scrub {char* p;~Scrub(){SecureZeroMemory(p,MAX_PASSWORD);}} scrub={checkedPassword};
     CMessenger checkedMessenger;
     check >> checkedWorld >> checkedPos >> checkedId >> checkedAuth >> checkedParty;
 #ifdef __NEWGUILD
@@ -162,11 +172,11 @@ void CDPCacheSrvr::OnAddConnection( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uB
     check >> checkedMulti;
 #endif
     checkedMessenger.Serialize(check);
-    if( check.IsOverrun() || !check.ReadString(checkedPlayer) || !check.ReadString(checkedAccount)
-        || !check.ReadString(checkedPassword) )
+    if( check.IsOverrun() || !LegacyLoginIngressV1::ReadField(check,checkedPlayer,16) || !LegacyLoginIngressV1::ReadField(check,checkedAccount,32)
+        || !LegacyLoginIngressV1::ReadField(check,checkedPassword,32) )
     { ar.OnOverrun(NULL, 0); DestroyPlayer(dpid); return; }
     check >> checkedSlot;
-    if( check.IsOverrun() || checkedSlot >= 3 || checkedWorld == 0 || checkedWorld == NULL_ID
+    if( check.IsOverrun() || check.GetRemaining()!=0 || !LegacyLoginIngressV1::ValidKey(checkedAuth) || checkedSlot >= 3 || checkedWorld == 0 || checkedWorld == NULL_ID
         || checkedId == 0 || !_finite(checkedPos.x) || !_finite(checkedPos.y) || !_finite(checkedPos.z) )
     { ar.OnOverrun(NULL, 0); DestroyPlayer(dpid); return; }
 
@@ -178,9 +188,11 @@ CMessenger	messenger;
 	ar >> dwWorldID;
 	ar >> vPos;
 	ar >> idPlayer;
+    CMclAutoLock sessionLock(g_PlayerMng.m_AddRemoveLock);
 	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( dpid );
 	if( pPlayer )
 	{
+        if(pPlayer->m_idPlayer || pPlayer->m_dwAuthKey)return;
 #ifdef __BUGFIX_CACHE_0125
 		DPID dpid2	= g_PlayerMng.Join( idPlayer, dpid );
 		if( dpid2 == DPID_UNKNOWN )	//
@@ -214,7 +226,6 @@ CMessenger	messenger;
 		else
 		{
 			DestroyPlayer( dpid );
-			DestroyPlayer( dpid2 );
 #ifdef __THAILAND__
 			g_PlayerMng.Leave( idPlayer );
 #endif	// __THAILAND__
@@ -233,10 +244,18 @@ CMessenger	messenger;
 
 void CDPCacheSrvr::OnRemoveConnection( DPID dpidUser )
 {
-	BEFORESENDSOLE( ar, PACKETTYPE_LEAVE, DPID_UNKNOWN );
-	LPBYTE lpBuf	= ar.GetBuffer( &nBufSize );
-	g_DPClientArray.SendToServer( dpidUser, lpBuf, nBufSize );
-	g_PlayerMng.RemovePlayer( dpidUser );
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(dpidUser);
+    if(!player)return;
+    const WorldAttachmentV1::Identity identity={player->m_dwAuthKey,
+        player->m_commandSession,player->m_worldAttachment};
+    if(player->m_pClient && WorldAttachmentV1::Valid(identity))
+    {
+        BEFORESENDSOLE(ar,PACKETTYPE_LEAVE,dpidUser);
+        ar << player->m_dwAuthKey << player->m_commandSession << player->m_worldAttachment;
+        SEND(ar,player->m_pClient,DPID_SERVERPLAYER);
+    }
+    g_PlayerMng.RemovePlayer(dpidUser);
 }
 
 #ifdef __J0723

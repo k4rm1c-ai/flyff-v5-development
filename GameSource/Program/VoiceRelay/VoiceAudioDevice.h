@@ -52,6 +52,26 @@ private:
             block.state.store(0,std::memory_order_release);return;
         }
     }
+    static WAVEFORMATEX Format() {
+        WAVEFORMATEX format{};
+        format.wFormatTag=WAVE_FORMAT_PCM;format.nChannels=1;
+        format.nSamplesPerSec=16000;format.wBitsPerSample=16;
+        format.nBlockAlign=sizeof(int16_t);format.nAvgBytesPerSec=32000;
+        return format;
+    }
+    bool OpenPlayback() {
+        WAVEFORMATEX format=Format();
+        if(waveOutOpen(&output_,WAVE_MAPPER,&format,
+            reinterpret_cast<DWORD_PTR>(&PlaybackCallback),reinterpret_cast<DWORD_PTR>(this),
+            CALLBACK_FUNCTION)!=MMSYSERR_NOERROR) { output_=nullptr;return false; }
+        for(auto& block:playback_) {
+            block.header.lpData=reinterpret_cast<LPSTR>(block.pcm.data());
+            block.header.dwBufferLength=Samples*sizeof(int16_t);
+            if(waveOutPrepareHeader(output_,&block.header,sizeof(block.header))!=MMSYSERR_NOERROR)
+                return false;
+        }
+        return true;
+    }
     void CaptureWorker() {
         while(running_.load(std::memory_order_acquire)) {
             for(auto& block:capture_) {
@@ -75,18 +95,13 @@ public:
     VoiceAudioDevice& operator=(const VoiceAudioDevice&)=delete;
     ~VoiceAudioDevice() { Stop(); }
     bool Start(CaptureHandler handler) {
-        if(running_ || !handler || waveInGetNumDevs()==0 || waveOutGetNumDevs()==0) return false;
+        if(running_ || worker_.joinable() || input_ || output_ || !handler || waveInGetNumDevs()==0 || waveOutGetNumDevs()==0) return false;
         handler_=handler;
-        WAVEFORMATEX format{};
-        format.wFormatTag=WAVE_FORMAT_PCM;format.nChannels=1;
-        format.nSamplesPerSec=16000;format.wBitsPerSample=16;
-        format.nBlockAlign=sizeof(int16_t);format.nAvgBytesPerSec=32000;
+        WAVEFORMATEX format=Format();
         if(waveInOpen(&input_,WAVE_MAPPER,&format,
             reinterpret_cast<DWORD_PTR>(&CaptureCallback),reinterpret_cast<DWORD_PTR>(this),
             CALLBACK_FUNCTION)!=MMSYSERR_NOERROR) { input_=nullptr;return false; }
-        if(waveOutOpen(&output_,WAVE_MAPPER,&format,
-            reinterpret_cast<DWORD_PTR>(&PlaybackCallback),reinterpret_cast<DWORD_PTR>(this),
-            CALLBACK_FUNCTION)!=MMSYSERR_NOERROR) { Stop();return false; }
+        if(!OpenPlayback()) { Stop();return false; }
         for(auto& block:capture_) {
             block.header.lpData=reinterpret_cast<LPSTR>(block.pcm.data());
             block.header.dwBufferLength=Samples*sizeof(int16_t);
@@ -95,18 +110,19 @@ public:
                 Stop();return false;
             }
         }
-        for(auto& block:playback_) {
-            block.header.lpData=reinterpret_cast<LPSTR>(block.pcm.data());
-            block.header.dwBufferLength=Samples*sizeof(int16_t);
-            if(waveOutPrepareHeader(output_,&block.header,sizeof(block.header))!=MMSYSERR_NOERROR) {
-                Stop();return false;
-            }
-        }
         running_=true;
-        worker_=std::thread(&VoiceAudioDevice::CaptureWorker,this);
+        try { worker_=std::thread(&VoiceAudioDevice::CaptureWorker,this); }
+        catch(...) { Stop();return false; }
         if(waveInStart(input_)!=MMSYSERR_NOERROR) { Stop();return false; }
         return true;
     }
+    // Test playback opens only an output device and never enables capture.
+    bool StartPlayback() {
+        if(running_ || worker_.joinable() || input_ || output_ || waveOutGetNumDevs()==0)return false;
+        if(!OpenPlayback()) { Stop();return false; }
+        transmit_=false;running_=true;return true;
+    }
+    bool IsRunning() const { return running_.load(); }
     void SetTransmit(bool active) { transmit_.store(active,std::memory_order_release); }
     bool Play(const int16_t pcm[Samples]) {
         if(!running_ || !output_ || !pcm) return false;
@@ -125,8 +141,10 @@ public:
     }
     void Stop() {
         transmit_=false;running_=false;
-        if(input_) { waveInStop(input_);waveInReset(input_); }
+        // The capture worker must finish before WinMM resets queued headers.
+        // Otherwise it may requeue a buffer after reset during shutdown.
         if(worker_.joinable()) worker_.join();
+        if(input_) { waveInStop(input_);waveInReset(input_); }
         if(output_) waveOutReset(output_);
         if(input_) {
             for(auto& block:capture_) if(block.header.dwFlags&WHDR_PREPARED)
@@ -139,5 +157,13 @@ public:
             waveOutClose(output_);output_=nullptr;
         }
         handler_={};
+        for(auto& block:capture_) {
+            SecureZeroMemory(block.pcm.data(),sizeof(int16_t)*Samples);
+            block.header={};block.state=0;
+        }
+        for(auto& block:playback_) {
+            SecureZeroMemory(block.pcm.data(),sizeof(int16_t)*Samples);
+            block.header={};block.state=0;
+        }
     }
 };

@@ -164,8 +164,8 @@ BOOL CProject::LoadPropQuest( LPCTSTR lpszFileName, BOOL bOptimize )
 	if( script.Load( lpszFileName ) == FALSE )
 	{
 #ifdef __CLIENT		
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Quest", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Quest" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Quest properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Quest properties" );
 #endif //__CLIENT
 		return FALSE;
 	}
@@ -576,8 +576,8 @@ BOOL CProject::LoadPropJob( LPCTSTR lpszFileName )
 	if( scanner.Load( lpszFileName, FALSE ) == FALSE )
 	{
 #ifdef __CLIENT
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Job", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Job" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Job properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Job properties" );
 #endif //__CLIENT
 		return FALSE;
 	}
@@ -619,8 +619,8 @@ BOOL CProject::LoadPropMover( LPCTSTR lpszFileName )
 	if( scanner.Load( lpszFileName, FALSE ) == FALSE )
 	{
 #ifdef __CLIENT
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Mover", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Mover" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Mover properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Mover properties" );
 #endif //__CLIENT
 		return FALSE;
 	}
@@ -877,8 +877,8 @@ BOOL CProject::LoadPropCtrl( LPCTSTR lpszFileName, CFixedArray<CtrlProp>*	apObjP
 	if( scanner.Load( lpszFileName, FALSE ) == FALSE )
 	{
 #ifdef __CLIENT
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Ctrl", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Ctrl" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Controller properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Controller properties" );
 #endif //__CLIENT
 		return FALSE;
 	}
@@ -990,8 +990,8 @@ BOOL CProject::LoadPropKarma( LPCTSTR lpszFileName )
 	if( scanner.Load( lpszFileName, FALSE ) == FALSE )
 	{
 #ifdef __CLIENT
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Karma", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Karma" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Karma properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Karma properties" );
 #endif //__CLIENT
 		return FALSE;
 	}
@@ -1140,8 +1140,8 @@ BOOL CProject::LoadPropItem( LPCTSTR lpszFileName, CFixedArray< ItemProp >* apOb
 	if( scanner.Load( lpszFileName, FALSE ) == FALSE )
 	{
 #ifdef __CLIENT
-		MessageBox( g_Neuz.GetSafeHwnd(), "프로퍼티 읽기실패 : Item", "프리프", MB_OK );
-		ADDERRORMSG( "프로퍼티 읽기실패 : Item" );
+		MessageBox( g_Neuz.GetSafeHwnd(), "Failed to load Item properties", "FLYFF", MB_OK );
+		ADDERRORMSG( "Failed to load Item properties" );
 #endif //__CLIENT
 		return FALSE;
 	}

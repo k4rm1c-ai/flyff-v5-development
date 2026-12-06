@@ -61,18 +61,18 @@ inline BOOL OwnerWithoutItem(CUser* owner,DWORD slot,DWORD itemId,DWORD serial,
     return TRUE;
 }
 inline BOOL GroundPayload(const CItemElem* live,std::vector<BYTE>& payload,
-                          BYTE& socketCount,DWORD cards[8]) {
+                          BYTE& socketCount,DWORD cards[SocketPayloadV3::Physical]) {
     if(!live || live->m_nItemNum<=0 || !live->m_dwItemId)return FALSE;
     CItemElem ground=*live;ground.m_bEquip=FALSE;
     CAr out;ground.Serialize(out);
     int size=0;LPBYTE bytes=out.GetBuffer(&size);
     if(!bytes || size<=0 || size>(int)PkGroundWire160::kMaxItemPayload)return FALSE;
     payload.assign(bytes,bytes+size);
-    memset(cards,0,sizeof(DWORD)*8);socketCount=0;
+    memset(cards,0,sizeof(DWORD)*SocketPayloadV3::Physical);socketCount=0;
 #ifdef __PIERCING_SM_TIME
     if(ground.m_piercingInfo.nPiercedSize<0 ||
        ground.m_piercingInfo.nPiercedSize>MAX_PIERCING ||
-       ground.m_piercingInfo.nPiercedSize>8)return FALSE;
+       ground.m_piercingInfo.nPiercedSize>SocketPayloadV3::Physical)return FALSE;
     socketCount=(BYTE)ground.m_piercingInfo.nPiercedSize;
     for(int i=0;i<socketCount;++i)cards[i]=ground.m_piercingInfo.adwItemId[i];
 #endif

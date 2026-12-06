@@ -26,9 +26,9 @@ public:
 
 	void	SendPreJoin( DWORD dwAuthKey, const TCHAR* lpszAccount, u_long idPlayer, const TCHAR* lpszPlayer );
 #ifdef __J0519
-	void	SendLeave( u_long idPlayer );
+	void	SendLeave( u_long idPlayer,DWORD key );
 #else	// __J0519
-	void	SendLeave( char* lpszPlayer );
+	void	SendLeave( char* lpszPlayer,DWORD key );
 #endif	// __J0519
 
 #ifdef __J1121

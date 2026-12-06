@@ -27,6 +27,7 @@ CPlayer::CPlayer( u_long idPlayer, const CHAR* pszPlayer, const CHAR* pszAccount
 {
 	dpid	= dpidCache		= dpidUser	= DPID_UNKNOWN;
 	uKey	= idPlayer;		// o
+    m_loginAuthKey=0;
 	lstrcpy( lpszPlayer, pszPlayer );	// o
 	lstrcpy( lpszAccount, pszAccount );	// o
 	*lpAddr		= '\0';
@@ -133,69 +134,46 @@ CPlayerMng::~CPlayerMng()
 
 void CPlayerMng::Free()
 {
-	CMyBucket<CPlayer*>* pBucket;
-
-	CMclAutoLock Lock( m_AddRemoveLock );
-
-	int i = 0;
-for( i = 0; i < MAX_CACHE_SERVER; i++ )
-	{
-		pBucket		= m_mapPlayer[i].GetFirstActive();
-		while( pBucket )
-		{
-			SAFE_DELETE( pBucket->m_value );
-			pBucket		= pBucket->pNext;
-		}
-		m_mapPlayer[i].RemoveAll();
-	}
-	m_uCount	= 0;
-	m_str2.clear();
-	m_ulong2.clear();
+    CMclAutoLock lock(m_AddRemoveLock);
+    // The ID map owns both pending prejoins and registered players.
+    for(ULONG2PTR::iterator i=m_ulong2.begin();i!=m_ulong2.end();++i)
+        delete i->second;
+    for(int i=0;i<MAX_CACHE_SERVER;++i)m_mapPlayer[i].RemoveAll();
+    m_uCount=0;m_str2.clear();m_ulong2.clear();
 }
 
 BOOL CPlayerMng::AddCache( DPID dpidCache )
 {
-	u_long uIndex;
-
-	CMclAutoLock Lock( m_AddRemoveLock );
-
-	if( GetCache( dpidCache ) == INVALID_CACHE_SERVER ) {
-		uIndex	= (u_long)m_mapCache.GetCount();
-		m_mapCache.SetAt( dpidCache, uIndex );
-		return TRUE;
-	}
-	return FALSE;
+    CMclAutoLock lock(m_AddRemoveLock);
+    if(GetCache(dpidCache)!=INVALID_CACHE_SERVER)return FALSE;
+    bool used[MAX_CACHE_SERVER]={};
+    for(CMyBucket<u_long>* b=m_mapCache.GetFirstActive();b;b=b->pNext)
+    {
+        if(b->m_value>=MAX_CACHE_SERVER)return FALSE;
+        used[b->m_value]=true;
+    }
+    for(u_long i=0;i<MAX_CACHE_SERVER;++i)
+        if(!used[i] && m_mapPlayer[i].GetCount()==0)
+        {m_mapCache.SetAt(dpidCache,i);return TRUE;}
+    return FALSE;
 }
 
 BOOL CPlayerMng::RemoveCache( DPID dpidCache )
 {
-	u_long uIndex;
-
-	CMclAutoLock Lock( m_AddRemoveLock );
-
-	if( ( uIndex = GetCache( dpidCache ) ) == INVALID_CACHE_SERVER )
-	{
-		return FALSE;
-	}
-
-	CPlayer* pPlayer;
-	CMyBucket<CPlayer*>* pBucket	= m_mapPlayer[uIndex].GetFirstActive();
-	while( pBucket )
-	{
-		pPlayer	= pBucket->m_value;
-		if( *pPlayer->lpszAccount != '\0' )
-			g_dpLoginSrvr.SendQueryRemovePlayer( pPlayer->lpszAccount );
-		else
-			WriteLog( "RemoveCache(): *pPlayer->lpszAccount == '\0'" );
-
-		pBucket		= pBucket->pNext;
-
-		m_uCount--;
-	}
-	m_mapPlayer[uIndex].RemoveAll();
-	m_mapCache.RemoveKey( dpidCache );
-
-	return TRUE;
+    CMclAutoLock lock(m_AddRemoveLock);
+    const u_long index=GetCache(dpidCache);
+    if(index==INVALID_CACHE_SERVER||index>=MAX_CACHE_SERVER)return FALSE;
+    while(CMyBucket<CPlayer*>* b=m_mapPlayer[index].GetFirstActive())
+    {
+        CPlayer* player=b->m_value;
+        if(!player || player->dpidCache!=dpidCache ||
+           GetPlayer(player->dpidCache,player->dpidUser)!=player)
+        {WriteError("CORE_CACHE_ROUTE_INVARIANT");return FALSE;}
+        g_dpLoginSrvr.SendQueryRemovePlayer(player->lpszAccount,player->m_loginAuthKey,player->uKey);
+        RemovePlayer(player,FALSE);
+    }
+    m_mapCache.RemoveKey(dpidCache);
+    return TRUE;
 }
 
 u_long CPlayerMng::GetCache( DPID dpidCache )
@@ -207,7 +185,7 @@ u_long CPlayerMng::GetCache( DPID dpidCache )
 	return uIndex;
 }
 
-BOOL CPlayerMng::AddPlayer( u_long idPlayer, const CHAR* lpszPlayer, const CHAR* lpszAccount )
+BOOL CPlayerMng::AddPlayer( u_long idPlayer, const CHAR* lpszPlayer, const CHAR* lpszAccount,DWORD key )
 {
 //	CMclAutoLock	Lock( m_AddRemoveLock );
 
@@ -220,6 +198,7 @@ BOOL CPlayerMng::AddPlayer( u_long idPlayer, const CHAR* lpszPlayer, const CHAR*
 		return FALSE;
 // 
 	pPlayer		= new CPlayer( idPlayer, lpszPlayer, lpszAccount );	// o
+    pPlayer->m_loginAuthKey=key;
 	m_ulong2.insert( map<u_long, CPlayer*>::value_type( idPlayer, pPlayer ) );
 	m_str2.insert( map<string, CPlayer*>::value_type( lpszPlayer, pPlayer ) );
 	return TRUE;
@@ -257,7 +236,7 @@ BOOL CPlayerMng::UnregisterPlayerInfo( CPlayer* pPlayer, BOOL bGraceful )
 		m_uCount--;
 //
 		if( bGraceful )
-			g_DPCacheSrvr.SendHdr( PACKETTYPE_LEAVE, pPlayer->dpidCache, pPlayer->dpidUser );
+			g_DPCacheSrvr.SendSessionLeave(pPlayer->dpidCache,pPlayer->dpidUser,pPlayer->m_loginAuthKey,pPlayer->m_commandRoute.session);
 
 		g_dpCoreSrvr.OnGMPlayerLeaving(pPlayer->uKey);
 		pPlayer->dpidCache	= pPlayer->dpidUser		= DPID_UNKNOWN;	//
@@ -359,7 +338,7 @@ BOOL CPlayerMng::RegisterPlayerInfo( CPlayer* pPlayer )
 	return TRUE;
 }
 
-void CPlayerMng::RemovePlayer( CPlayer* pPlayer )
+void CPlayerMng::RemovePlayer( CPlayer* pPlayer,BOOL graceful )
 {
 /*
 	if( pPlayer == GetPlayer( pPlayer->dpidCache, pPlayer->dpidUser ) )
@@ -390,7 +369,7 @@ void CPlayerMng::RemovePlayer( CPlayer* pPlayer )
 	}
 //
 */
-	UnregisterPlayerInfo( pPlayer, TRUE );
+	UnregisterPlayerInfo( pPlayer, graceful );
 
 	if( pPlayer == GetPlayer( pPlayer->lpszPlayer ) )
 		m_str2.erase( pPlayer->lpszPlayer );

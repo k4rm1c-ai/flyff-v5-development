@@ -4,6 +4,7 @@
 #include "query.h"
 #include "ar.h"
 #include "mempool.h"
+#include "LegacyLoginIngressV1.h"
 #include <dplay.h>
 
 #include <map>
@@ -38,9 +39,12 @@ class CDbManager
 protected:
 	enum	{	DEFAULT_DB_WORKER_THREAD_NUM	= 8	};
 	HANDLE	m_hDbWorkerThreadTerminate[DEFAULT_DB_WORKER_THREAD_NUM];
+    LegacyLoginIngressV1::QueueGate m_loginQueue;
 public:
 	CMemPool<DB_OVERLAPPED_PLUS>*	m_pDbIOData;
 	HANDLE	m_hDbCompletionPort;
+    BOOL QueueRequest(const BYTE* payload,u_long bytes,DPID dpid,int mode);
+    void ReleaseRequest(LPDB_OVERLAPPED_PLUS job);
 
 public:
 	void GetStrTime( CTime *time, char *strbuf );
@@ -49,7 +53,7 @@ public:
 	~CDbManager();
 //	Operations
 	void	Certify( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );
-	void	DBQryAccount( char* qryAccount, char* szAccount, char* szPass );
+	BOOL	DBQryAccount( CQuery& query, char* szAccount, char* szPass );
 	void	CloseExistingConnection( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );
 #ifdef __SCHOOL0701
 	set<string>	m_eveSchoolAccount;

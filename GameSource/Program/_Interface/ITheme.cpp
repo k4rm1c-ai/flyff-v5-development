@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
 //#include  "version.h"
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -483,6 +484,9 @@ void CTheme::RenderDesktop( C2DRender* p2DRender )
 	texture.SetAutoFree( FALSE );
 	p2DRender->m_pd3dDevice->SetRenderState( D3DRS_ZWRITEENABLE, FALSE );
 	CRect rectWindow = p2DRender->m_clipRect;
+	if( Render2DBridge::Active() && ( m_dwWallPaperType == WPT_STRETCH || m_dwWallPaperType == WPT_CENTER ||
+	                                  m_dwWallPaperType == WPT_CENTERSTRETCH || m_dwWallPaperType == WPT_TILE ) )
+		Render2DBridge::Clear( m_d3dcBackground );   // each branch below clears the D3D9 target first
 	if( m_dwWallPaperType == WPT_STRETCH ) // ÀüÃ¼ ´Ã¸®±â 
 	{
 		texture.m_size.cx = rectWindow.Width();
@@ -602,6 +606,8 @@ void CTheme::RenderWndBaseFrame( C2DRender* p2DRender, CRect* pRect )
 		
 		TEXTUREVERTEX* pVertices;
 		m_pVBTexture->Lock( 0, sizeof(TEXTUREVERTEX) * 24, (void**) &pVertices, 0 );
+		TEXTUREVERTEX aBridgeVertices[ 24 ];
+		if( Render2DBridge::Active() ) pVertices = aBridgeVertices;   // DirectX 12 UI preview: same vertices, drawn below
 
 		// horizon
 
@@ -717,6 +723,12 @@ void CTheme::RenderWndBaseFrame( C2DRender* p2DRender, CRect* pRect )
 		//pVertices->x = (FLOAT)rect.left ; pVertices->y = (FLOAT)rect.bottom; pVertices->z = 0.0f; pVertices->rhw = 1.0f; pVertices->u = texture.m_fuLB + 0.000001f; pVertices->v = texture.m_fvLB + 0.000001f; pVertices++;
 		//pVertices->x = (FLOAT)rect.right; pVertices->y = (FLOAT)rect.bottom; pVertices->z = 0.0f; pVertices->rhw = 1.0f; pVertices->u = texture.m_fuRB + 0.000001f; pVertices->v = texture.m_fvRB + 0.000001f; pVertices++;
 
+		if( Render2DBridge::Active() )
+		{
+			FlyffRender::Material2D m = Render2DBridge::TextureTimesFactorAlpha( 255 );
+			m.alphaOp = FlyffRender::TexOp::SelectArg1;   // ALPHAOP SELECTARG1 / TEXTURE as set below
+			Render2DBridge::Draw( texture.m_pTexture, m, D3DPT_TRIANGLELIST, 8, aBridgeVertices, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
+		}
 		m_pVBTexture->Unlock(); 
 
 		

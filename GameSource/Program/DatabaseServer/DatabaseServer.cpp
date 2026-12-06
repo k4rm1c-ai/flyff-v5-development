@@ -235,19 +235,19 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 #endif	// __CONV_SERIAL_NUMBER
 #ifdef __CONV_SKILL_STOP
 	g_DbManager.ConvSkillStop();
-	if( MB_OK != AfxMessageBox( "완료 컨버트 스킬 스톱", MB_OK ) )
+	if( MB_OK != AfxMessageBox( "Skill conversion completed", MB_OK ) )
 		return FALSE;
 #endif // __CONV_SKILL_STOP
 	
 #ifdef __S0707_ITEM_CONV
 	if( g_DbManager.ConvItem() )	// // 아이템 프로퍼티가 바뀌었을시 사용
 	{
-		if( MB_OK != AfxMessageBox( "완료 컨버트 Item", MB_OK ) )
+		if( MB_OK != AfxMessageBox( "Item conversion completed", MB_OK ) )
 			return FALSE;
 	}
 	else
 	{
-		if( MB_OK != AfxMessageBox( "실패 컨버트 Item", MB_OK ) )
+		if( MB_OK != AfxMessageBox( "Item conversion failed", MB_OK ) )
 			return FALSE;
 	}
 #endif // __S0707_ITEM_CONV

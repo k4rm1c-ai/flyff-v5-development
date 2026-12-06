@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "lang.h"
 #include "defineText.h"
+#include "defineObj.h"
 #include "defineSound.h"
 #ifndef __WORLDSERVER
 #include "DialogMsg.h"
@@ -657,6 +658,14 @@ BOOL CAIHuman::StateRage()
 
 		if( NULL != pObj )
 		{
+#ifdef __WORLDSERVER
+            if(pObj->GetType()==OT_CTRL && pObj->GetIndex()==CI_EXPBOX)
+            {
+                if(pMover && pMover->IsPlayer() && IsValidObj(pObj))
+                    ((CUser*)pMover)->BeginExpBoxCollection((CCommonCtrl*)pObj);
+                return TRUE; // never run generic quest-box actions
+            }
+#endif
 			if( pObj->GetType() == OT_ITEM )
             {
                 ProcessGroundItemPickup121( pMover, (CItem*)pObj, _i );

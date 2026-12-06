@@ -1,12 +1,28 @@
 # Start the final Original V5 servers in order, then optionally the client.
 # -PreflightOnly checks paths, SQL, and running servers without launching anything.
-param([switch]$NoClient, [switch]$PreflightOnly)
+param([switch]$NoClient, [switch]$PreflightOnly, [switch]$CollectionGmQa)
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\jenca\FlyffOriginalV5'
 $root = [IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent)).TrimEnd('\')
 if (-not [string]::Equals($root, $expectedRoot, [StringComparison]::OrdinalIgnoreCase)) {
   throw "This launcher must run from $expectedRoot. Actual root: $root"
+}
+$activationPath = Join-Path $root 'Server\inventory88-activation.json'
+if (-not (Test-Path -LiteralPath $activationPath -PathType Leaf)) { throw 'Original binary activation record is missing.' }
+$activation = Get-Content -LiteralPath $activationPath -Raw | ConvertFrom-Json
+switch ($activation.layout) {
+  'inventory88-v2' { $expectedInventoryVersion = 2; $expectedInventoryGuard = 'Inventory 88 row version required' }
+  'inventory88-fashion31-v3' { $expectedInventoryVersion = 3; $expectedInventoryGuard = 'Inventory 88+31 row version required' }
+  default { throw 'Unknown Original inventory binary activation layout.' }
+}
+$cacheIni = Join-Path $root 'Server\Program\CacheServer\CacheServer.ini'
+if (-not (Test-Path -LiteralPath $cacheIni -PathType Leaf)) {
+  throw "Missing Original CacheServer configuration: $cacheIni"
+}
+$cachePortLines = @(Get-Content -LiteralPath $cacheIni | Where-Object { $_ -match '^\s*Port(?:\s|$)' })
+if ($cachePortLines.Count -ne 1 -or $cachePortLines[0] -notmatch '^\s*Port\s+32107\s*$') {
+  throw 'Original CacheServer.ini must contain exactly one active Port 32107 line to match Neuz.'
 }
 $servers = @(
   'Server\Program\AccountServer\AccountServer.exe',
@@ -64,13 +80,14 @@ THEN 1 ELSE 0 END
 SELECT CASE WHEN
   COL_LENGTH(N'dbo.INVENTORY_TBL', N'inventory_format_version') IS NOT NULL AND
   CHARINDEX(N'DATALENGTH(@im_Inventory) > 32767', OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR', N'P'))) > 0 AND
-  CHARINDEX(N'Inventory 88 row version required', OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR', N'P'))) > 0
+  CHARINDEX(N'$expectedInventoryGuard', OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR', N'P'))) > 0
 THEN 1 ELSE 0 END
 '@
+  $command.CommandText = $command.CommandText.Replace('$expectedInventoryGuard', $expectedInventoryGuard)
   if ([int]$command.ExecuteScalar() -ne 1) {
     throw 'Original character database has not completed the 88-slot inventory procedure cutover.'
   }
-  $command.CommandText = 'SELECT COUNT(*) FROM dbo.INVENTORY_TBL WHERE inventory_format_version<>2'
+  $command.CommandText = "SELECT COUNT(*) FROM dbo.INVENTORY_TBL WHERE inventory_format_version<>$expectedInventoryVersion"
   if ([int]$command.ExecuteScalar() -ne 0) {
     throw 'Original character database contains inventory rows from an older slot layout.'
   }
@@ -105,12 +122,7 @@ if (-not $NoClient -and -not (Test-Path -LiteralPath (Join-Path $client 'Neuz.ex
 # This schema now stores 88 bag slots. The old installed executables still
 # interpret equipped item positions as bag slots, so refuse startup until the
 # coordinated install records and verifies every server/client binary hash.
-$activationPath = Join-Path $root 'Server\inventory88-activation.json'
-if (-not (Test-Path -LiteralPath $activationPath -PathType Leaf)) {
-  throw '88-slot inventory database is active, but the coordinated Original binary install has not been recorded.'
-}
-$activation = Get-Content -LiteralPath $activationPath -Raw | ConvertFrom-Json
-if ($activation.layout -cne 'inventory88-v2' -or $activation.voice -cne 'voice-control-v1') {
+if ($activation.voice -cne 'voice-control-v1') {
   throw 'Original binary activation layout or voice profile does not match the database and source.'
 }
 $expectedBinaries = @($servers + 'Client\Neuz.exe' + $voiceBinaries)
@@ -178,16 +190,72 @@ if ($running.Count -gt 0) {
   $details = ($running | ForEach-Object { "$($_.Name) PID=$($_.ProcessId) $($_.ExecutablePath)" }) -join '; '
   throw "Server processes are already running. Stop them cleanly before starting Original: $details"
 }
-Write-Output 'Original paths, DSN, SQL target, schema, resource parity, voice configuration, and process checks passed.'
+# Verify the exact three-channel routing layout before opening any server.
+$channelProfile = @(
+    [pscustomobject]@{Name='Bubble'; Key=101; Port=32401; PK=0; Config='WorldServer.Bubble.ini'},
+    [pscustomobject]@{Name='Shade'; Key=201; Port=32501; PK=0; Config='WorldServer.Shade.ini'},
+    [pscustomobject]@{Name='Iblis'; Key=301; Port=32601; PK=1; Config='WorldServer.ini'}
+)
+$accountConfig=Join-Path $root 'Server\Program\AccountServer\AccountServer.ini'
+$coreConfig=Join-Path $root 'Server\Program\CoreServer\CoreServer.ini'
+$accountRows=@(Get-Content -LiteralPath $accountConfig | Where-Object { $_ -cmatch '^\s*AddTail\(\s*1\s*,' })
+if($accountRows.Count -ne 3){throw 'Expected exactly three Original channel descriptors.'}
+$coreText=Get-Content -LiteralPath $coreConfig -Raw
+$worldFolder=Join-Path $root 'Server\Resource'
+$worlds=@()
+$worldJurisdiction=$null
+foreach($c in $channelProfile){
+    $channelId=[int][math]::Floor($c.Key/100)
+    $pattern='^\s*AddTail\(\s*1\s*,\s*'+$channelId+'\s*,\s*"'+$c.Name+'"\s*,\s*"127\.0\.0\.1"\s*,\s*1\s*,\s*1\s*,\s*1200\s*,\s*'+$c.PK+'\s*\)\s*;\s*$'
+    if(@($accountRows | Where-Object {$_ -cmatch $pattern}).Count -ne 1){throw "Invalid AccountServer descriptor for $($c.Name)"}
+    $keyText=$c.Key.ToString('0000')
+    $matchesForKey=[regex]::Matches($coreText,'(?m)^\s*'+$keyText+'\s*\r?\n\{([\s\S]*?)^\}')
+    if($matchesForKey.Count -ne 1){throw "Invalid CoreServer jurisdiction for $($c.Name)"}
+    $body=$matchesForKey[0].Groups[1].Value
+    if($null -eq $worldJurisdiction){$worldJurisdiction=$body}
+    elseif($worldJurisdiction -cne $body){throw 'Channel world jurisdictions do not match.'}
+    $cfg=Join-Path $worldFolder $c.Config
+    $lines=@(Get-Content -LiteralPath $cfg)
+    if(@($lines|Where-Object {$_ -cmatch ('^\s*Key\s+'+$keyText+'\s*$')}).Count -ne 1 -or
+       @($lines|Where-Object {$_ -match '^\s*Key(?:\s|$)'}).Count -ne 1){throw "Wrong channel key: $cfg"}
+    if(@($lines|Where-Object {$_ -cmatch '^\s*ResourceFolder\s+"\."\s*$'}).Count -ne 1){throw "Wrong resource root: $cfg"}
+    foreach($switch in @('PK','PKCOST')){
+        $flag=@($lines|Where-Object {$_ -match ('^\s*'+$switch+'(?:\s|$)')})
+        if($flag.Count -ne $c.PK -or ($c.PK -eq 1 -and $flag[0] -cnotmatch ('^\s*'+$switch+'\s+1\s*$'))){throw "Wrong $switch switch in $cfg"}
+    }
+    if(@($lines|Where-Object {$_ -cmatch '^\s*18\s*$'}).Count -ne 1){throw "Missing legacy PvP/duel mode in $cfg"}
+}
+Write-Output 'Original paths, DSN, SQL target, schema, resource parity, voice configuration, process and three-channel routing checks passed.'
 if ($PreflightOnly) { return }
 
 & (Join-Path $root 'scripts\Start-VoiceRelay.ps1') -ConfigPath $voiceServiceConfig
 if (-not $?) { throw 'Voice relay did not start.' }
-foreach ($relativePath in $servers) {
+# Start one shared infrastructure and three instances of the SAME canonical
+# WorldServer executable. Iblis first retains the authenticated voice pipe.
+$launchPlan=@()
+foreach($relativePath in $servers){
+  if($relativePath -notlike '*\WorldServer.exe'){
+    $launchPlan += [pscustomobject]@{Path=$relativePath; Channel=$null}
+  }else{
+    foreach($channel in @('Iblis','Bubble','Shade')){
+      $launchPlan += [pscustomobject]@{Path=$relativePath; Channel=$channel}
+    }
+  }
+}
+$coreLog=Join-Path $root 'Server\Program\CoreServer\error.log'
+$coreLogBefore=if(Test-Path -LiteralPath $coreLog){(Get-Item -LiteralPath $coreLog).Length}else{0}
+$channelEnv='FV5_ORIGINAL_CHANNEL'
+foreach ($entry in $launchPlan) {
+  $relativePath=$entry.Path
   $exe = Join-Path $root $relativePath
   $name = [IO.Path]::GetFileNameWithoutExtension($exe)
   $savedProfile = [Environment]::GetEnvironmentVariable($profileName, 'Process')
+  $savedChannel = [Environment]::GetEnvironmentVariable($channelEnv,'Process')
+  $savedCollectionQa = [Environment]::GetEnvironmentVariable('FV5_COLLECTION_GM_QA','Process')
   try {
+    [Environment]::SetEnvironmentVariable($channelEnv,$entry.Channel,'Process')
+    $collectionQaValue=if($name -eq 'WorldServer' -and $CollectionGmQa){'1'}else{$null}
+    [Environment]::SetEnvironmentVariable('FV5_COLLECTION_GM_QA',$collectionQaValue,'Process')
     # Start-Process inherits this environment. Scope the final save profile
     # to WorldServer and DatabaseServer only.
     if ($name -in @('DatabaseServer', 'WorldServer')) {
@@ -198,18 +266,44 @@ foreach ($relativePath in $servers) {
     $started = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Normal -PassThru
   } finally {
     [Environment]::SetEnvironmentVariable($profileName, $savedProfile, 'Process')
+    [Environment]::SetEnvironmentVariable($channelEnv,$savedChannel,'Process')
+    [Environment]::SetEnvironmentVariable('FV5_COLLECTION_GM_QA',$savedCollectionQa,'Process')
   }
+  if($entry.Channel){$worlds += [pscustomobject]@{Name=$entry.Channel; Process=$started}}
   Start-Sleep -Seconds 6
   $started.Refresh()
   if ($started.HasExited) {
     throw "$name exited during startup (exit code $($started.ExitCode)). Leave the other server windows open for diagnosis."
   }
-  Write-Output "$name started (PID $($started.Id))"
+  Write-Output "$name $($entry.Channel) started (PID $($started.Id))"
 }
-Write-Output 'Waiting for WorldServer to load (about 30 seconds)...'
-Start-Sleep -Seconds 30
-$started.Refresh()
-if ($started.HasExited) { throw "WorldServer exited during load (exit code $($started.ExitCode))." }
+# Require each process to own its actual port and register its matching key
+# with Core after this startup, not a stale line from a prior session.
+$deadline=(Get-Date).AddSeconds(100)
+do {
+  $ready=0
+  $registrationText=''
+  if(Test-Path -LiteralPath $coreLog){
+    $stream=[IO.File]::Open($coreLog,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+    try{
+      if($stream.Length -lt $coreLogBefore){throw 'Core log was truncated during startup.'}
+      $stream.Position=$coreLogBefore
+      $reader=New-Object IO.StreamReader($stream)
+      $registrationText=$reader.ReadToEnd()
+    }finally{$stream.Dispose()}
+  }
+  foreach($w in $worlds){
+    $w.Process.Refresh()
+    if($w.Process.HasExited){throw "$($w.Name) WorldServer exited during startup."}
+    $profile=@($channelProfile|Where-Object Name -ceq $w.Name)[0]
+    $listen=@(Get-NetTCPConnection -State Listen -LocalPort $profile.Port -ErrorAction SilentlyContinue |
+        Where-Object OwningProcess -eq $w.Process.Id)
+    if($listen.Count -and $registrationText -match ('CHANNEL_REGISTER_V1 key='+$profile.Key+'(?:\s|$)')){$ready++}
+  }
+  if($ready -ne 3){Start-Sleep -Seconds 2}
+}while($ready -ne 3 -and (Get-Date) -lt $deadline)
+if($ready -ne 3){throw 'Not all three WorldServers registered and own their expected listeners. Client not launched.'}
+Write-Output 'All three Original channels registered with CoreServer and own their expected listeners.' 
 if (-not $NoClient) {
   Start-Process -FilePath (Join-Path $client 'Neuz.exe') -ArgumentList 'sunkist' -WorkingDirectory $client -WindowStyle Normal
   Write-Output 'Original client started.'

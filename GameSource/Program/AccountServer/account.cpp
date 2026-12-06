@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "account.h"
+#include <bcrypt.h>
+#pragma comment(lib,"bcrypt.lib")
 #include "dpsrvr.h"
 #include "dpdbsrvr.h"
 #include "MsgHdr.h"
@@ -113,7 +115,6 @@ CAccountMng::CAccountMng()
 	m_nSizeof	= 0;
 	m_nCount	= 0;
 	m_nOldHour  = 0;
-	m_dwSerial	= 0;
 /*
 #ifdef __HANGAME0307
 	m_lHangame	= 0;
@@ -181,11 +182,28 @@ BYTE CAccountMng::AddAccount( LPCTSTR lpszAccount, DWORD dpid1, DWORD dpid2, DWO
 			map<DWORD, CAccount*>::iterator i2	= m_adpidToPAccount[nIndex].find( dpid2 );
 			if( i2 == m_adpidToPAccount[nIndex].end() )
 			{
+                DWORD authKey=0;
+                bool unique=false;
+                for(unsigned attempt=0;attempt<32 && !unique;++attempt)
+                {
+                    if(BCryptGenRandom(NULL,reinterpret_cast<PUCHAR>(&authKey),
+                        sizeof(authKey),BCRYPT_USE_SYSTEM_PREFERRED_RNG)<0)
+                    {
+                        WriteError("Authentication key generation failed");
+                        return ACCOUNT_OVERFLOW;
+                    }
+                    if(!authKey || authKey==0xffffffffUL)continue;
+                    unique=true;
+                    for(map<string,CAccount*>::const_iterator i=m_stringToPAccount.begin();
+                        i!=m_stringToPAccount.end();++i)
+                        if(i->second->m_dwAuthKey==authKey){unique=false;break;}
+                }
+                if(!unique)return ACCOUNT_OVERFLOW;
 				CAccount* pAccount	= new CAccount( lpszAccount, dpid1, dpid2, cbAccountFlag, fCheck );
 				m_stringToPAccount.insert( map<string, CAccount*>::value_type( lpszAccount, pAccount ) );
 				m_adpidToPAccount[nIndex].insert( map<DWORD, CAccount*>::value_type( dpid2, pAccount ) );
 				m_nCount++;
-				*pdwAuthKey	= pAccount->m_dwAuthKey	= ++m_dwSerial; 
+				*pdwAuthKey	= pAccount->m_dwAuthKey	= authKey; 
 				return ACCOUNT_CHECK_OK;
 			}
 			return ACCOUNT_DUPLIACTE;
@@ -274,6 +292,13 @@ void CAccountMng::RemoveAccount( LPCTSTR lpszAccount )
 #endif	// __HANGAME0307
 */
 
+        const int index=GetIndex(pAccount->m_dpid1);
+        if(index>=0 && index<MAX_CERTIFIER)
+        {
+            map<DWORD,CAccount*>::iterator ref=m_adpidToPAccount[index].find(pAccount->m_dpid2);
+            if(ref!=m_adpidToPAccount[index].end() && ref->second==pAccount)
+                m_adpidToPAccount[index].erase(ref);
+        }
 		delete pAccount;
 		m_stringToPAccount.erase( i );
 		m_nCount--;

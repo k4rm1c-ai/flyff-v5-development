@@ -50,6 +50,9 @@ public:
 
 // Overridables
 	virtual void OnMouseWndSurface( CPoint point );
+    virtual void OnLButtonDblClk(UINT nFlags,CPoint point);
+    virtual void OnRButtonUp(UINT nFlags,CPoint point);
+    void CancelAmpRow(CPoint point);
 	virtual	void SetWndRect(CRect rectWnd, BOOL bOnSize = TRUE );
 	virtual void OnInitialUpdate();
 	virtual void OnDraw(C2DRender* p2DRender);

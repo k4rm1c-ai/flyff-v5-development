@@ -14,6 +14,7 @@ public:
 	LPTSTR GetFileName( DWORD dwId );
 };
 void ProcessFadeMusic();
+void SetMusicOutputSuppressed(BOOL suppress);
 BOOL PlayMusic( LPCTSTR lpszFileName, int nLoopCount = 1 );
 BOOL PlayMusic( DWORD dwIdMusic, int nLoopCount = 1 );
 BOOL PlayBGM( DWORD dwIdMusic );

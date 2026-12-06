@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "SessionCleanupV1.h"
 #include "dpsrvr.h"
 #ifdef __CHARGEDITEM0728
 #include "dpadbill.h"
@@ -108,27 +109,37 @@ void CDPDBSrvr::OnRemoveConnection( DPID dpid )
 
 void CDPDBSrvr::OnRemoveAccount( CAr & ar, DPID dpid, LPBYTE, u_long )
 {
-	TCHAR lpszAccount[MAX_ACCOUNT];
-	ar.ReadString( lpszAccount );
-	g_AccountMng.RemoveAccount( lpszAccount );
+    char account[MAX_ACCOUNT]={0};DWORD key=0;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes))return;
+    ar >> key;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    CMclAutoLock lock(g_AccountMng.m_AddRemoveLock);
+    CAccount* current=g_AccountMng.GetAccount(account);
+    if(!current || !SessionCleanupV1::Routed(current->m_dwAuthKey,key,current->m_fRoute!=FALSE,
+       current->m_dwIdofServer,g_AccountMng.GetIdofServer(dpid)))
+    {WriteLog("ACCOUNT_STALE_RELEASE_IGNORED");return;}
+    g_AccountMng.RemoveAccount(account);
 }
 
 void CDPDBSrvr::OnGetPlayerList( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 {
-	DWORD dwAuthKey;
-	char lpszAccount[MAX_ACCOUNT]	= { 0, };
-
-	ar >> dwAuthKey;	// o
+    DWORD dwAuthKey=0;
+    char lpszAccount[MAX_ACCOUNT]={0}, password[MAX_PASSWORD]={0};
+    struct Scrub {char* p;~Scrub(){SecureZeroMemory(p,MAX_PASSWORD);}} scrub={password};
+    ar >> dwAuthKey;
 #ifdef __MSVR
-	u_long uIdofMulti;
-	ar >> uIdofMulti;
-#endif	// __MSVR
-	ar.ReadString( lpszAccount );	// o
+    u_long uIdofMulti=0;ar >> uIdofMulti;
+#endif
+    if(!LegacyLoginIngressV1::ReadField(ar,lpszAccount,LegacyLoginIngressV1::SqlAccountBytes) ||
+       !LegacyLoginIngressV1::ReadField(ar,password,LegacyLoginIngressV1::SqlPasswordBytes))return;
+    DPID client=0;ar >> client;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(dwAuthKey) ||
+       !LegacyLoginIngressV1::ValidKey(client))return;
 
 	CMclAutoLock	Lock( g_AccountMng.m_AddRemoveLock );
 
 	CAccount* pAccount	= g_AccountMng.GetAccount( lpszAccount );
-	if( pAccount && pAccount->m_dwAuthKey == dwAuthKey && pAccount->m_cbRef == 0 )
+	if(pAccount && SessionCleanupV1::Matches(pAccount->m_dwAuthKey,dwAuthKey) && pAccount->m_cbRef==0 && g_AccountMng.GetIdofServer(dpid)>=0)
 	{
 		pAccount->m_cbRef++;
 		Send( (LPVOID)lpBuf, (DWORD)uBufSize, dpid );
@@ -150,7 +161,7 @@ void CDPDBSrvr::OnGetPlayerList( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufS
 	else
 	{
 		WriteLog( "^OnGetPlayerList(), %s", lpszAccount );
-		SendFail( ERROR_FLYFF_ACCOUNT, lpszAccount, dpid );		// ^
+		SendFail( ERROR_FLYFF_ACCOUNT, lpszAccount, dpid,dwAuthKey,client );		// ^
 	}
 }
 
@@ -175,7 +186,7 @@ void CDPDBSrvr::OnJoin( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 	}
 }
 
-void CDPDBSrvr::SendCloseExistingConnection( const char* lpszAccount, LONG lError )
+void CDPDBSrvr::SendCloseExistingConnection( const char* lpszAccount, LONG lError,DWORD authKey )
 {
 	BEFORESEND( ar, PACKETTYPE_CLOSE_EXISTING_CONNECTION );
 	ar.WriteString( lpszAccount );
@@ -183,6 +194,7 @@ void CDPDBSrvr::SendCloseExistingConnection( const char* lpszAccount, LONG lErro
 	ar << lError;
 #endif // defined( __BILLING0712 ) || defined( __S0114_RELOADPRO )
 
+    ar << authKey;
 	SEND( ar, this, DPID_ALLPLAYERS );
 }
 
@@ -267,11 +279,12 @@ void CDPDBSrvr::OnRemoveAllAccounts( CAr & ar, DPID dpid, LPBYTE, u_long )
 }
 
 
-void CDPDBSrvr::SendFail( long lError, const char* lpszAccount, DPID dpid )
+void CDPDBSrvr::SendFail( long lError, const char* lpszAccount, DPID dpid,DWORD authKey,DPID client )
 {
 	BEFORESEND( ar, PACKETTYPE_FAIL );
 	ar << lError;
 	ar.WriteString( lpszAccount );
+    ar << authKey << client;
 	SEND( ar, this, dpid );
 }
 

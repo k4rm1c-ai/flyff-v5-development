@@ -28,6 +28,7 @@ CWndReSkillPoint::CWndReSkillPoint()
 }
 CWndReSkillPoint::~CWndReSkillPoint()
 {
+    SAFE_RELEASE( m_pVBGauge );
 }
 HRESULT CWndReSkillPoint::RestoreDeviceObjects()
 {

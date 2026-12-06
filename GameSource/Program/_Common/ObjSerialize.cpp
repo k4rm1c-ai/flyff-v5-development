@@ -117,6 +117,10 @@ void CItemElem::Serialize( CAr & ar )	// 18
 #endif // __S1201_NEW_SM_CODE
 
 #ifdef __PIERCING_SM_TIME
+        if(m_piercingInfo.nPiercedSize<0 || m_piercingInfo.nPiercedSize>MAX_PIERCING)
+        { ar.OnOverrun(NULL,0);return; }
+        for(int c=0;c<m_piercingInfo.nPiercedSize;++c)
+            if(m_piercingInfo.adwItemId[c]>65535){ar.OnOverrun(NULL,0);return;}
 		ar << (BYTE)m_piercingInfo.nPiercedSize;
 		int i = 0;
 for( i = 0; i < m_piercingInfo.nPiercedSize; i++ )

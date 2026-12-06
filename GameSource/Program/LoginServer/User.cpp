@@ -23,6 +23,9 @@ CUser::CUser(  const char* pKey, DPID dpid, DWORD dwAuthKey )
 	m_tPingRecvd	= m_dwTime	= timeGetTime();
 	m_dwAuthKey	= dwAuthKey;
 	m_bIllegal	= FALSE;
+    m_bPlayerListReady=FALSE;
+    m_ownedRoster=CharacterHandoffV1::Empty();
+    m_preJoinPlayer=0;m_preJoinName[0]=0;m_preJoinAccepted=FALSE;
 #ifdef __CSAUTH2
 	m_nWrite	= m_nRead	= 0;
 #endif	// __CSAUTH2
@@ -128,9 +131,9 @@ BOOL CUserMng::RemoveUser( DPID dpid )
 			if( *pUser->m_pKey != '\0' )
 			{
 #ifdef __J0519
-				g_dpDBClient.SendLeave( pUser->m_pKey, pUser->m_idPlayer, timeGetTime() - pUser->m_dwTime );
+				g_dpDBClient.SendLeave( pUser->m_pKey, pUser->m_idPlayer, timeGetTime() - pUser->m_dwTime,pUser->m_dwAuthKey );
 #else	// __J0519
-				g_dpDBClient.SendLeave( pUser->m_pKey, pUser->m_lpszPlayer, timeGetTime() - pUser->m_dwTime/*playing time*/ );
+				g_dpDBClient.SendLeave( pUser->m_pKey, pUser->m_lpszPlayer, timeGetTime() - pUser->m_dwTime/*playing time*/,pUser->m_dwAuthKey );
 #endif	// __J0519
 			}
 			else
@@ -138,10 +141,10 @@ BOOL CUserMng::RemoveUser( DPID dpid )
 
 #ifdef __J0519
 			if( pUser->m_idPlayer > 0 )
-				g_dpCoreClient.SendLeave( pUser->m_idPlayer );
+				g_dpCoreClient.SendLeave( pUser->m_idPlayer,pUser->m_dwAuthKey );
 #else	// __J0519
 			if( *pUser->m_lpszPlayer != '\0' )
-				g_dpCoreClient.SendLeave( pUser->m_lpszPlayer );
+				g_dpCoreClient.SendLeave( pUser->m_lpszPlayer,pUser->m_dwAuthKey );
 #endif	// __J0519
 		}
 		else

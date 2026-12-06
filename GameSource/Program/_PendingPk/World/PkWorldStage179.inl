@@ -17,24 +17,47 @@ BOOL CDPDatabaseClient::HasPkReservation179(DWORD owner)
     return held;
 }
 
+BOOL CDPDatabaseClient::IsPkItemReserved179(DWORD owner,DWORD slot,DWORD serial)
+{
+    CMclAutoLock lock(m_pkReservationLock);
+    return m_pkReservations.Contains(owner,slot,serial)?TRUE:FALSE;
+}
+
 BOOL CDPDatabaseClient::StagePkDeathDrop179(CUser* owner,const CItemElem* item,DWORD killerId)
 {
-    if(!PKDeathDropLedger156Ready() || !owner || !item || !owner->GetWorld() ||
-       !owner->m_expStateReady || owner->m_expAwaitingReceipt ||
+    if(!g_eLocal.GetState(EVE_PK) || !PKDeathDropLedger156Ready() || !owner || !item || !owner->GetWorld())return FALSE;
+    if(!owner->m_expStateReady || owner->m_expAwaitingReceipt || owner->m_expAwaitingCommit ||
        !owner->m_expSaveNonce || !killerId ||
        owner->m_idMurderer!=killerId ||
        owner->m_expRevision>=0x7ffffffffffffffeULL ||
-       owner->m_nExp1<0 || owner->m_expBaseline>(ULONGLONG)owner->m_nExp1)return FALSE;
+       owner->m_nExp1<0 || owner->m_expBaseline>(ULONGLONG)owner->m_nExp1){
+        WriteLog("PK_RESERVE_V1 owner=%u rejected=save_or_killer_state ready=%u awaiting=%u",
+            owner->m_idPlayer,owner->m_expStateReady?1u:0u,owner->m_expAwaitingReceipt?1u:0u);
+        return FALSE;
+    }
+    if(owner->m_expDeath.owner!=owner->m_idPlayer || !owner->m_expDeath.awaitingLoss ||
+       !ExpBoxDeath170::Finite(owner->m_expDeath.site)){
+        WriteLog("PK_RESERVE_V1 owner=%u rejected=death_record",owner->m_idPlayer);
+        return FALSE;
+    }
     const DWORD slot=item->m_dwObjId,itemId=item->m_dwItemId,serial=item->m_dwSerialNumber;
     if(slot>=owner->m_Inventory.m_dwItemMax ||
-       owner->m_Inventory.GetAtId(slot)!=item)return FALSE;
-    std::vector<BYTE> payload,snapshot;BYTE sockets=0;DWORD cards[8]={0};
+       owner->m_Inventory.GetAtId(slot)!=item){
+        WriteLog("PK_RESERVE_V1 owner=%u rejected=slot",owner->m_idPlayer);
+        return FALSE;
+    }
+    std::vector<BYTE> payload,snapshot;BYTE sockets=0;DWORD cards[SocketPayloadV3::Physical]={0};
     if(!PkWorldProjection179::GroundPayload(item,payload,sockets,cards) ||
-       !PkWorldProjection179::OwnerWithoutItem(owner,slot,itemId,serial,snapshot))return FALSE;
+       !PkWorldProjection179::OwnerWithoutItem(owner,slot,itemId,serial,snapshot)){
+        WriteLog("PK_RESERVE_V1 owner=%u rejected=projection",owner->m_idPlayer);
+        return FALSE;
+    }
     BYTE eventId[16]={0};if(!SaveId178::Generate(eventId))return FALSE;
     PkItemReservation161::Entry entry;
     entry.owner=owner->m_idPlayer;entry.slot=slot;entry.itemId=itemId;entry.serial=serial;
     entry.expectedRevision=owner->m_expRevision;
+    entry.session=owner->m_expSaveNonce;
+    entry.generation=owner->m_expDeath.generation;
     const ExpBoxDeath170::Site& deathSite=owner->m_expDeath.site;
     if(owner->m_expDeath.owner!=entry.owner ||
        !ExpBoxDeath170::Finite(deathSite))return FALSE;
@@ -43,9 +66,10 @@ BOOL CDPDatabaseClient::StagePkDeathDrop179(CUser* owner,const CItemElem* item,D
     memcpy(entry.eventId,eventId,16);
     entry.itemPayload=payload;entry.projectedOwnerSnapshot=snapshot;
     m_pkReservationLock.Enter();
-    const BOOL reserved=!m_pkReservations.HasOwner(entry.owner) &&
-        m_pkReservations.Reserve(entry);
+    const BOOL reserved=m_pkReservations.Reserve(entry);
     m_pkReservationLock.Leave();
+    WriteLog("PK_RESERVE_V1 owner=%u gen=%I64u item=%lu serial=%lu reserved=%u",
+        owner->m_idPlayer,owner->m_expDeath.generation,(unsigned long)itemId,(unsigned long)serial,reserved?1u:0u);
     return reserved;
 }
 
@@ -53,15 +77,17 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
 {
     // Run only after the revival EXP save has committed and retired. Rebuild
     // the projection here; the reservation's death snapshot is never sent.
-    if(!PKDeathDropLedger156Ready() || !owner || !owner->GetWorld() ||
+    if(!g_eLocal.GetState(EVE_PK) || !PKDeathDropLedger156Ready() || !owner || !owner->GetWorld() ||
        !owner->m_expStateReady ||
-       owner->m_expAwaitingReceipt || !owner->m_expSaveNonce ||
+       owner->m_expAwaitingReceipt || owner->m_expAwaitingCommit || !owner->m_expSaveNonce ||
        owner->m_nExp1<0 || owner->m_expBaseline>(ULONGLONG)owner->m_nExp1)return FALSE;
     PkItemReservation161::Entry entry;
     m_pkReservationLock.Enter();
     const BOOL found=m_pkReservations.FindOwnerCopy(owner->m_idPlayer,entry)?TRUE:FALSE;
     m_pkReservationLock.Leave();
-    if(!found || owner->m_expRevision!=entry.expectedRevision)return FALSE;
+    if(!found || owner->m_expRevision!=entry.expectedRevision ||
+        owner->m_expCommittedRevision!=owner->m_expRevision ||
+        owner->m_expSaveNonce!=entry.session)return FALSE;
     CItemElem* live=owner->m_Inventory.GetAtId(entry.slot);
     if(!live || live->m_dwItemId!=entry.itemId ||
        live->m_dwSerialNumber!=entry.serial)return FALSE;
@@ -72,7 +98,7 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
     const BOOL updated=m_pkReservations.ReplaceProjection(entry.eventId,snapshot);
     m_pkReservationLock.Leave();
     if(!updated)return FALSE;
-    BYTE sockets=0;DWORD cards[8]={0};std::vector<BYTE> payload;
+    BYTE sockets=0;DWORD cards[SocketPayloadV3::Physical]={0};std::vector<BYTE> payload;
     if(!PkWorldProjection179::GroundPayload(live,payload,sockets,cards) ||
        payload!=entry.itemPayload)return FALSE;
     const __int64 created=(__int64)time(NULL)*1000;
@@ -85,7 +111,7 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
     drop.expAfter=(ULONGLONG)owner->m_nExp1;
     drop.itemId=entry.itemId;drop.itemSerial=entry.serial;drop.slot=entry.slot;
 #ifdef __SOCKET_V2_LAYOUT
-    drop.payloadVersion=2;
+    drop.payloadVersion=(BYTE)SocketPayloadV3::VersionForCount(sockets);
 #else
     drop.payloadVersion=1;
 #endif
@@ -99,25 +125,40 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
         m_pkReservationLock.Enter();m_pkReservations.ReleaseRejected(entry.eventId);
         m_pkReservationLock.Leave();return FALSE;
     }
-    m_pkReservationLock.Enter();
-    const BOOL dispatched=m_pkReservations.SetLocation(entry.eventId,drop.worldId,
-        drop.layer,drop.x,drop.y,drop.z) &&
-        m_pkReservations.Dispatch(entry.eventId,entry.owner,entry.slot,entry.serial);
-    m_pkReservationLock.Leave();
-    if(!dispatched)return FALSE;
     BEFORESENDDUAL(ar,PACKETTYPE_PK_GROUND_DROP_V1,owner->m_dpidCache,owner->m_dpidUser);
     if(!PkGroundWire160::WriteDrop(ar,drop))return FALSE;
     LPBYTE bytes=ar.GetBuffer(&nBufSize);
     m_pkReservationLock.Enter();
-    const BOOL retained=m_pkReservations.SetPacket(entry.eventId,bytes,nBufSize,
-        GetTickCount()+2000);
+    const BOOL dispatched=m_pkReservations.Dispatch(entry.eventId,entry.owner,entry.slot,entry.serial);
+    const BOOL retained=dispatched && m_pkReservations.SetPacket(entry.eventId,bytes,nBufSize,
+        GetTickCount()+2000,drop.expAfter);
+    if(dispatched && !retained)m_pkReservations.ReleaseRejected(entry.eventId);
     m_pkReservationLock.Leave();
     if(!retained)return FALSE;
-    if(!Send(bytes,nBufSize,DPID_SERVERPLAYER)) {
-        m_pkReservationLock.Enter();m_pkReservations.ReleaseRejected(entry.eventId);
-        m_pkReservationLock.Leave();return FALSE;
-    }
+    WriteLog("PK_DISPATCH_V1 owner=%u revision=%I64u item=%u",entry.owner,entry.expectedRevision,entry.itemId);
+    // Even if the connection reports failure, retain the exact packet and
+    // retry it: never release a possibly admitted transaction.
+    Send(bytes,nBufSize,DPID_SERVERPLAYER);
     return TRUE;
+}
+
+void CDPDatabaseClient::DispatchRemainingPkDrops179(CUser* owner)
+{
+    if(!owner)return;
+    BOOL pending=FALSE;
+    {
+        CMclAutoLock lock(m_pkReservationLock);
+        pending=m_pkReservations.RebasePending(owner->m_idPlayer,owner->m_expRevision);
+    }
+    if(pending)
+    {
+        if(DispatchPkDeathDrop179(owner))return;
+        CMclAutoLock lock(m_pkReservationLock);
+        const size_t cancelled=m_pkReservations.CancelUnsent(owner->m_idPlayer);
+        WriteLog("PK undispatched reservations cancelled owner=%u count=%u",
+            owner->m_idPlayer,(unsigned)cancelled);
+    }
+    if(!HasPkReservation179(owner->m_idPlayer))FlushDeferredPkSave180(owner);
 }
 
 void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpidUser)
@@ -133,11 +174,26 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     const BOOL found=m_pkReservations.FindCopy(eventId,entry)?TRUE:FALSE;
     m_pkReservationLock.Leave();
     if(!found)return;
-    CUser* owner=g_UserMng.GetUser(dpidCache,dpidUser);
+    CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
+    CUser* owner=g_UserMng.FindSaveResultUser(dpidCache,dpidUser,entry.owner,entry.session);
+    if(outcome==3 && !committed && retired) {
+        if(revision!=entry.expectedRevision+1)return;
+        m_pkReservationLock.Enter();
+        m_pkReservations.ReleaseRejected(eventId);
+        m_pkReservations.CancelUnsent(entry.owner);
+        m_pkReservationLock.Leave();
+        WriteLog("PK drop SQL rejection owner=%u revision=%I64u",entry.owner,revision);
+        if(owner && g_UserMng.GetUser(dpidCache,dpidUser)==owner)ForcePkRejoin180(owner);
+        else if(owner) {
+            owner->Lock(theLineFile);owner->m_expStateReady=FALSE;owner->Unlock(theLineFile);
+            WriteLog("PK drop SQL rejection during logout: preserve owner=%u for reconciliation",entry.owner);
+        }
+        return;
+    }
     if(outcome==3 && !committed && !retired) {
         m_pkReservationLock.Enter();m_pkReservations.ReleaseRejected(eventId);
         m_pkReservationLock.Leave();
-        if(owner&&owner->m_idPlayer==entry.owner)FlushDeferredPkSave180(owner);
+        if(owner&&owner->m_idPlayer==entry.owner)DispatchRemainingPkDrops179(owner);
         return;
     }
     if((outcome!=1 && outcome!=2) || !committed || !retired ||
@@ -152,6 +208,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
         // its in-memory reservation and let owner rejoin recover the object.
         m_pkReservationLock.Enter();
         m_pkReservations.MarkApplied(eventId,entry.owner,revision);
+        m_pkReservations.CancelUnsent(entry.owner);
         m_pkReservationLock.Leave();
         CUser* current=g_UserMng.GetUserByPlayerID(entry.owner);
         if(current)ForcePkRejoin180(current);
@@ -160,6 +217,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     const auto reconcile=[&]() {
         m_pkReservationLock.Enter();
         m_pkReservations.MarkApplied(eventId,entry.owner,revision);
+        m_pkReservations.CancelUnsent(entry.owner);
         m_pkReservationLock.Leave();
         ForcePkRejoin180(owner);
     };
@@ -171,7 +229,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     if(!deathWorld || entry.slot>255 || entry.itemPayload.empty()) {reconcile();return;}
     owner->Lock(theLineFile);
     CItemElem* live=owner->m_Inventory.GetAtId(entry.slot);
-    BYTE sockets=0;DWORD cards[8]={0};std::vector<BYTE> payload;
+    BYTE sockets=0;DWORD cards[SocketPayloadV3::Physical]={0};std::vector<BYTE> payload;
     const BOOL stillExact=live && live->m_dwItemId==entry.itemId &&
         live->m_dwSerialNumber==entry.serial &&
         PkWorldProjection179::GroundPayload(live,payload,sockets,cards) &&
@@ -183,7 +241,8 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
         reconcile();return;
     }
     m_pkGroundLock.Enter();
-    const BOOL reserved=m_pkGround.ReservePublication(eventId,entry.owner)?TRUE:FALSE;
+    const bool ownerOnly=live->GetProp() && live->GetProp()->dwItemKind3==IK3_QUEST;
+    const BOOL reserved=m_pkGround.ReservePublication(eventId,entry.owner,ownerOnly)?TRUE:FALSE;
     m_pkGroundLock.Leave();
     if(!reserved) {owner->Unlock(theLineFile);reconcile();return;}
     CItem* ground=new CItem;
@@ -194,7 +253,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
         m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(eventId);m_pkGroundLock.Leave();
         delete ground;owner->Unlock(theLineFile);reconcile();return;
     }
-    ground->m_idHolder=entry.owner;
+    ground->m_idHolder=ownerOnly?entry.owner:0;
     const DWORD visual=PkGroundVisualItem181(entry.itemId);
     if(!ground->SetIndex(D3DDEVICE,visual) || !ground->m_pModel)
         ground->SetIndex(D3DDEVICE,II_ARM_M_VAG_SUIT01);
@@ -217,25 +276,32 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     // UpdateItem removes equipped items through DoEquip and emits the normal
     // inventory snapshot to the owner. SQL already owns this exact removal.
     owner->UpdateItem(ITYPE_ITEM,(BYTE)entry.slot,UI_NUM,0);
+    if(ExpBoxJoin173::Valid(owner->m_expActiveBox,owner->m_idPlayer,owner->m_expRevision))
+        owner->m_expActiveBox.stateRevision=revision;
     owner->m_expRevision=revision;
-    owner->m_expBaseline=(ULONGLONG)owner->m_nExp1;
+    owner->m_expCommittedRevision=revision;
+    // Use the dispatched snapshot, not EXP earned/lost during the round trip.
+    owner->m_expBaseline=entry.dispatchedExpAfter;
     owner->Unlock(theLineFile);
     m_pkReservationLock.Enter();
     m_pkReservations.MarkApplied(eventId,entry.owner,revision);
     m_pkReservationLock.Leave();
-    FlushDeferredPkSave180(owner);
+    WriteLog("PK_DROP_COMMITTED_V1 owner=%u revision=%I64u item=%u",entry.owner,revision,entry.itemId);
+    DispatchRemainingPkDrops179(owner);
     // AddObj assigns GetId on its world tick. The pickup bridge binds that
     // delayed ID before it can begin any durable claim.
 }
 
 BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
 {
-    if(!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGround()||
+    if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGround()||
        !owner->GetWorld()||owner->GetWorld()!=ground->GetWorld()||
-       ground->m_idHolder!=owner->m_idPlayer||!ground->GetId()||
-       !ground->m_pItemBase||!owner->m_expStateReady||
-       owner->m_expAwaitingReceipt||!owner->m_expSaveNonce||
-       owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1)return FALSE;
+       (ground->m_idHolder && ground->m_idHolder!=owner->m_idPlayer)||!ground->GetId()||
+       !ground->m_pItemBase||!owner->m_expStateReady||owner->m_expPendingClaim.active||
+        HasPkReservation179(owner->m_idPlayer)||HasPkClaim180(owner->m_idPlayer)||
+       owner->m_expAwaitingReceipt||owner->m_expAwaitingCommit||!owner->m_expSaveNonce||
+        owner->m_expCommittedRevision!=owner->m_expRevision ||
+        owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1)return FALSE;
     CItemElem* source=(CItemElem*)ground->m_pItemBase;
     if(source->m_dwItemType!=ITYPE_ITEM||source->m_bEquip)return FALSE;
     CAr itemOut;source->Serialize(itemOut);
@@ -261,7 +327,7 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
     m_pkGroundLock.Enter();
     const BOOL bound=m_pkGround.BindPublishedObject(claim.eventId,ground->GetId());
     const BOOL begun=bound&&m_pkGround.BeginClaim(claim.eventId,ground->GetId(),
-        owner->m_idPlayer,claimId);
+        owner->m_idPlayer,claimId,owner->m_expSaveNonce);
     const BOOL admitted=begun&&m_pkGround.SetClaimItem(claim.eventId,claimId,
         &item[0],item.size(),slot,index);
     if(begun&&!admitted)m_pkGround.RejectClaim(claim.eventId,claimId);
@@ -301,7 +367,6 @@ void CDPDatabaseClient::FlushDeferredPkSave180(CUser* owner)
     if(owner->m_expDirty&&owner->m_expStateReady&&!owner->m_expStaleDiscard) {
         dirty=TRUE;world=owner->m_expDirtyWorld;
         pos=owner->m_expDirtyPos;logout=owner->m_expDirtyLogout;
-        owner->m_expDirty=FALSE;
     }
     owner->Unlock(theLineFile);
     if(dirty)SavePlayer(owner,world,pos,logout);
@@ -315,9 +380,10 @@ void CDPDatabaseClient::ForcePkRejoin180(CUser* owner)
     owner->m_expStaleDiscard=TRUE; // never save a divergent live projection.
     const DPID cache=owner->m_dpidCache,user=owner->m_dpidUser;
     const DWORD auth=owner->m_dwAuthKey;
+    const __int64 generation=owner->m_commandSession;const DWORD attachment=owner->m_commandRevision;
     owner->Unlock(theLineFile);
 #ifdef __BUGFIX_ROLLBACK1207
-    g_DPSrvr.QueryDestroyPlayer(cache,user,auth);
+    g_DPSrvr.QueryDestroyPlayer(cache,user,auth,generation,attachment);
 #endif
 }
 
@@ -335,15 +401,25 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
     m_pkGroundLock.Leave();
     if(!found||entry.phase!=PkGroundRegistry178::CLAIMING||
        memcmp(entry.claimId,claimId,16))return;
-    CUser* owner=g_UserMng.GetUser(dpidCache,dpidUser);
+    CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
+    CUser* owner=g_UserMng.FindSaveResultUser(dpidCache,dpidUser,entry.claimantId,entry.claimSession);
+    if(outcome==3&&!committed&&retired) {
+        m_pkGroundLock.Enter();m_pkGround.RejectClaim(eventId,claimId);m_pkGroundLock.Leave();
+        WriteLog("PK claim SQL rejection owner=%u revision=%I64u",entry.claimantId,revision);
+        if(owner && g_UserMng.GetUser(dpidCache,dpidUser)==owner)ForcePkRejoin180(owner);
+        else if(owner) {
+            owner->Lock(theLineFile);owner->m_expStateReady=FALSE;owner->Unlock(theLineFile);
+            WriteLog("PK claim SQL rejection during logout: preserve owner=%u for reconciliation",entry.claimantId);
+        }
+        return;
+    }
     if(outcome==3&&!committed&&!retired) {
         m_pkGroundLock.Enter();m_pkGround.RejectClaim(eventId,claimId);m_pkGroundLock.Leave();
-        if(owner&&owner->m_idPlayer==entry.ownerId)FlushDeferredPkSave180(owner);
+        if(owner&&owner->m_idPlayer==entry.claimantId)FlushDeferredPkSave180(owner);
         return;
     }
     if((outcome!=1&&outcome!=2)||!committed||!retired)return;
-    if(!owner||owner->m_idPlayer!=entry.ownerId||
-       owner->m_idPlayer!=entry.claimantId) {
+    if(!owner||owner->m_idPlayer!=entry.claimantId) {
         CItem* stale=prj.GetItem(entry.objectId);
         if(stale&&stale->IsPkLedgerGround()&&
            !memcmp(stale->m_pkGroundEventId,eventId,16)&&stale->GetWorld())
@@ -373,7 +449,7 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
     CItem* ground=prj.GetItem(entry.objectId);
     if(!ground||!ground->IsPkLedgerGround()||
        memcmp(ground->m_pkGroundEventId,eventId,16)||
-       ground->m_idHolder!=owner->m_idPlayer||
+       (ground->m_idHolder && ground->m_idHolder!=owner->m_idPlayer)||
        !ground->GetWorld()||ground->GetWorld()!=owner->GetWorld()||
        entry.itemPayload.empty()||entry.claimSlot>255||entry.claimIndex>=owner->m_Inventory.m_dwIndexNum)
         {reconcileClaim();return;}
@@ -399,7 +475,10 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
         reconcileClaim();
         return;
     }
+    if(ExpBoxJoin173::Valid(owner->m_expActiveBox,owner->m_idPlayer,owner->m_expRevision))
+        owner->m_expActiveBox.stateRevision=revision;
     owner->m_expRevision=revision;
+    owner->m_expCommittedRevision=revision;
     owner->m_expBaseline=(ULONGLONG)owner->m_nExp1;
     owner->Unlock(theLineFile);
     ground->GetWorld()->DeleteObj(ground);
@@ -409,7 +488,7 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
 
 void CDPDatabaseClient::RequestPkGroundRecovery180(CUser* owner,const BYTE* cursor)
 {
-    if(!PKDeathDropLedger156Ready()||!owner||!owner->GetWorld()||
+    if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!owner->GetWorld()||
        !owner->m_expStateReady)return;
     BEFORESENDDUAL(ar,PACKETTYPE_PK_GROUND_RECOVER_V1,
                    owner->m_dpidCache,owner->m_dpidUser);
@@ -424,7 +503,7 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
 {
     DWORD ownerId=0;ar>>ownerId;
     CUser* owner=g_UserMng.GetUser(dpidCache,dpidUser);
-    if(!PKDeathDropLedger156Ready()||!owner||
+    if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||
        owner->m_idPlayer!=ownerId||!owner->GetWorld())return;
     std::vector<PkGroundRecovery164::Row> rows;
     const __int64 now=(__int64)time(NULL)*1000;
@@ -437,7 +516,8 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
         m_pkGroundLock.Enter();
         PkGroundRegistry178::Entry existing;
         const BOOL reserved=!m_pkGround.Find(row.eventId,existing)&&
-            m_pkGround.ReservePublication(row.eventId,row.ownerId);
+            m_pkGround.ReservePublication(row.eventId,row.ownerId,
+                !prj.GetItemProp(row.itemId) || prj.GetItemProp(row.itemId)->dwItemKind3==IK3_QUEST);
         m_pkGroundLock.Leave();
         if(!reserved)continue;
         CAr itemAr(const_cast<BYTE*>(&row.item[0]),(u_int)row.item.size());
@@ -456,7 +536,7 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
             delete ground;m_pkGroundLock.Enter();
             m_pkGround.CancelUnpublished(row.eventId);m_pkGroundLock.Leave();continue;
         }
-        ground->m_idHolder=row.ownerId;
+        ground->m_idHolder=item.GetProp()->dwItemKind3==IK3_QUEST?row.ownerId:0;
         const DWORD visual=PkGroundVisualItem181(row.itemId);
         if(!ground->SetIndex(D3DDEVICE,visual) || !ground->m_pModel)
             ground->SetIndex(D3DDEVICE,II_ARM_M_VAG_SUIT01);

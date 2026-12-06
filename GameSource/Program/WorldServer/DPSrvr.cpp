@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "WorldAttachmentV1.h"
+#include "LegacyLoginIngressV1.h"
 #ifdef __VOICE_CONTROL_V1
 #include "..\VoiceRelay\VoiceBindToken.h"
 #include "..\VoiceRelay\VoiceWorldControlWorker.h"
@@ -21,18 +23,33 @@ void StopVoiceWorldControl() { g_voiceWorldControlWorker.Stop(); }
 #include "SocketPolicy172.h"
 #include "SocketInsertion174.h"
 #endif
+#include "PiercingResultCountV1.h"
 #include "JobScrollEligibility148.h"
 #include "JobScrollRefund148.h"
 #include "defineText.h"
 #include "defineItem.h"
+#include "UpgradeInventoryV1.h"
+#include "GuildRenameTransactionV1.h"
+#include "ElementChangeV1.h"
+#include "defineWorld.h"
+#include <bcrypt.h>
+#pragma comment(lib,"bcrypt.lib")
+#ifdef __GUILDQUEST0826
+#include "guildquest.h"
+#endif
+#include "UpgradeAttemptV1.h"
+#include "UpgradeRollV1.h"
 #include "defineSkill.h"
 #include "dpcoreclient.h"
 #include "dpdatabaseclient.h"
 #include "dpsrvr.h"
+#include "SkillRedistributionNativeV1.h"
 #include "definesound.h"
 #include "defineObj.h"
 #include "user.h"
 #include "RequestValidation.h"
+#include "AntiCheat.h"
+#include "SocketRemovalV1.h"
 #include "worldmng.h"
 #include "misc.h"
 #include "lang.h"
@@ -171,16 +188,20 @@ CDPSrvr::CDPSrvr()
 	ON_MSG( PACKETTYPE_PLAYERMOVED2, &CDPSrvr::OnPlayerMoved2 );
 	ON_MSG( PACKETTYPE_PLAYERBEHAVIOR2, &CDPSrvr::OnPlayerBehavior2 );
 	ON_MSG( PACKETTYPE_PLAYERANGLE, &CDPSrvr::OnPlayerAngle );
+	ON_MSG( PACKETTYPE_ANTICHEAT_REPORT, &CDPSrvr::OnAntiCheatReport );
 #ifdef __J0703
 	ON_MSG( PACKETTYPE_PLAYERCORR, &CDPSrvr::OnPlayerCorr );
 	ON_MSG( PACKETTYPE_PLAYERCORR2, &CDPSrvr::OnPlayerCorr2 );
 #endif	// __J0703
 	ON_MSG( PACKETTYPE_PLAYERSETDESTOBJ, &CDPSrvr::OnPlayerSetDestObj );
+    ON_MSG(PACKETTYPE_EXP_BOX_COLLECTION_CANCEL_V1,&CDPSrvr::OnExpBoxCollectionCancel);
 	ON_MSG( PACKETTYPE_TRADE, &CDPSrvr::OnTrade );
 	ON_MSG( PACKETTYPE_CONFIRMTRADE, &CDPSrvr::OnConfirmTrade );
 	ON_MSG( PACKETTYPE_CONFIRMTRADECANCEL, &CDPSrvr::OnConfirmTradeCancel )
 	ON_MSG( PACKETTYPE_TRADECANCEL, &CDPSrvr::OnTradeCancel );
 	ON_MSG( PACKETTYPE_DOUSEITEM, &CDPSrvr::OnDoUseItem );
+    ON_MSG(PACKETTYPE_ELEMENT_CHANGE_V1,&CDPSrvr::OnElementChangeV1);
+    ON_MSG(PACKETTYPE_PARTY_SUMMON_REPLY_V1,&CDPSrvr::OnPartySummonReplyV1);
 	ON_MSG( PACKETTYPE_TRADECONFIRM, &CDPSrvr::OnTradelastConfrim );
 	ON_MSG( PACKETTYPE_MOVERFOCOUS, &CDPSrvr::OnMoverFocus );
 
@@ -284,6 +305,7 @@ CDPSrvr::CDPSrvr()
 	ON_MSG( PACKETTYPE_ENCHANT, &CDPSrvr::OnEnchant );
 	ON_MSG( PACKETTYPE_PIERCING_SIZE, &CDPSrvr::OnPiercingSize );
 	ON_MSG( PACKETTYPE_PIERCING, &CDPSrvr::OnPiercing );
+    ON_MSG(PACKETTYPE_PIERCINGREMOVE_V1,&CDPSrvr::OnPiercingRemoveV1);
 #ifdef __S1201_NEW_SM_CODE
 	ON_MSG( PACKETTYPE_COMMERCIALELEM, &CDPSrvr::OnCommercialElem );
 #endif // __S1201_NEW_SM_CODE
@@ -416,6 +438,7 @@ void CDPSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID i
         CUser* stale=g_UserMng.GetUser(idFrom,*(UNALIGNED LPDPID)lpMsg);
         if(stale && stale->m_expStaleDiscard) pfn=NULL;
     }
+    if( pfn && !AntiCheat_CheckPacket( g_UserMng.GetUser( idFrom, *(UNALIGNED LPDPID)lpMsg ), dw ) ) pfn = NULL;
 
 	if( pfn ) {
 		if( dw != PACKETTYPE_PING && dw != PACKETTYPE_PLAYERMOVED && dw != PACKETTYPE_PLAYERMOVED2 )
@@ -454,8 +477,8 @@ void CDPSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID i
 
 void CDPSrvr::OnAddConnection( DPID dpid )
 {
+    if(!g_UserMng.AddCache(dpid)){DestroyPlayer(dpid);return;}
 	Add( dpid );
-	g_UserMng.AddCache( dpid );
 }
 
 void CDPSrvr::OnRemoveConnection( DPID dpid )
@@ -518,68 +541,110 @@ void CDPSrvr::SendReplace( CMover* pMover, DWORD dwWorldID, D3DXVECTOR3 & vPos, 
 	}
 }
 
+#include "WorldReconnectCleanupV1.h"
+
 void CDPSrvr::OnAddUser( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
 {
-static	\
-TCHAR lpszAccount[MAX_ACCOUNT], lpszpw[MAX_PLAYER];
-
-    DWORD dwAuthKey,commandRevision; u_long idPlayer; BYTE nSlot;
-    __int64 commandSession; char address[16];
+    char lpszAccount[MAX_ACCOUNT]={0},lpszpw[MAX_PASSWORD]={0},address[16]={0};
+    struct Scrub {char* p;~Scrub(){SecureZeroMemory(p,MAX_PASSWORD);}} scrub={lpszpw};
+    DWORD dwAuthKey=0,commandRevision=0;u_long idPlayer=0;BYTE nSlot=0;
+    __int64 commandSession=0;
     ar >> dwAuthKey >> idPlayer >> nSlot;
-    ar.ReadString(lpszAccount,sizeof(lpszAccount));
-    ar.ReadString(lpszpw,sizeof(lpszpw));
-    ar.ReadString(address,sizeof(address));
+    if(!LegacyLoginIngressV1::ReadField(ar,lpszAccount,32) ||
+       !LegacyLoginIngressV1::ReadField(ar,lpszpw,32) ||
+       !LegacyLoginIngressV1::ReadField(ar,address,15))return;
     ar >> commandSession >> commandRevision;
-    if (ar.IsOverrun() || ar.GetRemaining()!=0 || commandSession<=0 || !commandRevision) return;
-	CUser* pUser;
-	if( ( pUser = g_UserMng.AddUser( dpidCache, dpidUser ) ) )
-	{
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idPlayer||idPlayer==NULL_ID||nSlot>=3||
+       !WorldAttachmentV1::Valid({dwAuthKey,commandSession,commandRevision}))return;
+    prj.m_AddRemoveLock.Enter(theLineFile);
+    g_UserMng.m_AddRemoveLock.Enter(theLineFile);
+    CUser* existing=g_UserMng.GetUser(dpidCache,dpidUser);
+    CUser* owner=g_UserMng.GetUserByPlayerID(idPlayer);
+    const bool pending=g_UserMng.m_expPendingDeletes.count(idPlayer)!=0;
+    const WorldAttachmentV1::Identity incoming={dwAuthKey,commandSession,commandRevision};
+    if(existing || owner || pending)
+    {
+        CUser* resident=owner?owner:existing;
+        const bool exactRetry=existing && existing->m_expJoinOwner==idPlayer &&
+            WorldAttachmentV1::Matches({existing->m_dwAuthKey,existing->m_commandSession,
+                existing->m_commandRevision},incoming,true);
+        if(exactRetry)
+            WriteLog("WORLD_DUPLICATE_JOIN_ROUTE_IGNORED");
+        else
+        {
 #ifdef __BUGFIX_ROLLBACK1207
-		prj.m_AddRemoveLock.Enter( theLineFile );
-		CUser* ptr	= (CUser*)prj.GetUserByID( idPlayer );
-		if( ptr )
-		{
-			WriteLog( "PACKETTYPE_JOIN//an ocular spectrum %d", idPlayer );
-			QueryDestroyPlayer( ptr->m_dpidCache, ptr->m_dpidUser, ptr->m_dwAuthKey );
-			QueryDestroyPlayer( dpidCache, dpidUser, dwAuthKey );
-			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
-			return;
-		}
-		prj.m_AddRemoveLock.Leave( theLineFile );
-#endif	// __BUGFIX_ROLLBACK1207
-		pUser->m_dwAuthKey	= dwAuthKey;
-        lstrcpy(pUser->m_playAccount.lpAddr,address);
-        pUser->m_commandSession=commandSession;
-        pUser->m_commandRevision=commandRevision;
-		// send
-		BEFORESENDDUAL( ar1, PACKETTYPE_JOIN, dpidCache, dpidUser );
-		ar1 << dwAuthKey;
-		ar1.WriteString( lpszAccount );
-		ar1.WriteString( lpszpw );
-		ar1 << nSlot << idPlayer;
-		SEND( ar1, &g_dpDBClient, DPID_SERVERPLAYER );
-	}
-	else
-	{
-		WriteLog( "//>>OnAddUser()" );
-	}
+            // V15 requests destruction of the old attachment too. Unlike
+            // legacy V15, never destroy a newer or already-saving resident.
+            if(resident && !resident->IsDelete())
+            {
+                const WorldAttachmentV1::Identity old={resident->m_dwAuthKey,
+                    resident->m_commandSession,resident->m_commandRevision};
+                const bool mapped=resident->m_dpidCache!=DPID_UNKNOWN &&
+                    resident->m_dpidUser!=DPID_UNKNOWN &&
+                    g_UserMng.GetUser(resident->m_dpidCache,resident->m_dpidUser)==resident;
+                const bool departing=pending || resident->m_expLogoutPending ||
+                    resident->m_dwDestroyTime!=0;
+                if(WorldReconnectCleanupV1::RetireOlder(old,incoming,
+                    resident->m_idPlayer==idPlayer && resident->m_expJoinOwner==idPlayer,
+                    _stricmp(resident->m_playAccount.lpszAccount,lpszAccount)==0,
+                    mapped,departing))
+                {
+                    WriteLog("WORLD_RECONNECT_OLD_ATTACHMENT_CLEANUP owner=%u",idPlayer);
+                    QueryDestroyPlayer(resident->m_dpidCache,resident->m_dpidUser,
+                        old.auth,old.generation,old.attachment);
+                }
+            }
+            QueryDestroyPlayer(dpidCache,dpidUser,dwAuthKey,commandSession,commandRevision);
+#endif
+            WriteLog("WORLD_DUPLICATE_OWNER_JOIN_REJECTED owner=%u pending=%u",idPlayer,pending?1u:0u);
+        }
+    }
+    else if(CUser* user=g_UserMng.AddUser(dpidCache,dpidUser))
+    {
+        user->m_dwAuthKey=dwAuthKey;
+        lstrcpy(user->m_playAccount.lpAddr,address);
+        user->m_commandSession=commandSession;
+        user->m_commandRevision=commandRevision;
+        BEFORESENDDUAL(out,PACKETTYPE_JOIN,dpidCache,dpidUser);
+        out << dwAuthKey;
+        user->m_expJoinOwner=idPlayer;
+        if(user->m_expSaveNonce)
+        {
+            out.WriteString(lpszAccount);out.WriteString(lpszpw);out << nSlot << idPlayer;
+            out.Write(&user->m_expSaveNonce,sizeof(user->m_expSaveNonce));
+            SEND(out,&g_dpDBClient,DPID_SERVERPLAYER);
+        }
+        else
+        {
+#ifdef __BUGFIX_ROLLBACK1207
+            QueryDestroyPlayer(dpidCache,dpidUser,dwAuthKey,commandSession,commandRevision);
+#endif
+            g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
+        }
+    }
+    g_UserMng.m_AddRemoveLock.Leave(theLineFile);
+    prj.m_AddRemoveLock.Leave(theLineFile);
 }
-
 
 void CDPSrvr::OnRemoveUser( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
 {
+    WorldAttachmentV1::Identity incoming={};
+    if(!WorldAttachmentV1::Read(ar,incoming))return;
+    prj.m_AddRemoveLock.Enter(theLineFile);
+    g_UserMng.m_AddRemoveLock.Enter(theLineFile);
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( pUser ) 
+	if(pUser && WorldAttachmentV1::Matches({pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision},incoming,true)) 
 	{
+		AntiCheat_OnLeave( pUser );
 		pUser->OnTradeRemoveUser();
-		prj.m_AddRemoveLock.Enter( theLineFile );	
 		g_UserMng.RemoveUser( dpidCache, dpidUser, TRUE );	//	CUserMng::DestroyPlayer() -> SAFE_DELETE( pUser )
-		prj.m_AddRemoveLock.Leave( theLineFile );
 	}
 	else 
 	{
-		WriteError( "PACKETTYPE_LEAVE//PLAYER NOT FOUND" );
+		WriteLog("WORLD_STALE_CACHE_LEAVE_IGNORED");
 	}
+    g_UserMng.m_AddRemoveLock.Leave(theLineFile);
+    prj.m_AddRemoveLock.Leave(theLineFile);
 }
 
 void CDPSrvr::OnControl( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
@@ -647,6 +712,10 @@ void CDPSrvr::OnVoiceOptIn(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
         user->m_voiceOptIn=false;
         g_voiceBindRegistry.RevokeIfMatches(key);
         g_voiceWorldControlWorker.Revoke(key);
+        return;
+    }
+    if(g_uKey!=301){
+        user->AddText("Voice chat is currently available on Iblis only.");
         return;
     }
     VoiceBindToken token{};
@@ -785,20 +854,29 @@ void CDPSrvr::OnDoEquip( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 
 void CDPSrvr::OnMoveItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize)
 {
-	BYTE nItemType, nSrcIndex, nDestIndex;
+    BYTE nItemType=0,nSrcIndex=0,nDestIndex=0;
+    ar>>nItemType>>nSrcIndex>>nDestIndex;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || nItemType!=ITYPE_ITEM ||
+       nSrcIndex==nDestIndex)return;
 
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
-	{
-		ar >> nItemType >> nSrcIndex >> nDestIndex;
-
-		if( nDestIndex >= MAX_INVENTORY )
-			return;
-
-		pUser->SwapItem( nItemType, nSrcIndex, nDestIndex );
-//		DeliverBuffer( (CCtrl*)pUser, lpBuf, uBufSize );
-		pUser->AddMoveItem( nItemType, nSrcIndex, nDestIndex );
-	}
+    CMclAutoLock projectLock(prj.m_AddRemoveLock);
+    CUser* pUser=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(pUser))return;
+    CMclAutoLock userLock(pUser->m_AccessLock);
+    CItemContainer<CItemElem>& bag=pUser->m_Inventory;
+    if(!bag.m_apItem || !bag.m_apIndex || nSrcIndex>=bag.GetSize() ||
+       nDestIndex>=bag.GetSize() || nSrcIndex>=MAX_INVENTORY || nDestIndex>=MAX_INVENTORY)return;
+    const DWORD src=bag.m_apIndex[nSrcIndex],dst=bag.m_apIndex[nDestIndex];
+    if(src>=(DWORD)bag.GetMax() || dst>=(DWORD)bag.GetMax() || src==dst)return;
+    if(bag.m_apItem[src].m_dwObjId!=src || bag.m_apItem[dst].m_dwObjId!=dst ||
+       bag.m_apItem[src].m_dwObjIndex!=nSrcIndex || bag.m_apItem[dst].m_dwObjIndex!=nDestIndex)return;
+    CItemElem* source=bag.GetAt(nSrcIndex);
+    CItemElem* destination=bag.GetAt(nDestIndex);
+    // Donor reservation checks with the native V5 slot mapping and wire format.
+    if(!UpgradeInventoryV1::Usable(bag,source) ||
+       (destination && !UpgradeInventoryV1::Usable(bag,destination)))return;
+    bag.Swap(nSrcIndex,nDestIndex);
+    pUser->AddMoveItem(nItemType,nSrcIndex,nDestIndex);
 }
 
 void CDPSrvr::OnDropItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
@@ -986,14 +1064,16 @@ void CDPSrvr::OnTradePut( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 		if( pUser->m_bTradeOk == FALSE && pTrader->m_bTradeOk == FALSE )
 		{
 			ar >> i >> nItemType >> nId >> nItemNum;
-            if (ar.IsOverrun() || nItemNum < 1) return;
+            if (ar.IsOverrun() || ar.GetRemaining()!=0 || nItemNum < 1) return;
 			if( i >= MAX_TRADE )	// .masq//: SEC-05
 				return;
 			CItemBase* pItemBase	= pUser->GetItemId( nItemType, nId );
-			if( pItemBase == NULL || pItemBase->m_nTrade > 0 || pUser->m_apTrade[i] != NULL ) {
+			if( pItemBase == NULL || !pItemBase->GetProp() || pItemBase->m_nTrade != 0 || pItemBase->m_nVend != 0 || pUser->m_apTrade[i] != NULL ) {
 				//
 				return;
 			}
+			if( nItemType!=pItemBase->m_dwItemType )return;
+            if( ITYPE_ITEM == pItemBase->m_dwItemType && !UpgradeInventoryV1::Usable(pUser->m_Inventory,(CItemElem*)pItemBase) )return;
 			if( ITYPE_ITEM == pItemBase->m_dwItemType &&
 				pUser->m_Inventory.IsEquip( pItemBase->m_dwObjId ) ) {
 				//
@@ -1032,6 +1112,7 @@ void CDPSrvr::OnTradePut( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 				nItemNum = ( (CItemElem*)pItemBase )->m_nItemNum;
 			}
 			
+			if(nItemNum<=0)return;
 			pUser->m_apTrade[i]		= pItemBase;
 			pItemBase->m_nTrade		= nItemNum;
 			
@@ -1060,7 +1141,7 @@ void CDPSrvr::OnTradePull( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
 		ar >> i;
-            if (ar.IsOverrun()) return;
+            if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
 		if( i >= MAX_TRADE )	// .masq//: SEC-05
 			return;
 
@@ -1086,7 +1167,7 @@ void CDPSrvr::OnTradePutGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 {
 	DWORD dwGold;
 	ar >> dwGold;
-            if (ar.IsOverrun()) return;
+            if (ar.IsOverrun() || ar.GetRemaining()!=0 || dwGold>(DWORD)INT_MAX) return;
 	
 	int nGold = dwGold;
 	if( nGold <= 0 )
@@ -1114,6 +1195,7 @@ void CDPSrvr::OnTradePutGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 
 void CDPSrvr::OnTradeClearGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader	= ( pUser ? pUser->m_pTrader : NULL );
 	CWorld* pWorld;
@@ -1141,7 +1223,7 @@ void CDPSrvr::OnTradeCancel( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	{
 		int nMode;
 		ar >> nMode;
-            if (ar.IsOverrun()) return;
+            if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
 		
 		int i = 0;
 for( i = 0; i < MAX_TRADE; i++ )
@@ -1170,6 +1252,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 
 void CDPSrvr::OnTradelastConfrim( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader		= ( pUser ? pUser->m_pTrader : NULL );	
 	CWorld* pWorld;
@@ -1181,27 +1264,11 @@ void CDPSrvr::OnTradelastConfrim( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
-		BOOL bGoldOK = FALSE;
+		int userAfter=0,traderAfter=0;
+        const BOOL bGoldOK=FlyffRequestValidation::TradeGoldResult(pUser->GetGold(),pUser->m_dwTradeGold,pTrader->m_dwTradeGold,userAfter) &&
+            FlyffRequestValidation::TradeGoldResult(pTrader->GetGold(),pTrader->m_dwTradeGold,pUser->m_dwTradeGold,traderAfter);
 
-		int nTraderGold = pTrader->m_dwTradeGold;
-		int nUserGold   = pUser->m_dwTradeGold;
-
-		if( nUserGold >= 0 && nTraderGold >= 0 )
-		{
-			if( pUser->GetGold() >= nUserGold && pTrader->GetGold() >= nTraderGold )
-			{
-				if( pUser->GetGold() + nTraderGold >= pUser->GetGold() )
-				{
-					if( pTrader->GetGold() + nUserGold >= pTrader->GetGold() )
-					{
-						bGoldOK = TRUE;
-					}
-				}
-			}
-		}
-
-		
-		if( pTrader->m_bTradeOkConfirm == TRUE )	// consent	// �ٸ� ����ڰ� ���� ok�� ������ ��ȯ�� �����Ǵ� ���
+        if( pTrader->m_bTradeOkConfirm == TRUE )	// consent	// �ٸ� ����ڰ� ���� ok�� ������ ��ȯ�� �����Ǵ� ���
 		{
 			// pPlayer�� ���� ok�� ���� ������̰� pTrdaer�� ���� ok�� ���� ������̴�.	
 
@@ -1268,7 +1335,8 @@ for( i = 0; i < MAX_TRADE; i++ )
 			else if( ( pUser->m_Inventory.GetSize() - pUser->m_Inventory.GetCount() ) < nTraders )
 				fSuccess	= FALSE;
 #else	// __OPTIMIZEMOVERITEM1203
-			if( ( pTrader->m_Inventory.GetSize() - pTrader->m_Inventory.GetCount() < anPlayer[ITYPE_ITEM] ) ||
+            if(!bGoldOK) fSuccess=FALSE;
+			else if( ( pTrader->m_Inventory.GetSize() - pTrader->m_Inventory.GetCount() < anPlayer[ITYPE_ITEM] ) ||
 				( pTrader->m_Card.GetSize() - pTrader->m_Card.GetCount() < anPlayer[ITYPE_CARD] ) ||
 				( pTrader->m_Cube.GetSize() - pTrader->m_Cube.GetCount() < anPlayer[ITYPE_CUBE] ) )
 			{
@@ -1310,10 +1378,8 @@ for( i = 0; i < MAX_TRADE; i++ )
 				ar << pUser->GetWorld()->GetID();
 
 				// ���� Ʈ���̵�
-				pUser->AddGold( pTrader->m_dwTradeGold, FALSE );
-				pUser->AddGold( -pUser->m_dwTradeGold, FALSE );
-				pTrader->AddGold( pUser->m_dwTradeGold, FALSE );
-				pTrader->AddGold( -pTrader->m_dwTradeGold, FALSE ) ;
+				pUser->SetGold(userAfter);
+                pTrader->SetGold(traderAfter);
 
 				ar << pTrader->m_dwTradeGold << pUser->m_dwTradeGold;
 				ar << pTrader->GetGold() << pUser->GetGold();
@@ -1630,7 +1696,7 @@ void CDPSrvr::OnReplace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long
     if (dpidUser!=DPID_UNKNOWN)
     {
         ar >> commandAuth >> commandSession >> commandRevision;
-        if (ar.IsOverrun() || commandSession<=0 || !commandRevision) return;
+        if (ar.IsOverrun() || !WorldAttachmentV1::Valid({commandAuth,commandSession,commandRevision})) return;
     }
 	D3DXVECTOR3 vPos;
 	DWORD dwWorldID, dwIndex;
@@ -1691,7 +1757,7 @@ void CDPSrvr::OnReplace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long
 			if(ar.IsOverrun() || !g_UserMng.AddPlayer(pUser,dwWorldID))
 			{
 #ifdef __BUGFIX_ROLLBACK1207
-				QueryDestroyPlayer(dpidCache,dpidUser,commandAuth);
+				QueryDestroyPlayer(dpidCache,dpidUser,commandAuth,commandSession,commandRevision);
 #endif
 				g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
 			}
@@ -1720,12 +1786,17 @@ void CDPSrvr::OnReplace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long
 }
 static BOOL UpgradeNpcEligible(CUser* user,OBJID npcId,BYTE mode)
 {
-    if(!user || !user->GetWorld() || (mode!=1 && mode!=2 && mode!=3)) return FALSE;
+    if(!user || !user->GetWorld() || (mode!=1 && mode!=2 && mode!=3 && mode!=SocketRemovalV1::NpcMode)) return FALSE;
     CMclAutoLock objectLock(prj.m_AddRemoveLock);
     CMover* npc=prj.GetMover(npcId);
     if(!IsValidObj(npc) || !npc->IsNPC() || npc->GetWorld()!=user->GetWorld()) return FALSE;
     LPCHARACTER character=npc->GetCharacter();
-    if(!character || !character->m_abMoverMenu[mode==1 ? MMI_UPGRADE : mode==2 ? MMI_PIERCING : MMI_CHANGEELEM]) return FALSE;
+    if(!character)return FALSE;
+    const bool boboko=SocketRemovalV1::IsBoboko(npc->m_szCharacterKey);
+    if(mode==SocketRemovalV1::NpcMode && !boboko)return FALSE;
+    if(mode==2 && boboko)return FALSE;
+    const int menu=mode==1?MMI_UPGRADE:mode==3?MMI_CHANGEELEM:MMI_PIERCING;
+    if(!character->m_abMoverMenu[menu])return FALSE;
     D3DXVECTOR3 delta=npc->GetPos()-user->GetPos();
     return D3DXVec3LengthSq(&delta)<=20.0f*20.0f;
 }
@@ -2381,6 +2452,8 @@ void CDPSrvr::OnPartyRequest( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	BOOL bTroup;
 	ar >> uLeaderid >> uMemberid;
 	ar >> bTroup;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !uLeaderid || !uMemberid || uLeaderid==uMemberid)return;
+    bTroup=FALSE;
 
 //	CMclAutoLock	Lock( prj.m_AddRemoveLock );
 	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
@@ -2388,7 +2461,7 @@ void CDPSrvr::OnPartyRequest( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	CUser* pUser = g_UserMng.GetUserByPlayerID( uMemberid );
 	CUser* pLeaderUser = g_UserMng.GetUserByPlayerID( uLeaderid );
 					
-	if( IsValidObj( (CObj*)pLeaderUser ) && IsValidObj( (CObj*)pUser ) )
+	if( IsValidObj( (CObj*)pLeaderUser ) && IsValidObj( (CObj*)pUser ) && g_UserMng.GetUser(dpidCache,dpidUser)==pLeaderUser )
 	{
 #ifdef __XDUELPARTY0531
 		if( pLeaderUser->m_nDuel == 2 )
@@ -2442,7 +2515,8 @@ void CDPSrvr::OnPartySkillUse( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE l
 {
 	u_long uLeaderid;
 	int nSkill;
-	ar >> uLeaderid >> nSkill;	// uLeaderid	( x )
+	ar >> uLeaderid >> nSkill;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||nSkill<ST_CALL||nSkill>ST_GIFTBOX)return;	// uLeaderid	( x )
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	if( IsInvalidObj( pUser ) )		return;
@@ -3028,7 +3102,7 @@ void CDPSrvr::OnDuelRequest( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 #ifndef __NPP_050308
 #ifdef __BUGFIX_DUEL050407
 				if( pUser->IsFly() || pDstUser->IsFly() )
-					pUser->AddText( "�������̸� ����� �Ҽ� �����ϴ�" );
+					pUser->AddText( "You cannot request a duel while either player is flying." );
 				else
 #endif	// __BUGFIX_DUEL050407
 #endif	// __NPP_050308
@@ -3095,7 +3169,7 @@ void CDPSrvr::OnDuelYes( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 #ifdef __BUGFIX_DUEL050407
 		else if( pSrc->IsFly() || pDst->IsFly() )
 		{
-			pDst->AddText( "�������̸� ����� �Ҽ� �����ϴ�" );
+			pDst->AddText( "You cannot request a duel while either player is flying." );
 		}
 #endif	// __BUGFIX_DUEL050407
 		else
@@ -3579,6 +3653,7 @@ void CDPSrvr::OnPlayerMoved( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 #ifdef __BUGFIX_BOT0415
 	FLOAT d;
@@ -3712,6 +3787,7 @@ void CDPSrvr::OnPlayerBehavior( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 	ar >> nLoop >> dwMotionOption;
 	ar >> nTickCount;
@@ -3818,6 +3894,7 @@ void CDPSrvr::OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
@@ -3923,6 +4000,7 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
             !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+        if (!AntiCheat_CheckMove(pUser, v)) return;
 
     if (ar.IsOverrun()) return;
 #ifdef _DEBUG
@@ -3952,6 +4030,14 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
 
 // Ŭ��κ��� �ö�� ������ ����.
 // ���� ������ ���.
+// Anti-cheat phase 2: client integrity report (all logic in AntiCheat.cpp).
+void CDPSrvr::OnAntiCheatReport( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
+{
+	CUser* pUser = g_UserMng.GetUser( dpidCache, dpidUser );
+	if( IsValidObj( pUser ) )
+		AntiCheat_OnReport( pUser, ar );
+}
+
 void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
@@ -3998,6 +4084,8 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 			return;
 		}
 #endif	// __BUGFIX_BOT0415
+
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		int delay	= (int)( (float)g_TickCount.GetOffset( nTickCount ) / 66.6667f );
 
@@ -4049,6 +4137,15 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	}
 }
 
+void CDPSrvr::OnExpBoxCollectionCancel(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize)
+{
+    OBJID id=0; ULONGLONG event=0;
+    ar >> id; ar.Read(&event,sizeof(event));
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !id || !event) return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(IsValidObj(user)) user->CancelExpBoxCollection(id,event);
+}
+
 void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
@@ -4072,9 +4169,11 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 			if( pCtrl->GetType()==OT_CTRL && pCtrl->GetIndex()==CI_EXPBOX )
 			{
 				CCommonCtrl* box=(CCommonCtrl*)pCtrl;
-				if( box->m_expBoxOwner!=pUser->m_idPlayer || pUser->TryClaimExpBox(box) )
-				{ prj.m_AddRemoveLock.Leave(theLineFile); return; }
-				// Outside pickup range: retain the normal click-to-walk behavior.
+                if(box->m_expBoxOwner!=pUser->m_idPlayer || pUser->IsExpBoxCollecting(objid))
+                { prj.m_AddRemoveLock.Leave(theLineFile); return; }
+                // Donor collection begins at arrival, never on the click.
+                // Do not accept a client-selected remote collection radius.
+                fRange=0.0f;
 			}
 
 #ifdef __BUGFIX_BOT0415
@@ -4104,6 +4203,168 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 	}
 }
 
+namespace {
+bool ScrollMutationReady(CUser* user)
+{
+    return IsValidObj(user)&&user->GetWorld()&&!user->IsDie()&&
+        user->m_expStateReady&&!user->m_expStaleDiscard&&!user->m_expLogoutPending&&
+        !user->m_expPendingClaim.active&&!g_dpDBClient.HasPkReservation179(user->m_idPlayer)&&
+        !g_dpDBClient.HasPkClaim180(user->m_idPlayer)&&user->m_Inventory.m_apItem&&
+        !user->m_pTrader&&!user->m_pVendor&&!user->m_fVending;
+}
+}
+namespace {
+const DWORD PartySummonLifetime=60000;
+bool PartySummonReady(CUser* user)
+{
+    if(!IsValidObj(user) || !user->m_pActMover || !ScrollMutationReady(user) ||
+       !user->m_expSaveNonce || user->m_expAwaitingReceipt || user->m_expAwaitingCommit ||
+       user->m_bBank || user->m_bGuildBank || user->m_nDuelState ||
+       user->IsFly() || user->IsCopy() || user->m_pActMover->IsActAttack() ||
+       (user->m_nAtkCnt && user->m_nAtkCnt<SEC1*5))return false;
+    // V15 same-map summon. For the V5 beta, restrict to the ordinary
+    // overworld: no dungeon, guild-war, event, or channel bypass.
+    CWorld* world=user->GetWorld();
+    if(world->GetID()!=WI_WORLD_MADRIGAL || !world->VecInWorld(user->GetPos()))return false;
+#ifdef __GUILDQUEST0826
+    if(CGuildQuestProcessor::GetInstance()->PtInQuestRect(user->GetPos())!=-1)return false;
+#endif
+    return true;
+}
+void BeginPartySummon(DPID cache,DPID userId,WORD slot)
+{
+    CMclAutoLock projectLock(prj.m_AddRemoveLock);
+    CUser* leader=g_UserMng.GetUser(cache,userId);
+    if(!IsValidObj(leader))return;
+    CMclAutoLock userLock(leader->m_AccessLock);
+    if(!PartySummonReady(leader) || slot>=(DWORD)leader->m_Inventory.GetMax()){
+        leader->AddText("Party summon is unavailable in your current state. No scroll was consumed.");return;
+    }
+    CItemElem* scroll=leader->m_Inventory.GetAtId(slot);
+    if(!UpgradeInventoryV1::Usable(leader->m_Inventory,scroll) ||
+       scroll->m_dwItemId!=II_SYS_SYS_SCR_PARTYSUMMON)return;
+    const DWORD now=GetTickCount();
+    if(leader->m_partySummonActiveToken && FlyffRequestValidation::Fresh(now,leader->m_partySummonActiveTick,PartySummonLifetime)){
+        leader->AddText("Your previous party summon is still active. No scroll was consumed.");return;
+    }
+    CMclAutoLock partyLock(g_PartyMng.m_AddRemoveLock);
+    CParty* party=g_PartyMng.GetParty(leader->m_idparty);
+    if(!party || party->GetSizeofMember()<2 || party->GetSizeofMember()>MAX_PTMEMBER_SIZE ||
+       !party->IsLeader(leader->m_idPlayer) || party->m_aMember[0].m_bRemove){
+        leader->AddText("Only the party leader can summon party members. No scroll was consumed.");return;
+    }
+    CUser* recipients[MAX_PTMEMBER_SIZE];int count=0;
+    for(int i=1;i<party->GetSizeofMember();++i){
+        if(party->m_aMember[i].m_bRemove)continue;
+        CUser* member=g_UserMng.GetUserByPlayerID(party->GetPlayerId(i));
+        if(PartySummonReady(member) && member!=leader && member->m_idparty==leader->m_idparty &&
+           member->GetWorld()==leader->GetWorld())recipients[count++]=member;
+    }
+    if(!count){leader->AddText("No eligible party members are in your world. No scroll was consumed.");return;}
+    ULONGLONG token=0;
+    if(!BCRYPT_SUCCESS(BCryptGenRandom(NULL,(PUCHAR)&token,sizeof(token),BCRYPT_USE_SYSTEM_PREFERRED_RNG)) || !token)return;
+    leader->UpdateItem(ITYPE_ITEM,(BYTE)slot,UI_NUM,scroll->m_nItemNum-1);
+    leader->m_partySummonActiveToken=token;
+    leader->m_partySummonActiveTick=now;
+    // Follow the existing party scroll save route; acceptance waits for its receipt.
+    g_dpDBClient.SavePlayer(leader,leader->GetWorld()->GetID(),leader->GetPos());
+    for(int i=0;i<count;++i){
+        CUser* member=recipients[i];
+        member->m_partySummonToken=token;
+        member->m_partySummonLeaderNonce=leader->m_expSaveNonce;
+        member->m_partySummonLeader=leader->m_idPlayer;
+        member->m_partySummonParty=leader->m_idparty;
+        member->m_partySummonWorld=leader->GetWorld()->GetID();
+        member->m_partySummonTick=now;
+        member->AddPartySummonInvite(leader->m_idPlayer,leader->m_idparty,token);
+    }
+    leader->AddText("Party summon invitation sent. Members have 60 seconds to accept.");
+}
+}
+void CDPSrvr::OnPartySummonReplyV1(CAr& ar,DPID cache,DPID userId,LPBYTE,u_long)
+{
+    ULONGLONG token=0;BYTE accepted=0;
+    ar.Read(&token,sizeof(token));ar>>accepted;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !token || accepted>1)return;
+    CMclAutoLock projectLock(prj.m_AddRemoveLock);
+    CUser* user=g_UserMng.GetUser(cache,userId);
+    if(!IsValidObj(user))return;
+    CMclAutoLock userLock(user->m_AccessLock);
+    if(token!=user->m_partySummonToken)return;
+    const DWORD now=GetTickCount();
+    if(!FlyffRequestValidation::Fresh(now,user->m_partySummonTick,PartySummonLifetime)){
+        user->m_partySummonToken=0;user->AddText("Party summon invitation expired.");return;
+    }
+    if(!accepted){user->m_partySummonToken=0;return;}
+    CMclAutoLock partyLock(g_PartyMng.m_AddRemoveLock);
+    CUser* leader=g_UserMng.GetUserByPlayerID(user->m_partySummonLeader);
+    CParty* party=g_PartyMng.GetParty(user->m_idparty);
+    if(!PartySummonReady(user) || !PartySummonReady(leader) || user==leader ||
+       !party || party->GetSizeofMember()<2 || party->GetSizeofMember()>MAX_PTMEMBER_SIZE ||
+       user->m_idparty!=user->m_partySummonParty || leader->m_idparty!=user->m_idparty ||
+       !party->IsLeader(leader->m_idPlayer) || party->m_aMember[0].m_bRemove ||
+       leader->m_expSaveNonce!=user->m_partySummonLeaderNonce ||
+       leader->m_partySummonActiveToken!=token ||
+       !FlyffRequestValidation::Fresh(now,leader->m_partySummonActiveTick,PartySummonLifetime) ||
+       user->GetWorld()!=leader->GetWorld() || user->GetWorld()->GetID()!=user->m_partySummonWorld){
+        user->m_partySummonToken=0;user->AddText("Party summon is no longer available.");return;
+    }
+    const int member=party->FindMember(user->m_idPlayer);
+    if(member<=0 || member>=party->GetSizeofMember() || party->m_aMember[member].m_bRemove){
+        user->m_partySummonToken=0;return;
+    }
+    // Same native deferred movement path used by /summon. No GM command,
+    // privileged route, or client-supplied destination is involved.
+    D3DXVECTOR3 destination=leader->GetPos();
+    user->m_partySummonToken=0;
+#ifdef __MSVR
+    BOOL queued=user->Replace(g_uIdofMulti,leader->GetWorld()->GetID(),destination);
+#else
+    BOOL queued=user->Replace(leader->GetWorld()->GetID(),destination);
+#endif
+    if(queued){user->AddText("Party summon accepted.");leader->AddText("A party member accepted your summon.");}
+    else user->AddText("Party summon could not be queued.");
+}
+
+void CDPSrvr::OnElementChangeV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
+{
+    DWORD scrollId,scrollSerial,targetId,targetItem,targetSerial;
+    int part,oldElement,oldLevel,desired;
+    ar>>scrollId>>scrollSerial>>targetId>>targetItem>>targetSerial>>part>>oldElement>>oldLevel>>desired;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||scrollId==targetId||scrollId>255||targetId>255||
+       !ElementChangeV1::Part(part)||!ScrollPortV1::CanChange(oldElement,desired,oldLevel,true,true,false))return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(user))return;
+    user->Lock(theLineFile);
+    if(!ScrollMutationReady(user)||scrollId>=(DWORD)user->m_Inventory.GetMax()||
+       targetId>=(DWORD)user->m_Inventory.GetMax()){
+        user->Unlock(theLineFile);return;
+    }
+    CItemElem* scroll=user->m_Inventory.GetAtId(scrollId);
+    CItemElem* target=user->m_Inventory.GetAtId(targetId);
+    if(!UpgradeInventoryV1::Usable(user->m_Inventory,scroll)||
+       scroll->m_dwItemId!=II_SYS_SYS_SCR_SOKCHANG||scroll->m_dwSerialNumber!=scrollSerial||
+       !ElementChangeV1::Eligible(user,target,part,desired)||
+       target->m_dwItemId!=targetItem||target->m_dwSerialNumber!=targetSerial||
+       target->m_bItemResist!=oldElement||target->m_nResistAbilityOption!=oldLevel){
+        user->AddText("Element change rejected. Equip an eligible elemental item and reopen the scroll.");
+        user->Unlock(theLineFile);return;
+    }
+    // Only the element changes. Preserve level, serial, sockets, random stats,
+    // durability, equipment slot, item identity and all other item properties.
+    user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,UI_IR,(DWORD)desired);
+    user->UpdateItem(ITYPE_ITEM,(BYTE)scrollId,UI_NUM,scroll->m_nItemNum-1);
+    g_UserMng.AddElementChangedV1(user,part,targetItem,target->GetAttrOption());
+    user->AddPlaySound(SND_INF_UPGRADESUCCESS);
+    if(!user->IsMode(TRANSPARENT_MODE))
+        g_UserMng.AddCreateSfxObj(user,XI_INT_SUCCESS,user->GetPos().x,user->GetPos().y,user->GetPos().z);
+    CString text;text.Format("Element changed to %s +%d.",ScrollPortV1::ElementName(desired),oldLevel);
+    user->AddText(text);
+    g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos());
+    WriteLog("ELEMENT_CHANGE_V1 owner=%u item=%u old=%d new=%d level=%d",user->m_idPlayer,targetItem,oldElement,desired,oldLevel);
+    user->Unlock(theLineFile);
+}
+
 void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
@@ -4126,8 +4387,9 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
         if (ar.IsOverrun()) return;
 
 //		WORD dwType = LOWORD( dwItemId );
-		WORD dwId = HIWORD( dwItemId );
-		if( !pUser->m_Inventory.IsEquip( dwId ) )
+        WORD dwId=HIWORD(dwItemId);
+        if(ar.GetRemaining()!=0||dwId>=(DWORD)pUser->m_Inventory.GetMax())return;
+        if( !pUser->m_Inventory.IsEquip( dwId ) )
 		{
 			if( NULL != pUser->m_pVendor )
 			{
@@ -4150,8 +4412,93 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
         if (!pItemElem || pItemElem->m_nItemNum < 1 || pItemElem->m_nTrade > 0 ||
             pItemElem->m_nVend > 0) return;
         const DWORD dwID = pItemElem->m_dwItemId;
+        if(dwID==II_SYS_SYS_SCR_PARTYSUMMON){
+            if(LOWORD(dwItemId)==ITYPE_ITEM)BeginPartySummon(dpidCache,dpidUser,dwId);
+            return;
+        }
 
-		pUser->Lock( theLineFile );	// lock
+        pUser->Lock(theLineFile);
+        #ifdef __SM_CODE_0729
+    // These are timed party benefits, not generic skill or inventory grants.
+    struct PartyScroll {DWORD id;int slot;DWORD seconds;int group;};
+    static const PartyScroll partyScrolls[]={
+        {II_CHR_SYS_SCR_PSKILLFULL1,SM_PARTYSKILL1,86400,1},
+        {II_SYS_SYS_SCR_SUPERLEADERPARTY,SM_PARTYBLESS,7200,2},
+        {II_SYS_SYS_SCR_PARTYEXPUP01_01,SM_PARTYEXP1,86400,3},
+        {II_SYS_SYS_SCR_PARTYEXPUP01,SM_PARTYEXP7,604800,3},
+        {II_SYS_SYS_SCR_PARTYEXPUP02,SM_PARTYEXP15,1296000,3},
+        {II_SYS_SYS_SCR_PARTYSKILLUP01_01,SM_PARTYEXTEND1,86400,4},
+        {II_SYS_SYS_SCR_PARTYSKILLUP01,SM_PARTYEXTEND7,604800,4},
+        {II_SYS_SYS_SCR_PARTYSKILLUP02,SM_PARTYEXTEND15,1296000,4},
+        {II_CHR_SYS_SCR_PSKILLFULL15,SM_PARTYSKILL15,1296000,1},
+        {II_CHR_SYS_SCR_PSKILLFULL30,SM_PARTYSKILL30,2592000,1}
+    };
+    for(unsigned i=0;i<sizeof(partyScrolls)/sizeof(partyScrolls[0]);++i){
+        const PartyScroll& entry=partyScrolls[i];
+        if(entry.id!=dwID)continue;
+        CItemElem* scroll=dwId<(DWORD)pUser->m_Inventory.GetMax()?pUser->m_Inventory.GetAtId(dwId):NULL;
+        if(LOWORD(dwItemId)!=ITYPE_ITEM||!ScrollMutationReady(pUser)||
+           scroll!=pItemElem||!UpgradeInventoryV1::Usable(pUser->m_Inventory,scroll)||scroll->m_dwItemId!=dwID){
+            pUser->Unlock(theLineFile);return;
+        }
+        if(entry.group==2){
+            bool leader=false;
+            {
+                CMclAutoLock lock(g_PartyMng.m_AddRemoveLock);
+                CParty* party=g_PartyMng.GetParty(pUser->m_idparty);
+                leader=party&&party->GetSizeofMember()>0&&party->IsLeader(pUser->m_idPlayer);
+            }
+            if(!leader){
+                pUser->AddText("Only the party leader can use this blessing. No scroll was consumed.");
+                pUser->Unlock(theLineFile);return;
+            }
+        }
+        for(unsigned k=0;k<sizeof(partyScrolls)/sizeof(partyScrolls[0]);++k){
+            if(partyScrolls[k].group==entry.group&&pUser->IsSMMode(partyScrolls[k].slot)){
+                pUser->AddText("A party scroll of this type is already active. No scroll was consumed.");
+                pUser->Unlock(theLineFile);return;
+            }
+        }
+        if(pUser->SetSMMode(entry.slot,entry.seconds)){
+            pUser->UpdateItem(ITYPE_ITEM,(BYTE)dwId,UI_NUM,scroll->m_nItemNum-1);
+            pUser->AddText("Party scroll activated.");
+            g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos());
+        }
+        pUser->Unlock(theLineFile);return;
+    }
+#endif
+    if(dwID==II_SYS_SYS_SCR_AMPESS||dwID==II_SYS_SYS_SCR_AMPEM||dwID==II_SYS_SYS_SCR_SOKCHANG) {
+            CItemElem* scroll=dwId<(DWORD)pUser->m_Inventory.GetMax()?pUser->m_Inventory.GetAtId(dwId):NULL;
+            if(LOWORD(dwItemId)!=ITYPE_ITEM||!ScrollMutationReady(pUser)||
+               scroll!=pItemElem||!UpgradeInventoryV1::Usable(pUser->m_Inventory,scroll)||scroll->m_dwItemId!=dwID) {
+                pUser->Unlock(theLineFile);return;
+            }
+            if(dwID==II_SYS_SYS_SCR_SOKCHANG) {
+                // The scroll must be submitted with its selected equipment identity.
+                pUser->AddText("Open the Element Change scroll to select equipped gear and an element.");
+                pUser->Unlock(theLineFile);return;
+            }
+#ifdef __SM_CODE_0729
+            const bool em=dwID==II_SYS_SYS_SCR_AMPEM;
+        const int first=em?SM_AMP_EM_1:SM_AMP_ES_S_1;
+        const int free=ScrollPortV1::FreeAmpSlot(pUser->m_dwSMTime+first);
+            if(free<0) {
+                pUser->AddText(em?"Maximum five Amplification EM effects. No scroll was consumed.":"Maximum five Amplification ES (S) effects. No scroll was consumed.");
+                pUser->Unlock(theLineFile);return;
+            }
+            if(!pUser->SetSMMode(first+free,ScrollPortV1::AmpDurationSeconds)) {
+                pUser->Unlock(theLineFile);return;
+            }
+            pUser->UpdateItem(ITYPE_ITEM,(BYTE)dwId,UI_NUM,scroll->m_nItemNum-1);
+            if(!pUser->IsMode(TRANSPARENT_MODE))
+                g_UserMng.AddCreateSfxObj(pUser,XI_SYS_EXPAN01,pUser->GetPos().x,pUser->GetPos().y,pUser->GetPos().z);
+            CString text;text.Format("Amplification %s: +%d%% monster EXP.",em?"EM":"ES (S)",(em?100:50)*ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+first));
+            pUser->AddText(text);
+            g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos());
+            WriteLog("AMPLIFICATION_STACK_V2 type=%s stack=%d duration=%d",em?"EM":"ES",free+1,ScrollPortV1::AmpDurationSeconds);
+#endif
+            pUser->Unlock(theLineFile);return;
+        }
 #ifdef __J0524
         PPACKITEMELEM pack = CPackItem::GetInstance()->Open(dwID);
         if (pack)
@@ -4449,6 +4796,7 @@ void CDPSrvr::OnPlayerCorr( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		if( pUser->m_pActMover->IsFly() == FALSE )
 		{
@@ -4517,6 +4865,7 @@ void CDPSrvr::OnPlayerCorr2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
+		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
 
 		if( pUser->m_pActMover->IsFly() )
 		{
@@ -5084,9 +5433,64 @@ void CDPSrvr::OnDoUseSkillPoint( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
 			ar >> aJobSkill[i].dwSkill >> aJobSkill[i].dwLevel;
 
 		ar >> aJobSkillBonus.dwSkill >> aJobSkillBonus.dwExp >> aJobSkillBonus.dwLevel >> nActiveCount;
-		
+        if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
+        if(nActiveCount==SkillRedistributionV1::Incremental)
+        {
+            pUser->Lock(theLineFile);
+            const int slot=SkillRedistributionV1::ChangedSlot(pUser->m_aJobSkill,aJobSkill,
+                MAX_JOB_SKILL,MAX_SKILL_JOB,aJobSkillBonus.dwSkill);
+            DWORD cost=0;
+            // The proposed array and the bonus fields carry the exact old
+            // pool and skill progress, so replayed/stale clicks cannot spend.
+            if(slot<MAX_JOB_SKILL || !pUser->IsPro() || !pUser->GetWorld() ||
+                !pUser->m_expStateReady || pUser->m_expStaleDiscard || pUser->m_expLogoutPending ||
+                pUser->m_expPendingClaim.active || g_dpDBClient.HasPkReservation179(pUser->m_idPlayer) ||
+                g_dpDBClient.HasPkClaim180(pUser->m_idPlayer) ||
+                aJobSkillBonus.dwExp!=pUser->m_dwSkillPoint ||
+                aJobSkillBonus.dwLevel!=pUser->m_aJobSkill[slot].dwExp ||
+                !SkillRedistributionV1::Preview(pUser,slot,cost))
+            {
+                pUser->Unlock(theLineFile);pUser->AddDefinedText(TID_RESKILLPOINT_ERROR);return;
+            }
+            SKILL& skill=pUser->m_aJobSkill[slot];
+            pUser->m_dwSkillPoint-=cost;
+            ++skill.dwLevel;skill.dwExp=0;
+            SKILL result=skill;
+            result.dwExp=pUser->m_dwSkillPoint;
+            result.dwLevel=skill.dwExp;
+            g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos());
+            pUser->AddDoUseSkillPoint(pUser->m_aJobSkill,&result,SkillRedistributionV1::Incremental);
+            WriteLog("SKILL_REDISTRIBUTION_V1 owner=%u skill=%u level=%u cost=%u remaining=%u",
+                pUser->m_idPlayer,skill.dwSkill,skill.dwLevel,cost,pUser->m_dwSkillPoint);
+            pUser->Unlock(theLineFile);return;
+        }
+        // Keep native first-job allocation separate. Do not permit its
+        // full-array/bonus route to bypass the second-job step checks.
+        if(!pUser->IsExpert() || nActiveCount<0 || !pUser->m_dwSkillPoint)return;
+        for(int index=MAX_JOB_SKILL;index<MAX_SKILL_JOB;++index)
+        {
+            if(aJobSkill[index].dwSkill!=pUser->m_aJobSkill[index].dwSkill)return;
+            if(aJobSkill[index].dwSkill==NULL_ID)continue;
+            const ItemProp* prop=prj.GetSkillProp(aJobSkill[index].dwSkill);
+            if(!prop || aJobSkill[index].dwLevel<1 ||
+                aJobSkill[index].dwLevel>=MAX_EXPSKILL ||
+                aJobSkill[index].dwLevel>prop->dwExpertMax)return;
+        }
+        if(aJobSkillBonus.dwSkill!=NULL_ID && aJobSkillBonus.dwExp!=NULL_ID)
+        {
+            bool valid=false;
+            for(int index=MAX_JOB_SKILL;index<MAX_SKILL_JOB;++index)
+                if(aJobSkill[index].dwSkill==aJobSkillBonus.dwSkill)
+                {
+                    const ItemProp* prop=prj.GetSkillProp(aJobSkill[index].dwSkill);
+                    valid=prop && aJobSkill[index].dwLevel<prop->dwExpertMax &&
+                        aJobSkill[index].dwLevel<MAX_EXPSKILL-1;
+                    break;
+                }
+            if(!valid)return;
+        }
 		ItemProp*     pSkillProp;
-		int			  nSkillPxp = 0;
+		ULONGLONG nSkillPxp=0;
 		
 		nSkillPxp     = 0;
 
@@ -5109,7 +5513,11 @@ void CDPSrvr::OnDoUseSkillPoint( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
 						AddSkillProp*     pAddSkillProp  = prj.GetAddSkillProp( pSkillProp->dwSubDefine, j - 1 );
 
 						if( pAddSkillProp )
-							nSkillPxp += ( prj.m_aExpSkill[j] * pAddSkillProp->dwSkillExp );
+							{
+                            const ULONGLONG term=(ULONGLONG)prj.m_aExpSkill[j]*pAddSkillProp->dwSkillExp;
+                            if(nSkillPxp>pUser->m_dwSkillPoint || term>pUser->m_dwSkillPoint-nSkillPxp)return;
+                            nSkillPxp+=term;
+                        }
 					}
 				}
 			}
@@ -6514,7 +6922,7 @@ void CDPSrvr::OnSfxHit( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u
 						{
 							ItemProp *pSkillProp;
 							AddSkillProp *pAddSkillProp;
-							BOOL bSuccess = pAttacker->GetSkillProp( &pSkillProp, &pAddSkillProp, dwSkill, pSkill->dwLevel, "OnSfxHit" );
+							BOOL bSuccess = pAttacker->GetSkillProp( &pSkillProp, &pAddSkillProp, dwSkill, pAttacker->GetEffectiveSkillLevel(pSkill), "OnSfxHit" );
 							if( bSuccess )
 								pAttacker->DoApplySkill( pTarget, pSkillProp, pAddSkillProp, nParam );
 							
@@ -6682,7 +7090,7 @@ void CDPSrvr::OnMeleeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pTargetObj	= prj.GetMover( objid );
-		if( IsValidObj( (CObj*)pTargetObj ) )
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, FALSE ) )
 		{
 //			if( pUser->IsPosAttrDif( pTargetObj ) )
 //			{
@@ -6729,7 +7137,7 @@ void CDPSrvr::OnMeleeAttack2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pTargetObj	= prj.GetMover( objid );
-		if( IsValidObj( (CObj*)pTargetObj ) )
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, FALSE ) )
 		{			
 			pUser->Lock( theLineFile );	// lock2
 			int nRet = pUser->SendActMsg( (OBJMSG)dwAtkMsg, objid, nParam2, nParam3 );
@@ -6769,7 +7177,7 @@ void CDPSrvr::OnMagicAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 
 		CMover* pTargetObj	= prj.GetMover( objid );
 
-		if( IsValidObj( (CObj*)pTargetObj ) ) {
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, TRUE ) ) {
 //			if( pUser->IsPosAttrDif( pTargetObj ) )
 //			{
 //				prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -6810,7 +7218,7 @@ void CDPSrvr::OnRangeAttack( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 
 		CMover* pTargetObj	= prj.GetMover( objid );
 
-		if( IsValidObj( (CObj*)pTargetObj ) ) 
+		if( IsValidObj( (CObj*)pTargetObj ) && AntiCheat_CheckAttack( pUser, pTargetObj, TRUE ) ) 
 		{
 			pUser->Lock( theLineFile );		// lock2
 			int nRet = pUser->DoAttackRange( pTargetObj, dwItemID, idSfxHit );
@@ -7348,31 +7756,7 @@ void	CDPSrvr::OnChangeJob( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 				return;
 			}
 
-			for( DWORD dwParts = 0; dwParts < MAX_HUMAN_PARTS; dwParts++ )
-			{
-				if( dwParts == PARTS_HEAD || dwParts == PARTS_HAIR || dwParts == PARTS_RIDE )
-					continue;
-#ifdef __VOPTEQUIP
-				CItemElem* pArmor	= pUser->m_Inventory.GetEquip( dwParts );
-				if( pArmor )
-				{
-					pUser->Unlock( theLineFile );	// unlock
-					return;
-				}
-#else	// __VOPTEQUIP
-				DWORD dwId	= pUser->m_adwEquipment[dwParts];
-				if( dwId != NULL_ID )
-				{
-					CItemElem* pArmor	= pUser->m_Inventory.GetAtId( dwId );
-					if( pArmor )
-					{
-						pUser->Unlock( theLineFile );	// unlock
-						return;
-					}
-				}
-#endif	// __VOPTEQUIP
-			}
-
+            const DWORD skillPoolBefore=pUser->m_dwSkillPoint;
 			DWORD refundedSkillPool=0;
 			if( !PreviewJobScrollRefund( pUser, refundedSkillPool ) )
 			{
@@ -7380,9 +7764,66 @@ void	CDPSrvr::OnChangeJob( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 				pUser->Unlock( theLineFile );
 				return;
 			}
-			pUser->InitLevel( nJob, pUser->GetLevel(), FALSE );
-			pUser->m_dwSkillPoint=refundedSkillPool;
+            // Keep scroll and all gear intact if validation/capacity fails.
+            if(pUser->IsDie() || pUser->IsFly() || pUser->m_pTrader ||
+               pUser->m_pVendor || pUser->m_bBank ||
+               pItemElem->m_nTrade || pItemElem->m_nVend ||
+               !pUser->m_expStateReady || pUser->m_expAwaitingReceipt || pUser->m_expAwaitingCommit ||
+               g_dpDBClient.HasPkReservation179(pUser->m_idPlayer) ||
+               g_dpDBClient.HasPkClaim180(pUser->m_idPlayer)) {
+                pUser->AddText("Land, close trade or bank, and finish pending saves before changing jobs.");
+                pUser->Unlock(theLineFile);return;
+            }
+            int required=0;
+            for(int part=0;part<MAX_HUMAN_PARTS;++part) {
+                if(part==PARTS_HEAD || part==PARTS_HAIR)continue;
+                CItemElem* gear=pUser->GetEquipItem(part);
+                if(!gear)continue;
+                ItemProp* prop=gear->GetProp();
+                if(!prop || gear->m_nItemNum<1 || gear->m_nTrade || gear->m_nVend ||
+                   !pUser->IsUnEquipAble(prop) ||
+                   (prop->dwParts!=(DWORD)part && prop->dwPartsub!=(DWORD)part &&
+                    !(part==PARTS_LWEAPON && prop->dwParts==PARTS_RWEAPON && prop->dwHanded==HD_ONE))) {
+                    pUser->AddText("An equipped item cannot be safely removed.");
+                    pUser->Unlock(theLineFile);return;
+                }
+                ++required;
+            }
+            int freeSlots=pUser->m_Inventory.GetEmptyCount();
+            if(required>freeSlots) {
+                pUser->AddDefinedText(TID_GAME_LACKSPACE,"");
+                pUser->Unlock(theLineFile);return;
+            }
+            // Left weapon first avoids the native right-hand swap during
+            // dual-wield unequip. The native routine preserves each item ID,
+            // serial, socket payload and inventory slot mapping.
+            int removed=0;
+            for(int pass=-1;pass<MAX_HUMAN_PARTS;++pass) {
+                int part=(pass<0)?PARTS_LWEAPON:pass;
+                if((pass>=0 && part==PARTS_LWEAPON) || part==PARTS_HEAD || part==PARTS_HAIR)continue;
+                CItemElem* gear=pUser->GetEquipItem(part);
+                if(!gear)continue;
+                const DWORD id=gear->m_dwObjId,itemId=gear->m_dwItemId;
+                const int option=gear->GetAttrOption();
+                if(!pUser->DoEquip(gear,FALSE,part)) {
+                    WriteLog("JOB_SCROLL_UNEQUIP_V1 aborted required=%d removed=%d",required,removed);
+                    pUser->AddText("Job change cancelled. No scroll was consumed.");
+                    pUser->Unlock(theLineFile);return;
+                }
+                g_UserMng.AddDoEquip(pUser,part,(BYTE)id,itemId,option,FALSE);
+                ++removed;
+            }
+            WriteLog("JOB_SCROLL_UNEQUIP_V1 required=%d removed=%d free=%d",required,removed,freeSlots);
+            pUser->InitLevel( nJob, pUser->GetLevel(), FALSE );
+            pUser->m_dwSkillPoint=refundedSkillPool;
 			pUser->AddInitSkillExp();
+            WriteLog("JOB_SCROLL_REFUND_V1 owner=%u job=%d unspent=%lu refunded=%lu available=%lu",
+                pUser->m_idPlayer,pUser->GetJob(),(unsigned long)skillPoolBefore,
+                (unsigned long)(refundedSkillPool-skillPoolBefore),(unsigned long)refundedSkillPool);
+            char refundMessage[128];
+            sprintf_s(refundMessage,sizeof(refundMessage),"Skill points refunded: %lu. Available for redistribution: %lu.",
+                (unsigned long)(refundedSkillPool-skillPoolBefore),(unsigned long)refundedSkillPool);
+            pUser->AddText(refundMessage);
 			ItemProp* pItemProp = pItemElem->GetProp();
 			if( pItemProp && pItemProp->dwSfxObj3 != -1 )
 				g_UserMng.AddCreateSfxObj((CMover *)pUser, pItemElem->GetProp()->dwSfxObj3, pUser->GetPos().x, pUser->GetPos().y, pUser->GetPos().z);
@@ -8082,7 +8523,35 @@ DWORD GetPiercingPrcent( DWORD dwObjid, DWORD dwlV )
 	}
 }
 */
-static void SendUpgradeResult139( CUser* pUser, BOOL bSuccess, int nTarget, int nKind, int nElement, int nBefore )
+class ScopedUpgradeReplyV1 {
+    CUser* user;
+    DWORD request;
+    BYTE outcome;
+public:
+    ScopedUpgradeReplyV1(CUser* u,DWORD id):user(u),request(id),outcome(UpgradeAttemptV1::RESULT_REJECTED){}
+    // Called under the user lock, before any side effects.
+    bool Accept() {
+        if(!request) return true; // preserve the old non-applet socket path
+        if(!UpgradeAttemptV1::IsNew(request,user->m_lastNpcUpgradeRequest)) return false;
+        user->m_lastNpcUpgradeRequest=request;return true;
+    }
+    void Complete(bool success) { outcome=success?UpgradeAttemptV1::RESULT_SUCCESS:UpgradeAttemptV1::RESULT_FAILURE; }
+    ~ScopedUpgradeReplyV1() {
+        if(!request || !user || user->IsDelete())return;
+        user->m_Snapshot.Lock(theLineFile);
+        ++user->m_Snapshot.cb;
+        user->m_Snapshot.ar << NULL_ID << SNAPSHOTTYPE_UPGRADE_ATTEMPT_V1 << request << outcome;
+        user->m_Snapshot.Unlock(theLineFile);
+    }
+};
+static bool ReadUpgradeRequestV1(CAr& ar,DWORD& request) {
+    request=0;
+    if(ar.IsOverrun())return false;
+    if(ar.GetRemaining()==0)return true;
+    if(ar.GetRemaining()!=sizeof(DWORD))return false;
+    ar >> request;return !ar.IsOverrun() && ar.GetRemaining()==0;
+}
+static void SendUpgradeResult139( CUser* pUser, BOOL bSuccess, int nTarget, int nKind, int nElement, int nFilled )
 {
     const char* pszElement = "Unknown";
     switch( nElement )
@@ -8095,7 +8564,7 @@ static void SendUpgradeResult139( CUser* pUser, BOOL bSuccess, int nTarget, int 
     }
     char szText[128];
     if( nKind == 2 )
-        sprintf_s( szText, sizeof(szText), "Piercing %s (%d/%d)", bSuccess ? "successful" : "failed", nBefore, nTarget );
+        sprintf_s( szText, sizeof(szText), "Piercing %s (%d/%d)", bSuccess ? "successful" : "failed", nFilled, nTarget );
     else if( nKind == 1 )
         sprintf_s( szText, sizeof(szText), "Element upgrade %s (+%d %s)", bSuccess ? "successful" : "failed", nTarget, pszElement );
     else
@@ -8111,14 +8580,17 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	ar >> dwId1;
 	ar >> dwId2;
 	ar >> dwId3;
-	if( ar.IsOverrun() || dwId1 == dwId2 ||
-		( dwId3 != NULL_ID && ( dwId3 == dwId1 || dwId3 == dwId2 ) ) ) return;
-	
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() && UpgradeNpcSessionValid(pUser,2) )
-	{
-		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
-		pUser->Lock( theLineFile );	// lock1
+    DWORD request=0;
+    if(!ReadUpgradeRequestV1(ar,request)) return;
+    CUser* pUser=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(pUser)) return;
+    ScopedUpgradeReplyV1 reply(pUser,request);
+    if(dwId1==dwId2 || (dwId3!=NULL_ID && (dwId3==dwId1 || dwId3==dwId2)) || !pUser->GetWorld())return;
+    if(UpgradeNpcSessionValid(pUser,2))
+    {
+        pUser->Lock(theLineFile);
+        if(!reply.Accept()){pUser->Unlock(theLineFile);return;}
+        if(!pUser->m_Inventory.m_apItem){pUser->Unlock(theLineFile);return;}
 		
 		CItemElem* pItemElem0	= pUser->m_Inventory.GetAtId( dwId1 );
 		CItemElem* pItemElem1	= pUser->m_Inventory.GetAtId( dwId2 );
@@ -8181,7 +8653,7 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		
 		// ���������� �ƴϸ� �Ұ���
 #ifdef __PIERCING_SM_TIME
-		if( pItemElem2 != NULL && pItemElem2->GetProp()->dwID != II_SYS_SYS_SCR_PIEPROT )
+		if( pItemElem2 != NULL && !UpgradeRecipeV1::PiercingProtection(pItemElem2->GetProp()->dwID) )
 #else // __PIERCING_SM_TIME
 	#ifdef __S1201_NEW_SM_CODE
 		if( pItemElem2 != NULL && pItemElem2->GetProp()->bCharged != 1 )
@@ -8214,26 +8686,52 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 		#else
         int nPersent = 0;
         const int dice = pItemElem1->GetProp()->dwID == II_GEN_MAT_DIE_EIGHT ? 8 : 10;
-        if(!SocketPolicy172::Chance(dice, socketCapacity, pItemElem0->m_piercingInfo.nPiercedSize, nPersent))
+        if(!SocketPolicy172::ChanceBasisPoints(dice, socketCapacity, pItemElem0->m_piercingInfo.nPiercedSize, nPersent))
         { pUser->Unlock(theLineFile); return; }
 #endif
         // nPersent += ??;
 		
 		// ����
-		pUser->m_dwMessengerUpgradeTick = GetTickCount();
-		const int nPiercedBefore = pItemElem0->m_piercingInfo.nPiercedSize;
-		#ifdef __SOCKET_V2_GAMEPLAY_READY
-        if( xRandom(100) >= nPersent )
+		int piercingFee=0;
+        if(!UpgradeRecipeV1::PiercingFee(pItemElem0->GetProp()->dwItemRare,pItemElem0->GetProp()->dwItemLV,pItemElem0->m_piercingInfo.nPiercedSize,piercingFee)) {
+            pUser->AddText("No valid piercing fee for this item or socket level.");
+            pUser->Unlock(theLineFile);return;
+        }
+        if(pUser->GetGold()<piercingFee) {
+            pUser->AddDefinedText(TID_UPGRADE_ERROR_NOMONEY,"");
+            pUser->Unlock(theLineFile);return;
+        }
+        const int nPiercedBefore=pItemElem0->m_piercingInfo.nPiercedSize;
+        const DWORD protectionItem=pItemElem2?pItemElem2->m_dwItemId:0;
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+        const int chanceUnits=SocketPolicy172::ProtectedUnits(nPersent,protectionItem==II_SYS_SYS_SCR_PIEPROT2);
 #else
-        if( xRandom( 100 ) > nPersent )
+        const int chanceUnits=UpgradeRecipeV1::ChanceQuarterUnits(nPersent,protectionItem)*100;
 #endif
+        unsigned int roll=0,lossRoll=0;
+        if(chanceUnits<1 || chanceUnits>40000 || !UpgradeRollV1::Uniform(40000,roll)){
+            pUser->AddText("Piercing temporarily unavailable. No items or Penya consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+        const bool success=roll<(unsigned)chanceUnits;
+        const bool canLose=!pItemElem2 && nPiercedBefore>=2 &&
+            pItemElem0->m_piercingInfo.adwItemId[nPiercedBefore-1]==0;
+        if(!success && canLose && !UpgradeRollV1::Uniform(2,lossRoll)){
+            pUser->AddText("Piercing temporarily unavailable. No items or Penya consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+        pUser->AddGold(-piercingFee);
+        pUser->m_dwMessengerUpgradeTick=GetTickCount();
+        if(!success)
 		{
 			// �������ۻ��ÿ��� ��������~~
-			SendUpgradeResult139( pUser, FALSE, nPiercedBefore + 1, 2, 0, nPiercedBefore );
+
 			// A failed slot attempt keeps the item. From slot two onward an unprotected attempt may lose one slot.
-			if( ( !pItemElem2 || pItemElem2->GetProp()->dwID != II_SYS_SYS_SCR_PIEPROT ) &&
-				nPiercedBefore >= 2 && pItemElem0->m_piercingInfo.adwItemId[nPiercedBefore - 1] == 0 && xRandom( 100 ) < 50 )
+			if(canLose && lossRoll==0)
 				pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING_SIZE, nPiercedBefore - 1 );
+            reply.Complete(false);
+            SendUpgradeResult139(pUser,FALSE,pItemElem0->m_piercingInfo.nPiercedSize,2,0,
+                PiercingResultCountV1::Filled(pItemElem0->m_piercingInfo.adwItemId,pItemElem0->m_piercingInfo.nPiercedSize));
 		}
 		else
 			// ����
@@ -8242,11 +8740,16 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 			//pItemElem0->m_piercingInfo.nPiercedSize++;
 			//pItemElem0->m_piercingInfo.adwItemId[MAX_PIERCING]
 			pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING_SIZE, pItemElem0->m_piercingInfo.nPiercedSize + 1 );
-			SendUpgradeResult139( pUser, TRUE, nPiercedBefore + 1, 2, 0, nPiercedBefore );
+            reply.Complete(true);
+            SendUpgradeResult139(pUser,TRUE,pItemElem0->m_piercingInfo.nPiercedSize,2,0,
+                PiercingResultCountV1::Filled(pItemElem0->m_piercingInfo.adwItemId,pItemElem0->m_piercingInfo.nPiercedSize));
 			//			pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_PIERCING, MAKELONG( ��ġ , ī����̵� ) );
 		}
 		
 		// ���̽��� ��������� �����Ѵ�.
+        WriteLog("PIERCING_ROLL_V3 owner=%u item=%lu from=%d base_rate=%d chance_units=%d roll=%u roll_bound=40000 protection_item=%lu success=%u result=%d",
+            pUser->m_idPlayer,(unsigned long)pItemElem0->m_dwItemId,nPiercedBefore,nPersent,chanceUnits,
+            roll,(unsigned long)protectionItem,success?1u:0u,pItemElem0->m_piercingInfo.nPiercedSize);
 		pUser->RemoveItem( ITYPE_ITEM, dwId2, (short)1 );
 		
 		if( dwId3 != NULL_ID )
@@ -8258,6 +8761,44 @@ void CDPSrvr::OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 #endif //__PIERCING_SM_TIME
 }
 	
+void CDPSrvr::OnPiercingRemoveV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
+{
+#if defined(__PIERCING_SM_TIME) && defined(__SOCKET_V2_GAMEPLAY_READY)
+    OBJID itemId=NULL_ID;DWORD expectedItem=0,serial=0,card=0,request=0;int slot=-1;
+    ar >> itemId >> expectedItem >> serial >> slot >> card >> request;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !request || !expectedItem || !card)return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(user))return;
+    ScopedUpgradeReplyV1 reply(user,request);
+    if(!UpgradeNpcSessionValid(user,(BYTE)SocketRemovalV1::NpcMode))return;
+    user->Lock(theLineFile);
+    if(!reply.Accept() || !user->GetWorld() || user->IsDie() ||
+        !user->m_expStateReady || user->m_expStaleDiscard || user->m_expLogoutPending ||
+        user->m_expPendingClaim.active || g_dpDBClient.HasPkReservation179(user->m_idPlayer) ||
+        g_dpDBClient.HasPkClaim180(user->m_idPlayer) || !user->m_Inventory.m_apItem ||
+        itemId>=(DWORD)user->m_Inventory.GetMax() || itemId>255)
+    {user->Unlock(theLineFile);return;}
+    CItemElem* item=user->m_Inventory.GetAtId(itemId);
+    if(!UpgradeInventoryV1::Usable(user->m_Inventory,item) ||
+       item->m_dwItemId!=expectedItem || item->m_dwSerialNumber!=serial ||
+       slot<0 || slot>=MAX_PIERCING)
+    {user->Unlock(theLineFile);return;}
+    const ItemProp* prop=item->GetProp();
+    const int capacity=SocketPolicy172::Capacity(prop->dwItemKind3,prop->dwHanded,prop->dwParts);
+    if(!SocketRemovalV1::CanRemove(capacity,MAX_PIERCING,item->m_piercingInfo.nPiercedSize,
+           slot,item->m_piercingInfo.adwItemId[slot],card,user->GetGold()))
+    {user->Unlock(theLineFile);return;}
+    // Preserve the original socket count; the donor consumes the card.
+    user->UpdateItem(ITYPE_ITEM,(BYTE)itemId,UI_PIERCING,MAKELONG(slot,0));
+    user->AddGold(-SocketRemovalV1::Fee);
+    g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos());
+    WriteLog("SOCKET_REMOVE_V1 owner=%u item=%u serial=%u slot=%d card=%u fee=%d",
+        user->m_idPlayer,expectedItem,serial,slot,card,SocketRemovalV1::Fee);
+    reply.Complete(true);
+    user->Unlock(theLineFile);
+#endif
+}
+
 void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize)
 {
 #ifdef __PIERCING_SM_TIME
@@ -8265,18 +8806,33 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 	
 	ar >> dwId1;
 	ar >> dwId2;
-        if(ar.IsOverrun() || dwId1 == dwId2) return;
-	
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) && UpgradeNpcSessionValid(pUser,2) )
-	{
-		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
-		pUser->Lock( theLineFile );	// lock1
+    DWORD request=0;
+    if(!ReadUpgradeRequestV1(ar,request)) return;
+    CUser* pUser=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(pUser)) return;
+    ScopedUpgradeReplyV1 reply(pUser,request);
+    if(dwId1==dwId2 || !pUser->GetWorld())return;
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+    // Direct insertion only accepts the exact modern request/receipt
+    // packet. Legacy no-request callers must still have a valid NPC
+    // session. OnPiercingSize retains its independent NPC-only gate.
+    if(request || UpgradeNpcSessionValid(pUser,2))
+#else
+    if(UpgradeNpcSessionValid(pUser,2))
+#endif
+    {
+        pUser->Lock(theLineFile);
+        if(!reply.Accept()){pUser->Unlock(theLineFile);return;}
+        if(!pUser->m_Inventory.m_apItem ||
+           dwId1>=(DWORD)pUser->m_Inventory.GetMax() || dwId2>=(DWORD)pUser->m_Inventory.GetMax() ||
+           !pUser->m_expStateReady || pUser->m_expStaleDiscard || pUser->m_expPendingClaim.active ||
+           g_dpDBClient.HasPkReservation179(pUser->m_idPlayer) || g_dpDBClient.HasPkClaim180(pUser->m_idPlayer))
+        {pUser->Unlock(theLineFile);return;}
 		
 		CItemElem* pItemElem0	= pUser->m_Inventory.GetAtId( dwId1 );
 		CItemElem* pItemElem1	= pUser->m_Inventory.GetAtId( dwId2 );
 		
-		if( !pItemElem0 || !pItemElem1 )
+		if(!UpgradeInventoryV1::Usable(pUser->m_Inventory,pItemElem0) || !UpgradeInventoryV1::Usable(pUser->m_Inventory,pItemElem1))
 		{
 			pUser->Unlock( theLineFile );
 			return;
@@ -8343,7 +8899,9 @@ void CDPSrvr::OnPiercing( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 			// ������ �ڱ� ����~
 
 			// ��� ������ ����
-			pUser->RemoveItem( ITYPE_ITEM, dwId2, (short)1 );		
+			pUser->RemoveItem( ITYPE_ITEM, dwId2, (short)1 );
+            g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos());
+            reply.Complete(true);		
 		}
 		else
 		{
@@ -8561,712 +9119,123 @@ void CDPSrvr::OnEnchant( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 }
 	
 #ifdef __UPGRADEBASE
-void CDPSrvr::OnUpgradeBase( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize)
+void CDPSrvr::OnUpgradeBase(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize)
 {
-	DWORD dwItemId0, dwItemId1, dwItemId2, dwItemId3, dwItemId4, dwItemId5;
-	DWORD dwProtectId = NULL_ID;
-	DWORD dwItemCount2, dwItemCount3, dwItemCount4, dwItemCount5;	//
-
-	ar >> dwItemId0;
-	ar >> dwItemId1;
-	ar >> dwItemId2 >> dwItemCount2;
-	ar >> dwItemId3 >> dwItemCount3;
-	ar >> dwItemId4 >> dwItemCount4;
-	ar >> dwItemId5 >> dwItemCount5;
-	ar >> dwProtectId;
-	if( ar.IsOverrun() || dwItemId0 == dwItemId1 )
-		return;
-
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) && pUser->GetWorld() && UpgradeNpcSessionValid(pUser,1) )
-	{
-		// �κ��丮�� �ִ��� �����Ǿ� �ִ��� Ȯ���� �ؾ� ��
-		pUser->Lock( theLineFile );	// lock1
-		
-		// �κ��丮�� �ִ��� �˻�
-		CItemElem* pItemElem0	= pUser->m_Inventory.GetAtId( dwItemId0 );
-		CItemElem* pItemElem1	= pUser->m_Inventory.GetAtId( dwItemId1 );
-		CItemElem* pItemElem2	= pUser->m_Inventory.GetAtId( dwItemId2 );
-		CItemElem* pItemElem3	= pUser->m_Inventory.GetAtId( dwItemId3 );
-		CItemElem* pItemElem4	= pUser->m_Inventory.GetAtId( dwItemId4 );
-		CItemElem* pItemElem5	= pUser->m_Inventory.GetAtId( dwItemId5 );
-		CItemElem* pProtect = dwProtectId == NULL_ID ? NULL : pUser->m_Inventory.GetAtId( dwProtectId );
-		
-		if( NULL == pItemElem0 || NULL == pItemElem1 )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-		
+ DWORD targetId,materialId,protectId,legacyId[4],legacyCount[4];
+ ar >> targetId >> materialId;
+ for(int i=0;i<4;++i)ar >> legacyId[i] >> legacyCount[i];
+ ar >> protectId;
+ DWORD request=0;
+ if(!ReadUpgradeRequestV1(ar,request)||!request)return;
+ CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+ if(!IsValidObj(user))return;
+ ScopedUpgradeReplyV1 reply(user,request);
+ if(!user->GetWorld()||targetId==materialId||
+    (protectId!=NULL_ID&&(protectId==targetId||protectId==materialId)))return;
+ // Matched compact UI requests exact server-owned support allocation.
+ for(int i=0;i<4;++i)if(legacyId[i]!=NULL_ID||legacyCount[i]!=0)return;
+ const BYTE mode=user->m_upgradeNpcMode;
+ if((mode!=UpgradeRecipeV1::NORMAL&&mode!=UpgradeRecipeV1::ELEMENT)||!UpgradeNpcSessionValid(user,mode))return;
+ user->Lock(theLineFile);
+ if(!reply.Accept()){user->Unlock(theLineFile);return;}
+ CItemContainer<CItemElem>& bag=user->m_Inventory;
+ if(!bag.m_apItem){user->Unlock(theLineFile);return;}
+ CItemElem* target=bag.GetAtId(targetId),*material=bag.GetAtId(materialId);
+ CItemElem* protection=protectId==NULL_ID?NULL:bag.GetAtId(protectId);
+ if(!UpgradeInventoryV1::Usable(bag,target)||!UpgradeInventoryV1::Usable(bag,material)||
+    (protectId!=NULL_ID&&(!UpgradeInventoryV1::Usable(bag,protection)||!UpgradeRecipeV1::Protection(protection->m_dwItemId)))){
+  user->Unlock(theLineFile);return;
+ }
+ const bool element=mode==UpgradeRecipeV1::ELEMENT;
+ const ItemProp* tp=target->GetProp(),*mp=material->GetProp();
 #ifdef __S1201_NEW_SM_CODE
-		if( pItemElem0->m_nResistSMItemId != 0 ) // ���ȭ ������ �������̸� �Ұ���
-		{
-			pUser->AddDefinedText( TID_GAME_NOTUPGRADE , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-#endif // __S1201_NEW_SM_CODE
-		
-		// �����Ǿ� �ִ��� �˻�
-		if( pUser->m_Inventory.IsEquip( dwItemId0 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-
-		if( pUser->m_Inventory.IsEquip( dwItemId1 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-
-
-		if( pItemElem2 && pUser->m_Inventory.IsEquip( dwItemId2 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-
-		if( pItemElem3 && pUser->m_Inventory.IsEquip( dwItemId3 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-		
-		if( pItemElem4 && pUser->m_Inventory.IsEquip( dwItemId4 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-
-		if( pItemElem5 && pUser->m_Inventory.IsEquip( dwItemId5 ) )
-		{
-			pUser->AddDefinedText( TID_GAME_EQUIPPUT , "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-		
-		// ������ �������� ������ ������ �´��� �˻�
-		int nNeedRes[3][10] = {
-			{ 10, 20, 40,  70, 110, 160, 220, 290, 370, 460 },
-			{ 20, 40, 80, 140, 220, 320, 440, 580, 740, 920 },
-			{ 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000, 18000, 20000 }
-		};
-		
-#ifdef __THAILAND_SUCESS_PERSENT
-		float fSucessPersent[5][10] = {
-			{ 100.0f, 90.0f, 80.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f, 100.0f, 90.0f, 60.0f, 30.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f,  70.0f, 50.0f, 20.0f, 10.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f,   0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f,   0.0f,  0.0f,  0.0f,  0.0f, 50.0f, 25.0f, 5.0f }
-		};
-#else //__THAILAND_SUCESS_PERSENT
-		float fSucessPersent[5][10] = {
-			{ 80.0f, 50.0f, 20.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f, 70.0f, 50.0f, 20.0f, 10.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f,  0.0f,  0.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f, 0.0f },
-			{  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 50.0f, 25.0f, 5.0f }
-		};
-#endif //__THAILAND_SUCESS_PERSENT
-		
-		int*  pAbilityOption = NULL;
-
-		if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-		{
-			pAbilityOption = &(pItemElem0->m_nResistAbilityOption);
-
-			/*
-			if( prj.m_nLanguage == LANG_CHI || prj.m_nLanguage == LANG_TWN )
-			{
-				fSucessPersent[0][0] = fSucessPersent[0][1] = fSucessPersent[0][2] = 100.0f;
-				fSucessPersent[1][0] = fSucessPersent[1][1] = fSucessPersent[1][2] = 0.0f;
-				fSucessPersent[2][0] = fSucessPersent[2][1] = fSucessPersent[2][2] = 0.0f;
-				fSucessPersent[3][0] = fSucessPersent[3][1] = fSucessPersent[3][2] = 0.0f;
-				fSucessPersent[4][0] = fSucessPersent[4][1] = fSucessPersent[4][2] = 0.0f;
-				
-				fSucessPersent[0][3] = fSucessPersent[0][4] = 0.0f;
-				fSucessPersent[1][3] = fSucessPersent[1][4] = 44.0f;
-				fSucessPersent[2][3] = fSucessPersent[2][4] = 0.0f;
-				fSucessPersent[3][3] = fSucessPersent[3][4] = 0.0f;
-				fSucessPersent[4][3] = fSucessPersent[4][4] = 0.0f;
-				
-				fSucessPersent[0][5] = fSucessPersent[0][6] = 0.0f;
-				fSucessPersent[1][5] = fSucessPersent[1][6] = 0.0f;
-				fSucessPersent[2][5] = fSucessPersent[2][6] = 44.0f;
-				fSucessPersent[3][5] = fSucessPersent[3][6] = 0.0f;
-				fSucessPersent[4][5] = fSucessPersent[4][6] = 0.0f;
-				
-				fSucessPersent[0][7] = fSucessPersent[0][8] = 0.0f;
-				fSucessPersent[1][7] = fSucessPersent[1][8] = 0.0f;
-				fSucessPersent[2][7] = fSucessPersent[2][8] = 0.0f;
-				fSucessPersent[3][7] = fSucessPersent[3][8] = 44.0f;
-				fSucessPersent[4][7] = fSucessPersent[4][8] = 0.0f;
-				
-				fSucessPersent[0][9] = 0.0f;
-				fSucessPersent[1][9] = 0.0f;
-				fSucessPersent[2][9] = 0.0f;
-				fSucessPersent[3][9] = 0.0f;
-				fSucessPersent[4][9] = 44.0f;
-			}
-			*/
-		}
-		else
-		{
-			if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-			{
-				pAbilityOption = pItemElem0->GetAbilityOptionPtr();
-
-				/*
-				if( prj.m_nLanguage == LANG_CHI || prj.m_nLanguage == LANG_TWN )
-				{
-					fSucessPersent[0][0] = fSucessPersent[0][1] = fSucessPersent[0][2] = 100.0f;
-					fSucessPersent[1][0] = fSucessPersent[1][1] = fSucessPersent[1][2] = 0.0f;
-					fSucessPersent[2][0] = fSucessPersent[2][1] = fSucessPersent[2][2] = 0.0f;
-					fSucessPersent[3][0] = fSucessPersent[3][1] = fSucessPersent[3][2] = 0.0f;
-					fSucessPersent[4][0] = fSucessPersent[4][1] = fSucessPersent[4][2] = 0.0f;
-					
-					fSucessPersent[0][3] = fSucessPersent[0][4] = 0.0f;
-					fSucessPersent[1][3] = fSucessPersent[1][4] = 44.0f;
-					fSucessPersent[2][3] = fSucessPersent[2][4] = 0.0f;
-					fSucessPersent[3][3] = fSucessPersent[3][4] = 0.0f;
-					fSucessPersent[4][3] = fSucessPersent[4][4] = 0.0f;
-					
-					fSucessPersent[0][5] = fSucessPersent[0][6] = 0.0f;
-					fSucessPersent[1][5] = fSucessPersent[1][6] = 0.0f;
-					fSucessPersent[2][5] = fSucessPersent[2][6] = 33.0f;
-					fSucessPersent[3][5] = fSucessPersent[3][6] = 0.0f;
-					fSucessPersent[4][5] = fSucessPersent[4][6] = 0.0f;
-					
-					fSucessPersent[0][7] = fSucessPersent[0][8] = 0.0f;
-					fSucessPersent[1][7] = fSucessPersent[1][8] = 0.0f;
-					fSucessPersent[2][7] = fSucessPersent[2][8] = 0.0f;
-					fSucessPersent[3][7] = fSucessPersent[3][8] = 22.0f;
-					fSucessPersent[4][7] = fSucessPersent[4][8] = 0.0f;
-					
-					fSucessPersent[0][9] = 0.0f;
-					fSucessPersent[1][9] = 0.0f;
-					fSucessPersent[2][9] = 0.0f;
-					fSucessPersent[3][9] = 0.0f;
-					fSucessPersent[4][9] = 11.0f;
-				}
-				*/
-			}
-		}
-
-		if( pAbilityOption == NULL )
-		{
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-		
-		if( *pAbilityOption < 0 || *pAbilityOption >= 10 || !pItemElem1->GetProp() || pItemElem1->GetProp()->dwItemLV < 1 || pItemElem1->GetProp()->dwItemLV > 5 )
-		{
-			pUser->Unlock( theLineFile );
-			return;
-		}
-		int nGold = nNeedRes[2][*pAbilityOption];
-		if( pUser->GetGold() < nGold )
-		{
-			pUser->AddDefinedText( TID_UPGRADE_ERROR_NOMONEY, "" );
-			pUser->Unlock( theLineFile );	// unlock1
-			return;
-		}
-
-		// ��� ����
-		pUser->m_dwMessengerUpgradeTick = GetTickCount();
-		// B098: validate every supplied inventory reference before charging gold.
-        DWORD ids[7] = { dwItemId0, dwItemId1, dwItemId2, dwItemId3, dwItemId4, dwItemId5, dwProtectId };
-        for( int i = 0; i < 7; ++i )
-            if( ids[i] != NULL_ID )
-                for( int j = 0; j < i; ++j )
-                    if( ids[i] == ids[j] ) { pUser->Unlock( theLineFile ); return; }
-        CItemElem* supp[4] = { pItemElem2, pItemElem3, pItemElem4, pItemElem5 };
-        DWORD counts[4] = { dwItemCount2, dwItemCount3, dwItemCount4, dwItemCount5 };
-        DWORD suppIds[4] = { dwItemId2, dwItemId3, dwItemId4, dwItemId5 };
-        DWORD req0 = II_GEN_MAT_SUP_MINERAL, req1 = II_GEN_MAT_SUP_ERONS;
-        if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-        {
-            switch( pItemElem1->GetProp()->eItemType )
-            {
-            case SAI79::FIRE: req0=II_GEN_MAT_SUP_ERONS; req1=II_GEN_MAT_SUP_GURU; break;
-            case SAI79::WATER: req0=II_GEN_MAT_SUP_KRASEC; req1=II_GEN_MAT_SUP_GURU; break;
-            case SAI79::EARTH: req0=II_GEN_MAT_SUP_MINERAL; req1=II_GEN_MAT_SUP_GURU; break;
-            case SAI79::ELECTRICITY: req0=II_GEN_MAT_SUP_MINERAL; req1=II_GEN_MAT_SUP_KRASEC; break;
-            case SAI79::WIND: req0=II_GEN_MAT_SUP_ERONS; req1=II_GEN_MAT_SUP_KRASEC; break;
-            default: pUser->Unlock( theLineFile ); return;
-            }
-        }
-        DWORD sum0=0, sum1=0;
-        for( int i=0; i<4; ++i )
-        {
-            if( suppIds[i] == NULL_ID )
-            { if( counts[i] != 0 ) { pUser->Unlock( theLineFile ); return; } continue; }
-            if( !supp[i] || counts[i] == 0 || counts[i] > 32767 ||
-                supp[i]->m_nItemNum < (int)counts[i] ||
-                pUser->m_Inventory.IsEquip( suppIds[i] ) ||
-                supp[i]->GetProp()->dwItemKind3 != IK3_SUPSTONE ||
-                supp[i]->GetProp()->dwID != ( (i==0 || i==2) ? req0 : req1 ) )
-            { pUser->Unlock( theLineFile ); return; }
-            if( i==0 || i==2 ) sum0+=counts[i]; else sum1+=counts[i];
-        }
-        if( fSucessPersent[pItemElem1->GetProp()->dwItemLV-1][*pAbilityOption] <= 0.0f ||
-            !( pItemElem0->GetProp()->dwItemKind2 == IK2_ARMOR ||
-               pItemElem0->GetProp()->dwItemKind2 == IK2_WEAPON_MAGIC ||
-               pItemElem0->GetProp()->dwItemKind2 == IK2_WEAPON_DIRECT ||
-               pItemElem0->GetProp()->dwItemKind2 == IK2_ARMORETC ) ||
-            ( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD &&
-              !( pItemElem0->GetProp()->dwItemKind3 == IK3_SUIT ||
-                 pItemElem0->GetProp()->dwItemKind2 == IK2_WEAPON_MAGIC ||
-                 pItemElem0->GetProp()->dwItemKind2 == IK2_WEAPON_DIRECT ) ) ||
-            sum0 != (DWORD)nNeedRes[0][*pAbilityOption] ||
-            sum1 != (DWORD)nNeedRes[0][*pAbilityOption] ||
-            pItemElem0->m_nItemNum < 1 || pItemElem1->m_nItemNum < 1 ||
-            ( dwProtectId != NULL_ID &&
-              ( !pProtect || pProtect->m_nItemNum < 1 ||
-                pUser->m_Inventory.IsEquip( dwProtectId ) ||
-                ( pProtect->GetProp()->dwID != II_SYS_SYS_SCR_SMELPROT && pProtect->GetProp()->dwID != II_SYS_SYS_SCR_SMELPROT2 ) ) ) )
-        { pUser->Unlock( theLineFile ); return; }
-        BOOL bSProtect = pProtect != NULL;
-
-        // Gold is charged only after server-owned inventory validation.
-        pUser->AddGold( -nGold );
-		
-
-		// ��� ���� �α� ����
+ if(target->m_nResistSMItemId!=0){user->AddDefinedText(TID_GAME_NOTUPGRADE,"");user->Unlock(theLineFile);return;}
+#endif
+ const int current=element?target->m_nResistAbilityOption:target->GetAbilityOption();
+ UpgradeRecipeV1::Recipe recipe;
+ if(!UpgradeRecipeV1::TargetKind(tp->dwItemKind2,tp->dwItemKind3,mode)||
+    !UpgradeRecipeV1::MaterialKind(mode,mp->dwID,mp->dwItemKind3)||
+    !UpgradeRecipeV1::Resolve(mode,mp->dwID,current,target->m_bItemResist,recipe)){
+  user->AddDefinedText(TID_UPGRADE_ERROR_WRONGUPLEVEL,"");user->Unlock(theLineFile);return;
+ }
+ std::vector<UpgradeRecipeV1::Stack> stacks;
+ std::vector<UpgradeRecipeV1::Allocation> plan;
+ int available[2];UpgradeInventoryV1::CollectSupports(bag,recipe,stacks,available);
+ if(!UpgradeRecipeV1::BuildPlan(stacks,recipe,plan)){user->AddDefinedText(TID_UPGRADE_ERROR_NOSUPSTON,"");user->Unlock(theLineFile);return;}
+ if(user->GetGold()<recipe.penya){user->AddDefinedText(TID_UPGRADE_ERROR_NOMONEY,"");user->Unlock(theLineFile);return;}
+ // Obtain all needed rolls before charging. A failed entropy request is
+ // a rejected attempt, never a free success or an item/Penya loss.
+ const DWORD protectionItem=protection?protection->m_dwItemId:0;
+ const int chanceQuarter=UpgradeRecipeV1::ChanceQuarterUnits(recipe.chance,protectionItem);
+ unsigned int roll=0;
+ if(chanceQuarter<1||chanceQuarter>400||!UpgradeRollV1::Uniform(400,roll)){
+  WriteError("UPGRADE_ROLL_V1 unavailable or invalid chance");
+  user->AddText("Upgrade temporarily unavailable. No materials or Penya consumed.");
+  user->Unlock(theLineFile);return;
+ }
+ const BOOL success=UpgradeRollV1::SucceedsQuarter(roll,chanceQuarter)?TRUE:FALSE;
+ int downgradeLevel=current;
+ if(!success&&!protection&&current>=5){
+  unsigned int down=0;
+  if(!UpgradeRollV1::Uniform((unsigned int)current+1,down)){
+   WriteError("UPGRADE_ROLL_V1 downgrade roll unavailable");
+   user->AddText("Upgrade temporarily unavailable. No materials or Penya consumed.");
+   user->Unlock(theLineFile);return;
+  }
+  downgradeLevel=(int)down;
+ }
+ // Validate everything before consuming any Penya or items. One OK = one attempt.
+ const int goldBefore=user->GetGold();
+ user->m_dwMessengerUpgradeTick=GetTickCount();user->AddGold(-recipe.penya);
 #ifdef __S0909_UPGRADEITEM_LOG
-		LogItemInfo aLogItem;
-		aLogItem.Action = "N";
-		aLogItem.SendName = pUser->GetName();
-		aLogItem.RecvName = "UPGRADEITEM";
-		aLogItem.WorldId = pUser->GetWorld()->GetID();
-		aLogItem.Gold = pUser->GetGold() + nNeedRes[2][*pAbilityOption];
-		aLogItem.Gold2 = pUser->GetGold();
-		aLogItem.ItemName = "SEED";
-		aLogItem.itemNumber = nNeedRes[2][*pAbilityOption];
-		OnLogItem( aLogItem );
-		aLogItem.Gold = pUser->GetGold();
-		aLogItem.Gold2 = pUser->GetGold();
-#endif // __S0909_UPGRADEITEM_LOG
-		
-		// ��� ����, ���� �Ǵ� 
-		float fResult = fSucessPersent[pItemElem1->GetProp()->dwItemLV-1][*pAbilityOption];
-
-		if( xRandom( 100 ) > fResult )
-		{
-			// ����
-			// �޼��� ���
-			SendUpgradeResult139( pUser, FALSE, *pAbilityOption + 1, pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ? 1 : 0, pItemElem1->GetProp()->eItemType, 0 );
-			pUser->AddPlaySound( SND_INF_UPGRADEFAIL );
-		#ifdef __N_UPGRADE_EFFECT041021
-			g_UserMng.AddCreateSfxObj((CMover *)pUser, XI_GEN_MONSTER_SPAWN01, pUser->GetPos().x, pUser->GetPos().y, pUser->GetPos().z);
-		#endif//__N_UPGRADE_EFFECT041021
-			
-if( !bSProtect && ( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ||
-                           pItemElem1->GetProp()->dwItemKind3 == IK3_DICE ) )
-            {
-                // Match the original inventory outcome: no item loss, and +5 or above can fall.
-                if( *pAbilityOption >= 5 )
-                {
-                    const int nAfter = xRandom( *pAbilityOption + 1 );
-                    if( nAfter < *pAbilityOption )
-                        pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId,
-                            pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ? UI_RAO : UI_AO, nAfter );
-                }
-                for( int i=0; i<4; ++i )
-                    if( supp[i] ) pUser->RemoveItem( ITYPE_ITEM, (BYTE)suppIds[i], (short)counts[i] );
-            }
-            else if( !bSProtect )
-            {
-#ifdef __UPGRADEBASE_EX
-			/*
-			// �߱��� �븸 �и��۾��ʿ�!!..
-			if( prj.m_nLanguage == LANG_CHI || prj.m_nLanguage == LANG_TWN )
-			{
-				if( pItemElem1->GetProp()->dwItemLV >= 2 )
-				{
-					if( fResult )
-					{
+ LogItemInfo log;log.Action="N";log.SendName=user->GetName();log.RecvName="UPGRADEITEM";
+ log.WorldId=user->GetWorld()->GetID();log.Gold=goldBefore;log.Gold2=user->GetGold();
+ log.ItemName="SEED";log.itemNumber=recipe.penya;OnLogItem(log);
+ log.Gold=user->GetGold();log.Gold2=user->GetGold();
+#endif
+ if(success){
+  if(element){user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,UI_IR,recipe.element);
+              user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,UI_RAO,recipe.target);}
+  else user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,UI_AO,recipe.target);
+  user->AddPlaySound(SND_INF_UPGRADESUCCESS);
+#ifdef __N_UPGRADE_EFFECT041021
+  g_UserMng.AddCreateSfxObj((CMover*)user,XI_GEN_CURE01,user->GetPos().x,user->GetPos().y,user->GetPos().z);
+#endif
 #ifdef __S0909_UPGRADEITEM_LOG
-						aLogItem.Action = "L";
-						OnLogItem( aLogItem, pItemElem0, 1 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-						pUser->RemoveItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, 1 );
-#else	// __ITEMNUM1025
-						pUser->RemoveItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, 1, TRUE );
-#endif	// __ITEMNUM1025
-					}
-				}
-			}
-			else
-			*/
-			{
-				// ������ 1����
-				if( pItemElem1->GetProp()->dwItemLV == 2 )
-				{
-					if( fResult )
-					{
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-						{
-							pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_RAO,  *pAbilityOption-1 );
-
-							if( *pAbilityOption == 0 )
-								pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_IR,  SAI79::NO_PROP );						
-
-	#ifdef __S0909_UPGRADEITEM_LOG
-							aLogItem.Action = "J";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-	#endif // __S0909_UPGRADEITEM_LOG
-						}
-						else
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-						{
-							pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_AO,  *pAbilityOption-1 );
-	#ifdef __S0909_UPGRADEITEM_LOG
-							aLogItem.Action = "F";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-	#endif // __S0909_UPGRADEITEM_LOG
-						}
-					}
-				}
-				else
-				// ������ 2����
-				if( pItemElem1->GetProp()->dwItemLV == 3 )
-				{
-					if( fResult )
-					{
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-						{
-							pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_RAO,  *pAbilityOption-2 );
-
-							if( *pAbilityOption == 0 )
-								pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_IR,  SAI79::NO_PROP );												
-	#ifdef __S0909_UPGRADEITEM_LOG
-							aLogItem.Action = "J";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-	#endif // __S0909_UPGRADEITEM_LOG
-						}
-						else
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-						{
-							pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_AO,  *pAbilityOption-2 );
-	#ifdef __S0909_UPGRADEITEM_LOG
-							aLogItem.Action = "F";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-	#endif // __S0909_UPGRADEITEM_LOG
-						}
-					}
-				}
-				else
-				// ������ ����
-				if( pItemElem1->GetProp()->dwItemLV > 3 )
-				{
-					if( fResult )
-					{
-	#ifdef __S0909_UPGRADEITEM_LOG
-						aLogItem.Action = "L";
-						OnLogItem( aLogItem, pItemElem0, 1 );				
-	#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-						pUser->RemoveItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, 1 );
-#else	// __ITEMNUM1025
-						pUser->RemoveItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, 1, TRUE );
-#endif	// __ITEMNUM1025
-					}
-				}
+  log.Action=element?"O":"H";OnLogItem(log,target,target->m_nItemNum);
+#endif
+ }else{
+  user->AddPlaySound(SND_INF_UPGRADEFAIL);
+#ifdef __N_UPGRADE_EFFECT041021
+  g_UserMng.AddCreateSfxObj((CMover*)user,XI_GEN_MONSTER_SPAWN01,user->GetPos().x,user->GetPos().y,user->GetPos().z);
+#endif
+  // Existing reachable V5 policy: no item destruction, unprotected +5
+  // or higher may drop; protected attempts preserve the current level.
+  if(!protection&&current>=5&&downgradeLevel<current)
+   user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,element?UI_RAO:UI_AO,downgradeLevel);
+ }
+ // Report the actual post-attempt item level, not the attempted next level.
+ const int resultingLevel=element?target->m_nResistAbilityOption:target->GetAbilityOption();
+ // Local WorldServer audit: use the actual roll and resolved rate, never
+ // expose random rolls to players. No account or character name is logged.
+ WriteLog("UPGRADE_ROLL_V2 mode=%u item=%lu serial=%lu material=%lu from=%d target=%d base_pct=%d chance_quarter=%d roll=%u roll_bound=400 protection_item=%lu protected=%u success=%u result=%d",
+          (unsigned int)mode,(unsigned long)target->m_dwItemId,(unsigned long)target->m_dwSerialNumber,
+          (unsigned long)material->m_dwItemId,current,recipe.target,recipe.chance,chanceQuarter,roll,
+          (unsigned long)protectionItem,protection?1u:0u,success?1u:0u,resultingLevel);
+ SendUpgradeResult139(user,success,resultingLevel,element?1:0,recipe.element,0);
+ for(size_t i=0;i<plan.size();++i){
 #ifdef __S0909_UPGRADEITEM_LOG
-				else
-				{
-					if( fResult )
-					{
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-						{
-							aLogItem.Action = "J";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-						}
-						else
-						if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-						{
-							aLogItem.Action = "F";
-							OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-						}
-					}
-				}
-#endif // __S0909_UPGRADEITEM_LOG
-			}
-
-			// ������ ����
-			if( pItemElem2 )
-			{
+  log.Action="N";OnLogItem(log,bag.GetAtId(plan[i].objectId),plan[i].count);
+#endif
+  user->RemoveItem(ITYPE_ITEM,(BYTE)plan[i].objectId,(short)plan[i].count);
+ }
 #ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem2, dwItemCount2 );
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId2, (short)dwItemCount2 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId2, (BYTE)dwItemCount2, TRUE );
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem3 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem3, dwItemCount3 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId3, (short)dwItemCount3 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId3, (BYTE)dwItemCount3, TRUE );			
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem4 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem4, dwItemCount4 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId4, (short)dwItemCount4 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId4, (BYTE)dwItemCount4, TRUE );			
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem5 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem5, dwItemCount5 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId5, (short)dwItemCount5 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId5, (BYTE)dwItemCount5, TRUE );			
-#endif	// __ITEMNUM1025
-			}
-				
-#else // __UPGRADEBASE_EX
-			// ��� +������ �������� 4~6���� 1�ٿ�, 7�������� 2�ٿ�
-			if( *pAbilityOption >= 4 && *pAbilityOption <= 6 )
-			{
-				if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-					pUser->UpdateItem( ITYPE_ITEM, pItemElem0->m_dwObjId, UI_RAO,  *pAbilityOption-1 );
-				else
-				if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-					pUser->UpdateItem( ITYPE_ITEM, pItemElem0->m_dwObjId, UI_AO,  *pAbilityOption-1 );
-
-				// ������ ���� 
-				/*
-				if( pItemElem2->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, nNeedRes[0][*pAbilityOption+1], TRUE );
-				
-				if( pItemElem3->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, nNeedRes[0][*pAbilityOption+1], TRUE );			
-				*/
-#ifdef __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, (short)dwItemCount2 );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, (short)dwItemCount3 );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, (short)dwItemCount4 );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, (short)dwItemCount5 );
-#else	// __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, dwItemCount2, TRUE );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, dwItemCount3, TRUE );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, dwItemCount4, TRUE );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, dwItemCount5, TRUE );
-#endif	// __ITEMNUM1025
-			}
-			else
-			if( *pAbilityOption >= 7 )
-			{
-				if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-					pUser->UpdateItem( ITYPE_ITEM, pItemElem0->m_dwObjId, UI_RAO,  *pAbilityOption-2 );
-				else
-				if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-					pUser->UpdateItem( ITYPE_ITEM, pItemElem0->m_dwObjId, UI_AO,  *pAbilityOption-2 );
-
-				// ������ ����
-				/*
-				if( pItemElem2->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, nNeedRes[0][*pAbilityOption+2], TRUE );
-				
-				if( pItemElem3->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, nNeedRes[0][*pAbilityOption+2], TRUE );				
-				*/
-#ifdef __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, (short)dwItemCount2 );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, (short)dwItemCount3 );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, (short)dwItemCount4 );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, (short)dwItemCount5 );
-#else	// __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, dwItemCount2, TRUE );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, dwItemCount3, TRUE );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, dwItemCount4, TRUE );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, dwItemCount5, TRUE );
-#endif	// __ITEMNUM1025
-			}
-			else
-			{
-				// ������ ����
-				/*
-				if( pItemElem2->m_nItemNum >= nNeedRes[0][*pAbilityOption] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, nNeedRes[0][*pAbilityOption], TRUE );
-				
-				if( pItemElem3->m_nItemNum >= nNeedRes[0][*pAbilityOption] )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, nNeedRes[0][*pAbilityOption], TRUE );		
-				*/
-#ifdef __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, (short)dwItemCount2 );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, (short)dwItemCount3 );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, (short)dwItemCount4 );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, (short)dwItemCount5 );
-#else	// __ITEMNUM1025
-				if( pItemElem2 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId2, dwItemCount2, TRUE );
-				if( pItemElem3 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId3, dwItemCount3, TRUE );
-				if( pItemElem4 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId4, dwItemCount4, TRUE );
-				if( pItemElem5 )
-					pUser->RemoveItem( ITYPE_ITEM, dwItemId5, dwItemCount5, TRUE );
-#endif	// __ITEMNUM1025
-			}
-#endif //__UPGRADEBASE_EX
-            }
-            if( bSProtect )
-            {
-                for( int i=0; i<4; ++i )
-                    if( supp[i] ) pUser->RemoveItem( ITYPE_ITEM, (BYTE)suppIds[i], (short)counts[i] );
-            }
-		}
-		else
-		{
-			// ����
-			SendUpgradeResult139( pUser, TRUE, *pAbilityOption + 1, pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD ? 1 : 0, pItemElem1->GetProp()->eItemType, 0 );
-			pUser->AddPlaySound( SND_INF_UPGRADESUCCESS );
-		#ifdef __N_UPGRADE_EFFECT041021
-			g_UserMng.AddCreateSfxObj((CMover *)pUser, XI_GEN_CURE01, pUser->GetPos().x, pUser->GetPos().y, pUser->GetPos().z);
-		#endif//__N_UPGRADE_EFFECT041021
-			
-			if( pItemElem1->GetProp()->dwItemKind3 == IK3_ELECARD )
-			{
-				pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_IR,  pItemElem1->GetProp()->eItemType );
-				pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_RAO,  pItemElem0->m_nResistAbilityOption+1 );
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "O";
-				OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-#endif // __S0909_UPGRADEITEM_LOG
-			}
-			else
-			// �ֻ���
-			if( pItemElem1->GetProp()->dwItemKind3 == IK3_DICE )
-			{
-				pUser->UpdateItem( ITYPE_ITEM, (BYTE)pItemElem0->m_dwObjId, UI_AO,  pItemElem0->GetAbilityOption()+1 );
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "H";
-				OnLogItem( aLogItem, pItemElem0, pItemElem0->m_nItemNum );				
-#endif // __S0909_UPGRADEITEM_LOG
-			}
-			// ������ ����
-			/*
-			if( pItemElem2->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-				pUser->RemoveItem( ITYPE_ITEM, dwItemId2, nNeedRes[0][*pAbilityOption-1], TRUE );
-			
-			if( pItemElem3->m_nItemNum >= nNeedRes[0][*pAbilityOption-1] )
-				pUser->RemoveItem( ITYPE_ITEM, dwItemId3, nNeedRes[0][*pAbilityOption-1], TRUE );
-			*/
-
-			if( pItemElem2 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem2, dwItemCount2 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId2, (short)dwItemCount2 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId2, (BYTE)dwItemCount2, TRUE );
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem3 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem3, dwItemCount3 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId3, (short)dwItemCount3 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId3, (BYTE)dwItemCount3, TRUE );			
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem4 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem4, dwItemCount4 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId4, (short)dwItemCount4 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId4, (BYTE)dwItemCount4, TRUE );			
-#endif	// __ITEMNUM1025
-			}
-			if( pItemElem5 )
-			{
-#ifdef __S0909_UPGRADEITEM_LOG
-				aLogItem.Action = "N";
-				OnLogItem( aLogItem, pItemElem5, dwItemCount5 );						
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId5, (short)dwItemCount5 );
-#else	// __ITEMNUM1025
-				pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId5, (BYTE)dwItemCount5, TRUE );
-#endif	// __ITEMNUM1025
-			}
-		}
-		
-#ifdef __S0909_UPGRADEITEM_LOG
-		aLogItem.Action = "N";
-		OnLogItem( aLogItem, pItemElem1, 1 );				
-#endif // __S0909_UPGRADEITEM_LOG
-#ifdef __ITEMNUM1025
-		pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId1, (short)1 );
-#else	// __ITEMNUM1025
-		pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwItemId1, (BYTE)1, TRUE );
-#endif	// __ITEMNUM1025
-
-		if( pProtect ) pUser->RemoveItem( ITYPE_ITEM, (BYTE)dwProtectId, (short)1 );
-		g_dpDBClient.SavePlayer( pUser, pUser->GetWorld()->GetID(), pUser->GetPos() );
-		pUser->Unlock( theLineFile );	// unlock1
-	}	
+ log.Action="N";OnLogItem(log,material,1);
+#endif
+ user->RemoveItem(ITYPE_ITEM,(BYTE)materialId,(short)1);
+ if(protection)user->RemoveItem(ITYPE_ITEM,(BYTE)protectId,(short)1);
+ g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos());
+ reply.Complete(success!=FALSE);user->Unlock(theLineFile);
 }
 #endif // __UPGRADEBASE
 
@@ -9285,7 +9254,7 @@ void CDPSrvr::OnCommercialElem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
 		CItemElem* pItemElem0	= pUser->m_Inventory.GetAtId( dwItemId0 );
 		CItemElem* pItemElem1	= pUser->m_Inventory.GetAtId( dwItemId1 );
 
-		if( NULL == pItemElem0 || NULL == pItemElem1 || pItemElem0->GetProp()->nLog >=2 || pItemElem1->GetProp()->nLog >=2 )
+		if( NULL == pItemElem0 || NULL == pItemElem1 || pItemElem1->GetProp()->nLog >=2 )
 		{
 			pUser->Unlock( theLineFile );	// unlock1
 			return;
@@ -9676,9 +9645,18 @@ void CDPSrvr::OnCommonPlace( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 #ifdef __BUGFIX_ROLLBACK1207
 void CDPSrvr::QueryDestroyPlayer( DPID dpidCache, DPID dpidUser, DWORD dwAuthKey )
 {
-	BEFORESENDSOLE( ar, PACKETTYPE_QUERY_DESTROY_PLAYER, dpidUser );
-	ar << dwAuthKey;
-	SEND( ar, this, dpidCache );
+    CMclAutoLock lock(g_UserMng.m_AddRemoveLock);
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(user && user->m_dwAuthKey==dwAuthKey)
+        QueryDestroyPlayer(dpidCache,dpidUser,dwAuthKey,user->m_commandSession,user->m_commandRevision);
+}
+
+void CDPSrvr::QueryDestroyPlayer(DPID cache,DPID user,DWORD key,__int64 generation,DWORD attachment)
+{
+    if(cache==DPID_UNKNOWN||user==DPID_UNKNOWN||!WorldAttachmentV1::Valid({key,generation,attachment}))return;
+    BEFORESENDSOLE(ar,PACKETTYPE_QUERY_DESTROY_PLAYER,user);
+    ar << key << generation << attachment;
+    SEND(ar,this,cache);
 }
 #endif	// __BUGFIX_ROLLBACK1207
 
@@ -9787,6 +9765,7 @@ for( i=0; i<pKarmaProp->nStatLimitNum; i++ )
 // ����� �ɱ� ��Ŷ 
 void CDPSrvr::OnNWWantedGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(!g_eLocal.GetState(EVE_PK))return;
 	CUser* pUser	=	g_UserMng.GetUser( dpidCache, dpidUser );
 	if( !IsValidObj( pUser ) )
 		return;
@@ -9797,39 +9776,39 @@ void CDPSrvr::OnNWWantedGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	ar >> nGold;
 	ar.ReadString( szMsg, sizeof( szMsg ) );
 
-	if( pUser->m_idMurderer == 0 )		// ���� �����ڰ� �������� ������� �� �� ����.
-	{
-//		pUser->AddDefinedText( TID_PK_REWARD_NO, "" );	
-		return;
-	}
-
-	if( szMsg[0] == '\0' )
-		return;
-	
-	if( strlen(szMsg) > WANTED_MSG_MAX )
-		return;
-
-	if( nGold < MIN_INPUT_REWARD || nGold > MAX_INPUT_REWARD )			// ������� �ּ� 1000�гĿ��� �ִ� 2�� �гı��� �� �� �ִ�. 
-		return;
-
-	int nTax = MulDiv( nGold, 10, 100 );					// �� ������� 10%�� ������� ���޵ȴ�. 
-
-	if( pUser->GetGold() >= (nGold + nTax) ) 
-		pUser->AddGold(  -(nGold + nTax) );
-	else
-		return;
-	
-	LPCSTR lpszPlayer = prj.GetPlayerString( pUser->m_idMurderer );
-	if( lpszPlayer == NULL )
-		lpszPlayer = "";
-
-	g_DPCoreClient.SendWCWantedGold( lpszPlayer, pUser->m_idMurderer, nGold, szMsg );
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !szMsg[0] ||
+       nGold<MIN_INPUT_REWARD || nGold>MAX_INPUT_REWARD)return;
+    pUser->Lock(theLineFile);
+    const DWORD target=pUser->m_idMurderer;
+    const char* name=(target && target!=NULL_ID && target!=pUser->m_idPlayer)?
+        prj.GetPlayerString(target):NULL;
+    if(!name || !name[0]){
+        pUser->AddText("There is no valid killer to place a bounty on.");
+        pUser->Unlock(theLineFile);return;
+    }
+    const int fee=MulDiv(nGold,10,100);
+    if(pUser->GetGold()<(DWORD)(nGold+fee)){
+        pUser->AddDefinedText(TID_GAME_LACKMONEY,"");
+        pUser->Unlock(theLineFile);return;
+    }
+    if(!pUser->m_expStateReady || pUser->m_expAwaitingReceipt || pUser->m_expAwaitingCommit ||
+       g_dpDBClient.HasPkReservation179(pUser->m_idPlayer) ||
+       g_dpDBClient.HasPkClaim180(pUser->m_idPlayer)){
+        pUser->AddText("Please finish the pending character save before placing a bounty.");
+        pUser->Unlock(theLineFile);return;
+    }
+    pUser->AddGold(-(nGold+fee));
+    g_DPCoreClient.SendWCWantedGold(name,target,nGold,szMsg,pUser->GetName());
+    WriteLog("BOUNTY_FEE_V1 owner=%u target=%lu amount=%d fee=%d",
+        pUser->m_idPlayer,(unsigned long)target,nGold,fee);
+    pUser->Unlock(theLineFile);
 }
 
 
 // ����� ����Ʈ ��û ��Ŷ
 void CDPSrvr::OnNWWantedList( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(!g_eLocal.GetState(EVE_PK))return;
 	CUser* pUser	=	g_UserMng.GetUser( dpidCache, dpidUser );
 	if( !IsValidObj( pUser ) )
 		return;
@@ -9846,6 +9825,7 @@ void CDPSrvr::OnNWWantedList( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 
 void CDPSrvr::OnNWWantedName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(!g_eLocal.GetState(EVE_PK))return;
 	CUser* pUser	=	g_UserMng.GetUser( dpidCache, dpidUser );
 	if( !IsValidObj( pUser ) )
 		return;
@@ -9870,6 +9850,7 @@ void CDPSrvr::OnNWWantedName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 // ����� �ڼ������� ��û ��Ŷ 
 void CDPSrvr::OnNWWantedInfo( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(!g_eLocal.GetState(EVE_PK))return;
 	CUser* pUser	=	g_UserMng.GetUser( dpidCache, dpidUser );
 	if( !IsValidObj( pUser ) )
 		return;
@@ -10073,24 +10054,19 @@ void CDPSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpidCache, DPID dpidUser, LPB
 #endif	// __J0519
 
 #ifdef __J0524
-void CDPSrvr::OnQuerySetGuildName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
+void CDPSrvr::OnQuerySetGuildName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
 {
-	BYTE nId;
-	char lpszGuild[MAX_G_NAME]	= { 0, };
-
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
-	{
-		ar >> nId;
-		ar.ReadString( lpszGuild, sizeof( lpszGuild ) );
-		CItemElem* pItemElem	= (CItemElem*)pUser->GetItemId( ITYPE_ITEM, nId );
-		if( pItemElem && pItemElem->m_bOnQuerying == FALSE )
-		{
-			pItemElem->m_bOnQuerying	= TRUE;
-			g_DPCoreClient.SendQuerySetGuildName( pUser->m_idPlayer, pUser->m_idGuild, lpszGuild, nId );
-		}
-	}
+    BYTE nId=0xff;char name[MAX_G_NAME]={};
+    ar>>nId;ar.ReadString(name,sizeof(name));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(user))return;
+    // The retired path cannot prove a fenced inventory/name transaction.
+    // Never reserve or consume an arbitrary inventory slot here.
+    user->AddText("Guild Name Change is not available in this build. No item was consumed.");
+    WriteLog("GUILD_RENAME_LEGACY_ITEM_BLOCKED owner=%u",user->m_idPlayer);
 }
+
 #endif	// __J0524
 
 void CDPSrvr::PutCreateItemLog( CUser* pUser, CItemElem* pItemElem, const char* action, const char* recv )

@@ -1,4 +1,9 @@
 #include "stdafx.h"
+#include "ScrollPortV1.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
+static IDirect3DDevice9* s_pD3D9WorldSection = NULL;   // DirectX 12 preview: the world window paints on Direct3D 9
+#include "MoonVisualRestoreV1.h"
+#include "SocketRemovalV1.h"
 #include <stdio.h>
 #include "defineObj.h"
 #include "defineSound.h"
@@ -626,6 +631,7 @@ float _g_fReg[16];
 #endif
 void CWndWorld::OnDraw( C2DRender* p2DRender )
 { 
+	struct EndWorldSection { ~EndWorldSection() { if( s_pD3D9WorldSection ) { Render2DBridge::EndD3D9Section( s_pD3D9WorldSection ); s_pD3D9WorldSection = NULL; } } } endWorldSection;
 #if defined(__XUZHU) || defined(__PROF) || defined(__J) || defined(_DEBUG)
 	TCHAR strDebug[128];
 	strDebug[0] = 0;
@@ -852,8 +858,77 @@ void CWndWorld::RenderDeathFade( C2DRender* p2DRender )
 		device->SetRenderState( states[index], previous[index] );
 }
 
+extern int g_nMoonVisualKind;
+extern float GetMoonVisualBlend();
+void CWndWorld::RenderMoonAtmosphere( C2DRender* p2DRender )
+{
+	const float moonBlend = GetMoonVisualBlend();
+	if( moonBlend <= 0.001f || !g_pPlayer || !g_pPlayer->GetWorld() || !p2DRender || !p2DRender->m_pd3dDevice ) return;
+	LPDIRECT3DDEVICE9 device = p2DRender->m_pd3dDevice;
+    LPDIRECT3DSTATEBLOCK9 saved=NULL;
+    if(FAILED(device->CreateStateBlock(D3DSBT_ALL,&saved))||!saved)return;
+    if(FAILED(saved->Capture())){saved->Release();return;}
+    device->SetVertexShader(NULL);
+    device->SetPixelShader(NULL);
+	const D3DRENDERSTATETYPE states[] = { D3DRS_ALPHABLENDENABLE, D3DRS_SRCBLEND,
+		D3DRS_DESTBLEND, D3DRS_ZWRITEENABLE, D3DRS_ZENABLE, D3DRS_ALPHATESTENABLE,
+		D3DRS_LIGHTING, D3DRS_FOGENABLE };
+	const DWORD values[] = { TRUE, D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA,
+		FALSE, FALSE, FALSE, FALSE, FALSE };
+	DWORD previous[8];
+	for( int index = 0; index < 8; ++index )
+	{
+		device->GetRenderState( states[index], &previous[index] );
+		device->SetRenderState( states[index], values[index] );
+	}
+	// Moonlight shades only the 3D world. Existing night sky and moon art remain visible,
+	// while the HUD and dialogue paint after this window background.
+	CRect fadeRect = GetClientRect();
+	fadeRect += p2DRender->GetViewportOrg();
+    const MoonVisualRestoreV1::Color tint=MoonVisualRestoreV1::AtmosphereColor(g_nMoonVisualKind);
+    const DWORD color=D3DCOLOR_ARGB((BYTE)((g_nMoonVisualKind==1?118.0f:96.0f)*moonBlend),
+        tint.red,tint.green,tint.blue);
+	if( p2DRender->ResizeFillRectVB( &fadeRect, color, color, color, color,
+		p2DRender->GetFillRectBuffer(), NULL ) )
+	{
+		const D3DTEXTURESTAGESTATETYPE stageStates[] = { D3DTSS_COLOROP,
+			D3DTSS_COLORARG1, D3DTSS_ALPHAOP, D3DTSS_ALPHAARG1 };
+		DWORD oldStage0[4], oldStage1[2];
+		for( int i = 0; i < 4; ++i ) device->GetTextureStageState( 0, stageStates[i], &oldStage0[i] );
+		device->GetTextureStageState( 1, D3DTSS_COLOROP, &oldStage1[0] );
+		device->GetTextureStageState( 1, D3DTSS_ALPHAOP, &oldStage1[1] );
+		LPDIRECT3DBASETEXTURE9 oldTexture = NULL;
+		device->GetTexture( 0, &oldTexture );
+		device->SetTexture( 0, NULL );
+		device->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1 );
+		device->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_DIFFUSE );
+		device->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1 );
+		device->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE );
+		device->SetTextureStageState( 1, D3DTSS_COLOROP, D3DTOP_DISABLE );
+		device->SetTextureStageState( 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE );
+		device->SetFVF( D3DFVF_DRAWVERTEX );
+		device->SetStreamSource( 0, p2DRender->GetFillRectBuffer(), 0, sizeof( DRAWVERTEX ) );
+		device->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2 );
+		device->SetTexture( 0, oldTexture );
+		if( oldTexture ) oldTexture->Release();
+		for( int i = 0; i < 4; ++i ) device->SetTextureStageState( 0, stageStates[i], oldStage0[i] );
+		device->SetTextureStageState( 1, D3DTSS_COLOROP, oldStage1[0] );
+		device->SetTextureStageState( 1, D3DTSS_ALPHAOP, oldStage1[1] );
+	}
+	for( int index = 0; index < 8; ++index )
+		device->SetRenderState( states[index], previous[index] );
+    saved->Apply();saved->Release();
+
+
+}
+
 BOOL CWndWorld::OnEraseBkgnd(C2DRender* p2DRender)
 {
+	if( Render2DBridge::Active() )   // world + overlays render on D3D9, then are composited beneath the UI
+	{
+		Render2DBridge::BeginD3D9Section();
+		s_pD3D9WorldSection = p2DRender->m_pd3dDevice;
+	}
 	ClearFlyTarget();		// 비행때 공격가능한 타겟들 리스트 지워줌.
 
 	// CNeuzApp already clears the frame. Repaint held black before any loading return.
@@ -892,7 +967,9 @@ BOOL CWndWorld::OnEraseBkgnd(C2DRender* p2DRender)
 	pd3dDevice->SetRenderState( D3DRS_ALPHATESTENABLE, TRUE );
 	pd3dDevice->SetRenderState( D3DRS_ALPHAREF,        0x08 );
 
-	// Fade only the rendered world. HUD, buffs and revival controls paint later.
+	// Shade the rendered world for moon events, then apply the death fade.
+	// HUD, buffs and revival controls paint later.
+	// Moon atmosphere is now native directional/ambient light and distance fog.
 	RenderDeathFade( p2DRender );
 
 	CObj *pFocus = pWorld->GetObjFocus();
@@ -1014,6 +1091,8 @@ for( i = 0 ; i < g_Party.GetSizeofMember() ; i++ )
 		g_pPlayer->RenderHP( g_Neuz.m_pd3dDevice );
 #ifdef __S0504_FLY
 		g_pPlayer->RenderCasting( g_Neuz.m_pd3dDevice );
+        if(g_DPlay.m_expBoxCollection.active)
+            g_pPlayer->RenderCtrlCasting(g_Neuz.m_pd3dDevice,g_DPlay.m_expBoxCollection.Elapsed(GetTickCount()));
 #endif // __S0504_FLY
 #ifdef __NPP_050308
 		g_pPlayer->RenderPVPCount( g_Neuz.m_pd3dDevice );
@@ -1334,7 +1413,11 @@ void CWndWorld::RenderSelectObj( C2DRender* p2DRender )
 			CString strTemp;
 			
 			// HP
-			nWidth = nWidthClient * ((float)pMover->GetHitPoint() / pMover->GetMaxHitPoint());
+			const int hpMax=pMover->GetMaxHitPoint();
+            int hpNow=pMover->GetHitPoint();
+            if(hpNow<0)hpNow=0;
+            if(hpMax>0 && hpNow>hpMax)hpNow=hpMax;
+            nWidth=hpMax>0?(int)((__int64)nWidthClient*hpNow/hpMax):0;
 			//if( m_nHPWidth != nWidth ) 
 			{
 				//m_nHPWidth = nWidth;
@@ -1357,7 +1440,11 @@ void CWndWorld::RenderSelectObj( C2DRender* p2DRender )
 				
 				CD3DFont* pOldFont = p2DRender->GetFont();
 				p2DRender->SetFont( m_Theme.m_pFontWorld );
-				TCHAR	szText[128];
+                CString health;
+                health.Format("HP (%d/%d) | %d%%",hpNow,hpMax>0?hpMax:0,hpMax>0?(int)((__int64)100*hpNow/hpMax):0);
+                const CSize size=p2DRender->GetFont()->GetTextExtent((LPCTSTR)health);
+                p2DRender->TextOut(point.x+(nWidthClient-size.cx)/2,point.y,(LPCTSTR)health,0xffffffff,0xff000000);
+                TCHAR	szText[128];
 				if( pMover->IsPlayer() )
 				{
 					sprintf( szText, "%s", pMover->GetName() );
@@ -1445,14 +1532,7 @@ void CWndWorld::RenderSelectObj( C2DRender* p2DRender )
 					strTemp += string;
 				}
 				// 운영자라면 선택된 캐릭터의 최대HP와 현재 남은 HP를 표시해준다.
-				if( g_pPlayer->IsAuthHigher( AUTH_GAMEMASTER ) == TRUE )
-				{
-					char buffer[100] = { 0 };
-					sprintf( buffer, "HP(%d/%d), ", pMover->GetHitPoint(), pMover->GetMaxHitPoint() );
-					strTemp += buffer;
-					
-				}
-#ifdef __YMONSTER_BUFFRENDER
+				#ifdef __YMONSTER_BUFFRENDER
 				RenderMoverBuff( pMover, p2DRender );
 #endif //__YMONSTER_BUFFRENDER	
 				p2DRender->TextOut( rect.left, rect.top + 12, strTemp );
@@ -2422,7 +2502,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 				{
 					if( pProp->nGrade == -6 )					
 					{
-						g_WndMng.PutString( "사신은 상점을 이용할수 없습니다", NULL, prj.GetTextColor( TID_GAME_REPAIR_NOACTION ) );
+						g_WndMng.PutString( "Reapers cannot use shops.", NULL, prj.GetTextColor( TID_GAME_REPAIR_NOACTION ) );
 						break;
 					}
 				}
@@ -2753,51 +2833,15 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 						break;
 					}
 #endif
-					if( g_Party.m_nKindTroup == 0 )	// 단막극단일때는 포인트가 필요없이 초대할수 있다
-					{
-						if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader( g_pPlayer->m_idPlayer ) )
-						{
-							int nMaxPartyMember = 8;
-							CString szMessageBuf;
-							if( 1 <= g_Party.GetLevel() && g_Party.GetLevel() <= 5 )// 최대 5명
-							{
-								nMaxPartyMember = 5;
-								szMessageBuf = prj.GetText(TID_GAME_FULLPARTY1);//"극단이 꽉 찾습니다 극단레벨 5이하는 5명까지 모집할수 있습니다. 극단레벨을 올려주세요";		
-							}
-							else if( 6 <= g_Party.GetLevel() && g_Party.GetLevel() <= 9 )// 최대 6명
-							{
-								nMaxPartyMember = 6;
-								szMessageBuf = prj.GetText(TID_GAME_FULLPARTY2);//"극단이 꽉 찾습니다 극단레벨 9이하는 6명까지 모집할수 있습니다. 극단레벨을 올려주세요";		
-							}
-							else // 최대 8명
-							{
-								nMaxPartyMember = MAX_PTMEMBER_SIZE;
-								szMessageBuf = prj.GetText(TID_GAME_FULLPARTY3);//"극단이 꽉 찾습니다 8명까지 극단원을 모집할수 있습니다.";
-							}
-							
-							if( nMaxPartyMember >= g_Party.m_nSizeofMember + 1 )
-							{
-								g_DPlay.SendPartyMemberRequest( g_pPlayer, pFocusMover->m_idPlayer, FALSE );
-							}
-							else
-							{
-								g_WndMng.PutString( szMessageBuf, NULL, prj.GetTextColor(TID_GAME_FULLPARTY1) );
-							}
-						}
-						else
-						{
-							// 에러 처리
-							// 단장이 아니거나 단원이 꽉차있습니다.
-							//g_WndMng.PutString( "단장이 아니거나 꽉차서 참여시킬수가 없습니다.", NULL, 0xffffff00 );
-							g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0007) ) );
-//							g_WndMng.OpenMessageBox( _T("단장이 아니거나 꽉차서 참여시킬수가 없습니다.") );
-						}
-					}
-					else // 순회극단일대 스킬을 이용하여 초대
-					{
-						g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0024) ) );
-//						g_WndMng.OpenMessageBox( _T("순회극단일때는 스카웃스킬을 이용해야만 추가시킬수가 있습니다.") );
-					}
+					if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader(g_pPlayer->m_idPlayer) )
+                    {
+                        if(g_Party.m_nSizeofMember<MAX_PTpFocusMover->m_idPlayer_SIZE_SPECIAL)
+                            g_DPlay.SendPartyMemberRequest(g_pPlayer, pFocusMover->m_idPlayer, FALSE);
+                        else
+                            g_WndMng.PutString(prj.GetText(TID_GAME_FULLPARTY3),NULL,prj.GetTextColor(TID_GAME_FULLPARTY1));
+                    }
+                    else
+                        g_WndMng.OpenMessageBox(_T(prj.GetText(TID_DIAG_0007)));
 				}
 				break;
 			}
@@ -2848,7 +2892,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 #ifdef __BUGFIX_DUEL050407
 				if( g_pPlayer->IsFly() || pFocusMover->IsFly() )
 				{
-					g_WndMng.PutString( "비행중이면 듀얼을 할수 없습니다", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
+					g_WndMng.PutString( "You cannot duel while flying.", NULL, prj.GetTextColor( TID_GAME_PVP_SAFEZONENOATTACK ) );
 					break;
 				}
 #endif	// __BUGFIX_DUEL050407
@@ -2892,13 +2936,16 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 #ifdef __PIERCING_SM_TIME
 		case MMI_PIERCING:
 			{
-                g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),2);
+                if(g_WndMng.GetWndBase(APP_TEST) || g_WndMng.GetWndBase(APP_COMMERCIAL_ELEM)) break;
 				CWndBase* pWndBaseBuf = g_WndMng.GetWndBase( APP_PIERCING );
 				if( pWndBaseBuf )
 					break;
 
+                const bool remove=SocketRemovalV1::IsBoboko(pFocusMover->m_szCharacterKey);
+                g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),remove?(BYTE)SocketRemovalV1::NpcMode:2);
 				SAFE_DELETE( g_WndMng.m_pWndPiercing );
 				g_WndMng.m_pWndPiercing = new CWndPiercing;
+                if(remove)g_WndMng.m_pWndPiercing->SetCardRemovalMode();
 				g_WndMng.m_pWndPiercing->Initialize( &g_WndMng, APP_PIERCING );
 			}
 			break;
@@ -2964,6 +3011,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 					break;
 #endif // __S1201_NEW_SM_CODE
 
+                if(g_WndMng.GetWndBase(APP_PIERCING)) break;
                 g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),1);
 				SAFE_DELETE( g_WndMng.m_pWndUpgradeBase );
 				g_WndMng.m_pWndUpgradeBase = new CWndUpgradeBase;
@@ -3031,10 +3079,17 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 				if( pWndBaseBuf )
 					break;
 
+                if(g_WndMng.GetWndBase(APP_PIERCING)) break;
                 g_DPlay.SendUpgradeNpcOpen(pFocusMover->GetId(),3);
+#ifdef __UPGRADEBASE
+                SAFE_DELETE(g_WndMng.m_pWndUpgradeBase);
+                g_WndMng.m_pWndUpgradeBase=new CWndUpgradeBase(TRUE);
+                g_WndMng.m_pWndUpgradeBase->Initialize(&g_WndMng,APP_TEST);
+#else
 				SAFE_DELETE( g_WndMng.m_pWndCommerialElem );
 				g_WndMng.m_pWndCommerialElem = new CWndCommercialElem;
 				g_WndMng.m_pWndCommerialElem->Initialize( &g_WndMng, APP_COMMERCIAL_ELEM );
+#endif
 				
 			}
 			break;
@@ -3042,6 +3097,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 #ifdef __NPP_050308
 		case MMI_INPUT_REWARD: // 현상금 걸기
 			{
+                if(!g_eLocal.GetState(EVE_PK))break;
 //				SAFE_DELETE( g_WndMng.m_pReWanted );
 //				g_WndMng.m_pReWanted = new CWndReWanted;
 //				g_WndMng.m_pReWanted->SetWantedName( "하하하" );
@@ -3053,6 +3109,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 			break;
 		case MMI_SHOW_REWARD:  // 현상범 목록보기
 			{
+                if(!g_eLocal.GetState(EVE_PK))break;
 //				SAFE_DELETE( g_WndMng.m_pWanted );
 //				g_WndMng.m_pWanted = new CWndWanted;
 //				g_WndMng.m_pWanted->Initialize( &g_WndMng, APP_WANTED );				
@@ -3496,8 +3553,16 @@ for( i = 0; i < MAX_MOVER_MENU; i++ )
 						// 내가 해당 캐릭터에 해당하는 퀘스트보다 적은 갯수이면 더 할 수 있으므로
 						// 퀘스트 메뉴 활성화. 
 					}
+#ifdef __NPP_050308
+                    if((i==MMI_INPUT_REWARD || i==MMI_SHOW_REWARD) && !g_eLocal.GetState(EVE_PK))continue;
+#endif
 					if( lpCharacter->m_abMoverMenu[ i ] )
 					{
+                        if(i==MMI_PIERCING && SocketRemovalV1::IsBoboko(pTarget->m_szCharacterKey))
+                        {
+                            m_wndMenuMover.AppendMenu(0,i,"Remove Socket Card");
+                            continue;
+                        }
 						if( i == MMI_GUILDBANKING )
 						{
 							if( g_eLocal.GetState( ENABLE_GUILD_INVENTORY ) )
@@ -4447,6 +4512,11 @@ BOOL CWndWorld::Process()
 			m_dwIdBgmMusic = g_WorldMng()->m_dwIdMusic;
 		CWorld* pWorld = g_WorldMng();
 		// 캐릭터가 움직이면 대화, 상인, 거래 창을 무조건 닫는다.
+        // V21 WndWorld cancels collection on non-standing/backward movement.
+        if(g_DPlay.m_expBoxCollection.active &&
+           (!g_pPlayer->m_pActMover->IsState(OBJSTA_STAND) ||
+             g_pPlayer->m_pActMover->GetMoveState()==OBJSTA_BMOVE || g_pPlayer->IsDie()))
+            g_DPlay.SendExpBoxCollectionCancel();
 		if( g_pPlayer->m_pActMover->IsState( OBJSTA_STAND ) == FALSE )
 		{
 #ifdef __YGUIDESYSTEM0923
@@ -5289,10 +5359,27 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 		// 유료 아이템 표시
 //		Count = 0;
 //		Rpoint.y += 32+5;
-		for( i = 0; i < SM_MAX ; ++i )
+		bool ampIconDrawn[2]={false,false};
+        const int counts[2]={ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_ES_S_1),ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_EM_1)};
+        for( i = 0; i < SM_MAX ; ++i )
 		{
 			if( g_pPlayer->m_dwSMTime[i] <= 0 )
-				continue;
+                continue;
+            const bool isEM=i>=SM_AMP_EM_1 && i<=SM_AMP_EM_5;
+            const bool isAmp=isEM || (i>=SM_AMP_ES_S_1 && i<=SM_AMP_ES_S_5);
+            const int type=isEM?1:0;
+            const int ampCount=counts[type];
+            DWORD remaining=g_pPlayer->m_dwSMTime[i];
+            if(isAmp)
+            {
+                if(ampIconDrawn[type] || !ampCount)continue;
+                ampIconDrawn[type]=true;
+                for(int a=0;a<ScrollPortV1::AmpSlots;++a)
+                {
+                    const DWORD value=g_pPlayer->m_dwSMTime[(isEM?SM_AMP_EM_1:SM_AMP_ES_S_1)+a];
+                    if(value>0 && value<remaining)remaining=value;
+                }
+            }
 
 #ifdef __S1201_NEW_SM_CODE
 			int nResistTexture = 1000;
@@ -5302,6 +5389,8 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 				nResistTexture = g_pPlayer->m_nAttackResistRight - 1;
 			else if( i == SM_RESIST_DEFENSE )
 				nResistTexture = g_pPlayer->m_nDefenseResist + 5 - 1;
+            if((i==SM_RESIST_ATTACK_LEFT || i==SM_RESIST_ATTACK_RIGHT || i==SM_RESIST_DEFENSE) &&
+               (nResistTexture<0 || nResistTexture>=SAI79::END_PROP || !m_dwSMResistItemTexture[nResistTexture]))continue;
 #endif // __S1201_NEW_SM_CODE
 
 			ItemProp* pItem = prj.GetItemProp( g_AddSMMode.dwSMItemID[i] );
@@ -5316,20 +5405,20 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 #endif // __S1201_NEW_SM_CODE
 			{
 				CEditString strEdit;
-				CTimeSpan ct( g_pPlayer->m_dwSMTime[i] );
+				CTimeSpan ct( remaining );
 #ifdef __NPP_050308
-				if( 0 == ct.GetDays() && 0 == ct.GetHours() && ct.GetMinutes() <= 30 || 
+				if( isAmp || (0 == ct.GetDays() && 0 == ct.GetHours() && ct.GetMinutes() <= 30) || 
 					i == SM_STR_DOWN || i == SM_STA_DOWN || i == SM_INT_DOWN || i == SM_DEX_DOWN )
 #else //__NPP_050308
-				if( 0 == ct.GetDays() && 0 == ct.GetHours() && ct.GetMinutes() <= 30 )
+				if( isAmp || (0 == ct.GetDays() && 0 == ct.GetHours() && ct.GetMinutes() <= 30) )
 #endif //__NPP_050308
 				{
 					Rpoint.x += (32+5);
 					
 #ifdef __S050524_SM_ITEM
-					if( g_pPlayer->m_dwSMTime[i] < 60 && i != SM_REVIVAL )		// 20초 이하 남았으면 깜빡거림.
+					if( remaining < 60 && i != SM_REVIVAL )		// 20초 이하 남았으면 깜빡거림.
 #else // __S050524_SM_ITEM
-					if( g_pPlayer->m_dwSMTime[i] < 60 )		// 20초 이하 남았으면 깜빡거림.
+					if( remaining < 60 )		// 20초 이하 남았으면 깜빡거림.
 #endif // __S050524_SM_ITEM
 					{
 #ifdef __S1201_NEW_SM_CODE
@@ -5374,7 +5463,12 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 #endif // __S1201_NEW_SM_CODE
 					}
 					
-					SetRect( &rectHittest, Rpoint.x, Rpoint.y, Rpoint.x+32, Rpoint.y+32 );
+					if(isAmp)
+                    {
+                        CString stack;stack.Format("x%d",ampCount);
+                        p2DRender->TextOut(Rpoint.x+15,Rpoint.y+1,stack,0xffffff00);
+                    }
+                    SetRect( &rectHittest, Rpoint.x, Rpoint.y, Rpoint.x+32, Rpoint.y+32 );
 					ClientToScreen( &rectHittest );
 #ifdef __YITEMTOOLTIP_COLOR
 					if( pItem->dwItemRare == 102 )
@@ -5413,7 +5507,8 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 					}
 					
 #endif //__NPP_050308
-					strEdit += str;
+					if(isAmp)str.Format("\nStacks: %d/5 (+%d%% EXP)\nNext expires: %02d:%02d",ampCount,ampCount*(isEM?100:50),(int)(remaining/60),(int)(remaining%60));
+                    strEdit += str;
 					g_toolTip.PutToolTip( g_AddSMMode.dwSMItemID[i], strEdit, rectHittest, ptMouse, 0 );
 
 					Count++;

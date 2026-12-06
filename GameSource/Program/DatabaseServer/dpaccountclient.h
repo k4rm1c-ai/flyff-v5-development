@@ -26,7 +26,7 @@ public:
 	virtual	void	UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom );
 //	Operations
 	void	SendAddIdofServer( DWORD dwIdofServer );
-	void	SendRemoveAccount( char* lpString );
+	BOOL	SendRemoveAccount( char* lpString,DWORD authKey );
 	void	SendRemoveAllAccounts( void );
 
 #ifdef __CHARGEDITEM0728

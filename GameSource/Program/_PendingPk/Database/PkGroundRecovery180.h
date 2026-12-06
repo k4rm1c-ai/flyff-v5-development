@@ -10,7 +10,7 @@ static const size_t MAX_ROWS=8,MAX_PACKET=256*1024,MAX_ITEM=16384;
 struct Row {
  BYTE eventId[16],payloadHash[32];DWORD ownerId,itemId,serial,worldId,layer;
  ULONGLONG sourceRevision;BYTE payloadVersion,socketCount,rightsKind;
- DWORD cards[8];float x,y,z;__int64 createdMs,expiresMs;
+ DWORD cards[SocketPayloadV3::Physical];float x,y,z;__int64 createdMs,expiresMs;
  std::vector<BYTE> item;
 };
 inline int Nibble(char c) {
@@ -47,7 +47,7 @@ inline BOOL Read(CQuery& q,Row& r) {
  const __int64 itemId=q.GetInt64("item_id"),serial=q.GetInt64("item_serial");
  const int length=q.GetInt("payload_len"),version=q.GetInt("payload_version");
  if(owner<=0||owner>0xffffffffLL||rev<0||itemId<=0||itemId>0xffffffffLL||
-    serial<0||serial>0xffffffffLL||length<=0||length>(int)MAX_ITEM||(version!=1&&version!=2))return FALSE;
+    serial<0||serial>0xffffffffLL||length<=0||length>(int)MAX_ITEM||!SocketPayloadV3::Capacity(version))return FALSE;
  r.ownerId=(DWORD)owner;r.sourceRevision=(ULONGLONG)rev;r.itemId=(DWORD)itemId;
  r.serial=(DWORD)serial;r.payloadVersion=(BYTE)version;
  std::string all;
@@ -56,9 +56,9 @@ inline BOOL Read(CQuery& q,Row& r) {
  if(all.size()!=(size_t)length*2 || !Hex(all,r.item)||r.item.size()!=(size_t)length)return FALSE;
  BYTE computed[32];if(!SavePair179::HashBytes(r.item,computed)||
     memcmp(computed,r.payloadHash,32))return FALSE;
- const int sockets=q.GetInt("socket_count");if(sockets<0||sockets>(version==2?8:4))return FALSE;
+ const int sockets=q.GetInt("socket_count");if(sockets<0||sockets>SocketPayloadV3::Capacity(version))return FALSE;
  r.socketCount=(BYTE)sockets;
- for(int i=0;i<8;++i){char name[12];sprintf_s(name,"card%d",i);int card=q.GetInt(name);
+ for(int i=0;i<SocketPayloadV3::Physical;++i){char name[12];sprintf_s(name,"card%d",i);int card=q.GetInt(name);
     if(card<0||card>65535||(i>=sockets&&card!=0))return FALSE;r.cards[i]=(DWORD)card;}
  const __int64 world=q.GetInt64("world_id"),layer=q.GetInt64("world_layer");
  if(world<=0||world>0xffffffffLL||layer<0||layer>0xffffffffLL)return FALSE;
@@ -74,13 +74,13 @@ inline BOOL Read(CQuery& q,Row& r) {
  for(int i=0;i<sockets;++i)if(item.m_piercingInfo.adwItemId[i]!=r.cards[i])return FALSE;
  return TRUE;
 }
-inline size_t WireSize(const Row& r){return 16+4+8+4+4+1+4+r.item.size()+32+1+8*4+4+4+3*4+1+8+8;}
+inline size_t WireSize(const Row& r){return 16+4+8+4+4+1+4+r.item.size()+32+1+SocketPayloadV3::WireCards(r.payloadVersion)*4+4+4+3*4+1+8+8;}
 inline void Write(CAr& ar,const Row& r) {
  ar.Write(r.eventId,16);ar<<r.ownerId;ar.Write(&r.sourceRevision,8);
  ar<<r.itemId<<r.serial<<r.payloadVersion;
  DWORD n=(DWORD)r.item.size();ar<<n;ar.Write(&r.item[0],n);
  ar.Write(r.payloadHash,32);ar<<r.socketCount;
- for(int i=0;i<8;++i)ar<<r.cards[i];
+ for(int i=0;i<SocketPayloadV3::WireCards(r.payloadVersion);++i)ar<<r.cards[i];
  ar<<r.worldId<<r.layer<<r.x<<r.y<<r.z<<r.rightsKind;
  ar.Write(&r.createdMs,8);ar.Write(&r.expiresMs,8);
 }

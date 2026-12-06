@@ -1,4 +1,11 @@
 #include "stdafx.h"
+#ifdef __CLIENT
+#include "Environment.h"
+#include "WeatherAtmosphereV1.h"
+extern CEnvironment g_Environment;
+extern int g_nMoonVisualKind;
+extern float GetMoonVisualBlend();
+#endif
 #include "Region.h"
 #include "ModelGlobal.h"
 #include "..\_Common\ParticleMng.h"
@@ -287,59 +294,54 @@ void CWorld::Render( LPDIRECT3DDEVICE9 pd3dDevice, CD3DFont* pFont )
 //-----------------------------------------------------------------------------
 
 // 가까운데서 먼거리로 소팅 (이게 빠르데요)
+// Dense ground-drop scenes: separate cull-list bounds and valid sort ordering.
+static float CullXZDistance(CObj* p)
+{
+    if(!p)return -1.f;
+    if(!p->GetWorld() || !p->GetWorld()->m_pCamera)return p->m_fDistCamera;
+    const D3DXVECTOR3 pos=p->GetPos(), cam=p->GetWorld()->m_pCamera->GetPos();
+    const float x=pos.x-cam.x,z=pos.z-cam.z;
+    return x*x+z*z;
+}
+static int CullCompare(float a,float b,bool farFirst)
+{
+    if(!_finite(a))a=-1.f;
+    if(!_finite(b))b=-1.f;
+    if(a==b)return 0;
+    return (farFirst?(a>b):(a<b))?-1:1;
+}
 int ObjSortNearToFar( const VOID* arg1, const VOID* arg2 )
 {
-    D3DXVECTOR3 vPos1 = (*(CObj**)arg1)->GetPos();
-    D3DXVECTOR3 vPos2 = (*(CObj**)arg2)->GetPos();
-	D3DXVECTOR3 vDir = (*(CObj**)arg1)->GetWorld()->m_pCamera->GetPos();//m_vPos2;
-    
-    //FLOAT d1 = vPos1.x * vDir.x + vPos1.z * vDir.z;
-    //FLOAT d2 = vPos2.x * vDir.x + vPos2.z * vDir.z;
-
-//	FLOAT d1 =  sqrt( (vPos1.x - vDir.x ) * ( vPos1.x - vDir.x ) + ( vPos1.z - vDir.z ) * ( vPos1.z - vDir.z ) );
-//	FLOAT d2 =  sqrt( (vPos2.x - vDir.x ) * ( vPos2.x - vDir.x ) + ( vPos2.z - vDir.z ) * ( vPos2.z - vDir.z ) );
-	FLOAT d1 =  (vPos1.x - vDir.x ) * ( vPos1.x - vDir.x ) + ( vPos1.z - vDir.z ) * ( vPos1.z - vDir.z );
-	FLOAT d2 =  (vPos2.x - vDir.x ) * ( vPos2.x - vDir.x ) + ( vPos2.z - vDir.z ) * ( vPos2.z - vDir.z );
-
-    if (d1 > d2)
-        return +1;
-
-    return -1;
+    CObj* a=*(CObj* const*)arg1; CObj* b=*(CObj* const*)arg2;
+    if(a==b)return 0;
+    if(!a)return 1;
+    if(!b)return -1;
+    return CullCompare(CullXZDistance(a),CullXZDistance(b),false);
 }
-// 먼데서 가까운 순으로 소팅 
 int ObjSortFarToNear( const VOID* arg1, const VOID* arg2 )
 {
-    D3DXVECTOR3 vPos1 = (*(CObj**)arg1)->GetPos();
-    D3DXVECTOR3 vPos2 = (*(CObj**)arg2)->GetPos();
-	D3DXVECTOR3 vDir = (*(CObj**)arg1)->GetWorld()->m_pCamera->GetPos();//m_vPos2;
-    
-    //FLOAT d1 = vPos1.x * vDir.x + vPos1.z * vDir.z;
-    //FLOAT d2 = vPos2.x * vDir.x + vPos2.z * vDir.z;
-
-//	FLOAT d1 =  sqrt( (vPos1.x - vDir.x ) * ( vPos1.x - vDir.x ) + ( vPos1.z - vDir.z ) * ( vPos1.z - vDir.z ) );
-//	FLOAT d2 =  sqrt( (vPos2.x - vDir.x ) * ( vPos2.x - vDir.x ) + ( vPos2.z - vDir.z ) * ( vPos2.z - vDir.z ) );
-	// 실제 거리가 필요한게 아니므로 sqrt를 씌울필요는 없을거 같습니다.
-	// sqrt가 무지 느린함수거든요.
-	// 문제생기면 얘기해주세요. xuzhu.
-	FLOAT d1 =  (vPos1.x - vDir.x ) * ( vPos1.x - vDir.x ) + ( vPos1.z - vDir.z ) * ( vPos1.z - vDir.z );
-	FLOAT d2 =  (vPos2.x - vDir.x ) * ( vPos2.x - vDir.x ) + ( vPos2.z - vDir.z ) * ( vPos2.z - vDir.z );
-
-    if (d1 < d2)
-        return +1;
-
-    return -1;
+    CObj* a=*(CObj* const*)arg1; CObj* b=*(CObj* const*)arg2;
+    if(a==b)return 0;
+    if(!a)return 1;
+    if(!b)return -1;
+    return CullCompare(CullXZDistance(a),CullXZDistance(b),true);
 }
-
-// 먼데서 가까운 순으로 소팅 - 미리 계산해둔 거리값으로 비교하는 버전.
 int ObjSortFarToNear2( const VOID* arg1, const VOID* arg2 )
 {
-	float	fDist1 = (*(CObj**)arg1)->m_fDistCamera;
-	float	fDist2 = (*(CObj**)arg2)->m_fDistCamera;
-
-    if (fDist1 < fDist2)
-        return 1;
-	
-    return -1;
+    CObj* a=*(CObj* const*)arg1; CObj* b=*(CObj* const*)arg2;
+    if(a==b)return 0;
+    if(!a)return 1;
+    if(!b)return -1;
+    return CullCompare(a->m_fDistCamera,b->m_fDistCamera,true);
+}
+static int CompactCullObjects(CObj** a,int n,int cap)
+{
+    if(n<0)n=0;
+    if(n>cap)n=cap;
+    int k=0;
+    for(int i=0;i<n;++i)if(a[i])a[k++]=a[i];
+    for(int i=k;i<n;++i)a[i]=NULL;
+    return k;
 }
 
 void CWorld::RenderTerrain()
@@ -650,12 +652,12 @@ void CWorld::RenderObject( CD3DFont* pFont )
 
 										if( pObj->IsCull() == FALSE )
 										{
-											m_asfxCull[ m_nSfxCullSize++ ] = pObj;
+											if(m_nSfxCullSize<MAX_DISPLAYSFX) m_asfxCull[ m_nSfxCullSize++ ] = pObj;
 										}
 									}
 									else
 									{
-										m_asfxCull[ m_nSfxCullSize++ ] = pObj;
+										if(m_nSfxCullSize<MAX_DISPLAYSFX) m_asfxCull[ m_nSfxCullSize++ ] = pObj;
 									}
 								}
 							} // dot
@@ -673,7 +675,8 @@ void CWorld::RenderObject( CD3DFont* pFont )
 
 		// 모두 추려냈으면 추려낸 것을 소팅하자. 
 		CHECK1();
-	    qsort( m_aobjCull, m_nObjCullSize, sizeof(CObj*), ObjSortFarToNear2 ); 
+	    m_nObjCullSize=CompactCullObjects(m_aobjCull,m_nObjCullSize,MAX_DISPLAYOBJ);
+	qsort( m_aobjCull, m_nObjCullSize, sizeof(CObj*), ObjSortFarToNear2 ); 
 //#ifdef __NEWPROCESS
 		for( i = 0; i < m_nObjCullSize; i++ )
 			m_aobjCull[ i ]->m_ppViewPtr = &m_aobjCull[ i ];	
@@ -972,6 +975,7 @@ void CWorld::RenderObject( CD3DFont* pFont )
 		}
 	}
 	CHECK1();
+	m_nSfxCullSize=CompactCullObjects(m_asfxCull,m_nSfxCullSize,MAX_DISPLAYSFX);
 	qsort( m_asfxCull, m_nSfxCullSize, sizeof(CObj*), ObjSortFarToNear );
 //#ifdef __NEWPROCESS
 	for( i = 0; i < m_nSfxCullSize; i++ )
@@ -1659,6 +1663,19 @@ void CWorld::SetLight( BOOL bLight )
 			pLight->Ambient.r  = lightColorPrv.r2;
 			pLight->Ambient.g  = lightColorPrv.g2;
 			pLight->Ambient.b  = lightColorPrv.b2;
+#ifdef __CLIENT
+            using namespace WeatherAtmosphereV1;
+            const float moon=GetMoonVisualBlend();
+            const Profile climate=g_Environment.Visual();
+            const float flash=g_Environment.Kind()==WeatherClimateV1::Stormy?StormLight(GetTickCount64()):0.f;
+            const RGB direct=Diffuse({pLight->Diffuse.r,pLight->Diffuse.g,pLight->Diffuse.b},climate,g_nMoonVisualKind,moon,flash);
+            const RGB ambient=Ambient({pLight->Ambient.r,pLight->Ambient.g,pLight->Ambient.b},climate,g_nMoonVisualKind,moon);
+            pLight->Diffuse.r=direct.r;pLight->Diffuse.g=direct.g;pLight->Diffuse.b=direct.b;
+            pLight->Ambient.r=ambient.r;pLight->Ambient.g=ambient.g;pLight->Ambient.b=ambient.b;
+            // Cloud cover softens specular response and shadow contrast.
+            const float spec=WeatherClimateV1::Lerp(1.f-climate.cloud*.45f, .72f,moon);
+            pLight->Specular.r=pLight->Specular.g=pLight->Specular.b=spec;
+#endif
 
 	#ifdef __XGLARE
 			if( g_Option.m_nBloom )		// 뽀샤시 옵션이 켜져있을땐 조명을 좀 낮춰줘야 한다. 안그러면 너무 밝아.
@@ -2131,8 +2148,19 @@ void CWorld::SetFogEnable(LPDIRECT3DDEVICE9 pd3dDevice,BOOL bEnable)
 		//dwColor = D3DCOLOR_ARGB( 255, dwRed + 30, dwGreen + 30, dwBlue + 30 );
 		//pd3dDevice->SetRenderState( D3DRS_FOGCOLOR,  0xffc7daff );//CWorld::m_dwBgColor ) ;//CWorld::m_dwBgColor );
 		pd3dDevice->SetRenderState( D3DRS_FOGCOLOR,  dwColor );//CWorld::m_dwBgColor ) ;//CWorld::m_dwBgColor );
-		pd3dDevice->SetRenderState( D3DRS_FOGSTART,   FtoDW(m_fFogStartValue) );
-		pd3dDevice->SetRenderState( D3DRS_FOGEND,     FtoDW(m_fFogEndValue) );
+        float fogStart=m_fFogStartValue,fogEnd=m_fFogEndValue;
+#ifdef __CLIENT
+#ifdef __DUNGEON_1118
+        if(!m_bIsIndoor)
+#endif
+        {
+            const float visibility=WeatherAtmosphereV1::Visibility(g_Environment.Visual(),GetMoonVisualBlend());
+            fogEnd=WeatherClimateV1::Clamp(fogEnd*visibility,8.f,fogEnd>8.f?fogEnd:8.f);
+            fogStart=WeatherClimateV1::Clamp(fogStart*visibility*visibility,0.f,fogEnd-1.f);
+        }
+#endif
+        pd3dDevice->SetRenderState(D3DRS_FOGSTART,FtoDW(fogStart));
+        pd3dDevice->SetRenderState(D3DRS_FOGEND,FtoDW(fogEnd));
 		pd3dDevice->SetRenderState( D3DRS_FOGDENSITY, FtoDW(m_fFogDensity) );
 		/*
     if( m_bUsingTableFog )

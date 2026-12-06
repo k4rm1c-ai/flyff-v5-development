@@ -329,6 +329,18 @@ void CCommonCtrl::_ProcessWall( void )
 
 void CCommonCtrl::Process( FLOAT fElapsedTime )
 {
+    if(GetIndex()==CI_EXPBOX)
+    {
+#ifdef __CLIENT
+        if(m_pModel)
+        {
+            m_pModel->FrameMove();
+            AddAngle(1.0f); // V21 native EXP Box rotation
+            m_wBlendFactor=255;
+        }
+#endif
+        return;
+    }
 #ifdef __XSKILL1216
 	if( GetIndex() == CI_PSYCHICWALL )		// 轿捞疟岿老版快 蝶肺 贸府 - 老窜 东户.
 	{
@@ -569,6 +581,7 @@ for( i=0; i<MAX_TRAP; i++ )
 
 void CCommonCtrl::Render( LPDIRECT3DDEVICE9 pd3dDevice )
 {
+    if(!m_pModel || !GetWorld())return;
 #ifdef __XSKILL1216
 	if( GetIndex() == CI_PSYCHICWALL )		// 轿捞疟岿老版快 蝶肺 贸府 - 老窜 东户.
 	{

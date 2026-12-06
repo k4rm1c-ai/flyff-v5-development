@@ -134,7 +134,7 @@ public:
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 #ifdef __PIERCING_SM_TIME
 #ifdef __SOCKET_V2_LAYOUT
-#define MAX_PIERCING 8
+#define MAX_PIERCING 10
 #else
 #define MAX_PIERCING 4
 #endif

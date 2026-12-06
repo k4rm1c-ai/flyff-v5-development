@@ -21,7 +21,7 @@ public:
 	virtual void	UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom );
 //	Operations
 
-	void	SendQueryRemovePlayer( const CHAR* lpszAccount );
+	void	SendQueryRemovePlayer( const CHAR* lpszAccount,DWORD key,u_long id );
 //	Handlers
 	USES_PFNENTRIES;
 

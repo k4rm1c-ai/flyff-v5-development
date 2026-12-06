@@ -46,7 +46,7 @@ public:
 
 #ifdef __PIERCING_SM_TIME
 #ifdef __SOCKET_V2_LAYOUT
-#define MAX_PIERCING 8
+#define MAX_PIERCING 10
 #else
 #define MAX_PIERCING 4
 #endif
@@ -366,7 +366,7 @@ template <class T> void CItemContainer<T>::SetItemContainer( DWORD dwItemType, D
 // 오브젝트 아이디는 배열에 한번 추가할 때 생성되며 삭제되지 않는 한 절대 바뀌지 않는다.
 template <class T> T* CItemContainer<T>::GetAtId( DWORD dwId )
 {
-	if( dwId >= GetMax() ) return NULL;
+	if( !m_apItem || dwId >= m_dwItemMax ) return NULL;
 	T* pItemElem = &m_apItem[ dwId ];
 	if( pItemElem->IsEmpty() ) 
 		return NULL;
@@ -460,6 +460,7 @@ for( i = 0; i < m_dwIndexNum; i++ )
 
 template <class T> BOOL CItemContainer<T>::IsEquip( DWORD dwObjId )
 {
+    if(!m_apItem || dwObjId>=m_dwItemMax)return FALSE;
 #ifdef __VERIFY_ITEMCONTAINER1123
 	if( !m_apItem )
 	{
@@ -943,8 +944,9 @@ template <class T> void CItemContainer<T>::SetAt( DWORD dwIndex, T* pItemElem )
 // 순수하게 인덱스 배열에서 CItemElem을 꺼낸다.
 template <class T> T* CItemContainer<T>::GetAt( DWORD dwIndex )
 {
+	if(!m_apItem || !m_apIndex || dwIndex>=m_dwItemMax)return NULL;
 	DWORD dwIdx = m_apIndex[ dwIndex ];
-	if( dwIdx == NULL_ID )
+	if( dwIdx == NULL_ID || dwIdx>=m_dwItemMax )
 		return NULL;
 	T* pItemElem = &m_apItem[ dwIdx ];
 	if( pItemElem->IsEmpty() ) 
@@ -973,6 +975,14 @@ template<class T> void CItemContainer<T>::Swap2( DWORD dwSrcIndex, DWORD dwDstIn
 
 template <class T> void CItemContainer<T>::Swap( DWORD dwSrcIndex, DWORD dwDstIndex )
 {
+    if(!m_apItem || !m_apIndex || dwSrcIndex>=m_dwItemMax || dwDstIndex>=m_dwItemMax)return;
+    const DWORD sourceId=m_apIndex[dwSrcIndex],destinationId=m_apIndex[dwDstIndex];
+    if((sourceId!=NULL_ID && sourceId>=m_dwItemMax) ||
+       (destinationId!=NULL_ID && destinationId>=m_dwItemMax) ||
+       (sourceId!=NULL_ID && sourceId==destinationId))return;
+#ifndef __XDUALEQUIP
+    if(sourceId==NULL_ID || destinationId==NULL_ID)return;
+#endif
 #ifdef __XDUALEQUIP
 	if( dwSrcIndex == dwDstIndex || dwSrcIndex >= m_dwItemMax || dwDstIndex >= m_dwItemMax )
 #else	// __XDUALEQUIP
@@ -992,7 +1002,9 @@ template <class T> void CItemContainer<T>::Swap( DWORD dwSrcIndex, DWORD dwDstIn
 			int nPackMax;
 			if( ( pItemProp = pItemElemSrc->GetProp() ) && ( nPackMax = pItemProp->dwPackMax ) > 1 )
 			{
-				short nRemnant	= (short)nPackMax - pItemElemDst->m_nItemNum;
+				if(nPackMax>32767 || pItemElemSrc->m_nItemNum<=0 || pItemElemDst->m_nItemNum<=0 ||
+                    pItemElemSrc->m_nItemNum>nPackMax || pItemElemDst->m_nItemNum>nPackMax)return;
+                const int nRemnant=nPackMax-pItemElemDst->m_nItemNum;
 				if( nRemnant >= pItemElemSrc->m_nItemNum )
 				{
 					pItemElemDst->m_nItemNum	+= pItemElemSrc->m_nItemNum;

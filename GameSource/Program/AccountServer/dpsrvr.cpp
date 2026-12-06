@@ -361,6 +361,7 @@ for( i = 0; i < m_dwSizeofServerset; i++ )
 		ar << pServer->lCount;
 		ar << pServer->lEnable;
 		ar << pServer->lMax;
+		ar << pServer->bPKChannel;
 	}
 	SEND( ar, this, dpid );
 }
@@ -414,7 +415,7 @@ void CDPSrvr::CloseExistingConnection( LPCTSTR lpszAccount, LONG lError )
 	{
 		if( pAccount->m_fRoute )	// 접속 후 플레이를 하는 경우 
 		{
-			g_dpDbSrvr.SendCloseExistingConnection( lpszAccount, lError );
+			g_dpDbSrvr.SendCloseExistingConnection( lpszAccount, lError,pAccount->m_dwAuthKey );
 		}
 		else						// 접속 과정 
 		{

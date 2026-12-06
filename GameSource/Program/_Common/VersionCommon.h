@@ -3,6 +3,10 @@
 
 //Merged Version common file
 
+// Fashion equipment slots 26-30 are serialized across client and servers.
+// Deploy this paired with the 88+31 inventory row migration.
+#define __YPARTS_EX
+
 //Additions
 	#define		__V050524_QUESTEMOTICON		// 캐쉬 퀘스트 개선 
 #define     __V050527_BUGFIX_CHATLOCK

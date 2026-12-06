@@ -11,6 +11,11 @@
 #include "AppDefine.h"
 #include "DialogMsg.h"
 #include "WndField.h"
+#include "SocketCombatV1.h"
+#include "StatPortV15.h"
+#include "Environment.h"
+extern CEnvironment g_Environment;
+#include "SkillRedistributionNativeV1.h"
 #include "Party.h"
 #include "WndManager.h"
 
@@ -545,6 +550,18 @@ void CWndGold::OnInitialUpdate()
 	m_texture.LoadTexture( m_pApp->m_pd3dDevice, MakePath( DIR_ITEM, "itm_GolGolSeed.dds" ), 0xffff00ff );
 }
 
+// Keep the v5 equipment frame while showing the visible fashion layer.
+// Use actual equipment slots, not the visible-overcoat proxy.
+// Coordinates are calibrated against the original 208x464 inventory art:
+// four bottom-row centers x=43,83,123,163, y=238.
+static void SetFashionInventoryRectsV1(CRect* rect)
+{
+    rect[PARTS_HAT]=CRect(33,238,65,270);
+    rect[PARTS_CLOTH]=CRect(73,238,105,270);
+    rect[PARTS_GLOVE]=CRect(113,238,145,270);
+    rect[PARTS_BOOTS]=CRect(153,238,185,270);
+}
+
 //////////////////////////////////////////////
 // Adapted from V15 CWndQueryEquip: read-only icons/tooltips; no V15 model/SFX state.
 CWndQueryEquip::CWndQueryEquip()
@@ -561,10 +578,10 @@ void CWndQueryEquip::OnInitialUpdate()
     CWndNeuz::OnInitialUpdate();
     // Use the complete v5 inventory equipment frame from resdata.
     // Use the same equipment positions as the v5 inventory, not a bag grid.
-    m_InvenRect[2] = m_InvenRect[15] = CRect(90,137,114,161);
-    m_InvenRect[4] = m_InvenRect[17] = CRect(119,164,143,188);
-    m_InvenRect[5] = m_InvenRect[18] = CRect(90,190,114,214);
-    m_InvenRect[6] = m_InvenRect[14] = CRect(90,85,114,109);
+    m_InvenRect[2] = CRect(90,137,114,161);
+    m_InvenRect[4] = CRect(119,164,143,188);
+    m_InvenRect[5] = CRect(90,190,114,214);
+    m_InvenRect[6] = CRect(90,85,114,109);
     m_InvenRect[8] = CRect(121,111,145,135);
     m_InvenRect[9] = m_InvenRect[11] = CRect(148,138,172,162);
     m_InvenRect[10] = CRect(31,140,55,164);
@@ -577,6 +594,7 @@ void CWndQueryEquip::OnInitialUpdate()
     m_InvenRect[23] = CRect(119,60,143,84);
     m_InvenRect[24] = CRect(25,190,49,214);
     m_InvenRect[25] = CRect(60,164,84,188);
+    SetFashionInventoryRectsV1(m_InvenRect);
     MoveParentCenter();
 }
 void CWndQueryEquip::SetEquipment( OBJID targetId, LPCTSTR name, CItemElem* items )
@@ -695,12 +713,14 @@ for( i=2; i<MAX_HUMAN_PARTS; i++ )
 		pItemBase = g_pPlayer->GetEquipItem( i );
 		
 		CRect DrawRect = m_InvenRect[i];
+		if( DrawRect.IsRectEmpty() ) continue;
 		
 		DrawRect.left -= GapX;
 		DrawRect.top  -= GapY;
 		
 		DrawRect.right   -= GapX;
 		DrawRect.bottom  -= GapY;
+        if(i>=PARTS_RING1 && i<=PARTS_EARRING2)DrawRect.OffsetRect(0,-5);
 		
 		if( pItemBase )
 		{
@@ -806,6 +826,7 @@ for( i=2; i<MAX_HUMAN_PARTS; i++ )
 		}
 		
 		CRect DrawRect = m_InvenRect[i];
+		if( DrawRect.IsRectEmpty() ) continue;
 
 		DrawRect.left -= GapX;
 		DrawRect.top  -= GapY;
@@ -945,10 +966,10 @@ BOOL CWndInventory::Initialize( CWndBase* pWndParent, DWORD dwWndId )
 	// 인벤토리 출력 위치 지정
 	memset( m_InvenRect, 0, sizeof(CRect) * MAX_HUMAN_PARTS );
 
-	m_InvenRect[2] = m_InvenRect[15] = CRect(90, 137, 90+24, 137+24 );
-	m_InvenRect[4] = m_InvenRect[17] = CRect(119, 164, 119+24, 164+24 );
-	m_InvenRect[5] = m_InvenRect[18] = CRect(90, 190, 90+24, 190+24 );
-	m_InvenRect[6] = m_InvenRect[14] = CRect(90, 85, 90+24, 85+24 );
+	m_InvenRect[2] = CRect(90, 137, 90+24, 137+24 );
+	m_InvenRect[4] = CRect(119, 164, 119+24, 164+24 );
+	m_InvenRect[5] = CRect(90, 190, 90+24, 190+24 );
+	m_InvenRect[6] = CRect(90, 85, 90+24, 85+24 );
 		
 	m_InvenRect[8] = CRect(121, 111, 121+24, 111+24 );
 	m_InvenRect[9] = m_InvenRect[11] = CRect(148, 138, 148+24, 138+24 );
@@ -965,6 +986,7 @@ BOOL CWndInventory::Initialize( CWndBase* pWndParent, DWORD dwWndId )
 
 	m_InvenRect[24] = CRect(25, 190, 25+24, 190+24 );
 	m_InvenRect[25] = CRect(60, 164, 60+24, 164+24 );
+    SetFashionInventoryRectsV1(m_InvenRect);
 	
 	//m_wndUserArray.SetSize(5);
 	//SetTitle( GETTEXT( TID_APP_INVENTORY )  );
@@ -1308,6 +1330,48 @@ for( i = 0; i < pWndItemCtrl->GetSelectedCount(); i++ )
 						m_bIsUpgradeMode = FALSE;
 					}
 #endif //__YENCHANT_0608
+#ifdef __UPGRADEBASE
+                    CWndUpgradeBase* upgrade=(CWndUpgradeBase*)g_WndMng.GetWndBase(APP_TEST);
+                    if(upgrade && !upgrade->IsDestroy() && upgrade->RouteInventoryClick((CItemElem*)pFocusItem))
+                    { BaseMouseCursor();return TRUE; }
+#endif
+#ifdef __SOCKET_V2_GAMEPLAY_READY
+                    // The same click classifier also consumes eligible double clicks.
+                    CWndPiercing* pPiercing=(CWndPiercing*)g_WndMng.GetWndBase(APP_PIERCING);
+                    if(pPiercing && !pPiercing->IsDestroy() &&
+                       pPiercing->RouteInventoryClick((CItemElem*)pFocusItem))
+                    {
+                        BaseMouseCursor();
+                        return TRUE;
+                    }
+                    // Native inventory double-click opens a dedicated card-only
+                    // use of the existing validated piercing applet. Hole
+                    // creation and protection remain NPC operations.
+                    if(pProp->dwItemKind3==IK3_SOCKETCARD || pProp->dwItemKind3==IK3_SOCKETCARD2)
+                    {
+                        if(pPiercing || g_WndMng.GetWndBase(APP_TEST) || g_WndMng.GetWndBase(APP_COMMERCIAL_ELEM))
+                        {
+                            g_WndMng.PutString("Close the current upgrade window before inserting a card.");
+                            BaseMouseCursor();return TRUE;
+                        }
+                        CItemElem* card=(CItemElem*)pFocusItem;
+                        if(!g_pPlayer || !card || card->IsEmpty() || card->m_nItemNum<=0 ||
+                           card->m_nTrade || card->m_nVend || card->m_bRepair ||
+                           g_pPlayer->m_Inventory.GetAtId(card->m_dwObjId)!=card ||
+                           g_pPlayer->m_Inventory.IsEquip(card->m_dwObjId))
+                        {
+                            BaseMouseCursor();return TRUE;
+                        }
+                        SAFE_DELETE(g_WndMng.m_pWndPiercing);
+                        g_WndMng.m_pWndPiercing=new CWndPiercing;
+                        g_WndMng.m_pWndPiercing->SetCardInsertionMode();
+                        if(g_WndMng.m_pWndPiercing->Initialize(&g_WndMng,APP_PIERCING))
+                            g_WndMng.m_pWndPiercing->TrySetSocketCard(card);
+                        else
+                            SAFE_DELETE(g_WndMng.m_pWndPiercing);
+                        BaseMouseCursor();return TRUE;
+                    }
+#endif
 					
 					if( pProp->dwItemKind1 == IK1_RIDE )	// 사용한 아이템이 탈것인가.
 					{
@@ -1369,34 +1433,6 @@ for( i = 0; i < pWndItemCtrl->GetSelectedCount(); i++ )
 									g_WndMng.PutString( prj.GetText( TID_GAME_NOTUSEVAG ), NULL, prj.GetTextColor( TID_GAME_NOTUSEVAG ) );
 									bAble = FALSE;
 								}
-								else
-								{
-									for( DWORD dwParts = 0; dwParts < MAX_HUMAN_PARTS; dwParts++ )
-									{
-										if( dwParts == PARTS_HEAD || dwParts == PARTS_HAIR || dwParts == PARTS_RIDE )
-											continue;
-#ifdef __VOPTEQUIP
-										CItemElem* pArmor	= g_pPlayer->m_Inventory.GetEquip( dwParts );
-										if( pArmor )
-										{
-											g_WndMng.PutString( prj.GetText( TID_GAME_CHECK_EQUIP ), NULL, prj.GetTextColor( TID_GAME_CHECK_EQUIP ) );
-											bAble = FALSE;
-										}
-#else	// __VOPTEQUIP
-										DWORD dwId	= g_pPlayer->m_adwEquipment[dwParts];
-										if( dwId != NULL_ID )
-										{
-											CItemElem* pArmor	= g_pPlayer->m_Inventory.GetAtId( dwId );
-											if( pArmor )
-											{
-												g_WndMng.PutString( prj.GetText( TID_GAME_CHECK_EQUIP ), NULL, prj.GetTextColor( TID_GAME_CHECK_EQUIP ) );
-												bAble = FALSE;
-											}
-										}
-#endif	// __VOPTEQUIP
-									}
-								}
-
 								if( bAble )
 								{
 									SAFE_DELETE( g_WndMng.m_pWndCommItemDlg );
@@ -1575,6 +1611,7 @@ void CWndInventory::OnLButtonDown(UINT nFlags, CPoint point)
 for( i=2; i<MAX_HUMAN_PARTS; i++ )
 		{
 			CRect DrawRect = m_InvenRect[i];
+		if( DrawRect.IsRectEmpty() ) continue;
 			
 			DrawRect.left -= GapX;
 			DrawRect.top  -= GapY;
@@ -1618,6 +1655,7 @@ void CWndInventory::OnLButtonDblClk( UINT nFlags, CPoint point)
 for( i=2; i<MAX_HUMAN_PARTS; i++ )
 	{
 		CRect DrawRect = m_InvenRect[i];
+		if( DrawRect.IsRectEmpty() ) continue;
 		
 		DrawRect.left -= GapX;
 		DrawRect.top  -= GapY;
@@ -1663,6 +1701,7 @@ void CWndInventory::OnRButtonDown(UINT nFlags, CPoint point)
 for( i=2; i<MAX_HUMAN_PARTS; i++ )
 	{
 		CRect DrawRect = m_InvenRect[i];
+		if( DrawRect.IsRectEmpty() ) continue;
 		
 		DrawRect.left -= GapX;
 		DrawRect.top  -= GapY;
@@ -2479,7 +2518,7 @@ void CWndCharacterDetail::RenderATK( C2DRender* p2DRender, int x, int y )
 	char szText[32];
 	int nMin, nMax;
 	g_pPlayer->GetHitMinMax( &nMin, &nMax );
-	int nATK = ( nMin + nMax ) / 2;
+	int nATK = (int)(((LONGLONG)nMin+nMax)/2);
 
 #ifdef __S1201_NEW_SM_CODE
 	if( g_pPlayer->IsSMMode( SM_ATTACK_UP ) )
@@ -2490,7 +2529,12 @@ void CWndCharacterDetail::RenderATK( C2DRender* p2DRender, int x, int y )
 	nATK += g_pPlayer->GetWeaponPlusDamage( 1, FALSE );
 #endif	// __NEWATTACK0922
 
-	wsprintf( szText, "%d", nATK );
+	#ifdef __PIERCING_SM_TIME
+    // The same Attack Power percent consumed by the server's attack multiplier.
+    nATK=SocketCombatV1::ScalePositive(nATK,g_pPlayer->GetParam(DST_ATKPOWER_RATE,0));
+#endif
+    nATK=StatPortV15::Add(nATK,g_pPlayer->GetParam(DST_ATKPOWER,0));
+    wsprintf( szText, "%d", nATK );
 
 	p2DRender->TextOut( x, y, szText, dwColor ); 
 }
@@ -4264,7 +4308,11 @@ for( i = 0; i < MAX_SKILL_JOB; i++ )
 		CRect GaugeRect = lpWndCtrl->rect;
 		GaugeRect.right += 60;
 		GaugeRect.OffsetRect( 30, 17 );
-		int nWidth	= ((float)m_pFocusItem->dwExp * 100 / (float)prj.m_aExpSkill[m_pFocusItem->dwLevel + 1]) * GaugeRect.Width() / 100;
+        const DWORD currentLevel=m_pFocusItem->dwLevel;
+        const DWORD nextExp=currentLevel<MAX_EXPSKILL-1?prj.m_aExpSkill[currentLevel+1]:0;
+        const double progress=nextExp?(double)m_pFocusItem->dwExp/nextExp:0.0;
+        const double fraction=progress>1.0?1.0:progress;
+        const int nWidth=(int)(fraction*GaugeRect.Width());
 		
 		CRect rectTemp = GaugeRect; 
 		rectTemp.right = rectTemp.left + nWidth;
@@ -4291,7 +4339,14 @@ for( i = 0; i < MAX_SKILL_JOB; i++ )
 		if( m_pFocusItem->dwLevel < pSkillProp->dwExpertMax )
 		{
 			char cSkillExp[16] = {0,};
-			sprintf(cSkillExp, "%7.2f %%", (float)m_pFocusItem->dwExp * 100 / (float)prj.m_aExpSkill[m_pFocusItem->dwLevel + 1] );
+            DWORD allocationCost=0;
+            if(g_pPlayer->IsPro() && g_pPlayer->m_dwSkillPoint && g_nSkillCurSelect>=MAX_JOB_SKILL)
+            {
+                if(SkillRedistributionV1::Preview(g_pPlayer,g_nSkillCurSelect,allocationCost))
+                    sprintf_s(cSkillExp,sizeof(cSkillExp),"%lu PXP",(unsigned long)allocationCost);
+                else strcpy_s(cSkillExp,sizeof(cSkillExp),"Unavailable");
+            }
+            else sprintf_s(cSkillExp,sizeof(cSkillExp),"%7.2f %%",fraction*100.0);
 			p2DRender->TextOut( rect.left + 60, rect.top + 15, cSkillExp, dwColor);
 			
 			// 스킬 스톱버튼 출력
@@ -4395,7 +4450,13 @@ void CWndSkillTreeEx::OnInitialUpdate()
 	
 	InitItem( g_pPlayer->GetJob(), g_pPlayer->m_aJobSkill );
 
-	if( g_pPlayer->m_dwSkillPoint )
+    if(g_pPlayer->IsPro() && g_pPlayer->m_dwSkillPoint)
+    {
+        CString title;title.Format("Skills - %lu PXP left",(unsigned long)g_pPlayer->m_dwSkillPoint);
+        SetTitle(title);
+        g_WndMng.PutString("Double-click an eligible class skill to allocate refunded PXP.");
+    }
+	else if( g_pPlayer->m_dwSkillPoint )
 	{
 		g_WndMng.OpenMessageBox( prj.GetText(TID_GAME_NOTUSESKILL) );
 
@@ -4455,7 +4516,8 @@ void CWndSkillTreeEx::OnLButtonDown(UINT nFlags, CPoint point)
 	if( m_apSkill == NULL )
 		return;
 
-	if( g_pPlayer->m_dwSkillPoint )
+	if( !g_pPlayer )return;
+	if( g_pPlayer->m_dwSkillPoint && !g_pPlayer->IsPro() )
 	{
 		g_WndMng.OpenMessageBox( prj.GetText(TID_GAME_NOTUSESKILL) );
 		return;
@@ -4594,7 +4656,8 @@ void CWndSkillTreeEx::OnLButtonDblClk( UINT nFlags, CPoint point)
 	if( m_apSkill == NULL )
 		return;
 
-	if( g_pPlayer->m_dwSkillPoint )
+	if( !g_pPlayer )return;
+	if( g_pPlayer->m_dwSkillPoint && !g_pPlayer->IsPro() )
 	{
 		g_WndMng.OpenMessageBox( prj.GetText(TID_TIP_RESKILLPOINT_ALERT2) );
 		return;
@@ -4658,7 +4721,27 @@ for( i = 0; i < MAX_SKILL_JOB; i++ )
 				{
 					g_nSkillCurSelect = i;
 					m_pFocusItem = &m_apSkill[ i ];
+                    if(g_pPlayer->IsPro() && g_pPlayer->m_dwSkillPoint && i>=MAX_JOB_SKILL)
+                    {
+                        DWORD cost=0;
+                        if(!SkillRedistributionV1::Preview(g_pPlayer,i,cost))
+                        {
+                            g_WndMng.PutString("Cannot allocate PXP: check level, prerequisites and remaining points.");
+                            return;
+                        }
+                        SKILL proposed[MAX_SKILL_JOB];
+                        memcpy(proposed,g_pPlayer->m_aJobSkill,sizeof(proposed));
+                        SKILL request=proposed[i];
+                        request.dwExp=g_pPlayer->m_dwSkillPoint;
+                        request.dwLevel=proposed[i].dwExp;
+                        ++proposed[i].dwLevel;
+#ifdef __ONLINE
+                        g_DPlay.SendDoUseSkillPoint(proposed,&request,SkillRedistributionV1::Incremental);
+#endif
+                        return;
+                    }
 					CWndTaskBar* pTaskBar = g_WndMng.m_pWndTaskBar;
+                    if(!pTaskBar)return;
 					if( pTaskBar->m_nExecute == 0 )		// 스킬큐가 사용되지 않을때만 등록됨.
 						pTaskBar->SetSkillQueue( pTaskBar->m_nCurQueueNum, 0, i, m_atexSkill[i] );
 
@@ -5661,7 +5744,11 @@ void CWndTrade::OnLButtonDown(UINT nFlags, CPoint point)
 #define OBJFILTER_PLAYER   0
 #define OBJFILTER_PARTY    1 
 #define OBJFILTER_NPC      2
-#define OBJFILTER_MONSTER  3 
+#define OBJFILTER_MONSTER  3
+#define OBJFILTER_KILLER 4
+#define OBJFILTER_GUILD 5
+#define OBJFILTER_BOSS 6
+#define OBJFILTER_CATCHER 7 
 
 CWndNavigator::CWndNavigator()
 {
@@ -5669,6 +5756,7 @@ CWndNavigator::CWndNavigator()
 	m_bObjFilterParty   = TRUE;
 	m_bObjFilterNPC     = TRUE;
 	m_bObjFilterMonster = TRUE;
+    m_bObjFilterKiller=m_bObjFilterGuild=m_bObjFilterBoss=m_bObjFilterCatcher=TRUE;
 	m_szName[ 0 ] = 0;
 #ifdef	__N_NAVIMARKING_050105
 	m_iFrame = 0;
@@ -5748,6 +5836,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 		TEXTUREVERTEX* pVertices = vertex; 
 		int nCount = 0;
 		CPoint aBossMarker[ 1000 ];
+        CPoint aKillerMarker[1000];int nKillerMarkerCount=0;
 		int nBossMarkerCount = 0;
 		int xu = 0, yv = 0;
 		CRect aRcArray[ 100 ];
@@ -5776,31 +5865,35 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 				{
 					CMover* pMover = (CMover*)pObj;						
 
-					if( g_pPlayer->m_idMurderer != pMover->m_idPlayer )	// 찍을 타겟이 날 죽인넘이면 조건없이 무조건 찍는다.
-					{
-						// 플레이어필터가 아닌데, 플레이어라면 
-						if( m_bObjFilterPlayer == FALSE && pMover->IsPlayer() == TRUE )
-						{
-							// 게다가 파티필터도 아니라면 스킵 
-							if( m_bObjFilterParty == FALSE )
-								continue;
-							if( g_Party.IsMember( pMover->m_idPlayer ) == FALSE ) 
-								continue;
-						}
-						if( m_bObjFilterMonster == FALSE && ( pMover->IsPlayer() == FALSE && pMover->IsPeaceful() == FALSE ) )
-							continue;
-						if( m_bObjFilterNPC == FALSE && ( pMover->IsPlayer() == FALSE && pMover->IsPeaceful() == TRUE ) )
-						{
-							// 상점이 아니라면 컨티뉴.
-							LPCHARACTER lpCharacter = pMover->GetCharacter();
-							if( lpCharacter == NULL || lpCharacter->m_nStructure == -1 ) 
-								continue;
-								
-						}
-						if( pMover->IsMode( TRANSPARENT_MODE ) )	// 대상이 투명모드일땐 타겟 안됨.
-							continue;	
-					}
-					vPos = pObj->GetPos();
+					if(!IsValidObj(pMover))continue;
+                    const int member=pMover->IsPlayer()?g_Party.FindMember(pMover->m_idPlayer):-1;
+                    // Remember every visible-world party entry before category filtering.
+                    // Otherwise a hidden killer or invisible member reappears in the fallback loop.
+                    if(member>=0 && member<MAX_PTMEMBER_SIZE && nPartyMapCount<MAX_PTMEMBER_SIZE)
+                    {
+                        bool known=false;
+                        for(int k=0;k<nPartyMapCount;++k)if(nPartyMap[k]==member)known=true;
+                        if(!known)nPartyMap[nPartyMapCount++]=member;
+                    }
+                    if(pMover->IsMode(TRANSPARENT_MODE))continue;
+#ifdef __S1005_PARTY_MAP
+                    if(member>=0 && member<MAX_PTMEMBER_SIZE)g_Party.m_aMember[member].m_vPos=pMover->GetPos();
+#endif
+                    const bool killer=pMover->IsPlayer() && pMover->GetSlaughterGrade()==SLAUGHTER_CHAOTIC;
+                    const bool party=member>=0 && member<MAX_PTMEMBER_SIZE;
+                    const bool guild=pMover->IsPlayer() && g_pPlayer->m_idGuild && g_pPlayer->m_idGuild==pMover->m_idGuild;
+                    const MoverProp* prop=pMover->GetProp();
+                    const bool catcher=!pMover->IsPlayer() && prop && prop->dwClass==RANK_MATERIAL;
+                    const bool boss=!pMover->IsPlayer() && prop && (prop->dwClass==RANK_BOSS || prop->dwClass==RANK_SUPER);
+                    if(killer){if(!m_bObjFilterKiller)continue;}
+                    else if(party){if(!m_bObjFilterParty)continue;}
+                    else if(guild){if(!m_bObjFilterGuild)continue;}
+                    else if(pMover->IsPlayer()){if(!m_bObjFilterPlayer)continue;}
+                    else if(catcher){if(!m_bObjFilterCatcher)continue;}
+                    else if(boss){if(!m_bObjFilterBoss)continue;}
+                    else if(pMover->IsPeaceful()){if(!m_bObjFilterNPC)continue;}
+                    else if(!m_bObjFilterMonster)continue;
+                    vPos = pObj->GetPos();
 					vPos.x *= fx;
 					vPos.z *= fy;
 					point.x = ( rect.Width() / 2 ) + vPos.x;
@@ -5817,51 +5910,35 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 						ClientToScreen( &rectHittest );
 						g_toolTip.PutToolTip( 10000 + ((CMover*)pObj)->GetId(), ((CMover*)pObj)->GetName( TRUE ), rectHittest, ptMouse, 0 );
 					}
-#ifdef __V050524_QUESTEMOTICON
+if(killer)
+                    {
+                        if(nKillerMarkerCount<_countof(aKillerMarker))aKillerMarker[nKillerMarkerCount++]=point;
+                        // Do not emit a duplicate party dot later.
+                        
+                        continue;
+                    }
+                    #ifdef __V050524_QUESTEMOTICON
 					// 퀘스트 이모티콘 
 					if( pMover->IsNPC() && pMover->m_nQuestEmoticonIndex != -1 )
 					{
-						apQuest[ nQuestNum++ ] = pMover;
+						if(nQuestNum<_countof(apQuest))apQuest[ nQuestNum++ ] = pMover;
 					}
 					else
 #endif // __V050524_QUESTEMOTICON
 
-					if( g_pPlayer->m_idMurderer && g_pPlayer->m_idMurderer == pMover->m_idPlayer )		// 찍을 타겟이 날 죽인넘이면 빨갛게 표시
-						nIndex = 5;
-					else
-					if( pMover->IsNPC() && pMover->IsPeaceful() )
 					{
-						nIndex = 1;
-					}
-					else
-					if( g_pPlayer->m_idGuild && g_pPlayer->m_idGuild == pMover->m_idGuild )
-						nIndex = 3;
-					else
-					if( pMover->IsNPC() && pMover->IsPeaceful() == FALSE )
-						nIndex = 2;
-						//xu = 10, yv = 0;
-					else
-					if( pMover->IsPlayer() )
-					{
-						nPartyMap[nPartyMapCount] = g_Party.FindMember( pMover->m_idPlayer );
-						if( nPartyMap[nPartyMapCount] != -1 )
-						{
-	#ifdef __S1005_PARTY_MAP
-							g_Party.m_aMember[ nPartyMap[nPartyMapCount] ].m_vPos = pMover->GetPos();
-							++nPartyMapCount;
-							bPartyMap = TRUE;
-	#endif // __S1005_PARTY_MAP
-							nIndex = 4;
-						}
-						else
-							nIndex = 0;
-					}
-					if( nCount < 1000 )
+                        nIndex=pMover->IsPlayer()?(party?4:(guild?3:0)):
+                            ((pMover->IsPeaceful() && !catcher && !boss)?1:2);
+#ifdef __S1005_PARTY_MAP
+                        bPartyMap=party?TRUE:FALSE;
+#endif
+                    }
+                    if( nCount < 1000 )
 					{
 						nCount++;
 						LPCHARACTER lpCharacter = pMover->GetCharacter();
 						if( lpCharacter && lpCharacter->m_nStructure != -1 ) 
-							m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 8, point.y - 8 ), 6 + lpCharacter->m_nStructure, &pVertices );
+							{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 8, point.y - 8 ), 6 + lpCharacter->m_nStructure, &pVertices );}}
 						else
 						{
 	#ifdef	__S1005_PARTY_MAP
@@ -5872,11 +5949,11 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 								
 								if( fDist > fDistMap )
 								{
-									RenderPartyMember( p2DRender, &pVertices, rect, pMover->GetPos(), pMover->GetId(), pMover->GetName( TRUE ) );
+									{if((vertex+_countof(vertex)-pVertices)>=6){RenderPartyMember( p2DRender, &pVertices, rect, pMover->GetPos(), pMover->GetId(), pMover->GetName( TRUE ) );}}
 								}
 								else
 								{
-									m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), 3, &pVertices );
+									{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), 3, &pVertices );}}
 								}
 							}
 							else
@@ -5891,7 +5968,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 										( pMover->GetProp()->dwClass == RANK_BOSS || pMover->GetProp()->dwClass == RANK_SUPER ) )
 										aBossMarker[ nBossMarkerCount++ ] = point;
 									else
-										m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), nIndex, &pVertices );
+										{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), nIndex, &pVertices );}}
 								}
 						}
 					}
@@ -5914,7 +5991,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 			point.y = ( rect.Height() / 2 ) - vPos.z;
 			point.x -= xCenter;
 			point.y -= yCenter;
-			m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 8, point.y - 8 ), 6 + lpRegionElem->m_dwStructure, &pVertices );
+			{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 8, point.y - 8 ), 6 + lpRegionElem->m_dwStructure, &pVertices );}}
 		}
 #ifdef __V050524_QUESTEMOTICON
 		////////////////////////////////////////////////////////
@@ -5933,7 +6010,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 			point.y -= yCenter;
 
 			nIndex = pMover->m_nQuestEmoticonIndex + 19;
-			m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 5, point.y - 5 ), nIndex, &pVertices );		
+			{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 5, point.y - 5 ), nIndex, &pVertices );}}
 /*			
 			
 			LPCHARACTER lpCharacter = pMover->GetCharacter();
@@ -5958,10 +6035,12 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 		}
 #endif
 	#ifdef __S1005_PARTY_MAP
-		nPartyMap[nPartyMapCount] = g_Party.FindMember( g_pPlayer->m_idPlayer );
-		if( nPartyMap[nPartyMapCount] != -1 )
-			++nPartyMapCount;
-		for( i = 0 ; i < g_Party.GetSizeofMember() && g_Party.GetSizeofMember() != nPartyMapCount ; ++i )
+		if(nPartyMapCount<MAX_PTMEMBER_SIZE)
+        {
+            const int own=g_Party.FindMember(g_pPlayer->m_idPlayer);
+            if(own>=0 && own<MAX_PTMEMBER_SIZE)nPartyMap[nPartyMapCount++]=own;
+        }
+        for( i = 0 ; m_bObjFilterParty && i < g_Party.GetSizeofMember() && i<MAX_PTMEMBER_SIZE ; ++i )
 		{
 			BOOL bDisplay = TRUE;
 			int j = 0;
@@ -5982,7 +6061,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 				
 				if( fDist > fDistMap )
 				{
-					RenderPartyMember( p2DRender, &pVertices, rect, g_Party.GetPos( i ), g_Party.m_aMember[i].m_uPlayerId, g_Party.m_aMember[i].m_szName );
+					{if((vertex+_countof(vertex)-pVertices)>=6){RenderPartyMember( p2DRender, &pVertices, rect, g_Party.GetPos( i ), g_Party.m_aMember[i].m_uPlayerId, g_Party.m_aMember[i].m_szName );}}
 				}
 				else
 				{
@@ -5993,7 +6072,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 					point.y = ( rect.Height() / 2 ) - vPos.z;
 					point.x -= xCenter;
 					point.y -= yCenter;
-					m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), 3, &pVertices );
+					{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, CPoint( point.x - 2, point.y - 2 ), 3, &pVertices );}}
 
 					CRect rectHittest( point.x, point.y, point.x + 5, point.y + 5);
 					CPoint ptMouse = GetMousePoint();
@@ -6028,7 +6107,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 			if( nCount < 1000 )
 			{
 				nCount++;
-				m_texNavObjs.MakeVertex( p2DRender, point, 5, &pVertices );
+				{if((vertex+_countof(vertex)-pVertices)>=6){m_texNavObjs.MakeVertex( p2DRender, point, 5, &pVertices );}}
 			}
 		}
 		m_texNavObjs.Render( m_pApp->m_pd3dDevice, vertex, ( (int) pVertices - (int) vertex ) / sizeof( TEXTUREVERTEX ) );
@@ -6065,7 +6144,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
                 m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG2,oldArg2);
             }
         }
-		if( nBossMarkerCount > 0 )
+		if( nBossMarkerCount > 0 || nKillerMarkerCount > 0 )
 		{
 			DWORD dwColorOp, dwColorArg1, dwColorArg2, dwAlphaOp, dwAlphaArg1, dwAlphaArg2, dwAlphaBlend;
 			m_pApp->m_pd3dDevice->GetTextureStageState( 0, D3DTSS_COLOROP, &dwColorOp );
@@ -6075,17 +6154,18 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 			m_pApp->m_pd3dDevice->GetTextureStageState( 0, D3DTSS_ALPHAARG1, &dwAlphaArg1 );
 			m_pApp->m_pd3dDevice->GetTextureStageState( 0, D3DTSS_ALPHAARG2, &dwAlphaArg2 );
 			m_pApp->m_pd3dDevice->GetRenderState( D3DRS_ALPHABLENDENABLE, &dwAlphaBlend );
-			for( int iBoss = 0; iBoss < nBossMarkerCount; ++iBoss )
+			for( int iBoss = 0; iBoss < nBossMarkerCount+nKillerMarkerCount; ++iBoss )
 			{
 				TEXTUREVERTEX2 aBossVertices[ 6 ];
 				TEXTUREVERTEX2* pBossVertices = aBossVertices;
-				const CPoint& center = aBossMarker[ iBoss ];
+				const bool isKiller=iBoss>=nBossMarkerCount;
+                const CPoint& center = isKiller?aKillerMarker[iBoss-nBossMarkerCount]:aBossMarker[iBoss];
 				m_texNavObjs.MakeVertex( p2DRender, CPoint( center.x - 2, center.y - 2 ), 3,
-					&pBossVertices, D3DCOLOR_ARGB( 255, 255, 0, 0 ) );
+					&pBossVertices, D3DCOLOR_ARGB( 255, 255, 0, isKiller?255:0 ) );
 				const float fCenterX = ( aBossVertices[0].vec.x + aBossVertices[1].vec.x ) * 0.5f;
 				const float fCenterY = ( aBossVertices[0].vec.y + aBossVertices[2].vec.y ) * 0.5f;
-				const float fScaleX = 10.0f / ( aBossVertices[1].vec.x - aBossVertices[0].vec.x );
-				const float fScaleY = 10.0f / ( aBossVertices[2].vec.y - aBossVertices[0].vec.y );
+				const float fScaleX = isKiller?1.f:10.0f / ( aBossVertices[1].vec.x - aBossVertices[0].vec.x );
+				const float fScaleY = isKiller?1.f:10.0f / ( aBossVertices[2].vec.y - aBossVertices[0].vec.y );
 				for( int iVertex = 0; iVertex < 6; ++iVertex )
 				{
 					aBossVertices[iVertex].vec.x = fCenterX + ( aBossVertices[iVertex].vec.x - fCenterX ) * fScaleX;
@@ -6327,6 +6407,13 @@ HRESULT CWndNavigator::RestoreDeviceObjects()
 }
 void CWndNavigator::OnDraw(C2DRender* p2DRender)
 {
+    const CRect rc=GetClientRect();
+    if(rc.Height()<55 || rc.Width()<70)return;
+    CRect footer(18,rc.bottom-26,rc.right-2,rc.bottom-2);
+    p2DRender->RenderFillRect(footer,0xffded4bd);
+    CString time;time.Format("%02d:%02d",g_GameTimer.m_nHour,g_GameTimer.m_nMin);
+    p2DRender->TextOut(footer.left+3,footer.top+1,time,0xff403426);
+    p2DRender->TextOut(footer.left+3,footer.top+12,WeatherClimateV1::Name(g_Environment.Kind()),0xff403426);
 }
 void CWndNavigator::SerializeRegInfo( CAr& ar, DWORD& dwVersion )
 {
@@ -6341,17 +6428,23 @@ void CWndNavigator::SerializeRegInfo( CAr& ar, DWORD& dwVersion )
 		{
 			ar >> m_bObjFilterPlayer >> m_bObjFilterParty >> m_bObjFilterNPC >> m_bObjFilterMonster;
 			ar >> m_size.cx >> m_size.cy;
+            if(dwVersion>=2)ar >> m_bObjFilterKiller >> m_bObjFilterGuild >> m_bObjFilterBoss >> m_bObjFilterCatcher;
 		}
 		m_wndMenuPlace.CheckMenuItem( 0, m_bObjFilterPlayer );
 		m_wndMenuPlace.CheckMenuItem( 1, m_bObjFilterParty  );
 		m_wndMenuPlace.CheckMenuItem( 2, m_bObjFilterNPC    );
 		m_wndMenuPlace.CheckMenuItem( 3, m_bObjFilterMonster );
+        m_wndMenuPlace.CheckMenuItem(4,m_bObjFilterKiller);
+        m_wndMenuPlace.CheckMenuItem(5,m_bObjFilterGuild);
+        m_wndMenuPlace.CheckMenuItem(6,m_bObjFilterBoss);
+        m_wndMenuPlace.CheckMenuItem(7,m_bObjFilterCatcher);
 	}
 	else
 	{
-		dwVersion = 1;
+		dwVersion = 2;
 		ar << m_bObjFilterPlayer << m_bObjFilterParty << m_bObjFilterNPC << m_bObjFilterMonster;
 		ar << m_size.cx << m_size.cy;
+        ar << m_bObjFilterKiller << m_bObjFilterGuild << m_bObjFilterBoss << m_bObjFilterCatcher;
 	}
 }
 void CWndNavigator::OnInitialUpdate()
@@ -6383,15 +6476,23 @@ void CWndNavigator::OnInitialUpdate()
 	m_wndMenuPlace.AppendMenu( 0, 3 ,_T("몬스터"   ) ); 
 	*/
 	m_wndMenuPlace.AppendMenu( 0, 0 , prj.GetText(TID_GAME_PLAYER) );
-	m_wndMenuPlace.AppendMenu( 0, 1 , prj.GetText(TID_GAME_PARTYTEXT) ); 
+    m_wndMenuPlace.AppendMenu(0,4,"Killer");
+	m_wndMenuPlace.AppendMenu( 0, 1 , prj.GetText(TID_GAME_PARTYTEXT) );
+    m_wndMenuPlace.AppendMenu(0,5,"Guild"); 
 	m_wndMenuPlace.AppendMenu( 0, 2 , prj.GetText(TID_GAME_NPC) );
-	m_wndMenuPlace.AppendMenu( 0, 3 , prj.GetText(TID_GAME_MONSTER) ); 
+	m_wndMenuPlace.AppendMenu( 0, 3 , prj.GetText(TID_GAME_MONSTER) );
+    m_wndMenuPlace.AppendMenu(0,6,"Boss");
+    m_wndMenuPlace.AppendMenu(0,7,"Catcher"); 
 	
 
 	m_wndMenuPlace.CheckMenuItem( 0, m_bObjFilterPlayer );
 	m_wndMenuPlace.CheckMenuItem( 1, m_bObjFilterParty  );
 	m_wndMenuPlace.CheckMenuItem( 2, m_bObjFilterNPC    );
 	m_wndMenuPlace.CheckMenuItem( 3, m_bObjFilterMonster );
+        m_wndMenuPlace.CheckMenuItem(4,m_bObjFilterKiller);
+        m_wndMenuPlace.CheckMenuItem(5,m_bObjFilterGuild);
+        m_wndMenuPlace.CheckMenuItem(6,m_bObjFilterBoss);
+        m_wndMenuPlace.CheckMenuItem(7,m_bObjFilterCatcher);
 
 /*
 	m_wndMenuPlace.AppendMenu( 0, 0 ,_T("무기상점" ) );
@@ -6483,7 +6584,7 @@ BOOL CWndNavigator::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 
 	CWndBase* pWndBase = (CWndBase*) pLResult;
 
-	if( pWndBase->m_pParentWnd == &m_wndMenuPlace )
+	if( pWndBase && pWndBase->m_pParentWnd == &m_wndMenuPlace )
 	{
 	//	g_WndMng.m_nObjectFilter = nID;
 		//m_wndMenuPlace.CheckMenuRadioItem( 0, 2, nID, TRUE );
@@ -6503,6 +6604,11 @@ BOOL CWndNavigator::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 			break;
 		case OBJFILTER_MONSTER:
 			m_bObjFilterMonster = nState;
+                break;
+            case OBJFILTER_KILLER: m_bObjFilterKiller=nState;break;
+            case OBJFILTER_GUILD: m_bObjFilterGuild=nState;break;
+            case OBJFILTER_BOSS: m_bObjFilterBoss=nState;break;
+            case OBJFILTER_CATCHER: m_bObjFilterCatcher=nState;
 			break;
 		}
 	}
@@ -6577,6 +6683,7 @@ void CWndNavigator::OnLButtonDblClk( UINT nFlags, CPoint point)
 	if( g_pPlayer->IsAuthHigher( AUTH_GAMEMASTER ) )
 	{
 		CRect rect = GetClientRect();
+        if(point.x>=18 && point.y>=rect.bottom-26)return;
 		CPoint pt = point;
 		
 		pt.x -= ( rect.Width() / 2 );
@@ -6922,12 +7029,22 @@ extern int g_nMoonEventKind;
 extern DWORD g_dwMoonEventEndTick;
 void CWndStatus::OnDraw(C2DRender* p2DRender)
 {
-	if(g_nMoonEventKind) {
-		DWORD left=(LONG)(g_dwMoonEventEndTick-GetTickCount())>0?(g_dwMoonEventEndTick-GetTickCount()+999)/1000:0;
-		char timer[32];sprintf_s(timer,sizeof(timer),"%02u:%02u",left/60,left%60);
-		p2DRender->RenderTexture(CPoint(4,112),&m_texMoonEvent,255);
-		p2DRender->TextOut(39,112,g_nMoonEventKind==1?"Blue Moon":"Super Moon",g_nMoonEventKind==1?0xff99caff:0xffffe0a0);
-		p2DRender->TextOut(39,128,timer,0xffffffff);
+	if( g_nMoonEventKind )
+	{
+		const DWORD now = GetTickCount();
+		const DWORD remaining = (LONG)( g_dwMoonEventEndTick - now ) > 0
+			? ( g_dwMoonEventEndTick - now + 999 ) / 1000 : 0;
+		char timer[32];
+		sprintf_s( timer, sizeof(timer), "%02u:%02u", remaining / 60, remaining % 60 );
+		// APP_STATUS reserves an event area immediately below the native
+		// 112-pixel status frame. It moves with the status window.
+		p2DRender->RenderTexture( CPoint( 4, 92 ), &m_texMoonEvent, 255 );
+		const char* title = g_nMoonEventKind == 1 ? "Blue Moon" : "Super Moon";
+		p2DRender->TextOut( 40, 94, title, 0xff101820 );
+		p2DRender->TextOut( 39, 93, title,
+			g_nMoonEventKind == 1 ? 0xff99caff : 0xffffe0a0 );
+		p2DRender->TextOut( 40, 110, timer, 0xff101820 );
+		p2DRender->TextOut( 39, 109, timer, 0xffffffff );
 	}
 	CMover* pMover = CMover::GetActiveMover();
 	if( pMover == NULL )
@@ -7295,6 +7412,9 @@ void CWndStatus::OnDraw(C2DRender* p2DRender)
 #endif //__YNORMAL_MAP
 		
 
+#if defined(__CLIENT) && defined(__YPARTS_EX)
+        g_pPlayer->PrepareFashionForRender(g_pBipedMesh);
+#else
 	#ifdef __YHAIR_HIDE
 		// 헬멧이 머리카락 날려야하는것이냐?  // 인벤이 있는 경우 
 		CItemElem* pItemElem	= g_pPlayer->GetEquipItem( PARTS_CAP );
@@ -7310,6 +7430,7 @@ void CWndStatus::OnDraw(C2DRender* p2DRender)
 			}
 		}
 	#endif //__YHAIR_HIDE
+#endif
 		
 
 		g_pBipedMesh->Render(pd3dDevice,&matWorld);
@@ -9345,8 +9466,10 @@ void CWndWanted::OnLButtonUp( UINT nFlags, CPoint point )
 // 선택된 인덱스를 얻는다.
 int CWndWanted::GetSelectIndex( const CPoint& point )
 {
+	if(point.x<8 || point.x>=GetClientRect().Width()-28 ||
+       point.y<31 || point.y>=31+MAX_WANTED_PER_PAGE*18)return -1;
 	int nBase = m_wndScrollBar.GetScrollPos();
-	int nIndex = (point.y - 32) / 18;
+	int nIndex = (point.y - 31) / 18;
 
 	if( 0 <= nIndex && nIndex < MAX_WANTED_PER_PAGE ) // 0 - 19사이 
 	{
@@ -9435,7 +9558,7 @@ void CWndWanted::OnDraw( C2DRender* p2DRender )
 { 
 	const DWORD dwColor = D3DCOLOR_XRGB(0, 0, 0);
 	int	sx, sy;
-	char szNum[8], szGold[16];
+	char szNum[8], szGold[32];
 	CString strGold;
 
 	sx = 8;
@@ -9474,7 +9597,16 @@ for( i=nBase; i<nBase + MAX_WANTED_PER_PAGE; ++i )
 		p2DRender->TextOut( sx + 33,   sy, m_aList[i].szName, dwColor );
 		p2DRender->TextOut( sx + 190,  sy, strGold,           dwColor );
 		p2DRender->TextOut( sx + 268,  sy, m_aList[i].szDate, dwColor );
-		p2DRender->TextOut( sx + 350,  sy, m_aList[i].szMsg,  dwColor );
+        CString message=m_aList[i].szMsg;
+        const int messageX=421;
+        const int messageWidth=max(0,GetClientRect().Width()-28-messageX);
+        if(p2DRender->m_pFont->GetTextExtent(message).cx>messageWidth)
+        {
+            while(!message.IsEmpty() && p2DRender->m_pFont->GetTextExtent(message+"...").cx>messageWidth)
+                message=message.Left(message.GetLength()-1);
+            if(!message.IsEmpty())message+="...";
+        }
+        p2DRender->TextOut(messageX,sy,message,dwColor);
 
 		sy += 18;
 	}

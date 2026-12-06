@@ -5,6 +5,7 @@
 #include "../_DirectX/RendererDrawResourceAdapter.h"
 #include "targa.h"
 #include "..\_UnhandledException\ExceptionHandler.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -198,6 +199,7 @@ void C2DRender::SetViewport(CRect rect)
 	viewport.Height = rect.Height();
 	viewport.MinZ   = 0.0f;
 	viewport.MaxZ   = 1.0f;
+	if( Render2DBridge::Active() ) Render2DBridge::SetClip( viewport );   // D3D9 viewport is still set below
 	m_pd3dDevice->SetViewport(&viewport);
 	m_clipRect = rect;
 	//SetViewportOrg(rect.left,rect.top);
@@ -212,6 +214,7 @@ void C2DRender::SetViewport(int nLeft,int nTop,int nRight,int nBottom)
 	viewport.Height = m_clipRect.Height();
 	viewport.MinZ   = 0.0f;
 	viewport.MaxZ   = 1.0f;
+	if( Render2DBridge::Active() ) Render2DBridge::SetClip( viewport );   // D3D9 viewport is still set below
 	m_pd3dDevice->SetViewport(&viewport);
 	//SetViewportOrg(nLeft,nTop);
 }
@@ -252,6 +255,19 @@ BOOL C2DRender::ResizeFillRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorRT
 BOOL C2DRender::RenderFillRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB, LPDIRECT3DTEXTURE9 m_pTexture )
 {
 	rect += m_ptOrigin;	//rect.right; rect.bottom;
+	if( Render2DBridge::Active() )
+	{
+		DRAWVERTEX v[ 4 ];
+		SetDrawVertex( &v[0], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
+		SetDrawVertex( &v[1], (FLOAT)rect.right, (FLOAT)rect.top, dwColorRT );
+		SetDrawVertex( &v[2], (FLOAT)rect.left, (FLOAT)rect.bottom, dwColorLB );
+		SetDrawVertex( &v[3], (FLOAT)rect.right, (FLOAT)rect.bottom, dwColorRB );
+		const BOOL bTranslucent = ( ( dwColorLT & dwColorRT & dwColorLB & dwColorRB ) & 0xff000000 ) != 0xff000000;
+		FlyffRender::Material2D m = Render2DBridge::TextureTimesDiffuse();
+		m.blend = bTranslucent ? FlyffRender::BlendMode::Alpha : FlyffRender::BlendMode::Opaque;
+		Render2DBridge::Draw( m_pTexture, m, D3DPT_TRIANGLESTRIP, 2, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 	ResizeFillRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBFillRect,m_pTexture );
 		// 알파값이 하나라도 0xff가 아닌게 있다면 반투명 처리.
         if( ( dwColorLT & 0xff000000 ) != 0xff000000 || ( dwColorRT & 0xff000000 ) != 0xff000000 || ( dwColorLB & 0xff000000 ) != 0xff000000 || ( dwColorRB & 0xff000000 ) != 0xff000000 ) ////bSupportsAlphaBlend )
@@ -377,6 +393,17 @@ BOOL C2DRender::ResizeRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorRT, DW
 BOOL C2DRender::RenderRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB )
 {
 	rect += m_ptOrigin;	rect.right--; rect.bottom--;
+	if( Render2DBridge::Active() )
+	{
+		DRAWVERTEX v[ 5 ];
+		SetDrawVertex( &v[0], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
+		SetDrawVertex( &v[1], (FLOAT)rect.right, (FLOAT)rect.top, dwColorRT );
+		SetDrawVertex( &v[2], (FLOAT)rect.right, (FLOAT)rect.bottom, dwColorRB );
+		SetDrawVertex( &v[3], (FLOAT)rect.left, (FLOAT)rect.bottom, dwColorLB );
+		SetDrawVertex( &v[4], (FLOAT)rect.left, (FLOAT)rect.top, dwColorLT );
+		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINESTRIP, 4, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 	ResizeRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBRect);
 	m_pd3dDevice->SetTexture( 0, NULL );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
@@ -451,6 +478,18 @@ BOOL C2DRender::ResizeRoundRectVB( CRect* pRect, DWORD dwColorLT, DWORD dwColorR
 BOOL C2DRender::RenderRoundRect( CRect rect, DWORD dwColorLT, DWORD dwColorRT, DWORD dwColorLB, DWORD dwColorRB, LPDIRECT3DTEXTURE9 m_pTexture)
 {
 	rect += m_ptOrigin;	rect.right--; rect.bottom--;
+	if( Render2DBridge::Active() )
+	{
+		// ResizeRoundRectVB: four sides as a line list, corners left open.
+		DRAWVERTEX v[ 8 ];
+		const FLOAT l = (FLOAT)rect.left, t = (FLOAT)rect.top, r = (FLOAT)rect.right, b = (FLOAT)rect.bottom;
+		SetDrawVertex( &v[0], l + 1, t, dwColorLT ); SetDrawVertex( &v[1], r, t, dwColorRT );
+		SetDrawVertex( &v[2], r, t + 1, dwColorRT ); SetDrawVertex( &v[3], r, b, dwColorRB );
+		SetDrawVertex( &v[4], l + 1, b, dwColorLB ); SetDrawVertex( &v[5], r, b, dwColorRB );
+		SetDrawVertex( &v[6], l, t + 1, dwColorLT ); SetDrawVertex( &v[7], l, b, dwColorRB );
+		Render2DBridge::Draw( m_pTexture, Render2DBridge::TextureTimesDiffuse(), D3DPT_LINELIST, 4, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 	ResizeRoundRectVB( &rect, dwColorLT, dwColorRT, dwColorLB, dwColorRB, m_pVBRoundRect );
 	m_pd3dDevice->SetTexture( 0, m_pTexture );
 	m_pd3dDevice->SetFVF( D3DFVF_DRAWVERTEX );
@@ -462,6 +501,14 @@ BOOL C2DRender::RenderLine( CPoint pt1, CPoint pt2, DWORD dwColor1, DWORD dwColo
 {
 	pt1 += m_ptOrigin;
 	pt2 += m_ptOrigin;
+	if( Render2DBridge::Active() )
+	{
+		DRAWVERTEX v[ 2 ];
+		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
+		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
+		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINELIST, 1, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 
 	DRAWVERTEX* pDrawVertices;
 	HRESULT hr = m_pVBLine->Lock( 0,sizeof(DRAWVERTEX)*2,(void**)&pDrawVertices, D3DLOCK_DISCARD );
@@ -666,6 +713,7 @@ BOOL C2DRender::RenderTexture2( CPoint pt, CTexture* pTexture, FLOAT fScaleX , F
 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color );
 	pVertices++;
 	
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
@@ -714,6 +762,7 @@ BOOL C2DRender::RenderTextureColor( CPoint pt, CTexture* pTexture, FLOAT fScaleX
 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color );
 	pVertices++;
 	
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( NULL, Render2DBridge::TextureTimesDiffuse(), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
@@ -762,6 +811,7 @@ BOOL C2DRender::RenderTextureEx( CPoint pt, CPoint pt2, CTexture* pTexture, DWOR
 	SetTextureVertex( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB);
 	pVertices++;
 	
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 
@@ -819,6 +869,7 @@ BOOL C2DRender::RenderTextureEx2( CPoint pt, CPoint pt2, CTexture* pTexture, DWO
 	SetTextureVertex2( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB, color);
 	pVertices++;
 	
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( NULL, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
@@ -868,6 +919,7 @@ BOOL C2DRender::RenderTexture( CPoint pt, CTexture* pTexture, DWORD dwBlendFacto
 	SetTextureVertex( pVertices, right, bottom, pTexture->m_fuRB, pTexture->m_fvRB);
 	pVertices++;
 
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
@@ -942,6 +994,7 @@ BOOL C2DRender::RenderTextureRotate( CPoint pt, CTexture* pTexture, DWORD dwBlen
 	SetTextureVertex( pVertices, cx + v4.x, cy + v4.y, pTexture->m_fuRB, pTexture->m_fvRB);
 	pVertices++;
 	
+	if( Render2DBridge::Active() ) { Render2DBridge::Draw( pTexture->m_pTexture, Render2DBridge::TextureTimesFactorAlpha( dwBlendFactorAlhpa ), D3DPT_TRIANGLESTRIP, 2, vertex, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX ); return TRUE; }
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	m_pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );		
@@ -969,6 +1022,15 @@ BOOL C2DRender::RenderFillTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dw
 	pt1 += m_ptOrigin;
 	pt2 += m_ptOrigin;
 	pt3 += m_ptOrigin;
+	if( Render2DBridge::Active() )
+	{
+		DRAWVERTEX v[ 3 ];
+		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
+		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
+		SetDrawVertex( &v[2], (FLOAT)pt3.x, (FLOAT)pt3.y, dwColor3 );
+		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_TRIANGLELIST, 1, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 
 	DRAWVERTEX* pDrawVertices;
 	HRESULT hr = m_pVBFillTriangle->Lock( 0, sizeof(DRAWVERTEX) * 3 , (void**)&pDrawVertices, D3DLOCK_DISCARD );
@@ -1005,6 +1067,16 @@ BOOL C2DRender::RenderTriangle( CPoint pt1, CPoint pt2, CPoint pt3, DWORD dwColo
 	pt1 += m_ptOrigin;
 	pt2 += m_ptOrigin;
 	pt3 += m_ptOrigin;
+	if( Render2DBridge::Active() )
+	{
+		DRAWVERTEX v[ 4 ];
+		SetDrawVertex( &v[0], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
+		SetDrawVertex( &v[1], (FLOAT)pt2.x, (FLOAT)pt2.y, dwColor2 );
+		SetDrawVertex( &v[2], (FLOAT)pt3.x, (FLOAT)pt3.y, dwColor3 );
+		SetDrawVertex( &v[3], (FLOAT)pt1.x, (FLOAT)pt1.y, dwColor1 );
+		Render2DBridge::Draw( NULL, Render2DBridge::VertexColour( true ), D3DPT_LINESTRIP, 3, v, sizeof( DRAWVERTEX ), D3DFVF_DRAWVERTEX );
+		return TRUE;
+	}
 
 	DRAWVERTEX* pDrawVertices;
 	HRESULT hr = m_pVBTriangle->Lock( 0, sizeof(DRAWVERTEX) * 4, (void**)&pDrawVertices, D3DLOCK_DISCARD );
@@ -1696,6 +1768,13 @@ void CTexturePack::Render( LPDIRECT3DDEVICE9 pd3dDevice, TEXTUREVERTEX* pVertice
 {
 	if( nVertexNum == 0 )
 		return;
+	if( Render2DBridge::Active() )
+	{
+		FlyffRender::Material2D m = Render2DBridge::TextureTimesFactorAlpha( 255 );
+		m.filter = FlyffRender::Filter::Point;
+		Render2DBridge::Draw( m_pTexture, m, D3DPT_TRIANGLELIST, nVertexNum / 3, pVertices, sizeof( TEXTUREVERTEX ), D3DFVF_TEXTUREVERTEX );
+		return;
+	}
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_POINT );		
@@ -1723,6 +1802,11 @@ void CTexturePack::Render( LPDIRECT3DDEVICE9 pd3dDevice, TEXTUREVERTEX2* pVertic
 {
 	if( nVertexNum == 0 )
 		return;
+	if( Render2DBridge::Active() )
+	{
+		Render2DBridge::Draw( m_pTexture, Render2DBridge::TextureTimesDiffuse( false ), D3DPT_TRIANGLELIST, nVertexNum / 3, pVertices, sizeof( TEXTUREVERTEX2 ), D3DFVF_TEXTUREVERTEX2 );
+		return;
+	}
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, 1 );
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, 1 );
 	pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_POINT );		

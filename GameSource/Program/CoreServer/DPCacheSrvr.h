@@ -39,6 +39,7 @@ public:
     void SendGMInfoResult(CPlayer* actor,DWORD packetType,CAr& payload);
 
 	void	SendHdr( DWORD dwHdr, DPID dpidCache, DPID dpidUser );
+    void SendSessionLeave(DPID cache,DPID user,DWORD key,__int64 generation);
 	void	SendWhisper( const CHAR* sPlayerFrom, const CHAR* sPlayerTo, u_long idFrom, u_long idTo, const CHAR* lpString, CPlayer* pTo, int nSearch = 0 );
 	void	SendMessengerTyping( const CHAR* sender, u_long senderId, BYTE active, CPlayer* target );
 	void	SendSay( const CHAR* sPlayerFrom, const CHAR* sPlayerTo, u_long idFrom, u_long idTo, const CHAR* lpString, CPlayer* pTo, int nSearch = 0 );

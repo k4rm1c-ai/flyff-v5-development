@@ -14,12 +14,25 @@ inline Publication Classify( const PLAYER_SAVE_JOB& job, HANDLE slots ) {
     return slots && ReleaseSemaphore( slots, 1, NULL ) ? REUSE_DURABLE : SLOT_ERROR;
 }
 
-// The fresh job belongs to the worker. The retry job is transient and belongs
-// to the receipt sender until after the receipt call completes.
-template<class SendReceipt>
-inline void SendReceiptThenRetireRetry( PLAYER_SAVE_JOB*& job, SendReceipt send ) {
-    send();
-    if( job && job->alreadyQueued ) { delete job; job = NULL; }
+// Called only after durable persistence while the publication lock is held.
+// The producer sends acceptance before the worker can emit SQL completion.
+// A reused journal has no additional worker ownership. A fresh job is
+// transferred before the queue call, which may synchronously retire it.
+template<class SendReceipt,class Enqueue>
+inline BOOL FinishPublication(PLAYER_SAVE_JOB*& job,Publication publication,
+    SendReceipt receipt,Enqueue enqueue)
+{
+    if(!job || publication==SLOT_ERROR)return FALSE;
+    receipt(*job);
+    if(publication==REUSE_DURABLE)
+    {
+        delete job;
+        job=NULL;
+        return TRUE;
+    }
+    PLAYER_SAVE_JOB* workerJob=job;
+    job=NULL;
+    return enqueue(workerJob);
 }
 
 }

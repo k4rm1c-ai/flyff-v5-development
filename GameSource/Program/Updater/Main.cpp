@@ -72,7 +72,7 @@ LRESULT CALLBACK WndProc(HWND hWnd,UINT iMessage,WPARAM wParam,LPARAM lParam)
 		if( ExitCode != STILL_ACTIVE )
 		{
 			// 무효
-			MessageBox( hWndMain, "종료시킬 핸들 없음", "에러", MB_OK );
+			MessageBox( hWndMain, "No process handle is available to close", "Error", MB_OK );
 			//SetWindowText( hWndMain, "죽었음" );
 		}
 		else
@@ -86,7 +86,7 @@ LRESULT CALLBACK WndProc(HWND hWnd,UINT iMessage,WPARAM wParam,LPARAM lParam)
 			Sleep(1500);
 			CloseHandle( hProc );
 
-//			MessageBox( hWndMain, "정상이다", "에러", MB_OK );
+//			MessageBox( hWndMain, "정상이다", "Error", MB_OK );
 		}
 		Update();
 		return 0;
@@ -141,7 +141,7 @@ void Update()
 	if( INVALID_HANDLE_VALUE == hNewFile )
 	{
 		ErrorMsg();
-		//MessageBox( hWndMain, "NewPatchClinetn.exe 파일 없음", "에러", MB_OK );
+		//MessageBox( hWndMain, "NewPatchClinetn.exe 파일 없음", "Error", MB_OK );
 		PostQuitMessage( 0 );
 		return;
 	}
@@ -151,7 +151,7 @@ void Update()
 	if( FALSE == DeleteFile( "Flyff.exe" ) )
 	{
 		ErrorMsg();
-		MessageBox( hWndMain, "Flyff.exe", "에러", MB_OK );
+		MessageBox( hWndMain, "Flyff.exe", "Error", MB_OK );
 		PostQuitMessage( 0 );
 		return;
 	}
@@ -160,7 +160,7 @@ void Update()
 	if( 0 != rename( "NewFlyff.exe", "Flyff.exe" ) )
 	{
 		ErrorMsg();
-		//MessageBox( hWndMain, "파일을 변경할 수 없습니다", "에러", MB_OK );
+		//MessageBox( hWndMain, "파일을 변경할 수 없습니다", "Error", MB_OK );
 		PostQuitMessage( 0 );
 		return;
 	}
@@ -171,7 +171,7 @@ void Update()
 	// 패치 클라이언트 재 실행
 	if( FALSE == CreateProcess( NULL, "Flyff.exe 1", NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi ) )
 	{
-		//MessageBox( hWndMain, "Masquerade.exe 실행 못함", "에러", MB_OK );
+		//MessageBox( hWndMain, "Masquerade.exe 실행 못함", "Error", MB_OK );
 		ErrorMsg();
 		PostQuitMessage( 0 );
 		return;
@@ -189,5 +189,5 @@ void ErrorMsg()
 	
 	FormatMessage( FORMAT_MESSAGE_FROM_SYSTEM, NULL, dwErr, 0, szErrorMsg, 1024, NULL );
 	wsprintf( szMsg, "에러코드 : %d, 메시지 : %s", dwErr, szErrorMsg );
-	MessageBox( hWndMain, szMsg, "에러", MB_OK );
+	MessageBox( hWndMain, szMsg, "Error", MB_OK );
 }

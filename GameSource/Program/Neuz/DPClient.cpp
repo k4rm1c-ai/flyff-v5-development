@@ -1,6 +1,9 @@
 #include "stdafx.h"
+#include "MonsterCollectionSummonV1.h"
 extern int g_nMoonEventKind;
 extern DWORD g_dwMoonEventEndTick;
+extern void SetMoonEventKind( int kind );
+extern void ResetMoonVisual();
 #include "defineText.h"
 #include "defineSound.h"
 #include "defineItem.h"
@@ -9,7 +12,9 @@ extern DWORD g_dwMoonEventEndTick;
 #include "dploginclient.h"
 #include "dpCertified.h"
 #include "dpclient.h"
+#include "SkillRedistributionNativeV1.h"
 #include "MsgHdr.h"
+#include "AntiCheatClientGlue.h"	// anti-cheat phase 2
 #include "dialogmsg.h"
 #include "misc.h"
 #include "defineObj.h" 
@@ -75,11 +80,14 @@ extern	CChatting g_Chatting;
 #include "WndFriendConfirm.h"
 
 #include "WndPartyChangeTroup.h"
+#include "WndElementChangeV1.h"
+#include "WndMessageBox.h"
 
 BOOL fJoin	= FALSE;
 
 CDPClient::CDPClient()
 {
+    m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
 	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0; m_expBoxMarkerPos=D3DXVECTOR3(0,0,0);
 #ifdef __VOICE_CONTROL_V1
     ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
@@ -103,6 +111,7 @@ CDPClient::CDPClient()
 	ON_MSG( PACKETTYPE_GETCOREPLAYER, &CDPClient::OnGetCorePlayer );
 	ON_MSG( PACKETTYPE_SYSTEM, &CDPClient::OnSystem );
 	ON_MSG( PACKETTYPE_EXP_BOX_MARKER_V1, &CDPClient::OnExpBoxMarker );
+    ON_MSG(PACKETTYPE_EXP_BOX_COLLECTION_V1,&CDPClient::OnExpBoxCollection);
 	ON_MSG( PACKETTYPE_DEFINEDTEXT, &CDPClient::OnDefinedText );
 	ON_MSG( PACKETTYPE_GET_CLOCK, &CDPClient::OnGetClock );
 	ON_MSG( PACKETTYPE_ADDFRIENDJOIN, &CDPClient::OnFriendJoin );
@@ -216,6 +225,10 @@ void CDPClient::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID 
 		case DPSYS_DESTROYPLAYERORGROUP:
 			{
 				m_fConn		= FALSE;
+                ResetMoonVisual();
+    g_Environment.ResetVisual();
+                m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+                if(g_pPlayer){g_pPlayer->m_collectionPetObject=NULL_ID;g_pPlayer->m_collectionClientBonus=0;}
 				if( s_f )
 					g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0017) ) );
   				    //g_WndMng.OpenMessageBox( _T( "비정상적인 클럭이 감지되어 접속 해제 되었습니다. 고객님의 PC를 점검해 주십시오.  문의사항은 홈페이지 E-mail 문의를 이용해 주시기 바랍니다." ) );
@@ -283,6 +296,9 @@ void CDPClient::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID
 
 BOOL CDPClient::Connect( LPSTR lpszAddr, USHORT uPort )
 {
+    ResetMoonVisual();
+    g_Environment.ResetVisual();
+    m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
 	if( g_dpLoginClient.IsConnected() && CreateDPObject( TRUE /*Single threaded*/ ) == TRUE )
 	{
 		InitConnection( (LPVOID)lpszAddr, uPort );
@@ -299,6 +315,27 @@ BYTE g_hdr, g_Prev;
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 // Receiver
+// Native confirmation window, using the existing V5 message-box layout.
+class CWndPartySummonConfirmV1 : public CWndMessageBox
+{
+    CDPClient* m_client;
+    ULONGLONG m_token;
+    CString m_message;
+public:
+    CWndPartySummonConfirmV1(CDPClient* client,ULONGLONG token,LPCTSTR message):
+        m_client(client),m_token(token),m_message(message){}
+    BOOL Initialize(CWndBase* parent=NULL,DWORD=0){
+        return CWndMessageBox::Initialize(m_message,parent,MB_OKCANCEL);
+    }
+    BOOL OnChildNotify(UINT message,UINT id,LRESULT* result){
+        if(message==WNM_CLICKED && (id==IDOK || id==IDCANCEL)){
+            if(m_token){m_client->SendPartySummonReplyV1(m_token,id==IDOK);m_token=0;}
+            Destroy();return TRUE;
+        }
+        return CWndMessageBox::OnChildNotify(message,id,result);
+    }
+};
+
 void CDPClient::OnSnapshot( CAr & ar )
 {
 	OBJID objid, objidPlayer;
@@ -438,6 +475,34 @@ void CDPClient::OnSnapshot( CAr & ar )
 			case SNAPSHOTTYPE_MOVEITEM:		OnMoveItem( ar );	break;
 			case SNAPSHOTTYPE_SYNCITEM:		OnSyncItem( objid, ar );	break;
 			case SNAPSHOTTYPE_DOEQUIP:	OnDoEquip( objid, ar );	break;
+            case SNAPSHOTTYPE_PARTY_SUMMON_INVITE_V1:
+        {
+            DWORD leader=0,party=0;ULONGLONG token=0;
+            ar>>leader>>party;ar.Read(&token,sizeof(token));
+            if(!ar.IsOverrun() && token && g_pPlayer && objid==g_pPlayer->GetId() &&
+               g_Party.GetSizeofMember()>1 && g_Party.GetSizeofMember()<=MAX_PTMEMBER_SIZE &&
+               g_Party.m_uPartyId==party && g_Party.GetPlayerId(0)==leader &&
+               g_pPlayer->m_idPlayer!=leader){
+                CString message;
+                message.Format("Party leader %.19s invites you to teleport to their location. Accept within 60 seconds?",g_Party.m_aMember[0].m_szName);
+                if(!g_WndMng.m_pWndMessageBox)
+                    g_WndMng.OpenCustomBox(NULL,new CWndPartySummonConfirmV1(this,token,message));
+                else SendPartySummonReplyV1(token,false);
+            }
+            break;
+        }
+        case SNAPSHOTTYPE_ELEMENT_CHANGE_V1:
+            {
+                int part=-1,option=0;DWORD item=0;ar>>part>>item>>option;
+                if(!ar.IsOverrun()&&ElementChangeV1::Part(part)){
+#ifdef __XOPT0617
+                    CMover* mover=prj.GetMover(objid);
+                    if(IsValidObj(mover)&&!mover->IsActiveMover()&&mover->m_adwEquipment[part]==item)
+                        mover->m_anEquipOption[part]=option;
+#endif
+                }
+                break;
+            }
 			case SNAPSHOTTYPE_TRADE:	OnTrade( objid, ar );	break;
 			case SNAPSHOTTYPE_CONFIRMTRADE: OnConfirmTrade( objid, ar ); break;
 			case SNAPSHOTTYPE_CONFIRMTRADECANCEL: OnConfirmTradeCancel( objid, ar ); break;
@@ -522,8 +587,38 @@ void CDPClient::OnSnapshot( CAr & ar )
 			case SNAPSHOTTYPE_RESETDESTPARAM:	OnResetDestParam( objid, ar );	break;
 			case SNAPSHOTTYPE_SETPOINTPARAM:	OnSetPointParam( objid, ar );	break;
 			case SNAPSHOTTYPE_SETSCALE:		OnSetScale( objid, ar );	break;
-			case SNAPSHOTTYPE_TEXT:		OnText( ar );	break;
+			case SNAPSHOTTYPE_TEXT:        OnText( ar ); break;
+            case SNAPSHOTTYPE_MONSTER_COLLECTION_V1:
+            {
+                MonsterCollectionV1::PetStatusV1 status={};
+                ar.Read(&status,sizeof(status));
+                if(ar.IsOverrun())return;
+                if(g_pPlayer && objid==g_pPlayer->GetId() &&
+                    MonsterCollectionV1::ValidStatus(status,g_pPlayer->m_idPlayer))
+                {
+                    m_collectionStatus=status;
+                    g_pPlayer->m_collectionPetObject=status.petObject?status.petObject:NULL_ID;
+                    g_pPlayer->m_collectionClientBonus=status.bonus;
+                }
+                break;
+            }
+            case SNAPSHOTTYPE_UPGRADE_ATTEMPT_V1:
+            {
+                DWORD request=0; BYTE outcome=0; ar >> request >> outcome;
+                if(!ar.IsOverrun() && request) {
+#ifdef __UPGRADEBASE
+                    CWndUpgradeBase* upgrade=(CWndUpgradeBase*)g_WndMng.GetWndBase(APP_TEST);
+                    if(upgrade && !upgrade->IsDestroy()) upgrade->OnAttemptFinished(request,outcome);
+#endif
+#ifdef __PIERCING_SM_TIME
+                    CWndPiercing* piercing=(CWndPiercing*)g_WndMng.GetWndBase(APP_PIERCING);
+                    if(piercing && !piercing->IsDestroy()) piercing->OnAttemptFinished(request,outcome);
+#endif
+                }
+                break;
+            }
 			case SNAPSHOTTYPE_SETPOS:	OnSetPos( objid, ar );	break;
+			case SNAPSHOTTYPE_ANTICHEAT:	AntiCheatClient_OnSnapshot( ar );	break;
 			case SNAPSHOTTYPE_SETPOSANGLE:	OnSetPosAngle( objid, ar );	break;
 			case SNAPSHOTTYPE_REPLACE:	OnReplace( ar );	break;
 			case SNAPSHOTTYPE_SETEXPERIENCE:	OnSetExperience( objid, ar );	break;
@@ -624,7 +719,19 @@ void CDPClient::OnSnapshot( CAr & ar )
 #ifdef __V050322_CACHEQUEST
 			case SNAPSHOTTYPE_WORLDMSG: OnWorldMsg( objid, ar );	break;
 #endif				
-            case SNAPSHOTTYPE_BLUE_MOON: { BOOL kind=0; DWORD seconds=0; ar >> kind >> seconds; if(!ar.IsOverrun()) { g_nMoonEventKind=(int)kind; g_dwMoonEventEndTick=GetTickCount()+seconds*1000u; } break; }
+            case SNAPSHOTTYPE_BLUE_MOON:
+            {
+                BOOL kind = 0; DWORD seconds = 0;
+                ar >> kind >> seconds;
+                if( !ar.IsOverrun() && kind >= 0 && kind <= 2 && seconds <= 7200 )
+                {
+                    if( g_nMoonEventKind != kind )
+                        WriteLog( "Moon event state kind=%d remaining=%lu", (int)kind, (unsigned long)seconds );
+                    g_dwMoonEventEndTick = GetTickCount() + seconds * 1000u;
+                    SetMoonEventKind(seconds?(int)kind:0);
+                }
+                break;
+            }
 #ifdef __J0601
 			case SNAPSHOTTYPE_SNOOP:	OnSnoop( ar );	break;
 #endif	// __J0601
@@ -650,12 +757,16 @@ void CDPClient::OnWorldMsg( OBJID objid, CAr & ar )
 #endif
 void CDPClient::OnJoin( CAr & ar )
 {
+    m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    if(g_pPlayer)
+    {g_pPlayer->m_collectionPetObject=NULL_ID;g_pPlayer->m_collectionClientBonus=0;}
 #ifdef __VOICE_CONTROL_V1
     ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
     m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
     m_voiceRelay.Stop();
 #endif
 	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0;
+    m_expBoxCollection.Reset();
 	// ata2k - (2)시간 해제
 #ifdef __LOGIN_DISCONNECT
 	g_Neuz.m_dwTimeOutDis = 0xffffffff;
@@ -1195,7 +1306,8 @@ static	\
 TCHAR	szText[MAX_PATH/*260*/];
 
 	ar.ReadString( szText );
-	g_WndMng.PutString( szText, NULL, 0xffff0000 );
+	const bool piercingSuccess=_tcsncmp(szText,_T("Piercing successful ("),_countof(_T("Piercing successful ("))-1)==0;
+    g_WndMng.PutString(szText,NULL,piercingSuccess?0xff28c850:0xffff0000);
 }
 
 void CDPClient::OnRemoveObj( OBJID objid )
@@ -1703,6 +1815,7 @@ void CDPClient::OnMoveItem( CAr & ar )
 {
 	BYTE nItemType, nSrcIndex, nDestIndex;
 	ar >> nItemType >> nSrcIndex >> nDestIndex;
+    if(ar.IsOverrun())return;
 
 	if( g_pPlayer )
 	{
@@ -1806,6 +1919,7 @@ void CDPClient::OnSetPosAngle( OBJID objid, CAr & ar )
 
 void CDPClient::OnReplace( CAr & ar )
 {
+    m_expBoxCollection.Reset();
 #ifdef __VOICE_CONTROL_V1
     ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
     m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
@@ -3393,7 +3507,7 @@ void CDPClient::OnSetMovePattern( OBJID objid, CAr & ar )
 		pMover->SetAngleX( fAngleX );
 #ifdef __XUZHU
 		DWORD dwColor = xRand();
-		g_WndMng.PutString( "이동패턴 도착", NULL, dwColor );
+		g_WndMng.PutString( "Move pattern complete.", NULL, dwColor );
 #endif
 	}
 }
@@ -3799,27 +3913,8 @@ void CDPClient::OnErrorParty( CAr & ar )
 		break;
 	case ERROR_FULLPARTY:
 		{
-			CString szMessageBuf;
-			if( 1 <= g_Party.GetLevel() && g_Party.GetLevel() <= 5 )
-			{
-				// 최대 5명
-				szMessageBuf = prj.GetText(TID_GAME_FULLPARTY1);
-				//szMessageBuf = "극단이 꽉 찾습니다 극단레벨 5이하는 5명까지 모집할수 있습니다. 극단레벨을 올려주세요";						
-				
-			}
-			else if( 6 <= g_Party.GetLevel() && g_Party.GetLevel() <= 9 )
-			{
-				// 최대 6명
-				szMessageBuf = prj.GetText(TID_GAME_FULLPARTY2);
-				//szMessageBuf = "극단이 꽉 찾습니다 극단레벨 9이하는 6명까지 모집할수 있습니다. 극단레벨을 올려주세요";						
-			}
-			else
-			{
-				szMessageBuf = prj.GetText(TID_GAME_FULLPARTY3);
-				//szMessageBuf = "극단이 꽉 찾습니다 8명까지 극단원을 모집할수 있습니다.";
-			}
-
-			g_WndMng.PutString( szMessageBuf, NULL, 0xff99cc00 );
+			CString szMessageBuf=prj.GetText(TID_GAME_FULLPARTY3);
+        g_WndMng.PutString( szMessageBuf, NULL, 0xff99cc00 );
 		}
 		break;
 	case ERROR_NOPARTY:
@@ -4523,13 +4618,19 @@ void CDPClient::OnSetPartyMode( CAr & ar )
 		#define ST_GIFTBOX                         9
 	 */
 	int nMode;
-	BOOL bOnOff;
-	ar >> nMode >> bOnOff;
+    BOOL bOnOff;
+    DWORD duration=0;
+    LONG point=0;
+    ar >> nMode >> bOnOff >> duration;
 	if( bOnOff == TRUE )
 	{
-		ar >> g_Party.m_nPoint;
+		ar >> point;
 	}
-	g_Party.m_nModeTime[nMode] = bOnOff;
+	if(ar.IsOverrun()||nMode<0||nMode>=MAX_PARTYMODE||duration>0x7fffffffu||(bOnOff!=TRUE&&bOnOff!=FALSE)||(bOnOff?(duration==0):(duration!=0)))return;
+    const bool wasActive=g_Party.m_nModeTime[nMode]!=0;
+    if(bOnOff)g_Party.m_nPoint=point;
+    g_Party.m_nModeTime[nMode]=bOnOff?(int)duration:0;
+    if(!IsValidObj(g_pPlayer))return;
 	CString csBufString;
 
 	ItemProp* pItemProp = NULL;
@@ -4538,6 +4639,8 @@ void CDPClient::OnSetPartyMode( CAr & ar )
 	case PARTY_LINKATTACK_MODE:
 		{
 			pItemProp = prj.GetPartySkill( ST_LINKATTACK );
+            if(!pItemProp)break;
+            if(bOnOff&&wasActive)break;
 			
 			if( bOnOff )
 			{			
@@ -4574,6 +4677,8 @@ void CDPClient::OnSetPartyMode( CAr & ar )
 	case PARTY_FORTUNECIRCLE_MODE:
 		{
 			pItemProp = prj.GetPartySkill( ST_FORTUNECIRCLE );
+            if(!pItemProp)break;
+            if(bOnOff&&wasActive)break;
 
 			if( bOnOff )
 			{
@@ -4610,6 +4715,8 @@ void CDPClient::OnSetPartyMode( CAr & ar )
 	case PARTY_STRETCHING_MODE:
 		{
 			pItemProp = prj.GetPartySkill( ST_STRETCHING );
+            if(!pItemProp)break;
+            if(bOnOff&&wasActive)break;
 			
 			// 단원들이 앉아있는 상태이면 SFX생성
 			int i = 0;
@@ -4681,6 +4788,8 @@ for( i = 0 ; i < g_Party.GetSizeofMember() ; i++ )
 	case PARTY_GIFTBOX_MODE:
 		{
 			pItemProp = prj.GetPartySkill( ST_GIFTBOX );
+            if(!pItemProp)break;
+            if(bOnOff&&wasActive)break;
 
 			if( bOnOff )
 			{
@@ -4724,10 +4833,11 @@ for( i = 0 ; i < g_Party.GetSizeofMember() ; i++ )
 		if( bOnOff )
 		{
 			CWndWorld *pWndWorld = (CWndWorld *)g_WndMng.m_pWndWorld;
+            if(!pWndWorld)return;
 #ifdef __XITEMBUFF
-			pWndWorld->m_SkillState.Set( BUFF_SKILL, pItemProp->dwID, 1, pItemProp->dwSkillTime );
+			pWndWorld->m_SkillState.Set( BUFF_SKILL, pItemProp->dwID, 1, duration );
 #else
-			pWndWorld->m_SkillState.Set( pItemProp->dwID, 1, pItemProp->dwSkillTime );
+			pWndWorld->m_SkillState.Set( pItemProp->dwID, 1, duration );
 #endif
 			
 			str.Format( prj.GetText( TID_GAME_TROUPESKILLUSE ), pItemProp->szName );
@@ -4768,8 +4878,9 @@ void CDPClient::OnPartyMemberLevel( CAr & ar )
 void CDPClient::OnPartyChangeName( CAr & ar )
 {
 	BOOL	bNoName = FALSE;
-	TCHAR	sParty[33];		
-	ar.ReadString( sParty );
+	TCHAR	sParty[33]={0};		
+	ar.ReadString( sParty, _countof(sParty) );
+	if(ar.IsOverrun() || !g_pPlayer)return;
 	
 	if( 0 != strlen( sParty ) )
 	{
@@ -4812,8 +4923,9 @@ void CDPClient::OnPartyChangeName( CAr & ar )
 void CDPClient::OnPartyChangeTroup( CAr & ar )
 {
 	BOOL	bNoName = FALSE;
-	TCHAR	sParty[33];		
-	ar.ReadString( sParty );
+	TCHAR	sParty[33]={0};		
+	ar.ReadString( sParty, _countof(sParty) );
+	if(ar.IsOverrun() || !g_pPlayer)return;
 
 	g_Party.m_nKindTroup = 1;
 	g_WndMng.PutString( prj.GetText(TID_GAME_PARTYCHANGE), NULL, prj.GetTextColor(TID_GAME_PARTYCHANGE)); //순회극단으로 변경되었습니다.
@@ -5023,67 +5135,18 @@ void CDPClient::OnPartySkillSphereCircle( OBJID objid )
 	}
 }
 
-void CDPClient::OnEnvironment( CAr & ar )
+void CDPClient::OnEnvironment(CAr& ar){g_Environment.Serialize(ar);}
+void CDPClient::OnEnvironmentSnow(CAr& ar)
 {
-	g_Environment.Serialize( ar );
-
-#ifdef __DUNGEON_1118
-	if( g_pPlayer && g_pPlayer->GetWorld() && g_pPlayer->GetWorld()->m_bIsIndoor )
-		return;
-#endif //__DUNGEON_1118
-
-	// 여기서 환경을 조정하는 소스가 들어가야 한다.
-	CWorld::m_skyBox.SetWeather( WEATHER_SNOW, g_Environment.m_bSnow );
-	CWorld::m_skyBox.SetWeather( WEATHER_RAIN, g_Environment.m_bRain );
+    BOOL on=FALSE;ar>>on;
+    if(!ar.IsOverrun())g_Environment.SetKind(on?WeatherClimateV1::Snowy:WeatherClimateV1::Sunny);
 }
-
-void CDPClient::OnEnvironmentSnow( CAr & ar )
+void CDPClient::OnEnvironmentRain(CAr& ar)
 {
-	ar >> g_Environment.m_bSnow;
-
-#ifdef __DUNGEON_1118
-	if( g_pPlayer && g_pPlayer->GetWorld() && g_pPlayer->GetWorld()->m_bIsIndoor )
-		return;
-#endif //__DUNGEON_1118
-	
-	if( g_Environment.m_bSnow )
-	{
-		g_Environment.m_bRain = FALSE;
-		//CWorld::m_skyBox.SetWeather( WEATHER_RAIN, FALSE );
-	}
-	CWorld::m_skyBox.SetWeather( WEATHER_SNOW, g_Environment.m_bSnow );
+    BOOL on=FALSE;ar>>on;
+    if(!ar.IsOverrun())g_Environment.SetKind(on?WeatherClimateV1::Rainy:WeatherClimateV1::Sunny);
 }
-
-void CDPClient::OnEnvironmentRain( CAr & ar )
-{
-	ar >> g_Environment.m_bRain;
-
-#ifdef __DUNGEON_1118
-	if( g_pPlayer && g_pPlayer->GetWorld() && g_pPlayer->GetWorld()->m_bIsIndoor )
-		return;
-#endif //__DUNGEON_1118
-	
-	if( g_Environment.m_bRain )
-	{
-		g_Environment.m_bSnow = FALSE;
-		//CWorld::m_skyBox.SetWeather( WEATHER_SNOW, FALSE );
-	}
-	CWorld::m_skyBox.SetWeather( WEATHER_RAIN, g_Environment.m_bRain );
-}
-
-void CDPClient::OnEnvironmentAll( CAr & ar )
-{
-	ar >> g_Environment.m_bRain;
-	ar >> g_Environment.m_bSnow;
-
-#ifdef __DUNGEON_1118
-	if( g_pPlayer && g_pPlayer->GetWorld() && g_pPlayer->GetWorld()->m_bIsIndoor )
-		return;
-#endif //__DUNGEON_1118
-	
-	CWorld::m_skyBox.SetWeather( WEATHER_SNOW, g_Environment.m_bSnow );
-	CWorld::m_skyBox.SetWeather( WEATHER_RAIN, g_Environment.m_bRain );
-}
+void CDPClient::OnEnvironmentAll(CAr& ar){g_Environment.Serialize(ar);}
 
 void CDPClient::OnPartyChat( CAr & ar )
 {
@@ -5425,13 +5488,16 @@ void CDPClient::OnPartyMapInfo( CAr & ar )
 	ar >> nPartyIndex;
 	ar >> vPos;
 
-	g_Party.SetPos( nPartyIndex, vPos );
+	if(ar.IsOverrun() || nPartyIndex<0 || nPartyIndex>=MAX_PTMEMBER_SIZE ||
+       nPartyIndex>=g_Party.GetSizeofMember() || !_finite(vPos.x) || !_finite(vPos.y) || !_finite(vPos.z))return;
+    g_Party.SetPos( nPartyIndex, vPos );
 }
 
 #ifdef __J0204
 void CDPClient::OnFlyffEvent( CAr & ar )
 {
 	g_eLocal.Serialize( ar );
+	WriteLog("CHANNEL_EVENT_V1 pk=%u pkcost=%u adult=%u",(unsigned int)g_eLocal.GetState(EVE_PK),(unsigned int)g_eLocal.GetState(EVE_PKCOST),(unsigned int)g_eLocal.GetState(EVE_18));
 	int i = 0;
 for( i = 0; i < MAX_EVENT; i++ )
 	{
@@ -5442,15 +5508,15 @@ for( i = 0; i < MAX_EVENT; i++ )
 			{
 				case EVE_0401A:
 					{
-						g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 진행중입니다.", NULL, 0xffffff99 );
-						g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 진행중입니다.", NULL, 0xffccffcc );
+						g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event is in progress.", NULL, 0xffffff99 );
+						g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event is in progress.", NULL, 0xffccffcc );
 						break;
 					}
 #ifdef __SCHOOL0701
 				case EVE_SCHOOL_BATTLE:
 					{
-						g_WndMng.PutString( "'학교 대항전' 이벤트가 진행중입니다.", NULL, 0xffffff99 );
-						g_WndMng.PutString( "'학교 대항전' 이벤트가 진행중입니다.", NULL, 0xffccffcc );
+						g_WndMng.PutString( "The School Competition event is in progress.", NULL, 0xffffff99 );
+						g_WndMng.PutString( "The School Competition event is in progress.", NULL, 0xffccffcc );
 						break;
 					}
 #endif	// __SCHOOL0701
@@ -5472,13 +5538,13 @@ void CDPClient::OnSetLocalEvent( CAr & ar )
 			{
 				if( nState == 0 )
 				{
-					g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 종료되었습니다.", NULL, 0xffffff99 );
-					g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 종료되었습니다.", NULL, 0xffccffcc );
+					g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event has ended.", NULL, 0xffffff99 );
+					g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event has ended.", NULL, 0xffccffcc );
 				}
 				else
 				{
-					g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 시작되었습니다.", NULL, 0xffffff99 );
-					g_WndMng.PutString( "'드롭률 100% 독도를 지켜라' 이벤트가 시작되었습니다.", NULL, 0xffccffcc );
+					g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event has started.", NULL, 0xffffff99 );
+					g_WndMng.PutString( "The Defend Dokdo 100% Drop Rate event has started.", NULL, 0xffccffcc );
 				}
 				break;
 			}
@@ -7378,7 +7444,7 @@ void CDPClient::SendChangeShareExp( int nExpMode )
 void CDPClient::SendPartyMemberRequest( CMover* pLeader, u_long uMemberId, BOOL bTroup )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_MEMBERREQUEST, DPID_UNKNOWN );
-	ar << pLeader->m_idPlayer << uMemberId << bTroup;
+	ar << pLeader->m_idPlayer << uMemberId << (BOOL)FALSE;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -8214,6 +8280,10 @@ void CDPClient::SendDoUseItem( DWORD dwItemId, OBJID objid, int nPart, BOOL bRes
 	if( !pItemProp )	
 		return;
 
+    if(dwType==ITYPE_ITEM&&pItemProp->dwID==II_SYS_SYS_SCR_SOKCHANG){
+        CWndElementChangeV1::Open((CItemElem*)pItemBase);return;
+    }
+
 #ifdef __ITEMCOOLTIME_VER2_050308
 	DWORD dwGroup = pPlayer->m_cooltimeMgr.GetGroup( pItemProp );
 	if( dwGroup )
@@ -8927,6 +8997,7 @@ void CDPClient::SetVoiceMuted(DWORD character,BOOL mute)
 {
     if(character) m_voiceRelay.SetMuted(character,mute!=FALSE);
 }
+BOOL CDPClient::IsVoicePartyMode() const { return m_voiceRelay.IsPartyMode()?TRUE:FALSE; }
 VoiceNeuzRelayWorker::State CDPClient::GetVoiceState() const
 {
     return m_voiceRelay.GetState();
@@ -9223,6 +9294,35 @@ CHAR	lpszPlayer[64];
 	TRACE( "--------------------------------------------------------------------------------\n" );
 }
 
+void CDPClient::SendExpBoxCollectionCancel()
+{
+    if(!m_expBoxCollection.active) return;
+    BEFORESENDSOLE(ar,PACKETTYPE_EXP_BOX_COLLECTION_CANCEL_V1,DPID_UNKNOWN);
+    ar << (OBJID)m_expBoxCollection.object;
+    ar.Write(&m_expBoxCollection.event,sizeof(m_expBoxCollection.event));
+    m_expBoxCollection.Reset();
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+
+void CDPClient::OnExpBoxCollection(CAr& ar)
+{
+    DWORD owner=0,remaining=0; OBJID id=0; ULONGLONG event=0;
+    ar >> owner >> id; ar.Read(&event,sizeof(event)); ar >> remaining;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !g_pPlayer ||
+       owner!=g_pPlayer->m_idPlayer || !id || !event ||
+       remaining>ExpBoxCollectionV1::DURATION_MS) return;
+    if(!remaining)
+    {
+        if(m_expBoxCollection.Matches(id,event)) m_expBoxCollection.Reset();
+        return;
+    }
+    CCtrl* box=prj.GetCtrl(id);
+    if(!IsValidObj(box) || box->GetType()!=OT_CTRL || box->GetIndex()!=CI_EXPBOX) return;
+    if(m_expBoxCollection.Matches(id,event)) return;
+    m_expBoxCollection.Reset();
+    m_expBoxCollection.Begin(id,event,GetTickCount()-(ExpBoxCollectionV1::DURATION_MS-remaining));
+}
+
 void CDPClient::OnExpBoxMarker(CAr & ar)
 {
     DWORD owner=0,world=0; BOOL active=FALSE; D3DXVECTOR3 pos(0,0,0);
@@ -9231,6 +9331,7 @@ void CDPClient::OnExpBoxMarker(CAr & ar)
     if(active && (!world || !_finite(pos.x) || !_finite(pos.y) || !_finite(pos.z))) return;
     m_expBoxMarkerActive=active; m_expBoxMarkerWorld=active ? world : 0; m_expBoxMarkerOwner=active ? owner : 0;
     m_expBoxMarkerPos=active ? pos : D3DXVECTOR3(0,0,0);
+    if(!active) m_expBoxCollection.Reset();
 }
 
 void CDPClient::OnSystem( CAr & ar )
@@ -9492,15 +9593,16 @@ void CDPClient::OnCreateGuild( CAr & ar )
 	char szGuild[MAX_G_NAME];
 	char lpszPlayer[MAX_PLAYER];
 	ar >> idPlayer >> idGuild;
-	ar.ReadString( lpszPlayer );
-	ar.ReadString( szGuild );
+	ar.ReadString(lpszPlayer,sizeof(lpszPlayer));
+	ar.ReadString(szGuild,sizeof(szGuild));
+    if(ar.IsOverrun())return;
 
 	if( NULL == prj.GetPlayerString( idPlayer ) )
 		prj.SetPlayerID( idPlayer, lpszPlayer );
 
 	CGuild* pGuild	= new CGuild;
 	pGuild->m_idGuild	= idGuild;
-	lstrcpy( pGuild->m_szGuild, szGuild );
+	lstrcpyn(pGuild->m_szGuild,szGuild,_countof(pGuild->m_szGuild));
 	pGuild->m_idMaster		= idPlayer;
 	pGuild->m_adwPower[ GUD_MASTER ] = 0x000000FF;
 	idGuild		= g_GuildMng.AddGuild( pGuild );
@@ -10354,7 +10456,8 @@ void CDPClient::OnGuildSetName( CAr & ar )
 	u_long idGuild;
 	char szName[ MAX_G_NAME ];
 	ar >> idGuild;
-	ar.ReadString( szName );
+	ar.ReadString(szName,sizeof(szName));
+    if(ar.IsOverrun())return;
 
 	CGuild* pGuild = g_GuildMng.GetGuild( idGuild );
 	if( pGuild )
@@ -11523,6 +11626,7 @@ void CDPClient::OnInitSkillPoint( CAr & ar )
 {
 	DWORD dwSkillPoint;
 	ar >> dwSkillPoint;
+    if(ar.IsOverrun() || !g_pPlayer)return;
 	g_pPlayer->m_dwSkillPoint = dwSkillPoint;
 	int i = 0;
 for( i = MAX_JOB_SKILL ; i < MAX_SKILL_JOB ; ++i )
@@ -11534,6 +11638,12 @@ for( i = MAX_JOB_SKILL ; i < MAX_SKILL_JOB ; ++i )
 			pSkill->dwExp = 0;
 		}
 	}
+    if(g_pPlayer->IsPro() && dwSkillPoint)
+    {
+        CWndSkillTreeEx* tree=(CWndSkillTreeEx*)g_WndMng.GetWndBase(APP_SKILL);
+        if(tree){CString title;title.Format("Skills - %lu PXP left",(unsigned long)dwSkillPoint);tree->SetTitle(title);}
+        g_WndMng.PutString("Open Skill Tree and double-click a class skill to spend refunded PXP.");
+    }
 #ifdef __S050524_SM_ITEM
 	g_WndMng.PutString( prj.GetText(TID_GAME_RECCURENCE), NULL, prj.GetTextColor(TID_GAME_RECCURENCE) );
 #endif // __S050524_SM_ITEM
@@ -11555,7 +11665,29 @@ for( i = MAX_JOB_SKILL; i < MAX_SKILL_JOB; i++ )
 		ar >> aJobSkill[i].dwSkill >> aJobSkill[i].dwLevel;
 	
 	ar >> aJobSkillBonus.dwSkill >> aJobSkillBonus.dwExp >> aJobSkillBonus.dwLevel >> nActiveCount;
-	
+    if(ar.IsOverrun())return;
+    if(nActiveCount==SkillRedistributionV1::Incremental)
+    {
+        const int slot=SkillRedistributionV1::ChangedSlot(g_pPlayer->m_aJobSkill,aJobSkill,
+            MAX_JOB_SKILL,MAX_SKILL_JOB,aJobSkillBonus.dwSkill);
+        if(slot<MAX_JOB_SKILL || !g_pPlayer->IsPro() ||
+            aJobSkillBonus.dwExp>g_pPlayer->m_dwSkillPoint || aJobSkillBonus.dwLevel!=0)return;
+        g_pPlayer->m_aJobSkill[slot].dwLevel=aJobSkill[slot].dwLevel;
+        g_pPlayer->m_aJobSkill[slot].dwExp=aJobSkillBonus.dwLevel;
+        g_pPlayer->m_dwSkillPoint=aJobSkillBonus.dwExp;
+        CWndSkillTreeEx* tree=(CWndSkillTreeEx*)g_WndMng.GetWndBase(APP_SKILL);
+        if(tree)
+        {
+            CString title;
+            if(g_pPlayer->m_dwSkillPoint)title.Format("Skills - %lu PXP left",(unsigned long)g_pPlayer->m_dwSkillPoint);
+            else title="Skills";
+            tree->SetTitle(title);
+        }
+        CString message;message.Format("Skill level increased. Remaining PXP: %lu.",(unsigned long)g_pPlayer->m_dwSkillPoint);
+        g_WndMng.PutString(message);
+        return;
+    }
+
 	// 스킬 레벨 셋팅
 	for( i = MAX_JOB_SKILL; i < MAX_SKILL_JOB; i++ ) 
 	{		
@@ -11605,7 +11737,7 @@ void CDPClient::SendUpgradeBase( DWORD dwItemId0, DWORD dwItemId1,
 								 DWORD dwItemId2, DWORD dwItemCount2, 
 								 DWORD dwItemId3, DWORD dwItemCount3, 
 								 DWORD dwItemId4, DWORD dwItemCount4,
-								 DWORD dwItemId5, DWORD dwItemCount5, DWORD dwProtectId )
+								 DWORD dwItemId5, DWORD dwItemCount5, DWORD dwProtectId, DWORD request )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_UPGRADEBASE, DPID_UNKNOWN );
 	ar << dwItemId0;
@@ -11614,7 +11746,7 @@ void CDPClient::SendUpgradeBase( DWORD dwItemId0, DWORD dwItemId1,
 	ar << dwItemId3 << dwItemCount3;
 	ar << dwItemId4 << dwItemCount4;
 	ar << dwItemId5 << dwItemCount5;
-	ar << dwProtectId;
+	ar << dwProtectId << request;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -11636,21 +11768,44 @@ void CDPClient::SendUpgradeNpcOpen(OBJID npcId,BYTE mode)
     SEND(ar,this,DPID_SERVERPLAYER);
 }
 
-void CDPClient::SendPiercing( OBJID objid1, OBJID objid2 )
+void CDPClient::SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int slot,DWORD card,DWORD request)
+{
+    BEFORESENDSOLE(ar,PACKETTYPE_PIERCINGREMOVE_V1,DPID_UNKNOWN);
+    ar << item << itemId << serial << slot << card << request;
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+
+void CDPClient::SendPartySummonReplyV1(ULONGLONG token,bool accepted)
+{
+    if(!token)return;
+    BEFORESENDSOLE(ar,PACKETTYPE_PARTY_SUMMON_REPLY_V1,DPID_UNKNOWN);
+    ar.Write(&token,sizeof(token));ar<<(BYTE)(accepted?1:0);
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+void CDPClient::SendElementChangeV1(DWORD scroll,DWORD scrollSerial,DWORD target,DWORD targetItem,DWORD targetSerial,int part,int oldElement,int oldLevel,int desired)
+{
+    BEFORESENDSOLE(ar,PACKETTYPE_ELEMENT_CHANGE_V1,DPID_UNKNOWN);
+    ar<<scroll<<scrollSerial<<target<<targetItem<<targetSerial<<part<<oldElement<<oldLevel<<desired;
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+
+void CDPClient::SendPiercing( OBJID objid1, OBJID objid2, DWORD request )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_PIERCING, DPID_UNKNOWN );
 	ar << objid1;
 	ar << objid2;
+	ar << request;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
 // 피어싱(뚫음)
-void CDPClient::SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3 )
+void CDPClient::SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3, DWORD request )
 {
 	BEFORESENDSOLE( ar, PACKETTYPE_PIERCING_SIZE, DPID_UNKNOWN );
 	ar << objid1;
 	ar << objid2;
 	ar << objid3;
+	ar << request;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -11704,7 +11859,7 @@ void	CDPClient::OnStopCollect( OBJID objid, CAr & ar )
 	{
 		pPlayer->m_pActMover->ResetState( OBJSTA_ACTION_ALL );
 #ifdef __XUZHU
-		g_WndMng.PutString( "채집 중지" );
+		g_WndMng.PutString( "Collection stopped." );
 #endif
 	}
 }

@@ -32,6 +32,7 @@ for( i=0; i<MAX_GM_LEVEL; i++ )
 		m_adwPower[i] = 0xffffffff;
 
 	m_pWndGuildPayConfirm = NULL;
+    for(int k=0;k<MAX_GM_LEVEL;++k)m_pWndPenya[k]=NULL;
 } 
 CWndGuildTabApp::~CWndGuildTabApp() 
 { 
@@ -40,6 +41,7 @@ CWndGuildTabApp::~CWndGuildTabApp()
 void CWndGuildTabApp::OnDraw( C2DRender* p2DRender ) 
 { 
 	CWndWorld* pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
+    if(!pWndWorld)return;
 		
 	TEXTUREVERTEX2* pVertex = new TEXTUREVERTEX2[ 6 * MAX_GM_LEVEL ];
 	TEXTUREVERTEX2* pVertices = pVertex;
@@ -47,17 +49,17 @@ void CWndGuildTabApp::OnDraw( C2DRender* p2DRender )
 	LPWNDCTRL pCustom = NULL;
 	
 	pCustom = GetWndCtrl( WIDC_CUSTOM1 );
-	pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 0 + ( 6 * 1 ), &pVertices, 0xffffffff );
+	if(pCustom)pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 0 + ( 6 * 1 ), &pVertices, 0xffffffff );
 	pCustom = GetWndCtrl( WIDC_CUSTOM2 );
-	pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 1 + ( 6 * 1 ), &pVertices, 0xffffffff );
+	if(pCustom)pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 1 + ( 6 * 1 ), &pVertices, 0xffffffff );
 	pCustom = GetWndCtrl( WIDC_CUSTOM3 );
-	pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 2 + ( 6 * 1 ), &pVertices, 0xffffffff );
+	if(pCustom)pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 2 + ( 6 * 1 ), &pVertices, 0xffffffff );
 	pCustom = GetWndCtrl( WIDC_CUSTOM4 );
-	pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 3 + ( 6 * 1 ), &pVertices, 0xffffffff );
+	if(pCustom)pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 3 + ( 6 * 1 ), &pVertices, 0xffffffff );
 	pCustom = GetWndCtrl( WIDC_CUSTOM5 );
-	pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 4 + ( 6 * 1 ), &pVertices, 0xffffffff );
+	if(pCustom)pWndWorld->m_texMsgIcon.MakeVertex( p2DRender, pCustom->rect.TopLeft(), 43 + 4 + ( 6 * 1 ), &pVertices, 0xffffffff );
 	
-	pWndWorld->m_texMsgIcon.Render( m_pApp->m_pd3dDevice, pVertex, ( (int) pVertices - (int) pVertex ) / sizeof( TEXTUREVERTEX2 ) );
+	if(pVertices>pVertex)pWndWorld->m_texMsgIcon.Render(m_pApp->m_pd3dDevice,pVertex,(int)(pVertices-pVertex));
 
 	SAFE_DELETE_ARRAY( pVertex );
 } 
@@ -96,6 +98,7 @@ void CWndGuildTabApp::OnLButtonDown( UINT nFlags, CPoint point )
 } 
 BOOL CWndGuildTabApp::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ) 
 { 
+	if(!g_pPlayer)return FALSE;
 	CGuild* pGuild = g_pPlayer->GetGuild();
 	
 	if( pGuild == NULL )
@@ -294,6 +297,7 @@ BOOL CWndGuildTabApp::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 
 void CWndGuildTabApp::SetPenya( void )
 {
+	if(!g_pPlayer)return;
 	CGuild * pGuild = g_pPlayer->GetGuild();
 	if( pGuild )
 	{
@@ -302,7 +306,7 @@ void CWndGuildTabApp::SetPenya( void )
 for( i = 0 ; i < MAX_GM_LEVEL ; ++i )
 		{
 			strMessege.Format( "%d", pGuild->m_adwPenya[ i ] );
-			m_pWndPenya[i]->SetTitle( strMessege );
+			if(m_pWndPenya[i])m_pWndPenya[i]->SetTitle( strMessege );
 		}
 	}
 }
@@ -312,37 +316,38 @@ void CWndGuildTabApp::SetData(DWORD dwPower[])
 {
 	CWndButton* pWndCheck = NULL;
 
+	if(!dwPower)return;
 	memcpy( m_adwPower, dwPower, sizeof(DWORD)*MAX_GM_LEVEL );
 
 	// Master
 	if( m_adwPower[GUD_MASTER] & PF_MEMBERLEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK1);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_MASTER] & PF_LEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK6);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_MASTER] & PF_INVITATION )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK11);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_MASTER] & PF_PENYA )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK16);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_MASTER] & PF_ITEM )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK21);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 	
 	
@@ -350,31 +355,31 @@ void CWndGuildTabApp::SetData(DWORD dwPower[])
 	if( m_adwPower[GUD_KINGPIN] & PF_MEMBERLEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK2);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_KINGPIN] & PF_LEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK7);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_KINGPIN] & PF_INVITATION )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK12);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_KINGPIN] & PF_PENYA )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK17);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_KINGPIN] & PF_ITEM )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK22);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 	
 
@@ -382,31 +387,31 @@ void CWndGuildTabApp::SetData(DWORD dwPower[])
 	if( m_adwPower[GUD_CAPTAIN] & PF_MEMBERLEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK3);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_CAPTAIN] & PF_LEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK8);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_CAPTAIN] & PF_INVITATION )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK13);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_CAPTAIN] & PF_PENYA )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK18);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_CAPTAIN] & PF_ITEM )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK23);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 
@@ -414,62 +419,62 @@ void CWndGuildTabApp::SetData(DWORD dwPower[])
 	if( m_adwPower[GUD_SUPPORTER] & PF_MEMBERLEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK4);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_SUPPORTER] & PF_LEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK9);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_SUPPORTER] & PF_INVITATION )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK14);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_SUPPORTER] & PF_PENYA )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK19);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_SUPPORTER] & PF_ITEM )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK24);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	// GUD_ROOKIE
 	if( m_adwPower[GUD_ROOKIE] & PF_MEMBERLEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK5);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_ROOKIE] & PF_LEVEL )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK10);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_ROOKIE] & PF_INVITATION )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK15);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_ROOKIE] & PF_PENYA )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK20);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 
 	if( m_adwPower[GUD_ROOKIE] & PF_ITEM )
 	{
 		pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK25);
-		pWndCheck->SetCheck(1);
+		if(pWndCheck)pWndCheck->SetCheck(1);
 	}
 }
 
@@ -583,73 +588,73 @@ void CWndGuildTabApp::EnableButton(BOOL bEnable)
 {
 	CWndButton* pWndCheck = NULL;
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK1);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK6);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK11);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK16);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK21);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK2);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK7);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK12);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK17);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK22);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK3);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK8);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK13);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK18);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK23);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK4);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK9);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK14);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK19);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK24);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK5);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK10);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK15);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK20);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK25);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	
 	// 버튼 부분
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_BUTTON1);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_BUTTON2);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_BUTTON3);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_BUTTON4);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_BUTTON5);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_OK);
-	pWndCheck->EnableWindow(bEnable);
+	if(pWndCheck)pWndCheck->EnableWindow(bEnable);
 	
 }
 
@@ -662,7 +667,7 @@ void CWndGuildTabApp::UpdateData()
 	m_pWndPenya[GUD_SUPPORTER] = (CWndStatic*)GetDlgItem( WIDC_GUILD_PAY_SUPPORTER );
 	m_pWndPenya[GUD_ROOKIE] = (CWndStatic*)GetDlgItem( WIDC_GUILD_PAY_ROOKIE );
 	
-	CGuild* pGuild = g_pPlayer->GetGuild();
+	CGuild* pGuild = g_pPlayer ? g_pPlayer->GetGuild() : NULL;
 	
 	if( pGuild  )
 	{
@@ -671,23 +676,23 @@ void CWndGuildTabApp::UpdateData()
 		
 		pStatic = (CWndStatic*)GetDlgItem( WIDC_GUILD_NUM_MASTER );
 		str.Format( "%.2d/%.2d", pGuild->GetMemberLvSize(GUD_MASTER), pGuild->GetMaxMemberLvSize( GUD_MASTER ) );
-		pStatic->SetTitle( str );
+		if(pStatic)pStatic->SetTitle( str );
 		
 		pStatic = (CWndStatic*)GetDlgItem( WIDC_GUILD_NUM_KINGPIN );
 		str.Format( "%.2d/%.2d", pGuild->GetMemberLvSize(GUD_KINGPIN), pGuild->GetMaxMemberLvSize( GUD_KINGPIN ) );
-		pStatic->SetTitle( str );
+		if(pStatic)pStatic->SetTitle( str );
 		
 		pStatic = (CWndStatic*)GetDlgItem( WIDC_GUILD_NUM_CAPTAIN  );
 		str.Format( "%.2d/%.2d", pGuild->GetMemberLvSize(GUD_CAPTAIN), pGuild->GetMaxMemberLvSize( GUD_CAPTAIN ) );
-		pStatic->SetTitle( str );
+		if(pStatic)pStatic->SetTitle( str );
 		
 		pStatic = (CWndStatic*)GetDlgItem( WIDC_GUILD_NUM_SUPPORTER );
 		str.Format( "%.2d/%.2d", pGuild->GetMemberLvSize(GUD_SUPPORTER), pGuild->GetMaxMemberLvSize( GUD_SUPPORTER ) );
-		pStatic->SetTitle( str );
+		if(pStatic)pStatic->SetTitle( str );
 
 		pStatic = (CWndStatic*)GetDlgItem( WIDC_GUILD_NUM_ROOKIE );
 		str.Format( "%.2d/%.2d", pGuild->GetMemberLvSize(GUD_ROOKIE), pGuild->GetMaxMemberSize() );
-		pStatic->SetTitle( str );
+		if(pStatic)pStatic->SetTitle( str );
 		
 		SetData( pGuild->m_adwPower );
 		SetPenya();
@@ -707,22 +712,22 @@ void CWndGuildTabApp::UpdateData()
 		int i = 0;
 for( i = 0 ; i < MAX_GM_LEVEL ; ++i )
 		{
-			m_pWndPenya[i]->SetTitle( "0" );
+			if(m_pWndPenya[i])m_pWndPenya[i]->SetTitle( "0" );
 		}
 	}
 	
 	// 마스터 부분의 버튼은 누룰수 없다
 	CWndButton* pWndCheck = NULL;
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK1);
-	pWndCheck->EnableWindow(FALSE);
+	if(pWndCheck)pWndCheck->EnableWindow(FALSE);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK6);
-	pWndCheck->EnableWindow(FALSE);
+	if(pWndCheck)pWndCheck->EnableWindow(FALSE);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK11);
-	pWndCheck->EnableWindow(FALSE);
+	if(pWndCheck)pWndCheck->EnableWindow(FALSE);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK16);
-	pWndCheck->EnableWindow(FALSE);
+	if(pWndCheck)pWndCheck->EnableWindow(FALSE);
 	pWndCheck = (CWndButton*)GetDlgItem(WIDC_CHECK21);
-	pWndCheck->EnableWindow(FALSE);	
+	if(pWndCheck)pWndCheck->EnableWindow(FALSE);	
 }
 
 

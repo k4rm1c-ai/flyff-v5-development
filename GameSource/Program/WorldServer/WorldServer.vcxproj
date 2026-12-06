@@ -304,15 +304,15 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\WorldServer\Original\bin\Debug\</OutDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(ProjectDir)..\..\..\Run\Server\Resource\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Release\</IntDir>
+    <IntDir>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
@@ -538,19 +538,19 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_aiinterface;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -560,14 +560,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Debug\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Original\Debug\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Run\Server\Resource\WorldServer.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Original\bin\Debug\WorldServer.exe</OutputFile>
       <AdditionalLibraryDirectories>..\_Network\Mcl\Lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>legacy_stdio_definitions.lib;d3dx9dt.lib;d3d9.lib;Dxerr9.lib;winmm.lib;odbc32.lib;odbccp32.lib;ws2_32.lib;d3dxof.lib;dxguid.lib;imm32.lib;Dsound.lib;pdh.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
@@ -585,17 +585,17 @@
       <AdditionalIncludeDirectories>Network;Miscellaneous;..\_Network\Net\Include;..\_Network\Misc\Include;.;..\_Network\Mcl\Include;..\_DirectX;..\..\resource;..\_Common;..\_network;..\_Interface;..\_AIInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__VOICE_CONTROL_V1;__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;__FV5_SAVE_PAIR179;__FV5_FINAL_FVS2;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>NoListing</AssemblerOutput>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Release\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\WorldServer.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Release\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Release\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__VOICE_CONTROL_V1;__INVENTORY_88_SLOTS;__SOCKET_V2_LAYOUT;__SOCKET_V2_GAMEPLAY_READY;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\WorldServer.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -605,7 +605,7 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Release\WorldServer.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\WorldServer\Original\Release\WorldServer.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -1026,6 +1026,7 @@
     </ClCompile>
     <ClCompile Include="ThreadMng.cpp" />
     <ClCompile Include="BlueMoonEvent.cpp" />
+    <ClCompile Include="AntiCheat.cpp" />
     <ClCompile Include="User.cpp" />
     <ClCompile Include="UserLux.cpp" />
     <ClCompile Include="WantedListSnapshot.cpp" />
@@ -1134,6 +1135,8 @@
     <ClInclude Include="..\_network\net\include\serversocke.h" />
     <ClInclude Include="..\_Network\Net\Include\Sock.h" />
     <ClInclude Include="..\_UnhandledException\ExceptionHandler.h" />
+    <ClInclude Include="AntiCheat.h" />
+    <ClInclude Include="AntiCheatEngine.h" />
     <ClInclude Include="AttackArbiter.h" />
     <ClInclude Include="Compile.h" />
     <ClInclude Include="DPCoreClient.h" />

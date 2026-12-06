@@ -5,8 +5,18 @@
 #include "Ar.h"
 #endif // __cORESERVER
 
+#include "WeatherClimateV1.h"
+
 class CEnvironment
 {
+    volatile LONG m_weatherKind;
+#ifdef __CLIENT
+    WeatherClimateV1::Profile m_visualFrom;
+    DWORD m_visualTick;
+#endif
+#ifdef __CORESERVER
+    volatile LONG m_weatherCommand;
+#endif
 public:
 	BOOL	m_bRain;
 	BOOL	m_bSnow;
@@ -17,6 +27,12 @@ public:
 	CEnvironment();
 	~CEnvironment();
 	void Serialize( CAr & ar );
+    int Kind() const {return (int)m_weatherKind;}
+    void SetKind(int kind);
+#ifdef __CLIENT
+    WeatherClimateV1::Profile Visual() const;
+    void ResetVisual();
+#endif
 
 #ifdef __CORESERVER
 public:
@@ -30,6 +46,7 @@ public:
 	void	CloseWorkers( void );
 	static	UINT	_Worker( LPVOID pParam );
 	void	Worker( void );
+    void QueueWeather(int action);
 #endif // __CORESERVER
 };
 

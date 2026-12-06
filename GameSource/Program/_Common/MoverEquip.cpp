@@ -231,6 +231,89 @@ ItemProp* GetInventoryProp( LPDWORD padwEquipment, CItemContainer< CItemElem  >*
 
 	return pItemProp;
 }
+static bool IsNonVisualJewelryV1(int part)
+{
+    return part==PARTS_NECKLACE1 || part==PARTS_RING1 || part==PARTS_RING2 ||
+        part==PARTS_EARRING1 || part==PARTS_EARRING2;
+}
+#ifdef __YPARTS_EX
+static void ApplyFashionLayerFlags(CModelObject* pModel,
+    LPDWORD equipment, CItemContainer<CItemElem>* inventory, BOOL bIfParts )
+{
+	if(!pModel || !bIfParts || (!equipment && !inventory))return;
+	// V15 costume layering: fashion replaces visible armor but keeps its effects.
+	const int fashionParts[5] = { PARTS_HAT, PARTS_CLOTH, PARTS_GLOVE, PARTS_BOOTS, PARTS_CLOAK2 };
+	const int armorParts[5] = { PARTS_CAP, PARTS_UPPER_BODY, PARTS_HAND, PARTS_FOOT, PARTS_CLOAK };
+	for( int fashionIndex = 0; fashionIndex < 5; ++fashionIndex )
+	{
+		O3D_ELEMENT* armor = pModel->GetParts( armorParts[fashionIndex] );
+		O3D_ELEMENT* fashion = pModel->GetParts( fashionParts[fashionIndex] );
+        const bool visibleFashion=fashion && fashion->m_pObject3D;
+        if(visibleFashion) fashion->m_nEffect &= ~XE_HIDE;
+		if( armor && armor->m_pObject3D )
+		{
+			if( visibleFashion )
+				armor->m_nEffect |= XE_HIDE;
+			else
+				armor->m_nEffect &= ~XE_HIDE;
+		}
+	}
+#ifdef __CLIENT
+    const int body=pModel->GetObject3D(PARTS_CLOTH)?PARTS_CLOTH:PARTS_UPPER_BODY;
+    ItemProp* bodyProp=GetInventoryProp(equipment,inventory,body);
+    if(bodyProp && bodyProp->dwExclusive==PARTS_LOWER_BODY)
+        pModel->SetEffect(PARTS_LOWER_BODY,XE_HIDE);
+    else pModel->SetEffectOff(PARTS_LOWER_BODY,XE_HIDE);
+#ifdef __YHAIR_HIDE
+    const int headPart=pModel->GetObject3D(PARTS_HAT)?PARTS_HAT:PARTS_CAP;
+    ItemProp* headProp=GetInventoryProp(equipment,inventory,headPart);
+    pModel->SetEffectOff(PARTS_HAIR,XE_HIDE);
+    pModel->SetEffectOff(PARTS_HEAD,XE_HIDE);
+    if(headProp)
+    {
+        if(headProp->dwBasePartsIgnore==PARTS_HEAD)
+        {
+            pModel->SetEffect(PARTS_HEAD,XE_HIDE);
+            pModel->SetEffect(PARTS_HAIR,XE_HIDE);
+        }
+        else if(headProp->dwBasePartsIgnore==PARTS_HAIR)
+            pModel->SetEffect(PARTS_HAIR,XE_HIDE);
+    }
+#endif
+#endif
+}
+
+static void ApplyFashionVisibility(CModelObject* pModel,int nSex,int nSkinSet,
+    LPDWORD equipment,CItemContainer<CItemElem>* inventory,BOOL bIfParts)
+{
+    if(!pModel)return;
+#ifdef __CLIENT
+    if(bIfParts && (equipment || inventory))
+    {
+        const int body=pModel->GetObject3D(PARTS_CLOTH)?PARTS_CLOTH:PARTS_UPPER_BODY;
+        ItemProp* bodyProp=GetInventoryProp(equipment,inventory,body);
+        const bool covered=bodyProp && bodyProp->dwExclusive==PARTS_LOWER_BODY;
+        if(!covered && !pModel->GetObject3D(PARTS_LOWER_BODY) &&
+           !GetInventoryProp(equipment,inventory,PARTS_LOWER_BODY))
+        {
+            pModel->LoadElement(PARTSMESH_LOWER(nSex),PARTS_LOWER_BODY);
+            TCHAR skin[64];
+            _stprintf(skin,PARTSTEX_LOWER(nSex),nSkinSet+1);
+            pModel->ChangeTexture(PARTS_LOWER_BODY,TEX_PART_LOWER(nSex),skin);
+        }
+    }
+#endif
+    ApplyFashionLayerFlags(pModel,equipment,inventory,bIfParts);
+}
+#ifdef __CLIENT
+void CMover::PrepareFashionForRender(CModelObject* model)
+{
+    if(!IsPlayer() || !GetProp() || !GetProp()->bIfParts)return;
+    ApplyFashionLayerFlags(model,m_adwEquipment,
+        IsActiveMover()?&m_Inventory:NULL,TRUE);
+}
+#endif
+#endif
 #ifdef __V050322_CACHEQUEST
 void CMover::UpdateParts( int nSex, int nSkinSet, int nFace, int nHairMesh, int nHeadMesh, LPDWORD padwEquipment, CModelObject* pModel, CItemContainer< CItemElem  >* pInventory, BOOL bIfParts, CMover* pMover )
 #else // __V050322_CACHEQUEST
@@ -311,7 +394,11 @@ void CMover::UpdateParts( int nSex, int nSkinSet, int nFace, int nHairMesh, int 
 			if( pItemElem )
 				pItemProp = pItemElem->GetProp();
 		}
-		TCHAR szPartsName[ 32 ];
+        if(IsNonVisualJewelryV1(i)) {
+            pModel->TakeOffParts(i);
+            continue;
+        }
+		TCHAR szPartsName[ 128 ];
 
 		// 각 파츠의 o3d를 로딩.
 		if( pItemProp )
@@ -430,6 +517,9 @@ void CMover::UpdateParts( int nSex, int nSkinSet, int nFace, int nHairMesh, int 
 			}
 		}
 	}
+#ifdef __YPARTS_EX
+	ApplyFashionVisibility( pModel, nSex, nSkinSet, padwEquipment, pInventory, bIfParts );
+#endif
 } 
 // 장비를 장착한다. 여기서 의상 교체 작업을 해준다.
 // nOption은 Fake아이템 장착때만 쓰인다. - xuzhu -
@@ -738,7 +828,7 @@ BOOL CMover::DoEquip( int nSex, int nSkinSet,
 		}
 
 #ifndef __WORLDSERVER
-		TCHAR szPartsName[ 32 ];
+		TCHAR szPartsName[ 128 ];
 		if( pItemProp->bPartsFile == TRUE )
 			prj.m_modelMng.MakePartsName( szPartsName, _T( "part" ), pItemProp->dwID, nSex );
 		else
@@ -814,7 +904,7 @@ BOOL CMover::DoEquip( int nSex, int nSkinSet,
 			}
 			break;
 		default:
-			if( bIfParts )
+			if( bIfParts && !IsNonVisualJewelryV1(dwParts) )
 				((CModelObject*)pModel)->LoadElement( szPartsName, dwParts );
 			break;
 		}
@@ -962,6 +1052,9 @@ BOOL CMover::DoEquip( int nSex, int nSkinSet,
 		}
 	}
 #endif				
+#ifdef __YPARTS_EX
+	ApplyFashionVisibility( pModel, nSex, nSkinSet, padwEquipment, pInventory, bIfParts );
+#endif
 	return TRUE;
 }
 
@@ -1275,7 +1368,7 @@ BOOL CMover::DoEquip( CItemElem* pItemElem, DWORD dwItemIndex, int nOption, CIte
 		}
 
 #ifndef __WORLDSERVER
-		TCHAR szPartsName[ 32 ];
+		TCHAR szPartsName[ 128 ];
 		if( pItemProp->bPartsFile == TRUE )
 			prj.m_modelMng.MakePartsName( szPartsName, _T( "part" ), pItemProp->dwID, nSex );
 		else
@@ -1333,7 +1426,7 @@ BOOL CMover::DoEquip( CItemElem* pItemElem, DWORD dwItemIndex, int nOption, CIte
 			}
 			break;
 		default:
-			if( bIfParts )
+			if( bIfParts && !IsNonVisualJewelryV1(dwParts) )
 				((CModelObject*)pModel)->LoadElement( szPartsName, dwParts );
 			break;
 		}

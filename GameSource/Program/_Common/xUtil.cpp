@@ -84,7 +84,7 @@ LPCTSTR Error( LPCTSTR str, ... )
 	hWnd = g_Neuz.GetSafeHwnd();
 #endif // not debug
 #endif
-    MessageBox( hWnd, szBuff, "¿À·ù", MB_OK);
+    MessageBox( hWnd, szBuff, "Error", MB_OK);
 #endif
     va_end(vl);
 	

@@ -3,6 +3,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "WeatherClimateV1.h"
+#include "ScrollPortV1.h"
 #include "defineText.h"
 #include "defineObj.h"
 #ifdef __CLIENT
@@ -12,6 +14,7 @@
 #include "WorldMng.h"
 #ifdef __WORLDSERVER
 #include "../WorldServer/BlueMoonEvent.h"
+#include "../_Common/SocketPolicy172.h"
 #endif
 
 #ifdef __CLIENT
@@ -22,6 +25,7 @@
 
 #ifdef __WORLDSERVER
 #include "User.h"
+#include "PetAibatt122.h"
 #include "UserMacro.h"
 #include "DPCoreClient.h"
 #include "dpdatabaseclient.h"
@@ -951,24 +955,85 @@ BOOL TextCmd_AroundKill( CScanner & scanner )
 BOOL TextCmd_Level( CScanner & scanner )
 {
 #ifdef __WORLDSERVER
-	CUser* pUser	= (CUser*)scanner.dwValue;
+    CUser* pUser = (CUser*)scanner.dwValue;
+    if( !IsValidObj(pUser) ) return TRUE;
 
-	scanner.GetToken();
-	CString strJob = scanner.Token;
+    CString arg[4];
+    int count = 0;
+    BOOL terminated = FALSE;
+    while( count < 4 )
+    {
+        scanner.GetToken();
+        if( scanner.tok == FINISHED ) { terminated = TRUE; break; }
+        if( !scanner.Token[0] ) break;
+        arg[count++] = scanner.Token;
+    }
+    // GetToken consumed the terminator; do not read past it.
+    if( count < 2 || count > 3 || !terminated )
+    {
+        pUser->AddText("Usage: /level <job> <level> or /level <online character> <job> <level>. V15 legend tiers are unavailable.");
+        return TRUE;
+    }
 
-	int nJob = JOB_VAGRANT;
+    CUser* target = pUser;
+    int jobArg = 0;
+    if( count == 3 )
+    {
+        u_long idPlayer = prj.GetPlayerID(arg[0]);
+        target = idPlayer ? (CUser*)prj.GetUserByID(idPlayer) : NULL;
+        if( !IsValidObj(target) || !target->IsPlayer() || !target->GetWorld() )
+        {
+            pUser->AddText("Level: target character must be online in this world server.");
+            return TRUE;
+        }
+        if( target != pUser && target->m_dwAuthorization > pUser->m_dwAuthorization )
+        {
+            pUser->AddText("Level: cannot change a higher-authority character.");
+            return TRUE;
+        }
+        jobArg = 1;
+    }
 
-	LONG nLevel = scanner.GetNumber();
+    int nJob = -1;
+    const char* jobText = arg[jobArg];
+    char* jobEnd = NULL;
+    if( *jobText >= '0' && *jobText <= '9' )
+    {
+        long value = strtol(jobText, &jobEnd, 10);
+        if( jobEnd && !*jobEnd && value >= 0 && value < MAX_JOB )
+            nJob = (int)value;
+    }
+    else
+        for( int i = 0; i < MAX_JOB; ++i )
+            if( !_stricmp(jobText, prj.m_aJob[i].szName) ||
+                !_stricmp(jobText, prj.m_aJob[i].szEName) )
+            { nJob = i; break; }
+    if( nJob < 0 )
+    {
+        pUser->AddText("Level: unknown v5 job name or job ID.");
+        return TRUE;
+    }
 
-	int i = 0;
-for( i = 0 ; i < MAX_JOB ; i++ )
-	{
-		if( strcmp( strJob, prj.m_aJob[i].szName ) == 0 || strcmp( strJob, prj.m_aJob[i].szEName ) == 0 )
-		{
-			nJob = i;
-			break;
-		}
-	}
+    const char* levelText = arg[jobArg + 1];
+    if( !*levelText )
+    {
+        pUser->AddText("Level: invalid level.");
+        return TRUE;
+    }
+    for( const char* digit = levelText; *digit; ++digit )
+        if( *digit < '0' || *digit > '9' )
+        {
+            pUser->AddText("Level: level must be a whole number.");
+            return TRUE;
+        }
+    char* levelEnd = NULL;
+    long nLevel = strtol(levelText, &levelEnd, 10);
+    if( !levelEnd || *levelEnd || nLevel < 2 || nLevel > MAX_LEVEL )
+    {
+        pUser->AddText("Level: level is outside the v5 range.");
+        return TRUE;
+    }
+    BOOL changed = FALSE;
 
 #ifdef __11_MONTH_JOB_PRO
 	char chMessage[MAX_PATH] = {0,};
@@ -981,14 +1046,14 @@ for( i = 0 ; i < MAX_JOB ; i++ )
 	
 	if( nLevel <= MAX_JOB_LEVEL )	
 	{
-		pUser->InitLevel( JOB_VAGRANT, nLevel );	// lock
+		target->InitLevel( JOB_VAGRANT, nLevel ); changed = TRUE;	// lock
 	}
 	else
 	if( MAX_JOB_LEVEL < nLevel &&  nLevel <= MAX_JOB_LEVEL + MAX_EXP_LEVEL )
 	{
 		if( MAX_JOBBASE <= nJob && nJob < MAX_EXPERT)
 		{
-			pUser->InitLevel( nJob, nLevel );	// lock
+			target->InitLevel( nJob, nLevel ); changed = TRUE;	// lock
 		}
 		else
 		{
@@ -1018,7 +1083,7 @@ for( i = MAX_JOBBASE ; i < MAX_EXPERT ; ++i )
 	{
 		if( MAX_EXPERT <= nJob && nJob < MAX_PROFESSIONAL )
 		{
-			pUser->InitLevel( nJob, nLevel );	// lock
+			target->InitLevel( nJob, nLevel ); changed = TRUE;	// lock
 		}
 		else
 		{
@@ -1058,7 +1123,7 @@ for( i = MAX_EXPERT ; i < MAX_PROFESSIONAL ; ++i )
 	}
 	if( 2 <= nLevel && nLevel < 100 )
 	{
-		pUser->InitLevel( nJob, nLevel );	// lock
+		target->InitLevel( nJob, nLevel ); changed = TRUE;	// lock
 	}
 	else
 	{
@@ -1067,6 +1132,15 @@ for( i = MAX_EXPERT ; i < MAX_PROFESSIONAL ; ++i )
 		pUser->AddText( chMessage );
 	}
 #endif // __11_MONTH_JOB_PRO
+if( changed && target->GetWorld() )
+    {
+        g_dpDBClient.SavePlayer(target, target->GetWorld()->GetID(), target->GetPos(), FALSE);
+        char report[192];
+        _snprintf(report, sizeof(report)-1, "Level: %s set to %s level %ld; save requested.",
+            target->GetName(), prj.m_aJob[target->GetJob()].szEName, nLevel);
+        report[sizeof(report)-1] = 0;
+        pUser->AddText(report);
+    }
 #endif // __WORLDSERVER
 	return TRUE;
 }
@@ -1125,14 +1199,14 @@ BOOL TextCmd_stat( CScanner & scanner )
 #endif // __SM_CODE_0729
 		else
 		{
-			strstat += "은 설정을 할수 없습니다.";
+			strstat += " is not a valid stat. Use str, sta, dex, int, lp, or gp.";
 			pUser->AddText( strstat );
 			return FALSE;
 		}
 	}
 	else
 	{
-		strstat += "은 설정을 할수 없습니다.";
+		strstat += " is not a valid stat. Use str, sta, dex, int, lp, or gp.";
 		pUser->AddText( strstat );
 		return FALSE;
 	}
@@ -2103,7 +2177,7 @@ BOOL TextCmd_RemoveBuff(CScanner& scanner)
     CUser* user=(CUser*)scanner.dwValue;
     scanner.GetToken();
     if (!scanner.Token[0]) {
-        user->AddText("ERROR /removebuff: use /removebuff self or /rb <player>."); return TRUE; }
+        user->AddText("ERROR /removebuff: use /removebuff self or /removebuff <player>."); return TRUE; }
     u_long target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
     if (!target) { user->AddText("ERROR /removebuff: player not found."); return TRUE; }
     g_DPCoreClient.SendGMRemoveBuff(user,target);
@@ -2123,12 +2197,15 @@ BOOL TextCmd_Rebuff(CScanner& scanner)
 #ifdef __WORLDSERVER
     CUser* user=(CUser*)scanner.dwValue;
     scanner.GetToken();
-    if (!scanner.Token[0]) {
-        user->AddText("ERROR /rb: use /rb self or /rb <online player>."); return TRUE; }
-    u_long target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
-    if (!target) { user->AddText("ERROR /rb: player not found."); return TRUE; }
-    scanner.GetToken();
-    if (scanner.tok!=FINISHED) { user->AddText("ERROR /rb: too many arguments."); return TRUE; }
+    u_long target=user->m_idPlayer;
+    if (scanner.tok!=FINISHED) {
+        if (!scanner.Token[0]) {
+            user->AddText("ERROR /rb: use /rb [self|online player]."); return TRUE; }
+        target=_stricmp(scanner.Token,"self")==0 ? user->m_idPlayer : prj.GetPlayerID(scanner.Token);
+        if (!target) { user->AddText("ERROR /rb: player not found."); return TRUE; }
+        scanner.GetToken();
+        if (scanner.tok!=FINISHED) { user->AddText("ERROR /rb: too many arguments."); return TRUE; }
+    }
     g_DPCoreClient.SendGMRemoveBuff(user,target,TRUE);
 #endif
     return TRUE;
@@ -2511,7 +2588,18 @@ BOOL TextCmd_CreateCtrl( CScanner & s )
 #endif	// __DUNGEON_1118
 
 BOOL TextCmd_CreateNPC( CScanner& scanner )  
-{ 
+{
+#ifdef __CLIENT
+    scanner.GetToken();
+    if(scanner.tok==FINISHED){
+        if(!g_WndMng.GetWndBase(APP_ADMIN_CREATEMONSTER)){
+            CWndAdminCreateItem* wnd=new CWndAdminCreateItem(TRUE);
+            if(!wnd->Initialize())delete wnd;
+        }
+        return FALSE;
+    }
+    return TRUE;
+#else
 #ifdef __WORLDSERVER
 	CUser* pUser = (CUser*)scanner.dwValue;
 	D3DXVECTOR3 vPos	= pUser->GetPos();
@@ -2572,6 +2660,7 @@ BOOL TextCmd_CreateNPC( CScanner& scanner )
 	}
 
 	return TRUE;
+#endif // __CLIENT
 }
 
 /*
@@ -3436,11 +3525,102 @@ BOOL TextCmd_LoadScript( CScanner & scanner )
 	return TRUE;
 }
 
+BOOL TextCmd_StartSunny(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1((WeatherClimateV1::Sunny+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override start requested: Sunny.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StopSunny(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1(-(WeatherClimateV1::Sunny+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override stop requested: Sunny.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StartCloudy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1((WeatherClimateV1::Cloudy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override start requested: Cloudy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StopCloudy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1(-(WeatherClimateV1::Cloudy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override stop requested: Cloudy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StartWindy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1((WeatherClimateV1::Windy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override start requested: Windy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StopWindy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1(-(WeatherClimateV1::Windy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override stop requested: Windy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StartStormy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1((WeatherClimateV1::Stormy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override start requested: Stormy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StopStormy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1(-(WeatherClimateV1::Stormy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override stop requested: Stormy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StartFoggy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1((WeatherClimateV1::Foggy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override start requested: Foggy.");
+#endif
+    return TRUE;
+}
+BOOL TextCmd_StopFoggy(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    g_DPCoreClient.SendWeatherOverrideV1(-(WeatherClimateV1::Foggy+1));
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(IsValidObj(actor))actor->AddText("Weather override stop requested: Foggy.");
+#endif
+    return TRUE;
+}
 BOOL TextCmd_FallSnow( CScanner & scanner )
 {
 #ifdef __WORLDSERVER
 	CUser* pUser	 = (CUser*)scanner.dwValue;
 	g_DPCoreClient.SendFallSnow();
+    if(IsValidObj(pUser))pUser->AddText("Weather override start requested: Snowy.");
 #endif // __WORLDSERVER
 /*
 #ifdef __CLIENT
@@ -3457,6 +3637,7 @@ BOOL TextCmd_FallRain( CScanner & scanner )
 #ifdef __WORLDSERVER
 	CUser* pUser	 = (CUser*)scanner.dwValue;
 	g_DPCoreClient.SendFallRain();
+    if(IsValidObj(pUser))pUser->AddText("Weather override start requested: Rainy.");
 #endif // __WORLDSERVER
 /*
 #ifdef __CLIENT
@@ -3473,6 +3654,7 @@ BOOL TextCmd_StopSnow( CScanner & scanner )
 #ifdef __WORLDSERVER
 	CUser* pUser	 = (CUser*)scanner.dwValue;
 	g_DPCoreClient.SendStopSnow();
+    if(IsValidObj(pUser))pUser->AddText("Weather override stop requested: Snowy.");
 #endif // __WORLDSERVER
 /*
 #ifdef __CLIENT
@@ -3489,6 +3671,7 @@ BOOL TextCmd_StopRain( CScanner & scanner )
 #ifdef __WORLDSERVER
 	CUser* pUser	 = (CUser*)scanner.dwValue;
 	g_DPCoreClient.SendStopRain();
+    if(IsValidObj(pUser))pUser->AddText("Weather override stop requested: Rainy.");
 #endif // __WORLDSERVER
 /*
 #ifdef __CLIENT
@@ -3721,8 +3904,152 @@ BOOL TextCmd_PvpParam( CScanner& scanner )
 
 #endif // __NPP_050308
 
+// GM item adjustment commands use the first physical inventory slot. They do not
+// consume materials or alter the NPC upgrade path.
+static BOOL GMAdjustFirstItem(CScanner& scanner, int mode)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    if(!IsValidObj(user)) return TRUE;
+    const char* command=mode==0?"Upgrade":mode==1?"Piercing":"Element";
+    DWORD value=0;
+    if(!GMResourceParameter(scanner,value) || (mode!=1 && value>10) || (mode==1 && value>MAX_PIERCING))
+    {
+        char msg[120]; _snprintf(msg,sizeof(msg)-1,"Usage: /%s <%s 0..%d>; targets inventory slot 1.",
+            mode==0?"upgrade":mode==1?"piercing":"element",mode==1?"slots":"level",mode==1?MAX_PIERCING:10);
+        msg[sizeof(msg)-1]=0; user->AddText(msg); return TRUE;
+    }
+    if(!user->GetWorld() || user->IsDie())
+    { user->AddText("Item adjustment requires a living character in the world."); return TRUE; }
+    user->Lock(theLineFile);
+    CItemElem* item=user->m_Inventory.GetSize()>0?user->m_Inventory.GetAt(0):NULL;
+    ItemProp* prop=item?item->GetProp():NULL;
+    if(!item || !prop || item->m_nItemNum<1 || user->m_Inventory.IsEquip(item->m_dwObjId))
+    {
+        user->Unlock(theLineFile);
+        user->AddText("Put one eligible unequipped item in the first inventory slot.");
+        return TRUE;
+    }
+    const DWORD kind2=prop->dwItemKind2;
+    const bool weapon=(kind2==IK2_WEAPON_MAGIC || kind2==IK2_WEAPON_DIRECT);
+    const bool armor=(kind2==IK2_ARMOR || kind2==IK2_ARMORETC);
+    const bool suit=prop->dwItemKind3==IK3_SUIT;
+    const BYTE objectId=(BYTE)item->m_dwObjId;
+    int before=0;
+    if(mode==0)
+    {
+        if(!weapon && !armor) { user->Unlock(theLineFile); user->AddText("Upgrade: slot 1 is not an upgradable weapon or armor."); return TRUE; }
+        before=item->GetAbilityOption();
+        if(before<0 || before>10) { user->Unlock(theLineFile); user->AddText("Upgrade: current level is invalid."); return TRUE; }
+        if(before!=(int)value) user->UpdateItem(ITYPE_ITEM,objectId,UI_AO,value);
+    }
+    else if(mode==1)
+    {
+        const int cap=SocketPolicy172::Capacity(prop->dwItemKind3,prop->dwHanded,prop->dwParts);
+        if(!cap || cap>MAX_PIERCING || (int)value>cap)
+        {
+            user->Unlock(theLineFile); char msg[128];
+            _snprintf(msg,sizeof(msg)-1,"Piercing: slot 1 allows at most %d socket%s.",cap,cap==1?"":"s");msg[sizeof(msg)-1]=0;
+            user->AddText(msg); return TRUE;
+        }
+        before=item->m_piercingInfo.nPiercedSize;
+        if(before<0 || before>cap) { user->Unlock(theLineFile); user->AddText("Piercing: current socket count is invalid."); return TRUE; }
+        for(int i=(int)value;i<before;++i)
+            if(item->m_piercingInfo.adwItemId[i])
+            { user->Unlock(theLineFile); user->AddText("Piercing: remove cards from those slots first."); return TRUE; }
+        while(item->m_piercingInfo.nPiercedSize!=(int)value)
+        {
+            const int next=item->m_piercingInfo.nPiercedSize+(item->m_piercingInfo.nPiercedSize<(int)value?1:-1);
+            user->UpdateItem(ITYPE_ITEM,objectId,UI_PIERCING_SIZE,(DWORD)next);
+        }
+    }
+    else
+    {
+        if(!weapon && !suit) { user->Unlock(theLineFile); user->AddText("Element: slot 1 is not a weapon or suit."); return TRUE; }
+        if(item->m_bItemResist<=SAI79::NO_PROP || item->m_bItemResist>=SAI79::END_PROP)
+        { user->Unlock(theLineFile); user->AddText("Element: apply an element through the NPC first."); return TRUE; }
+        before=item->m_nResistAbilityOption;
+        if(before<0 || before>10) { user->Unlock(theLineFile); user->AddText("Element: current level is invalid."); return TRUE; }
+        if(before!=(int)value) user->UpdateItem(ITYPE_ITEM,objectId,UI_RAO,value);
+    }
+    const DWORD itemId=item->m_dwItemId;
+    char name[80]; strncpy_s(name,sizeof(name),prop->szName,_TRUNCATE);
+    user->Unlock(theLineFile);
+    char msg[180];
+    _snprintf(msg,sizeof(msg)-1,"%s: slot 1 %s (ID %lu) %d -> %lu.",command,name,(unsigned long)itemId,before,(unsigned long)value);
+    msg[sizeof(msg)-1]=0;user->AddText(msg);
+    if(before!=(int)value) g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos(),FALSE);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_GMUpgrade(CScanner& scanner) { return GMAdjustFirstItem(scanner,0); }
+BOOL TextCmd_GMPiercing(CScanner& scanner) { return GMAdjustFirstItem(scanner,1); }
+BOOL TextCmd_GMElement(CScanner& scanner) { return GMAdjustFirstItem(scanner,2); }
+// Cancel only a currently active ES timer on the authenticated caller.
+static BOOL CancelAmpTimer(CScanner& scanner,bool em)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    if(!IsValidObj(user) || !user->GetWorld() || user->IsDelete() ||
+        !user->m_expStateReady || user->m_expLogoutPending)return TRUE;
+    scanner.GetToken();
+    if(scanner.tok==FINISHED || strlen(scanner.Token)!=1 ||
+        scanner.Token[0]<'1' || scanner.Token[0]>'5')return TRUE;
+    const int slot=(em?SM_AMP_EM_1:SM_AMP_ES_S_1)+scanner.Token[0]-'1';
+    scanner.GetToken();
+    if(scanner.tok!=FINISHED)return TRUE;
+    const DWORD time=user->m_dwSMTime[slot];
+    if(!time || time>ScrollPortV1::AmpDurationSeconds ||
+        g_AddSMMode.bSMModetime[slot])return TRUE;
+    if(user->SetSMMode(slot,0))
+    {
+        user->AddText(em?"Amplification EM effect cancelled.":"Amplification ES effect cancelled.");
+        g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos(),FALSE);
+    }
+#endif
+    return TRUE;
+}
+BOOL TextCmd_CancelAmpES(CScanner& scanner){return CancelAmpTimer(scanner,false);}
+BOOL TextCmd_CancelAmpEM(CScanner& scanner){return CancelAmpTimer(scanner,true);}
+BOOL TextCmd_MonsterCollection(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    if(!IsValidObj(user))return TRUE;
+    scanner.GetToken();
+    if(scanner.tok==FINISHED){user->ShowCollectionStatus();return TRUE;}
+    if(_stricmp(scanner.Token,"refresh")==0)
+    {
+        scanner.GetToken();
+        if(scanner.tok==FINISHED)user->PublishCollectionStatus(TRUE);
+        return TRUE;
+    }
+    const bool summon=_stricmp(scanner.Token,"summon")==0;
+    const bool dismiss=_stricmp(scanner.Token,"dismiss")==0;
+    scanner.GetToken();
+    if((!summon&&!dismiss)||scanner.tok!=FINISHED)
+    {user->AddText("Usage: /collection [summon|dismiss]");return TRUE;}
+    if(!SetCollectionPetActive129(user,summon?TRUE:FALSE))
+    {user->AddText("Collection summon unavailable: check saved unlock and ground status.");return TRUE;}
+    user->PublishCollectionStatus();
+    user->ShowCollectionStatus();
+#endif
+    return TRUE;
+}
+BOOL TextCmd_MonsterCollectionWindow(CScanner& scanner)
+{
+#ifdef __CLIENT
+    if(IsValidObj(g_pPlayer) && g_pPlayer->GetWorld())
+        g_WndMng.CreateApplet(APP_MONSTER_COLLECTION);
+#endif
+    return TRUE;
+}
 BEGINE_TEXTCMDFUNC_MAP
 
+    ON_TEXTCMDFUNC(TextCmd_CancelAmpES,_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),TCM_SERVER,AUTH_GENERAL,"Cancel one active Amplification ES effect")
+ON_TEXTCMDFUNC(TextCmd_CancelAmpEM,_T("cancelampem"),_T("cancelampem"),_T("cancelampem"),_T("cancelampem"),TCM_SERVER,AUTH_GENERAL,"Cancel one active Amplification EM effect")
+ON_TEXTCMDFUNC(TextCmd_MonsterCollectionWindow,_T("collectionui"),_T("mpcui"),_T("collectionui"),_T("mpcui"),TCM_CLIENT,AUTH_GENERAL,"Open Monster Pet Collection window")
+    ON_TEXTCMDFUNC(TextCmd_MonsterCollection,_T("collection"),_T("mpc"),_T("collection"),_T("mpc"),TCM_SERVER,AUTH_GENERAL,"Show, summon or dismiss Monster Pet Collection pet")
 	ON_TEXTCMDFUNC( TextCmd_Open			, _T( "open"           ) , _T( "open"      ) , _T( "열기"         ) , _T( "열기"			), TCM_CLIENT   , AUTH_GAMEMASTER    ,  "" )
 	ON_TEXTCMDFUNC( TextCmd_Close			, _T( "close"          ) , _T( "close"     ) , _T( "닫기"         ) , _T( "닫기"			), TCM_CLIENT   , AUTH_GAMEMASTER    ,  "" )
  	ON_TEXTCMDFUNC( TextCmd_whisper	        , _T( "whisper"        ) , _T( "w"         ) , _T( "귓속말"       ) , _T( "귓"				), TCM_SERVER   , AUTH_GENERAL       ,  "귓속말 [/명령 아이디 내용]" )
@@ -3762,6 +4089,9 @@ BEGINE_TEXTCMDFUNC_MAP
     ON_TEXTCMDFUNC( TextCmd_RemoveBuffAll, _T("removebuffall"), _T("rmba"), _T("removebuffall"), _T("rmba"), TCM_SERVER, AUTH_GAMEMASTER, "Remove all temporary buffs from online players" )
     ON_TEXTCMDFUNC( TextCmd_Rebuff, _T("rebuff"), _T("rb"), _T("rebuff"), _T("rb"), TCM_SERVER, AUTH_GAMEMASTER, "Apply full Assist/Ringmaster buffs to self or online player" )
     ON_TEXTCMDFUNC( TextCmd_RebuffAll, _T("rebuffall"), _T("rball"), _T("rebuffall"), _T("rball"), TCM_SERVER, AUTH_GAMEMASTER, "Apply full Assist/Ringmaster buffs to all online players" )
+    ON_TEXTCMDFUNC( TextCmd_GMUpgrade, _T("upgrade"), _T("upgrade"), _T("upgrade"), _T("upgrade"), TCM_SERVER, AUTH_GAMEMASTER, "Set slot 1 item normal upgrade level (0..10)" )
+    ON_TEXTCMDFUNC( TextCmd_GMPiercing, _T("piercing"), _T("piercing"), _T("piercing"), _T("piercing"), TCM_SERVER, AUTH_GAMEMASTER, "Set slot 1 item sockets within its capacity" )
+    ON_TEXTCMDFUNC( TextCmd_GMElement, _T("element"), _T("element"), _T("element"), _T("element"), TCM_SERVER, AUTH_GAMEMASTER, "Set slot 1 existing element level (0..10)" )
     ON_TEXTCMDFUNC( TextCmd_SummonLevel, _T("sulvl"), _T("sulvl"), _T("sulvl"), _T("sulvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players at level" )
     ON_TEXTCMDFUNC( TextCmd_SummonJob, _T("sujob"), _T("sujob"), _T("sujob"), _T("sujob"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job ID" )
     ON_TEXTCMDFUNC( TextCmd_SummonJobLevel, _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), _T("sujoblvl"), TCM_SERVER, AUTH_GAMEMASTER, "Summon all online players with job and level" )
@@ -3772,13 +4102,27 @@ BEGINE_TEXTCMDFUNC_MAP
  	ON_TEXTCMDFUNC( TextCmd_Mana			, _T( "mana"           ) , _T( "mana"      ) , _T( "마나"         ) , _T( "마나"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "마나포인트 업" )
  	ON_TEXTCMDFUNC( TextCmd_Fatigue			, _T( "fatigue"        ) , _T( "fat"       ) , _T( "피로"         ) , _T( "피로"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "패티규 포인트 업" )
 	ON_TEXTCMDFUNC( TextCmd_CreateItem		, _T( "createitem"     ) , _T( "ci"        ) , _T( "아이템생성"   ) , _T( "아생"			), TCM_BOTH     , AUTH_ADMINISTRATOR ,  "아이템생성" )
- 	ON_TEXTCMDFUNC( TextCmd_CreateNPC		, _T( "createnpc"      ) , _T( "cn"        ) , _T( "엔피씨생성"   ) , _T( "엔생"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "npc생성" )
+ 	ON_TEXTCMDFUNC( TextCmd_CreateNPC		, _T( "createnpc"      ) , _T( "cn"        ) , _T( "엔피씨생성"   ) , _T( "엔생"			), TCM_BOTH   , AUTH_GAMEMASTER    ,  "npc생성" )
 #ifdef __DUNGEON_1118
 	ON_TEXTCMDFUNC( TextCmd_CreateCtrl		, _T( "createctrl"	)	,	_T( "ct"        ) , _T( "컨트롤생성"   )	,	_T( "컨생"	)	,	TCM_SERVER	,	AUTH_GAMEMASTER	,	"ctrl생성" )
 #endif	// __DUNGEON_1118
 #ifdef __J0204
 	ON_TEXTCMDFUNC( TextCmd_LocalEvent	, _T( "localevent"      ) , _T( "le"        ) , _T( "지역이벤트"   ) , _T( "지이"			), TCM_SERVER   , AUTH_GAMEMASTER    ,  "지역이벤트" )
 #endif	// __J0204
+	ON_TEXTCMDFUNC( TextCmd_StartSunny, _T("StartSunny"), _T("StartSunny"), _T("StartSunny"), _T("StartSunny"), TCM_SERVER, AUTH_GAMEMASTER, "Start Sunny weather" )
+	ON_TEXTCMDFUNC( TextCmd_StopSunny, _T("StopSunny"), _T("StopSunny"), _T("StopSunny"), _T("StopSunny"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Sunny weather" )
+	ON_TEXTCMDFUNC( TextCmd_StartCloudy, _T("StartCloudy"), _T("StartCloudy"), _T("StartCloudy"), _T("StartCloudy"), TCM_SERVER, AUTH_GAMEMASTER, "Start Cloudy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StopCloudy, _T("StopCloudy"), _T("StopCloudy"), _T("StopCloudy"), _T("StopCloudy"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Cloudy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StartWindy, _T("StartWindy"), _T("StartWindy"), _T("StartWindy"), _T("StartWindy"), TCM_SERVER, AUTH_GAMEMASTER, "Start Windy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StopWindy, _T("StopWindy"), _T("StopWindy"), _T("StopWindy"), _T("StopWindy"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Windy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StartStormy, _T("StartStormy"), _T("StartStormy"), _T("StartStormy"), _T("StartStormy"), TCM_SERVER, AUTH_GAMEMASTER, "Start Stormy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StopStormy, _T("StopStormy"), _T("StopStormy"), _T("StopStormy"), _T("StopStormy"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Stormy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StartFoggy, _T("StartFoggy"), _T("StartFoggy"), _T("StartFoggy"), _T("StartFoggy"), TCM_SERVER, AUTH_GAMEMASTER, "Start Foggy weather" )
+	ON_TEXTCMDFUNC( TextCmd_StopFoggy, _T("StopFoggy"), _T("StopFoggy"), _T("StopFoggy"), _T("StopFoggy"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Foggy weather" )
+	ON_TEXTCMDFUNC( TextCmd_FallRain, _T("StartRainy"), _T("StartRainy"), _T("StartRainy"), _T("StartRainy"), TCM_SERVER, AUTH_GAMEMASTER, "Start Rainy weather" )
+    ON_TEXTCMDFUNC( TextCmd_StopRain, _T("StopRainy"), _T("StopRainy"), _T("StopRainy"), _T("StopRainy"), TCM_SERVER, AUTH_GAMEMASTER, "Stop Rainy weather" )
+    ON_TEXTCMDFUNC( TextCmd_FallRain, _T("StartRain"), _T("StartRain"), _T("StartRain"), _T("StartRain"), TCM_SERVER, AUTH_GAMEMASTER, "StartRain weather" )
+	ON_TEXTCMDFUNC( TextCmd_FallSnow, _T("StartSnow"), _T("StartSnow"), _T("StartSnow"), _T("StartSnow"), TCM_SERVER, AUTH_GAMEMASTER, "StartSnow weather" )
  	ON_TEXTCMDFUNC( TextCmd_FallSnow        , _T( "FallSnow"       ) , _T( "fs"        ) , _T( "눈와라"       ) , _T( "눈와"    		), TCM_SERVER   , AUTH_GAMEMASTER    ,  "눈 내리기 토글" )	
 	ON_TEXTCMDFUNC( TextCmd_FallRain        , _T( "FallRain"       ) , _T( "frain"        ) , _T( "비와라"       ) , _T( "비와"	   		), TCM_SERVER   , AUTH_GAMEMASTER    ,  "비 내리기 토글"  )	
 	ON_TEXTCMDFUNC( TextCmd_StopSnow        , _T( "StopSnow"       ) , _T( "ss"        ) , _T( "눈그만"       ) , _T( "눈끝"    		), TCM_SERVER   , AUTH_GAMEMASTER    ,  "눈 내리기 못하게 토글" )	

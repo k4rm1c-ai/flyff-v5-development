@@ -495,117 +495,139 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugTWNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugTWNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release|Win32'">
-    <OutDir>.\..\..\Output\Neuz\Small_Release\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\Small_Release\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugTWNTestIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugTWNTestIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\Neuz\Client\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\</IntDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNTestSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Single|Win32'">
-    <OutDir>.\..\..\Output\Neuz\Debug_Single\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\Debug_Single\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTWNMainSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDCTest|Win32'">
-    <OutDir>.\..\..\Output\Neuz\ReleaseIDCTest\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\ReleaseIDCTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_JPN_|Win32'">
-    <OutDir>.\..\..\Output\Neuz\Debug_JPN_\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\Debug_JPN_\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNTestSvr|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugTWNTestSrv\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugTWNTestSrv\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Single_Release|Win32'">
-    <OutDir>.\..\..\Output\Neuz\Single_Release\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\Single_Release\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\bin\</OutDir>
+    <TargetName>NeuzSingle</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseJPNMainSvrIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dev_Release|Win32'">
-    <OutDir>.\..\..\Output\Neuz\Dev_Release\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\Dev_Release\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_OfficeTest|Win32'">
-    <OutDir>.\Neuz___Win32_Release_OfficeTest\</OutDir>
-    <IntDir>.\Neuz___Win32_Release_OfficeTest\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugTWNMainSvr|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugTWNMainSvr\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugTWNMainSvr\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\Neuz\Client\</OutDir>
-    <IntDir>$(ProjectDir)..\..\..\Build\Neuz\Debug\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(IncludePath);$(ProjectDir)..\_DirectX_SDK</IncludePath>
     <LibraryPath>$(LibraryPath);$(ProjectDir)..\_Lib</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_IDC|Win32'">
-    <OutDir>.\Small_Release_IDC\</OutDir>
-    <IntDir>.\Small_Release_IDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_Media|Win32'">
-    <OutDir>.\Small_Release_Media\</OutDir>
-    <IntDir>.\Small_Release_Media\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Small_Release_TEST|Win32'">
-    <OutDir>.\Small_Release_TEST\</OutDir>
-    <IntDir>.\Small_Release_TEST\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseIDC|Win32'">
-    <OutDir>.\..\..\Output\Neuz\ReleaseIDC\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\ReleaseIDC\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvr|Win32'">
-    <OutDir>.\..\..\Output\Neuz\DebugJPNMainSvr\</OutDir>
-    <IntDir>.\..\..\Output\Neuz\DebugJPNMainSvr\</IntDir>
+    <OutDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\bin\</OutDir>
+    <TargetName>Neuz</TargetName>
+    <IntDir>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugJPNMainSvrIDC|Win32'">
@@ -620,19 +642,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -642,14 +664,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvrIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -665,19 +687,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNMainIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -687,14 +709,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -711,18 +733,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\Small_Release\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\Small_Release\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Small_Release\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\Small_Release\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -732,14 +754,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\Small_Release\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -755,19 +777,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__MASTER;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNTestIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNTestIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNTestIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -777,14 +799,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -801,18 +823,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;FLYFF_CORE_JSON_STARTUP;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>NoListing</AssemblerOutput>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\</AssemblerListingLocation>
       <BrowseInformation>false</BrowseInformation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -822,7 +844,7 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\obj\Neuz\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -847,18 +869,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -868,14 +890,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNTestSvrIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNTestSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -891,19 +913,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__SINGLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\Debug_Single\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\Debug_Single\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Debug_Single\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\Debug_Single\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -913,14 +935,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\Debug_Single\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_Single\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -937,18 +959,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -958,14 +980,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseTWNMainIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseTWNMainSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -982,18 +1004,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TEST_JPN_SERVER;__MASTER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseIDCTest\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\ReleaseIDCTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseIDCTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1003,14 +1025,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseIDCTest\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDCTest\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1026,19 +1048,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__JAPAN__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\Debug_JPN_\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\Debug_JPN_\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Debug_JPN_\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\Debug_JPN_\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1048,14 +1070,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\Debug_JPN_\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug_JPN_\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1071,19 +1093,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_TEST_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNTestSrv\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNTestSrv\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNTestSrv\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1093,14 +1115,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNTestSrv\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNTestSvr\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1116,18 +1138,18 @@
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__DEVREL;__SINGLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\Single_Release\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Single_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\Single_Release\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Single_Release\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\Single_Release\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1137,14 +1159,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\Single_Release\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>..\..\Output\Neuz\Single_Release/NeuzSingle.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Single_Release\bin\NeuzSingle.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1161,18 +1183,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;__MASTER;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1182,14 +1204,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseJPNMainSvrIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseJPNMainSvrIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1205,18 +1227,18 @@
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\_DirectX_SDK;.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__DEVREL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\Dev_Release\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\Dev_Release\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\Dev_Release\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\Dev_Release\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1226,14 +1248,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\Dev_Release\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Dev_Release\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\_Lib</AdditionalLibraryDirectories>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
@@ -1256,18 +1278,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;_OFFICETEST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\Neuz___Win32_Release_OfficeTest\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\Neuz___Win32_Release_OfficeTest\</ObjectFileName>
-      <ProgramDataBaseFileName>.\Neuz___Win32_Release_OfficeTest\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\Neuz___Win32_Release_OfficeTest\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1277,14 +1299,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\Neuz___Win32_Release_OfficeTest\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Release_OfficeTest\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1300,19 +1322,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__TAIWAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__TAIWAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugTWNMainSvr\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugTWNMainSvr\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugTWNMainSvr\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1322,14 +1344,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugTWNMainSvr\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugTWNMainSvr\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1345,19 +1367,19 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;__KOREA__;_DEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\Neuz\Debug\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>$(ProjectDir)..\..\..\Build\Neuz\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\Neuz\Debug\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1367,14 +1389,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Debug\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Inventory88QA\bin\Neuz\Client\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Debug\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>legacy_stdio_definitions.lib;strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
@@ -1392,18 +1414,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__APPPATH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\Small_Release_IDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\Small_Release_IDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\Small_Release_IDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\Small_Release_IDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\Small_Release_IDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1413,14 +1435,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_IDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_IDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_IDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1437,36 +1459,36 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__APPPATH;__MEDIA_SERVER;__THAI_MEDIA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\Small_Release_Media\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\Small_Release_Media\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\Small_Release_Media\</ObjectFileName>
-      <ProgramDataBaseFileName>.\Small_Release_Media\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\Small_Release_Media\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
     <ResourceCompile>
       <Culture>0x0412</Culture>
-      <ResourceOutputFileName>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\WinMain.res</ResourceOutputFileName>
+      <ResourceOutputFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\WinMain.res</ResourceOutputFileName>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_Media\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_Media\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1483,18 +1505,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\Small_Release_TEST\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\Small_Release_TEST\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\Small_Release_TEST\</ObjectFileName>
-      <ProgramDataBaseFileName>.\Small_Release_TEST\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\Small_Release_TEST\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1504,14 +1526,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_TEST\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>$(ProjectDir)..\..\..\Build\Neuz\Small_Release_TEST\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\Small_Release_TEST\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1528,18 +1550,18 @@
       <AdditionalIncludeDirectories>.;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__MASTER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerOutput>All</AssemblerOutput>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\ReleaseIDC\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\ReleaseIDC\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\ReleaseIDC\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\</ProgramDataBaseFileName>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\ReleaseIDC\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1549,14 +1571,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\ReleaseIDC\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\ReleaseIDC\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1572,19 +1594,19 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <AdditionalIncludeDirectories>.;..\Neuz;..\..\Resource;..\_Multimedia;..\_DirectX;..\_Common;..\_Interface;..\_network\misc\include;..\_network;..\_network\mcl\include;..\_network\net\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;__JAPAN_MAIN_SERVER__;WIN32;_WINDOWS;WEBCTRL_AUTOINIT;__JAPAN__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\..\Output\Neuz\DebugJPNMainSvr\</AssemblerListingLocation>
+      <AssemblerListingLocation>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
-      <PrecompiledHeaderOutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeaderOutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\Neuz.pch</PrecompiledHeaderOutputFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
-      <ObjectFileName>.\..\..\Output\Neuz\DebugJPNMainSvr\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\Output\Neuz\DebugJPNMainSvr\</ProgramDataBaseFileName>
+      <ObjectFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\</ObjectFileName>
+      <ProgramDataBaseFileName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <PreprocessorDefinitions>__INVENTORY_88_SLOTS;__FV5_ISOLATED_PORTS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <TypeLibraryName>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.tlb</TypeLibraryName>
+      <TypeLibraryName>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\Neuz.tlb</TypeLibraryName>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <TargetEnvironment>Win32</TargetEnvironment>
     </Midl>
@@ -1594,14 +1616,14 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.bsc</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\obj\Neuz.bsc</OutputFile>
     </Bscmake>
     <Link>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <OutputFile>.\..\..\Output\Neuz\DebugJPNMainSvr\Neuz.exe</OutputFile>
+      <OutputFile>$(ProjectDir)..\..\..\Build\IsolatedProfiles\Neuz.Inventory88QA\Win32\DebugJPNMainSvr\bin\Neuz.exe</OutputFile>
       <AdditionalDependencies>strmiids.lib;d3dx9dt.lib;d3d9.lib;d3dxof.lib;dxerr9.lib;dsound.lib;winmm.lib;dxguid.lib;imm32.lib;ws2_32.lib;vfw32.lib;VERSION.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -1620,6 +1642,26 @@
     <ClCompile Include="..\_AIInterface\AIHuman.cpp" />
     <ClCompile Include="..\_AIInterface\AIInterface.cpp" />
     <ClCompile Include="..\_AIInterface\AIMonster.cpp" />
+    <ClCompile Include="..\..\Modernization\DirectX12\D3D12Backend.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <ClCompile Include="..\..\Modernization\DirectX12\D3D9Backend.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <ClCompile Include="..\..\Modernization\DirectX12\neuz\D3D9Interop.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <ClCompile Include="..\..\Modernization\DirectX12\neuz\Render2DBridge.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <ClCompile Include="AntiCheatClient.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="AntiCheatClientGlue.cpp" />
     <ClCompile Include="..\_Common\2DRender.cpp" />
     <ClCompile Include="..\_Common\billboard.cpp" />
     <ClCompile Include="..\_Common\Bone.cpp" />

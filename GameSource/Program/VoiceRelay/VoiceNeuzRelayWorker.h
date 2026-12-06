@@ -85,7 +85,9 @@ public:
         if(running_ || thread_.joinable() || !config.character ||
            config.host.empty() || config.port.empty() ||
            config.serverName.empty() || config.caFile.empty()) return false;
-        running_=true;ptt_=false;party_=true;state_=Connecting;
+        // The player can choose Nearby before the asynchronous bind grant
+        // starts this worker. Keep that routing choice across Start().
+        running_=true;ptt_=false;state_=Connecting;
         thread_=std::thread(&VoiceNeuzRelayWorker::Run,this,config);
         return true;
     }
@@ -104,6 +106,7 @@ public:
     }
     void SetPushToTalk(bool held) { ptt_=held;audio_.SetPushToTalk(held); }
     void SetPartyMode(bool party) { party_=party; }
+    bool IsPartyMode() const { return party_.load(); }
     void SetMuted(uint32_t speaker,bool mute) {
         std::lock_guard<std::mutex> guard(muteMutex_);
         if(mute) muted_.insert(speaker); else muted_.erase(speaker);

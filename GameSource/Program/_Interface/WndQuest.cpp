@@ -1326,7 +1326,7 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 			/*
 		case WIDC_DELETE:
 			{
-				g_WndMng.OpenMessageBox( "퀘스트를 중단하시겠습니까?", MB_OKCANCEL, this );
+				g_WndMng.OpenMessageBox( "Do you want to abandon this quest?", MB_OKCANCEL, this );
 			}
 			break;
 			*/

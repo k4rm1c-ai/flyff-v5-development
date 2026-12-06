@@ -143,40 +143,47 @@ static S32 we_moved=0;
 
 float g_fMusicVolume = 1.0f;
 float g_fCurrentVolume;
+static BOOL g_bMusicOutputSuppressed=FALSE;
+static bool g_musicVolumeDirty=true;
+static unsigned g_musicIoDepth=0;
+struct MusicIoScope {
+    MusicIoScope(){++g_musicIoDepth;}
+    ~MusicIoScope(){--g_musicIoDepth;}
+};
+static void ApplyMusicVolume()
+{
+    if(!g_musicVolumeDirty || g_musicIoDepth || !openFile || !dig)return;
+    MusicIoScope io;
+    g_musicVolumeDirty=false;
+    AIL_set_digital_master_volume_level(dig,g_bMusicOutputSuppressed?0.0f:max(0.0f,g_fCurrentVolume));
+}
 BOOL g_bFadeOutMusic = FALSE;
 int  g_nLoopCount;
 TCHAR g_szFileName[64];
 
 static void close_if_open()
 {
-   //
-   // close the library if already open
-   //
-
-   if (openFile) {
-
-     if (audio) {
-       AIL_quick_halt(audio);
-       audio=0;
-     }
-
-     if (DLSfile) {
-       AIL_DLS_unload(dls,DLSfile);
-       DLSfile=0;
-       AIL_mem_free_lock(dlsdata);
-       dlsdata=0;
-     }
-
-     if (filedata) {
-       AIL_mem_free_lock(filedata);
-       filedata=0;
-     }
-
-     AIL_quick_shutdown();
-     openFile=0;
-     dls=0;
-   }
-
+    MusicIoScope io;
+    const S32 wasOpen=openFile;
+    const HAUDIO oldAudio=audio;
+    const HDLSDEVICE oldDls=dls;
+    const HDLSFILEID oldDlsFile=DLSfile;
+    void FAR* const oldDlsData=dlsdata;
+    void FAR* const oldFileData=filedata;
+    // Unpublish handles before entering Miles; shutdown can dispatch Windows
+    // focus messages while the old driver is being destroyed.
+    openFile=0; audio=0; dig=0; mdi=0; dls=0;
+    DLSfile=0; dlsdata=0; filedata=0; filename[0]=0;
+    g_bLockMusic=FALSE;g_musicVolumeDirty=true;
+    if(wasOpen)
+    {
+        if(oldAudio)AIL_quick_halt(oldAudio);
+        if(oldDls&&oldDlsFile)AIL_DLS_unload(oldDls,oldDlsFile);
+        AIL_quick_shutdown();
+    }
+    // Miles may still reference loaded bytes until shutdown has completed.
+    if(oldDlsData)AIL_mem_free_lock(oldDlsData);
+    if(oldFileData)AIL_mem_free_lock(oldFileData);
 }
 
 /*
@@ -342,25 +349,29 @@ S32 get_sound_file()
 
 static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
 {
+   if(g_musicIoDepth || !lpszFileName || !*lpszFileName ||
+      _tcslen(lpszFileName)>=_countof(filename))return FALSE;
+   MusicIoScope io;
    S32 usedig;
    S32 usemidi;
    S32 type;
-
-// S32 pos=((open) && (audio) && (save_position))?AIL_quick_ms_position(audio):0;
-   S32 pos=((openFile) && (audio) && (save_position))?AIL_quick_ms_position(audio):0;
-
-   if( _tcscmp( lpszFileName, filename ) != 0 )
+   TCHAR nextName[_countof(filename)];
+   _tcscpy_s(nextName,_countof(nextName),lpszFileName);
+   if(openFile && audio && filedata && !_tcscmp(nextName,filename))
    {
-	   _tcscpy( filename, lpszFileName );
-	   close_if_open();
-	   filedata = AIL_file_read( filename, FILE_READ_WITH_SIZE );
+       AIL_quick_play(audio,nLoopCount);
+       g_musicVolumeDirty=true;
+       return TRUE;
    }
-   else
-		AIL_quick_play( audio, nLoopCount );
-  //loadagain:
+   const S32 pos=(openFile && audio && save_position)?AIL_quick_ms_position(audio):0;
+   close_if_open();
+   _tcscpy_s(filename,_countof(filename),nextName);
+   filedata=AIL_file_read(filename,FILE_READ_WITH_SIZE);
+   //loadagain:
    //set_title("Loading...");
 
    if (filedata==0) {
+       close_if_open();
 	   return FALSE;
     err:
      MessageBox(hwnd,AIL_last_error(),"Error opening file.",MB_OK);
@@ -423,6 +434,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
    //
 
    if (AIL_quick_startup(usedig,usemidi,rate,bits,chans) == 0) {
+       close_if_open();
 	   return FALSE;
      MessageBox(hwnd,AIL_last_error(),"Couldn't open MSS.",MB_OK);
 
@@ -449,7 +461,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
      //
      // Set the reverb settings
      //
-     AIL_set_digital_master_room_type( dig, EAX_ENVIRONMENT_HALLWAY );
+     if(dig)AIL_set_digital_master_room_type( dig, EAX_ENVIRONMENT_HALLWAY );
 
     tryagain:
 
@@ -478,6 +490,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
          size=AIL_file_size(DLSfilename);
 
          if (dlsdata==0) {
+             close_if_open();
 			 return FALSE;
           dlserr:
            MessageBox(hwnd,AIL_last_error(),"Error opening DLS file.",MB_OK);
@@ -488,7 +501,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
              void FAR*uncomp;
 
              if (AIL_extract_DLS(dlsdata,size,0,0,&uncomp,0,0)==0) {
-               AIL_mem_free_lock(dlsdata);
+               AIL_mem_free_lock(dlsdata);dlsdata=0;
                goto dlserr;
              }
 
@@ -498,7 +511,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
 
            DLSfile=AIL_DLS_load_memory(dls,dlsdata,0);
            if (DLSfile==0) {
-             AIL_mem_free_lock(dlsdata);
+             AIL_mem_free_lock(dlsdata);dlsdata=0;
              goto dlserr;
            } else
              audioType=AIL_QUICK_DLS_XMIDI_TYPE;
@@ -557,6 +570,7 @@ static BOOL open_file( LPCTSTR lpszFileName, S32 save_position, int nLoopCount )
 
      } else {
 
+         close_if_open();
 		 return FALSE;
        MessageBox(hwnd,AIL_last_error(),"Error opening file.",MB_OK);
 
@@ -1106,8 +1120,8 @@ BOOL PlayMusic_( LPCTSTR lpszFileName, int nLoopCount )
 	{
 		//SetTimer(hwnd,1,1000,0);
 		g_fCurrentVolume = g_fMusicVolume;
-		AIL_set_digital_master_volume_level( dig, g_fMusicVolume );
-		F32 fVolume = AIL_digital_master_volume_level( dig );
+		g_musicVolumeDirty=true;
+        ApplyMusicVolume();
 		g_bFadeOutMusic = FALSE;
 		return TRUE;
 	}
@@ -1122,11 +1136,13 @@ BOOL PlayMusic( LPCTSTR lpszFileName, int nLoopCount )
 // ÁÖ·Î Áß°£¿¡ °îÀÌ ²÷°åÀ» ¶§ ²÷±â´Â °îÀ» ºÎµå·´°Ô ²÷±â À§ÇØ¼­.
 void ProcessFadeMusic()
 {
+    if(g_musicIoDepth)return;
+    ApplyMusicVolume();
 	if( g_bFadeOutMusic )
 	{
 		g_fCurrentVolume -= 0.01f;
-		if( dig )
-			AIL_set_digital_master_volume_level( dig, g_fCurrentVolume );
+		g_musicVolumeDirty=true;
+        ApplyMusicVolume();
 		if( g_fCurrentVolume < 0.0f )
 		{
 		    StopMusic();
@@ -1138,7 +1154,7 @@ void ProcessFadeMusic()
 	}
 	else
 	{
-		S32 status = AIL_quick_status( audio );
+		S32 status = (!g_musicIoDepth && openFile && audio)?AIL_quick_status(audio):0;
 		if( status != QSTAT_PLAYING ) 
 			g_bLockMusic = FALSE;
 	}
@@ -1176,7 +1192,7 @@ BOOL PlayBGM( DWORD dwIdMusic )
 }
 void StopMusic()
 {
-    AIL_quick_halt(audio);
+    if(!g_musicIoDepth && openFile && audio){MusicIoScope io;AIL_quick_halt(audio);}
 	//close_if_open();
 }
 void SetVolume( FLOAT fVolume )
@@ -1188,23 +1204,25 @@ void SetVolume( FLOAT fVolume )
 
 	g_fMusicVolume = fVolume;
 	g_fCurrentVolume = fVolume;
-	if( dig )
-		AIL_set_digital_master_volume_level( dig, fVolume );
+	g_musicVolumeDirty=true;
+    ApplyMusicVolume();
+}
+void SetMusicOutputSuppressed(BOOL suppress)
+{
+    if(g_bMusicOutputSuppressed!=suppress)
+    {
+        g_bMusicOutputSuppressed=suppress;
+        g_musicVolumeDirty=true;
+    }
+    ApplyMusicVolume();
 }
 FLOAT GetVolume()
 {
-	float fVolume = 0.0f;
-	
-	if( dig )
-		fVolume = AIL_digital_master_volume_level( dig );
-
-	//if( fVolume ) return 0.25f;
-	return fVolume;
-	return 0.0f;
+    return g_fMusicVolume;
 }
 BOOL IsPlayingMusic()
 {
-	S32 status = AIL_quick_status( audio );
+	S32 status = (!g_musicIoDepth && openFile && audio)?AIL_quick_status(audio):0;
 	if( g_bLockMusic )
 		return TRUE;
 	if( status == QSTAT_PLAYING ) 
@@ -1213,7 +1231,7 @@ BOOL IsPlayingMusic()
 }
 BOOL IsStopMusic()
 {
-	S32 status = AIL_quick_status( audio );
+	S32 status = (!g_musicIoDepth && openFile && audio)?AIL_quick_status(audio):0;
 	if( g_bLockMusic )
 		return FALSE;
 	if( status != QSTAT_PLAYING ) 

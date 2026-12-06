@@ -365,21 +365,25 @@ CModel* CModelMng::LoadModel( LPDIRECT3DDEVICE9 pd3dDevice, TCHAR* lpszFileName,
 				SAFE_DELETE( pModel )
 			break;
 		case MODELTYPE_ANIMATED_MESH:
+		{
+			// Imported Moto Rouge uses a skinned item mesh and external .chr.
+			const bool externalRide=(nType==OT_ITEM && _tcsicmp(lpszFileName,_T("Item_RidRidRSBike01.o3d"))==0);
 			pModel = new CModelObject;
 			pModel->SetModelType( nModelType );
 			pModel->InitDeviceObjects( pd3dDevice );
 			pModel->m_pModelElem = lpModelElem;
-			pModel->m_pModelElem->m_bUsed = TRUE;
+			if(!externalRide)pModel->m_pModelElem->m_bUsed = TRUE;
 			// Object Type이 Mover면 검광을 생성??
 //			_tcscpy( szFileName, lpszFileName );
 //			_tcscat( szFileName, ".bon" );
 //			((CModelObject*)pModel)->OpenBone( szFileName );
-			if( nType == OT_MOVER )	// 무버는 외장본(.chr)을 먼저로딩해야한다.  여기다 넣어도 되는건지 몰겠군 -_-;
+			if( nType == OT_MOVER || externalRide )	// 무버는 외장본(.chr)을 먼저로딩해야한다.  여기다 넣어도 되는건지 몰겠군 -_-;
 			{
 				memset( szFileName, 0, sizeof(szFileName) );
 				_tcsncpy( szFileName, lpszFileName, _tcslen( lpszFileName ) - 4 );	// .o3d를 떼고 파일명부분만 카피
 				_tcscat( szFileName, _T(".chr") );
-				((CModelObject*)pModel)->LoadBone( szFileName );
+				const int boneResult=((CModelObject*)pModel)->LoadBone( szFileName );
+				if(externalRide && boneResult!=SUCCESS) { SAFE_DELETE(pModel); return NULL; }
 			}
 			if( bParts == FALSE )
 			{
@@ -389,8 +393,11 @@ CModel* CModelMng::LoadModel( LPDIRECT3DDEVICE9 pd3dDevice, TCHAR* lpszFileName,
 				{
 					((CModelObject*)pModel)->RestoreDeviceObjects();
 				}
+				else if(externalRide) { SAFE_DELETE(pModel); return NULL; }
 			}
+			if(externalRide)pModel->m_pModelElem->m_bUsed = TRUE;
 			break;
+		}
 	}
 	return pModel;
 }

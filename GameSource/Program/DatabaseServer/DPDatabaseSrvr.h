@@ -34,7 +34,8 @@ public:
 	void	SendMonsterRespawnSetting( int nRemoveSize, int nRemoveRespawn[], DPID dpid );
 	void	SendMonsterPropSetting( BOOL bFirst, DPID dpid );
 	void	SendGMChat( int nCount );
-	void SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16]);
+	void SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16]);
+	void SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline);
     void SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpidUser,const ExpBoxClaim174::Result& result);
     void SendPkGroundResultV1(DPID route,DPID cache,DPID user,const BYTE eventId[16],const BYTE claimId[16],DWORD kind,DWORD outcome,ULONGLONG revision,BOOL committed,BOOL retired);
 
@@ -53,7 +54,7 @@ public:
     void OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
     void OnPkGroundRecover180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
 	void HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced );
-	void SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16]);
+    void OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID user,LPBYTE,u_long);
 //
 	void	OnLogItem( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );
 	void	OnLogQuest( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );

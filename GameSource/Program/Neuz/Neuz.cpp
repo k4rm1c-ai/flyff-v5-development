@@ -1,6 +1,10 @@
 // Neuz.cpp : Defines the entry point for the application. 
 //
 #include "stdafx.h"
+#include "MoonVisualRestoreV1.h"
+#include "WeatherAudioV1.h"
+extern CEnvironment g_Environment;
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
 #include "AppDefine.h"
 #include "Material.h" 
 #include "DialogMsg.h"
@@ -311,7 +315,7 @@ CNeuzApp::CNeuzApp()
 	GetAddr( lpAddr );
 	if( strstr( lpAddr, "61.33.151." ) == NULL && strstr( lpAddr, "192.168.0.1" ) == NULL )
 	{
-		AfxMessageBox( "사내 테스트용입니다." );
+		AfxMessageBox( "This build is for internal testing." );
 		exit( 0 );
 	}
 #endif	// __0001
@@ -991,18 +995,44 @@ HRESULT CNeuzApp::RestoreDeviceObjects()
 		{
 			g_WndMng.SetWndRect( newViewport );
 			g_WndMng.AlighWindow( oldViewport, newViewport );
-			if( g_WndMng.m_pWndWorld )
-				g_WndMng.m_pWndWorld->SetWndRect( newViewport );
+			CRect worldViewport = newViewport;
 			if( g_WndMng.m_pWndTaskBar )
 			{
 				CRect taskbarRect = g_WndMng.m_pWndTaskBar->GetWindowRect( TRUE );
-				if( taskbarRect.bottom == oldViewport.bottom )
-					taskbarRect.OffsetRect( 0, newViewport.bottom - oldViewport.bottom );
-				if( taskbarRect.left == oldViewport.left &&
-					taskbarRect.right == oldViewport.right )
+				// The taskbar is created before the world window. Keep the world
+				// out of its strip or the world paints over the taskbar.
+				switch( g_WndMng.m_pWndTaskBar->m_nPosition )
+				{
+				case TASKBAR_TOP:
+					taskbarRect.OffsetRect( newViewport.left - taskbarRect.left,
+						newViewport.top - taskbarRect.top );
 					taskbarRect.right = newViewport.right;
+					worldViewport.top = taskbarRect.bottom;
+					break;
+				case TASKBAR_BOTTOM:
+					taskbarRect.OffsetRect( newViewport.left - taskbarRect.left,
+						newViewport.bottom - taskbarRect.bottom );
+					taskbarRect.right = newViewport.right;
+					worldViewport.bottom = taskbarRect.top;
+					break;
+				case TASKBAR_LEFT:
+					taskbarRect.OffsetRect( newViewport.left - taskbarRect.left,
+						newViewport.top - taskbarRect.top );
+					taskbarRect.bottom = newViewport.bottom;
+					worldViewport.left = taskbarRect.right;
+					break;
+				case TASKBAR_RIGHT:
+					taskbarRect.OffsetRect( newViewport.right - taskbarRect.right,
+						newViewport.top - taskbarRect.top );
+					taskbarRect.bottom = newViewport.bottom;
+					worldViewport.right = taskbarRect.left;
+					break;
+				}
 				g_WndMng.m_pWndTaskBar->SetWndRect( taskbarRect );
 			}
+			g_WndMng.m_rectLayout = worldViewport;
+			if( g_WndMng.m_pWndWorld )
+				g_WndMng.m_pWndWorld->SetWndRect( worldViewport );
 		}
 	}
 	if( m_pd3dDevice )
@@ -1221,6 +1251,7 @@ for( i = 0; i < 5; i++ )
 
 	CWndNeuz::FreeTileTexture();
 
+	WeatherAudioV1::Clear();
 	CResFile::FreeResource();
 
 	UnInitMilesSound();
@@ -1363,6 +1394,7 @@ HRESULT CNeuzApp::Render()
 		return S_FALSE;
 	// Clear the viewport
 	m_pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, CWndBase::m_Theme.m_d3dcBackground, 1.0f, 0 ) ;
+	if( Render2DBridge::Active() ) Render2DBridge::Clear( CWndBase::m_Theme.m_d3dcBackground );
 
 	//pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, D3DCOLOR_ARGB( 255, 90, 146, 222 ), 1.0f, 0 ) ;
 	//m_pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, D3DCOLOR_ARGB( 255, 255, 255, 255 ), 1.0f, 0 ) ;
@@ -1640,13 +1672,50 @@ void CNeuzApp::NotifyLeftTime()
 //
 extern int		g_nItemDelay;		// 땜빵.
 int g_nMoonEventKind = 0;
+int g_nMoonVisualKind = 0;
 DWORD g_dwMoonEventEndTick = 0;
+static DWORD g_dwMoonVisualChangeTick = 0;
+static float g_fMoonVisualFrom = 0.0f;
+static float g_fMoonVisualTo = 0.0f;
+
+float GetMoonVisualBlend()
+{
+    const DWORD elapsed = GetTickCount() - g_dwMoonVisualChangeTick;
+    return MoonVisualRestoreV1::Blend(g_fMoonVisualFrom,g_fMoonVisualTo,elapsed);
+}
+
+void SetMoonEventKind( int kind )
+{
+    if( kind == g_nMoonEventKind ) return;
+    g_fMoonVisualFrom = GetMoonVisualBlend();
+    g_fMoonVisualTo = kind ? 1.0f : 0.0f;
+    g_dwMoonVisualChangeTick = GetTickCount();
+    if( kind )
+    {
+        g_nMoonVisualKind = kind;
+    }
+    g_nMoonEventKind = kind;
+}
+
+DWORD g_dwMoonVisualEpoch=0;
+void ResetMoonVisual()
+{
+    ++g_dwMoonVisualEpoch;
+    g_nMoonEventKind=g_nMoonVisualKind=0;
+    g_dwMoonEventEndTick=0;
+    g_fMoonVisualFrom=g_fMoonVisualTo=0.0f;
+    g_dwMoonVisualChangeTick=GetTickCount();
+}
 
 HRESULT CNeuzApp::FrameMove()
 {
 #ifdef __VOICE_CONTROL_V1
     g_DPlay.SetVoicePushToTalk(g_pPlayer && GetForegroundWindow()==GetSafeHwnd() &&
         (GetAsyncKeyState(VK_RCONTROL)&0x8000));
+    SetMusicOutputSuppressed(GetForegroundWindow()!=GetSafeHwnd() ||
+        g_DPlay.GetVoiceState()==VoiceNeuzRelayWorker::Active);
+#else
+    SetMusicOutputSuppressed(GetForegroundWindow()!=GetSafeHwnd());
 #endif
     // Reflect the active character in the native window title; reset on logout.
     static CString previousWindowTitle;
@@ -1682,7 +1751,10 @@ HRESULT CNeuzApp::FrameMove()
 		g_nItemDelay --;
 	g_tmCurrent = timeGetTime();		// 전역으로 사용할 현재 시간.
 	g_nProcessCnt ++;
-	if( g_nMoonEventKind || g_GameTimer.m_nHour >= 21 || g_GameTimer.m_nHour <= 6 )
+    // Local visual timeout only; the server remains authoritative for rates.
+    if(MoonVisualRestoreV1::Expired(g_nMoonEventKind,GetTickCount(),g_dwMoonEventEndTick))
+        SetMoonEventKind(0);
+	if( GetMoonVisualBlend() > 0.5f || g_GameTimer.m_nHour >= 21 || g_GameTimer.m_nHour <= 6 )
 		::SetNight( TRUE );
 	else
 		::SetNight( FALSE );
@@ -1770,6 +1842,15 @@ NEXT:
 	g_DamageNumMng.Process();
 	g_GameTimer.Compute();
 	ProcessFadeMusic();
+    {
+        CWorld* w=g_pPlayer?g_pPlayer->GetWorld():NULL;
+        bool outdoors=w!=NULL && !g_WndMng.IsTitle();
+#ifdef __DUNGEON_1118
+        if(w&&w->m_bIsIndoor)outdoors=false;
+#endif
+        WeatherAudioV1::Update(GetSafeHwnd(),outdoors,g_Environment.Visual(),g_Environment.Kind(),
+            g_nMoonVisualKind,GetMoonVisualBlend(),g_Option.m_fEffectVolume,g_Option.m_fBGMVolume);
+    }
 	CalcUPS();
 	g_Object3DMng.Process();
 	g_ScreenEffect.Process();

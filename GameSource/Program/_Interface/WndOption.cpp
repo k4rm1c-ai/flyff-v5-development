@@ -8,6 +8,7 @@
 #include "defineSound.h"
 #ifdef __VOICE_CONTROL_V1
 #include "DPClient.h"
+#include "../VoiceRelay/VoiceLocalMicTest.h"
 extern CDPClient g_DPlay;
 #endif
 
@@ -1035,6 +1036,21 @@ EMPTY_WNDCLASSMEMBER( CWndOptMouse, _T( "마우스 감도 조절" ) )
 
 
 #ifdef __VOICE_CONTROL_V1
+namespace {
+enum { VOICE_LOCAL_RECORD=0x7f01, VOICE_LOCAL_PLAY=0x7f02, VOICE_LOCAL_CLEAR=0x7f03 };
+void SetVoiceControlRect(CWndBase* wnd,UINT id,const CRect& rect)
+{
+    if(CWndBase* ctrl=wnd->GetDlgItem(id))ctrl->SetWndRect(rect);
+}
+void AddVoiceLocalButton(CWndNeuz* wnd,UINT id,const char* title,const CRect& rect)
+{
+    CWndButton* button=new CWndButton;
+    if(!button->Create(title,0x220011,rect,wnd,id)) {delete button;return;}
+    button->SetTexture(g_Neuz.m_pd3dDevice,MakePath(DIR_THEME,"ButtEmpty.tga"),TRUE);
+}
+}
+CWndVoiceChat::CWndVoiceChat():m_localMic(NULL) {}
+CWndVoiceChat::~CWndVoiceChat() { SAFE_DELETE(m_localMic); }
 BOOL CWndVoiceChat::Initialize(CWndBase* parent,DWORD)
 {
     return CWndNeuz::InitDialog(g_Neuz.GetSafeHwnd(),APP_VOICE_CHAT,0,CPoint(0,0),parent);
@@ -1042,34 +1058,105 @@ BOOL CWndVoiceChat::Initialize(CWndBase* parent,DWORD)
 void CWndVoiceChat::OnInitialUpdate()
 {
     CWndNeuz::OnInitialUpdate();
+    SetWndSize(316,350);
     MoveParentCenter();
+    if(!m_localMic)m_localMic=new VoiceLocalMicTest;
+    SetVoiceControlRect(this,WIDC_VOICE_ENABLE,CRect(20,30,141,48));
+    SetVoiceControlRect(this,WIDC_VOICE_DISABLE,CRect(156,30,278,48));
+    SetVoiceControlRect(this,WIDC_VOICE_PARTY,CRect(20,69,141,87));
+    SetVoiceControlRect(this,WIDC_VOICE_NEARBY,CRect(156,69,278,87));
+    SetVoiceControlRect(this,WIDC_VOICE_PTT,CRect(20,94,290,112));
+    SetVoiceControlRect(this,WIDC_VOICE_STATUS,CRect(20,119,290,137));
+    SetVoiceControlRect(this,WIDC_VOICE_MUTE,CRect(20,160,141,182));
+    SetVoiceControlRect(this,WIDC_VOICE_UNMUTE,CRect(156,160,278,182));
+    SetVoiceControlRect(this,WIDC_VOICE_CLOSE,CRect(113,295,185,317));
+    if(!GetDlgItem(VOICE_LOCAL_RECORD))AddVoiceLocalButton(this,VOICE_LOCAL_RECORD,"Record",CRect(20,232,101,254));
+    if(!GetDlgItem(VOICE_LOCAL_PLAY))AddVoiceLocalButton(this,VOICE_LOCAL_PLAY,"Play",CRect(108,232,190,254));
+    if(!GetDlgItem(VOICE_LOCAL_CLEAR))AddVoiceLocalButton(this,VOICE_LOCAL_CLEAR,"Clear",CRect(198,232,279,254));
 }
 void CWndVoiceChat::OnDraw(C2DRender* render)
 {
     CWndNeuz::OnDraw(render);
-    CWndStatic* status=(CWndStatic*)GetDlgItem(WIDC_VOICE_STATUS);
-    if(!status) return;
+    render->RenderFillRect(CRect(10,8,294,25),0xffded4bd);
+    render->TextOut(20,9,"VOICE CONNECTION",0xff72552f);
+    render->TextOut(20,53,"Transmission mode",0xff34312c);
+    render->RenderFillRect(CRect(10,140,294,156),0xffded4bd);
+    render->TextOut(20,141,"SELECTED PLAYER",0xff72552f);
+    render->RenderFillRect(CRect(10,194,294,212),0xffded4bd);
+    render->TextOut(20,195,"LOCAL MICROPHONE TEST",0xff72552f);
     const VoiceNeuzRelayWorker::State state=g_DPlay.GetVoiceState();
-    const char* label=state==VoiceNeuzRelayWorker::Active ? "Voice connected - hold Right Ctrl to speak" :
-        state==VoiceNeuzRelayWorker::Connecting ? "Connecting to voice..." :
-        state==VoiceNeuzRelayWorker::Failed ? "Voice unavailable" : "Voice off";
-    status->SetTitle(label);
+    const bool enabled=state==VoiceNeuzRelayWorker::Active||state==VoiceNeuzRelayWorker::Connecting;
+    const bool party=g_DPlay.IsVoicePartyMode();
+    if(CWndButton* ctrl=(CWndButton*)GetDlgItem(WIDC_VOICE_ENABLE))ctrl->SetCheck(enabled);
+    if(CWndButton* ctrl=(CWndButton*)GetDlgItem(WIDC_VOICE_DISABLE))ctrl->SetCheck(!enabled);
+    if(CWndButton* ctrl=(CWndButton*)GetDlgItem(WIDC_VOICE_PARTY))ctrl->SetCheck(party);
+    if(CWndButton* ctrl=(CWndButton*)GetDlgItem(WIDC_VOICE_NEARBY))ctrl->SetCheck(!party);
+
+    const char* label=state==VoiceNeuzRelayWorker::Active?"Connected":
+        state==VoiceNeuzRelayWorker::Connecting?"Connecting to voice...":
+        state==VoiceNeuzRelayWorker::Failed?"Voice unavailable - retry":"Voice is off";
+    if(CWndStatic* status=(CWndStatic*)GetDlgItem(WIDC_VOICE_STATUS))status->SetTitle(label);
+    if(!m_localMic)return;
+    if(state!=VoiceNeuzRelayWorker::Off && m_localMic->GetState()!=VoiceLocalMicTest::Idle)m_localMic->Clear();
+    const auto phase=m_localMic->GetState();
+    const bool off=state==VoiceNeuzRelayWorker::Off;
+    const bool busy=phase==VoiceLocalMicTest::Recording||phase==VoiceLocalMicTest::Playing;
+    render->TextOut(20,215,"Voice off only. 5 sec, not saved or sent.",0xff4c4b46);
+    CWndBase* record=GetDlgItem(VOICE_LOCAL_RECORD);
+    CWndBase* play=GetDlgItem(VOICE_LOCAL_PLAY);
+    CWndBase* clear=GetDlgItem(VOICE_LOCAL_CLEAR);
+    if(record){record->EnableWindow(off&&phase!=VoiceLocalMicTest::Playing);record->SetTitle(phase==VoiceLocalMicTest::Recording?"Stop":"Record");}
+    if(play)play->EnableWindow(off&&phase==VoiceLocalMicTest::Recorded);
+    if(clear)clear->EnableWindow(off&&phase!=VoiceLocalMicTest::Idle);
+    if(CWndBase* on=GetDlgItem(WIDC_VOICE_ENABLE))on->EnableWindow(!busy);
+    CString test;
+    if(!off)test="Turn voice off to test your microphone.";
+    else if(phase==VoiceLocalMicTest::Recording)test="Recording - speak now...";
+    else if(phase==VoiceLocalMicTest::Playing)test="Playing local recording...";
+    else if(phase==VoiceLocalMicTest::Failed)test="Microphone or audio device unavailable.";
+    else if(phase==VoiceLocalMicTest::Recorded)test.Format("%.1f sec recorded. Press Play.",m_localMic->Count()/50.0);
+    else test="Press Record to check your microphone.";
+    render->TextOut(20,260,test,phase==VoiceLocalMicTest::Failed?0xff9d2929:0xff45423d);
+    const int level=(int)(260u*m_localMic->Peak()/32768u);
+    render->RenderFillRect(CRect(20,279,280,285),0xffc9bfad);
+    if(level)render->RenderFillRect(CRect(20,279,20+level,285),0xff4a9564);
+    render->RenderRect(CRect(20,279,280,285),0xff90816d);
+}
+void CWndVoiceChat::OnDestroy()
+{
+    if(m_localMic)m_localMic->Clear();
+    CWndNeuz::OnDestroy();
 }
 BOOL CWndVoiceChat::OnChildNotify(UINT message,UINT id,LRESULT* result)
 {
+    if(message!=WNM_CLICKED)return CWndNeuz::OnChildNotify(message,id,result);
     switch(id) {
-    case WIDC_VOICE_ENABLE: g_DPlay.SendVoiceOptIn(TRUE); break;
+    case VOICE_LOCAL_RECORD:
+        if(m_localMic && g_DPlay.GetVoiceState()==VoiceNeuzRelayWorker::Off) {
+            if(m_localMic->GetState()==VoiceLocalMicTest::Recording)m_localMic->Stop();
+            else m_localMic->StartRecord(g_Neuz.GetSafeHwnd());
+        }
+        return TRUE;
+    case VOICE_LOCAL_PLAY:
+        if(m_localMic && g_DPlay.GetVoiceState()==VoiceNeuzRelayWorker::Off)m_localMic->StartPlayback(g_Neuz.GetSafeHwnd());
+        return TRUE;
+    case VOICE_LOCAL_CLEAR: if(m_localMic)m_localMic->Clear();return TRUE;
+    case WIDC_VOICE_ENABLE:
+        if(m_localMic)m_localMic->Clear();
+        g_DPlay.SendVoiceOptIn(TRUE);break;
     case WIDC_VOICE_DISABLE: g_DPlay.SendVoiceOptIn(FALSE); break;
     case WIDC_VOICE_PARTY: g_DPlay.SetVoicePartyMode(TRUE); break;
     case WIDC_VOICE_NEARBY: g_DPlay.SetVoicePartyMode(FALSE); break;
     case WIDC_VOICE_MUTE:
     case WIDC_VOICE_UNMUTE: {
+        if(!g_pPlayer || !g_WorldMng())break;
         CObj* focus=g_WorldMng()->GetObjFocus();
-        if(focus && focus->GetType()==OT_MOVER && ((CMover*)focus)->IsPlayer())
+        if(IsValidObj(focus) && focus->GetType()==OT_MOVER && ((CMover*)focus)->IsPlayer() && focus!=g_pPlayer)
             g_DPlay.SetVoiceMuted(((CMover*)focus)->m_idPlayer,id==WIDC_VOICE_MUTE);
         break;
     }
-    case WIDC_VOICE_CLOSE: Destroy(); break;
+    case WIDC_VOICE_CLOSE:
+        if(m_localMic)m_localMic->Clear();Destroy();return TRUE;
     default: break;
     }
     return CWndNeuz::OnChildNotify(message,id,result);

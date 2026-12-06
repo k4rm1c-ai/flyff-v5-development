@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include "defineObj.h"
 #include "dbmanager.h"
+#include "FashionV5SlotMigration.h"
 #include "dploginsrvr.h"
 #include "dpcoresrvr.h"
 #include "dpdatabasesrvr.h"
@@ -525,7 +526,26 @@ void CDbManager::GetEquipment( CMover* pMover, CQuery *qry, LPDB_OVERLAPPED_PLUS
 {
 	char text[500];
 	if(!qry->GetBoundedStr("m_adwEquipment",text,sizeof(text))||!RestoreDwordList(pMover->m_adwEquipment,text))
+    {
 		lpDbOverlappedPlus->bLoadFailed=TRUE;
+        return;
+    }
+#if defined(__VOPTEQUIP)
+    static_assert(MAX_INVENTORY==FashionV5SlotMigration::Bag&&MAX_HUMAN_PARTS==FashionV5SlotMigration::Parts,
+        "Fashion compatibility applies only to the native 88+31 layout");
+    const auto result=FashionV5SlotMigration::Apply(pMover->m_Inventory,pMover->m_adwEquipment,
+        [](uint32_t id)->uint32_t {
+            const ItemProp* prop=prj.GetItemProp(id);
+            return prop?prop->dwParts:FashionV5SlotMigration::Missing;
+        });
+    if(result==FashionV5SlotMigration::NoBagSpace||result==FashionV5SlotMigration::Invalid) {
+        WriteLog("FASHION_V5_LAYOUT_LOAD_REJECT outcome=%u",(unsigned)result);
+        lpDbOverlappedPlus->bLoadFailed=TRUE;
+        return;
+    }
+    if(result==FashionV5SlotMigration::Converted)
+        WriteLog("FASHION_V5_LAYOUT_CONVERTED");
+#endif
 }
 
 // Strict reader for the existing comma/slash/$ save format. No schema changes.
@@ -1037,6 +1057,7 @@ static bool RestoreModeText(DWORD (&times)[SM_MAX],LONG& hp,BYTE& left,BYTE& rig
 	while(!r.Done())
 	{
 		if(i>=SM_MAX||!r.Number(pending[i],',')) return false;
+        if(i>=SM_AMP_ES_S_1&&i<=SM_AMP_EM_5&&pending[i]>3600)return false;
 		DWORD extra;
 		switch(i)
 		{

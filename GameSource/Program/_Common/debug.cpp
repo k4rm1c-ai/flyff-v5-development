@@ -32,79 +32,64 @@ void FILEOUT(LPCTSTR lpszFileName,LPCTSTR lpszFormat, ...)
 
 #if !defined( __XTOOL ) && !defined( __SFXEDITOR) //&& !defined( __DAISY )
 //CRIT_SEC	s_csLog;
+static void AppendOriginalDiagnostic(const char* path,const char* severity,
+    const char* message,bool truncated)
+{
+    SYSTEMTIME now;
+    GetLocalTime(&now);
+    char module[MAX_PATH]={0};
+    GetModuleFileNameA(NULL,module,sizeof(module));
+    module[sizeof(module)-1]=0;
+    const char* name=strrchr(module,'\\');
+    name=name?name+1:module;
+    char record[4608]={0};
+    const int size=_snprintf_s(record,sizeof(record),_TRUNCATE,
+        "%d/%02d/%02d\t%02d:%02d:%02d\n%s\n"
+        "[diagnostic severity=%s module=%s pid=%lu tid=%lu ms=%03u truncated=%u]\n",
+        now.wYear,now.wMonth,now.wDay,now.wHour,now.wMinute,now.wSecond,
+        message,severity,*name?name:"unknown",(unsigned long)GetCurrentProcessId(),
+        (unsigned long)GetCurrentThreadId(),(unsigned int)now.wMilliseconds,
+        truncated?1U:0U);
+    if(size<=0)return;
+    HANDLE file=CreateFileA(path,FILE_APPEND_DATA,
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_ALWAYS,
+        FILE_ATTRIBUTE_NORMAL,NULL);
+    if(file==INVALID_HANDLE_VALUE)return;
+    DWORD written=0;
+    WriteFile(file,record,(DWORD)size,&written,NULL);
+    CloseHandle(file);
+}
+
 void WriteLog( LPCTSTR lpszFormat, ... )
 {
-	TCHAR szBuffer[4096];
-
-	va_list args;
-	va_start( args, lpszFormat );
-	_vsntprintf( szBuffer, 4095, lpszFormat, args );
-	szBuffer[4095] = 0;
-	va_end( args );
-
-	FILE* fp;
+    const DWORD savedError=GetLastError();
+    char message[4096]={0};
+    va_list args;
+    va_start(args,lpszFormat);
+    const int length=_vsnprintf_s(message,sizeof(message),_TRUNCATE,lpszFormat,args);
+    va_end(args);
 #ifdef __IDC
-	if( !( fp = fopen( "..\\error.log","a" ) ) )
-#else	// __IDC
-	if( !( fp = fopen( "error.log","a" ) ) )
-#endif	// __IDC
-	{
-#ifdef __IDC
-		if( !( fp = fopen( "..\\error.log","wt" ) ) )
-#else	// __IDC
-		if( !( fp = fopen( "error.log","wt" ) ) )
-#endif	// __IDC
-		{
-			return;
-		}
-	}
-
-	// time
-	SYSTEMTIME	time;
-	GetLocalTime( &time );
-	fprintf( fp, "%d/%02d/%02d\t%02d:%02d:%02d\n%s\n", 
-		     time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond,
-		     szBuffer );
-	fclose( fp );
+    AppendOriginalDiagnostic("..\\error.log","LOG",message,length<0);
+#else
+    AppendOriginalDiagnostic("error.log","LOG",message,length<0);
+#endif
+    SetLastError(savedError);
 }
 
 void WriteError( LPCTSTR lpszFormat, ... )
 {
-	va_list args;
-	va_start( args, lpszFormat );
-	int nBuf;
-	TCHAR szBuffer[4096];
-	nBuf = _vsntprintf( szBuffer, 4095, lpszFormat, args );
-	szBuffer[4095] = 0;
-	va_end(args);
-//	TRACE( szBuffer );
-
-	FILE* fp;
+    const DWORD savedError=GetLastError();
+    char message[4096]={0};
+    va_list args;
+    va_start(args,lpszFormat);
+    const int length=_vsnprintf_s(message,sizeof(message),_TRUNCATE,lpszFormat,args);
+    va_end(args);
 #ifdef __IDC
-	if( !( fp = fopen( "..\\eh.log","a" ) ) )
-#else	// __IDC
-	if( !( fp = fopen( "eh.log","a" ) ) )
-#endif	// __IDC
-	{
-#ifdef __IDC
-		if( !( fp = fopen( "..\\eh.log","wt" ) ) )
-#else	// __IDC
-		if( !( fp = fopen( "eh.log","wt" ) ) )
-#endif	// __IDC
-		{
-			return;
-		}
-	}
-
-	SYSTEMTIME	time;
-	char szTime[MAX_PATH]	= { 0, };
-	GetLocalTime( &time );
-	sprintf( szTime, "%d/%2d/%2d\t%02d:%02d:%02d\r\n", 
-		time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond );
-	fprintf( fp, "%s", szTime );
-	fprintf( fp,"%s",szBuffer );
-	fprintf( fp,"\r\n" );
-	fclose( fp );
+    AppendOriginalDiagnostic("..\\eh.log","ERROR",message,length<0);
+#else
+    AppendOriginalDiagnostic("eh.log","ERROR",message,length<0);
+#endif
+    SetLastError(savedError);
 }
 #endif
 void DEBUGOUT(LPCTSTR lpszFormat, ...)
@@ -223,7 +208,7 @@ LPCTSTR Message( LPCTSTR str, ... )
 #ifdef __CLIENT
 	hWnd = g_Neuz.GetSafeHwnd();
 #endif
-    MessageBox( hWnd, szBuff, "¾Ë¸²", MB_OK);
+    MessageBox( hWnd, szBuff, "Notice", MB_OK);
 #endif
     va_end(vl);
 

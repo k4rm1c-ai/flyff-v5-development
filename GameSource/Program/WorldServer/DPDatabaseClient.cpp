@@ -1,6 +1,9 @@
 #include "StdAfx.h"
+#include "ExpBoxExpiryV1.h"
+#include "ExpBoxChannelV1.h"
 #include "ExpBoxProtocol125.h"
 #include "SaveId178.h"
+#include "SaveDeliveryV1.h"
 #include "ExpBoxJoin173.h"
 #include "../_PendingPk/PKDeathDropGate156.h"
 #include "DPSrvr.h"
@@ -50,6 +53,7 @@ CDPDatabaseClient::CDPDatabaseClient()
 	ON_MSG( PACKETTYPE_JOIN, &CDPDatabaseClient::OnJoin );
 	ON_MSG( PACKETTYPE_SAVE_RECEIPT_V3, &CDPDatabaseClient::OnSaveReceiptV3 );
 	ON_MSG( PACKETTYPE_SAVE_COMMIT_V3, &CDPDatabaseClient::OnSaveCommitV3 );
+    ON_MSG(PACKETTYPE_SAVE_DELIVERY_RELEASE_V1,&CDPDatabaseClient::OnSaveDeliveryReleaseV1);
 	ON_MSG( PACKETTYPE_EXP_BOX_CLAIM_RESULT_V1, &CDPDatabaseClient::OnExpBoxClaimResultV1 );
 	ON_MSG( PACKETTYPE_PK_GROUND_DROP_RESULT_V1, &CDPDatabaseClient::OnPkGroundDropResult179 );
 	ON_MSG( PACKETTYPE_PK_GROUND_CLAIM_RESULT_V1, &CDPDatabaseClient::OnPkGroundClaimResult180 );
@@ -96,6 +100,7 @@ void CDPDatabaseClient::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSiz
 
 void CDPDatabaseClient::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
+    if(!lpMsg||dwMsgSize<sizeof(DPID)*2+sizeof(DWORD))return;
 #ifdef __DEADLOCK__
 	ADDERRORSEQ( 14, 0 );
 #endif	// __DEADLOCK__
@@ -185,16 +190,34 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
 {
     chASSERT(IsValidObj(pUser));
     chASSERT(pUser->GetWorld());
-    if(PKDeathDropLedger156Ready() && (HasPkClaim180(pUser->m_idPlayer) ||
-        (HasPkReservation179(pUser->m_idPlayer) &&
-         !(pUser->m_expDeath.resolved &&
-           pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation)))) {
-        pUser->Lock(theLineFile);
+    pUser->Lock(theLineFile);
+    const bool explicitTag=pExpBoxTag!=NULL;
+    if(pUser->m_expFinalAckPending && !pUser->m_expDirty)
+    {pUser->Unlock(theLineFile);return;}
+    if((pUser->m_expDirty && pUser->m_expDirtyLogout)||pUser->m_expLogoutPending)bLogout=TRUE;
+    if(!explicitTag)
+    {
+        pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=dwWorldId;
+        pUser->m_expDirtyPos=vPos;pUser->m_expDirtyLogout=bLogout;
+        if(!pUser->m_expAwaitingReceipt&&!pUser->m_expAwaitingCommit&&!pUser->m_expFinalAckPending)
+            pUser->m_expRetryTick=GetTickCount()+1000;
+    }
+    BOOL pkBlocksSave=FALSE;
+    if(PKDeathDropLedger156Ready()) {
+        const bool untaggedDeath=!pExpBoxTag && pUser->m_expDeath.resolved &&
+            pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation;
+        {
+            CMclAutoLock lock(m_pkReservationLock);
+            pkBlocksSave=!m_pkReservations.AllowsSave(pUser->m_idPlayer,pUser->m_expSaveNonce,
+                pUser->m_expDeath.generation,untaggedDeath);
+        }
+        if(HasPkClaim180(pUser->m_idPlayer))pkBlocksSave=TRUE;
+    }
+    if(pkBlocksSave) {
         pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=dwWorldId;
         pUser->m_expDirtyPos=vPos;pUser->m_expDirtyLogout=bLogout;
         pUser->Unlock(theLineFile);return;
     }
-    pUser->Lock(theLineFile);
     pUser->m_dwTimeout4Save=SEC_SAVEPLAYER;
     if(!pUser->m_expStateReady)
     { pUser->Unlock(theLineFile); WriteLog("SavePlayerV3: EXP revision unavailable"); return; }
@@ -205,7 +228,7 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         pUser->m_expDirtyPos=vPos; pUser->m_expDirtyLogout=bLogout;
         pUser->Unlock(theLineFile); return;
     }
-    if(pUser->m_expAwaitingReceipt)
+    if(pUser->m_expAwaitingReceipt||pUser->m_expAwaitingCommit)
     {
         pUser->m_expDirty=TRUE;
         pUser->m_expDirtyWorld=dwWorldId;
@@ -219,13 +242,18 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation &&
         pUser->m_expDeath.before!=pUser->m_expBaseline;
     const BOOL requestedLogout=bLogout;
+    if(pExpBoxTag && pExpBoxTag->kind==ExpBox125::CLAIM)bLogout=FALSE;
+    if(bLogout && PKDeathDropLedger156Ready() && HasPkReservation179(pUser->m_idPlayer))
+        bLogout=FALSE;
     if(stageBeforeDeath)
     {
         const ExpBoxDeath170::Pending& death=pUser->m_expDeath;
         if(death.owner!=pUser->m_idPlayer || death.after!=(uint64_t)pUser->m_nExp1 ||
-           death.before>0x7fffffffffffffffULL || death.after>death.before)
+           death.before>0x7fffffffffffffffULL || death.levelAfter!=pUser->m_nLevel)
         { pUser->Unlock(theLineFile); WriteLog("SavePlayerV3: invalid pre-death EXP snapshot"); return; }
         bLogout=FALSE;
+        WriteLog("EXP_BOX_SAVE_STAGE owner=%u rev=%I64u baseline=%I64u death_before=%I64u death_after=%I64u",
+            pUser->m_idPlayer,pUser->m_expRevision,pUser->m_expBaseline,death.before,death.after);
     }
     ExpBox125::SaveEnvelope envelope;
     envelope.magic=ExpBox125::SAVE_ENVELOPE_MAGIC;
@@ -236,14 +264,17 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     envelope.expBefore=pUser->m_expBaseline;
     envelope.expAfter=stageBeforeDeath ? pUser->m_expDeath.before : (uint64_t)pUser->m_nExp1;
     envelope.sessionId=(uint64_t)pUser->m_expSaveNonce;
+    if(pUser->m_expFinalAckPending && pUser->m_expDirty)
+    {memset(pUser->m_expSaveId,0,16);pUser->m_expFinalAckPending=FALSE;}
     if(!SaveId178::Has(pUser->m_expSaveId) && !SaveId178::Generate(pUser->m_expSaveId)) { pUser->Unlock(theLineFile); return; }
     memcpy(envelope.saveId,pUser->m_expSaveId,16);
     if(pUser->m_expCommitIds.size()>=64 && !pUser->m_expCommitIds.count(envelope.revision)) { pUser->Unlock(theLineFile); return; }
     SaveCommitId179 commitId; memcpy(commitId.bytes,envelope.saveId,16);
-    pUser->m_expCommitIds[envelope.revision]=commitId;
     if(pSaveEnvelope && memcmp(pSaveEnvelope,&envelope,sizeof(envelope))!=0)
     { pUser->Unlock(theLineFile); return; }
-    if(!ExpBox125::Valid(envelope)) { pUser->Unlock(theLineFile); return; }
+    if(!ExpBox125::Valid(envelope) ||
+       !MonsterCollectionV1::Valid(pUser->m_collectionProgress,envelope.owner))
+    {pUser->Unlock(theLineFile);return;}
     ExpBox125::Tag autoDeathTag;
     if(!stageBeforeDeath && !pExpBoxTag && pUser->m_expDeath.resolved &&
        pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation)
@@ -259,14 +290,16 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         }
         autoDeathTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,envelope.owner,eventId,envelope.revision,
             death.site.world,death.site.layer,death.site.x,death.site.y,death.site.z,
-            death.amount,death.before,death.after);
+            death.amount,death.before,death.after,0,death.levelBefore,death.levelAfter,death.boundary,death.loss);
         pExpBoxTag=&autoDeathTag;
+        WriteLog("EXP_BOX_SAVE_TAG owner=%u rev=%I64u event=%I64u amount=%I64u world=%u",
+            envelope.owner,envelope.revision,eventId,death.amount,death.site.world);
     }
     ExpBox125::Tag expBoxCopy;
     if(pExpBoxTag)
     {
         expBoxCopy=*pExpBoxTag;
-        if(!ExpBox125::Valid(expBoxCopy) || (expBoxCopy.kind!=ExpBox125::DEATH_LOSS && expBoxCopy.kind!=ExpBox125::CLAIM) ||
+        if(!ExpBoxChannelV1::Valid(g_uKey) || !ExpBox125::Valid(expBoxCopy) || (expBoxCopy.kind!=ExpBox125::DEATH_LOSS && expBoxCopy.kind!=ExpBox125::CLAIM) ||
            expBoxCopy.owner!=envelope.owner || expBoxCopy.revision!=envelope.revision ||
            expBoxCopy.expBefore!=envelope.expBefore || expBoxCopy.expAfter!=envelope.expAfter)
         { pUser->Unlock(theLineFile); return; }
@@ -277,11 +310,12 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
             if(!pUser->m_expSaveNonce || !claim.active || claim.sessionId!=pUser->m_expSaveNonce ||
                claim.revision!=envelope.revision || claim.event!=expBoxCopy.event ||
                !ExpBoxJoin173::Valid(box,envelope.owner,envelope.revision) || !box.hasBox ||
+                !ExpBoxChannelV1::Same(pUser->m_expBoxChannelKey,g_uKey) ||
                box.event!=expBoxCopy.event || box.amount!=expBoxCopy.amount ||
                box.world!=expBoxCopy.world || box.layer!=expBoxCopy.layer ||
                box.x!=expBoxCopy.x || box.y!=expBoxCopy.y || box.z!=expBoxCopy.z ||
-               expBoxCopy.expAfter<expBoxCopy.expBefore ||
-               expBoxCopy.expAfter-expBoxCopy.expBefore!=box.amount)
+               expBoxCopy.levelBefore!=pUser->m_nLevel ||
+               expBoxCopy.levelAfter!=pUser->m_nLevel)
             { pUser->Unlock(theLineFile); return; }
         }
     }
@@ -299,9 +333,10 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     ar << dwWorldId << vPos;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
     const EXPINTEGER liveExp=pUser->m_nExp1;
-    if(stageBeforeDeath) pUser->m_nExp1=(EXPINTEGER)pUser->m_expDeath.before;
+    const int liveLevel=pUser->m_nLevel;
+    if(stageBeforeDeath) { pUser->m_nExp1=(EXPINTEGER)pUser->m_expDeath.before; pUser->m_nLevel=pUser->m_expDeath.levelBefore; }
     pUser->Serialize(ar);
-    if(stageBeforeDeath) pUser->m_nExp1=liveExp;
+    if(stageBeforeDeath) { pUser->m_nExp1=liveExp; pUser->m_nLevel=liveLevel; }
     pUser->m_playTaskBar.Serialize(ar);
     pUser->m_Messenger.Serialize(ar);
     pUser->m_Messenger.SetSave();
@@ -320,15 +355,27 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         pUser->m_dwSendFlyTime=0;
     }
     CObj::UnlockMethod(__LINE__,__FILE__);
-    if(pExpBoxTag) ar.Write(&expBoxCopy,sizeof(expBoxCopy));
+    if(pExpBoxTag)
+    {
+        ar.Write(&expBoxCopy,sizeof(expBoxCopy));
+        const DWORD channelKey=g_uKey;
+        ar.Write(&channelKey,sizeof(channelKey));
+    }
+    const MonsterCollectionV1::State collectionState=pUser->m_collectionProgress;
+    ar.Write(&collectionState,sizeof(collectionState));
     ar.Write(&envelope,sizeof(envelope));
     LPBYTE raw=ar.GetBuffer(&nBufSize);
     pUser->m_expPendingPacket.assign(raw,raw+nBufSize);
+    pUser->m_expFinalAckPending=FALSE;
+    pUser->m_expPendingIsLogout=bLogout;
+    if(!explicitTag)pUser->m_expDirty=FALSE;
+    pUser->m_expCommitIds[envelope.revision]=commitId;
+    pUser->m_collectionCommitStates[envelope.revision]=collectionState;
     pUser->m_expPendingRevision=envelope.revision;
     pUser->m_expPendingAfter=envelope.expAfter;
     pUser->m_expRetryTick=GetTickCount()+2000;
     pUser->m_expAwaitingReceipt=TRUE;
-    if(stageBeforeDeath)
+    if(stageBeforeDeath || (requestedLogout && !bLogout))
     {
         pUser->m_expDirty=TRUE;
         pUser->m_expDirtyWorld=dwWorldId;
@@ -342,6 +389,8 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     }
     if(bLogout) pUser->m_expLogoutPending=TRUE;
     pUser->Unlock(theLineFile);
+    if(pExpBoxTag && expBoxCopy.kind==ExpBox125::DEATH_LOSS)
+        WriteLog("EXP_BOX_SAVE_SENT owner=%u rev=%I64u bytes=%u route=%u",envelope.owner,envelope.revision,nBufSize,(unsigned)DPID_SERVERPLAYER);
     Send(raw,nBufSize,DPID_SERVERPLAYER);
 }
 
@@ -361,7 +410,26 @@ void CDPDatabaseClient::RetryPendingSave(CUser* pUser)
     std::vector<BYTE> packet;
     pUser->Lock(theLineFile);
     const DWORD now=GetTickCount();
-    if(pUser->m_expStateReady && pUser->m_expAwaitingReceipt && !pUser->m_expPendingPacket.empty() &&
+    if(pUser->m_expFinalAckPending&&!pUser->m_expDirty&&!pUser->m_expPendingClaim.active &&
+       (LONG)(now-pUser->m_expRetryTick)>=0)
+    {
+        const DPID cache=pUser->m_expRetiredCache==DPID_UNKNOWN?pUser->m_dpidCache:pUser->m_expRetiredCache;
+        const DPID route=pUser->m_expRetiredUser==DPID_UNKNOWN?pUser->m_dpidUser:pUser->m_expRetiredUser;
+        // For a detached save, its original packet used UNKNOWN/UNKNOWN.
+        // Release must carry the exact packet route, not a derived endpoint.
+        DPID saveCache=cache,saveRoute=route;
+        if(pUser->m_expPendingPacket.size()>=sizeof(DPID)*2)
+        {
+            memcpy(&saveCache,&pUser->m_expPendingPacket[0],sizeof(DPID));
+            memcpy(&saveRoute,&pUser->m_expPendingPacket[sizeof(DPID)],sizeof(DPID));
+        }
+        pUser->m_expRetryTick=now+2000;
+        pUser->Unlock(theLineFile);
+        g_UserMng.TryRetireCommittedLogout(pUser,saveCache,saveRoute);return;
+    }
+    if(pUser->m_expStateReady && (pUser->m_expAwaitingReceipt||pUser->m_expAwaitingCommit||
+       pUser->m_expPendingClaim.active) &&
+       !pUser->m_expPendingPacket.empty() &&
        (LONG)(now-pUser->m_expRetryTick)>=0)
     {
         packet=pUser->m_expPendingPacket;
@@ -369,14 +437,51 @@ void CDPDatabaseClient::RetryPendingSave(CUser* pUser)
     }
     pUser->Unlock(theLineFile);
     if(!packet.empty()) { Send(&packet[0],(int)packet.size(),DPID_SERVERPLAYER); return; }
-    if(PKDeathDropLedger156Ready() && (HasPkReservation179(pUser->m_idPlayer) || HasPkClaim180(pUser->m_idPlayer))) {
+    if(PKDeathDropLedger156Ready()) {
         std::vector<BYTE> pkPacket;
-        m_pkReservationLock.Enter();
-        m_pkReservations.DuePacket(pUser->m_idPlayer,GetTickCount(),pkPacket);
-        m_pkReservationLock.Leave();
-        if(!pkPacket.empty())Send(&pkPacket[0],(DWORD)pkPacket.size(),DPID_SERVERPLAYER);
-        return;
+        pUser->Lock(theLineFile);
+        const bool untaggedDeath=pUser->m_expDeath.resolved &&
+            pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation;
+        bool allowSave=false;
+        {
+            CMclAutoLock lock(m_pkReservationLock);
+            m_pkReservations.DuePacket(pUser->m_idPlayer,GetTickCount(),pkPacket);
+            allowSave=m_pkReservations.AllowsSave(pUser->m_idPlayer,pUser->m_expSaveNonce,
+                pUser->m_expDeath.generation,untaggedDeath);
+        }
+        const BOOL claimHeld=HasPkClaim180(pUser->m_idPlayer);
+        pUser->Unlock(theLineFile);
+        if(!pkPacket.empty()) { Send(&pkPacket[0],(DWORD)pkPacket.size(),DPID_SERVERPLAYER);return; }
+        if(!allowSave||claimHeld)return;
     }
+    pUser->Lock(theLineFile);
+    const BOOL flush=pUser->m_expStateReady&&pUser->m_expDirty&&!pUser->m_expAwaitingReceipt&&
+        !pUser->m_expAwaitingCommit&&!pUser->m_expPendingClaim.active&&(LONG)(now-pUser->m_expRetryTick)>=0;
+    const DWORD world=pUser->m_expDirtyWorld;const D3DXVECTOR3 pos=pUser->m_expDirtyPos;
+    const BOOL logout=pUser->m_expDirtyLogout;
+    pUser->Unlock(theLineFile);
+    if(flush)SavePlayer(pUser,world,pos,logout);
+}
+
+BOOL CDPDatabaseClient::SendSaveDeliveryRelease(DPID cache,DPID route,DWORD owner,ULONGLONG session,
+    ULONGLONG revision,ULONGLONG after,const BYTE* saveId,BYTE action)
+{
+    if(!owner||!session||action>1)return FALSE;
+    BYTE id[16]={0};if(saveId)memcpy(id,saveId,16);
+    BEFORESENDDUAL(out,PACKETTYPE_SAVE_DELIVERY_RELEASE_V1,cache,route);
+    out << action << owner;
+    out.Write(&session,sizeof(session));out.Write(&revision,sizeof(revision));out.Write(&after,sizeof(after));
+    out.Write(id,16);
+    LPBYTE buffer=out.GetBuffer(&nBufSize);return Send(buffer,nBufSize,DPID_SERVERPLAYER);
+}
+
+void CDPDatabaseClient::OnSaveDeliveryReleaseV1(CAr& ar,DPID cache,DPID user)
+{
+    BYTE action=0;DWORD owner=0;ULONGLONG session=0,revision=0,after=0;BYTE id[16]={0};
+    ar >> action >> owner;ar.Read(&session,sizeof(session));ar.Read(&revision,sizeof(revision));
+    ar.Read(&after,sizeof(after));ar.Read(id,16);
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||action!=1||!owner||!session||!SaveId178::Has(id))return;
+    g_UserMng.ConfirmCommittedLogout(cache,user,owner,session,revision,after,id);
 }
 
 void CDPDatabaseClient::OnSaveReceiptV3(CAr& ar,DPID dpidCache,DPID dpidUser)
@@ -396,13 +501,19 @@ void CDPDatabaseClient::OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUs
     ExpBoxClaim174::Result result;
     ar.Read(&result,sizeof(result));
     if(ar.IsOverrun() || ar.GetRemaining()!=0 || !ExpBoxClaim174::Valid(result))return;
-    DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN; DWORD kickAuth=0;
+    DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN; DWORD kickAuth=0,kickAttachment=0;__int64 kickGeneration=0;
     {
     CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
-    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
-    if(!user || user->m_idPlayer!=result.owner || user->m_expSaveNonce!=result.sessionId)return;
+    if(!result.sessionId)return;
+    CUser* user=g_UserMng.FindSaveResultUser(dpidCache,dpidUser,result.owner,result.sessionId);
+    if(!user)return;
     user->Lock(theLineFile);
-    const BOOL matching=user->m_expPendingClaim.active &&
+    const BOOL matching=!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit &&
+        user->m_expCommittedRevision==result.committedRevision &&
+        user->m_expRevision==result.committedRevision &&
+        user->m_expPendingRevision==result.expectedRevision &&
+        user->m_expPendingAfter==user->m_expClaimAfter &&
+        !user->m_expPendingPacket.empty() && user->m_expPendingClaim.active &&
         user->m_expPendingClaim.event==result.event &&
         user->m_expPendingClaim.revision==result.expectedRevision &&
         user->m_expPendingClaim.sessionId==result.sessionId;
@@ -415,26 +526,27 @@ void CDPDatabaseClient::OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUs
        (uint64_t)user->m_nExp1==user->m_expClaimBefore &&
        user->m_expClaimAfter>=user->m_expClaimBefore)
     {
-        user->m_nExp1=(EXPINTEGER)user->m_expClaimAfter;
-        user->AddSetExperience(user->GetExp1(),user->GetExp2(),(WORD)user->m_nLevel);
+        user->m_nExp1=(EXPINTEGER)user->m_expClaimAfter;        user->AddSetExperience(user->GetExp1(),user->GetExp2(),(WORD)user->m_nLevel);
         user->m_expCommittedRevision=result.committedRevision;
+        user->m_expBoxDeadlineMs=0;
+        user->m_expBoxChannelKey=0;
         syncBox=TRUE;
         flushDirty=user->m_expDirty; dirtyWorld=user->m_expDirtyWorld;
         dirtyPos=user->m_expDirtyPos; dirtyLogout=user->m_expDirtyLogout;
-        user->m_expDirty=FALSE;
+        user->m_expPendingPacket.clear();memset(user->m_expSaveId,0,16);
     }
     else if(matching && (applied || result.outcome==3))
     {
         // A stale or locally divergent claim must rejoin SQL without saving the projection.
         user->m_expStateReady=FALSE; user->m_expStaleDiscard=TRUE;
-        kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;
+        kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;kickGeneration=user->m_commandSession;kickAttachment=user->m_commandRevision;
     }
     if(matching) user->m_expClaimBefore=user->m_expClaimAfter=0;
     user->Unlock(theLineFile);
     if(syncBox) user->SyncExpBoxObject();
     if(flushDirty) g_dpDBClient.SavePlayer(user,dirtyWorld,dirtyPos,dirtyLogout);
     }
-    if(kickCache!=DPID_UNKNOWN) g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth);
+    if(kickCache!=DPID_UNKNOWN) g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth,kickGeneration,kickAttachment);
 }
 void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
 {
@@ -443,18 +555,55 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     ar >> owner; ar.Read(&revision,sizeof(revision)); ar.Read(&expAfter,sizeof(expAfter)); ar.Read(&sessionId,sizeof(sessionId)); ar >> outcome;
     ar.Read(&currentRevision,sizeof(currentRevision)); ar.Read(&currentExp,sizeof(currentExp));
     BYTE saveId[16]={0}; ar.Read(saveId,sizeof(saveId));
+    ULONGLONG deathDeadline=0;ar.Read(&deathDeadline,sizeof(deathDeadline));
     if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner || outcome<1 || outcome>3) return;
-    DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN;DWORD kickAuth=0;
+    DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN;DWORD kickAuth=0,kickAttachment=0;__int64 kickGeneration=0;
     BOOL dispatchPkAfterDeath=FALSE,abortPkAfterStale=FALSE;
     {
     CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
-    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
-    if(!user || user->m_idPlayer!=owner || user->m_expSaveNonce!=sessionId) return;
+    if(!sessionId)return;
+    CUser* user=g_UserMng.FindSaveResultUser(dpidCache,dpidUser,owner,sessionId);
+    if(!user)return;
     user->Lock(theLineFile);
     BOOL syncExpBox=FALSE;
+    const bool exact=user->m_expPendingRevision==revision&&user->m_expPendingAfter==expAfter&&
+        !user->m_expPendingPacket.empty()&&!memcmp(user->m_expSaveId,saveId,16);
+    const bool success=(outcome==1||outcome==2)&&revision<0x7fffffffffffffffULL&&
+        currentRevision==(LONGLONG)(revision+1)&&currentExp==(LONGLONG)expAfter;
+    if(exact&&success&&user->m_expFinalAckPending&&!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit&&
+       user->m_expCommittedRevision==revision+1)
+    {
+        user->Unlock(theLineFile);
+        g_UserMng.TryRetireCommittedLogout(user,dpidCache,dpidUser);return;
+    }
     std::map<ULONGLONG,SaveCommitId179>::iterator commitId=user->m_expCommitIds.find(revision);
-    if(commitId==user->m_expCommitIds.end() || memcmp(commitId->second.bytes,saveId,16)) { user->Unlock(theLineFile); return; }
-    user->m_expCommitIds.erase(commitId);
+    if(!exact||(!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit)||
+       commitId==user->m_expCommitIds.end()||memcmp(commitId->second.bytes,saveId,16)||(outcome!=3&&!success))
+    {user->Unlock(theLineFile);return;}
+    if(success)
+    {
+        user->m_expAwaitingReceipt=user->m_expAwaitingCommit=FALSE;
+        user->m_expRevision=revision+1;user->m_expBaseline=expAfter;
+        user->m_expCommittedRevision=revision+1;
+        user->m_expFinalAckPending=user->m_expPendingIsLogout;
+        if(!user->m_expPendingClaim.active&&!user->m_expFinalAckPending)
+        {user->m_expPendingPacket.clear();memset(user->m_expSaveId,0,16);}
+        user->m_expCommitIds.erase(commitId);
+    }
+    BOOL collectionUnlocked=FALSE,collectionChanged=FALSE;
+    std::map<ULONGLONG,MonsterCollectionV1::State>::iterator collection=
+        user->m_collectionCommitStates.find(revision);
+    if(collection!=user->m_collectionCommitStates.end())
+    {
+        if((outcome==1 || outcome==2) &&
+            MonsterCollectionV1::Monotonic(user->m_collectionCommitted,collection->second))
+        {
+            collectionUnlocked=!user->m_collectionCommitted.unlocked && collection->second.unlocked;
+            collectionChanged=memcmp(&user->m_collectionCommitted,&collection->second,sizeof(collection->second))!=0;
+            user->m_collectionCommitted=collection->second;
+        }
+        user->m_collectionCommitStates.erase(collection);
+    }
     if((outcome==1 || outcome==2) && revision+1>user->m_expCommittedRevision)
         user->m_expCommittedRevision=revision+1;
     if((outcome==1 || outcome==2) && !user->m_expPendingClaim.active &&
@@ -467,13 +616,19 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     {
         const ExpBoxDeath170::Pending& death=user->m_expDeath;
         ExpBoxJoin173::Row row=ExpBoxJoin173::Empty(owner,revision+1);
-        if(death.amount)
+        if(death.amount && ExpBoxChannelV1::Valid(g_uKey) && ExpBoxExpiryV1::Active(deathDeadline,ExpBoxExpiryV1::UtcNowMs()))
         {
             row.hasBox=1; row.event=revision+1; row.world=death.site.world;
             row.layer=death.site.layer; row.x=death.site.x; row.y=death.site.y;
             row.z=death.site.z; row.amount=death.amount;
         }
-        if(ExpBoxJoin173::Valid(row,owner,revision+1)) { user->m_expActiveBox=row; syncExpBox=TRUE; }
+        if(ExpBoxJoin173::Valid(row,owner,revision+1))
+        {
+            user->m_expActiveBox=row;
+            user->m_expBoxDeadlineMs=row.hasBox?deathDeadline:0;
+            user->m_expBoxChannelKey=row.hasBox?g_uKey:0;
+            syncExpBox=TRUE;
+        }
         dispatchPkAfterDeath=TRUE;
         user->m_expDeath=ExpBoxDeath170::Pending();
         user->m_expDeathTaggedGeneration=0; user->m_expDeathTaggedRevision=0;
@@ -484,45 +639,42 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
         // must be echoed by DB before automatic discard is enabled.
         abortPkAfterStale=TRUE;
         user->m_expStateReady=FALSE;
-        if((g_expStaleDiscardEnabled172 || (user->m_expPendingClaim.active &&
+        user->m_expAwaitingReceipt=user->m_expAwaitingCommit=FALSE;
+        if(!user->m_expLogoutPending && !g_UserMng.m_expPendingDeletes.count(owner) &&
+           (g_expStaleDiscardEnabled172 || (user->m_expPendingClaim.active &&
             user->m_expPendingClaim.revision==revision)) && !user->m_expStaleDiscard){
             user->m_expStaleDiscard=TRUE;
-            kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;
+            kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;kickGeneration=user->m_commandSession;kickAttachment=user->m_commandRevision;
         }
         WriteLog("SavePlayerV3: player %u stale at requested revision %I64u; SQL revision %I64d EXP %I64d; saves halted",
             owner,revision,currentRevision,currentExp);
     }
+    const BOOL flushDirty=success&&user->m_expDirty&&!user->m_expPendingClaim.active;
+    const DWORD dirtyWorld=user->m_expDirtyWorld;const D3DXVECTOR3 dirtyPos=user->m_expDirtyPos;
+    const BOOL dirtyLogout=user->m_expDirtyLogout;
     user->Unlock(theLineFile);
-    if(dispatchPkAfterDeath && PKDeathDropLedger156Ready()) {
-        BOOL rebased=FALSE;
-        m_pkReservationLock.Enter();
-        rebased=m_pkReservations.RebasePending(owner,revision+1)?TRUE:FALSE;
-        m_pkReservationLock.Leave();
-        if(rebased) {
-            const BOOL exact=user->m_expStateReady &&
-                user->m_expRevision==revision+1 &&
-                user->m_expBaseline==expAfter;
-            if(!exact || !DispatchPkDeathDrop179(user)) {
-                PkItemReservation161::Entry pendingPk;
-                m_pkReservationLock.Enter();
-                if(m_pkReservations.FindOwnerCopy(owner,pendingPk))
-                    m_pkReservations.ReleaseRejected(pendingPk.eventId);
-                m_pkReservationLock.Leave();
-                ForcePkRejoin180(user);
-            }
-        }
-    }
+    const BOOL handlePkDeath=dispatchPkAfterDeath && PKDeathDropLedger156Ready() &&
+        user->m_expStateReady && user->m_expRevision==revision+1 && user->m_expBaseline==expAfter;
+    if(handlePkDeath)DispatchRemainingPkDrops179(user);
     if(abortPkAfterStale && PKDeathDropLedger156Ready()) {
-        PkItemReservation161::Entry pendingPk;
         m_pkReservationLock.Enter();
-        const BOOL held=m_pkReservations.FindOwnerCopy(owner,pendingPk)?TRUE:FALSE;
-        if(held)m_pkReservations.ReleaseRejected(pendingPk.eventId);
+        const BOOL held=m_pkReservations.CancelUnsent(owner)>0;
         m_pkReservationLock.Leave();
         if(held)ForcePkRejoin180(user);
     }
     if(syncExpBox) user->SyncExpBoxObject();
+    if(collectionChanged && g_UserMng.GetUser(dpidCache,dpidUser)==user)
+        user->PublishCollectionStatus(TRUE);
+    if(collectionUnlocked)
+    {
+        WriteLog("MONSTER_COLLECTION_AIBATT_UNLOCKED owner=%u revision=%I64u",owner,revision+1);
+        if(g_UserMng.GetUser(dpidCache,dpidUser)==user)
+            user->AddText("Baby Aibatt collection entitlement unlocked. Use /collection summon.");
     }
-    if(kickCache!=DPID_UNKNOWN)g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth);
+    if(flushDirty&&!handlePkDeath)SavePlayer(user,dirtyWorld,dirtyPos,dirtyLogout);
+    if(success)g_UserMng.TryRetireCommittedLogout(user,dpidCache,dpidUser);
+    }
+    if(kickCache!=DPID_UNKNOWN)g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth,kickGeneration,kickAttachment);
 }
 void CDPDatabaseClient::SendLogConnect( CUser* pUser )
 {
@@ -555,20 +707,19 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 	g_UserMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
 
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( pUser && !pUser->GetWorld() )
-	{
-
-		DWORD dwAuthKey;
-		ar >> dwAuthKey;
-		if( ar.IsOverrun() || pUser->m_dwAuthKey != dwAuthKey )
-		{
-			WriteLog( "OnJoin(): Different dwAuthKey" );
-			g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
-			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
-			return;		//
-		}
-
+    DWORD dwAuthKey=0,joinOwner=0;ULONGLONG saveNonce=0;
+    ar >> dwAuthKey;ar.Read(&saveNonce,sizeof(saveNonce));ar >> joinOwner;
+    CUser* pUser=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(ar.IsOverrun()||!joinOwner||!saveNonce||!pUser||
+       pUser->m_dwAuthKey!=dwAuthKey||pUser->m_expSaveNonce!=saveNonce||pUser->m_expJoinOwner!=joinOwner)
+    {
+        if(!ar.IsOverrun()&&joinOwner&&saveNonce)
+            SendSaveDeliveryRelease(dpidCache,dpidUser,joinOwner,saveNonce,0,0,NULL,0);
+        g_UserMng.m_AddRemoveLock.Leave(theLineFile);
+        prj.m_AddRemoveLock.Leave(theLineFile);return;
+    }
+    if(!pUser->GetWorld())
+    {
 		char lpAddrtmp[16];
 
 #ifdef __ON_ERROR
@@ -691,7 +842,7 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 
 		if(ar.IsOverrun() || nTagCount<0 || nTagCount>MAX_TAGS) {
 #ifdef __BUGFIX_ROLLBACK1207
-			g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey);
+			g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision);
 #endif
 			g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
 			g_UserMng.m_AddRemoveLock.Leave(theLineFile);
@@ -728,16 +879,27 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 
         __int64 expRevision=0,expValue=0;
         ExpBoxJoin173::Row expJoinBox;
-        if(ar.GetRemaining()!=sizeof(expRevision)+sizeof(expValue)+sizeof(expJoinBox))
+        ULONGLONG expJoinDeadline=0;
+        DWORD expJoinChannel=0;
+        MonsterCollectionV1::State collectionJoin=MonsterCollectionV1::Empty(0);
+        if(ar.GetRemaining()!=sizeof(expRevision)+sizeof(expValue)+sizeof(expJoinBox)+sizeof(expJoinDeadline)+sizeof(expJoinChannel)+sizeof(collectionJoin))
         {
+#ifdef __BUGFIX_ROLLBACK1207
+            g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision);
+#endif
             g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
             g_UserMng.m_AddRemoveLock.Leave(theLineFile);
             prj.m_AddRemoveLock.Leave(theLineFile);
             return;
         }
-        ar.Read(&expRevision,sizeof(expRevision)); ar.Read(&expValue,sizeof(expValue)); ar.Read(&expJoinBox,sizeof(expJoinBox));
-        if(ar.IsOverrun() || expRevision<0 || expValue<0 || expValue!=(__int64)pUser->m_nExp1 || !ExpBoxJoin173::Valid(expJoinBox,pUser->m_idPlayer,(uint64_t)expRevision))
+        ar.Read(&expRevision,sizeof(expRevision)); ar.Read(&expValue,sizeof(expValue)); ar.Read(&expJoinBox,sizeof(expJoinBox)); ar.Read(&expJoinDeadline,sizeof(expJoinDeadline)); ar.Read(&expJoinChannel,sizeof(expJoinChannel)); ar.Read(&collectionJoin,sizeof(collectionJoin));
+        if(ar.IsOverrun() || pUser->m_idPlayer!=joinOwner || expRevision<0 || expValue<0 || expValue!=(__int64)pUser->m_nExp1 || !ExpBoxJoin173::Valid(expJoinBox,pUser->m_idPlayer,(uint64_t)expRevision) ||
+            (expJoinBox.hasBox ? (expJoinDeadline==0 || !ExpBoxChannelV1::Valid(expJoinChannel)) : (expJoinDeadline!=0 || expJoinChannel!=0)) ||
+             !MonsterCollectionV1::Valid(collectionJoin,pUser->m_idPlayer))
         {
+#ifdef __BUGFIX_ROLLBACK1207
+            g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision);
+#endif
             g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
             g_UserMng.m_AddRemoveLock.Leave(theLineFile);
             prj.m_AddRemoveLock.Leave(theLineFile);
@@ -747,6 +909,9 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
         pUser->m_expBaseline=(ULONGLONG)expValue;
         pUser->m_expCommittedRevision=(ULONGLONG)expRevision;
         pUser->m_expActiveBox=expJoinBox; // staging only; box object is not spawned
+        pUser->m_expBoxDeadlineMs=expJoinDeadline;
+        pUser->m_expBoxChannelKey=expJoinChannel;
+        pUser->m_collectionProgress=pUser->m_collectionCommitted=collectionJoin;
         pUser->m_expStateReady=TRUE;
 
 #ifdef __ON_ERROR
@@ -771,7 +936,10 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 		if( prj.GetUserByID( pUser->m_idPlayer ) )
 		{
 			WriteLog( "OnJoin(): an ocular spectrum %d", pUser->m_idPlayer );
-			pUser->m_idPlayer	= (u_long)0xffffffff;
+#ifdef __BUGFIX_ROLLBACK1207
+            g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision);
+#endif
+            g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
 			g_UserMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
 			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
 			return;
@@ -867,7 +1035,7 @@ for( i = 0 ; i < ( MAX_JOB_SKILL + MAX_EXPERT_SKILL ) ; ++i )
 
 		if(ar.IsOverrun() || !g_UserMng.AddPlayer(pUser,dwWorldID)) {
 #ifdef __BUGFIX_ROLLBACK1207
-			g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey);
+			g_DPSrvr.QueryDestroyPlayer(dpidCache,dpidUser,pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision);
 #endif
 			g_UserMng.RemoveUser(dpidCache,dpidUser,FALSE);
 			g_UserMng.m_AddRemoveLock.Leave(theLineFile);

@@ -51,7 +51,7 @@ public:
 	void	SendPlayMusic( u_long idmusic, DWORD dwWorldID, DPID dpid );
 	void	SendPlaySound( u_long idsound, DWORD dwWorldID, DPID dpid );
 	
-	void	SendSetPartyMode( u_long idParty, int nMode, BOOL bOnOff, LONG nPoint = 0 );
+	void	SendSetPartyMode( u_long idParty, int nMode, BOOL bOnOff, LONG nPoint = 0,DWORD duration=0 );
 	void	SendRemoveParty( u_long idParty, u_long idLeader, u_long idMember );
 	void	SendPartyChangeTroup( u_long idParty, const char * szPartyName );
 	void	SendPartyChangeName( u_long idParty, const char * szPartyName );
@@ -121,6 +121,7 @@ public:
 	void	OnFriendChangeJob( CAr & ar, DPID, DPID, DPID, u_long );
 	void	OnFallSnow( CAr & ar, DPID, DPID, DPID, u_long );
 	void	OnFallRain( CAr & ar, DPID, DPID, DPID, u_long );
+    void OnWeatherOverrideV1(CAr&,DPID,DPID,DPID,u_long);
 	void	OnStopSnow( CAr & ar, DPID, DPID, DPID, u_long );
 	void	OnStopRain( CAr & ar, DPID, DPID, DPID, u_long );
 	void	OnPartySkillUse( CAr & ar, DPID, DPID, DPID, u_long uBufSize );

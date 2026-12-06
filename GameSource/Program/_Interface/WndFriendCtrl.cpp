@@ -1120,51 +1120,15 @@ BOOL CWndFriendCtrl::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 			u_long uidPlayer = GetSelectId( m_nCurSelect );
 			if( uidPlayer != -1 )
 			{
-				if( g_Party.m_nKindTroup == 0 )	// 단막극단일때는 포인트가 필요없이 초대할수 있다
-				{
-					if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader( g_pPlayer->m_idPlayer ) )
-					{
-						int nMaxPartyMember = MAX_PTMEMBER_SIZE;
-						CString szMessageBuf;
-						if( g_Party.m_nKindTroup == 0 ) // 단막극단
-						{
-							if( g_Party.GetLevel() <= 6 )
-							{
-								nMaxPartyMember	= 3;
-								szMessageBuf = prj.GetText(TID_GAME_FULLPARTY1);
-							}
-							else 
-							{
-								nMaxPartyMember	= 4;
-								szMessageBuf = prj.GetText(TID_GAME_FULLPARTY2);
-							}
-						}
-						else // 순회극단
-						{
-							nMaxPartyMember	= MAX_PTMEMBER_SIZE;	
-							szMessageBuf = prj.GetText(TID_GAME_FULLPARTY3);
-						}
-	
-						if( nMaxPartyMember >= g_Party.m_nSizeofMember + 1 )
-						{
-							g_DPlay.SendPartyMemberRequest( g_pPlayer, uidPlayer, FALSE );
-						}
-						else
-						{
-							g_WndMng.PutString( szMessageBuf, NULL, prj.GetTextColor(TID_GAME_FULLPARTY1) );
-						}
-					}
-					else
-					{
-						// 단장이 아니거나 단원이 꽉차있습니다.
-						g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0007) ) ); // 단장이 아니거나 꽉차서 참여시킬수가 없습니다
-					}
-				}
-				else // 순회극단일대 스킬을 이용하여 초대
-
-				{
-					g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0024) ) ); // 순회극단일때는 스카웃스킬을 이용해야만 추가시킬수가 있습니다
-				}				
+				if( g_Party.m_aMember[0].m_uPlayerId == 0 || g_Party.IsLeader(g_pPlayer->m_idPlayer) )
+                    {
+                        if(g_Party.m_nSizeofMember<MAX_PTuidPlayer_SIZE_SPECIAL)
+                            g_DPlay.SendPartyMemberRequest(g_pPlayer, uidPlayer, FALSE);
+                        else
+                            g_WndMng.PutString(prj.GetText(TID_GAME_FULLPARTY3),NULL,prj.GetTextColor(TID_GAME_FULLPARTY1));
+                    }
+                    else
+                        g_WndMng.OpenMessageBox(_T(prj.GetText(TID_DIAG_0007)));				
 			}
 		}
 		break;

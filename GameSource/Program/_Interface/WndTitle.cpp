@@ -819,7 +819,7 @@ void CWndSelectServer::OnInitialUpdate()
 						strcpy( lpStrtmp, "Full" );
 #endif
 					}
-					sprintf( lpString, "%s(%s)", g_dpCertified.m_aServerset[j].lpName, lpStrtmp );
+					sprintf( lpString, "%s (%s)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].bPKChannel ? "PK" : "Normal" );
 //					sprintf( lpString, "%s(%d)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].lCount );
 					int nIndex	= pWndListMulti->AddString( lpString );
 					pWndListMulti->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
@@ -1016,7 +1016,7 @@ BOOL CWndSelectServer::OnChildNotify(UINT message,UINT nID,LRESULT* pLResult)
 #else	// __X1006
 							else	strcpy( lpStrtmp, "Full" );
 #endif	// __X1006
-							sprintf( lpString, "%s(%s)", g_dpCertified.m_aServerset[j].lpName, lpStrtmp );
+							sprintf( lpString, "%s (%s)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].bPKChannel ? "PK" : "Normal" );
 //							sprintf( lpString, "%s(%d)", g_dpCertified.m_aServerset[j].lpName, g_dpCertified.m_aServerset[j].lCount );
 							int nIndex	= pWndListMulti->AddString( lpString );
 							pWndListMulti->SetItemDataPtr( nIndex, &g_dpCertified.m_aServerset[j] );
@@ -2589,7 +2589,7 @@ void CWndCreateChar::OnInitialUpdate()
 	m_wndComboJob.SetCurSel( 0 );
 	m_Player.m_byJob = 0;
 
-	m_wndName.PutString( _T( "∑π¿Ã√ø" ) );
+	m_wndName.PutString( _T( "Rachel" ) );
 
 	CRect rect1( 118, 136, 185, 157 );	
 	CRect rect2( 195, 136, 265, 157 );

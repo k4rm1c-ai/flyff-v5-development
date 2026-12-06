@@ -1,9 +1,15 @@
 #include "StdAfx.h"
+#include "CharacterHandoffV1.h"
+#include "SessionCleanupV1.h"
+#include "ExpBoxExpiryV1.h"
+#include "ExpBoxChannelV1.h"
+#include "MonsterCollectionStateV1.h"
 #include <float.h>
 #include "CharacterQueryText.h"
 #include "defineObj.h"
 #include "dbmanager.h"
 #include "SocketPersistence129.h"
+#include "PkAuxSaveSqlV1.h"
 #include "dploginsrvr.h"
 #include "dpcoresrvr.h"
 #include "dpdatabasesrvr.h"
@@ -216,6 +222,14 @@ void CDbManager::Clear( void )
 #endif 
 }
 
+static void ReportMutationFailure(LPDB_OVERLAPPED_PLUS job,DWORD key,LONG error)
+{
+    g_dpLoginSrvr.SendError(error,job->dpid,key);
+    if(LegacyLoginIngressV1::ValidKey(key) && job->AccountInfo.szAccount[0] &&
+       job->AccountInfo.szPassword[0])
+        g_dpLoginSrvr.SendPlayerList(job->AccountInfo.szAccount,job->AccountInfo.szPassword,job->dpid,key);
+}
+
 void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
 	CAr arRead( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
@@ -232,25 +246,18 @@ void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
 	// 	 CHARACTER_STR 'I1','','01','beat','샛별공주',0,0,0,0,0,0,'',0,0,0,0,0
 	arRead >> nSlot;
 	arRead.ReadString( lpDbOverlappedPlus->AccountInfo.szPlayer, sizeof(lpDbOverlappedPlus->AccountInfo.szPlayer) );
-	if( arRead.IsOverrun() || !IsValidPlayerNameForDb( lpDbOverlappedPlus->AccountInfo.szPlayer ) )
-	{
-		WriteLog("CreatePlayer: rejected invalid name");
-		g_dpLoginSrvr.SendError(ERROR_ILLEGAL_ACCESS,lpDbOverlappedPlus->dpid);
-		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-
 	arRead >> nFace >> nCostume >> nSkinSet >> nHairMesh;
 	arRead >> dwHairColor;
 	arRead >> nSex >> nJob >> nHeadMesh;
 
-	DWORD dwAuthKey;
+	DWORD dwAuthKey=0;
 	arRead >> dwAuthKey;
-    if( arRead.IsOverrun() || arRead.GetRemaining()!=0 || nSlot >= MAX_CHARACTER_LIST
+    if( arRead.IsOverrun() || arRead.GetRemaining()!=0 || !LegacyLoginIngressV1::ValidKey(dwAuthKey) ||
+        !IsValidPlayerNameForDb(lpDbOverlappedPlus->AccountInfo.szPlayer) || nSlot >= MAX_CHARACTER_LIST
         || (nSex != SEX_MALE && nSex != SEX_FEMALE) || nJob != JOB_VAGRANT )
     {
         WriteLog("CreatePlayer: rejected malformed request or invalid slot/sex/job");
-        g_dpLoginSrvr.SendError(ERROR_ILLEGAL_ACCESS, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_ILLEGAL_ACCESS);
         g_DbManager.m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
     }
@@ -266,7 +273,7 @@ void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
         || !_finite(vPos.x) || !_finite(vPos.y) || !_finite(vPos.z) )
     {
         WriteLog("CreatePlayer: no valid spawn position for world %lu", dwWorldID);
-        g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
         g_DbManager.m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
     }
@@ -274,12 +281,12 @@ void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
 	if(!DBQryCharacter( lpDbOverlappedPlus->szQuery, sizeof(lpDbOverlappedPlus->szQuery), "I1", 0, g_appInfo.dwSys, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPlayer, nSlot, dwWorldID,
 		dwIndex, vPos.x, vPos.y, vPos.z, '\0', nSkinSet, nHairMesh,
 		dwHairColor,
-		nHeadMesh, nSex  )) { g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpid); m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+		nHeadMesh, nSex  )) { ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING); m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 
 	if( FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
 		WriteLog("CreatePlayer: database operation failed (server=%lu)", g_appInfo.dwSys);
-        g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
 		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
 	}
@@ -327,15 +334,15 @@ void CDbManager::CreatePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
         else if( nError == 2 )
         {
             WriteLog("CreatePlayer: starter profile missing or invalid (server=%lu, sex=%u)", g_appInfo.dwSys, (unsigned)nSex);
-            g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+            ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
         }
 		else
 		{
 			// 캐릭터 중복
-			g_dpLoginSrvr.SendError( ERROR_USER_EXISTS, lpDbOverlappedPlus->dpid );
+			ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_USER_EXISTS);
 		}
 	}
-	else g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpid);
+	else ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
 	g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 }
 
@@ -460,18 +467,18 @@ void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
 	arRead.ReadString( szNo, sizeof(szNo) );
 
 	arRead >> idPlayer;
-	DWORD dwAuthKey;
+	DWORD dwAuthKey=0;
 	arRead >> dwAuthKey;
-    if( arRead.IsOverrun() || arRead.GetRemaining()!=0 || !idPlayer )
+    if( arRead.IsOverrun() || arRead.GetRemaining()!=0 || !idPlayer || !LegacyLoginIngressV1::ValidKey(dwAuthKey) )
     {
-        g_dpLoginSrvr.SendError(ERROR_ILLEGAL_ACCESS, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_ILLEGAL_ACCESS);
         g_DbManager.m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
     }
 
 	// CHARACTER_STR 'D1',@im_idPlayer,@iserverindex,@iaccount (isblock)
 	// CHARACTER_STR 'D1','000001','01','D'
-	if(!DBQryCharacter( lpDbOverlappedPlus->szQuery, sizeof(lpDbOverlappedPlus->szQuery), "D1", idPlayer, g_appInfo.dwSys, lpDbOverlappedPlus->AccountInfo.szAccount, szNo )) { g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpid); m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+	if(!DBQryCharacter( lpDbOverlappedPlus->szQuery, sizeof(lpDbOverlappedPlus->szQuery), "D1", idPlayer, g_appInfo.dwSys, lpDbOverlappedPlus->AccountInfo.szAccount, szNo )) { ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING); m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 
     int deletionStatus=-1;
 #ifdef __GUILD0712
@@ -485,14 +492,14 @@ void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
         if(!m_hSaveReady || WaitForSingleObject(m_hSaveReady,0)!=WAIT_OBJECT_0 || !reservation.IsIdle() || dirty)
         {
             WriteLog("RemovePlayer: save pipeline busy; retry deletion for player %lu",idPlayer);
-            g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpid);
+            ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
             m_pDbIOData->Free(lpDbOverlappedPlus); return;
         }
         // All durable jobs have committed and retired, and no new cache save can publish.
 	if( FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
 		WriteLog("RemovePlayer: database operation failed for player %lu", idPlayer);
-        g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
 		g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
 	}
@@ -500,7 +507,7 @@ void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
     if( !qry->Fetch() )
     {
         WriteLog("RemovePlayer: deletion result missing for player %lu", idPlayer);
-        g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+        ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
         g_DbManager.m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
     }
@@ -508,11 +515,11 @@ void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedP
     if( deletionStatus != 0 && deletionStatus != 4 )
     {
         WriteLog("RemovePlayer: deletion not confirmed for player %lu (status=%d)", idPlayer, deletionStatus);
-        if( deletionStatus == 1 ) g_dpLoginSrvr.SendError(ERROR_NO_SUCH_GROUP, lpDbOverlappedPlus->dpid);
+        if( deletionStatus == 1 ) ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_NO_SUCH_GROUP);
 #ifdef __GUILD0712
-        else if( deletionStatus == 3 ) g_dpLoginSrvr.SendError(ERROR_WARTIME, lpDbOverlappedPlus->dpid);
+        else if( deletionStatus == 3 ) ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_WARTIME);
 #endif
-        else if( deletionStatus != 2 ) g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING, lpDbOverlappedPlus->dpid);
+        else ReportMutationFailure(lpDbOverlappedPlus,dwAuthKey,ERROR_FLYFF_DB_JOB_ING);
         g_DbManager.m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
     }
@@ -759,6 +766,7 @@ BOOL CDbManager::DBQryCharacter( char* qryCharacter, size_t queryCapacity, char*
 // 플레이어 리스트를 보냄(한계정에 있는 모든 플레이어)
 void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
+    CQuerySensitiveDiagnostics sensitive(*qry);
 	BEFORESENDSOLE( ar, PACKETTYPE_PLAYER_LIST, lpDbOverlappedPlus->dpid );
 	ar << lpDbOverlappedPlus->dwAuthKey;	
 	if(!DBQryCharacter( lpDbOverlappedPlus->szQuery, sizeof(lpDbOverlappedPlus->szQuery), "S2", 0, g_appInfo.dwSys, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword  )) { g_dpLoginSrvr.SendError(ERROR_FLYFF_DB_JOB_ING,lpDbOverlappedPlus->dpid); m_pDbIOData->Free(lpDbOverlappedPlus); return; }
@@ -777,6 +785,7 @@ void CDbManager::SendPlayerList( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappe
 	lpDbOverlappedPlus->bLoadFailed=FALSE;
 	bool seenSlot[3]={false};
 	int countPlayer = 0;
+    CharacterHandoffV1::Roster roster=CharacterHandoffV1::Empty();
 	u_long uidPlayer[5];
 	BYTE nslot[5];
 	BYTE MessengerSlot[5];
@@ -814,7 +823,7 @@ for( i = 0; i < 3; i++ )
 		nError = qry->GetInt( "fError" );
 		if( nError == 1 || nError == 2 )	// 1 : 암호틀림 2 : 계정없음
 		{
-			WriteLog( "%s, %d\t%s, %s, %d", __FILE__, __LINE__, lpDbOverlappedPlus->AccountInfo.szAccount, lpDbOverlappedPlus->AccountInfo.szPassword, nError );
+			WriteLog("Character list authentication rejected code=%d [%s:%d]",nError,__FILE__,__LINE__);
 //			qry->Clear();
 			g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 			return;
@@ -850,7 +859,8 @@ for( i = 0; i < 3; i++ )
 
 		countPlayer++;
 
-		qry->GetStr( "m_szName", mover.m_szName);
+		if(!qry->GetBoundedStr("m_szName",mover.m_szName,sizeof(mover.m_szName)))
+        {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 
 		char strEnd_Time[13] = {0,};
 		qry->GetStr("BlockTime", strEnd_Time );
@@ -868,6 +878,8 @@ for( i = 0; i < 3; i++ )
 		{
 			mover.m_dwIndex = (DWORD)qry->GetInt("m_dwIndex");
 			mover.m_idPlayer	= (DWORD)qry->GetInt( "m_idPlayer" );
+            if(!CharacterHandoffV1::Add(roster,mover.m_idPlayer,mover.m_szName))
+            {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 			mover.m_idparty = (DWORD)qry->GetInt("m_idparty");
 #ifdef __NEWGUILD
 			mover.m_idGuild		= (DWORD)qry->GetInt( "m_idGuild" );
@@ -988,6 +1000,8 @@ for( i = 0; i < MAX_HUMAN_PARTS; i++ )
 			//SAFE_DELETE();
 		} 
 	} // while	
+    if(!qry->FetchReachedEnd() || roster.count!=(uint32_t)countPlayer)
+    {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 	int nBufsize;
 	BYTE* pBuf = ar.GetBuffer( &nBufsize );
 	*( pBuf + ulOffSet ) = countPlayer;
@@ -1006,6 +1020,7 @@ for( i = 0 ; i < countMessenger ; i++ )
 		cMoverBuf.m_Messenger.Serialize( ar );		
 	}
 
+    ar.Write(&roster,sizeof(roster));
 	SEND( ar, &g_dpLoginSrvr, DPID_ALLPLAYERS );
 	g_DbManager.m_pDbIOData->Free( lpDbOverlappedPlus );
 }
@@ -1023,6 +1038,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 	arRead.ReadString( lpDbOverlappedPlus->AccountInfo.szAccount, sizeof(lpDbOverlappedPlus->AccountInfo.szAccount) );
 	arRead.ReadString( lpDbOverlappedPlus->AccountInfo.szPassword, sizeof(lpDbOverlappedPlus->AccountInfo.szPassword) );
 	arRead >> nSlot >> uidPlayer;
+    ULONGLONG saveNonce=0;arRead.Read(&saveNonce,sizeof(saveNonce));
 	lpDbOverlappedPlus->AccountInfo.nPlayerSlot = nSlot;
 
 
@@ -1037,7 +1053,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 	arRead >> dwBillingClass;
 #endif	// __BILLING0712
 
-	if( arRead.IsOverrun() || arRead.GetRemaining() != 0 || nSlot >= 3 || uidPlayer == 0 )
+	if( arRead.IsOverrun() || arRead.GetRemaining() != 0 || nSlot >= 3 || uidPlayer == 0 || !saveNonce )
 	{
 		m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
@@ -1072,10 +1088,18 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
     if(expJoinRevision<0 || expJoinValue<0 || !expStateQuery.DrainResults())
     { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
     ExpBoxJoin173::Row expJoinBox=ExpBoxJoin173::Empty(uidPlayer,(uint64_t)expJoinRevision);
-    char expBoxSql[320];
+    ULONGLONG expJoinDeadline=0;
+    DWORD expJoinChannel=0;
+    char expBoxSql[1024];
     sprintf_s(expBoxSql,sizeof(expBoxSql),
-        "SELECT event_id,world_id,layer_id,pos_x,pos_y,pos_z,amount,claimed "
-        "FROM dbo.EXP_BOX_EVENT_V1 WHERE owner_player_id=%u",uidPlayer);
+        "SELECT e.event_id,e.world_id,e.layer_id,e.pos_x,e.pos_y,e.pos_z,e.amount,e.claimed,ISNULL(e.origin_channel_key,0) AS origin_channel_key,"
+        "ISNULL(DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),"
+        "DATEADD(MINUTE,30,i.committed_utc)),0) AS deadline_ms,"
+        "DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),SYSUTCDATETIME()) AS now_ms "
+        "FROM dbo.EXP_BOX_EVENT_V1 e LEFT JOIN dbo.EXP_BOX_APPLIED_V1 a "
+        "ON a.owner_player_id=e.owner_player_id AND a.event_id=e.event_id AND a.operation=1 AND a.outcome=1 "
+        "LEFT JOIN dbo.SAVE_IDEMPOTENCY_V2 i ON i.owner_player_id=a.owner_player_id "
+        "AND i.revision=a.revision_after-1 WHERE e.owner_player_id=%u",uidPlayer);
     if(!expStateQuery.Exec(expBoxSql)) { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
     if(expStateQuery.Fetch())
     {
@@ -1086,7 +1110,14 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
         const int boxLayer=expStateQuery.GetInt("layer_id");
         if(event<=0 || amount<=0 || boxWorld<=0 || boxLayer<0 || (claimed!=0 && claimed!=1))
         { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
-        if(!claimed){
+        const LONGLONG deadline=expStateQuery.GetInt64("deadline_ms");
+        const LONGLONG sqlNow=expStateQuery.GetInt64("now_ms");
+        const int origin=expStateQuery.GetInt("origin_channel_key");
+        if(!claimed && deadline>0 && sqlNow>0 && origin>0 &&
+            ExpBoxChannelV1::Valid((DWORD)origin) &&
+            ExpBoxExpiryV1::Active((uint64_t)deadline,(uint64_t)sqlNow)){
+            expJoinDeadline=(ULONGLONG)deadline;
+            expJoinChannel=(DWORD)origin;
             expJoinBox.hasBox=1;expJoinBox.event=(uint64_t)event;
             expJoinBox.world=(DWORD)boxWorld;
             expJoinBox.layer=(DWORD)boxLayer;
@@ -1095,9 +1126,32 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
             expJoinBox.z=expStateQuery.GetFloat("pos_z");
             expJoinBox.amount=(uint64_t)amount;
         }
+        else if(!claimed && deadline<=0)
+            WriteLog("EXP_BOX_EXPIRY_MISSING_TIMESTAMP owner=%u event=%I64d",uidPlayer,event);
+        else if(!claimed && deadline>sqlNow && !ExpBoxChannelV1::Valid((DWORD)origin))
+            WriteLog("EXP_BOX_CHANNEL_MISSING owner=%u event=%I64d",uidPlayer,event);
     }
     if(!expStateQuery.DrainResults() || !ExpBoxJoin173::Valid(expJoinBox,uidPlayer,(uint64_t)expJoinRevision))
     { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+    MonsterCollectionV1::State collectionJoin=MonsterCollectionV1::Empty(uidPlayer);
+    char collectionSql[320];
+    sprintf_s(collectionSql,sizeof(collectionSql),
+        "SELECT small_kills,normal_kills,captain_kills,giant_kills,unlocked "
+        "FROM dbo.MONSTER_COLLECTION_PROGRESS_V1 WHERE owner_player_id=%u AND stage=1",uidPlayer);
+    if(!expStateQuery.Exec(collectionSql))
+    {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
+    if(expStateQuery.Fetch())
+    {
+        collectionJoin.smallCount=(DWORD)expStateQuery.GetInt("small_kills");
+        collectionJoin.normalCount=(DWORD)expStateQuery.GetInt("normal_kills");
+        collectionJoin.captainCount=(DWORD)expStateQuery.GetInt("captain_kills");
+        collectionJoin.giantCount=(DWORD)expStateQuery.GetInt("giant_kills");
+        collectionJoin.unlocked=(DWORD)expStateQuery.GetInt("unlocked");
+    }
+    else if(!expStateQuery.FetchReachedEnd())
+    {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
+    if(!expStateQuery.DrainResults() || !MonsterCollectionV1::Valid(collectionJoin,uidPlayer))
+    {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 
     // CHARACTER_STR 'S1',@im_idPlayer,@iserverindex
 	// CHARACTER_STR 'S1','000001','01'
@@ -1149,6 +1203,14 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 		{ m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 #endif // __ADDNEWGUILD
 
+        const SaveDeliveryV1::Binding saveBinding={uidPlayer,saveNonce,
+            {lpDbOverlappedPlus->dpid,lpDbOverlappedPlus->dpidCache,lpDbOverlappedPlus->dpidUser}};
+        CMclAutoLock deliveryLock(m_csSaveDelivery);
+        if(!m_saveDelivery.CanRegister(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+        {
+            WriteLog("SAVE_DELIVERY_JOIN_HELD owner=%u",uidPlayer);
+            m_pDbIOData->Free(lpDbOverlappedPlus);return;
+        }
 		CMover* pMover;
 		CMclAutoLock	Lock( m_AddRemoveLock );
         if( m_retiredPlayerIds.find(uidPlayer) != m_retiredPlayerIds.end() )
@@ -1204,6 +1266,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 			AccountCache->pMover[nSlot]	= new CMover;
 		}
 		AccountCache->SetState( ACSTATE_LOADED );
+        AccountCache->m_loginAuthKey=dwAuthKey;
 		pMover	= AccountCache->pMover[nSlot];
 
 		if( bCache && AccountCache->bActive[nSlot] )
@@ -1274,6 +1337,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 			
 			BEFORESENDDUAL( ar, PACKETTYPE_JOIN, lpDbOverlappedPlus->dpidCache, lpDbOverlappedPlus->dpidUser );
 			ar << dwAuthKey;
+            ar.Write(&saveNonce,sizeof(saveNonce));ar << uidPlayer;
 
 			PLAY_ACCOUNT playAccount;
 			_tcscpy( playAccount.lpszAccount, lpDbOverlappedPlus->AccountInfo.szAccount );
@@ -1311,7 +1375,9 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 #endif // __ADDNEWGUILD
             if((__int64)pMover->m_nExp1!=expJoinValue)
             { WriteLog("Join: EXP revision mismatch for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
-            ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox));
+            ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox)); ar.Write(&expJoinDeadline,sizeof(expJoinDeadline)); ar.Write(&expJoinChannel,sizeof(expJoinChannel)); ar.Write(&collectionJoin,sizeof(collectionJoin));
+            if(!m_saveDelivery.Register(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+            {WriteError("SAVE_DELIVERY_REGISTER_INVARIANT");m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 			SEND( ar, &g_DPDBSrvr, lpDbOverlappedPlus->dpid );
 
 #ifdef __PERIODIC_0513
@@ -1451,6 +1517,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 			BEFORESENDDUAL( ar, PACKETTYPE_JOIN, lpDbOverlappedPlus->dpidCache, lpDbOverlappedPlus->dpidUser );
 
 			ar << dwAuthKey;
+            ar.Write(&saveNonce,sizeof(saveNonce));ar << uidPlayer;
 
 			PLAY_ACCOUNT playAccount;
 			_tcscpy( playAccount.lpszAccount, lpDbOverlappedPlus->AccountInfo.szAccount );
@@ -1485,7 +1552,9 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 #endif // __ADDNEWGUILD
             if((__int64)pMover->m_nExp1!=expJoinValue)
             { WriteLog("Join: EXP revision mismatch for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
-            ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox));
+            ar.Write(&expJoinRevision,sizeof(expJoinRevision)); ar.Write(&expJoinValue,sizeof(expJoinValue)); ar.Write(&expJoinBox,sizeof(expJoinBox)); ar.Write(&expJoinDeadline,sizeof(expJoinDeadline)); ar.Write(&expJoinChannel,sizeof(expJoinChannel)); ar.Write(&collectionJoin,sizeof(collectionJoin));
+            if(!m_saveDelivery.Register(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
+            {WriteError("SAVE_DELIVERY_REGISTER_INVARIANT");m_pDbIOData->Free(lpDbOverlappedPlus);return;}
 			SEND( ar, &g_DPDBSrvr, lpDbOverlappedPlus->dpid );
 
 #ifdef __PERIODIC_0513
@@ -2378,12 +2447,14 @@ BOOL CDbManager::BuildPlayerSave(CMover* pMover, PLAYER_SAVE_JOB& job, char* szQ
             t.owner != pMover->m_idPlayer || t.expAfter != (uint64_t)pMover->m_nExp1) return FALSE;
         char expBoxSql[512];
         sprintf_s(expBoxSql, sizeof(expBoxSql),
-            "EXEC dbo.EXP_BOX_APPLY_V2 %u,%I64u,%u,%I64u,%I64u,%I64u,%I64u,%u,%u,%.9g,%.9g,%.9g",
+            "EXEC dbo.EXP_BOX_APPLY_V2 %u,%I64u,%u,%I64u,%I64u,%I64u,%I64u,%u,%u,%.9g,%.9g,%.9g,%u,%u,%I64u,%I64u",
             t.owner,t.event,t.kind,t.revision,t.expBefore,t.expAfter,t.amount,
-            t.world,t.layer,t.x,t.y,t.z);
+            t.world,t.layer,t.x,t.y,t.z,t.levelBefore,t.levelAfter,t.boundary,t.loss);
         job.statements.push_back(expBoxSql);
         job.hasExpBoxTag = TRUE;
         job.expBoxTag = t;
+        job.fvs2Kind = t.kind == ExpBox125::DEATH_LOSS ?
+            UnifiedJournal176::EXP_DEATH : UnifiedJournal176::EXP_CLAIM;
     }
     return !job.statements.empty();
 }
@@ -3496,7 +3567,9 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 #endif
 #ifdef __FV5_SAVE_PAIR179
     if(job.hasSaveFence) {
-        if(job.hasExpBoxTag && job.fvs2Kind!=UnifiedJournal176::PK_DROP) return SAVE_RETRY;
+        if(job.hasExpBoxTag && job.fvs2Kind!=UnifiedJournal176::PK_DROP &&
+           job.fvs2Kind!=UnifiedJournal176::EXP_DEATH &&
+           job.fvs2Kind!=UnifiedJournal176::EXP_CLAIM) return SAVE_RETRY;
         char saveIdentitySql[256];
         if(!SavePair179::BeginSql(job,saveIdentitySql,sizeof(saveIdentitySql)) ||
            !query.Exec(saveIdentitySql) || !query.Fetch()) return SAVE_RETRY;
@@ -3509,18 +3582,17 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 #endif
     if(job.fvs2Kind==UnifiedJournal176::PK_DROP || job.fvs2Kind==UnifiedJournal176::PK_CLAIM)
     {
-        // One transaction: exact stage, absolute U1, V2 socket rows, revision advance.
+        // One transaction: exact stage, absolute U1, native auxiliary saves, V2 socket rows, revision advance.
         const bool drop=job.fvs2Kind==UnifiedJournal176::PK_DROP;
         const char* stage=drop ? "EXEC dbo.PK_FVS2_DROP_STAGE_V1 " :
                                  "EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 ";
         const char* u1="CHARACTER_STR 'U1'";
         const char* advance=job.hasExpBoxTag ? "EXEC dbo.EXP_BOX_APPLY_V2 " : "EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 ";
-        const char* socketDelete="DELETE FROM dbo.ITEM_SOCKET_V2_TBL ";
-        const char* socketInsert="INSERT INTO dbo.ITEM_SOCKET_V2_TBL ";
         if(!job.hasSaveFence || (job.hasExpBoxTag && (!drop || !ExpBox125::Valid(job.expBoxTag) || job.expBoxTag.kind!=ExpBox125::DEATH_LOSS || job.expBoxTag.owner!=job.playerId || job.expBoxTag.revision!=job.expectedRevision || job.expBoxTag.expBefore!=job.expBefore || job.expBoxTag.expAfter!=job.expAfter)) || job.statements.size()<4 ||
            job.statements[0].compare(0,strlen(stage),stage)!=0 ||
            job.statements[1].compare(0,strlen(u1),u1)!=0 ||
-           job.statements.back().compare(0,strlen(advance),advance)!=0)
+           job.statements.back().compare(0,strlen(advance),advance)!=0 ||
+           !PkAuxSaveSqlV1::Validate(job.statements,job.playerId,job.serverId))
             return SAVE_STALE;
         if(!query.Exec(job.statements[0].c_str()) || !query.Fetch())return SAVE_RETRY;
         const int stageOutcome=query.GetInt("PkOutcome");
@@ -3529,10 +3601,6 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
         for(size_t i=1;i<job.statements.size();++i)
         {
             const bool last=i+1==job.statements.size();
-            if(i>1 && !last &&
-               job.statements[i].compare(0,strlen(socketDelete),socketDelete)!=0 &&
-               job.statements[i].compare(0,strlen(socketInsert),socketInsert)!=0)
-                return SAVE_STALE;
             if(!query.Exec(job.statements[i].c_str()))return SAVE_RETRY;
             if(i==1 && (!query.Fetch() || query.GetInt("fError")!=1))return SAVE_RETRY;
             if(last && (!query.Fetch() || query.GetInt(job.hasExpBoxTag ? "ExpBoxOutcome" : "SaveFenceOutcome")!=SAVE_APPLIED))return SAVE_RETRY;
@@ -3547,7 +3615,23 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
          job.expBoxTag.expBefore != job.expBefore || job.expBoxTag.expAfter != job.expAfter)))) return SAVE_RETRY;
     for (size_t i = 0; i < job.statements.size(); ++i)
     {
-        if (!query.Exec(job.statements[i].c_str())) return SAVE_RETRY;
+        const char* statement=job.statements[i].c_str();
+        std::string timedClaim;
+        if(job.hasExpBoxTag && job.expBoxTag.kind==ExpBox125::CLAIM &&
+            i+1==job.statements.size())
+        {
+            uint64_t admission=0;
+            const char* prefix="EXEC dbo.EXP_BOX_APPLY_V2 ";
+            if(job.fvs2Kind!=UnifiedJournal176::EXP_CLAIM ||
+                job.statements[i].compare(0,strlen(prefix),prefix)!=0 ||
+                !ExpBoxExpiryV1::AdmissionMs(job.journalPath,admission))
+                return SAVE_STALE;
+            char parameter[80];
+            sprintf_s(parameter,sizeof(parameter),",@admitted_filetime_ms=%I64u",(ULONGLONG)admission);
+            timedClaim=job.statements[i]+parameter;
+            statement=timedClaim.c_str();
+        }
+        if (!query.Exec(statement)) return SAVE_RETRY;
         if (job.hasSaveFence && i == 0)
         {
             if (!query.Fetch()) return SAVE_RETRY;
@@ -3570,6 +3654,16 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
             if (guard != SAVE_APPLIED) return (SAVE_RESULT)guard; // Roll back before U1.
             continue;
         }
+        const char* collectionPrefix="EXEC dbo.MONSTER_COLLECTION_SAVE_V1 ";
+        if(job.statements[i].compare(0,strlen(collectionPrefix),collectionPrefix)==0)
+        {
+            if(!job.hasSaveFence || i+2!=job.statements.size() || !query.Fetch())return SAVE_RETRY;
+            const int collectionOutcome=query.GetInt("CollectionOutcome");
+            if(!query.DrainResults())return SAVE_RETRY;
+            if(collectionOutcome!=SAVE_APPLIED)
+                return collectionOutcome==SAVE_STALE?SAVE_STALE:SAVE_RETRY;
+            continue;
+        }
         const size_t u1Index = job.hasSaveFence ? 1 : 0;
         if (i == u1Index && (!job.hasExpBoxTag || job.expBoxTag.kind == ExpBox125::DEATH_LOSS) &&
             (!query.Fetch() || query.GetInt("fError") != 1)) return SAVE_RETRY;
@@ -3585,35 +3679,45 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
     return transaction.Commit() ? SAVE_APPLIED : SAVE_RETRY;
 }
 
-BOOL CDbManager::PublishSaveWithReservedSlot(PLAYER_SAVE_JOB* job)
+BOOL CDbManager::PublishSaveWithReservedSlot(PLAYER_SAVE_JOB*& job,BOOL sendReceipt)
 {
-    if (!job || !m_hIOCPUpdate) return FALSE;
+    if(!job || !m_hIOCPUpdate || (sendReceipt && !job->hasSaveFence))return FALSE;
     CMclAutoLock publicationLock(m_csJournalPublish);
+    SaveRetry187::Publication publication=SaveRetry187::QUEUE_NEW;
 #ifdef __FV5_SAVE_PAIR179
-    if (job->hasSaveFence) {
-        // SQL unique save-ID commit and FVS2 worker replay are not paired.
-        // Never fall through to FVS1 or issue a durable-accept receipt.
-        if (!SavePair179File::ACTIVATION_READY || !SavePair179File::Persist(*job)) return FALSE;
-        const SaveRetry187::Publication publication=SaveRetry187::Classify(*job,m_hSaveSlots);
-        if(publication==SaveRetry187::SLOT_ERROR) ExitProcess(ERROR_INVALID_HANDLE);
-        if(publication==SaveRetry187::REUSE_DURABLE) return TRUE; // no second IOCP job
+    if(job->hasSaveFence) {
+        if(!SavePair179File::ACTIVATION_READY || !SavePair179File::Persist(*job))return FALSE;
+        publication=SaveRetry187::Classify(*job,m_hSaveSlots);
+        if(publication==SaveRetry187::SLOT_ERROR)ExitProcess(ERROR_INVALID_HANDLE);
     } else
 #endif
-    if (!SaveJournal::Persist(*job)) return FALSE;
-    // Persist and queue insertion share one lock, preserving filename/FIFO order.
-    if (!PostQueuedCompletionStatus(m_hIOCPUpdate, 1, reinterpret_cast<ULONG_PTR>(job), NULL))
-    {
-        WriteLog("Durable save could not enter the FIFO; recovery will replay %s",job->journalPath.c_str());
-        ExitProcess(ERROR_INVALID_HANDLE);
-    }
-    return TRUE;
+    if(!SaveJournal::Persist(*job))return FALSE;
+    // The journal is durable. Emit the existing acceptance before enqueue.
+    // The worker cannot free this job or send its commit ahead of acceptance.
+    return SaveRetry187::FinishPublication(job,publication,
+        [&](const PLAYER_SAVE_JOB& accepted) {
+            if(sendReceipt)
+                g_DPDBSrvr.SendSaveReceiptV3(accepted.routeServer,accepted.routeCache,
+                    accepted.routeUser,accepted.playerId,accepted.expectedRevision,
+                    accepted.expAfter,accepted.sessionId,TRUE,accepted.saveId);
+        },
+        [&](PLAYER_SAVE_JOB* queued) -> BOOL {
+            if(!PostQueuedCompletionStatus(m_hIOCPUpdate,1,
+                reinterpret_cast<ULONG_PTR>(queued),NULL))
+            {
+                WriteLog("Durable save could not enter FIFO; recovery will replay %s",
+                    queued->journalPath.c_str());
+                ExitProcess(ERROR_INVALID_HANDLE);
+            }
+            return TRUE;
+        });
 }
 
-BOOL CDbManager::TryPublishImmutableSave(PLAYER_SAVE_JOB* job)
+BOOL CDbManager::TryPublishImmutableSave(PLAYER_SAVE_JOB*& job,BOOL sendReceipt)
 {
-    if (!job || !m_hSaveReady || WaitForSingleObject(m_hSaveReady,0)!=WAIT_OBJECT_0 ||
-        !m_hSaveSlots || WaitForSingleObject(m_hSaveSlots,0)!=WAIT_OBJECT_0) return FALSE;
-    if (PublishSaveWithReservedSlot(job)) return TRUE;
+    if(!job || !m_hSaveReady || WaitForSingleObject(m_hSaveReady,0)!=WAIT_OBJECT_0 ||
+       !m_hSaveSlots || WaitForSingleObject(m_hSaveSlots,0)!=WAIT_OBJECT_0)return FALSE;
+    if(PublishSaveWithReservedSlot(job,sendReceipt))return TRUE;
     ReleaseSemaphore(m_hSaveSlots,1,NULL);
     return FALSE;
 }
@@ -3659,6 +3763,34 @@ void CDbManager::UpdateThread(void)
         SaveAudit069::Record(job->serverId, job->playerId, failures + 1,
             saveResult == SAVE_APPLIED ? "sql_committed" : saveResult == SAVE_DUPLICATE ? "sql_duplicate" : "sql_stale",
             job->journalPath.c_str());
+        ULONGLONG deathDeadline=0;
+        if(job->hasSaveFence && job->routeServer && job->fvs2Kind==UnifiedJournal176::EXP_DEATH &&
+           job->hasExpBoxTag && job->expBoxTag.amount && saveResult!=SAVE_STALE)
+        {
+            char deadlineSql[768];
+            sprintf_s(deadlineSql,sizeof(deadlineSql),
+                "SELECT ISNULL(MAX(DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),"
+                "DATEADD(MINUTE,30,i.committed_utc))),0) AS deadline_ms "
+                "FROM dbo.EXP_BOX_APPLIED_V1 a JOIN dbo.SAVE_IDEMPOTENCY_V2 i "
+                "ON i.owner_player_id=a.owner_player_id AND i.revision=a.revision_after-1 "
+                "WHERE a.owner_player_id=%u AND a.event_id=%I64u AND a.operation=1 AND a.outcome=1 "
+                "AND a.revision_after=%I64u",job->playerId,job->expBoxTag.event,job->expectedRevision+1);
+            unsigned retries=0;
+            for(;;)
+            {
+                const BOOL fetched=query.Exec(deadlineSql) && query.Fetch();
+                const LONGLONG value=fetched?query.GetInt64("deadline_ms"):0;
+                if(fetched && query.DrainResults())
+                {
+                    if(value>0)deathDeadline=(ULONGLONG)value;
+                    else WriteLog("EXP_BOX_EXPIRY_MISSING_TIMESTAMP owner=%u event=%I64u",job->playerId,job->expBoxTag.event);
+                    break;
+                }
+                query.DrainResults();
+                if(!(retries++%30))WriteLog("EXP_BOX_EXPIRY_TIMESTAMP_RETRY owner=%u event=%I64u",job->playerId,job->expBoxTag.event);
+                Sleep(1000);
+            }
+        }
 #ifdef __FV5_SAVE_PAIR179
         while (!(job->hasSaveFence ? SavePair179File::Acknowledge(*job) : SaveJournal::Acknowledge(*job)))
 #else
@@ -3669,7 +3801,10 @@ void CDbManager::UpdateThread(void)
             Sleep(1000);
         }
         SaveAudit069::Record(job->serverId, job->playerId, failures + 1, "journal_retired", job->journalPath.c_str());
-        if(job->hasSaveFence && job->routeServer && job->fvs2Kind==UnifiedJournal176::EXP_ORDINARY)
+        if(job->hasSaveFence && job->routeServer &&
+           (job->fvs2Kind==UnifiedJournal176::EXP_ORDINARY ||
+            job->fvs2Kind==UnifiedJournal176::EXP_DEATH ||
+            job->fvs2Kind==UnifiedJournal176::EXP_CLAIM))
         {
             LONGLONG currentRevision=-1,currentExp=-1;
             if(saveResult==SAVE_STALE)
@@ -3683,8 +3818,19 @@ void CDbManager::UpdateThread(void)
             }
             else if(saveResult==SAVE_APPLIED || saveResult==SAVE_DUPLICATE)
             { currentRevision=(LONGLONG)(job->expectedRevision+1); currentExp=(LONGLONG)job->expAfter; }
+            {
+                CMclAutoLock deliveryLock(m_csSaveDelivery);
+                SaveDeliveryV1::Identity id={{job->playerId,job->sessionId,
+                    {job->routeServer,job->routeCache,job->routeUser}},job->expectedRevision,job->expAfter,{}};
+                memcpy(id.id.data(),job->saveId,16);
+                const ULONGLONG claimEvent=(saveResult!=SAVE_STALE && job->hasExpBoxTag &&
+                    job->expBoxTag.kind==ExpBox125::CLAIM)?job->expBoxTag.event:0;
+                const SaveDeliveryV1::Result result={(DWORD)saveResult,currentRevision,currentExp,deathDeadline,claimEvent};
+                if(!m_saveDelivery.Complete(id,result))
+                    WriteError("SAVE_DELIVERY_TERMINAL_NOT_REGISTERED owner=%u",job->playerId);
+            }
             g_DPDBSrvr.SendSaveCommitV3(job->routeServer,job->routeCache,job->routeUser,
-                job->playerId,job->expectedRevision,job->expAfter,job->sessionId,(DWORD)saveResult,currentRevision,currentExp,job->saveId);
+                job->playerId,job->expectedRevision,job->expAfter,job->sessionId,(DWORD)saveResult,currentRevision,currentExp,job->saveId,deathDeadline);
             // Claim result is sent only after SQL completion and journal retirement.
             if(job->hasExpBoxTag && job->expBoxTag.kind==ExpBox125::CLAIM &&
                (saveResult==SAVE_APPLIED || saveResult==SAVE_DUPLICATE))
@@ -3819,6 +3965,9 @@ void CDbManager::SPThread(void)
 #endif
             if (mover) built = BuildPlayerSave(mover, *job, query, sizeof(query));
         }
+        const BOOL hasTag=built && job->hasExpBoxTag;
+        const DWORD owner=job->playerId;
+        const ULONGLONG event=hasTag?job->expBoxTag.event:0;
         if (!built || !PublishSaveWithReservedSlot(job))
         {
             WriteLog("Cannot prepare/persist save for %s; dirty entry retained", name.c_str());
@@ -3827,11 +3976,11 @@ void CDbManager::SPThread(void)
             Sleep(1000);
             continue;
         }
-        if (job->hasExpBoxTag)
+        if(hasTag)
         {
             CMclAutoLock cacheLock(m_AddRemoveLock);
-            map<DWORD, ExpBox125::Tag>::iterator tagged = m_pendingExpBoxTags.find(job->playerId);
-            if (tagged != m_pendingExpBoxTags.end() && tagged->second.event == job->expBoxTag.event)
+            map<DWORD,ExpBox125::Tag>::iterator tagged=m_pendingExpBoxTags.find(owner);
+            if(tagged!=m_pendingExpBoxTags.end() && tagged->second.event==event)
                 m_pendingExpBoxTags.erase(tagged);
         }
         FinishSavePublication(name, version);
@@ -6018,8 +6167,9 @@ BOOL CDbManager::CanJoin(LPCTSTR szAccount)
 
 
 // lpszAccount 계정을 로그아웃 상태로 설정한다.
-void CDbManager::SetLogoutState( LPCTSTR lpszAccount )
+BOOL CDbManager::SetLogoutState( LPCTSTR lpszAccount,DWORD authKey )
 {
+    if(lpszAccount && !LegacyLoginIngressV1::ValidKey(authKey))return FALSE;
 #if defined(__NPP_050308) && defined(__S0105_ACCOUNT_CACHE) 
 	CMclAutoLock	Lock( m_AddRemoveLock );
 
@@ -6031,6 +6181,7 @@ void CDbManager::SetLogoutState( LPCTSTR lpszAccount )
 		if( it != m_2Account.end() )
 		{
 			AccountCache = it->second;
+            if(!SessionCleanupV1::CacheAccept(true,AccountCache->m_loginAuthKey,authKey))return FALSE;
 			if( AccountCache->m_state != ACSTATE_LOGOUT )
 			{
 				AccountCache->SetState( ACSTATE_LOGOUT );
@@ -6059,6 +6210,7 @@ void CDbManager::SetLogoutState( LPCTSTR lpszAccount )
 	}
 
 #endif // __S0105_ACCOUNT_CACHE
+    return TRUE;
 }
 
 #ifdef __PERIODIC_0513

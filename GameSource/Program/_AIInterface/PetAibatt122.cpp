@@ -5,6 +5,7 @@
 #include "defineItem.h"
 #include "defineObj.h"
 #include "OriginalLooterPetCatalog129.h"
+#include "MonsterCollectionSummonV1.h"
 
 extern CUserMng g_UserMng;
 
@@ -22,9 +23,14 @@ END_AISTATE_MAP()
 
 CAIPet122::CAIPet122(CObj* pObj) : CAIInterface(pObj,AII_PET),
     m_idOwner(NULL_ID),m_idCage(NULL_ID),m_dwCageSerial(0),m_dwNextLootTick(0),
-    m_dwCageItemId(0),m_dwPetMoverId(0) {}
+    m_dwCageItemId(0),m_dwPetMoverId(0),m_collectionPlayer(0) {}
 void CAIPet122::Bind(OBJID owner,OBJID cage,DWORD serial,DWORD cageItemId,DWORD petMoverId)
-{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; }
+{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; m_collectionPlayer=0; }
+void CAIPet122::BindCollection(OBJID owner,DWORD player,DWORD cageItemId,DWORD petMoverId)
+{
+    Bind(owner,NULL_ID,0,cageItemId,petMoverId);
+    m_collectionPlayer=player;
+}
 void CAIPet122::InitAI() { PostAIMsg(AIMSG_SETSTATE,PET122_IDLE); }
 
 BOOL IsOwnedOriginalLooterPet129(CMover* pet,OBJID owner)
@@ -37,6 +43,37 @@ BOOL IsOwnedOriginalLooterPet129(CMover* pet,OBJID owner)
     return ai->Owner()==owner &&
            GetOriginalPetMover129(ai->CageItemId(),&mappedMover) &&
            mappedMover==ai->PetMoverId() && pet->GetIndex()==mappedMover;
+}
+
+// This function derives an absolute bonus from the actual active server
+// object and committed entitlement. It never mutates base or buff stats.
+unsigned GetActiveCollectionBonus129(CMover* owner)
+{
+    if(!IsValidObj(owner) || !owner->IsPlayer() || !owner->GetWorld() ||
+       owner->IsDie() || owner->IsFly())return 0;
+    CUser* user=(CUser*)owner;
+    if(!user->m_expStateReady || user->m_expStaleDiscard || user->m_expLogoutPending ||
+       user->m_dpidCache==DPID_UNKNOWN)return 0;
+    CMover* pet=prj.GetMover(user->m_idLooterPet);
+    if(!IsOwnedOriginalLooterPet129(pet,owner->GetId()) || pet->IsDie() ||
+       pet->GetWorld()!=owner->GetWorld())return 0;
+    CAIPet122* ai=(CAIPet122*)pet->m_pAIInterface;
+    const D3DXVECTOR3 delta=owner->GetPos()-pet->GetPos();
+    const float distance=D3DXVec3LengthSq(&delta);
+    return MonsterCollectionV1::ActiveBonus(user->m_collectionCommitted,user->m_idPlayer,
+        owner->GetId(),ai->CollectionPlayer(),ai->Owner(),ai->CageItemId(),ai->PetMoverId(),
+        user->m_idLooterPet,pet->GetId(),true,true,distance<=900.0f,true);
+}
+
+static void RetireOwnedPet129(CMover* pet,CMover* owner)
+{
+    if(IsValidObj(owner) && owner->IsPlayer() && IsValidObj(pet))
+    {
+        CUser* user=(CUser*)owner;
+        CMclAutoLock lock(user->m_AccessLock);
+        if(user->m_idLooterPet==pet->GetId())user->m_idLooterPet=NULL_ID;
+    }
+    if(IsValidObj(pet))pet->Delete();
 }
 
 #ifdef __POSTAIMSG1008
@@ -55,19 +92,27 @@ BOOL CAIPet122::StateIdle()
     if(!IsValidObj(pet) || pet->GetIndex()!=m_dwPetMoverId ||
        !IsValidObj(owner) || !owner->IsPlayer() ||
        owner->IsDie() || owner->IsFly() || owner->GetWorld()!=pet->GetWorld())
-    { if(IsValidObj(owner) && owner->IsPlayer() && IsValidObj(pet)) { CUser* u=(CUser*)owner; if(u->m_idLooterPet==pet->GetId()) u->m_idLooterPet=NULL_ID; } if(IsValidObj(pet)) pet->Delete(); return TRUE; }
+    { RetireOwnedPet129(pet,owner);return TRUE; }
     CUser* user=(CUser*)owner;
-    CItemElem* cage=user->m_Inventory.GetAtId(m_idCage);
-    if(!cage || cage->m_dwItemId!=m_dwCageItemId || cage->m_nItemNum<1 || cage->m_dwSerialNumber!=m_dwCageSerial ||
-       user->m_idLooterPet!=pet->GetId())
-    { if(user->m_idLooterPet==pet->GetId()) user->m_idLooterPet=NULL_ID; pet->Delete(); return TRUE; }
+    if(IsCollection())
+    {
+        if(!GetActiveCollectionBonus129(owner) || user->m_idLooterPet!=pet->GetId())
+        { RetireOwnedPet129(pet,owner);return TRUE; }
+    }
+    else
+    {
+        CItemElem* cage=user->m_Inventory.GetAtId(m_idCage);
+        if(!cage || cage->m_dwItemId!=m_dwCageItemId || cage->m_nItemNum<1 ||
+           cage->m_dwSerialNumber!=m_dwCageSerial || user->m_idLooterPet!=pet->GetId())
+        { RetireOwnedPet129(pet,owner);return TRUE; }
+    }
     // Follow at the owner's current movement speed, including speed buffs.
     if (pet->m_pActMover && owner->m_pActMover)
         pet->m_pActMover->m_fSpeed = owner->m_pActMover->m_fSpeed;
     D3DXVECTOR3 delta=owner->GetPos()-pet->GetPos();
     float dist2=D3DXVec3LengthSq(&delta);
     if(dist2>30.0f*30.0f)
-    { user->m_idLooterPet=NULL_ID; pet->Delete(); return TRUE; }
+    { RetireOwnedPet129(pet,owner);return TRUE; }
     if(dist2>1.5f*1.5f)
     { pet->SetDestPos(owner->GetPos()); g_UserMng.AddSetDestPos(pet,owner->GetPos(),1); return TRUE; }
     DWORD now=GetTickCount();
@@ -118,7 +163,7 @@ BOOL ToggleOriginalLooterPet129(CMover* owner,CItemElem* cage)
         if(IsOwnedOriginalLooterPet129(old,owner->GetId()))
         {
             CAIPet122* oldAI=(CAIPet122*)old->m_pAIInterface;
-            BOOL sameCage=oldAI->CageItemId()==cage->m_dwItemId;
+            BOOL sameCage=!oldAI->IsCollection() && oldAI->CageItemId()==cage->m_dwItemId;
             old->Delete();
             if(sameCage) return TRUE;
         }
@@ -151,3 +196,53 @@ BOOL ToggleOriginalLooterPet129(CMover* owner,CItemElem* cage)
 
 
 
+
+// Entitlement activation is idempotent. It uses the existing one-pet slot
+// and preserves a previous cage pet if the new model cannot be admitted.
+BOOL SetCollectionPetActive129(CMover* owner,BOOL active)
+{
+    if(!IsValidObj(owner)||!owner->IsPlayer())return FALSE;
+    CUser* user=(CUser*)owner;
+    CMclAutoLock lock(user->m_AccessLock);
+    CMover* old=prj.GetMover(user->m_idLooterPet);
+    const BOOL owned=IsOwnedOriginalLooterPet129(old,owner->GetId());
+    if(!active)
+    {
+        if(owned && ((CAIPet122*)old->m_pAIInterface)->IsCollection())
+        {user->m_idLooterPet=NULL_ID;old->Delete();}
+        return TRUE;
+    }
+    if(!owner->GetWorld() || owner->IsDie() || owner->IsFly() ||
+       !user->m_expStateReady || user->m_expStaleDiscard || user->m_expLogoutPending ||
+       user->m_dpidCache==DPID_UNKNOWN)return FALSE;
+    const MonsterCollectionV1::Family* family=
+        MonsterCollectionV1::CommittedPet(user->m_collectionCommitted,user->m_idPlayer);
+    if(!family)return FALSE;
+    if(GetActiveCollectionBonus129(owner))return TRUE;
+    const DWORD now=GetTickCount();
+    if(!MonsterCollectionV1::SummonReady(user->m_collectionSummonTick,now))return FALSE;
+    user->m_collectionSummonTick=now?now:1;
+    const OBJID prior=user->m_idLooterPet;
+    CWorld* world=owner->GetWorld();
+    CObj* obj=CreateObj(D3DDEVICE,OT_MOVER,family->mover);
+    if(!obj || !obj->m_pModel || !obj->m_pAIInterface ||
+       obj->m_pAIInterface->GetStateMap()!=&CAIPet122::stateMap)
+    {SAFE_DELETE(obj);return FALSE;}
+    CAIPet122* ai=(CAIPet122*)obj->m_pAIInterface;
+    ai->BindCollection(owner->GetId(),user->m_idPlayer,family->cage,family->mover);
+    obj->SetPos(owner->GetPos());
+    if(!obj->InitMotion(MTI_STAND)){SAFE_DELETE(obj);return FALSE;}
+    obj->UpdateLocalMatrix();
+    ((CCtrl*)obj)->AddItToGlobalId();
+    const OBJID candidate=((CMover*)obj)->GetId();
+    if(!MonsterCollectionV1::ObjectIdValid(candidate))
+    {SAFE_DELETE(obj);return FALSE;}
+    user->m_idLooterPet=candidate;
+    world->AddObj(obj,FALSE);
+    if(obj->GetWorld()!=world)
+    {user->m_idLooterPet=prior;SAFE_DELETE(obj);return FALSE;}
+    if(owned)old->Delete();
+    WriteLog("MONSTER_COLLECTION_SUMMON owner=%u stage=%u pet=%u",user->m_idPlayer,
+        (unsigned)family->stage,candidate);
+    return TRUE;
+}

@@ -30,6 +30,7 @@ private:
 	BOOL m_bTransactionFailed;
 	BOOL m_bUsesDefaultColumnBuffers;
 	BOOL m_bFetchReachedEnd;
+	BOOL m_bSensitiveDiagnostics;
 	SQLHDBC hDbc;							// 연결 핸들
 	char*	Col[MAXCOL];					// 바인딩될 컬럼 정보
 
@@ -48,6 +49,8 @@ public:
 	void PrintDiag( LPCTSTR szSQL, SQLSMALLINT type = SQL_HANDLE_DBC );						// 진단 정보 출력
 	BOOL Connect(int Type, char *ConStr, char *UID=NULL, char *PWD=NULL);	// 데이터 소스에 연결한다.
 	BOOL EnsureConnected();
+	BOOL GetSensitiveDiagnostics() const { return m_bSensitiveDiagnostics; }
+	void SetSensitiveDiagnostics(BOOL value) { m_bSensitiveDiagnostics=value; }
 	BOOL BeginTransaction();
 	BOOL CommitTransaction();
 	void RollbackTransaction();
@@ -107,6 +110,20 @@ public:
 
 	void WriteLogFile(char *strLog,...);
 	static BOOL EnableConnectionPooling();
+};
+
+// Credential-bearing SQL must never emit raw parameter or driver text.
+class CQuerySensitiveDiagnostics
+{
+    CQuery& m_query;
+    BOOL m_previous;
+    CQuerySensitiveDiagnostics(const CQuerySensitiveDiagnostics&);
+    CQuerySensitiveDiagnostics& operator=(const CQuerySensitiveDiagnostics&);
+public:
+    explicit CQuerySensitiveDiagnostics(CQuery& query)
+        : m_query(query), m_previous(query.GetSensitiveDiagnostics())
+    { m_query.SetSensitiveDiagnostics(TRUE); }
+    ~CQuerySensitiveDiagnostics() { m_query.SetSensitiveDiagnostics(m_previous); }
 };
 
 // A failed save cannot accidentally commit a partially applied batch.

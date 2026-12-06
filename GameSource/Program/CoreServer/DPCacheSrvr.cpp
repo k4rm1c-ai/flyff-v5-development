@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "CharacterHandoffV1.h"
 #include "dpcoresrvr.h"
 #include "dpdatabaseclient.h"
 #include "dploginsrvr.h"
@@ -105,6 +106,7 @@ void CDPCacheSrvr::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DP
 
 void CDPCacheSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID idFrom )
 {
+    if(!lpMsg||dwMsgSize<sizeof(DPID)+sizeof(DWORD))return;
 	CAr ar( (LPBYTE)lpMsg + sizeof(DPID), dwMsgSize - sizeof(DPID) );
 	GETTYPE( ar );
 	void ( theClass::*pfn )( theParameters )	=	GetHandler( dw );
@@ -137,13 +139,13 @@ void CDPCacheSrvr::SendProcServerList( DPID dpid )
 
 void CDPCacheSrvr::OnAddConnection( DPID dpid )
 {
+    if(!g_PlayerMng.AddCache(dpid)){DestroyPlayer(dpid);return;}
 	SendProcServerList( dpid );
 
 	CServerDesc* pServer	= new CServerDesc;
 	GetPlayerAddr( dpid, pServer->m_szAddr );
 	m_apServer.SetAt( dpid, pServer );
 	g_MyTrace.Add( CMyTrace::Key( pServer->m_szAddr ), FALSE, "%s", pServer->m_szAddr );
-	g_PlayerMng.AddCache( dpid );
 
 //	CHAR lpAddr[16];
 //	GetPlayerAddr( dpid, lpAddr );
@@ -152,6 +154,7 @@ void CDPCacheSrvr::OnAddConnection( DPID dpid )
 void CDPCacheSrvr::OnRemoveConnection( DPID dpid )
 {
 	CServerDesc* pServer	= m_apServer.GetAt( dpid );
+    if(!pServer)return;
 	m_apServer.RemoveKey( dpid );
 	g_MyTrace.Add( CMyTrace::Key( pServer->m_szAddr ), TRUE, "%s", pServer->m_szAddr );
 	SAFE_DELETE( pServer );
@@ -160,89 +163,88 @@ void CDPCacheSrvr::OnRemoveConnection( DPID dpid )
 
 void CDPCacheSrvr::OnAddPlayer( CAr & ar, DPID dpidCache, DPID dpidUser, u_long uBufSize )
 {
-	static	char	lpszPlayer[MAX_PLAYER];
-	DWORD dwAuthKey;
-	u_long idPlayer;
-
-	ar >> dwAuthKey;
-	ar >> idPlayer;
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
-	if( pPlayer )
-	{
-		pPlayer->dpidCache	= dpidCache;
-		pPlayer->dpidUser	= dpidUser;
-		ar >> pPlayer->m_uPartyId;
+    DWORD key=0;u_long id=0,party=0,multi=0;
+    char name[MAX_PLAYER]={0},address[16]={0},account[MAX_ACCOUNT]={0};
+    CMessenger messenger;
+    ar >> key >> id >> party;
 #ifdef __NEWGUILD
-		g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
-		ar >> pPlayer->m_idGuild;
-		if( NULL == g_GuildMng.GetGuild( pPlayer->m_idGuild ) )
-			pPlayer->m_idGuild	= 0;
+    u_long guild=0;ar >> guild;
 #ifdef __GUILDWAR
-		ar >> pPlayer->m_idWar;
-		if( NULL == g_GuildWarMng.GetWar( pPlayer->m_idWar ) )
-			pPlayer->m_idWar	= 0;
-#endif	// __GUILDWAR
-		g_GuildMng.m_AddRemoveLock.Leave( theLineFile );
-#endif	// __NEWGUILD
-		ar >> pPlayer->m_uIdofMulti;
-		pPlayer->m_Messenger.Serialize( ar );
-		// A joined session starts online regardless of the last saved presence.
-		pPlayer->m_Messenger.m_dwMyState = FRS_ONLINE;
-		ar.ReadString( lpszPlayer, sizeof( lpszPlayer ) );	// x
-		ar.ReadString( pPlayer->lpAddr, sizeof( pPlayer->lpAddr ) );
-		BOOL f	= g_PlayerMng.RegisterPlayerInfo( pPlayer );
-		if( !f )
-		{
-//			WriteLog( "OnAddPlayer(): RegisterPlayerInfo() return 0, %s", lpszPlayer );
-//			g_PlayerMng.RemovePlayer( pPlayer );
-			CPlayer* pPlayertmp	=  g_PlayerMng.GetPlayer( dpidCache, dpidUser );
-			if( pPlayertmp )
-			{
-//				if( *pPlayertmp->lpszAccount != '\0' )
-//					g_dpLoginSrvr.SendQueryRemovePlayer( pPlayertmp->lpszAccount );
-//				else
-//					WriteLog( "OnAddPlayer(): pPlayertmp->lpszAccount == '\0'" );
-//				g_PlayerMng.RemovePlayer( pPlayertmp );		//
-				// 1	// 2	// 3
-				g_PlayerMng.UnregisterPlayerInfo( pPlayertmp, FALSE );
-				f	= g_PlayerMng.RegisterPlayerInfo( pPlayer );
-				if( !f )
-					WriteLog( "OnAddPlayer(): RegisterPlayerInfo() return 0, %s", lpszPlayer );
-			}
-			else
-				WriteLog( "OnAddPlayer(): Illegal player not found" );
-		}
-        // This generation is issued by Core and changes on every Cache join.
-        static __int64 nextCommandSession=0;
-        __int64 commandSession=0;
-        if (f && nextCommandSession<0x7fffffffffffffffI64)
-            commandSession=++nextCommandSession;
-        pPlayer->m_commandRoute.BeginSession(dwAuthKey, commandSession);
-		BEFORESENDSOLE( ar1, PACKETTYPE_JOIN, dpidUser );	// result
-		ar1 << dwAuthKey;
-		ar1 << (BYTE)f;
-        ar1 << commandSession;
-		SEND( ar1, this, dpidCache );
-	}
-	else
-	{
-		WriteLog( "OnAddPlayer(): pPlayer is NULL, %d", idPlayer );
-	}
+    u_long war=0;ar >> war;
+#endif
+#endif
+    ar >> multi;messenger.Serialize(ar);
+    if(!LegacyLoginIngressV1::ReadField(ar,name,16)||
+       !LegacyLoginIngressV1::ReadField(ar,address,15)||
+       !LegacyLoginIngressV1::ReadField(ar,account,LegacyLoginIngressV1::SqlAccountBytes)||
+       ar.IsOverrun()||ar.GetRemaining()!=0||!id||
+       !LegacyLoginIngressV1::ValidKey(key))return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(id);
+    BOOL accepted=FALSE;__int64 generation=0;
+    static __int64 nextCommandSession=0;
+    if(player && SessionCleanupV1::Recipient(player->m_loginAuthKey,key,player->lpszAccount,account) &&
+       !strcmp(player->lpszPlayer,name) && g_PlayerMng.GetCache(dpidCache)!=INVALID_CACHE_SERVER)
+    {
+        if(player->dpidCache==dpidCache && player->dpidUser==dpidUser &&
+           g_PlayerMng.GetPlayer(dpidCache,dpidUser)==player &&
+           CharacterHandoffV1::Route(player->m_loginAuthKey,key,player->m_commandRoute.session,player->m_commandRoute.session))
+        {
+            accepted=TRUE;generation=player->m_commandRoute.session;
+        }
+        else if(player->dpidCache==DPID_UNKNOWN && player->dpidUser==DPID_UNKNOWN &&
+                !g_PlayerMng.GetPlayer(dpidCache,dpidUser) &&
+                nextCommandSession<0x7fffffffffffffffI64)
+        {
+            player->dpidCache=dpidCache;player->dpidUser=dpidUser;
+            player->m_uPartyId=party;
+#ifdef __NEWGUILD
+            {
+                CMclAutoLock guildLock(g_GuildMng.m_AddRemoveLock);
+                player->m_idGuild=g_GuildMng.GetGuild(guild)?guild:0;
+#ifdef __GUILDWAR
+                player->m_idWar=g_GuildWarMng.GetWar(war)?war:0;
+#endif
+            }
+#endif
+            player->m_uIdofMulti=multi;
+            player->m_Messenger.m_aFriend.swap(messenger.m_aFriend);
+            player->m_Messenger.m_adifferntFriend.swap(messenger.m_adifferntFriend);
+            player->m_Messenger.m_dwMyState=FRS_ONLINE;
+            strcpy_s(player->lpAddr,sizeof(player->lpAddr),address);
+            accepted=g_PlayerMng.RegisterPlayerInfo(player);
+            if(accepted)
+            {
+                generation=++nextCommandSession;
+                player->m_commandRoute.BeginSession(key,generation);
+            }
+            else player->dpidCache=player->dpidUser=DPID_UNKNOWN;
+        }
+    }
+    if(!accepted)WriteLog("CORE_CACHE_JOIN_REJECTED");
+    BEFORESENDSOLE(ar1,PACKETTYPE_JOIN,dpidUser);
+    ar1 << key << (BYTE)accepted << generation;
+    SEND(ar1,this,dpidCache);
 }
 
 void CDPCacheSrvr::OnQueryRemovePlayer( CAr & ar, DPID dpidCache, DPID dpidUser, u_long uBufSize )
 {
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( dpidCache, dpidUser );
-	if( pPlayer )
-	{
-		if( *pPlayer->lpszAccount != '\0' )
-			g_dpLoginSrvr.SendQueryRemovePlayer( pPlayer->lpszAccount );
-		else
-			WriteLog( "OnQueryRemovePlayer(): lpszAccount == '\0'" );
-		g_PlayerMng.RemovePlayer( pPlayer );
-	}
+    DWORD key=0;__int64 generation=0;ar >> key >> generation;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(dpidCache,dpidUser);
+    if(!player || !CharacterHandoffV1::CacheRelease(player->m_loginAuthKey,key,player->m_commandRoute.session,generation))
+    {WriteLog("CORE_STALE_CACHE_REMOVE_IGNORED");return;}
+    g_dpLoginSrvr.SendQueryRemovePlayer(player->lpszAccount,key,player->uKey);
+    g_PlayerMng.RemovePlayer(player);
+}
+
+void CDPCacheSrvr::SendSessionLeave(DPID cache,DPID user,DWORD key,__int64 generation)
+{
+    if(!LegacyLoginIngressV1::ValidKey(key)||generation<=0)return;
+    BEFORESENDSOLE(ar,PACKETTYPE_LEAVE,user);
+    ar << key << generation;
+    SEND(ar,this,cache);
 }
 
 void CDPCacheSrvr::SendMessengerTyping( const CHAR* sender, u_long senderId, BYTE active, CPlayer* target )
@@ -726,6 +728,7 @@ void CDPCacheSrvr::OnAddPartyMember( CAr & ar, DPID dpidCache, DPID dpidUser, u_
 	DWORD dwLSex, dwMSex;
 	ar >> idLeader >> nLeaderLevel >> nLeaderJob >> dwLSex;
 	ar >> idMember >> nMemberLevel >> nMemberJob >> dwMSex;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !idLeader || !idMember || idLeader==idMember)return;
 	CPlayer* pLeader;
 	CPlayer* pMember;
 
@@ -734,7 +737,7 @@ void CDPCacheSrvr::OnAddPartyMember( CAr & ar, DPID dpidCache, DPID dpidUser, u_
 	pLeader = g_PlayerMng.GetPlayer( idLeader );
 	pMember = g_PlayerMng.GetPlayer( idMember );
 
-	if( !pLeader || !pMember )
+	if( !pLeader || !pMember || g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMember )
 	{
 //		player not found
 		return;
@@ -758,27 +761,7 @@ void CDPCacheSrvr::OnAddPartyMember( CAr & ar, DPID dpidCache, DPID dpidUser, u_
 			SendErrorParty( ERROR_NOLEADER, pLeader );
 			return;
 		}
-		if( pParty->m_nKindTroup != 0 )
-		{
-//			If party is not a one act troup, cannot add member
-			return;
-		}
-		int nMax = MAX_PTMEMBER_SIZE;
-		if( pParty->m_nKindTroup == 0 ) // ´Ü¸·±Ø´Ü
-		{
-#ifdef __JAP_REGULATE_S0906
-			nMax	= 6;
-#else // __JAP_REGULATE_S0906
-			if( pParty->GetLevel() < 6 )
-				nMax	= 3;
-			else 
-				nMax	= 4;
-#endif // __JAP_REGULATE_S0906
-		}
-		else // ¼øÈ¸±Ø´Ü
-		{
-			nMax	= MAX_PTMEMBER_SIZE;		
-		}
+		int nMax = MAX_PTMEMBER_SIZE_SPECIAL;
 		if( pParty->m_nSizeofMember >= nMax )
 		{
 			SendErrorParty( ERROR_FULLPARTY, pLeader );

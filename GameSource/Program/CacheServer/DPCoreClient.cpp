@@ -1,4 +1,6 @@
 #include "StdAfx.h"
+#include "WorldAttachmentV1.h"
+#include "CharacterHandoffV1.h"
 #include <vector>
 #include "DPCacheSrvr.h"
 #include "DPClient.h"
@@ -119,13 +121,15 @@ void CDPCoreClient::SendAddPlayer( DPID dpid, const CPlayer* pPlayer, CMessenger
 	messenger.Serialize( ar );
 	ar.WriteString( pPlayer->m_lpszPlayer );
 	ar.WriteString( pPlayer->m_lpAddr );
+    ar.WriteString(pPlayer->m_lpszAccount);
 
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
-void CDPCoreClient::SendRemovePlayer( DPID dpidUser )
+void CDPCoreClient::SendRemovePlayer( DPID dpidUser,DWORD key,__int64 generation )
 {
-	BEFORESENDSOLE( ar, PACKETTYPE_LEAVE, dpidUser );
+	BEFORESENDSOLE( ar, PACKETTYPE_DESTROY_PLAYER, dpidUser );
+    ar << key << generation;
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
@@ -169,7 +173,8 @@ void CDPCoreClient::OnJoin( CAr & ar, DPID dpid )
 		ar >> f;
         __int64 commandSession=0;
         ar >> commandSession;
-        if (ar.IsOverrun() || (f && commandSession<=0)) return;
+        if(ar.IsOverrun() || ar.GetRemaining()!=0 || f>1 || (f && commandSession<=0) || (!f && commandSession!=0))return;
+        if(pPlayer->m_commandSession>0)return; // already joined; duplicate reply
 		if( pPlayer->m_dwAuthKey == dwAuthKey )
 		{
 			if( f )
@@ -233,13 +238,14 @@ void CDPCoreClient::OnJoin( CAr & ar, DPID dpid )
 
 void CDPCoreClient::OnLeave( CAr & ar, DPID dpid )
 {
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-
-	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( dpid );
-	if( pPlayer )
-		g_DPCacheSrvr.DestroyPlayer( dpid );
-//	else
-//		WriteLog( "OnLeave(): pPlayer is NULL" );
+    DWORD key=0;__int64 generation=0;ar >> key >> generation;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||generation<=0)return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(dpid);
+    if(player && SessionCleanupV1::Matches(player->m_dwAuthKey,key) &&
+       (!player->m_commandSession || CharacterHandoffV1::Route(player->m_dwAuthKey,key,player->m_commandSession,generation)))
+        g_DPCacheSrvr.DestroyPlayer(dpid);
+    else WriteLog("CACHE_STALE_CORE_LEAVE_IGNORED");
 }
 
 void CDPCoreClient::OnDestroyAllPlayers( CAr & ar, DPID dpid )
@@ -304,8 +310,10 @@ void CDPCoreClient::SendCommandWorldRoute(CPlayer* player, BOOL ready)
 #endif
     if (!ready) key=0; // zero is the explicit handoff/unbound message.
     BEFORESENDSOLE(out, PACKETTYPE_COMMAND_WORLD_ROUTE, player->m_dpid);
+    ++player->m_commandRevision;
+    if(!ready)player->m_worldAttachment=player->m_commandRevision;
     out << player->m_idPlayer << player->m_dwAuthKey << player->m_commandSession
-        << ++player->m_commandRevision << key;
+        << player->m_commandRevision << key;
     SEND(out, this, DPID_SERVERPLAYER);
 }
 

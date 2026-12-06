@@ -62,6 +62,9 @@ protected:
     bool              m_bMinimized;
     bool              m_bMaximized;
     bool              m_bIgnoreSizeChange;
+    bool              m_bInteractiveSizing;
+    RECT              m_rcInteractiveSize;
+    DWORD             m_dwInteractiveSizeTick;
     bool              m_bDeviceObjectsInited;
     bool              m_bDeviceObjectsRestored;
 
@@ -82,7 +85,7 @@ protected:
     bool    FindBestFullscreenMode( bool bRequireHAL, bool bRequireREF );
     HRESULT ChooseInitialD3DSettings();
     HRESULT Initialize3DEnvironment();
-    HRESULT HandlePossibleSizeChange();
+    HRESULT HandlePossibleSizeChange( bool bInteractive = false );
     HRESULT Reset3DEnvironment();
     HRESULT ToggleFullscreen();
     HRESULT ForceWindowed();

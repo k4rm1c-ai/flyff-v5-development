@@ -182,11 +182,11 @@ for( i = 0; i < PartyName.GetLength(); i++ )
 	else if( nID == WIDC_CANCEL )
 	{
 		Destroy();
-//		g_WndMng.OpenMessageBox( _T( "순회극단 명칭을 정해야 합니다." ) );
+//		g_WndMng.OpenMessageBox( _T( "Please enter a troupe name." ) );
 	}
 /*	else if( nID == WTBID_CLOSE )
 	{
-		g_WndMng.OpenMessageBox( _T( "순회극단 명칭을 정해야 합니다." ) );
+		g_WndMng.OpenMessageBox( _T( "Please enter a troupe name." ) );
 //		SAFE_DELETE( g_WndMng.m_pWndPartyChangeName );
 //		g_WndMng.m_pWndPartyChangeName = new CWndPartyChangeName;
 //		g_WndMng.m_pWndPartyChangeName->Initialize( );	

@@ -30,6 +30,12 @@ class CSkyBox
 {
 	CTimer m_timerWeather;
 	int m_nWeather;
+    DWORD m_weatherTick,m_weatherSplashTick;
+    unsigned m_weatherCounts[3];
+    unsigned m_weatherRandom;
+    void DrawNaturalWeather(LPDIRECT3DDEVICE9 device);
+    void ResetNaturalParticle(unsigned index,int type,const D3DXVECTOR3& center);
+    float WeatherRand();
 	void	DrawRain(LPDIRECT3DDEVICE9 pd3dDevice);
 	void	DrawSnow(LPDIRECT3DDEVICE9 pd3dDevice);
 	

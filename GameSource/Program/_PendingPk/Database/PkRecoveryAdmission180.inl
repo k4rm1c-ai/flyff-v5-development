@@ -19,7 +19,7 @@ void CDPDatabaseSrvr::OnPkGroundRecover180(CAr& ar,DPID dpid,DPID dpidCache,
             for(int i=0;i<6;++i)
                 sql<<"ISNULL(SUBSTRING(CONVERT(varchar(max),item_payload,2),"
                    <<(i*6000+1)<<",6000),'') AS payload"<<i<<",";
-            sql<<"socket_count,card0,card1,card2,card3,card4,card5,card6,card7,"
+            sql<<"socket_count,card0,card1,card2,card3,card4,card5,card6,card7,card8,card9,"
                <<"world_id,world_layer,pos_x,pos_y,pos_z,0 AS rights_kind,"
                <<"DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'19700101',112),"
                <<"DATEADD(MINUTE,-5,expires_utc)) AS created_ms,"

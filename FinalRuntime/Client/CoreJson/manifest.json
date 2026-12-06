@@ -1,25 +1,25 @@
 {
   "runtime_schema_version": 1,
   "scope": "Isolated typed runtime prototype; full source text remains in lossless authoring JSON. No engine deployment.",
-  "macro_snapshot_sha256": "ef63160374ff44c3787f2fcad10d60d341224a38c00dd550aafe7c83217d8918",
+  "macro_snapshot_sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
   "schema_sha256": "f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a",
   "tables": {
     "propItem.txt": {
       "file": "propItem.txt.runtime.json",
-      "records": 3940,
+      "records": 3969,
       "numeric_fields": 159,
-      "bytes": 15170612,
-      "sha256": "948c716c845653091085e770b8f32ce963e5fe446ef2e78eeaa0a7ed44c9ea6a",
+      "bytes": 15297496,
+      "sha256": "6d1e984499c9221824df34629c0cbbd76dfa9fae4467818cf08a421f4aa2e34e",
       "schema_summary": {
-        "records": 3940,
-        "mapped_cells": 681620,
+        "records": 3969,
+        "mapped_cells": 686637,
         "extra_whitespace_cells": 24,
         "kinds": {
-          "symbol": 40254,
-          "legacy_string_group": 55160,
-          "integer": 92454,
-          "sentinel": 492995,
-          "decimal_text": 757
+          "symbol": 40476,
+          "legacy_string_group": 55566,
+          "integer": 92993,
+          "sentinel": 496839,
+          "decimal_text": 763
         }
       }
     },
@@ -61,20 +61,20 @@
     },
     "propMover.txt": {
       "file": "propMover.txt.runtime.json",
-      "records": 467,
+      "records": 481,
       "numeric_fields": 81,
-      "bytes": 822314,
-      "sha256": "a1aa16e8267d064bb96d246d4b4cb0cfe49008fce482ba2e73d97cfd6b217e50",
+      "bytes": 847181,
+      "sha256": "2ed9405efa96b819f270943f48894300dd40bfd9a381c9495f41674c6074c896",
       "schema_summary": {
-        "records": 467,
-        "mapped_cells": 43431,
+        "records": 481,
+        "mapped_cells": 44733,
         "extra_whitespace_cells": 0,
         "kinds": {
-          "symbol": 4844,
-          "legacy_string_group": 5604,
-          "integer": 13713,
-          "sentinel": 18054,
-          "decimal_text": 1216
+          "symbol": 4960,
+          "legacy_string_group": 5772,
+          "integer": 14130,
+          "sentinel": 18610,
+          "decimal_text": 1261
         }
       }
     }

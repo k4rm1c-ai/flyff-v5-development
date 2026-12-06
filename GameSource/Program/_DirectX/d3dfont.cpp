@@ -14,6 +14,8 @@
 #include "D3DUtil.h"
 #include "DXUtil.h"
 #include "..\_UnhandledException\ExceptionHandler.h"
+#include <vector>
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"   // DirectX 12 UI preview (-renderer=d3d12)
 
 //-----------------------------------------------------------------------------
 // Name: CD3DFontAPI()
@@ -495,6 +497,35 @@ inline FONT2DVERTEX InitFont2DVertex( const D3DXVECTOR4& p, D3DCOLOR color,
     return v;
 }
 
+// DirectX 12 UI preview: glyph quads are collected per font page with the
+// same layout and vertex order as the Direct3D 9 loops, then drawn in page order.
+struct Render2DFontPage { LPDIRECT3DTEXTURE9 pTexture; std::vector<FONT2DVERTEX> v; };
+
+static void Render2DFontQuad( std::vector<Render2DFontPage>& pages, LPDIRECT3DTEXTURE9 pTex, FLOAT sx, FLOAT sy,
+                              FLOAT w, FLOAT h, DWORD c, FLOAT tx1, FLOAT ty1, FLOAT tx2, FLOAT ty2 )
+{
+	size_t i = 0;
+	while( i < pages.size() && pages[i].pTexture != pTex ) ++i;
+	if( i == pages.size() ) { Render2DFontPage page; page.pTexture = pTex; pages.push_back( page ); }
+	std::vector<FONT2DVERTEX>& v = pages[i].v;
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx1, ty2 ) );
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx1, ty1 ) );
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx2, ty2 ) );
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx2, ty1 ) );
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+w-0.5f,sy+h-0.5f,0.9f,1.0f), c, tx2, ty2 ) );
+	v.push_back( InitFont2DVertex( D3DXVECTOR4(sx+0-0.5f,sy+0-0.5f,0.9f,1.0f), c, tx1, ty1 ) );
+}
+
+static void Render2DFontFlush( std::vector<Render2DFontPage>& pages, CPtrArray& apTexture, bool bFiltered )
+{
+	const FlyffRender::Material2D m = Render2DBridge::FontText( bFiltered );
+	for( int t = 0; t < apTexture.GetSize(); t++ )
+		for( size_t i = 0; i < pages.size(); ++i )
+			if( pages[i].pTexture == (LPDIRECT3DTEXTURE9)apTexture.GetAt( t ) && !pages[i].v.empty() )
+				Render2DBridge::Draw( pages[i].pTexture, m, D3DPT_TRIANGLELIST, (UINT)( pages[i].v.size() / 3 ),
+				                      &pages[i].v[0], sizeof( FONT2DVERTEX ), D3DFVF_FONT2DVERTEX );
+}
+
 CD3DFont::CD3DFont( const char* strFontName, DWORD dwHeight, DWORD dwFlags )// : CD3DFontAPI( strFontName, dwHeight,  dwFlags ) 
 {
     _tcsncpy( m_strFontName, strFontName, sizeof(m_strFontName) / sizeof(char) );
@@ -969,6 +1000,7 @@ void CD3DFont::CopyToTexture( LPDIRECT3DTEXTURE9 pTex, CSize size, DWORD dwBgCol
 	}
 
 	pTex->UnlockRect(0);
+	Render2DBridge::Invalidate( pTex );   // DirectX 12 UI preview: glyph page changed
 }
 /*----------------------------------------------------------------------------*/ 
 FONTTEX* CD3DFont::GetFontTex(const char* begin, const char* end, WORD wCodePage )
@@ -1113,6 +1145,30 @@ HRESULT CD3DFont::DrawText( FLOAT sx, FLOAT sy, FLOAT fXScale, FLOAT fYScale, DW
         return E_FAIL;
 
 	wCodePage = wCodePage ? wCodePage : m_wCodePage;
+	if( Render2DBridge::Active() )
+	{
+		std::vector<Render2DFontPage> pages;
+		const FLOAT fLineStartX = sx;
+		const char* iter = strText;
+		while( *iter )
+		{
+			if( *iter == _T('\n') )
+			{
+				sx = fLineStartX;
+				sy += m_dwMaxHeight;
+			}
+			const char* next = CharNextEx( iter, wCodePage );
+			LPFONTTEX lpFontTex = GetFontTex( iter, next, wCodePage );
+			const FLOAT w = (lpFontTex->tx2-lpFontTex->tx1) * m_dwTexWidth  * fXScale;
+			const FLOAT h = (lpFontTex->ty2-lpFontTex->ty1) * m_dwTexHeight * fYScale;
+			if( *(BYTE*)iter > ' ' )
+				Render2DFontQuad( pages, lpFontTex->pTexture, sx, sy, w, h, dwColor, lpFontTex->tx1, lpFontTex->ty1, lpFontTex->tx2, lpFontTex->ty2 );
+			sx += w - ( m_nOutLine * 2 );
+			iter = next;
+		}
+		Render2DFontFlush( pages, m_apTexture, ( dwFlags & D3DFONT_FILTERED ) != 0 );
+		return S_OK;
+	}
 
     // Setup renderstate
     m_pStateBlockSaved->Capture();
@@ -1220,6 +1276,40 @@ HRESULT CD3DFont::DrawText( FLOAT sx, FLOAT sy, FLOAT fXScale, FLOAT fYScale, DW
 {
     if( m_pd3dDevice == NULL )
         return E_FAIL;
+	if( Render2DBridge::Active() )
+	{
+		std::vector<Render2DFontPage> pages;
+		if( nLines == 0 )
+			nLines = strEditString.GetLineCount();
+		int nLast = nPos + nLines;
+		if( nLast > strEditString.GetLineCount() )
+			nLast = strEditString.GetLineCount();
+		const FLOAT fLineStartX = sx;
+		for( int i = nPos; i < nLast; i++ )
+		{
+			CString string = strEditString.GetLine( i );
+			DWORD dwOffset = strEditString.GetLineOffset( i );
+			const char* begin = string;
+			const char* iter = begin;
+			while( *iter )
+			{
+				DWORD dwCharColor = strEditString.m_adwColor[ dwOffset + (iter - begin) ];
+				WORD wCodePage = strEditString.m_awCodePage[ dwOffset + (iter - begin) ];
+				const char* next = CharNextEx( iter, wCodePage );
+				LPFONTTEX lpFontTex = GetFontTex( iter, next, wCodePage );
+				const FLOAT w = (lpFontTex->tx2-lpFontTex->tx1) * m_dwTexWidth  * fXScale;
+				const FLOAT h = (lpFontTex->ty2-lpFontTex->ty1) * m_dwTexHeight * fYScale;
+				if( *(BYTE*)iter > ' ' )
+					Render2DFontQuad( pages, lpFontTex->pTexture, sx, sy, w, h, dwCharColor, lpFontTex->tx1, lpFontTex->ty1, lpFontTex->tx2, lpFontTex->ty2 );
+				sx += w - ( m_nOutLine * 2 );
+				iter = next;
+			}
+			sx = fLineStartX;
+			sy += m_dwMaxHeight + nLineSpace;
+		}
+		Render2DFontFlush( pages, m_apTexture, ( dwFlags & D3DFONT_FILTERED ) != 0 );
+		return S_OK;
+	}
 
     // Setup renderstate
     m_pStateBlockSaved->Capture();

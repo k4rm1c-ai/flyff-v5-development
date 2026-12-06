@@ -8,21 +8,28 @@
 namespace PkItemReservation161 {
 struct Entry {
  DWORD owner,slot,itemId,serial,worldId,layer;float x,y,z; BYTE eventId[16];
- unsigned long long expectedRevision,committedRevision;
+ unsigned long long expectedRevision,committedRevision,session,generation,order,dispatchedExpAfter;
  std::vector<BYTE> itemPayload,projectedOwnerSnapshot,packet;
  DWORD retryTick;
  bool dispatched,committed,applied;
- Entry():owner(0),slot(0),itemId(0),serial(0),worldId(0),layer(0),x(0),y(0),z(0),expectedRevision(0),committedRevision(0),retryTick(0),dispatched(false),committed(false),applied(false){memset(eventId,0,16);}
+ Entry():owner(0),slot(0),itemId(0),serial(0),worldId(0),layer(0),x(0),y(0),z(0),expectedRevision(0),committedRevision(0),session(0),generation(0),order(0),dispatchedExpAfter(0),retryTick(0),dispatched(false),committed(false),applied(false){memset(eventId,0,16);}
 };
 class Book {
  std::map<std::string,Entry> entries;
  std::set< std::pair<DWORD,DWORD> > reservedSlots;
+ unsigned long long nextOrder;
 public:
+ Book():nextOrder(0){}
  bool Reserve(const Entry& entry){
   if(!entry.owner||!entry.itemId||entry.itemPayload.empty()||entry.projectedOwnerSnapshot.empty())return false;
   const std::string key((const char*)entry.eventId,16);
   if(entries.count(key)||reservedSlots.count(std::make_pair(entry.owner,entry.slot)))return false;
-  entries.insert(std::make_pair(key,entry));reservedSlots.insert(std::make_pair(entry.owner,entry.slot));return true;
+  for(auto i=entries.begin();i!=entries.end();++i)
+   if(i->second.owner==entry.owner &&
+      (i->second.dispatched || i->second.session!=entry.session ||
+       i->second.generation!=entry.generation))return false;
+  Entry queued=entry;queued.order=++nextOrder;
+  entries.insert(std::make_pair(key,queued));reservedSlots.insert(std::make_pair(entry.owner,entry.slot));return true;
  }
  bool FindCopy(const BYTE id[16],Entry& copy) const {
   if(!id)return false;
@@ -33,7 +40,8 @@ public:
   bool found=false;
   for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it)
    if(it->second.owner==owner && !it->second.dispatched){
-    if(found)return false;copy=it->second;found=true;
+    if(!found || it->second.order<copy.order)copy=it->second;
+    found=true;
    }
   return found;
  }
@@ -45,17 +53,28 @@ public:
  }
  bool RebasePending(DWORD owner,unsigned long long revision){
   if(!owner||revision>=0x7ffffffffffffffeULL)return false;
+  for(auto i=entries.begin();i!=entries.end();++i)
+   if(i->second.owner==owner && i->second.dispatched)return false;
   bool found=false;
-  for(std::map<std::string,Entry>::iterator it=entries.begin();it!=entries.end();++it)
-   if(it->second.owner==owner&&!it->second.dispatched&&!it->second.committed){
-    if(found)return false;
-    it->second.expectedRevision=revision;found=true;
+  for(auto i=entries.begin();i!=entries.end();++i)
+   if(i->second.owner==owner){
+    i->second.expectedRevision=revision;found=true;
    }
   return found;
  }
  bool HasOwner(DWORD owner) const {
   for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it)if(it->second.owner==owner)return true;
   return false;
+ }
+ // An unsent reservation may permit only its own revival/death save.
+ // Once a drop is dispatched, its exact revision must retire first.
+ bool AllowsSave(DWORD owner,unsigned long long session,unsigned long long generation,bool untaggedDeath) const {
+  for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it) {
+   const Entry& e=it->second;
+   if(e.owner!=owner)continue;
+   if(!untaggedDeath||!session||!generation||e.session!=session||e.generation!=generation||e.dispatched||e.committed)return false;
+  }
+  return true;
  }
  bool Contains(DWORD owner,DWORD slot,DWORD serial) const {
   for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it)
@@ -66,14 +85,15 @@ public:
   std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)id,16));
   if(it==entries.end()||it->second.owner!=owner||it->second.slot!=slot||it->second.serial!=serial||it->second.dispatched)return false;
   for(std::map<std::string,Entry>::const_iterator p=entries.begin();p!=entries.end();++p)
-   if(p->second.owner==owner&&p->second.dispatched&&!p->second.committed)return false;
+   if(p->second.owner==owner&&p->second.dispatched)return false;
   it->second.dispatched=true;return true;
  }
- bool SetPacket(const BYTE id[16],const BYTE* bytes,size_t count,DWORD nextTick){
+ bool SetPacket(const BYTE id[16],const BYTE* bytes,size_t count,DWORD nextTick,unsigned long long expAfter=0){
   if(!id||!bytes||!count||count>524288+16384+1024)return false;
   std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)id,16));
   if(it==entries.end()||!it->second.dispatched||it->second.committed)return false;
-  it->second.packet.assign(bytes,bytes+count);it->second.retryTick=nextTick;return true;
+  if(!it->second.packet.empty()||expAfter>0x7fffffffffffffffULL)return false;
+  it->second.packet.assign(bytes,bytes+count);it->second.dispatchedExpAfter=expAfter;it->second.retryTick=nextTick;return true;
  }
  bool SetLocation(const BYTE id[16],DWORD world,DWORD layer,float x,float y,float z){
   if(!id||!world)return false;
@@ -109,6 +129,15 @@ public:
   std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)id,16));
   if(it==entries.end()||it->second.owner!=owner||!it->second.committed||it->second.applied||it->second.committedRevision!=revision)return false;
   it->second.applied=true;reservedSlots.erase(std::make_pair(it->second.owner,it->second.slot));entries.erase(it);return true;
+ }
+ size_t CancelUnsent(DWORD owner){
+  size_t removed=0;
+  for(auto i=entries.begin();i!=entries.end();)
+   if(i->second.owner==owner&&!i->second.dispatched){
+    reservedSlots.erase(std::make_pair(i->second.owner,i->second.slot));
+    i=entries.erase(i);++removed;
+   }else ++i;
+  return removed;
  }
  bool ReleaseRejected(const BYTE id[16]){
   const std::string key((const char*)id,16);std::map<std::string,Entry>::iterator it=entries.find(key);

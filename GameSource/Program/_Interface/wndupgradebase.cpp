@@ -1,832 +1,227 @@
 #include "stdafx.h"
-#include "defineitem.h"
+#include "defineItem.h"
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndUpgradeBase.h"
+#include "UpgradeInventoryV1.h"
+#include "UpgradeUiPreviewV1.h"
 #include "DPClient.h"
-extern	CDPClient	g_DPlay;
-
-#ifdef __NEWGUILD
-extern	CGuildMng	g_GuildMng;
-#endif //__NEWGUILD
-
+extern CDPClient g_DPlay;
 #ifdef __UPGRADEBASE
-
-
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
-
-/****************************************************
-  WndId : APP_UPGRADE_BASE - 
-  CtrlId : WIDC_TABCTRL1 - TabCtrl
-****************************************************/
-CWndUpgradeBase::CWndUpgradeBase()
-{
-	SetPutRegInfo( FALSE );
-
-	memset( &m_pItemElem, 0, sizeof(CItemBase*)*MAX_UPGRADE );
-	memset( &m_Rect, 0, sizeof(CRect)*MAX_UPGRADE );
-
-	m_nCost = 0;
-	m_dwReqItem[0] = 0;
-	m_dwReqItem[1] = 0;
-
-	m_nCount[0] = 0;
-	m_nCount[1] = 0;
-
-	m_nMaxCount = 0;
+CWndUpgradeBase::CWndUpgradeBase(BOOL element):m_bElement(element){
+ SetPutRegInfo(FALSE);
+ for(int i=0;i<MAX_UPGRADE;++i){m_pItemElem[i]=NULL;m_slotId[i]=NULL_ID;m_slotItemId[i]=m_slotSerial[i]=0;}
+ for(int i=0;i<4;++i)m_Rect[i].SetRectEmpty();
 }
-
-CWndUpgradeBase::~CWndUpgradeBase()
-{
+CWndUpgradeBase::~CWndUpgradeBase(){}
+static void SetUpgradeTitleV1(CWndBase* wnd,DWORD id,LPCTSTR value){
+ CWndBase* ctrl=wnd->GetDlgItem(id);if(ctrl)ctrl->SetTitle(value);
 }
-
-void CWndUpgradeBase::OnDraw( C2DRender* p2DRender )
-{
-	int i = 0;
-for( i=0; i<MAX_UPGRADE; i++ )
-	{
-		if( m_pItemElem[i] && m_pItemElem[i]->m_pTexture )
-		{
-			m_pItemElem[i]->m_pTexture->Render( p2DRender, m_Rect[i].TopLeft(), 255 );
-
-			if( m_pItemElem[i]->m_nItemNum > 1 )
-			{
-				TCHAR szTemp[32];
-				_stprintf( szTemp, "%d", m_pItemElem[i]->m_nTrade );
-				CSize size	= p2DRender->m_pFont->GetTextExtent( szTemp );
-				p2DRender->TextOut( m_Rect[i].right-11,  m_Rect[i].bottom-11 , szTemp, 0xff1010ff );
-			}
-			//*
-			CRect hitrect = m_Rect[i];
-			CPoint point = GetMousePoint();
-			if( m_Rect[i].PtInRect( point ) )
-			{
-				CPoint point2 = point;
-				ClientToScreen( &point2 );
-				ClientToScreen( &hitrect );
-				
-				g_WndMng.PutToolTip_Item( (CItemBase*)m_pItemElem[i], point2, &hitrect );
-			}
-			/**/
-		}
-	}
+void CWndUpgradeBase::OnInitialUpdate(){
+ CWndNeuz::OnInitialUpdate();
+ SetTitle(m_bElement?"Element Upgrade":"Normal Upgrade");
+ SetUpgradeTitleV1(this,WIDC_STATIC4,m_bElement?"Element Upgrade":"Normal Upgrade");
+ SetUpgradeTitleV1(this,WIDC_STATIC15,m_bElement?"Material: matching elemental card":"Material: Power Dice 4, 6 or 12");
+ SetUpgradeTitleV1(this,WIDC_STATIC10,"Current:");
+ SetUpgradeTitleV1(this,WIDC_STATIC16,m_bElement?"Support: Guru and Krasec (auto)":"Support: Mineral and Erons (auto)");
+ if(GetDlgItem(WIDC_STATIC7)) GetDlgItem(WIDC_STATIC7)->SetToolTip("Double-click or right-click to remove protection or continue without it.");
+ SetUpgradeTitleV1(this,WIDC_STATIC17,"SProtect / SProtect2 (+25% rate)");
+ const DWORD ids[4]={WIDC_STATIC5,WIDC_STATIC6,WIDC_STATIC7,WIDC_STATIC12};
+ for(int i=0;i<4;++i){LPWNDCTRL c=GetWndCtrl(ids[i]);if(c)m_Rect[i]=c->rect;}
+ CWndInventory* inventory=(CWndInventory*)g_WndMng.CreateApplet(APP_INVENTORY);
+ if(!inventory)return;
+ inventory->BaseMouseCursor();
+ CRect rc=inventory->GetWindowRect(TRUE),self=GetWindowRect(TRUE);CPoint pos=rc.TopLeft();
+ if(pos.x>m_pWndRoot->GetWndRect().Width()/2)pos.x-=self.Width();else pos.x+=rc.Width();
+ Move(pos);
 }
-
-void CWndUpgradeBase::OnInitialUpdate()
-{
-	CWndNeuz::OnInitialUpdate(); 
-
-	CWndInventory* pWndInventory = (CWndInventory*)g_WndMng.CreateApplet( APP_INVENTORY );
-	
-	CRect rcInventory	= pWndInventory->GetWindowRect( TRUE );
-	CRect rcVendor = GetWindowRect( TRUE );
-	CPoint ptInventory	= rcInventory.TopLeft();
-	CPoint point;
-	if( ptInventory.x > m_pWndRoot->GetWndRect().Width() / 2 )
-		point	= ptInventory - CPoint( rcVendor.Width(), 0 );
-	else
-		point	= ptInventory + CPoint( rcInventory.Width(), 0 );
-
-	Move( point );
-
-#ifdef __YGUIDESYSTEM0923
-	CWndWorld* pWndWorld = (CWndWorld*)g_WndMng.GetWndBase( APP_WORLD );
-		
-	if( pWndWorld ) 
-	{
-		pWndWorld->m_pWndGuideSystem->SendGuideMessage(APP_TEST);
-	}
-#endif //__YGUIDESYSTEM0923
-	
-	LPWNDCTRL pCustom = NULL;
-	pCustom = GetWndCtrl( WIDC_CUSTOM3 );
-	m_Rect[0] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM4 );
-	m_Rect[1] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM1 );
-	m_Rect[2] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM2 );
-	m_Rect[3] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM5 );
-	m_Rect[4] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM6 );
-	m_Rect[5] = pCustom->rect;
-	pCustom = GetWndCtrl( WIDC_CUSTOM7 );
-	m_Rect[6] = pCustom->rect;
-
-	m_nCount[0] = 0;
-	m_nCount[1] = 0;
-
-	m_nMaxCount = 0;
-} 
-
-BOOL CWndUpgradeBase::Initialize( CWndBase* pWndParent, DWORD dwWndId ) 
-{
-	return CWndNeuz::InitDialog( g_Neuz.GetSafeHwnd(), APP_TEST, 0, 0, pWndParent );
+BOOL CWndUpgradeBase::Initialize(CWndBase* parent,DWORD){return CWndNeuz::InitDialog(g_Neuz.GetSafeHwnd(),APP_TEST,0,0,parent);}
+CItemElem* CWndUpgradeBase::LiveSlot(int slot){
+ if(slot<0||slot>=MAX_UPGRADE||!g_pPlayer||!g_pPlayer->m_Inventory.m_apItem||m_slotId[slot]==NULL_ID||m_slotId[slot]>=(DWORD)g_pPlayer->m_Inventory.GetMax())return NULL;
+ CItemElem* item=g_pPlayer->m_Inventory.GetAtId(m_slotId[slot]);
+ if(!item||item->IsEmpty()||item!=m_pItemElem[slot]||item->m_dwObjId!=m_slotId[slot]||
+    item->m_dwItemId!=m_slotItemId[slot]||item->m_dwSerialNumber!=m_slotSerial[slot])return NULL;
+ return item;
 }
-
-BOOL CWndUpgradeBase::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase ) 
-{
-	return CWndNeuz::OnCommand( nID, dwMessage, pWndBase );
+void CWndUpgradeBase::ClearSlot(int slot){
+ CItemElem* item=LiveSlot(slot);if(item)item->m_nTrade=0;
+ m_pItemElem[slot]=NULL;m_slotId[slot]=NULL_ID;m_slotItemId[slot]=m_slotSerial[slot]=0;
 }
-
-void CWndUpgradeBase::OnSize( UINT nType, int cx, int cy )
-{
-	CWndNeuz::OnSize( nType, cx, cy );
+void CWndUpgradeBase::RefreshSlots(){
+ for(int i=0;i<MAX_UPGRADE;++i){
+  if(m_slotId[i]==NULL_ID)continue;
+  CItemElem* item=LiveSlot(i);
+  if(!item||!UpgradeInventoryV1::Usable(g_pPlayer->m_Inventory,item,true))ClearSlot(i);
+  else item->m_nTrade=i==0?1:item->m_nItemNum;
+ }
 }
-
-void CWndUpgradeBase::OnLButtonUp( UINT nFlags, CPoint point ) 
-{
-
+int CWndUpgradeBase::ClassifyItem(CItemElem* item){
+ if(!item||!item->GetProp())return -1;
+ const ItemProp* p=item->GetProp();
+ if(UpgradeRecipeV1::Protection(p->dwID))return 2;
+ if(UpgradeRecipeV1::MaterialKind(Mode(),p->dwID,p->dwItemKind3))return 1;
+ if(p->dwItemKind3==IK3_SUPSTONE&&UpgradeRecipeV1::SupportKind(p->dwID))return 3;
+ if(UpgradeRecipeV1::TargetKind(p->dwItemKind2,p->dwItemKind3,Mode()))return 0;
+ return -1;
 }
-
-void CWndUpgradeBase::OnLButtonDown( UINT nFlags, CPoint point ) 
-{
-
-}
-BOOL CWndUpgradeBase::OnDropIcon( LPSHORTCUT pShortcut, CPoint point )
-{
-	if( g_pPlayer == NULL )
-		return FALSE;
-
-	int nNeedRes[3][10] = {
-		{ 10, 20, 40,  70, 110, 160, 220, 290, 370, 460 },
-		{ 20, 40, 80, 140, 220, 320, 440, 580, 740, 920 },
-		{ 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000, 18000, 20000 }
-	};
-
-#ifdef __THAILAND_SUCESS_PERSENT
-	float fSucessPersent[5][10] = {
-		{ 100.0f, 90.0f, 80.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f, 100.0f, 90.0f, 60.0f, 30.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f,  70.0f, 50.0f, 20.0f, 10.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f,   0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f,   0.0f,  0.0f,  0.0f,  0.0f, 50.0f, 25.0f, 5.0f }
-	};
-#else //__THAILAND_SUCESS_PERSENT
-	float fSucessPersent[5][10] = {
-		{ 80.0f, 50.0f, 20.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f, 70.0f, 50.0f, 20.0f, 10.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f,  0.0f,  0.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 60.0f, 40.0f, 20.0f, 10.0f, 0.0f },
-		{  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 50.0f, 25.0f, 5.0f }
-	};
-#endif //__THAILAND_SUCESS_PERSENT
-
-	CWndBase* pWndFrame =  pShortcut->m_pFromWnd->GetFrameWnd();
-
-	// 아이템이 인벤토리에서 왔는가?
-	if( pShortcut->m_dwShortcut == SHORTCUT_ITEM && pWndFrame->GetWndId() == APP_INVENTORY )
-	{
-		if( g_pPlayer->m_Inventory.IsEquip( pShortcut->m_dwId ) )
-		{
-			g_WndMng.PutString( prj.GetText(TID_GAME_EQUIPPUT), NULL, prj.GetTextColor(TID_GAME_EQUIPPUT) );
-			SetForbid( TRUE );
-			return FALSE;
-		}
-
-		static int*  pAbilityOption = NULL;
-
-		CItemElem* pItemElem;
-		pItemElem  = (CItemElem*)g_pPlayer->GetItemId( pShortcut->m_dwType, pShortcut->m_dwId );
-
-		if(pItemElem == NULL)
-            return FALSE;
-
-        // B098: dedicated SProtect slot, independent of required supplements.
-        if( PtInRect(&m_Rect[6], point) )
-        {
-            if( m_pItemElem[6] || !m_pItemElem[0] || !m_pItemElem[1] ||
-                ( pItemElem->GetProp()->dwID != II_SYS_SYS_SCR_SMELPROT && pItemElem->GetProp()->dwID != II_SYS_SYS_SCR_SMELPROT2 ) )
-                return FALSE;
-            pItemElem->m_nTrade = 1;
-            m_pItemElem[6] = pItemElem;
-            return TRUE;
-        }
-		
-		// 아이템( 방어구, 무기구 )
-		if( PtInRect(&m_Rect[0], point) )
-		{
-			if( m_pItemElem[0] )
-				return FALSE;
-
-			if( pItemElem->GetProp()->nLog >=2 )
-			{
-				g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOUNICK), MB_OK, this );
-				return FALSE;
-			}
-			
+BOOL CWndUpgradeBase::GetRecipe(CItemElem* target,CItemElem* material,UpgradeRecipeV1::Recipe& recipe){
+ if(!target||!material||ClassifyItem(target)!=0||ClassifyItem(material)!=1)return FALSE;
 #ifdef __S1201_NEW_SM_CODE
-			if( pItemElem->m_nResistSMItemId != 0 ) // 상용화 아이템 적용중이면 불가능
-			{
-				g_WndMng.OpenMessageBox( prj.GetText(TID_GAME_NOTUPGRADE), MB_OK, this );
-				return FALSE;
-			}
-#endif // __S1201_NEW_SM_CODE
-		
-			// 방어구나 무기류가 아니면 제련불가능
-			if( pItemElem->GetProp()->dwItemKind2 == IK2_ARMOR ||
-				pItemElem->GetProp()->dwItemKind2 == IK2_WEAPON_MAGIC ||
-				pItemElem->GetProp()->dwItemKind2 == IK2_WEAPON_DIRECT ||
-				pItemElem->GetProp()->dwItemKind2 == IK2_ARMORETC )
-			{
-				pItemElem->m_nTrade = 1;
-				m_pItemElem[0]	= pItemElem;
-			}
-		}
-		else
-		// 아이템( 카드, 주사위 )
-		if( PtInRect(&m_Rect[1], point) )
-		{
-			if( m_pItemElem[1] )
-				return FALSE;
-
-			// 재련할 아이템이 없는경우 리턴
-			if( m_pItemElem[0] == NULL )
-			{
-				g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_ITEMFIRST), MB_OK, this );
-				return FALSE;
-			}
-			
-			// 카드, 주사위 아이템이 아니면 리턴
-			if( pItemElem->GetProp()->dwItemKind3 != IK3_ELECARD && pItemElem->GetProp()->dwItemKind3 != IK3_DICE )
-				return FALSE;
-
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_ELECARD  )
-			{
-				if( ( m_pItemElem[0]->GetProp()->dwItemKind3 != IK3_SUIT && 
-					m_pItemElem[0]->GetProp()->dwItemKind2 != IK2_WEAPON_MAGIC &&
-					m_pItemElem[0]->GetProp()->dwItemKind2 != IK2_WEAPON_DIRECT )
-					)
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOELEUPGRADE), MB_OK, this );
-					return FALSE;
-				}
-			}
-				
-	
-			// 카드이고, 제련할 아이템의 속성이 카드의 속성과 다를경우 리턴
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_ELECARD && m_pItemElem[0]->m_bItemResist != SAI79::NO_PROP && m_pItemElem[0]->m_bItemResist != pItemElem->GetProp()->eItemType )
-			{
-				g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_TWOELEMENT), MB_OK, this );
-				return FALSE;
-			}
-
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_ELECARD )
-			{
-				pAbilityOption = &(m_pItemElem[0]->m_nResistAbilityOption);
-
-				/*
-				if( prj.m_nLanguage == LANG_CHI || prj.m_nLanguage == LANG_TWN )
-				{
-					fSucessPersent[0][0] = fSucessPersent[0][1] = fSucessPersent[0][2] = 100.0f;
-					fSucessPersent[1][0] = fSucessPersent[1][1] = fSucessPersent[1][2] = 0.0f;
-					fSucessPersent[2][0] = fSucessPersent[2][1] = fSucessPersent[2][2] = 0.0f;
-					fSucessPersent[3][0] = fSucessPersent[3][1] = fSucessPersent[3][2] = 0.0f;
-					fSucessPersent[4][0] = fSucessPersent[4][1] = fSucessPersent[4][2] = 0.0f;
-					
-					fSucessPersent[0][3] = fSucessPersent[0][4] = 0.0f;
-					fSucessPersent[1][3] = fSucessPersent[1][4] = 44.0f;
-					fSucessPersent[2][3] = fSucessPersent[2][4] = 0.0f;
-					fSucessPersent[3][3] = fSucessPersent[3][4] = 0.0f;
-					fSucessPersent[4][3] = fSucessPersent[4][4] = 0.0f;
-					
-					fSucessPersent[0][5] = fSucessPersent[0][6] = 0.0f;
-					fSucessPersent[1][5] = fSucessPersent[1][6] = 0.0f;
-					fSucessPersent[2][5] = fSucessPersent[2][6] = 44.0f;
-					fSucessPersent[3][5] = fSucessPersent[3][6] = 0.0f;
-					fSucessPersent[4][5] = fSucessPersent[4][6] = 0.0f;
-					
-					fSucessPersent[0][7] = fSucessPersent[0][8] = 0.0f;
-					fSucessPersent[1][7] = fSucessPersent[1][8] = 0.0f;
-					fSucessPersent[2][7] = fSucessPersent[2][8] = 0.0f;
-					fSucessPersent[3][7] = fSucessPersent[3][8] = 44.0f;
-					fSucessPersent[4][7] = fSucessPersent[4][8] = 0.0f;
-					
-					fSucessPersent[0][9] = 0.0f;
-					fSucessPersent[1][9] = 0.0f;
-					fSucessPersent[2][9] = 0.0f;
-					fSucessPersent[3][9] = 0.0f;
-					fSucessPersent[4][9] = 44.0f;
-				}			
-				*/
-			}
-
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_DICE )
-			{
-				//*
-				// 속성레벨이 10 이상이면 제련 불가능
-				if( m_pItemElem[0]->GetAbilityOption() >= 10 )
-				{
-					CString str;
-					str.Format( prj.GetText(TID_UPGRADE_ERROR_MAXLEVEL), 10 );
-					g_WndMng.OpenMessageBox( str, MB_OK, this );
-					return FALSE;
-				}
-				/**/
-				
-
-				pAbilityOption = m_pItemElem[0]->GetAbilityOptionPtr();
-
-				/*
-				if( prj.m_nLanguage == LANG_CHI || prj.m_nLanguage == LANG_TWN )
-				{
-					fSucessPersent[0][0] = fSucessPersent[0][1] = fSucessPersent[0][2] = 100.0f;
-					fSucessPersent[1][0] = fSucessPersent[1][1] = fSucessPersent[1][2] = 0.0f;
-					fSucessPersent[2][0] = fSucessPersent[2][1] = fSucessPersent[2][2] = 0.0f;
-					fSucessPersent[3][0] = fSucessPersent[3][1] = fSucessPersent[3][2] = 0.0f;
-					fSucessPersent[4][0] = fSucessPersent[4][1] = fSucessPersent[4][2] = 0.0f;
-					
-					fSucessPersent[0][3] = fSucessPersent[0][4] = 0.0f;
-					fSucessPersent[1][3] = fSucessPersent[1][4] = 44.0f;
-					fSucessPersent[2][3] = fSucessPersent[2][4] = 0.0f;
-					fSucessPersent[3][3] = fSucessPersent[3][4] = 0.0f;
-					fSucessPersent[4][3] = fSucessPersent[4][4] = 0.0f;
-					
-					fSucessPersent[0][5] = fSucessPersent[0][6] = 0.0f;
-					fSucessPersent[1][5] = fSucessPersent[1][6] = 0.0f;
-					fSucessPersent[2][5] = fSucessPersent[2][6] = 33.0f;
-					fSucessPersent[3][5] = fSucessPersent[3][6] = 0.0f;
-					fSucessPersent[4][5] = fSucessPersent[4][6] = 0.0f;
-					
-					fSucessPersent[0][7] = fSucessPersent[0][8] = 0.0f;
-					fSucessPersent[1][7] = fSucessPersent[1][8] = 0.0f;
-					fSucessPersent[2][7] = fSucessPersent[2][8] = 0.0f;
-					fSucessPersent[3][7] = fSucessPersent[3][8] = 22.0f;
-					fSucessPersent[4][7] = fSucessPersent[4][8] = 0.0f;
-					
-					fSucessPersent[0][9] = 0.0f;
-					fSucessPersent[1][9] = 0.0f;
-					fSucessPersent[2][9] = 0.0f;
-					fSucessPersent[3][9] = 0.0f;
-					fSucessPersent[4][9] = 11.0f;
-				}
-				*/
-			}
-			
-			
-			if( fSucessPersent[pItemElem->GetProp()->dwItemLV-1][*pAbilityOption] <= 0.0f )
-			{
-				g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_WRONGUPLEVEL), MB_OK, this );
-				return FALSE;
-			}
-
-			// 제련시 필요 보조석 설정(카드인경우와 주사위인경우)
-			m_dwReqItem[0] = 0;
-			m_dwReqItem[1] = 0;
-			
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_ELECARD )
-			{
-				switch( pItemElem->GetProp()->eItemType )
-				{
-					case SAI79::FIRE:
-						m_dwReqItem[0]  = II_GEN_MAT_SUP_ERONS;
-						m_dwReqItem[1]  = II_GEN_MAT_SUP_GURU;
-						break;
-					case SAI79::WATER:
-						m_dwReqItem[0]  = II_GEN_MAT_SUP_KRASEC;
-						m_dwReqItem[1]  = II_GEN_MAT_SUP_GURU;
-						break;
-					case SAI79::EARTH:
-						m_dwReqItem[0]  = II_GEN_MAT_SUP_MINERAL;
-						m_dwReqItem[1]  = II_GEN_MAT_SUP_GURU;
-						break;
-					case SAI79::ELECTRICITY:
-						m_dwReqItem[0]  = II_GEN_MAT_SUP_MINERAL;
-						m_dwReqItem[1]  = II_GEN_MAT_SUP_KRASEC;
-						break;
-					case SAI79::WIND:
-						m_dwReqItem[0]  = II_GEN_MAT_SUP_ERONS;
-						m_dwReqItem[1]  = II_GEN_MAT_SUP_KRASEC;
-						break;
-				}
-			}
-			else
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_DICE )
-			{
-				m_dwReqItem[0]  = II_GEN_MAT_SUP_MINERAL;
-				m_dwReqItem[1]  = II_GEN_MAT_SUP_ERONS;
-			}
-			
-			pItemElem->m_nTrade = 1;
-			m_pItemElem[1]	= pItemElem;
-			
-			//필요한 보조석 갯수 표시
-			CString str;
-			CWndStatic* pWndStatic;
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC6);
-			str.Format( prj.GetText(TID_UPGRADE_SUPPORTM), nNeedRes[0][*pAbilityOption] );
-			pWndStatic->SetTitle(str);
-			
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC4);
-			str.Format( prj.GetText(TID_UPGRADE_SUPPORTM), nNeedRes[0][*pAbilityOption] );
-			pWndStatic->SetTitle(str);
-
-			//필요한 보조석 이름 표시
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC10);
-			str.Format( "%s", prj.GetItemProp(m_dwReqItem[0])->szName );
-			pWndStatic->SetTitle(str);
-
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC11);
-			str.Format( "%s", prj.GetItemProp(m_dwReqItem[1])->szName );
-			pWndStatic->SetTitle(str);
-			
-
-
-			// 필요 금액 설정
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC5);
-			str.Format( prj.GetText(TID_UPGRADE_COST), nNeedRes[2][*pAbilityOption] );
-			pWndStatic->SetTitle(str);
-
-			m_nCount[0] = nNeedRes[0][*pAbilityOption];
-			m_nCount[1] = nNeedRes[0][*pAbilityOption];
-
-			m_nMaxCount = nNeedRes[0][*pAbilityOption];
-			
-			// 성공확률 표시
-			/*
-			float fResult = fSucessPersent[m_pItemElem[1]->GetProp()->dwItemLV-1][m_pItemElem[0]->m_nAbilityOption];
-			pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC7);
-			str.Format( prj.GetText(TID_UPGRADE_SUCCESSRATE), fResult );
-			pWndStatic->SetTitle(str);
-			*/
-		}
-		else
-		// 보조석
-		if( PtInRect(&m_Rect[2], point) )
-		{
-			if( m_pItemElem[1] == NULL )
-				return FALSE;
-
-			if( m_pItemElem[2] || !pAbilityOption )
-				return FALSE;
-
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_SUPSTONE )
-			{
-				if( m_dwReqItem[0] != pItemElem->m_dwItemId )
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_WRONGSUPITEM), MB_OK, this );
-					//g_WndMng.OpenMessageBox( "필요한 보조석이 아닙니다.", MB_OK, this );
-					return FALSE;
-				}
-
-				if( m_pItemElem[4] )
-				{
-					if(pItemElem->m_nItemNum < m_nCount[0])
-					{
-						g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON), MB_OK, this );
-						return FALSE;
-					}
-				}
-				
-				if( pItemElem->m_nItemNum < m_nCount[0] )
-				{
-					pItemElem->m_nTrade = pItemElem->m_nItemNum;	
-					m_nCount[0] -= pItemElem->m_nItemNum;
-				}
-				else
-				{
-					pItemElem->m_nTrade = m_nCount[0];	
-					m_nCount[0] = 0;
-				}
-
-				m_pItemElem[2]	= pItemElem;
-			}
-		}
-		else
-		if( PtInRect(&m_Rect[4], point) )
-		{
-			if( m_pItemElem[1] == NULL )
-				return FALSE;
-
-			if( m_pItemElem[4] || !pAbilityOption )
-				return FALSE;
-			
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_SUPSTONE )
-			{
-				if( m_dwReqItem[0] != pItemElem->m_dwItemId )
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_WRONGSUPITEM), MB_OK, this );
-					//g_WndMng.OpenMessageBox( "필요한 보조석이 아닙니다.", MB_OK, this );
-					return FALSE;
-				}
-
-				if( m_pItemElem[2] )
-				{
-					if(pItemElem->m_nItemNum < m_nCount[0])
-					{
-						g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON), MB_OK, this );
-						return FALSE;
-					}
-				}
-
-				if( pItemElem->m_nItemNum < m_nCount[0] )
-				{
-					pItemElem->m_nTrade = pItemElem->m_nItemNum;	
-					m_nCount[0] -= pItemElem->m_nItemNum;
-				}
-				else
-				{
-					pItemElem->m_nTrade = m_nCount[0];	
-					m_nCount[0] = 0;
-				}
-				
-				m_pItemElem[4]	= pItemElem;
-			}
-		}
-		else
-		if( PtInRect(&m_Rect[3], point) )
-		{
-			if( m_pItemElem[1] == NULL )
-				return FALSE;
-
-			if( m_pItemElem[3] || !pAbilityOption )
-				return FALSE;
-
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_SUPSTONE )
-			{
-				if( m_dwReqItem[1] != pItemElem->m_dwItemId )
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_WRONGSUPITEM), MB_OK, this );
-					return FALSE;
-				}
-
-				if( m_pItemElem[5] )
-				{
-					if(pItemElem->m_nItemNum < m_nCount[1])
-					{
-						g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON), MB_OK, this );
-						return FALSE;
-					}
-				}
-
-				if( pItemElem->m_nItemNum < m_nCount[1] )
-				{
-					pItemElem->m_nTrade = pItemElem->m_nItemNum;	
-					m_nCount[1] -= pItemElem->m_nItemNum;
-				}
-				else
-				{
-					pItemElem->m_nTrade = m_nCount[1];	
-					m_nCount[1] = 0;
-				}
-				
-				m_pItemElem[3]	= pItemElem;
-			}
-		}
-		else
-		if( PtInRect(&m_Rect[5], point) )
-		{
-			if( m_pItemElem[1] == NULL )
-				return FALSE;
-
-			if( m_pItemElem[5] || !pAbilityOption  )
-				return FALSE;
-			
-			if( pItemElem->GetProp()->dwItemKind3 == IK3_SUPSTONE )
-			{
-				if( m_dwReqItem[1] != pItemElem->m_dwItemId )
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_WRONGSUPITEM), MB_OK, this );
-					return FALSE;
-				}
-
-				if( m_pItemElem[3] )
-				{
-					if(pItemElem->m_nItemNum < m_nCount[1])
-					{
-						g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON), MB_OK, this );
-						return FALSE;
-					}
-				}
-
-				if( pItemElem->m_nItemNum < m_nCount[1] )
-				{
-					pItemElem->m_nTrade = pItemElem->m_nItemNum;	
-					m_nCount[1] -= pItemElem->m_nItemNum;
-				}
-				else
-				{
-					pItemElem->m_nTrade = m_nCount[1];	
-					m_nCount[1] = 0;
-				}
-				
-				m_pItemElem[5]	= pItemElem;
-			}
-		}
-	}			
-	else
-		SetForbid( FALSE );
-
-	return FALSE;
+ if(target->m_nResistSMItemId!=0)return FALSE;
+#endif
+ const int current=m_bElement?target->m_nResistAbilityOption:target->GetAbilityOption();
+ return UpgradeRecipeV1::Resolve(Mode(),material->m_dwItemId,current,target->m_bItemResist,recipe);
 }
-
-BOOL CWndUpgradeBase::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ) 
-{ 
-	switch( nID )
-	{
-		case WIDC_OK:
-			{
-				DWORD dwCount[2];
-				DWORD dwobjId[6];
-				DWORD ItemCount[6];
-
-				dwCount[0] = 0;
-				dwCount[1] = 0;
-
-				if( m_pItemElem[0] == NULL || m_pItemElem[1] == NULL )
-					break;
-
-				dwobjId[0] = m_pItemElem[0]->m_dwObjId;
-				dwobjId[1] = m_pItemElem[1]->m_dwObjId;
-				DWORD dwProtectId = m_pItemElem[6] ? m_pItemElem[6]->m_dwObjId : NULL_ID;
-				
-				if( m_pItemElem[2] == NULL ) 
-				{
-					ItemCount[2] = 0;
-					dwobjId  [2] = NULL_ID;
-				}
-				else
-				{
-					ItemCount[2] = m_pItemElem[2]->m_nTrade;	
-					dwobjId  [2] = m_pItemElem[2]->m_dwObjId;
-					dwCount  [0]+= m_pItemElem[2]->m_nTrade;
-				}
-				if( m_pItemElem[4] == NULL ) 
-				{
-					ItemCount[4] = 0;
-					dwobjId  [4] = NULL_ID;
-				}
-				else
-				{
-					ItemCount[4] = m_pItemElem[4]->m_nTrade;	
-					dwobjId  [4] = m_pItemElem[4]->m_dwObjId;
-					dwCount  [0]+= m_pItemElem[4]->m_nTrade;
-				}
-				if( m_pItemElem[3] == NULL ) 
-				{
-					ItemCount[3] = 0;
-					dwobjId  [3] = NULL_ID;
-				}
-				else
-				{
-					ItemCount[3] = m_pItemElem[3]->m_nTrade;	
-					dwobjId  [3] = m_pItemElem[3]->m_dwObjId;
-					dwCount  [1]+= m_pItemElem[3]->m_nTrade;	
-				}
-				if( m_pItemElem[5] == NULL ) 
-				{
-					ItemCount[5] = 0;
-					dwobjId  [5] = NULL_ID;
-				}
-				else
-				{
-					ItemCount[5] = m_pItemElem[5]->m_nTrade;	
-					dwobjId  [5] = m_pItemElem[5]->m_dwObjId;
-					dwCount  [1]+= m_pItemElem[5]->m_nTrade;
-				}
-
-				if( dwCount[0] < m_nMaxCount || dwCount[1] < m_nMaxCount )
-				{
-					g_WndMng.OpenMessageBox( prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON), MB_OK, this );
-					return FALSE;
-				}
-
+BOOL CWndUpgradeBase::TrySetSlot(CItemElem* item,int slot){
+ if(m_attempt.Pending()||IsDestroy()||!g_pPlayer||!item||slot<0||slot>=MAX_UPGRADE)return FALSE;
+ RefreshSlots();
+ if(m_pItemElem[slot]==item)return TRUE;
+ if(!UpgradeInventoryV1::Usable(g_pPlayer->m_Inventory,item)||ClassifyItem(item)!=slot)return FALSE;
+ if(slot==0){
+#ifdef __S1201_NEW_SM_CODE
+  if(item->m_nResistSMItemId!=0){g_WndMng.PutString(prj.GetText(TID_GAME_NOTUPGRADE));return FALSE;}
+#endif
+  const int current=m_bElement?item->m_nResistAbilityOption:item->GetAbilityOption();
+  if(current<0||current>=10){g_WndMng.PutString("This item is already at its upgrade limit.");return FALSE;}
+ }
+ CItemElem* target=slot==0?item:m_pItemElem[0];
+ CItemElem* material=slot==1?item:m_pItemElem[1];
+ UpgradeRecipeV1::Recipe recipe;
+ if(target&&material&&!GetRecipe(target,material,recipe)){
+  if(slot==0) ClearSlot(1); // changing equipment may require a new material tier
+  else {g_WndMng.PutString(prj.GetText(TID_UPGRADE_ERROR_WRONGUPLEVEL));return FALSE;}
+ }
+ ClearSlot(slot);
+ m_pItemElem[slot]=item;m_slotId[slot]=item->m_dwObjId;
+ m_slotItemId[slot]=item->m_dwItemId;m_slotSerial[slot]=item->m_dwSerialNumber;
+ item->m_nTrade=slot==0?1:item->m_nItemNum;
+ if(slot==2) m_attempt.SelectProtection();
+ return TRUE;
+}
+BOOL CWndUpgradeBase::RouteInventoryClick(CItemElem* item){
+ const int slot=ClassifyItem(item);if(slot<0)return FALSE;
+ // Supports are counted from the whole bag, not selected separately.
+ if(slot==3)return TRUE;
+ TrySetSlot(item,slot);return TRUE;
+}
+BOOL CWndUpgradeBase::OnDropIcon(LPSHORTCUT shortcut,CPoint point){
+ if(!shortcut||!shortcut->m_pFromWnd||!g_pPlayer||shortcut->m_dwShortcut!=SHORTCUT_ITEM||shortcut->m_dwType!=ITYPE_ITEM)return FALSE;
+ CWndBase* frame=shortcut->m_pFromWnd->GetFrameWnd();
+ if(!frame||frame->GetWndId()!=APP_INVENTORY)return FALSE;
+ if(!g_pPlayer->m_Inventory.m_apItem||shortcut->m_dwId>=(DWORD)g_pPlayer->m_Inventory.GetMax())return FALSE;
+ CItemElem* item=g_pPlayer->m_Inventory.GetAtId(shortcut->m_dwId);
+ for(int i=0;i<MAX_UPGRADE;++i)if(m_Rect[i].PtInRect(point))return TrySetSlot(item,i);
+ if(m_Rect[3].PtInRect(point)&&ClassifyItem(item)==3)return TRUE;
+ return FALSE;
+}
+void CWndUpgradeBase::OnDraw(C2DRender* render){
+ RefreshSlots();
+ CItemElem* target=m_pItemElem[0],*material=m_pItemElem[1];
+ const int current=target?(m_bElement?target->m_nResistAbilityOption:target->GetAbilityOption()):0;
+ const int element=target?target->m_bItemResist:UpgradeRecipeV1::NONE;
+ const DWORD preview[3]={II_WEA_SWO_WOODEN,UpgradeRecipeV1::PreviewMaterial(Mode(),current,element),II_SYS_SYS_SCR_SMELPROT};
+ for(int i=0;i<MAX_UPGRADE;++i){
+  CItemElem* item=m_pItemElem[i];
+  if(!item){UpgradeUiPreviewV1::Draw(render,preview[i],m_Rect[i]);continue;}
+  if(item->m_pTexture)item->m_pTexture->Render(render,m_Rect[i].TopLeft(),255);
+  if(item->GetProp()->dwPackMax>1){
+   TCHAR buf[32];_stprintf(buf,"%d",item->m_nTrade);CSize sz=render->m_pFont->GetTextExtent(buf);
+   render->TextOut(m_Rect[i].right-sz.cx-1,m_Rect[i].bottom-sz.cy-1,buf,0xff1010ff);
+  }
+  CPoint pt=GetMousePoint();
+  if(m_Rect[i].PtInRect(pt)){CRect hit=m_Rect[i];ClientToScreen(&pt);ClientToScreen(&hit);g_WndMng.PutToolTip_Item((CItemBase*)item,pt,&hit);}
+ }
+ UpgradeRecipeV1::Recipe recipe;
+ bool hasRecipe=GetRecipe(target,material,recipe)!=FALSE;
+ if(!hasRecipe&&target&&!material)
+  hasRecipe=UpgradeRecipeV1::Resolve(Mode(),preview[1],current,element,recipe);
+ CString cost="--",level="--";
+ if(target&&current>=0&&current<=10){
+  level.Format("+%d",current);
+  if(current<10) cost.Format("%d",2000*(current+1));
+ }
+ SetUpgradeTitleV1(this,WIDC_STATIC9,cost);SetUpgradeTitleV1(this,WIDC_STATIC11,level);
+ CString protectionLabel=m_attempt.requireProtection&&!m_pItemElem[2]?"Protection (refill)":"Protection";
+ if(m_pItemElem[2]&&m_pItemElem[2]->m_dwItemId==II_SYS_SYS_SCR_SMELPROT2)protectionLabel="SProtect2";
+ SetUpgradeTitleV1(this,WIDC_STATIC3,protectionLabel);
+ CString chanceLabel="Success chance: --";
+ if(hasRecipe){
+  const int quarters=UpgradeRecipeV1::ChanceQuarterUnits(recipe.chance,m_pItemElem[2]?m_pItemElem[2]->m_dwItemId:0);
+  static const char* decimals[]={"",".25",".5",".75"};
+  if(quarters>=0)chanceLabel.Format("Success: %d%s%%",quarters/4,decimals[quarters%4]);
+ }
+ SetUpgradeTitleV1(this,WIDC_STATIC17,chanceLabel);
+ bool ready=false;
+ CRect panel=m_Rect[3];render->RenderRect(panel,0xff9a9a9a);
+ if(!hasRecipe){
+  recipe.support[0]=m_bElement?II_GEN_MAT_SUP_GURU:II_GEN_MAT_SUP_MINERAL;
+  recipe.support[1]=m_bElement?II_GEN_MAT_SUP_KRASEC:II_GEN_MAT_SUP_ERONS;
+ }
+ int available[2]={0,0};
+ if(g_pPlayer){
+  std::vector<UpgradeRecipeV1::Stack> stacks;
+  UpgradeInventoryV1::CollectSupports(g_pPlayer->m_Inventory,recipe,stacks,available);
+  ready=hasRecipe&&target&&material&&available[0]>=recipe.quantity&&available[1]>=recipe.quantity&&g_pPlayer->GetGold()>=recipe.penya;
+ }
+ for(int i=0;i<2;++i){
+  const int y=panel.top+4+i*28;
+  const bool enough=hasRecipe&&available[i]>=recipe.quantity;
+  UpgradeUiPreviewV1::Draw(render,recipe.support[i],CRect(panel.left+5,y,panel.left+29,y+24),!enough);
+  ItemProp* prop=prj.GetItemProp(recipe.support[i]);CString line;
+  if(hasRecipe)line.Format("%s: %d / %d",prop?prop->szName:"Support",available[i],recipe.quantity);
+  else line.Format("%s: %d / --",prop?prop->szName:"Support",available[i]);
+  render->TextOut(panel.left+36,y+5,line,!hasRecipe?0xff305c82:enough?0xff225b34:0xffa03030);
+ }
+ if(GetDlgItem(WIDC_OK)) GetDlgItem(WIDC_OK)->EnableWindow(ready&&m_attempt.CanBegin(m_pItemElem[2]!=NULL));
+}
+void CWndUpgradeBase::OnAttemptFinished(DWORD request,BYTE outcome){
+ if(!m_attempt.Finish(request,outcome))return;
+ RefreshSlots();
+ if(m_pItemElem[0]&&m_pItemElem[1]){
+  const int current=m_bElement?m_pItemElem[0]->m_nResistAbilityOption:m_pItemElem[0]->GetAbilityOption();
+  UpgradeRecipeV1::Recipe recipe;
+  if(current<10&&!GetRecipe(m_pItemElem[0],m_pItemElem[1],recipe))ClearSlot(1);
+ }
+ if(outcome==UpgradeAttemptV1::RESULT_REJECTED)g_WndMng.PutString("Upgrade not applied. Check your equipment, materials and NPC.");
+ else if(m_attempt.requireProtection&&!m_pItemElem[2])g_WndMng.PutString("SProtect used up. Add more or right-click Protection to continue without it.");
+}
+BOOL CWndUpgradeBase::OnChildNotify(UINT message,UINT nID,LRESULT* result){
+ if(nID==WIDC_OK){
+  if(m_attempt.Pending()||IsDestroy())return TRUE;
+  RefreshSlots();UpgradeRecipeV1::Recipe recipe;
+  if(!g_pPlayer||!GetRecipe(m_pItemElem[0],m_pItemElem[1],recipe)){g_WndMng.PutString(prj.GetText(TID_UPGRADE_ERROR_WRONGUPLEVEL));return TRUE;}
+  std::vector<UpgradeRecipeV1::Stack> stacks;std::vector<UpgradeRecipeV1::Allocation> plan;int available[2];
+  UpgradeInventoryV1::CollectSupports(g_pPlayer->m_Inventory,recipe,stacks,available);
+  if(!UpgradeRecipeV1::BuildPlan(stacks,recipe,plan)){g_WndMng.PutString(prj.GetText(TID_UPGRADE_ERROR_NOSUPSTON));return TRUE;}
+  if(g_pPlayer->GetGold()<recipe.penya){g_WndMng.PutString(prj.GetText(TID_UPGRADE_ERROR_NOMONEY));return TRUE;}
+  if(!m_attempt.CanBegin(m_pItemElem[2]!=NULL)){
+   g_WndMng.PutString("Refill SProtect or right-click Protection to continue without it.");return TRUE;
+  }
 #ifdef __ONLINE
-				g_DPlay.SendUpgradeBase( dwobjId[0], 
-									 	dwobjId[1], 
-										dwobjId[2], ItemCount[2],
-										dwobjId[3], ItemCount[3],
-										dwobjId[4], ItemCount[4],
-										dwobjId[5], ItemCount[5], dwProtectId );
-#endif //__ONLINE
-				Destroy();
-			}
-			break;
-		case WIDC_CANCEL:
-			{
-				Destroy();
-			}
-			break;
-	};
-
-	return CWndNeuz::OnChildNotify( message, nID, pLResult ); 
+  const DWORD request=m_attempt.Begin(m_pItemElem[2]!=NULL);
+  if(!request)return TRUE;
+  if(GetDlgItem(WIDC_OK))GetDlgItem(WIDC_OK)->EnableWindow(FALSE);
+  // One request in flight. The server receipt follows every inventory delta.
+  g_DPlay.SendUpgradeBase(m_slotId[0],m_slotId[1],NULL_ID,0,NULL_ID,0,NULL_ID,0,NULL_ID,0,m_slotId[2],request);
+#endif
+  return TRUE;
+ }
+ if(nID==WIDC_CANCEL){Destroy();return TRUE;}
+ return CWndNeuz::OnChildNotify(message,nID,result);
 }
-
-void CWndUpgradeBase::OnDestroyChildWnd( CWndBase* pWndChild )
-{
+BOOL CWndUpgradeBase::OnCommand(UINT id,DWORD message,CWndBase* wnd){return CWndNeuz::OnCommand(id,message,wnd);}
+void CWndUpgradeBase::OnSize(UINT type,int cx,int cy){CWndNeuz::OnSize(type,cx,cy);}
+void CWndUpgradeBase::OnLButtonUp(UINT,CPoint){}
+void CWndUpgradeBase::OnLButtonDown(UINT,CPoint){}
+void CWndUpgradeBase::OnDestroyChildWnd(CWndBase*){}
+void CWndUpgradeBase::OnDestroy(void){for(int i=0;i<MAX_UPGRADE;++i)ClearSlot(i);}
+void CWndUpgradeBase::OnLButtonDblClk(UINT flags,CPoint pt){
+ OnRButtonUp(flags,pt);
 }
-
-void CWndUpgradeBase::OnDestroy( void )
-{
-	int i = 0;
-for( i=0; i<MAX_UPGRADE; i++ )
-	{
-		if( m_pItemElem[i] )
-			m_pItemElem[i]->m_nTrade = 0;
-	}
+void CWndUpgradeBase::OnRButtonUp(UINT,CPoint pt){
+ if(m_attempt.Pending())return;
+ for(int i=0;i<MAX_UPGRADE;++i)if(m_Rect[i].PtInRect(pt)){
+  ClearSlot(i);if(i==2)m_attempt.AllowUnprotected();return;
+ }
 }
-
-
-void CWndUpgradeBase::OnRButtonUp( UINT nFlags, CPoint point )
-{
-	if( PtInRect(&m_Rect[6], point) && m_pItemElem[6] )
-	{
-		m_pItemElem[6]->m_nTrade = 0;
-		m_pItemElem[6] = NULL;
-	}
-	else
-	if( PtInRect(&m_Rect[0], point) )
-	{
-		int i = 0;
-for( i=0; i<MAX_UPGRADE; i++ )
-		{
-			if( m_pItemElem[i] )
-			{
-				m_pItemElem[i]->m_nTrade = 0;
-				m_pItemElem[i] = NULL;
-			}
-		}
-		m_nCount[0] = m_nCount[1] = 0;
-		m_dwReqItem[0] = 0;
-		m_dwReqItem[1] = 0;
-
-		CWndStatic* pWndStatic;
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC6);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC4);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC10);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC11);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC5);
-		pWndStatic->SetTitle("");
-	}
-	else
-	if( PtInRect(&m_Rect[1], point) )
-	{
-		int i = 0;
-for( i=1; i<MAX_UPGRADE; i++ )
-		{
-			if( m_pItemElem[i] )
-			{
-				m_pItemElem[i]->m_nTrade = 0;
-				m_pItemElem[i] = NULL;
-			}
-		}
-		m_nCount[0] = m_nCount[1] = 0;
-		m_dwReqItem[0] = 0;
-		m_dwReqItem[1] = 0;
-		
-		CWndStatic* pWndStatic;
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC6);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC4);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC10);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC11);
-		pWndStatic->SetTitle("");
-		pWndStatic = (CWndStatic*)GetDlgItem(WIDC_STATIC5);
-		pWndStatic->SetTitle("");
-	}
-	else
-	if( PtInRect(&m_Rect[2], point) && m_pItemElem[2] )
-	{
-		m_nCount[0] += m_pItemElem[2]->m_nTrade;
-		m_pItemElem[2]->m_nTrade = 0;
-		m_pItemElem[2] = NULL;
-	}
-	else
-	if( PtInRect(&m_Rect[3], point) && m_pItemElem[3]  )
-	{
-		m_nCount[1] += m_pItemElem[3]->m_nTrade;
-		m_pItemElem[3]->m_nTrade = 0;
-		m_pItemElem[3] = NULL;
-	}
-	else
-	if( PtInRect(&m_Rect[4], point) && m_pItemElem[4]  )
-	{
-		m_nCount[0] += m_pItemElem[4]->m_nTrade;
-		m_pItemElem[4]->m_nTrade = 0;
-		m_pItemElem[4] = NULL;
-	}
-	else
-	if( PtInRect(&m_Rect[5], point) && m_pItemElem[5]  )
-	{
-		m_nCount[1] += m_pItemElem[5]->m_nTrade;
-		m_pItemElem[5]->m_nTrade = 0;
-		m_pItemElem[5] = NULL;
-	}
-		
-		
-}
-
-
-
-#endif // __UPGRADEBASE
+#endif

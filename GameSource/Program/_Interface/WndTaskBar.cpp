@@ -30,6 +30,24 @@ _ERROR_STATE g_Error_State;
 #define WND_WIDTH 210
 #define TASKBAR_HEIGHT 48
 
+// Render a cropped part of the existing resdata taskbar image.
+static void DrawTaskBarImageSlice( LPDIRECT3DDEVICE9 device, CTexture* image,
+    FLOAT left, FLOAT top, FLOAT right, FLOAT bottom, FLOAT sourceLeft, FLOAT sourceRight )
+{
+    if( !device || !image || !image->m_pTexture || right <= left || bottom <= top ||
+        image->m_size.cx <= 0 )
+        return;
+    const FLOAT span = image->m_fuRT - image->m_fuLT;
+    const FLOAT u0 = image->m_fuLT + span * sourceLeft / image->m_size.cx;
+    const FLOAT u1 = image->m_fuLT + span * sourceRight / image->m_size.cx;
+    TEXTUREVERTEX vertices[4];
+    SetTextureVertex( &vertices[0], left, top, u0, image->m_fvLT );
+    SetTextureVertex( &vertices[1], right, top, u1, image->m_fvRT );
+    SetTextureVertex( &vertices[2], left, bottom, u0, image->m_fvLB );
+    SetTextureVertex( &vertices[3], right, bottom, u1, image->m_fvRB );
+    device->DrawPrimitiveUP( D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(TEXTUREVERTEX) );
+}
+
 //#ifdef __NEWINTERFACE
 //#else
 //#define TASKBAR_HEIGHT 44
@@ -686,13 +704,9 @@ void CWndTaskBar::OnDraw( C2DRender* p2DRender )
 		else
 			dwColor = D3DCOLOR_ARGB( 128 - ( m_dwHighAlpha - 128 ), 0, 0, 255 );
 
-		LPWNDCTRL pApplet = GetWndCtrl( WIDC_CUSTOM1 );
-		LPWNDCTRL pItem   = GetWndCtrl( WIDC_CUSTOM2 );
-		LPWNDCTRL pSkill  = GetWndCtrl( WIDC_CUSTOM3 );
-
-		CRect rectApplet = pApplet->rect;
-		CRect rectItem = pItem->rect;
-		CRect rectSkill = pSkill->rect;
+		CRect rectApplet = RECT_APPLET;
+		CRect rectItem = RECT_ITEM;
+		CRect rectSkill = RECT_QUEUE;
 
 		rectApplet.top = 42;
 		rectApplet.bottom = 47;
@@ -1356,25 +1370,30 @@ BOOL CWndTaskBar::Initialize(CWndBase* pWndParent,DWORD dwWndId)
 	//m_dwType = nType;
 	//SetTitle("메지시 윈도");
 //	return CWndBase::Create( 0 | /*WBS_MODAL|*/ WBS_MANAGER | WBS_SOUND | WBS_NOFRAME, rect, &g_WndMng, APP_TASKBAR );
-	BOOL bResult;
-	if( g_Option.m_nResWidth == 800 )
+	BOOL bResult=FALSE;
+	if( g_Option.m_nResWidth < 1024 )
 	{
 		m_nMaxSlotApplet = 5;
 		bResult = CWndNeuz::InitDialog( g_Neuz.GetSafeHwnd(), APP_TASKBAR800, WBS_MANAGER | WBS_SOUND, CPoint( 0, 0 ), pWndParent );
 	}
 	else
-	if( g_Option.m_nResWidth == 1024 )
+	if( g_Option.m_nResWidth < 1280 )
 	{
 		m_nMaxSlotApplet = 10;
 		bResult = CWndNeuz::InitDialog( g_Neuz.GetSafeHwnd(), APP_TASKBAR1024, WBS_MANAGER | WBS_SOUND, CPoint( 0, 0 ), pWndParent );
 	}
 	else
-	if( g_Option.m_nResWidth == 1280 )
+	if( g_Option.m_nResWidth >= 1280 )
 	{
 		m_nMaxSlotApplet = MAX_SLOT_APPLET;
 		bResult = CWndNeuz::InitDialog( g_Neuz.GetSafeHwnd(), APP_TASKBAR1280, WBS_MANAGER | WBS_SOUND, CPoint( 0, 0 ), pWndParent );
 	}
 	DelWndStyle( WBS_MOVE );
+    if(bResult)
+    {
+        const CRect client=GetClientRect();
+        OnSize(0,client.Width(),client.Height());
+    }
 	return bResult;
 	
 }
@@ -1496,26 +1515,41 @@ BOOL CWndTaskBar::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 }
 void CWndTaskBar::OnSize(UINT nType, int cx, int cy)
 {
-	CWndNeuz::OnSize( nType, cx, cy );
-//	CRect rect = GetClientRect();
-//	rect.DeflateRect( 5, 5);
-//	rect.right = 37;
-	//ect rect( 5, 5, 44, 40 );//GetClientRect();
-	//wndMenu.SetWndRect( rect );
+    if( m_nPosition!=TASKBAR_BOTTOM && m_nPosition!=TASKBAR_TOP )
+    {
+        CWndNeuz::OnSize(nType,cx,cy);
+        return;
+    }
+    const DWORD layout = cx>=1280 ? APP_TASKBAR1280 : cx>=1024 ? APP_TASKBAR1024 : APP_TASKBAR800;
+    LPWNDCTRL applet=m_resMng.GetAtControl(layout,WIDC_CUSTOM1);
+    LPWNDCTRL item=m_resMng.GetAtControl(layout,WIDC_CUSTOM2);
+    LPWNDCTRL queue=m_resMng.GetAtControl(layout,WIDC_CUSTOM3);
+    LPWNDCTRL upDef=m_resMng.GetAtControl(layout,WIDC_UP);
+    LPWNDCTRL downDef=m_resMng.GetAtControl(layout,WIDC_DOWN);
+    CWndBase* up=GetDlgItem(WIDC_UP);
+    CWndBase* down=GetDlgItem(WIDC_DOWN);
+    if(!applet || !item || !queue || !upDef || !downDef || !up || !down ||
+       !m_pApp || !m_pApp->m_pd3dDevice) return;
 
-//ect = GetClientRect();
-
-	// Create Command button
-	//int i = 0;
-//for( i = 0; i < 10; i++)
-		//m_pWndCommand[i].SetWndRect(CRect(60+i*18,3,76+i*18,21));
-
-	//int i;
-	// Create Tray button
-	//int nMax = 3;
-	//int nStart = (rect.Width() - nMax * 26);
-	//for(i = 0; i < nMax; i++)
-//		m_pWndTray[i].SetWndRect(CRect(nStart + i * 25, 6, nStart + 24 + i * 25, 30));
+    const int nativeWidth=layout==APP_TASKBAR1280?1280:layout==APP_TASKBAR1024?1024:800;
+    if( !CWndBase::m_pTexture || CWndBase::m_pTexture->m_size.cx!=nativeWidth )
+    {
+        const char* art=layout==APP_TASKBAR1280?"WndTaskBar1280.bmp":
+            layout==APP_TASKBAR1024?"WndTaskBar1024.bmp":"WndTaskBar800.bmp";
+        CWndBase::SetTexture(m_pApp->m_pd3dDevice,MakePath(DIR_THEME,art),TRUE);
+#ifdef __V050322_CACHEQUEST
+        m_strTexture=art;
+#endif
+    }
+    m_nMaxSlotApplet=applet->rect.Width()/ICON_SIZE;
+    POINT_APPLET_X=applet->rect.left;POINT_APPLET_Y=applet->rect.top;
+    POINT_ITEM_X=item->rect.left;POINT_ITEM_Y=item->rect.top;
+    POINT_QUEUE_X=queue->rect.left;POINT_QUEUE_Y=queue->rect.top;
+    up->SetWndRect(upDef->rect,FALSE);
+    down->SetWndRect(downDef->rect,FALSE);
+    m_pSelectShortcut=NULL;
+    if(m_pWndCapture==this)ReleaseCapture();
+    MakeVertexBuffer();
 }
 void CWndTaskBar::RemoveSkillQueue( int nIndex, BOOL bSend )
 {
@@ -2188,14 +2222,15 @@ void CWndTaskBar::OnMouseMove(UINT nFlags, CPoint point)
 void CWndTaskBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	m_pSelectShortcut = Select( point );
-	SetCapture();
+	if( m_pSelectShortcut ) SetCapture();
 }
 void CWndTaskBar::OnLButtonUp(UINT nFlags, CPoint point)
 {
-	ReleaseCapture();
+	if( m_pWndCapture==this ) ReleaseCapture();
 	LPSHORTCUT pShortcut = Select( point );
-	
-	if( pShortcut && pShortcut == m_pSelectShortcut && !pShortcut->IsEmpty() && pShortcut->m_dwData != 2 )
+	LPSHORTCUT selected=m_pSelectShortcut;
+	m_pSelectShortcut=NULL;
+	if( pShortcut && pShortcut == selected && !pShortcut->IsEmpty() && pShortcut->m_dwData != 2 )
 	{
 		g_WndMng.ObjectExecutor( pShortcut );
 	}
@@ -2316,9 +2351,31 @@ BOOL CWndTaskBar::OnEraseBkgnd(C2DRender* p2DRender)
 }
 void CWndTaskBar::PaintFrame( C2DRender* p2DRender )
 {
-	CRect rect = GetWindowRect();
-	//m_pTheme->RenderWndTaskBar( p2DRender, &rect );
-	CWndBase::PaintFrame( p2DRender );
+    CRect rect = GetWindowRect();
+    CWndBase::PaintFrame( p2DRender );
+    CTexture* taskbarArt = CWndBase::m_pTexture;
+    if( !p2DRender || !taskbarArt || !taskbarArt->m_pTexture ||
+        (m_nPosition != TASKBAR_BOTTOM && m_nPosition != TASKBAR_TOP) ||
+        rect.Width() <= taskbarArt->m_size.cx || taskbarArt->m_size.cx < 128 )
+        return;
+
+    // Preserve every native control pixel. Extend only the verified quiet
+    // column after the five action slots (784 / 944 / 1200).
+    const CRect screen = GetScreenRect();
+    const FLOAT imageWidth = (FLOAT)taskbarArt->m_size.cx;
+    const FLOAT split=(FLOAT)(POINT_QUEUE_X + MAX_SLOT_QUEUE*SKILL_SIZE + 6);
+    const FLOAT extra=(FLOAT)rect.Width()-imageWidth;
+    if(split<0 || split+1>=imageWidth || extra<=0)return;
+    const FLOAT left=(FLOAT)screen.left;
+    const FLOAT top=(FLOAT)screen.top;
+    const FLOAT bottom=top+taskbarArt->m_size.cy;
+    LPDIRECT3DDEVICE9 device=p2DRender->m_pd3dDevice;
+    if(!device)return;
+    device->SetFVF(D3DFVF_TEXTUREVERTEX);
+    device->SetTexture(0,taskbarArt->m_pTexture);
+    DrawTaskBarImageSlice(device,taskbarArt,left+split,top,left+split+extra,bottom,split,split+1);
+    DrawTaskBarImageSlice(device,taskbarArt,left+split+extra,top,(FLOAT)screen.right,bottom,split,imageWidth);
+
 }
 
 //
@@ -2831,6 +2888,9 @@ for( i = 0; i < m_awndMenuItem.GetSize(); i++)
 	pMenu1->CreateMenu( this );
 	pWndButton = AppendMenu( pMenu1, 0, APP_COMMUNICATION_CHAT , GETTEXT( TID_APP_COMMUNICATION_CHAT    ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	pWndButton = AppendMenu( pMenu1, 0, APP_MESSENGER_         , GETTEXT( TID_APP_MESSENGER ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
+#ifdef __VOICE_CONTROL_V1
+	pWndButton = AppendMenu( pMenu1, 0, APP_VOICE_CHAT, _T("Voice Chat") );
+#endif
 	
 /* 
 	pWndButton = AppendMenu( pMenu1, 0, APP_COMMUNICATION_MESSAGE , GETTEXT( TID_APP_COMMUNICATION_MESSAGE ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
@@ -2872,9 +2932,6 @@ for( i = 0; i < m_awndMenuItem.GetSize(); i++)
 	pMenu4->CreateMenu( this );
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_VIDEO    , GETTEXT( TID_APP_OPTION_VIDEO    ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_ETC      , GETTEXT( TID_APP_OPTION_ETC      ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
-#ifdef __VOICE_CONTROL_V1
-	pWndButton = AppendMenu( pMenu4, 0, APP_VOICE_CHAT, _T("Voice Chat") );
-#endif
 	pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_GAME      , GETTEXT( TID_APP_OPTION_GAME      ) );// pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	//pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_SOUND    , GETTEXT( TID_APP_OPTION_SOUND    ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
 	//pWndButton = AppendMenu( pMenu4, 0, APP_OPTION_MUSIC    , GETTEXT( TID_APP_OPTION_MUSIC    ) ); pWndButton->m_shortcut.m_dwShortcut = SHORTCUT_APPLET; SetTexture( pWndButton );
