@@ -33,12 +33,12 @@ inline bool Valid(const Identity& i){
   i.revision<INT64_MAX&&i.after<=INT64_MAX&&HasId(i.id);
 }
 inline bool Same(const Identity& a,const Identity& b){return Same(a.binding,b.binding)&&a.revision==b.revision&&a.after==b.after&&a.id==b.id;}
-struct Request {Identity identity;Digest digest;bool tagged,logout;};
+struct Request {Identity identity;Digest digest;bool tagged,logout;SaveId pairId{};};
 struct JoinTicket {Binding binding;uint32_t auth;uint32_t slot;uint32_t issued;std::string account;};
 static const uint32_t JoinTicketLifetime=60000;
 inline bool FreshJoinTicket(uint32_t issued,uint32_t now){return uint32_t(now-issued)<JoinTicketLifetime;}
 
-inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout;}
+inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout&&a.pairId==b.pairId;}
 struct Result {uint32_t outcome;int64_t revision,exp;uint64_t deadline,claimEvent;};
 inline bool Success(const Result& r){return r.outcome==1||r.outcome==2;}
 inline bool Valid(const Identity& i,const Result& r){
@@ -128,8 +128,43 @@ public:
   e=&v;return Fresh;
  }
  bool Prepare(const Request& r,std::unique_ptr<Job> job,Entry<Job>*& e){
-  if(!job||Probe(r,e)!=Fresh)return false;
+  if(!job||HasId(r.pairId)||Probe(r,e)!=Fresh)return false;
   e->request=r;e->result={};e->job=std::move(job);e->phase=Prepared;++outstanding_;return true;
+ }
+ // Pair admission and completion are all-or-nothing under the delivery lock.
+ // An ordinary save cannot enter either admitted owner or retry its pair as
+ // an independent request. The caller publishes one durable paired file.
+ bool PairEntries(const Request& a,const Request& b,Entry<Job>*& x,Entry<Job>*& y) {
+  x=y=nullptr;
+  if(!HasId(a.pairId)||a.pairId!=b.pairId||a.tagged||b.tagged||a.logout||b.logout||
+     a.identity.binding.owner==b.identity.binding.owner||
+     a.identity.binding.session==b.identity.binding.session||
+     a.identity.binding.route.server!=b.identity.binding.route.server||
+     Equal(a.identity.binding.route,b.identity.binding.route)||
+     !Original(a.identity.binding.route)||!Original(b.identity.binding.route)||
+     a.identity.id==b.identity.id||a.identity.id==a.pairId||b.identity.id==b.pairId)
+     return false;
+  const auto ap=Probe(a,x),bp=Probe(b,y);
+  return x&&y&&x!=y&&x->account!=y->account&&ap==Fresh&&bp==Fresh&&outstanding_<=MaxOutstanding-2;
+ }
+ bool AdmitPair(const Request& a,const Request& b){
+  Entry<Job>* x=nullptr;Entry<Job>* y=nullptr;
+  if(!PairEntries(a,b,x,y))return false;
+  x->request=a;y->request=b;x->result={};y->result={};
+  x->phase=y->phase=Admitted;outstanding_+=2;return true;
+ }
+ bool CompletePair(const Request& a,const Request& b,const Result& ra,const Result& rb,bool* notify=nullptr){
+  if(notify)*notify=false;
+  if(!HasId(a.pairId)||a.pairId!=b.pairId||a.identity.binding.owner==b.identity.binding.owner||
+     ra.outcome!=rb.outcome||outstanding_<2||!Valid(a.identity,ra)||!Valid(b.identity,rb))return false;
+  auto x=entries_.find(a.identity.binding.owner),y=entries_.find(b.identity.binding.owner);
+  if(x==entries_.end()||y==entries_.end()||x->second.phase!=Admitted||y->second.phase!=Admitted||
+     !Same(x->second.request,a)||!Same(y->second.request,b))return false;
+  const bool send=CanNotify(x->second)&&CanNotify(y->second);
+  x->second.result=ra;y->second.result=rb;x->second.phase=y->second.phase=Terminal;outstanding_-=2;
+  if(x->second.disconnected&&Success(ra))entries_.erase(x);
+  if(y->second.disconnected&&Success(rb))entries_.erase(y);
+  if(notify)*notify=send;return true;
  }
  bool Admit(Entry<Job>& e){
   if(e.phase!=Prepared||e.job)return false;
@@ -166,7 +201,7 @@ public:
   auto it=entries_.find(id.binding.owner);
   if(it==entries_.end())return false;
   auto& e=it->second;
-  if(e.phase!=Admitted||!Same(e.request.identity,id)||!Valid(id,r)||!outstanding_)return false;
+  if(e.phase!=Admitted||HasId(e.request.pairId)||!Same(e.request.identity,id)||!Valid(id,r)||!outstanding_)return false;
   if(notify)*notify=CanNotify(e);
   e.result=r;e.phase=Terminal;--outstanding_;
   if(e.disconnected&&Success(r))entries_.erase(it);

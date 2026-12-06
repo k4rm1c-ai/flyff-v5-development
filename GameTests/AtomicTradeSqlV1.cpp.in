@@ -193,6 +193,9 @@ int main(int argc,char** argv) {
     std::vector<TradeSavePairJournalV1::Pair> pending;
     CHECK(TradeSavePairJournalV1::Recover(1,pending)&&pending.size()==1);
     auto durable=pending.front();
+    bool present=false;
+    CHECK(TradeSavePairJournalV1::Pending(present)&&present);
+    CHECK(!durable.live&&!durable.low.routeServer&&!durable.high.routeServer);
     CHECK(!memcmp(durable.id,trade,16));
     std::vector<uint8_t> exact,expected;
     TradeSavePairJournalV1::Pair original;memcpy(original.id,trade,16);original.low=a;original.high=b;
@@ -222,6 +225,7 @@ int main(int argc,char** argv) {
     CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
     CHECK(TradeSavePairJournalV1::Acknowledge(pending.front()));
     CHECK(TradeSavePairJournalV1::Recover(1,pending)&&pending.empty());
+    CHECK(TradeSavePairJournalV1::Pending(present)&&!present);
     CHECK(Inspect(q,a)==SavePair179::CommittedCurrent);
     CHECK(Inspect(q,b)==SavePair179::CommittedCurrent);
     CHECK(m.ExecuteTradeSavePair(q,trade,b,a)==CDbManager::SAVE_DUPLICATE);

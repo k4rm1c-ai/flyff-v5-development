@@ -16,6 +16,7 @@
 #include "Query.h"
 #include "SaveJournal.h"
 #include "SaveDeliveryV1.h"
+namespace TradeSavePairJournalV1 {struct Pair;}
 #include "DPlay.h"
 #include "Ar.h"
 #include "DPMng.h"
@@ -502,6 +503,10 @@ public:
                                     const PLAYER_SAVE_JOB& first,const PLAYER_SAVE_JOB& second);
     BOOL PublishSaveWithReservedSlot(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
     BOOL TryPublishImmutableSave(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
+    // Only an authenticated paired snapshot receiver may call this entry.
+    BOOL TryPublishTradePair(TradeSavePairJournalV1::Pair*& pair);
+    BOOL PairSchemaReady(CQuery& query);
+    void ProcessTradePair(CQuery& query,TradeSavePairJournalV1::Pair* pair,bool startupReplay);
 
 	void	RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );
 	void	SavePlayTime( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );	

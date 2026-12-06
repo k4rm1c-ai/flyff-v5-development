@@ -206389,8 +206389,8 @@
     {
       "source": "Source/Program/_Common/SaveDeliveryV1.h",
       "target": "GameSource/Program/_Common/SaveDeliveryV1.h",
-      "sha256": "14ae61e2757f9a50dc2eb6238c7c64286676a10b6ed362f0a6514d9f334e8b51",
-      "bytes": 10504,
+      "sha256": "ef9718dfd916c90fa9428580a1a33dc3afa413684164e023af27ad27c87a03ff",
+      "bytes": 12794,
       "lfs_required": false
     },
     {
@@ -206907,15 +206907,15 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "fe7e4b7b1b8c37b83c57d9c0188aa79c92b4c21872d52a1e281e8a04c3efa75c",
-      "bytes": 247354,
+      "sha256": "ca39aee9ba38a80fa06ebaa9db9df3dc75a627692a4bd358f810bc982a6103ac",
+      "bytes": 253572,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Database/DbManager.h",
       "target": "GameSource/Program/_Database/DbManager.h",
-      "sha256": "bd8bb7afda4e62663f8debf7d42b56f782750195d81f64daba5fadccb740d54e",
-      "bytes": 32762,
+      "sha256": "5d3c65abc913a436ddaca1aded153f781169b2a8c7afdc57f2d0d7bdeb4d84e7",
+      "bytes": 33094,
       "lfs_required": false
     },
     {
@@ -207019,8 +207019,8 @@
     {
       "source": "Source/Program/_Database/TradeSavePairJournalV1.h",
       "target": "GameSource/Program/_Database/TradeSavePairJournalV1.h",
-      "sha256": "4c4ec9cd4938753f693ada27ec4c5b398ffb3b28d00fb2bf0c2ff1030dc5de65",
-      "bytes": 8484,
+      "sha256": "dc91804b4f6bc384a5b017aaa80aa4aa2a467f841ca6a9e5094badc1ec83b9de",
+      "bytes": 9916,
       "lfs_required": false
     },
     {
@@ -239716,8 +239716,8 @@
     {
       "source": "Tests/AtomicTradeSqlV1.cpp.in",
       "target": "GameTests/AtomicTradeSqlV1.cpp.in",
-      "sha256": "1cf991460fce8c51f516a433059e47bd8f8fbca04a702b6498283bb1655338d7",
-      "bytes": 13410,
+      "sha256": "e257153682d70eb82bd3102d6025fe0999dec7026047acd01d8c45c0198c5ebd",
+      "bytes": 13638,
       "lfs_required": false
     },
     {
@@ -239835,8 +239835,8 @@
     {
       "source": "Tests/SaveDeliveryRecoveryV1.cpp",
       "target": "GameTests/SaveDeliveryRecoveryV1.cpp",
-      "sha256": "0c25e14134e3b03635da80d8ce2174a5385b7a8a4c26cdc4fa3426fdfaaae085",
-      "bytes": 10986,
+      "sha256": "daffb32a083a50d12de73e8734ad2b3f0a2c5ca26d3c16ee81fe5ba8a99b4afa",
+      "bytes": 13166,
       "lfs_required": false
     },
     {
@@ -295534,8 +295534,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "b62670e4bd90459b22542a6bf678061fd798f2cf3d928f7ccfdf2caa4280663b",
-      "bytes": 12961,
+      "sha256": "bc8ced712a46f6ec5dc3fd62fcc6681afce0b47d1746cef94c092d01922eed41",
+      "bytes": 14542,
       "lfs_required": false
     },
     {
@@ -498911,8 +498911,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "717d5175f3a6b56d61dd24aa25a0ab1ac8f45971",
-  "candidate_note": "Phase03 fresh authenticated join authority and character-cache reload, bounded ticket regression and SQL metadata validation; alpha character acceptance scope recorded. Live paired trade and connected restart/build acceptance remain open. Historical installed binaries unchanged.",
+  "base_commit": "2e7cd3dd15a08118c313fe4988ed4b9a63619fc3",
+  "candidate_note": "Phase03 shared paired FIFO and cold startup recovery compiled in native DB project; two-owner registry and actual SQL regressions pass. Live admission compile-disabled, no receiver or paired World publication. No linked build or installed binary change.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

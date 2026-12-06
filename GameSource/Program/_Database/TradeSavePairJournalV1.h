@@ -1,6 +1,7 @@
 #ifndef FV5_TRADE_SAVE_PAIR_JOURNAL_V1_H
 #define FV5_TRADE_SAVE_PAIR_JOURNAL_V1_H
 #include "SavePair179Fvs2File.h"
+#include "SaveDeliveryV1.h"
 
 // Candidate paired journal. Until the matched World/DB paired admission and
 // worker are activated, the single-owner startup scanner refuses .tradepair.
@@ -12,6 +13,10 @@ struct Pair {
     BYTE id[16]={0};
     PLAYER_SAVE_JOB low,high;
     std::string path;
+    // Transient authenticated live delivery descriptors; never encoded into a
+    // recovered journal. Cold replay carries no old notification authority.
+    SaveDeliveryV1::Request lowRequest{},highRequest{};
+    bool live=false;
 };
 inline bool Encode(const Pair& pair,std::vector<uint8_t>& bytes) {
     const PLAYER_SAVE_JOB* low=NULL;const PLAYER_SAVE_JOB* high=NULL;
@@ -95,6 +100,15 @@ inline bool Load(const std::string& path,DWORD server,Pair& out) {
 // Candidate admission intentionally accepts at most one pair in an otherwise
 // empty pending queue. This prevents split owner replay before full worker
 // integration. Caller serializes publication with the existing journal lock.
+// Detect a pair before the single-owner scanner. Errors are not absence.
+inline bool Pending(bool& present) {
+    present=false;
+    if(!SavePair179File::Directory())return false;
+    WIN32_FIND_DATAA data;
+    HANDLE scan=FindFirstFileA("PendingSavesV2\\*.tradepair",&data);
+    if(scan==INVALID_HANDLE_VALUE)return GetLastError()==ERROR_FILE_NOT_FOUND;
+    FindClose(scan);present=true;return true;
+}
 inline bool Recover(DWORD server,std::vector<Pair>& out) {
     if(!SavePair179File::Directory())return false;
     WIN32_FIND_DATAA data;
@@ -106,7 +120,7 @@ inline bool Recover(DWORD server,std::vector<Pair>& out) {
         const std::string name=data.cFileName;
         if(name=="." || name=="..")continue;
         if(data.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)){valid=false;break;}
-        if(name.size()>=10 && name.substr(name.size()-10)==".tradepair"){
+        if(name.size()>=10 && _stricmp(name.c_str()+name.size()-10,".tradepair")==0){
             Pair pair;
             if(!found.empty() || !Load("PendingSavesV2\\"+name,server,pair)){valid=false;break;}
             found.push_back(pair);
@@ -154,14 +168,24 @@ inline bool Persist(Pair& pair) {
     }
     pair.path=path;return true;
 }
-inline bool Acknowledge(const Pair& pair) {
+inline bool Retire(const Pair& pair,bool committed) {
     Pair loaded;
     std::vector<uint8_t> expected,actual;
     if(!Load(pair.path,pair.low.serverId,loaded) || !Encode(pair,expected) ||
        !Encode(loaded,actual) || expected!=actual)return false;
-    const std::string done=pair.path+".done";
+    const std::string done=pair.path+(committed?".done":".rejected");
     if(!MoveFileExA(pair.path.c_str(),done.c_str(),MOVEFILE_WRITE_THROUGH))return false;
-    DeleteFileA(done.c_str());return true;
+    if(committed)DeleteFileA(done.c_str());return true;
+}
+inline bool Acknowledge(const Pair& pair){return Retire(pair,true);}
+inline bool Matches(const PLAYER_SAVE_JOB& job,const SaveDeliveryV1::Request& request,const BYTE pairId[16]){
+    const auto& i=request.identity;
+    return !request.tagged&&!request.logout&&job.hasSaveFence&&
+        job.fvs2Kind==UnifiedJournal176::EXP_ORDINARY&&!job.hasExpBoxTag&&
+        i.binding.owner==job.playerId&&i.binding.session==job.sessionId&&
+        i.binding.route.server==job.routeServer&&i.binding.route.cache==job.routeCache&&
+        i.binding.route.user==job.routeUser&&i.revision==job.expectedRevision&&i.after==job.expAfter&&
+        !memcmp(i.id.data(),job.saveId,16)&&!memcmp(request.pairId.data(),pairId,16);
 }
 }
 #endif

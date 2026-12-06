@@ -20,6 +20,7 @@
 #include "ExpBoxJoin173.h"
 #include "SavePair179Fvs2.h"
 #include "SavePair179Fvs2File.h"
+#include "TradeSavePairJournalV1.h"
 #include "Fvs2TestProfile236.h"
 #include "SaveRetryOwnership187.h"
 
@@ -454,6 +455,8 @@ public:
 	}
 	~SaveQueueIdleReservation() { if(acquired) ReleaseSemaphore(slots,acquired,NULL); }
 	BOOL IsIdle() const { return acquired==SAVE_QUEUE_CAPACITY; }
+    // Transfer exactly one reserved semaphore unit to the common FIFO worker.
+    BOOL TransferOne(){if(!IsIdle())return FALSE;--acquired;return TRUE;}
 };
 
 void CDbManager::RemovePlayer( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
@@ -3852,6 +3855,104 @@ BOOL CDbManager::TryPublishImmutableSave(PLAYER_SAVE_JOB*& job,BOOL sendReceipt)
     return FALSE;
 }
 
+// The pair schema remains a deliberate activation prerequisite. Never
+// enqueue a paired operation into an installation without its receipt table.
+BOOL CDbManager::PairSchemaReady(CQuery& query)
+{
+    if(!query.Exec("SELECT CASE WHEN OBJECT_ID('dbo.TRADE_SAVE_PAIR_V1','U') IS NOT NULL "
+                   "AND OBJECT_ID('dbo.TRADE_SAVE_PAIR_BEGIN_V1','P') IS NOT NULL THEN 1 ELSE 0 END AS PairReady")
+       || !query.Fetch())return FALSE;
+    const bool ready=query.GetInt("PairReady")==1;
+    return query.DrainResults()&&ready;
+}
+
+BOOL CDbManager::TryPublishTradePair(TradeSavePairJournalV1::Pair*& pair)
+{
+#if defined(__FV5_SAVE_PAIR179) && defined(__FV5_TRADE_PAIR_LIVE_READY)
+    if(!pair || !pair->live || !m_hSaveReady || WaitForSingleObject(m_hSaveReady,0)!=WAIT_OBJECT_0 ||
+       !m_hIOCPUpdate || !SavePair179File::ACTIVATION_READY)return FALSE;
+    CMclAutoLock deliveryLock(m_csSaveDelivery);
+    if(m_saveDelivery.Outstanding()!=0 ||
+       !TradeSavePairJournalV1::Matches(pair->low,pair->lowRequest,pair->id) ||
+       !TradeSavePairJournalV1::Matches(pair->high,pair->highRequest,pair->id))return FALSE;
+    SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>* first=NULL;SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>* second=NULL;
+    if(!m_saveDelivery.PairEntries(pair->lowRequest,pair->highRequest,first,second))return FALSE;
+    SaveQueueIdleReservation idle(m_hSaveSlots);
+    if(!idle.IsIdle())return FALSE;
+    {
+        CMclAutoLock cacheLock(m_AddRemoveLock);
+        CMclAutoLock dirtyLock(m_csSavePlayerset);
+        if(!m_savePlayerset.empty())return FALSE;
+    }
+    CQuery query;
+    if(!query.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,DB_ADMIN_PASS_CHARACTER01) ||
+       !PairSchemaReady(query))return FALSE;
+    CMclAutoLock publicationLock(m_csJournalPublish);
+    if(!TradeSavePairJournalV1::Persist(*pair))return FALSE;
+    if(!m_saveDelivery.AdmitPair(pair->lowRequest,pair->highRequest) || !idle.TransferOne() ||
+       !PostQueuedCompletionStatus(m_hIOCPUpdate,3,reinterpret_cast<ULONG_PTR>(pair),NULL))
+    {
+        WriteError("TRADE_PAIR_DURABLE_ADMISSION_INVARIANT: recover the retained pair on restart");
+        ExitProcess(ERROR_INVALID_DATA);
+    }
+    pair=NULL;return TRUE;
+#else
+    return FALSE;
+#endif
+}
+
+// The same FIFO owns both participants. The recovered case has no live route
+// and must finish before the readiness barrier; conflicts retain exact bytes.
+void CDbManager::ProcessTradePair(CQuery& query,TradeSavePairJournalV1::Pair* raw,bool startupReplay)
+{
+    std::unique_ptr<TradeSavePairJournalV1::Pair> pair(raw);
+    if(!pair)ExitProcess(ERROR_INVALID_DATA);
+    SAVE_RESULT outcome=SAVE_RETRY;
+    unsigned failures=0;
+    while((outcome=ExecuteTradeSavePair(query,pair->id,pair->low,pair->high))==SAVE_RETRY)
+    {
+        if(!(failures++%30))WriteLog("Trade pair SQL retry; durable paired journal retained.");
+        Sleep(1000);
+    }
+    if(startupReplay && outcome==SAVE_STALE)
+    {
+        WriteError("Trade pair startup conflict; original paired journal retained.");
+        ExitProcess(ERROR_INVALID_DATA);
+    }
+    {
+        CMclAutoLock deliveryLock(m_csSaveDelivery);
+        // Finish registry state as one operation. No individual owner commit
+        // is published by this worker. A matched World result consumer is
+        // required before live trade admission may be connected.
+        if(pair->live)
+        {
+            const bool ok=outcome==SAVE_APPLIED||outcome==SAVE_DUPLICATE;
+            const SaveDeliveryV1::Result lo={(DWORD)outcome,
+                ok?(int64_t)(pair->low.expectedRevision+1):-1,ok?(int64_t)pair->low.expAfter:-1,0,0};
+            const SaveDeliveryV1::Result hi={(DWORD)outcome,
+                ok?(int64_t)(pair->high.expectedRevision+1):-1,ok?(int64_t)pair->high.expAfter:-1,0,0};
+            bool notify=false;
+            if(!m_saveDelivery.CompletePair(pair->lowRequest,pair->highRequest,lo,hi,&notify))
+            {WriteError("TRADE_PAIR_TERMINAL_INVARIANT");ExitProcess(ERROR_INVALID_DATA);}
+            // A caller is not enabled until paired projection/terminal
+            // publication is wired. Stop rather than acknowledge half a pair.
+            WriteError("TRADE_PAIR_LIVE_PUBLICATION_NOT_ACTIVATED");
+            ExitProcess(ERROR_INVALID_DATA);
+        }
+    }
+    for(;;)
+    {
+        bool retired=false;
+        {
+            CMclAutoLock publicationLock(m_csJournalPublish);
+            retired=TradeSavePairJournalV1::Retire(*pair,outcome!=SAVE_STALE);
+        }
+        if(retired)break;
+        WriteLog("Trade pair journal retirement retry");Sleep(1000);
+    }
+    ReleaseSemaphore(m_hSaveSlots,1,NULL);
+}
+
 void CDbManager::UpdateThread(void)
 {
     CQuery query;
@@ -3875,6 +3976,11 @@ void CDbManager::UpdateThread(void)
         }
         if (!bytes) return;
         if (bytes == 2 && !key) { startupReplay=false; SetEvent(m_hSaveReady); continue; }
+        if(bytes==3)
+        {
+            ProcessTradePair(query,reinterpret_cast<TradeSavePairJournalV1::Pair*>(key),startupReplay);
+            continue;
+        }
         PLAYER_SAVE_JOB* job = reinterpret_cast<PLAYER_SAVE_JOB*>(key);
         if (!job) continue;
         DWORD failures = 0;
@@ -4057,7 +4163,22 @@ void CDbManager::SPThread(void)
     }
 #ifdef __FV5_SAVE_PAIR179
     std::vector<PLAYER_SAVE_JOB*> fvs2Pending;
-    const BOOL fvs2ScanOk=SavePair179File::Recover(fvs2Pending,g_appInfo.dwSys);
+    std::vector<TradeSavePairJournalV1::Pair> pairPending;
+    bool pairPresent=false;
+    if(!TradeSavePairJournalV1::Pending(pairPresent))
+        ExitProcess(ERROR_INVALID_DATA);
+    BOOL fvs2ScanOk=FALSE;
+    if(pairPresent)
+    {
+        CQuery pairProfile;
+        if(!SavePair179File::ACTIVATION_READY || !recovered.empty() ||
+           !pairProfile.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,DB_ADMIN_PASS_CHARACTER01) ||
+           !PairSchemaReady(pairProfile) ||
+           !TradeSavePairJournalV1::Recover(g_appInfo.dwSys,pairPending) || pairPending.size()!=1)
+        {WriteError("Trade pair startup admission refused; durable files retained");ExitProcess(ERROR_INVALID_DATA);}
+        fvs2ScanOk=TRUE;
+    }
+    else fvs2ScanOk=SavePair179File::Recover(fvs2Pending,g_appInfo.dwSys);
     const BOOL mixedQueue=SavePair179File::ACTIVATION_READY && !recovered.empty();
     if(!fvs2ScanOk || mixedQueue || (!SavePair179File::ACTIVATION_READY && !fvs2Pending.empty())) {
         for(size_t i=0;i<fvs2Pending.size();++i) delete fvs2Pending[i];
@@ -4076,6 +4197,15 @@ void CDbManager::SPThread(void)
         if (!PostQueuedCompletionStatus(m_hIOCPUpdate, 1, reinterpret_cast<ULONG_PTR>(recovered[i]), NULL))
             ExitProcess(ERROR_INVALID_HANDLE); // Durable records are kept for the next start.
     }
+#ifdef __FV5_SAVE_PAIR179
+    for(auto& pair:pairPending)
+    {
+        auto* pending=new TradeSavePairJournalV1::Pair(std::move(pair));
+        WaitForSingleObject(m_hSaveSlots,INFINITE);
+        if(!PostQueuedCompletionStatus(m_hIOCPUpdate,3,reinterpret_cast<ULONG_PTR>(pending),NULL))
+            ExitProcess(ERROR_INVALID_HANDLE);
+    }
+#endif
     if (!PostQueuedCompletionStatus(m_hIOCPUpdate, 2, 0, NULL)) ExitProcess(ERROR_INVALID_HANDLE);
     BOOL closing = FALSE;
     DWORD preparedWaits=0;

@@ -60,6 +60,13 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Owner confirmed the character data is alpha test data. Controlled test-character changes and actual connected restart/trade validation are acceptable during integrated acceptance. This does not authorize discarding unrelated historical projects or bypassing transaction correctness.
 - This is a fresh authenticated login recovery path, not transparent restoration of an old World process session. Full connected account/World/DB restart acceptance, service-loss coordination, live paired-trade transport/FIFO/publication and complete linked build remain open.
 
+## Follow-up: shared paired FIFO and cold replay
+- The existing single-writer DatabaseServer queue recognizes a durable paired save as one job, and a recovered pair is processed before the startup-ready marker. Existing ordinary and legacy pending records cannot be mixed with a paired file. The paired SQL schema must be present before paired startup recovery. A conflicting recovered pair retains its original journal.
+- The delivery registry admits both participant identities together and completes them as one operation; ordinary save preparation/completion cannot split an admitted pair. A live admission requires a reserved idle queue, authenticated distinct owners/accounts and a durable single pair file. Live admission is compile-disabled until matched World transport and terminal/cache publication are connected.
+- Focused SaveDeliveryRecoveryV1 passed 120,700 checks on each architecture; AtomicTradeSqlV1 passed 44 paired and 25 single-save actual SQL checks each; terminal reconciliation passed 121 each. Native resource gate 84/84.
+- Actual Release Win32 MSBuild selected-file compilation of DbManager.cpp and the required native PCH passed with zero errors and ten warnings. No game executable was linked, installed or restarted.
+- The attempted next live receiver source edit was blocked before execution. The live paired trade receiver, participant projection/mutation fencing, paired result consumer, full connected build and restart/trade acceptance remain unfinished. Do not enable live pair admission or deploy its candidate migration independently.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.
