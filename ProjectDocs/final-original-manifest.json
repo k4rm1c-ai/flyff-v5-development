@@ -206676,8 +206676,8 @@
     {
       "source": "Source/Program/_Common/UpgradeInventoryV1.h",
       "target": "GameSource/Program/_Common/UpgradeInventoryV1.h",
-      "sha256": "481124eed5e69c65be66edbe52300965101cc499006f5c344bbaec34ae84c911",
-      "bytes": 1351,
+      "sha256": "ef3e4434f9c6aa89542160a50693976532378eaba2f349b62cd493656dd8e75c",
+      "bytes": 4114,
       "lfs_required": false
     },
     {
@@ -215755,8 +215755,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "837da100545c02c2c7e994f231a0b31fde337cf1febe55b531096a0e0815ce13",
-      "bytes": 364764,
+      "sha256": "43453bbb7e51115f9a8b70aa15ada21bf943b3f6c488dd8c6d1d561161d38d5d",
+      "bytes": 368422,
       "lfs_required": false
     },
     {
@@ -239737,8 +239737,8 @@
     {
       "source": "Tests/InventorySecurityV1.cpp.in",
       "target": "GameTests/InventorySecurityV1.cpp.in",
-      "sha256": "22ca35ac27efd2826c29613693f40d4a16e17b9dafd999eb75bd622c90bfbd26",
-      "bytes": 5204,
+      "sha256": "8ba320cd0f47153d1f54e90ec614f8b6e7de07de438ab7b9f8987d97094a21e2",
+      "bytes": 8653,
       "lfs_required": false
     },
     {
@@ -295478,8 +295478,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "9966d95255243b52f39634aae3715057288e4dc5bcddad7e2954242615bd5317",
-      "bytes": 4512,
+      "sha256": "641e21c826477b29eeabe5bbf6846ca1c64348c3463b171658ffb8d4c8aa6959",
+      "bytes": 5602,
       "lfs_required": false
     },
     {
@@ -498855,8 +498855,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "5feab525877cf7de947f99881652946e71b9dc15",
-  "candidate_note": "Verified current candidate deltas include inventory, bank, shop and database-text hardening. Extracted native x86/x64 and read-only ODBC tests passed. Installed binary records remain historical; no matched game build, activation or full live QA claimed.",
+  "base_commit": "922d5c63c9c53c322f5f8a518256c47df8342785",
+  "candidate_note": "Verified current candidate deltas include native inventory, bank, shop, database-text hardening and final trade preflight. Focused x86/x64 and read-only ODBC evidence retained. Installed binary records remain historical; no matched game build, activation or full live QA claimed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

@@ -1042,6 +1042,7 @@ void CDPSrvr::OnConfirmTradeCancel(CAr& ar, DPID dpidCache, DPID dpidUser, LPBYT
 
 void CDPSrvr::OnTradePut( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
 	BYTE i, nItemType, nId;
 #ifdef __ITEMNUM1025
 	short nItemNum;
@@ -1056,6 +1057,11 @@ void CDPSrvr::OnTradePut( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && 
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
@@ -1128,6 +1134,7 @@ void CDPSrvr::OnTradePut( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 
 void CDPSrvr::OnTradePull( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
 	BYTE i;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
@@ -1137,6 +1144,11 @@ void CDPSrvr::OnTradePull( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && pUser->m_bTradeOk == FALSE &&
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_bTradeOk == FALSE && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
@@ -1146,6 +1158,9 @@ void CDPSrvr::OnTradePull( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 			return;
 
 		CItemBase* pItemBase	= pUser->m_apTrade[i];
+#ifdef __OPTIMIZEMOVERITEM1203
+            if(!UpgradeInventoryV1::OwnedTradeItem(pUser->m_Inventory,pItemBase))return;
+#endif
 		if( pItemBase == NULL || pItemBase->m_nTrade == 0 ) {
 			//
 			return;
@@ -1165,6 +1180,7 @@ void CDPSrvr::OnTradePull( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 
 void CDPSrvr::OnTradePutGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
 	DWORD dwGold;
 	ar >> dwGold;
             if (ar.IsOverrun() || ar.GetRemaining()!=0 || dwGold>(DWORD)INT_MAX) return;
@@ -1180,6 +1196,11 @@ void CDPSrvr::OnTradePutGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && pUser->m_bTradeOk == FALSE &&
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_bTradeOk == FALSE && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
@@ -1195,6 +1216,7 @@ void CDPSrvr::OnTradePutGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 
 void CDPSrvr::OnTradeClearGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
     if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader	= ( pUser ? pUser->m_pTrader : NULL );
@@ -1203,6 +1225,11 @@ void CDPSrvr::OnTradeClearGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && pUser->m_bTradeOk == FALSE &&
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_bTradeOk == FALSE && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
@@ -1215,16 +1242,26 @@ void CDPSrvr::OnTradeClearGold( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE 
 
 void CDPSrvr::OnTradeCancel( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader		= ( pUser ? pUser->m_pTrader : NULL );
 	CWorld* pWorld;
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) &&
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
 		int nMode;
 		ar >> nMode;
             if (ar.IsOverrun() || ar.GetRemaining()!=0) return;
 		
+#ifdef __OPTIMIZEMOVERITEM1203
+            UpgradeInventoryV1::ClearTradeOffers(pUser->m_Inventory,pUser->m_apTrade,MAX_TRADE);
+            UpgradeInventoryV1::ClearTradeOffers(pTrader->m_Inventory,pTrader->m_apTrade,MAX_TRADE);
+#else
 		int i = 0;
 for( i = 0; i < MAX_TRADE; i++ )
 		{
@@ -1239,6 +1276,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 				pTrader->m_apTrade[i]	= NULL;
 			}
 		}
+#endif
 		pUser->m_dwTradeGold	= pTrader->m_dwTradeGold	= 0;
 		pUser->m_pTrader	= pTrader->m_pTrader	= NULL;
 		pUser->m_bTradeOk	= pTrader->m_bTradeOk	= FALSE;
@@ -1252,6 +1290,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 
 void CDPSrvr::OnTradelastConfrim( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
     if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader		= ( pUser ? pUser->m_pTrader : NULL );	
@@ -1261,6 +1300,11 @@ void CDPSrvr::OnTradelastConfrim( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && pUser->m_bTradeOk == TRUE && 
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_pTrader == pUser && pTrader->m_bTradeOk == TRUE )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 
@@ -1274,6 +1318,12 @@ void CDPSrvr::OnTradelastConfrim( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 
 			// anPlayer[3]�� player��  trader���� �� �������� ������ �����̴�. [0]�� ������, [1]�� ī��, [2]�� ť���̴�.
 			// anTrader[3]�� trader�� player���� �� �������� ������ �����̴�.	"	"
+#ifdef __OPTIMIZEMOVERITEM1203
+            int nPlayers=0,nTraders=0,userFree=0,traderFree=0;
+            const bool offersValid=
+                UpgradeInventoryV1::TradeOfferSet(pUser->m_Inventory,pUser->m_apTrade,MAX_TRADE,nPlayers,userFree) &&
+                UpgradeInventoryV1::TradeOfferSet(pTrader->m_Inventory,pTrader->m_apTrade,MAX_TRADE,nTraders,traderFree);
+#else
 #ifdef __OPTIMIZEMOVERITEM1203
 			int nPlayers	= 0, nTraders	= 0;
 #else	// __OPTIMIZEMOVERITEM1203
@@ -1325,14 +1375,15 @@ for( i = 0; i < MAX_TRADE; i++ )
 			}
 
 			// ��ȯ �� ��ŭ ������ �κ��丮 ������ ������ �ִ� ���� �˻��Ѵ�. ���ڸ��� ��ȯ �Ұ� �̹Ƿ� �� ���·� �����Ѵ�.
-			BOOL fSuccess	= TRUE;	// slow,
+			#endif
+            BOOL fSuccess	= TRUE;	// slow,
 
 #ifdef __OPTIMIZEMOVERITEM1203
-			if( bGoldOK == FALSE )
+			if( bGoldOK == FALSE || !offersValid )
 				fSuccess	= FALSE;
-			else if( ( pTrader->m_Inventory.GetSize() - pTrader->m_Inventory.GetCount() ) < nPlayers )
+			else if( traderFree < nPlayers )
 				fSuccess	= FALSE;
-			else if( ( pUser->m_Inventory.GetSize() - pUser->m_Inventory.GetCount() ) < nTraders )
+			else if( userFree < nTraders )
 				fSuccess	= FALSE;
 #else	// __OPTIMIZEMOVERITEM1203
             if(!bGoldOK) fSuccess=FALSE;
@@ -1621,6 +1672,10 @@ for( i = 0; i < MAX_TRADE; i++ )
 			if( !fSuccess )		// �κ��丮�� ������ ��� ������ ��� ���� ��Ų��.
 			{
 				// cancel
+#ifdef __OPTIMIZEMOVERITEM1203
+            UpgradeInventoryV1::ClearTradeOffers(pUser->m_Inventory,pUser->m_apTrade,MAX_TRADE);
+            UpgradeInventoryV1::ClearTradeOffers(pTrader->m_Inventory,pTrader->m_apTrade,MAX_TRADE);
+#else
 				int i = 0;
 for( i = 0; i < MAX_TRADE; i++ )
 				{
@@ -1636,6 +1691,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 						pTrader->m_apTrade[i]	= NULL;
 					}
 				}
+#endif
 				
 //				g_DPCoreClient.SendTradeCancel( pUser );
 
@@ -1658,6 +1714,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 // ����ڰ� ok ��ư�� ������ ��
 void CDPSrvr::OnTradeOk( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    CMclAutoLock tradeProjectLock(prj.m_AddRemoveLock);
     if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader		= ( pUser ? pUser->m_pTrader : NULL );
@@ -1665,6 +1722,11 @@ void CDPSrvr::OnTradeOk( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 	if( IsValidObj( (CObj*)pUser ) && ( pWorld = pUser->GetWorld() ) && pUser->m_bTradeOk == FALSE &&
 		IsValidObj( (CObj*)pTrader ) && pTrader->GetWorld() == pWorld && pTrader->m_pTrader == pUser )
 	{
+        if(!pTrader->IsPlayer() || pTrader==pUser)return;
+        CMover* first=pUser->m_idPlayer<pTrader->m_idPlayer ? (CMover*)pUser : pTrader;
+        CMover* second=first==pUser ? pTrader : (CMover*)pUser;
+        CMclAutoLock tradeFirstLock(first->m_AccessLock);
+        CMclAutoLock tradeSecondLock(second->m_AccessLock);
         // Recheck after invitation: either participant may have died.
         if (pUser->IsDie() || pTrader->IsDie()) return;
 

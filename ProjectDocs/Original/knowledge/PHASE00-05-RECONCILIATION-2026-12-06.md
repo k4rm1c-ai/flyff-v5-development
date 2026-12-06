@@ -25,6 +25,12 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Tests/DatabaseTextSecurityV1.py --local-sql passed 72,822 checks each on x86 and x64. The fixture compiles actual extracted CQuery and CAr methods and uses read-only constant SELECTs through the installed local ODBC driver, including injected bind/reset failures, intentional invalid read-only SQL, handle reuse, and rollback. No game procedures or player records were accessed.
 - Native JSON/resource gate: 84/84. Full game build, integrated guild/tag/bounty/account acceptance, remaining interpolated SQL and durable cross-player transactions remain open.
 
+## Follow-up: native trade preflight
+- Final trade confirmation validates both physical inventory mappings, owned offer pointers, positive bounded quantities, duplicate/orphan reservations and the native conservative free-slot requirement before any currency or item mutation.
+- The existing confirmation sequence, transfer order, client wire and currency cap remain unchanged. Native trade packet handlers use the existing project and per-player access locks in stable participant order. Cancellation avoids dereferencing foreign offer pointers.
+- All 3,969 current item definitions have positive pack limits within the native signed-short representation (maximum 9,999). The expanded actual-source inventory fixture passed 16,830,127 checks per architecture, x86 and x64.
+- This is preflight hardening, not an atomic durable two-owner trade transaction. Full linked build, concurrent/connected trade QA, arbitrary failure rollback and cold DatabaseServer restart recovery remain open. No database, native resource or installed executable modifications. Native resource gate 84/84.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

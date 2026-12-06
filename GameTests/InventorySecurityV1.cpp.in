@@ -11,8 +11,10 @@ typedef int BOOL;
 #define NULL_ID 0xffffffffu
 #define ITYPE_ITEM 0
 struct ItemProp { DWORD dwPackMax; };
-struct CItemElem {
- DWORD m_dwObjId=0,m_dwObjIndex=0,m_dwItemId=0;
+struct CItemBase {
+ DWORD m_dwObjId=0,m_dwObjIndex=0,m_dwItemId=0,m_dwItemType=ITYPE_ITEM;
+};
+struct CItemElem : CItemBase {
  short m_nItemNum=0;
  int m_nVend=0,m_nTrade=0;
  ItemProp prop={99};
@@ -103,6 +105,59 @@ int main(){
    CHECK(source-(unsigned)moved+destination+(unsigned)moved==source+destination);
    CHECK(destination+(unsigned)moved<=(unsigned)INT_MAX);
   }else CHECK(moved==-7);
+ }
+ // Native trade preflight: validated physical bag and offer pointers.
+ using UpgradeInventoryV1::OwnedTradeItem;
+ using UpgradeInventoryV1::TradeOfferSet;
+ using UpgradeInventoryV1::ClearTradeOffers;
+ CItemElem foreign;
+ CItemBase* offer[4]={nullptr,nullptr,nullptr,nullptr};
+ int offers=-1,freeSlots=-1;
+ for(DWORD i=0;i<3;++i){
+  ix[i]=i;a[i].m_dwObjId=i;a[i].m_dwObjIndex=i;a[i].m_dwItemId=100+i;
+  a[i].m_dwItemType=ITYPE_ITEM;a[i].m_nItemNum=1;a[i].prop.dwPackMax=99;a[i].m_nTrade=a[i].m_nVend=0;
+ }
+ a[2].m_dwItemId=0;a[2].m_nItemNum=0;
+ CHECK(TradeOfferSet(bag,offer,4,offers,freeSlots)&&offers==0&&freeSlots==1);
+ CHECK(OwnedTradeItem(bag,&a[0])==&a[0]);CHECK(!OwnedTradeItem(bag,&foreign));
+ offer[0]=&a[0];a[0].m_nTrade=1;
+ CHECK(TradeOfferSet(bag,offer,4,offers,freeSlots)&&offers==1&&freeSlots==1);
+ offer[1]=&a[0];CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));offer[1]=nullptr;
+ offer[1]=&foreign;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));offer[1]=nullptr;
+ a[0].m_nTrade=2;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[0].m_nTrade=1;
+ a[0].m_nTrade=0;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[0].m_nTrade=1;
+ a[0].m_nVend=1;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[0].m_nVend=0;
+ a[1].m_nTrade=1;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[1].m_nTrade=0;
+ a[1].m_nItemNum=100;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[1].m_nItemNum=1;
+ a[1].m_dwItemType=1;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[1].m_dwItemType=ITYPE_ITEM;
+ ix[2]=1;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));ix[2]=2;
+ ix[2]=NULL_ID;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));ix[2]=2;
+ a[2].m_dwObjIndex=1;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[2].m_dwObjIndex=2;
+ a[0].prop.dwPackMax=0;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[0].prop.dwPackMax=99;
+ a[0].prop.dwPackMax=32768;CHECK(!TradeOfferSet(bag,offer,4,offers,freeSlots));a[0].prop.dwPackMax=99;
+ CHECK(!TradeOfferSet(bag,nullptr,4,offers,freeSlots));CHECK(!TradeOfferSet(bag,offer,257,offers,freeSlots));
+ CHECK(TradeOfferSet(bag,offer,4,offers,freeSlots));
+ foreign.m_nTrade=13;offer[1]=&foreign;
+ ClearTradeOffers(bag,offer,4);
+ CHECK(!offer[0]&&!offer[1]&&a[0].m_nTrade==0&&foreign.m_nTrade==13);
+ // Complete valid physical permutations, every subset of occupied offers,
+ // including empty slots and no changes to the preflight inputs.
+ const DWORD permutations[][3]={{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,0,1},{2,1,0}};
+ for(const auto& perm:permutations)for(unsigned occupied=0;occupied<8;++occupied)
+ for(unsigned reserved=0;reserved<8;++reserved){
+  for(int slot=0;slot<3;++slot){const DWORD id=perm[slot];ix[slot]=id;a[id].m_dwObjIndex=slot;}
+  int expectedFree=0,expectedOffers=0;
+  for(unsigned id=0;id<3;++id){
+   bool present=(occupied&(1u<<id))!=0,selected=(reserved&(1u<<id))!=0;
+   a[id].m_dwItemId=present?100+id:0;a[id].m_nItemNum=present?99:0;
+   a[id].m_nTrade=selected?1:0;offer[id]=selected?&a[id]:nullptr;
+   expectedFree+=!present;expectedOffers+=selected;
+  }
+  const bool expected=(reserved&~occupied)==0;
+  bool ok=TradeOfferSet(bag,offer,4,offers,freeSlots);
+  CHECK(ok==expected);
+  if(ok){CHECK(offers==expectedOffers);CHECK(freeSlots==expectedFree);}
+  for(unsigned id=0;id<3;++id){CHECK(a[id].m_nTrade==((reserved&(1u<<id))?1:0));}
  }
  std::printf("PASS %llu checks\n",checks);return 0;
 }
