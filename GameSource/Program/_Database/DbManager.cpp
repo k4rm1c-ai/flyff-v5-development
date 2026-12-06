@@ -3826,10 +3826,12 @@ void CDbManager::UpdateThread(void)
                 const ULONGLONG claimEvent=(saveResult!=SAVE_STALE && job->hasExpBoxTag &&
                     job->expBoxTag.kind==ExpBox125::CLAIM)?job->expBoxTag.event:0;
                 const SaveDeliveryV1::Result result={(DWORD)saveResult,currentRevision,currentExp,deathDeadline,claimEvent};
-                if(!m_saveDelivery.Complete(id,result))
+                bool notify=false;
+                if(!m_saveDelivery.Complete(id,result,&notify))
                     WriteError("SAVE_DELIVERY_TERMINAL_NOT_REGISTERED owner=%u",job->playerId);
-            }
-            g_DPDBSrvr.SendSaveCommitV3(job->routeServer,job->routeCache,job->routeUser,
+                if(notify)
+                {
+                    g_DPDBSrvr.SendSaveCommitV3(job->routeServer,job->routeCache,job->routeUser,
                 job->playerId,job->expectedRevision,job->expAfter,job->sessionId,(DWORD)saveResult,currentRevision,currentExp,job->saveId,deathDeadline);
             // Claim result is sent only after SQL completion and journal retirement.
             if(job->hasExpBoxTag && job->expBoxTag.kind==ExpBox125::CLAIM &&
@@ -3839,6 +3841,8 @@ void CDbManager::UpdateThread(void)
                     job->playerId,job->expBoxTag.event,job->expectedRevision,job->sessionId,
                     (DWORD)saveResult,job->expectedRevision+1};
                 g_DPDBSrvr.SendExpBoxClaimResultV1(job->routeServer,job->routeCache,job->routeUser,claim);
+                    }
+                }
             }
         }
         if(job->routeServer && (job->fvs2Kind==UnifiedJournal176::PK_DROP ||
@@ -3916,9 +3920,25 @@ void CDbManager::SPThread(void)
     }
     if (!PostQueuedCompletionStatus(m_hIOCPUpdate, 2, 0, NULL)) ExitProcess(ERROR_INVALID_HANDLE);
     BOOL closing = FALSE;
+    DWORD preparedWaits=0;
     for (;;)
     {
         if (!closing && WaitForSingleObject(m_hCloseSPThread, 0) == WAIT_OBJECT_0) closing = TRUE;
+        // The original packet may no longer be retryable after a World link
+        // disconnect. Retry the exact already-validated immutable job here.
+        size_t prepared=0;
+        {
+            CMclAutoLock deliveryLock(m_csSaveDelivery);
+            prepared=m_saveDelivery.RetryPreparedJobs([&](PLAYER_SAVE_JOB*& job,bool notify){
+                return TryPublishImmutableSave(job,notify?TRUE:FALSE)!=FALSE;
+            });
+        }
+        if(prepared)
+        {
+            if(!(preparedWaits++%30))
+                WriteLog("Save delivery: %u prepared job(s) awaiting durable admission",(unsigned)prepared);
+        }
+        else preparedWaits=0;
         std::string name;
         BYTE slot = 0;
         ULONGLONG version = 0;
@@ -3937,9 +3957,14 @@ void CDbManager::SPThread(void)
         }
         if (name.empty())
         {
-            if (closing) break;
+            if (closing)
+            {
+                if(!prepared)break;
+                Sleep(1000); // drain prepared jobs rather than discard them
+                continue;
+            }
             HANDLE events[2] = {m_hCloseSPThread, m_hWait};
-            if (WaitForMultipleObjects(2, events, FALSE, INFINITE) == WAIT_OBJECT_0) closing = TRUE;
+            if (WaitForMultipleObjects(2, events, FALSE, 1000) == WAIT_OBJECT_0) closing = TRUE;
             continue;
         }
         // Apply backpressure outside cache locks during SQL outages.

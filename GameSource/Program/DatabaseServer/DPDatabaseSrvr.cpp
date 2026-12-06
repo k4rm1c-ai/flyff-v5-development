@@ -404,18 +404,13 @@ void CDPDatabaseSrvr::SendPkGroundResultV1(DPID route,DPID cache,DPID user,
 static void DeliverSaveV1(CDPDatabaseSrvr& server,SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>& e)
 {
     const auto& i=e.request.identity;const auto& binding=i.binding;const auto& route=binding.route;
+    if(!g_DbManager.m_saveDelivery.CanNotify(e))return;
     if(e.phase==SaveDeliveryV1::Prepared)
     {
-        PLAYER_SAVE_JOB* job=e.job.release();
-        if(g_DbManager.TryPublishImmutableSave(job,TRUE))
-        {
-            if(!g_DbManager.m_saveDelivery.Admit(e))WriteError("SAVE_DELIVERY_ADMIT_INVARIANT");
-        }
-        else
-        {
-            e.job.reset(job);
+        if(!g_DbManager.m_saveDelivery.PublishPrepared(e,[](PLAYER_SAVE_JOB*& job,bool notify){
+            return g_DbManager.TryPublishImmutableSave(job,notify?TRUE:FALSE)!=FALSE;
+        }) && g_DbManager.m_saveDelivery.CanNotify(e))
             server.SendSaveReceiptV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,FALSE,i.id.data());
-        }
         return;
     }
     server.SendSaveReceiptV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,TRUE,i.id.data());

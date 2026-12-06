@@ -52,10 +52,11 @@ template<class Job> class Book {
  std::set<uint32_t> connected_;
  std::deque<Identity> released_;
  size_t outstanding_=0;
+ bool accepting_=true;
 public:
  size_t Size()const{return entries_.size();}
  size_t Outstanding()const{return outstanding_;}
- bool Connect(uint32_t server){return Endpoint(server)&&connected_.insert(server).second;}
+ bool Connect(uint32_t server){return accepting_&&Endpoint(server)&&connected_.insert(server).second;}
  static std::string Account(const char* value){
   if(!value)return {};
   std::string result(value);
@@ -65,7 +66,7 @@ public:
  }
  bool CanRegister(const Binding& b,uint64_t revision,const char* account)const{
   const auto name=Account(account);
-  if(name.empty()||!Valid(b)||revision>=INT64_MAX||!connected_.count(b.route.server)||
+  if(!accepting_||name.empty()||!Valid(b)||revision>=INT64_MAX||!connected_.count(b.route.server)||
    entries_.size()>=MaxSessions||entries_.count(b.owner))return false;
   for(const auto& x:entries_)if(x.second.account==name)return false;
   return true;
@@ -79,7 +80,7 @@ public:
  }
  ProbeResult Probe(const Request& r,Entry<Job>*& e){
   e=nullptr;const auto& i=r.identity;
-  if(!Valid(i))return Denied;
+  if(!accepting_||!Valid(i))return Denied;
   auto it=entries_.find(i.binding.owner);if(it==entries_.end())return Denied;
   auto& v=it->second;
   if(v.disconnected||v.binding.session!=i.binding.session||!Allowed(v.binding.route,i.binding.route))return Denied;
@@ -100,11 +101,39 @@ public:
   if(e.phase!=Prepared||e.job)return false;
   e.phase=Admitted;return true;
  }
- bool Complete(const Identity& id,const Result& r){
+ // All callers hold the delivery lock. A publisher consumes ownership and
+ // nulls the pointer only on success, after journal persistence.
+ bool CanNotify(const Entry<Job>& e) const {
+  return accepting_&&!e.disconnected&&connected_.count(e.binding.route.server)!=0;
+ }
+ template<class Publish> bool PublishPrepared(Entry<Job>& e,Publish publish){
+  if(e.phase!=Prepared||!e.job)return false;
+  Job* job=e.job.release();
+  const bool ok=publish(job,CanNotify(e));
+  if(!ok){e.job.reset(job);return false;}
+  return Admit(e);
+ }
+ template<class Publish> size_t RetryPreparedJobs(Publish publish){
+  size_t remaining=0;
+  for(auto& x:entries_){
+   auto& e=x.second;
+   if(e.phase==Prepared&&!PublishPrepared(e,publish))++remaining;
+  }
+  return remaining;
+ }
+ // Network shutdown prevents new admissions, not the durable drain of jobs
+ // already prepared. Preserve disconnected and stale entries as before.
+ void StopAccepting(){
+  accepting_=false;
+  while(!connected_.empty())Disconnect(*connected_.begin());
+ }
+ bool Complete(const Identity& id,const Result& r,bool* notify=nullptr){
+  if(notify)*notify=false;
   auto it=entries_.find(id.binding.owner);
   if(it==entries_.end())return false;
   auto& e=it->second;
   if(e.phase!=Admitted||!Same(e.request.identity,id)||!Valid(id,r)||!outstanding_)return false;
+  if(notify)*notify=CanNotify(e);
   e.result=r;e.phase=Terminal;--outstanding_;
   if(e.disconnected&&Success(r))entries_.erase(it);
   return true;

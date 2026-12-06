@@ -31,6 +31,12 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - All 3,969 current item definitions have positive pack limits within the native signed-short representation (maximum 9,999). The expanded actual-source inventory fixture passed 16,830,127 checks per architecture, x86 and x64.
 - This is preflight hardening, not an atomic durable two-owner trade transaction. Full linked build, concurrent/connected trade QA, arbitrary failure rollback and cold DatabaseServer restart recovery remain open. No database, native resource or installed executable modifications. Native resource gate 84/84.
 
+## Follow-up: prepared save recovery
+- Confirmed a gap in the process-local delivery book: an authenticated prepared immutable job could remain in memory after the originating World connection disconnected before queue admission.
+- The existing database spool thread now retries the exact prepared job through the existing FVS2 durable publication and queue path. Failed admission retains job ownership. Shutdown closes admission before network teardown and drains prepared work before the worker stop marker. Ordinary save notifications are suppressed for disconnected/reused or closing endpoints.
+- Tests/SaveDeliveryRecoveryV1.py passed 634 checks per architecture (x86 and x64), with actual FVS2 files and Windows semaphore in isolated temporary directories, simulated SQL completion, and 64 prepared saves draining through two slots. Prior save-delivery regression passed 212 checks per architecture. Native resource gate 84/84.
+- This does not make pre-journal RAM state survive a hard process/power failure. Cold DatabaseServer restart rebinding, durable terminal reconciliation, atomic two-character settlement and connected restart/shutdown acceptance remain open. No schema, production player data, native resource or installed binary modifications.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

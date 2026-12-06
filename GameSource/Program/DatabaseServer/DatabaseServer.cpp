@@ -320,6 +320,12 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
 void ExitInstance( void )
 {
+    // Suppress notifications before closing endpoints; keep immutable jobs
+    // eligible for the normal durable save drain.
+    {
+        CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+        g_DbManager.m_saveDelivery.StopAccepting();
+    }
 	g_dpLoginSrvr.DeleteDPObject();
 	g_DPDBSrvr.DeleteDPObject();
 	g_dpAccountClient.DeleteDPObject();
