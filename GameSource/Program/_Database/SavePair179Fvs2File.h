@@ -112,6 +112,29 @@ inline bool Acknowledge(const PLAYER_SAVE_JOB& job) {
     DeleteFileA(done.c_str());
     return true;
 }
+// Preserve rejected immutable bytes for operator review. A .rejected file
+// is deliberately outside the automatic .fvs2 replay set.
+inline bool PreserveRejected(const PLAYER_SAVE_JOB& job) {
+    if(job.journalPath.empty())return false;
+    const std::string prefix="PendingSavesV2\\";
+    const std::string suffix=".fvs2";
+    if(job.journalPath.compare(0,prefix.size(),prefix)!=0 ||
+       job.journalPath.size()!=prefix.size()+16+1+32+suffix.size() ||
+       job.journalPath.compare(job.journalPath.size()-suffix.size(),suffix.size(),suffix)!=0)
+        return false;
+    std::vector<uint8_t> expected,actual;
+    UnifiedJournal176::Record record;
+    if(!SavePair179::EncodeJob(job,expected) || !ReadExact(job.journalPath,actual) ||
+       actual!=expected || !UnifiedJournal176::Decode(actual,record))return false;
+    char* end=NULL;
+    const char* filename=job.journalPath.c_str()+prefix.size();
+    const ULONGLONG order=_strtoui64(filename,&end,16);
+    std::string canonical;
+    if(!order || !end || *end!='-' || !IdPath(record,order,canonical) ||
+       canonical!=job.journalPath)return false;
+    const std::string rejected=job.journalPath+".rejected";
+    return MoveFileExA(job.journalPath.c_str(),rejected.c_str(),MOVEFILE_WRITE_THROUGH)!=0;
+}
 inline bool Recover(std::vector<PLAYER_SAVE_JOB*>& jobs,DWORD server) {
     if (!Directory()) return false;
     WIN32_FIND_DATAA data;

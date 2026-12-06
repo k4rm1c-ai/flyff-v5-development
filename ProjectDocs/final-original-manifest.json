@@ -206900,8 +206900,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "60e99b41e93cb034bf3d4111f269970a95f88834154523fc2c8fd5447242de36",
-      "bytes": 238922,
+      "sha256": "cdcd63472560ca0216ced779eb16ec49371104e5ba3069bb251b6fb5802fed07",
+      "bytes": 241216,
       "lfs_required": false
     },
     {
@@ -206970,15 +206970,15 @@
     {
       "source": "Source/Program/_Database/SavePair179Fvs2.h",
       "target": "GameSource/Program/_Database/SavePair179Fvs2.h",
-      "sha256": "05d782d889aa117c7dbdcf535fbf779439cb8d620cbebf8107a0e02615a431ef",
-      "bytes": 5264,
+      "sha256": "f8b71da3627614cb87f3bf8db52b231eeebfa74f675d9d563a63f2e4fa2a8ceb",
+      "bytes": 5795,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Database/SavePair179Fvs2File.h",
       "target": "GameSource/Program/_Database/SavePair179Fvs2File.h",
-      "sha256": "bdefa553a903bc3224c96e6390d87599b3ad5729a650d53355c198a4b9ed3b16",
-      "bytes": 8991,
+      "sha256": "cc60b89df4d23692495601dfc67464950585927fa43d47387a8ad69d9035ed9e",
+      "bytes": 10254,
       "lfs_required": false
     },
     {
@@ -239816,6 +239816,20 @@
       "target": "GameTests/SaveDeliveryRecoveryV1.py",
       "sha256": "956b96459c7720e787f7c793d9b690754d18c4d75a21179eb6757f57e0069914",
       "bytes": 1797,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/SaveTerminalReconciliationV1.cpp.in",
+      "target": "GameTests/SaveTerminalReconciliationV1.cpp.in",
+      "sha256": "8073b485aae6507891180349e2ff1e823d85e295074b88155b173e95b14ca0c4",
+      "bytes": 8525,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/SaveTerminalReconciliationV1.py",
+      "target": "GameTests/SaveTerminalReconciliationV1.py",
+      "sha256": "992e3590545f83bf82fe3713036d70a71f3247cfe3b4bfb401d0c48dffbb6e9e",
+      "bytes": 3005,
       "lfs_required": false
     },
     {
@@ -295492,8 +295506,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "6f9aeda5387b6dfb50068a6b64c73ea6b48e3eed485a010764bd3a5e1e31af09",
-      "bytes": 6869,
+      "sha256": "986f3aabb04b29556be5e1008ba4b06e1aaaefbe9006d75af6dcb4b87c5e9e9c",
+      "bytes": 8605,
       "lfs_required": false
     },
     {
@@ -498869,8 +498883,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "a68c0cb6675bc015ecec7554054502815f6bad94",
-  "candidate_note": "Verified candidate deltas include prepared-save retry and ordinary notification fencing with isolated native journal regression, plus earlier security and resource reconciliation. Installed binaries remain historical; no matched game build, activation or full live QA claimed.",
+  "base_commit": "1eefc5d56f5effff5214c6b20eb42cde224cc840",
+  "candidate_note": "Verified candidate deltas include exact FVS2 duplicate authority, retained stale recovery journals and serialized terminal retirement, with focused native execution and isolated file regression. Prior save recovery, security and resource evidence retained. Installed binaries remain historical; no matched game build or live QA claimed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

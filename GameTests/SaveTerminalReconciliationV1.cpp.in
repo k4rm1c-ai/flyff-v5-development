@@ -1,0 +1,161 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#define __FV5_FINAL_FVS2 1
+#define __FV5_SAVE_PAIR179 1
+#include <windows.h>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <initializer_list>
+#include "SavePair179Fvs2File.h"
+#include "PkAuxSaveSqlV1.h"
+#include "ExpBoxExpiryV1.h"
+
+// The production ExecutePlayerSave function is inserted verbatim. This adapter
+// supplies deterministic SQL outcomes and records transaction control. No SQL
+// connection is opened, and no game procedures or data are accessed.
+struct Step { const char* prefix; const char* column; int outcome; };
+struct CQuery {
+    std::vector<Step> steps;
+    size_t next=0;
+    const Step* current=nullptr;
+    bool error=false, commitOK=true;
+    int commits=0,rollbacks=0;
+    explicit CQuery(const std::vector<Step>& s):steps(s){}
+    BOOL Exec(const char* sql) {
+        if(next>=steps.size() || strncmp(sql,steps[next].prefix,strlen(steps[next].prefix))!=0) {
+            error=true;return FALSE;
+        }
+        current=&steps[next++];return TRUE;
+    }
+    BOOL Fetch(){return current!=nullptr;}
+    int GetInt(const char* column){
+        if(!current||strcmp(current->column,column)!=0){error=true;return -99;}
+        return current->outcome;
+    }
+    void GetStr(const char* column,char* out){
+        if(!current||strcmp(current->column,column)!=0){error=true;out[0]=0;return;}
+        strcpy_s(out,256,"CHARACTER_01_DBF");
+    }
+    BOOL DrainResults(){return !error;}
+};
+struct CQueryTransaction {
+    CQuery& q; bool committed=false;
+    explicit CQueryTransaction(CQuery& value):q(value){}
+    BOOL IsActive(){return TRUE;}
+    BOOL Commit(){++q.commits;committed=q.commitOK;return committed;}
+    ~CQueryTransaction(){if(!committed)++q.rollbacks;}
+};
+namespace SocketPersistence129 { inline BOOL AcquireLock(CQuery&,const char*){return TRUE;} }
+namespace Fvs2TestProfile236 { inline const char* ExpectedDatabase(){return "CHARACTER_01_DBF";} }
+static void WriteLog(const char*,...){}
+struct CDbManager {
+    enum SAVE_RESULT {SAVE_RETRY=0,SAVE_APPLIED=1,SAVE_DUPLICATE=2,SAVE_STALE=3};
+    SAVE_RESULT ExecutePlayerSave(CQuery&,const PLAYER_SAVE_JOB&);
+};
+// @ACTUAL_EXECUTE_PLAYER_SAVE@
+
+static unsigned checks=0;
+#define CHECK(x) do{++checks;if(!(x)){std::printf("FAIL line %d: %s\n",__LINE__,#x);return 1;}}while(0)
+using namespace UnifiedJournal176;
+static PLAYER_SAVE_JOB Base(DWORD kind=EXP_ORDINARY) {
+    PLAYER_SAVE_JOB j;
+    j.playerId=4;j.serverId=1;j.hasSaveFence=TRUE;
+    j.expectedRevision=7;j.expBefore=j.expAfter=100;j.sessionId=11;
+    j.saveId[0]=1;j.fvs2Kind=kind;
+    j.statements={"EXEC dbo.EXP_BOX_SAVE_GUARD_V1 4,7,100,100",
+                  "CHARACTER_STR 'U1',4",
+                  "EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 4,7,100,100"};
+    if(kind==PK_DROP||kind==PK_CLAIM) {
+        j.pkEventId[0]=2;
+        if(kind==PK_CLAIM)j.pkClaimId[0]=3;
+        j.statements[0]=kind==PK_DROP?"EXEC dbo.PK_FVS2_DROP_STAGE_V1 1":"EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 1";
+        j.statements.insert(j.statements.begin()+2,
+            "DELETE FROM dbo.ITEM_SOCKET_V2_TBL WHERE owner_player_id=4 AND container_kind=0");
+    }
+    return j;
+}
+static const Step Profile={"SELECT CAST(DB_NAME()","ActiveDatabase",0};
+static const Step Identity(const int outcome){return {"EXEC dbo.SAVE_ID_BEGIN_V2 ","SaveIdOutcome",outcome};}
+static const Step Guard(const int outcome){return {"EXEC dbo.EXP_BOX_SAVE_GUARD_V1 ","SaveFenceOutcome",outcome};}
+static const Step U1={"CHARACTER_STR 'U1'","fError",1};
+static const Step Advance(const int outcome){return {"EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 ","SaveFenceOutcome",outcome};}
+static bool Run(PLAYER_SAVE_JOB job,std::vector<Step> steps,int expected,bool commitOK=true) {
+    CQuery q(steps);q.commitOK=commitOK;CDbManager manager;
+    const int result=manager.ExecutePlayerSave(q,job);
+    if(q.error || q.next!=steps.size() || result!=expected){
+        std::printf("execution mismatch result=%d expected=%d steps=%zu/%zu error=%d\n",result,expected,q.next,steps.size(),q.error);return false;
+    }
+    return q.commits==(expected==1||!commitOK?1:0) &&
+        q.rollbacks==(expected==1?0:1);
+}
+static bool Missing(const std::string& path){return GetFileAttributesA(path.c_str())==INVALID_FILE_ATTRIBUTES;}
+
+int main(int argc,char** argv){
+    CHECK(argc==2&&!strcmp(argv[1],"--isolated-fixture"));
+    char cwd[MAX_PATH]={0};CHECK(GetCurrentDirectoryA(MAX_PATH,cwd)>0&&strstr(cwd,"fv5-terminal-recovery-"));
+    CHECK(Missing("PendingSavesV2")&&Missing("PendingSaves"));
+    auto job=Base();
+    for(int v=-2;v<=5;++v){
+        CHECK(SavePair179::DownstreamOutcome(v,true)==(v<1||v>3?0:v==2?3:v));
+        CHECK(SavePair179::DownstreamOutcome(v,false)==(v<1||v>3?0:v));
+        for(int startup=0;startup<2;++startup)for(int fenced=0;fenced<2;++fenced)
+            CHECK(SavePair179::HoldStartupReplay(startup!=0,fenced!=0,v)==(startup&&fenced&&v==3));
+        if(v!=1)CHECK(Run(job,{Profile,Identity(v)},v==2?2:v==3?3:0));
+        if(v!=1)CHECK(Run(job,{Profile,Identity(1),Guard(v)},v==2||v==3?3:0));
+        CHECK(Run(job,{Profile,Identity(1),Guard(1),U1,Advance(v)},v==1?1:v==2||v==3?3:0));
+    }
+    CHECK(Run(job,{Profile,Identity(1),Guard(1),U1,Advance(1)},0,false));
+    // The old matching-EXP guard is not allowed to authenticate a new save ID,
+    // including a tagged death/claim; no downstream event lookup is executed.
+    auto death=Base(EXP_DEATH);
+    death.expAfter=90;death.hasExpBoxTag=TRUE;
+    death.expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,4,8,7,1,0,2,3,4,3,100,90);
+    death.statements[0]="EXEC dbo.EXP_BOX_SAVE_GUARD_V1 4,7,100,90";
+    death.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,8,1,7,100,90,3,1,0,2,3,4";
+    CHECK(ExpBox125::Valid(death.expBoxTag));
+    CHECK(Run(death,{Profile,Identity(1),Guard(2)},3));
+    CHECK(Run(death,{Profile,Identity(2)},2));
+    const Step DeathDuplicate={"EXEC dbo.EXP_BOX_APPLY_V2 ","ExpBoxOutcome",2};
+    CHECK(Run(death,{Profile,Identity(1),Guard(1),U1,DeathDuplicate},3));
+    for(DWORD kind:{(DWORD)PK_DROP,(DWORD)PK_CLAIM}){
+        auto pk=Base(kind);
+        CHECK(PkAuxSaveSqlV1::Validate(pk.statements,4,1));
+        const char* stage=kind==PK_DROP?"EXEC dbo.PK_FVS2_DROP_STAGE_V1 ":"EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 ";
+        const Step aux={"DELETE FROM dbo.ITEM_SOCKET_V2_TBL ","",0};
+        for(int v=-1;v<=4;++v){
+            if(v!=1)CHECK(Run(pk,{Profile,Identity(1),{stage,"PkOutcome",v}},v==2||v==3?3:0));
+            CHECK(Run(pk,{Profile,Identity(1),{stage,"PkOutcome",1},U1,aux,Advance(v)},v==1?1:v==2||v==3?3:0));
+        }
+        CHECK(Run(pk,{Profile,Identity(2)},2));
+    }
+
+    // Real FVS2 file lifecycle, independent of simulated SQL above.
+    CHECK(SavePair179File::Persist(job));
+    const std::string original=job.journalPath,rejected=original+".rejected";
+    std::vector<uint8_t> before,after;
+    CHECK(SavePair179File::ReadExact(original,before));
+    CHECK(SavePair179::HoldStartupReplay(true,true,3));
+    CHECK(SavePair179File::ReadExact(original,after)&&before==after);
+    std::vector<PLAYER_SAVE_JOB*> recovered;
+    CHECK(SavePair179File::Recover(recovered,1)&&recovered.size()==1);
+    CHECK(SavePair179::EncodeJob(*recovered.front(),after)&&before==after);
+    delete recovered.front();recovered.clear();
+    auto altered=job;altered.statements[1]="CHARACTER_STR 'U1',5";
+    CHECK(!SavePair179File::PreserveRejected(altered)&&!Missing(original));
+    auto wrong=job;wrong.journalPath="PendingSavesV2\\invalid.fvs2";
+    CHECK(!SavePair179File::PreserveRejected(wrong));
+    HANDLE collision=CreateFileA(rejected.c_str(),GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    CHECK(collision!=INVALID_HANDLE_VALUE);CloseHandle(collision);
+    CHECK(!SavePair179File::PreserveRejected(job)&&!Missing(original));
+    CHECK(DeleteFileA(rejected.c_str()));
+    CHECK(SavePair179File::PreserveRejected(job)&&Missing(original));
+    CHECK(SavePair179File::ReadExact(rejected,after)&&before==after);
+    CHECK(!SavePair179File::PreserveRejected(job));
+    CHECK(SavePair179File::Recover(recovered,1)&&recovered.empty());
+    CHECK(DeleteFileA(rejected.c_str())); // disposable fixture only
+    CHECK(RemoveDirectoryA("PendingSavesV2"));
+    std::printf("PASS %u checks; actual save execution, simulated SQL outcomes, real isolated FVS2 files\n",checks);
+    return 0;
+}

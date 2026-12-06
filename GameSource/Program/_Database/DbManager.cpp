@@ -3553,6 +3553,11 @@ void CDbManager::PutThread( void )	// log
 CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYER_SAVE_JOB& job)
 {
     CQueryTransaction transaction(query);
+#ifdef __FV5_SAVE_PAIR179
+    const bool exactIdentityRequired=job.hasSaveFence!=FALSE;
+#else
+    const bool exactIdentityRequired=false;
+#endif
     if (!transaction.IsActive()) return SAVE_RETRY;
     if (!SocketPersistence129::AcquireLock(query, "Transaction")) return SAVE_RETRY;
 #if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
@@ -3597,13 +3602,22 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
         if(!query.Exec(job.statements[0].c_str()) || !query.Fetch())return SAVE_RETRY;
         const int stageOutcome=query.GetInt("PkOutcome");
         if(!query.DrainResults())return SAVE_RETRY;
-        if(stageOutcome!=SAVE_APPLIED)return stageOutcome==SAVE_DUPLICATE ? SAVE_DUPLICATE : SAVE_STALE;
+        if(stageOutcome!=SAVE_APPLIED)
+            return (SAVE_RESULT)SavePair179::DownstreamOutcome(stageOutcome,exactIdentityRequired);
         for(size_t i=1;i<job.statements.size();++i)
         {
             const bool last=i+1==job.statements.size();
             if(!query.Exec(job.statements[i].c_str()))return SAVE_RETRY;
             if(i==1 && (!query.Fetch() || query.GetInt("fError")!=1))return SAVE_RETRY;
-            if(last && (!query.Fetch() || query.GetInt(job.hasExpBoxTag ? "ExpBoxOutcome" : "SaveFenceOutcome")!=SAVE_APPLIED))return SAVE_RETRY;
+            if(last)
+            {
+                if(!query.Fetch())return SAVE_RETRY;
+                const int finalOutcome=query.GetInt(job.hasExpBoxTag ? "ExpBoxOutcome" : "SaveFenceOutcome");
+                if(!query.DrainResults())return SAVE_RETRY;
+                if(finalOutcome!=SAVE_APPLIED)
+                    return exactIdentityRequired ? (SAVE_RESULT)SavePair179::DownstreamOutcome(finalOutcome,true) : SAVE_RETRY;
+                continue;
+            }
             if(!query.DrainResults())return SAVE_RETRY;
         }
         return transaction.Commit() ? SAVE_APPLIED : SAVE_RETRY;
@@ -3638,6 +3652,7 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
             const int guard = query.GetInt("SaveFenceOutcome");
             if (guard != SAVE_APPLIED && guard != SAVE_DUPLICATE && guard != SAVE_STALE) return SAVE_RETRY;
             if (!query.DrainResults()) return SAVE_RETRY;
+            if(exactIdentityRequired && guard==SAVE_DUPLICATE)return SAVE_STALE;
             if (guard == SAVE_DUPLICATE && job.hasExpBoxTag)
             {
                 // Matching EXP/revision alone does not prove this event was
@@ -3672,7 +3687,8 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
             if (!query.Fetch()) return SAVE_RETRY;
             const int outcome = query.GetInt(job.hasExpBoxTag ? "ExpBoxOutcome" : "SaveFenceOutcome");
             if (outcome < SAVE_APPLIED || outcome > SAVE_STALE || !query.DrainResults()) return SAVE_RETRY;
-            if (outcome != SAVE_APPLIED) return (SAVE_RESULT)outcome; // Rollback U1.
+            if (outcome != SAVE_APPLIED)
+                return (SAVE_RESULT)SavePair179::DownstreamOutcome(outcome,exactIdentityRequired); // Rollback U1.
         }
         if (!query.DrainResults()) return SAVE_RETRY;
     }
@@ -3731,6 +3747,7 @@ void CDbManager::UpdateThread(void)
     CQuery log;
     log.Connect(3, DSN_NAME_LOG, DB_ADMIN_ID_LOG, DB_ADMIN_PASS_LOG);
 #endif
+    bool startupReplay=true;
     for (;;)
     {
         DWORD bytes = 0;
@@ -3743,7 +3760,7 @@ void CDbManager::UpdateThread(void)
             continue;
         }
         if (!bytes) return;
-        if (bytes == 2 && !key) { SetEvent(m_hSaveReady); continue; }
+        if (bytes == 2 && !key) { startupReplay=false; SetEvent(m_hSaveReady); continue; }
         PLAYER_SAVE_JOB* job = reinterpret_cast<PLAYER_SAVE_JOB*>(key);
         if (!job) continue;
         DWORD failures = 0;
@@ -3763,6 +3780,18 @@ void CDbManager::UpdateThread(void)
         SaveAudit069::Record(job->serverId, job->playerId, failures + 1,
             saveResult == SAVE_APPLIED ? "sql_committed" : saveResult == SAVE_DUPLICATE ? "sql_duplicate" : "sql_stale",
             job->journalPath.c_str());
+        // A cold recovered conflict has no live owner to reconcile it.
+        // Preserve its original pending bytes and stop initialization before
+        // later queued snapshots or the save-ready marker can run.
+        if(SavePair179::HoldStartupReplay(startupReplay,job->hasSaveFence!=FALSE,(int)saveResult))
+        {
+            SaveAudit069::Record(job->serverId,job->playerId,failures+1,
+                "startup_conflict_held",job->journalPath.c_str());
+            WriteError("FVS2 startup conflict: owner=%u; pending journal retained at %s. Authoritative recovery review required.",
+                job->playerId,job->journalPath.c_str());
+            SaveAudit069::Flush(2000);
+            ExitProcess(ERROR_INVALID_DATA); // existing fail-closed startup policy, before networking
+        }
         ULONGLONG deathDeadline=0;
         if(job->hasSaveFence && job->routeServer && job->fvs2Kind==UnifiedJournal176::EXP_DEATH &&
            job->hasExpBoxTag && job->expBoxTag.amount && saveResult!=SAVE_STALE)
@@ -3791,16 +3820,31 @@ void CDbManager::UpdateThread(void)
                 Sleep(1000);
             }
         }
+        bool preservedRejection=false;
 #ifdef __FV5_SAVE_PAIR179
-        while (!(job->hasSaveFence ? SavePair179File::Acknowledge(*job) : SaveJournal::Acknowledge(*job)))
-#else
-        while (!SaveJournal::Acknowledge(*job))
+        preservedRejection=job->hasSaveFence && saveResult==SAVE_STALE;
 #endif
+        for(;;)
         {
-            WriteLog("Player %u committed but journal retirement failed. Newer writes paused to preserve replay order.", job->playerId);
+            BOOL retired=FALSE;
+            {
+                // Serialize enumeration/persistence against terminal rename.
+                // Never hold this lock across the retry sleep or delivery lock.
+                CMclAutoLock publicationLock(m_csJournalPublish);
+#ifdef __FV5_SAVE_PAIR179
+                if(job->hasSaveFence)
+                    retired=preservedRejection ? SavePair179File::PreserveRejected(*job) : SavePair179File::Acknowledge(*job);
+                else
+#endif
+                    retired=SaveJournal::Acknowledge(*job);
+            }
+            if(retired)break;
+            WriteLog("Player %u terminal journal retirement failed. Newer writes paused to preserve replay order.",job->playerId);
             Sleep(1000);
         }
-        SaveAudit069::Record(job->serverId, job->playerId, failures + 1, "journal_retired", job->journalPath.c_str());
+        const std::string terminalPath=preservedRejection?job->journalPath+".rejected":job->journalPath;
+        SaveAudit069::Record(job->serverId,job->playerId,failures+1,
+            preservedRejection?"journal_rejected_preserved":"journal_retired",terminalPath.c_str());
         if(job->hasSaveFence && job->routeServer &&
            (job->fvs2Kind==UnifiedJournal176::EXP_ORDINARY ||
             job->fvs2Kind==UnifiedJournal176::EXP_DEATH ||
@@ -3852,7 +3896,7 @@ void CDbManager::UpdateThread(void)
                 job->expectedRevision+1,saveResult!=SAVE_STALE,TRUE);
 #ifdef __PERIODIC_0513
         // Telemetry is deliberately outside state retries and not replayed twice.
-        if (!job->expLog.empty() && !log.Exec(job->expLog.c_str()))
+        if (saveResult!=SAVE_STALE && !job->expLog.empty() && !log.Exec(job->expLog.c_str()))
             WriteLog("Player %u saved; optional experience log could not be written", job->playerId);
 #endif
         delete job;

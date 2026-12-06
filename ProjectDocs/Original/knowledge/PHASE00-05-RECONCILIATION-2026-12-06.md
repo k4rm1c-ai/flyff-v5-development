@@ -37,6 +37,13 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Tests/SaveDeliveryRecoveryV1.py passed 634 checks per architecture (x86 and x64), with actual FVS2 files and Windows semaphore in isolated temporary directories, simulated SQL completion, and 64 prepared saves draining through two slots. Prior save-delivery regression passed 212 checks per architecture. Native resource gate 84/84.
 - This does not make pre-journal RAM state survive a hard process/power failure. Cold DatabaseServer restart rebinding, durable terminal reconciliation, atomic two-character settlement and connected restart/shutdown acceptance remain open. No schema, production player data, native resource or installed binary modifications.
 
+## Follow-up: FVS2 terminal reconciliation
+- The initial exact save-ID/owner/revision/payload-hash guard is the only successful duplicate authority for fenced FVS2 saves. A new identity followed by a duplicate EXP, PK or final-stage result is classified as a conflict and rolled back, not acknowledged as a committed snapshot.
+- Stale fenced jobs encountered before the startup replay barrier retain their original pending journal and stop initialization under the existing fail-closed startup policy. No later recovered snapshot or ready marker runs. Live stale FVS2 jobs retain their exact bytes as .fvs2.rejected evidence; automatic replay excludes them. The terminal audit names the retained file. No automatic conflict overwrite or session rebinding.
+- Terminal rename is serialized with the existing journal publication lock. Rejected file retention verifies the canonical path, save identity and exact bytes; existing rejection files are not overwritten. Optional experience logs are suppressed for stale outcomes.
+- Tests/SaveTerminalReconciliationV1.py passed 121 checks per architecture on actual extracted ExecutePlayerSave and FVS2 helpers, with simulated SQL results and disposable journal files. Prior SaveDeliveryRecoveryV1.py passed 634 checks per architecture; ExpBoxFvs2Journal.cpp passed on both. Live procedure presence checked read-only. Native resource gate 84/84; production pending directories empty.
+- No live server restart or integrated build was performed. Full durable SQL receipt/restart acceptance, authoritative reconciliation of held/rejected snapshots, cold session rebinding, and two-character atomic settlement remain open. Do not delete a pending/rejected journal simply to bypass recovery.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

@@ -7,6 +7,17 @@
 #pragma comment(lib,"bcrypt.lib")
 
 namespace SavePair179 {
+// Same numeric outcomes as CDbManager::SAVE_RESULT. The initial identity
+// guard alone can prove an exact FVS2 duplicate. Once it admits a new ID,
+// a downstream duplicate is an unresolved conflict, not a full save receipt.
+inline int DownstreamOutcome(int outcome,bool exactIdentityRequired) {
+    if(outcome<1 || outcome>3)return 0;
+    return exactIdentityRequired && outcome==2 ? 3 : outcome;
+}
+inline bool HoldStartupReplay(bool startupReplay,bool fenced,int outcome) {
+    return startupReplay && fenced && outcome==3;
+}
+
 inline bool EncodeJob(const PLAYER_SAVE_JOB& job, std::vector<uint8_t>& bytes) {
     if (!job.hasSaveFence || !job.playerId || !job.serverId ||
         !UnifiedJournal176::Has(job.saveId,16) ||
