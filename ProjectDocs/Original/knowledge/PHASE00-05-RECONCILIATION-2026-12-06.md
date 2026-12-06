@@ -12,6 +12,12 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Phase 04: refreshed the Resource Studio catalog (27,718 native paths, 4,994 references); all 11 grouped domains generated 63 exact file occurrences; 505 lossless text records round-tripped. 27,693 exportable records checked, 393 regenerated, 7 excluded generic copies and 14 obsolete lossless copies removed. Existing drafts and native resources were untouched. 144 unresolved asset-reference tokens require classification; this is not a confirmed count of broken game assets.
 - Phase 05: all 84 native resource release checks passed. Full build and live acceptance remain pending.
 
+## Follow-up: bank and shop security
+- Active account-bank transfer requests now validate frame, mode, distinct slots, open session and item ownership/reservations. Destination insertion must succeed before source debit and notification.
+- Checked currency arithmetic preserves the legacy partial-transfer rule and existing Penya limit. NPC shops reject invalid/dead or cross-world sessions and reserved inventory.
+- The reusable extraction fixture now validates 16,828,246 checks on each architecture, including all 256^3 byte header combinations, actual shared ownership predicates and currency boundary cases. This is focused native testing, not connected acceptance.
+- Native resource gate: 84/84. No database, resource or installed executable changes. Exact legacy NPC interaction radius, durable trade and save recovery remain open.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

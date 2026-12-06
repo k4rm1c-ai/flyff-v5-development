@@ -22,6 +22,25 @@ namespace FlyffRequestValidation
         return true;
     }
 
+    // The V5 wire uses exactly three character-bank slots and two modes.
+    inline bool BankTransferHeader(unsigned int mode, unsigned int from, unsigned int to)
+    {
+        return mode<=1 && from<3 && to<3 && from!=to;
+    }
+
+    // Keep the native partial-transfer rule, but validate both balances and cap
+    // before producing a positive, representable transfer amount.
+    inline bool BankGoldTransfer(unsigned long long source, unsigned long long destination,
+                                 unsigned long long requested, int& amount)
+    {
+        if(source>(unsigned long long)INT_MAX || destination>(unsigned long long)INT_MAX ||
+           requested==0 || requested>(unsigned long long)INT_MAX)return false;
+        const unsigned long long actual=requested<source?requested:source;
+        if(!actual || actual>(unsigned long long)INT_MAX-destination)return false;
+        amount=(int)actual;
+        return true;
+    }
+
     inline bool Fresh(unsigned int now, unsigned int issued, unsigned int lifetime)
     {
         // Unsigned subtraction intentionally supports GetTickCount wraparound.

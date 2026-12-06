@@ -3,9 +3,9 @@
 #include "UpgradeRecipeV1.h"
 namespace UpgradeInventoryV1 {
 inline bool Usable(CItemContainer<CItemElem>& bag,CItemElem* item,bool allowReserved=false){
- if(!bag.m_apItem||!item||item->m_dwObjId>=(DWORD)bag.GetMax()||
+ if(!bag.m_apItem||!bag.m_apIndex||!item||item->m_dwObjId>=(DWORD)bag.GetMax()||
     bag.GetAtId(item->m_dwObjId)!=item||item->m_dwObjIndex>=(DWORD)bag.GetSize()||
-    item->IsEmpty()||item->m_nItemNum<=0||!item->GetProp()||bag.IsEquip(item->m_dwObjId)||
+    bag.GetAt(item->m_dwObjIndex)!=item||item->IsEmpty()||item->m_nItemNum<=0||!item->GetProp()||bag.IsEquip(item->m_dwObjId)||
     item->m_nVend||(!allowReserved&&item->m_nTrade))return false;
 #ifdef __CLIENT
  if(item->m_bRepair)return false;

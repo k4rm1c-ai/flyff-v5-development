@@ -1658,6 +1658,7 @@ for( i = 0; i < MAX_TRADE; i++ )
 // ����ڰ� ok ��ư�� ������ ��
 void CDPSrvr::OnTradeOk( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(ar.IsOverrun() || ar.GetRemaining()!=0)return;
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	CMover* pTrader		= ( pUser ? pUser->m_pTrader : NULL );
 	CWorld* pWorld;
@@ -4991,12 +4992,13 @@ void CDPSrvr::OnOpenShopWnd( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	{
 		OBJID objid;
 		ar >> objid;
+        if(ar.IsOverrun() || ar.GetRemaining()!=0 || !pUser->GetWorld() || pUser->IsDie())return;
 		
 //		CMclAutoLock	Lock( prj.m_AddRemoveLock );
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pVendor		= prj.GetMover( objid );
-		if( IsValidObj( (CObj*)pVendor ) && pUser->m_pVendor == NULL )
+		if( IsValidObj( (CObj*)pVendor ) && pVendor->IsNPC() && pVendor->GetWorld()==pUser->GetWorld() && pUser->m_pVendor == NULL )
 		{
 #ifdef __SHOPINVENTORY1201	
 			if( !pVendor->IsVendor() )
@@ -5020,7 +5022,7 @@ void CDPSrvr::OnOpenShopWnd( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 				return;
 			}
 
-			if( pUser->m_bBank )
+			if( pUser->m_bBank || pUser->m_bGuildBank )
 			{
 				pUser->AddDefinedText( TID_GAME_TRADELIMITNPC, "" );
 				prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -5083,6 +5085,10 @@ void CDPSrvr::OnBuyItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 	{
 //		CMclAutoLock	Lock( pUser->m_AccessLock );
 		pUser->Lock( theLineFile );	// lock1
+        if(!pUser->GetWorld() || pUser->IsDie() || pUser->m_pTrader || pUser->m_bBank ||
+           pUser->m_bGuildBank || pUser->m_fVending || !IsValidObj(pUser->m_pVendor) ||
+           !pUser->m_pVendor->IsNPC() || pUser->m_pVendor->GetWorld()!=pUser->GetWorld())
+        { pUser->Unlock(theLineFile); return; }
 
 		CMover* pVendor	= pUser->m_pVendor;		
 		if( pVendor->m_ShopInventory[cTab] == NULL )	// .masq//: SEC-07
@@ -5218,9 +5224,13 @@ void CDPSrvr::OnSellItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 
 //		CMclAutoLock Lock( pUser->m_AccessLock );
 		pUser->Lock( theLineFile );	// lock1
+        if(!pUser->GetWorld() || pUser->IsDie() || pUser->m_pTrader || pUser->m_bBank ||
+           pUser->m_bGuildBank || pUser->m_fVending || !IsValidObj(pUser->m_pVendor) ||
+           !pUser->m_pVendor->IsNPC() || pUser->m_pVendor->GetWorld()!=pUser->GetWorld())
+        { pUser->Unlock(theLineFile); return; }
 
 		CItemElem* pItemElem = pUser->m_Inventory.GetAtId( nId );		
-		if( NULL == pItemElem || !pItemElem->GetProp() || pItemElem->m_nItemNum<=0 )
+		if( NULL == pItemElem || !pItemElem->GetProp() || pItemElem->m_nItemNum<=0 || pItemElem->m_nTrade || pItemElem->m_nVend )
 		{
 			pUser->Unlock( theLineFile );	// unlock1
 			return;
@@ -5247,6 +5257,7 @@ void CDPSrvr::OnSellItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf,
 			return;
 		}
 		
+        if(!UpgradeInventoryV1::Usable(pUser->m_Inventory,pItemElem)) { pUser->Unlock(theLineFile); return; }
 #ifdef __SM_CODE_0729
 #ifdef __PIERCING_SM_TIME
 	#ifdef __S1201_NEW_SM_CODE
@@ -5596,13 +5607,16 @@ void CDPSrvr::OnBankToBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 #endif	// __ITEMNUM1025
 	DWORD dwGold;
 	ar >> nFlag >> nPutSlot >> nSlot;
-	if( nPutSlot >= 3 || nSlot >= 3 )	// .masq//: SEC-06
+	if( ar.IsOverrun() || !FlyffRequestValidation::BankTransferHeader(nFlag,nPutSlot,nSlot) )	// .masq//: SEC-06
 		return;
 
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	if( IsValidObj( (CObj*)pUser ) )
 	{
 		pUser->Lock( theLineFile ); // lock1
+        if(!pUser->GetWorld() || pUser->IsDie() || !pUser->m_bBank || pUser->m_pTrader ||
+           pUser->m_pVendor || pUser->m_fVending || pUser->m_bGuildBank)
+        { pUser->Unlock(theLineFile); return; }
 		
 	#ifdef __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nPutSlot] != 0 && pUser->m_idPlayerBank[nSlot] != 0 )
@@ -5613,8 +5627,9 @@ void CDPSrvr::OnBankToBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 			if( nFlag == 1 )	// Item
 			{
 				ar >> nId >> nItemNum;
+                if(ar.IsOverrun() || ar.GetRemaining()!=0 || nItemNum<=0) { pUser->Unlock(theLineFile); return; }
 				CItemElem* pItemElem	= pUser->m_Bank[nPutSlot].GetAtId( nId );
-				if( pItemElem == NULL )
+				if( !UpgradeInventoryV1::Usable(pUser->m_Bank[nPutSlot],pItemElem) )
 				{
 					pUser->Unlock( theLineFile );	// unlock1
 					return;
@@ -5641,8 +5656,8 @@ void CDPSrvr::OnBankToBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 				{
 					CItemElem itemElem	= *pItemElem;
 					itemElem.m_nItemNum		= nItemNum;
-					pUser->AddPutItemBank( nSlot, &itemElem );
-					pUser->m_Bank[nSlot].Add( &itemElem );
+					if(!pUser->m_Bank[nSlot].Add(&itemElem)) { pUser->AddBankIsFull(); pUser->Unlock(theLineFile); return; }
+                    pUser->AddPutItemBank(nSlot,&itemElem);
 					pUser->UpdateItemBank( nPutSlot, nId, UI_NUM, pItemElem->m_nItemNum - nItemNum );		// ���࿡ ����� ����
 
 					LogItemInfo aLogItem;
@@ -5675,12 +5690,9 @@ void CDPSrvr::OnBankToBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 			else		// Gold
 			{
 				 ar >> dwGold;
-				
-				 if( dwGold > pUser->m_dwGoldBank[nPutSlot] )
-					 dwGold = pUser->m_dwGoldBank[nPutSlot];
-				 
-				 int nGold = dwGold;
-				 if( CanAdd( pUser->m_dwGoldBank[nSlot], nGold ) )
+                if(ar.IsOverrun() || ar.GetRemaining()!=0) { pUser->Unlock(theLineFile); return; }
+                int nGold=0;
+                if( FlyffRequestValidation::BankGoldTransfer(pUser->m_dwGoldBank[nPutSlot],pUser->m_dwGoldBank[nSlot],dwGold,nGold) )
 				 {
 					 pUser->m_dwGoldBank[nSlot]	+= nGold;
 					 pUser->m_dwGoldBank[nPutSlot] -= nGold;
@@ -5726,7 +5738,7 @@ void CDPSrvr::OnPutItemBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	if( IsValidObj( (CObj*)pUser ) )
 	{
 		pUser->Lock( theLineFile ); // lock1
-		if(!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
+		if(!pUser->GetWorld()||pUser->IsDie()||!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
 
 #ifdef __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nSlot] != 0 )
@@ -5736,7 +5748,7 @@ void CDPSrvr::OnPutItemBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		{
 			CItemElem* pItemElem	= pUser->m_Inventory.GetAtId( nId );
 
-			if( pItemElem == NULL|| !pItemElem->GetProp() || pItemElem->m_nItemNum<=0 )
+			if( pItemElem == NULL|| !pItemElem->GetProp() || pItemElem->m_nItemNum<=0 || pItemElem->m_nTrade || pItemElem->m_nVend )
 			{
 				pUser->Unlock( theLineFile );	// unlock1
 				return;
@@ -5782,6 +5794,7 @@ void CDPSrvr::OnPutItemBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 				return;
 			}
 			
+            if(!UpgradeInventoryV1::Usable(pUser->m_Inventory,pItemElem)) { pUser->Unlock(theLineFile); return; }
 #ifdef __ITEMNUM1025
 			if( nItemNum > pItemElem->m_nItemNum )
 				nItemNum	= pItemElem->m_nItemNum;
@@ -6363,7 +6376,7 @@ void CDPSrvr::OnGetItemBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	{
 		//		CMclAutoLock	Lock( pUser->m_AccessLock );
 		pUser->Lock( theLineFile );	// lock1
-		if(!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
+		if(!pUser->GetWorld()||pUser->IsDie()||!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
 
 		ar >> nSlot >> nId >> nItemNum;
 		if( ar.IsOverrun() || ar.GetRemaining()!=0 || nSlot >= 3 || nItemNum<=0 )	// .masq//: SEC-06
@@ -6379,7 +6392,7 @@ void CDPSrvr::OnGetItemBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		{
 			CItemElem* pItemElem	= pUser->m_Bank[nSlot].GetAtId( nId );
 			
-			if( NULL == pItemElem|| !pItemElem->GetProp() || pItemElem->m_nItemNum<=0 )
+			if( !UpgradeInventoryV1::Usable(pUser->m_Bank[nSlot],pItemElem) )
 			{
 				pUser->Unlock( theLineFile );	// unlock1
 				return;
@@ -6454,7 +6467,7 @@ void CDPSrvr::OnPutGoldBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpb
 	{
 		//		CMclAutoLock	Lock( pUser->m_AccessLock );
 		pUser->Lock( theLineFile );	// lock1
-		if(!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
+		if(!pUser->GetWorld()||pUser->IsDie()||!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
 		
 	#ifdef __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nSlot] != 0 )
@@ -6514,7 +6527,7 @@ void CDPSrvr::OnGetGoldBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpb
 	{
 		//		CMclAutoLock	Lock( pUser->m_AccessLock );
 		pUser->Lock( theLineFile );	// lock1
-		if(!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
+		if(!pUser->GetWorld()||pUser->IsDie()||!pUser->m_bBank||pUser->m_pTrader||pUser->m_pVendor||pUser->m_fVending||pUser->m_bGuildBank) { pUser->Unlock(theLineFile); return; }
 		
 	#ifdef __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nSlot] != 0 )

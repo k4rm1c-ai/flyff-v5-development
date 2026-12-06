@@ -206676,8 +206676,8 @@
     {
       "source": "Source/Program/_Common/UpgradeInventoryV1.h",
       "target": "GameSource/Program/_Common/UpgradeInventoryV1.h",
-      "sha256": "10a2f07892adcb7213549ca8cc41573da463e38ebaedbbe9fd11c2b2570a399b",
-      "bytes": 1298,
+      "sha256": "481124eed5e69c65be66edbe52300965101cc499006f5c344bbaec34ae84c911",
+      "bytes": 1351,
       "lfs_required": false
     },
     {
@@ -215755,8 +215755,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "4a590866d93f5aef7580945d3ea62e9164484323b60b67f1b05102ef1793fed3",
-      "bytes": 362857,
+      "sha256": "837da100545c02c2c7e994f231a0b31fde337cf1febe55b531096a0e0815ce13",
+      "bytes": 364764,
       "lfs_required": false
     },
     {
@@ -215853,8 +215853,8 @@
     {
       "source": "Source/Program/WorldServer/RequestValidation.h",
       "target": "GameSource/Program/WorldServer/RequestValidation.h",
-      "sha256": "7f4f2357da23f17c337f09128df7e751e60795917d5364b19b83853f28eeac6a",
-      "bytes": 1609,
+      "sha256": "1a19fd2e512b4b0313c0ff303ab37ad3b945e2453d9e1e4521f06615bcdd2360",
+      "bytes": 2547,
       "lfs_required": false
     },
     {
@@ -239723,15 +239723,15 @@
     {
       "source": "Tests/InventorySecurityV1.cpp.in",
       "target": "GameTests/InventorySecurityV1.cpp.in",
-      "sha256": "b0093b4ee57696ae105fef5921db0429be2ad5065fc18eb906bb0be13df74767",
-      "bytes": 3431,
+      "sha256": "22ca35ac27efd2826c29613693f40d4a16e17b9dafd999eb75bd622c90bfbd26",
+      "bytes": 5204,
       "lfs_required": false
     },
     {
       "source": "Tests/InventorySecurityV1.py",
       "target": "GameTests/InventorySecurityV1.py",
-      "sha256": "187730c0eb8320e5c3ef85fd6baff426d1c67bf36efac43c384ce301df474731",
-      "bytes": 2692,
+      "sha256": "b4f5f25d2246d2ef1ea31b3b7dda7d019ce959d734e9b2882d5d35b89551f4e6",
+      "bytes": 3073,
       "lfs_required": false
     },
     {
@@ -295464,8 +295464,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "ccb48549149ceaeeaa9eb43fb7cacf60eda96c74deeec1b786861ab65fd1685e",
-      "bytes": 2372,
+      "sha256": "36b9642df2c45e9d56dd9c232979b4e1e7593d7a98174ddca40aecee3af35915",
+      "bytes": 3218,
       "lfs_required": false
     },
     {
@@ -498841,8 +498841,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "b0b23164ef662d2a3e2bbe30acf4b3861562af06",
-  "candidate_note": "Selected verified current source/resource/authoring deltas plus tests/docs. Existing installed binary records are historical. No matched build, activation or full live QA claimed.",
+  "base_commit": "92955f1f761c6aec034a0f381d3fa83821315b23",
+  "candidate_note": "Verified current candidate deltas; includes native inventory, bank and shop security and focused x86/x64 regression evidence. Installed binary records remain historical; no matched build, activation or full live QA claimed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

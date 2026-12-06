@@ -34,11 +34,17 @@ def main():
     args = ap.parse_args()
     source = (SOURCE/'_Common/item.h').read_bytes().decode('latin1').replace('\r\n','\n')
     methods = '\n\n'.join(extract(source, name) for name in NAMES)
+    ownership = (SOURCE/'_Common/UpgradeInventoryV1.h').read_text(encoding='latin1')
+    start = ownership.index('inline bool Usable(')
+    end = ownership.index('inline void CollectSupports(', start)
+    usable = ownership[start:end].strip()
+    assert usable.endswith('}')
     harness = (HERE/'InventorySecurityV1.cpp.in').read_text(encoding='utf-8')
     assert harness.count('// @ACTUAL_CONTAINER_METHODS@') == 1
+    assert harness.count('// @ACTUAL_USABLE_ITEM@') == 1
     with TemporaryDirectory(prefix='fv5-inventory-security-') as tmp:
         work=Path(tmp)
-        (work/'fixture.cpp').write_text(harness.replace('// @ACTUAL_CONTAINER_METHODS@', methods), encoding='utf-8')
+        (work/'fixture.cpp').write_text(harness.replace('// @ACTUAL_CONTAINER_METHODS@', methods).replace('// @ACTUAL_USABLE_ITEM@', usable), encoding='utf-8')
         for arch in ('x86','x64'):
             command=(f'call "{args.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /D__XDUALEQUIP '
                      f'/I"{SOURCE / "WorldServer"}" fixture.cpp /Fo"{arch}.obj" /Fe"{arch}.exe" && {arch}.exe')

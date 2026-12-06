@@ -14,6 +14,7 @@ struct ItemProp { DWORD dwPackMax; };
 struct CItemElem {
  DWORD m_dwObjId=0,m_dwObjIndex=0,m_dwItemId=0;
  short m_nItemNum=0;
+ int m_nVend=0,m_nTrade=0;
  ItemProp prop={99};
  bool IsEmpty(){return m_dwItemId==0;}
  ItemProp* GetProp(){return &prop;}
@@ -24,6 +25,8 @@ template<class T> struct CItemContainer {
  T* GetAtId(DWORD);
  T* GetAt(DWORD);
  BOOL IsEquip(DWORD);
+ int GetMax(){return (int)m_dwItemMax;}
+ int GetSize(){return (int)m_dwIndexNum;}
  void Swap2(DWORD,DWORD);
  void Swap(DWORD,DWORD);
  // Model only the remove operation's ordinary physical-slot behavior.
@@ -31,6 +34,9 @@ template<class T> struct CItemContainer {
 };
 
 // @ACTUAL_CONTAINER_METHODS@
+namespace UpgradeInventoryV1 {
+// @ACTUAL_USABLE_ITEM@
+}
 static unsigned long long checks=0;
 #define CHECK(x) do { ++checks; if(!(x)){std::printf("FAIL line %d\n",__LINE__);return 1;} }while(0)
 int main(){
@@ -71,6 +77,32 @@ int main(){
   int result=-7;bool ok=TradeGoldResult(b,g,v,result);
   bool expected=g<=(unsigned long long)b && v<=(unsigned long long)(INT_MAX-b);
   CHECK(ok==expected);CHECK(ok?result==(long long)b-(long long)g+(long long)v:result==-7);
+ }
+ // Exercise the same shared predicates now used by native bank/shop handlers.
+ using UpgradeInventoryV1::Usable;
+ CHECK(Usable(bag,&a[0]));CHECK(Usable(bag,&a[1]));
+ a[0].m_nTrade=1;CHECK(!Usable(bag,&a[0]));CHECK(Usable(bag,&a[0],true));a[0].m_nTrade=0;
+ a[0].m_nVend=1;CHECK(!Usable(bag,&a[0]));CHECK(!Usable(bag,&a[0],true));a[0].m_nVend=0;
+ a[0].m_dwObjIndex=0;CHECK(!Usable(bag,&a[0]));a[0].m_dwObjIndex=1;
+ a[0].m_dwObjId=1;CHECK(!Usable(bag,&a[0]));a[0].m_dwObjId=0;
+ a[0].m_nItemNum=0;CHECK(!Usable(bag,&a[0]));a[0].m_nItemNum=1;
+ bag.m_apIndex=nullptr;CHECK(!Usable(bag,&a[0]));bag.m_apIndex=ix;
+ CHECK(Usable(bag,&a[0]));CHECK(!Usable(bag,nullptr));
+ using FlyffRequestValidation::BankTransferHeader;
+ using FlyffRequestValidation::BankGoldTransfer;
+ for(unsigned mode=0;mode<256;++mode)for(unsigned from=0;from<256;++from)for(unsigned to=0;to<256;++to){
+  CHECK(BankTransferHeader(mode,from,to)==(mode<=1&&from<3&&to<3&&from!=to));
+ }
+ for(auto source:amounts)for(auto destination:amounts)for(auto requested:amounts){
+  int moved=-7;bool ok=BankGoldTransfer(source,destination,requested,moved);
+  const unsigned long long actual=requested<source?requested:source;
+  bool expected=source<=(unsigned)INT_MAX&&destination<=(unsigned)INT_MAX&&requested>0&&requested<=(unsigned)INT_MAX&&actual>0&&actual<=(unsigned)INT_MAX-destination;
+  CHECK(ok==expected);
+  if(ok){
+   CHECK(moved==(int)actual);
+   CHECK(source-(unsigned)moved+destination+(unsigned)moved==source+destination);
+   CHECK(destination+(unsigned)moved<=(unsigned)INT_MAX);
+  }else CHECK(moved==-7);
  }
  std::printf("PASS %llu checks\n",checks);return 0;
 }
