@@ -12,6 +12,13 @@ struct QUERY_BINDINFO
 	SQLLEN*	strLen_or_Ind;
 };
 
+struct QUERY_TEXT_PARAM
+{
+    const char* value;
+    size_t capacity;
+    SQLUINTEGER columnSize;
+};
+
 class CQuery
 {
 public:
@@ -57,6 +64,8 @@ public:
 	void DisConnect();						// 데이터 소스 연결을 끊는다
 	BOOL Exec(LPCTSTR szSQL);				// SQL문을 실행한다.
 	BOOL Exec(LPCTSTR szSQL, int nCount, QUERY_BINDINFO info[]);
+    // Synchronous input-only binding. The caller's text need not outlive this call.
+    BOOL ExecTextParams(LPCTSTR szSQL, int count, const QUERY_TEXT_PARAM* params);
 
 	int ExecGetInt(LPCTSTR szSQL);			// SQL문을 실행하고 첫번째 컬럼의 정수 읽음
 	void ExecGetStr(LPCTSTR szSQL, char *buf);		// SQL문을 실행하고 첫번째 컬럼의 문자열 읽음

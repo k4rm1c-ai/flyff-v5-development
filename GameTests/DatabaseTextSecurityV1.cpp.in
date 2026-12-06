@@ -1,0 +1,166 @@
+// Extracted production CQuery methods and CAr string decoder are inserted by the runner.
+// Only the connection setup and minimal archive backing store are test adapters.
+#include <windows.h>
+#include <sql.h>
+#include <sqlext.h>
+#include <cstdio>
+#include <cstring>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include <cstdint>
+typedef long long EXPINTEGER;
+#define SAFE_DELETE_ARRAY(p) do { delete[] (p); (p)=NULL; } while(0)
+#define TRACE(...) ((void)0)
+#include "Query.h"
+#include "CharacterQueryText.h"
+
+static int resets=0, binds=0, failReset=0, failBind=0;
+static SQLRETURN TestFreeStmt(SQLHSTMT h, SQLUSMALLINT option) {
+    if(option==SQL_RESET_PARAMS && ++resets==failReset)return SQL_ERROR;
+    return ::SQLFreeStmt(h,option);
+}
+static SQLRETURN TestBind(SQLHSTMT h,SQLUSMALLINT index,SQLSMALLINT direction,
+    SQLSMALLINT ctype,SQLSMALLINT sqltype,SQLULEN width,SQLSMALLINT scale,
+    SQLPOINTER value,SQLLEN capacity,SQLLEN* length) {
+    if(++binds==failBind)return SQL_ERROR;
+    return ::SQLBindParameter(h,index,direction,ctype,sqltype,width,scale,value,capacity,length);
+}
+#define SQLFreeStmt TestFreeStmt
+#define SQLBindParameter TestBind
+
+// @ACTUAL_QUERY_METHODS@
+
+#undef SQLFreeStmt
+#undef SQLBindParameter
+
+// Test-only local integrated-auth connection; never execute a game procedure.
+BOOL CQuery::Connect(int type,char* server,char*,char*) {
+    if(!server || !*server || strlen(server)>=sizeof(DBName))return FALSE;
+    char name[256]={0};strcpy_s(name,sizeof(name),server);
+    DisConnect();strcpy_s(DBName,sizeof(DBName),name);m_nConnectionType=type;
+    std::string connect="DRIVER={ODBC Driver 17 for SQL Server};SERVER=";
+    connect+=name;
+    connect+=";DATABASE=CHARACTER_01_DBF;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;";
+    if(SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV,SQL_NULL_HANDLE,&hEnv)) &&
+       SQL_SUCCEEDED(SQLSetEnvAttr(hEnv,SQL_ATTR_ODBC_VERSION,(SQLPOINTER)SQL_OV_ODBC3,SQL_IS_INTEGER)) &&
+       SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_DBC,hEnv,&hDbc))) {
+        SQLSetConnectAttr(hDbc,SQL_LOGIN_TIMEOUT,(SQLPOINTER)5,0);
+        SQLSetConnectAttr(hDbc,SQL_ATTR_ACCESS_MODE,(SQLPOINTER)SQL_MODE_READ_ONLY,0);
+        if(SQL_SUCCEEDED(SQLDriverConnectA(hDbc,NULL,(SQLCHAR*)connect.c_str(),SQL_NTS,NULL,0,NULL,SQL_DRIVER_NOPROMPT)) &&
+           SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_STMT,hDbc,&hStmt)))return TRUE;
+    }
+    PrintDiag(NULL);DisConnect();return FALSE;
+}
+void CQuery::PrintDiag(LPCTSTR,SQLSMALLINT type) {
+    SQLHANDLE h=type==SQL_HANDLE_STMT?(SQLHANDLE)hStmt:(SQLHANDLE)hDbc;
+    if(!h)return;
+    SQLCHAR state[6]={0},msg[256]={0};SQLINTEGER native=0;SQLSMALLINT length=0;
+    if(SQL_SUCCEEDED(SQLGetDiagRecA(type,h,1,state,&native,msg,sizeof(msg),&length)))
+        std::printf("ODBC diagnostic state %s\n",(const char*)state);
+}
+
+class CAr {
+    const unsigned char* bytes;
+    size_t size,pos;
+    bool m_bOverrun;
+public:
+    explicit CAr(const std::vector<unsigned char>& b):bytes(b.data()),size(b.size()),pos(0),m_bOverrun(false){}
+    unsigned GetRemaining() const {return (unsigned)(size-pos);}
+    BOOL IsOverrun() const {return m_bOverrun;}
+    void OnOverrun(void*,unsigned){pos=size;m_bOverrun=true;}
+    void Read(void* p,unsigned n) {
+        if(m_bOverrun || n>GetRemaining()){OnOverrun(NULL,0);return;}
+        if(n)memcpy(p,bytes+pos,n);pos+=n;
+    }
+    CAr& operator>>(int& n){n=0;Read(&n,sizeof(n));return *this;}
+    LPTSTR ReadString(LPTSTR,int);
+};
+// @ACTUAL_ARCHIVE_READ@
+
+static unsigned long long checks=0;
+#define CHECK(x) do {++checks;if(!(x)){std::printf("FAIL line %d\n",__LINE__);return 1;}}while(0)
+static std::vector<unsigned char> Frame(int length,unsigned available,bool embedded=false) {
+    std::vector<unsigned char> b(sizeof(int)+available,'A');
+    memcpy(b.data(),&length,sizeof(length));
+    if(embedded && available)b[sizeof(int)]=0;
+    return b;
+}
+static void Counters(){resets=binds=failReset=failBind=0;}
+
+int main() {
+    for(int length=-2;length<=260;++length)for(unsigned available=0;available<=260;++available) {
+        auto raw=Frame(length,available);
+        CAr ar(raw);char out[8]={0};
+        bool ok=CharacterQueryText::ReadText(ar,out)!=FALSE;
+        bool expected=length>=0&&length<8&&(unsigned)length<=available;
+        CHECK(ok==expected);
+        if(ok){CHECK(strlen(out)==(size_t)length);CHECK(ar.GetRemaining()==available-(unsigned)length);}
+    }
+    for(int length=1;length<8;++length){
+        auto raw=Frame(length,(unsigned)length,true);CAr ar(raw);char out[8]={0};
+        CHECK(!CharacterQueryText::ReadText(ar,out));CHECK(out[0]==0);
+    }
+    for(unsigned n=0;n<sizeof(int);++n){
+        std::vector<unsigned char> raw(n,0);CAr ar(raw);char out[8]={0};
+        CHECK(!CharacterQueryText::ReadText(ar,out));
+    }
+    CQuery query;
+    CHECK(query.GetInt(0)==CQuery::CQUERYNOCOL);
+    CHECK(query.GetInt64(-1)==CQuery::CQUERYNOCOL);
+    CHECK(query.GetFloat(257)==CQuery::CQUERYNOCOL);
+    CHECK(query.GetChar(0)==(char)CQuery::CQUERYNOCOL);
+    char noTerm[3]={'a','b','c'};
+    QUERY_TEXT_PARAM invalid[]={{noTerm,sizeof(noTerm),3}};
+    CHECK(!query.ExecTextParams("SELECT ?",1,invalid));
+    invalid[0].value="long";invalid[0].capacity=5;invalid[0].columnSize=3;
+    CHECK(!query.ExecTextParams("SELECT ?",1,invalid));
+    CHECK(!query.ExecTextParams("SELECT ?",0,invalid));
+    CHECK(!query.ExecTextParams("SELECT ?",9,invalid));
+    CHECK(!query.ExecTextParams("SELECT ?",1,NULL));
+    CHECK(!query.ExecTextParams(NULL,1,invalid));
+    CHECK(resets==0&&binds==0);
+    const char* server=getenv("FV5_SQL_TEST_SERVER");
+    if(server&&*server){
+        CHECK(query.Connect(3,(char*)server));
+        char field[]="payload", other[]="other", output[64]={0};
+        const char sample[]="O'Neil - hello";
+        const char empty[]="";
+        const QUERY_TEXT_PARAM params[]={{sample,sizeof(sample),32},{empty,sizeof(empty),32}};
+        const char* statement="SELECT CAST(? AS varchar(32)) AS payload, CAST(? AS varchar(32)) AS other";
+        Counters();
+        CHECK(query.ExecTextParams(statement,2,params));
+        CHECK(resets==2&&binds==2);
+        CHECK(query.Fetch());
+        CHECK(query.GetBoundedStr(field,output,sizeof(output))&&!strcmp(output,sample));
+        CHECK(query.GetBoundedStr(other,output,sizeof(output))&&!strcmp(output,empty));
+        CHECK(!query.Fetch()&&query.FetchReachedEnd());
+        // Reuse the exact same statement handle for an unbound, read-only query.
+        CHECK(query.Exec("SELECT 'after' AS payload"));
+        CHECK(query.Fetch()&&query.GetBoundedStr(field,output,sizeof(output))&&!strcmp(output,"after"));
+        // First binding succeeded, second failed. Both must be reset before returning.
+        Counters();failBind=2;
+        CHECK(!query.ExecTextParams(statement,2,params));CHECK(resets==2&&binds==2);
+        CHECK(query.Exec("SELECT 'after' AS payload"));
+        CHECK(query.Fetch()&&query.GetBoundedStr(field,output,sizeof(output))&&!strcmp(output,"after"));
+        // Initial reset failure cannot execute or bind.
+        Counters();failReset=1;
+        CHECK(!query.ExecTextParams(statement,2,params));CHECK(binds==0&&!query.hStmt);
+        Counters();CHECK(query.ExecTextParams(statement,2,params));CHECK(query.Fetch());
+        // Cleanup failure after a harmless SELECT drops the statement, not stale pointers.
+        Counters();failReset=2;
+        CHECK(!query.ExecTextParams(statement,2,params));CHECK(!query.hStmt);
+        Counters();CHECK(query.ExecTextParams(statement,2,params));CHECK(query.Fetch());
+        // Invalid SQL is a read-only error; no active stale binding may survive.
+        Counters();CHECK(!query.ExecTextParams("SELECT CAST(? AS no_such_test_type) AS payload",1,params));
+        Counters();CHECK(query.ExecTextParams(statement,2,params));CHECK(query.Fetch());
+        // Invalid input in a transaction must prevent commit; rollback does not mutate data.
+        CHECK(query.BeginTransaction());
+        CHECK(!query.ExecTextParams(statement,1,invalid));
+        CHECK(!query.CommitTransaction());query.RollbackTransaction();
+        Counters();CHECK(query.ExecTextParams(statement,2,params));CHECK(query.Fetch());
+        CHECK(query.GetBoundedStr(field,output,sizeof(output))&&!strcmp(output,sample));
+        std::puts("READ_ONLY_ODBC_PASS");
+    }else std::puts("READ_ONLY_ODBC_NOT_REQUESTED");
+    std::printf("PASS %llu checks\n",checks);return 0;
+}

@@ -206877,9 +206877,9 @@
       "target": "GameSource/Program/_Common/yUtil.h"
     },
     {
-      "bytes": 1358,
+      "bytes": 1887,
       "lfs_required": false,
-      "sha256": "c435b2d20c182baf03a500c29f9472f81871a2814ca2bd0d42eaeb5290e7c257",
+      "sha256": "7511b0cc0ef70ee6461cf0daa941c4b7c4e925e6cf63ed6fc0ef4e9532c758fc",
       "source": "Source/Program/_Database/CharacterQueryText.h",
       "target": "GameSource/Program/_Database/CharacterQueryText.h"
     },
@@ -206900,8 +206900,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "5d484dda4361dc6c6a7c7c660747d8a0dd45dae28435bab01a3f9aa836152833",
-      "bytes": 237603,
+      "sha256": "e1701174dbe4f77ee457a703bff9934dc93e07be4e0b58478db640551a18958b",
+      "bytes": 237928,
       "lfs_required": false
     },
     {
@@ -206942,15 +206942,15 @@
     {
       "source": "Source/Program/_Database/Query.cpp",
       "target": "GameSource/Program/_Database/Query.cpp",
-      "sha256": "7f841ee0a60187cac6aa4e415a38dd50ad34390daf65128d039f7374bf588048",
-      "bytes": 20145,
+      "sha256": "89c4910e2d0fa374ce8108b2a6b17761fdbc8f8963c61e4c9b988a16921d477b",
+      "bytes": 22158,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Database/Query.h",
       "target": "GameSource/Program/_Database/Query.h",
-      "sha256": "1e292c393edda43c55bbed2a5ee910fa697022812a6903ef47af9331bc1617fe",
-      "bytes": 5106,
+      "sha256": "eb30e595ab64ff6608107d8f3c804f4367f0102cb35e1d370402258d4afa4c7a",
+      "bytes": 5385,
       "lfs_required": false
     },
     {
@@ -212339,14 +212339,14 @@
     {
       "source": "Source/Program/AccountServer/DBManager.cpp",
       "target": "GameSource/Program/AccountServer/DBManager.cpp",
-      "sha256": "b9c33be72c3ef11f66838f557b4d08b11a5f11e353b9c90eb6b8fcf0aef52d26",
-      "bytes": 11913,
+      "sha256": "c94764023fec209fb43e2652ba25e89a60f3d16b9cd647a4f7f6ce67f3fe691f",
+      "bytes": 12180,
       "lfs_required": false
     },
     {
-      "bytes": 3644,
+      "bytes": 3655,
       "lfs_required": false,
-      "sha256": "8136b134b28401819b31bacd6e90d1f07c2e464e291cf3773b93b8ca24ef630a",
+      "sha256": "84235ae00deeaf6bba11bcf9b1862dfea10b31cb964f3de723714683382b341c",
       "source": "Source/Program/AccountServer/dbmanager.h",
       "target": "GameSource/Program/AccountServer/dbmanager.h"
     },
@@ -239704,6 +239704,20 @@
       "target": "GameTests/ChannelRoutingV1.py",
       "sha256": "688b77cbeaa8ba1e1996aed1fdca56b1410447c494a96317b0eb562394c51269",
       "bytes": 1545,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/DatabaseTextSecurityV1.cpp.in",
+      "target": "GameTests/DatabaseTextSecurityV1.cpp.in",
+      "sha256": "a90f6154360ce983099d4853423b2ec86fd6a45df214a01acaa99d3aff29854b",
+      "bytes": 8605,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/DatabaseTextSecurityV1.py",
+      "target": "GameTests/DatabaseTextSecurityV1.py",
+      "sha256": "de1f6a326fdb85912ab755c9846fe650d1f5379b2081cb4d85324768a637ffb9",
+      "bytes": 4229,
       "lfs_required": false
     },
     {
@@ -295464,8 +295478,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "36b9642df2c45e9d56dd9c232979b4e1e7593d7a98174ddca40aecee3af35915",
-      "bytes": 3218,
+      "sha256": "9966d95255243b52f39634aae3715057288e4dc5bcddad7e2954242615bd5317",
+      "bytes": 4512,
       "lfs_required": false
     },
     {
@@ -498841,8 +498855,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "92955f1f761c6aec034a0f381d3fa83821315b23",
-  "candidate_note": "Verified current candidate deltas; includes native inventory, bank and shop security and focused x86/x64 regression evidence. Installed binary records remain historical; no matched build, activation or full live QA claimed.",
+  "base_commit": "5feab525877cf7de947f99881652946e71b9dc15",
+  "candidate_note": "Verified current candidate deltas include inventory, bank, shop and database-text hardening. Extracted native x86/x64 and read-only ODBC tests passed. Installed binary records remain historical; no matched game build, activation or full live QA claimed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

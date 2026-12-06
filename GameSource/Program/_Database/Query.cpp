@@ -195,8 +195,8 @@ BOOL CQuery::BindParameter(SQLUSMALLINT parameterNumber,
                            SQLUINTEGER columnSize,
                            SQLSMALLINT decimalDigits,
                            SQLPOINTER  parameterValuePtr,
-                           SQLINTEGER bufferLength,
-                           SQLINTEGER *strLen_or_IndPtr)
+                           SQLLEN bufferLength,
+                           SQLLEN *strLen_or_IndPtr)
 {
 	SQLRETURN result = ::SQLBindParameter( hStmt, parameterNumber, inputOutputType, valueType, parameterType, columnSize,
 		                                decimalDigits, parameterValuePtr, bufferLength, strLen_or_IndPtr );
@@ -210,6 +210,61 @@ BOOL CQuery::BindParameter(SQLUSMALLINT parameterNumber,
 }
 
 // SQL문을 실행한다. 실패시 진단 정보를 출력하고 FALSE를 리턴한다.
+BOOL CQuery::ExecTextParams(LPCTSTR szSQL, int count, const QUERY_TEXT_PARAM* params)
+{
+    SQLLEN lengths[8]={0};
+    if(!szSQL || !*szSQL || !params || count<1 || count>8)
+    {
+        if(m_bInTransaction)m_bTransactionFailed=TRUE;
+        return FALSE;
+    }
+    for(int i=0;i<count;++i)
+    {
+        const QUERY_TEXT_PARAM& p=params[i];
+        if(!p.value || !p.capacity || p.capacity>COLUMN_TEXT_CAPACITY ||
+           !p.columnSize || p.columnSize>COLUMN_TEXT_CAPACITY)
+        {
+            if(m_bInTransaction)m_bTransactionFailed=TRUE;
+            return FALSE;
+        }
+        const char* end=(const char*)memchr(p.value,0,p.capacity);
+        if(!end || (size_t)(end-p.value)>p.columnSize)
+        {
+            if(m_bInTransaction)m_bTransactionFailed=TRUE;
+            return FALSE;
+        }
+        lengths[i]=(SQLLEN)(end-p.value);
+    }
+    if(m_bTransactionFailed || !EnsureConnected())return FALSE;
+    Clear();
+    if(!SQL_SUCCEEDED(SQLFreeStmt(hStmt,SQL_RESET_PARAMS)))
+    {
+        DisConnect();
+        return FALSE;
+    }
+    BOOL bound=TRUE;
+    for(int i=0;i<count;++i)
+    {
+        const QUERY_TEXT_PARAM& p=params[i];
+        if(!BindParameter((SQLUSMALLINT)(i+1),SQL_PARAM_INPUT,SQL_C_CHAR,SQL_VARCHAR,
+                          p.columnSize,0,(SQLPOINTER)p.value,(SQLLEN)p.capacity,&lengths[i]))
+        {
+            bound=FALSE;
+            break;
+        }
+    }
+    const BOOL ok=bound && Exec(szSQL);
+    // Reset even after a partially successful binding or failed execution.
+    // Do not close a successful result cursor: callers may Fetch() afterwards.
+    if(hStmt && !SQL_SUCCEEDED(SQLFreeStmt(hStmt,SQL_RESET_PARAMS)))
+    {
+        DisConnect();
+        return FALSE;
+    }
+    if(!ok && m_bInTransaction)m_bTransactionFailed=TRUE;
+    return ok;
+}
+
 BOOL CQuery::Exec(LPCTSTR szSQL)
 {
     if( !szSQL || !*szSQL )
@@ -387,6 +442,7 @@ void CQuery::Clear()
 // 컬럼 이름으로부터 컬럼 인덱스를 찾는다. 없을 경우 -1을 리턴한다.
 int CQuery::FindCol(char *name)
 {
+    if(!name || nCol<0 || nCol>MAXCOL)return -1;
 	int i;
 	for (i=0;i<nCol;i++) 
 	{
@@ -399,7 +455,7 @@ int CQuery::FindCol(char *name)
 // nCol의 컬럼값을 정수로 읽어준다. NULL일 경우 CQUERYNULL을 리턴한다.
 int CQuery::GetInt(int nCol)
 {
-	if (nCol > this->nCol)
+	if (nCol < 1 || nCol > this->nCol || nCol > MAXCOL)
 		return CQUERYNOCOL;
 
 	if (lCol[nCol-1]==SQL_NULL_DATA) 
@@ -428,7 +484,7 @@ int CQuery::GetInt(char *sCol)
 // nCol의 컬럼값을 정수로 읽어준다. NULL일 경우 CQUERYNULL을 리턴한다.
 __int64 CQuery::GetInt64(int nCol)
 {
-	if (nCol > this->nCol)
+	if (nCol < 1 || nCol > this->nCol || nCol > MAXCOL)
 		return CQUERYNOCOL;
 
 	if (lCol[nCol-1]==SQL_NULL_DATA) 
@@ -457,7 +513,7 @@ __int64 CQuery::GetInt64(char *sCol )
 // nCol의 컬럼값을 실수로 읽어준다. NULL일 경우 CQUERYNULL을 리턴한다.
 float CQuery::GetFloat(int nCol)
 {
-	if (nCol > this->nCol)
+	if (nCol < 1 || nCol > this->nCol || nCol > MAXCOL)
 		return CQUERYNOCOL;
 	
 	if (lCol[nCol-1]==SQL_NULL_DATA) 
@@ -483,7 +539,7 @@ float CQuery::GetFloat(char *sCol)
 
 char CQuery::GetChar(int nCol)					// 실수형 컬럼 읽기
 {
-	if (nCol > this->nCol)
+	if (nCol < 1 || nCol > this->nCol || nCol > MAXCOL)
 		return CQUERYNOCOL;
 	
 	if (lCol[nCol-1]==SQL_NULL_DATA) 

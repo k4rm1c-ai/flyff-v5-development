@@ -4609,31 +4609,20 @@ void CDbManager::UpdateGuildContribution( CQuery* pQuery, CQuery* pQueryLog, LPD
 
 void CDbManager::UpdateGuildNotice( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
-	CAr ar( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
-	u_long idGuild;
-	char szNotice[MAX_BYTE_NOTICE];
-	ar >> idGuild;
-	ar.ReadString( szNotice );
-
-	GUILD_QUERYINFO info("U5");
-	info.idGuild = idGuild;
-	info.pszNotice = szNotice;
-
-	DBQryGuild( lpDbOverlappedPlus->szQuery, info);
-
-	SQLINTEGER cbLen = SQL_NTS;
-	if( pQuery->BindParameter( 1, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, 127, 0, szNotice, 0, &cbLen ) == FALSE )
-	{
-		m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-	
-	if( FALSE == pQuery->Exec( lpDbOverlappedPlus->szQuery ) )
-	{
-		m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+    CAr ar(lpDbOverlappedPlus->lpBuf,lpDbOverlappedPlus->uBufSize);
+    u_long idGuild=0;
+    char szNotice[MAX_BYTE_NOTICE]={0};
+    ar>>idGuild;
+    if(!idGuild || !CharacterQueryText::ReadText(ar,szNotice) || ar.GetRemaining()!=0)
+    { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+    GUILD_QUERYINFO info("U5");
+    info.idGuild=idGuild;
+    info.pszNotice=szNotice;
+    DBQryGuild(lpDbOverlappedPlus->szQuery,info);
+    const QUERY_TEXT_PARAM params[]={{szNotice,sizeof(szNotice),127}};
+    if(!pQuery->ExecTextParams(lpDbOverlappedPlus->szQuery,1,params))
+        WriteLog("UpdateGuildNotice: database operation failed");
+    m_pDbIOData->Free(lpDbOverlappedPlus);
 }
 
 void CDbManager::UpdateGuildAuthority( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
@@ -5062,42 +5051,38 @@ void CDbManager::AddGuildVote( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverlapp
 	CAr ar( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
 
 	int i;
-	u_long idGuild;
-	char szTitle[MAX_BYTE_VOTETITLE];
-	char szQuestion[MAX_BYTE_VOTEQUESTION];
-	char szSelections[4][MAX_BYTE_VOTESELECT];
-
-	ar >> idGuild;
-	ar.ReadString( szTitle );
-	ar.ReadString( szQuestion );
-	for( i=0; i<4; ++i )
-		ar.ReadString( szSelections[i] );
+    u_long idGuild=0;
+    char szTitle[MAX_BYTE_VOTETITLE]={0};
+    char szQuestion[MAX_BYTE_VOTEQUESTION]={0};
+    char szSelections[4][MAX_BYTE_VOTESELECT]={0};
+    ar>>idGuild;
+    if(!idGuild || !CharacterQueryText::ReadText(ar,szTitle) || !CharacterQueryText::ReadText(ar,szQuestion))
+    { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+    for(i=0;i<4;++i)
+        if(!CharacterQueryText::ReadText(ar,szSelections[i]))
+        { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+    if(ar.GetRemaining()!=0)
+    { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 
     sprintf( lpDbOverlappedPlus->szQuery, 
 		     "{call GUILD_VOTE_STR('A1', '%02d', '%06d', %d, ?, ?, ?, ?, ?, ?, %d)}",
 			 g_appInfo.dwSys, idGuild, 0, 0);
 
-	BOOL bOK[6];
-	SQLINTEGER cbLen = SQL_NTS;
-	bOK[0] = pQuery->BindParameter( 1, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTETITLE, 0, szTitle, 0, &cbLen );
-	bOK[1] = pQuery->BindParameter( 2, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTEQUESTION, 0, szQuestion, 0, &cbLen );
-	bOK[2] = pQuery->BindParameter( 3, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTESELECT, 0, szSelections[0], 0, &cbLen );
-	bOK[3] = pQuery->BindParameter( 4, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTESELECT, 0, szSelections[1], 0, &cbLen );
-	bOK[4] = pQuery->BindParameter( 5, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTESELECT, 0, szSelections[2], 0, &cbLen );
-	bOK[5] = pQuery->BindParameter( 6, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, MAX_BYTE_VOTESELECT, 0, szSelections[3], 0, &cbLen );
-	
-	u_long idVote = 0;
-	if( bOK[0] && bOK[1] && bOK[2] && bOK[3] && bOK[4] && bOK[5] )
-	{
-		if( pQuery->Exec( lpDbOverlappedPlus->szQuery ) )
-		{
-			if( pQuery->Fetch() )
-			{
-				idVote = (u_long)pQuery->GetInt( "m_idVote" );
-			}
-		}
-	}
-	// 성공이던지, 실패이던지 패킷을 보낸다.
+	const QUERY_TEXT_PARAM params[]={
+        {szTitle,sizeof(szTitle),MAX_BYTE_VOTETITLE},
+        {szQuestion,sizeof(szQuestion),MAX_BYTE_VOTEQUESTION},
+        {szSelections[0],sizeof(szSelections[0]),MAX_BYTE_VOTESELECT},
+        {szSelections[1],sizeof(szSelections[1]),MAX_BYTE_VOTESELECT},
+        {szSelections[2],sizeof(szSelections[2]),MAX_BYTE_VOTESELECT},
+        {szSelections[3],sizeof(szSelections[3]),MAX_BYTE_VOTESELECT}
+    };
+    u_long idVote=0;
+    if(pQuery->ExecTextParams(lpDbOverlappedPlus->szQuery,6,params) && pQuery->Fetch())
+    {
+        const int value=pQuery->GetInt("m_idVote");
+        if(value>0)idVote=(u_long)value;
+    }
+    // 성공이던지, 실패이던지 패킷을 보낸다.
 	VOTE_INSERTED_INFO	info;
 	info.idGuild = idGuild;
 	info.idVote = idVote;
@@ -5442,7 +5427,7 @@ int CDbManager::SelectTag( CQuery* qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus,
 
 		pEntry->idFrom = qry->GetInt( "f_idPlayer" );	// 보낸사람 
 		pEntry->dwDate = qry->GetInt( "CreateTime" );	// 보낸시각 
-		qry->GetStr( "m_Message", pEntry->szString );	// 메세지 
+		if(!qry->GetBoundedStrOrNull("m_Message",pEntry->szString,sizeof(pEntry->szString)))continue;	// 메세지 
 
 		if( ++count >= MAX_TAGS )
 			break;
@@ -5454,22 +5439,20 @@ void CDbManager::InsertTag( CQuery *qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus
 {
 	CAr arRead( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
 
-	u_long idFrom;
-	u_long idTo;
-	char szString[256];
+	u_long idFrom=0;
+	u_long idTo=0;
+	char szString[256]={0};
 	arRead >> idFrom >> idTo;
-	arRead.ReadString( szString );
+	if(!idFrom || !idTo || !CharacterQueryText::ReadText(arRead,szString) || arRead.GetRemaining()!=0)
+    { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 
-	TRACE( "CDbManager::InsertTag %d %d %s\n", idFrom, idTo, szString );
+	TRACE("CDbManager::InsertTag validated request\n");
 	//TAG_STR 'A1','000001','01','000002','안녕하세요?'
 	sprintf( lpDbOverlappedPlus->szQuery,
 		"{call TAG_STR('A1', '%06d', '%02d', '%06d', ?)}", idTo, g_appInfo.dwSys, idFrom);
 
-	SQLINTEGER cbLen = SQL_NTS;
-	if( qry->BindParameter( 1, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, 256, 0, szString, 0, &cbLen ) == FALSE )
-		return;
-
-	if( FALSE == qry->Exec( lpDbOverlappedPlus->szQuery ) )
+	const QUERY_TEXT_PARAM params[]={{szString,sizeof(szString),255}};
+    if(!qry->ExecTextParams(lpDbOverlappedPlus->szQuery,1,params))
 	{
 		WriteLog( "%s, %d\t%s", __FILE__, __LINE__, lpDbOverlappedPlus->szQuery );
 		TRACE("CDbManager::InsertTag -> qry->Exec %s\n", lpDbOverlappedPlus->szQuery);
@@ -6033,19 +6016,14 @@ void CDbManager::SerializeWanted( CQuery* pQuery, CAr& out )
 
 BOOL CDbManager::OnWantedQuery( CQuery* pQuery, WANTED_QUERYINFO& info )
 {
-	char szQeury[1024];
-	sprintf( szQeury,
-		     "{call WANTED_STR('%s', '%06d', '%02d', '%d', ?)}", 
-             info.pszType, info.idPlayer, g_appInfo.dwSys, info.nGold );
-
-	SQLINTEGER cbLen = SQL_NTS;
-	if( !pQuery->BindParameter( 1, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, WANTED_MSG_MAX, 0, info.szMsg, 0, &cbLen ) )
-		return FALSE;
-
-	if( !pQuery->Exec( szQeury ) )
-		return FALSE ;
-
-	return TRUE;
+    if(!pQuery || !info.pszType)return FALSE;
+    if(strcmp(info.pszType,"S1") && strcmp(info.pszType,"D1") && strcmp(info.pszType,"A1"))return FALSE;
+    char szQuery[1024];
+    if(!CharacterQueryText::Format(szQuery,sizeof(szQuery),
+        "{call WANTED_STR('%s', '%06d', '%02d', '%d', ?)}",
+        info.pszType,info.idPlayer,g_appInfo.dwSys,info.nGold))return FALSE;
+    const QUERY_TEXT_PARAM params[]={{info.szMsg,sizeof(info.szMsg),WANTED_MSG_MAX}};
+    return pQuery->ExecTextParams(szQuery,1,params);
 }
 
 BOOL CDbManager::OpenWanted( CAr& ar )
@@ -6087,7 +6065,10 @@ void CDbManager::WantedOperation( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverl
 	ar >> idPlayer;
 	ar >> nGold;
 	ar >> nEnd;					// 사용하지 않는다.
-	ar.ReadString( szMsg );
+	if(!CharacterQueryText::ReadText(ar,szMsg) || ar.GetRemaining()!=0 ||
+       (byReqType!=CT_WANTED_REQ_LIST && byReqType!=CT_WANTED_SET) ||
+       (byReqType==CT_WANTED_SET && (!idPlayer || nGold<0)))
+    { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 
 	m_pDbIOData->Free( lpDbOverlappedPlus );
 

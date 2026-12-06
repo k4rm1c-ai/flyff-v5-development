@@ -75,9 +75,18 @@ void CDbManager::GetStrTime( CTime *pTime, char *strbuf )
 	*pTime	= CTime( atoi( sYear ), atoi( sMonth ), atoi( sDay ), atoi( sHour ), atoi( sMin ), 0 );
 }
 
-void CDbManager::DBQryAccount( char* qryAccount, char* Gu, char* szAccount )
+BOOL CDbManager::DBQryAccount(CQuery& query,int operation,const char* account,size_t capacity)
 {
-	sprintf( qryAccount, "LOGINJOIN_STR '%s', '%s'", Gu, szAccount );
+    const char* statement=NULL;
+    switch(operation)
+    {
+    case 1: statement="EXEC dbo.LOGINJOIN_STR 'A1', ?"; break;
+    case 2: statement="EXEC dbo.LOGINJOIN_STR 'A2', ?"; break;
+    case 3: statement="EXEC dbo.LOGINJOIN_STR 'A3', ?"; break;
+    default: return FALSE;
+    }
+    const QUERY_TEXT_PARAM params[]={{account,capacity,32}};
+    return query.ExecTextParams(statement,1,params);
 }
 
 void CDbManager::DBQryLogSMItem( char* szSql, const LOG_SM_ITEM_INFO & info)
@@ -135,17 +144,21 @@ void CDbManager::Load_ReloadAccount()
 
 void CDbManager::UpdateTracking( BOOL bON, LPCTSTR lpszAccount )
 {
-	if( m_bTracking == FALSE )
+	if( m_bTracking == FALSE || !lpszAccount )
 		return;
 
-	LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus		= m_pDbIOData->Alloc();
-	strcpy( lpDbOverlappedPlus->szAccount, lpszAccount );
+	const size_t length=strnlen_s(lpszAccount,MAX_ACCOUNT);
+    if(!length || length>=MAX_ACCOUNT || length>32)return;
+    LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus		= m_pDbIOData->Alloc();
+	if(!lpDbOverlappedPlus)return;
+    memcpy(lpDbOverlappedPlus->szAccount,lpszAccount,length+1);
 	if( bON )
 		lpDbOverlappedPlus->nQueryMode	= ACCOUNT_ON;
 	else
 		lpDbOverlappedPlus->nQueryMode	= ACCOUNT_OFF;
 
-	PostQueuedCompletionStatus( m_hDbCompletionPort, 1, NULL, &lpDbOverlappedPlus->Overlapped );		
+	if(!PostQueuedCompletionStatus(m_hDbCompletionPort,1,NULL,&lpDbOverlappedPlus->Overlapped))
+        m_pDbIOData->Free(lpDbOverlappedPlus);		
 }
 
 // ¸ðµÎ OFF·Î ÇØÁÜ
@@ -161,10 +174,7 @@ BOOL CDbManager::AllOff()
 		return FALSE;
 	}
 	
-	char szQuery[1024] = {0,};
-	DBQryAccount( szQuery, "A3" );
-
-	if( FALSE == qry.Exec( szQuery ) )
+	if(!DBQryAccount(qry,3,"",1))
 	{
 		AfxMessageBox( "Database query failed: ALL_OFF" );
 		return FALSE;
@@ -174,29 +184,17 @@ BOOL CDbManager::AllOff()
 
 void CDbManager::AccountOn( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
-	DBQryAccount( lpDbOverlappedPlus->szQuery, "A1", lpDbOverlappedPlus->szAccount );
-
-	if( FALSE == qry.Exec( lpDbOverlappedPlus->szQuery ) )
-	{
-		WriteLog( "%s, %d\r\n\t%s", __FILE__, __LINE__, lpDbOverlappedPlus->szQuery );
-		m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+    if(!DBQryAccount(qry,1,lpDbOverlappedPlus->szAccount,sizeof(lpDbOverlappedPlus->szAccount)))
+        WriteLog("Account tracking: database operation failed");
+    m_pDbIOData->Free(lpDbOverlappedPlus);
 }
 
 
 void CDbManager::AccountOff( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )
 {
-	DBQryAccount( lpDbOverlappedPlus->szQuery, "A2", lpDbOverlappedPlus->szAccount );
-
-	if( FALSE == qry.Exec( lpDbOverlappedPlus->szQuery ) )
-	{
-		WriteLog( "%s, %d\r\n\t%s", __FILE__, __LINE__, lpDbOverlappedPlus->szQuery );
-		m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+    if(!DBQryAccount(qry,2,lpDbOverlappedPlus->szAccount,sizeof(lpDbOverlappedPlus->szAccount)))
+        WriteLog("Account tracking: database operation failed");
+    m_pDbIOData->Free(lpDbOverlappedPlus);
 }
 
 void CDbManager::LogSMItem( CQuery & qryLog, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )

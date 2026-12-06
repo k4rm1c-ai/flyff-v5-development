@@ -18,6 +18,13 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - The reusable extraction fixture now validates 16,828,246 checks on each architecture, including all 256^3 byte header combinations, actual shared ownership predicates and currency boundary cases. This is focused native testing, not connected acceptance.
 - Native resource gate: 84/84. No database, resource or installed executable changes. Exact legacy NPC interaction radius, durable trade and save recovery remain open.
 
+## Follow-up: database text and query security
+- Active account tracking uses a fixed SQL operation with a bound account parameter. Text-bearing guild notice/vote, tag and bounty requests validate the complete archive frame, identifiers, capacity and embedded NULs before database execution.
+- The shared synchronous ODBC input binding routine validates lengths, resets parameters before binding and cleans up after success or failure while retaining a successful result cursor. The existing V5 transaction/result machinery remains intact. Tag result extraction and numeric column-index checks are bounded.
+- Verified live procedure metadata read-only; existing SQL widths accommodate the native V5 limits. No schema changes.
+- Tests/DatabaseTextSecurityV1.py --local-sql passed 72,822 checks each on x86 and x64. The fixture compiles actual extracted CQuery and CAr methods and uses read-only constant SELECTs through the installed local ODBC driver, including injected bind/reset failures, intentional invalid read-only SQL, handle reuse, and rollback. No game procedures or player records were accessed.
+- Native JSON/resource gate: 84/84. Full game build, integrated guild/tag/bounty/account acceptance, remaining interpolated SQL and durable cross-player transactions remain open.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

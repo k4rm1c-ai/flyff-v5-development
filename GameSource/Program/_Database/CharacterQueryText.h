@@ -5,7 +5,23 @@
 #include <cstring>
 namespace CharacterQueryText
 {
-    inline BOOL IsBankPin(const char* pin)
+    // Use the existing bounded ANSI archive reader; reject hidden embedded NULs.
+template<class Archive, size_t N>
+inline BOOL ReadText(Archive& archive, char (&text)[N])
+{
+    const size_t before=archive.GetRemaining();
+    if(!archive.ReadString(text,(int)N) || archive.IsOverrun())return FALSE;
+    const size_t after=archive.GetRemaining();
+    if(after>before || before-after<sizeof(int) ||
+       before-after-sizeof(int)!=strlen(text))
+    {
+        text[0]=0;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+inline BOOL IsBankPin(const char* pin)
     {
         if(!pin || strlen(pin)!=4) return FALSE;
         for(size_t i=0;i<4;++i) if(pin[i]<'0' || pin[i]>'9') return FALSE;

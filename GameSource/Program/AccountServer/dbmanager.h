@@ -125,7 +125,7 @@ public:
 
 	void	GetStrTime( CTime *time, char *strbuf );
 	void	SetTracking( BOOL bEnable );
-	void	DBQryAccount( char* qryAccount, char* Gu, char* szAccount = '\0' );
+	BOOL	DBQryAccount(CQuery& query,int operation,const char* account,size_t capacity);
 	void	UpdateTracking( BOOL bON, LPCTSTR lpszAccount );
 	BOOL	AllOff();
 	void	AccountOn( CQuery & qry, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus );
