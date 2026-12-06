@@ -8,8 +8,8 @@
       "file": "propItem.txt.runtime.json",
       "records": 3969,
       "numeric_fields": 159,
-      "bytes": 15297496,
-      "sha256": "6d1e984499c9221824df34629c0cbbd76dfa9fae4467818cf08a421f4aa2e34e",
+      "bytes": 15297470,
+      "sha256": "86933567fc0b97e35e730b58f3d6e99b61de8808da8d67c15949e881f956cddb",
       "schema_summary": {
         "records": 3969,
         "mapped_cells": 686637,

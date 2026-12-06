@@ -424,7 +424,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 		char szBuffer[300] = {0,};
 		char szDir[255] = {0,};
 		GetCurrentDirectory( 255, szDir );
-		sprintf( szBuffer, "%s\\WorldServer.ini File not found", szDir );
+		sprintf_s(szBuffer,sizeof(szBuffer),"WorldServer startup failed: %s (configuration or project resources)",channelIni);
 		AfxMessageBox( szBuffer );
 		return FALSE;
 	}

@@ -9808,15 +9808,15 @@
     {
       "source": "Client/CoreJson/manifest.json",
       "target": "FinalRuntime/Client/CoreJson/manifest.json",
-      "sha256": "a916184aff5c3aa180de6b986ab2d475c25d62dab341fbfaef0fff9dc0723352",
+      "sha256": "b5142eae16907685fe08e97abf929524952da934c9c0b93bb094700722f7aa12",
       "bytes": 2452,
       "lfs_required": false
     },
     {
       "source": "Client/CoreJson/propItem.txt.runtime.json",
       "target": "FinalRuntime/Client/CoreJson/propItem.txt.runtime.json",
-      "sha256": "6d1e984499c9221824df34629c0cbbd76dfa9fae4467818cf08a421f4aa2e34e",
-      "bytes": 15297496,
+      "sha256": "86933567fc0b97e35e730b58f3d6e99b61de8808da8d67c15949e881f956cddb",
+      "bytes": 15297470,
       "lfs_required": true
     },
     {
@@ -121806,9 +121806,9 @@
       "target": "FinalRuntime/Client/Music/default.bgm"
     },
     {
-      "bytes": 9475072,
+      "bytes": 10373632,
       "lfs_required": true,
-      "sha256": "8a231e918c2d95c78b6e840a0e491bab0a8a9da8cf7bc876a4046af346a23fb9",
+      "sha256": "b361279c4eb27ab5cedf7ae3ab6af284c9aee9c46346933037475fbba184ae92",
       "source": "Client/Neuz.exe",
       "target": "FinalRuntime/Client/Neuz.exe"
     },
@@ -121843,8 +121843,8 @@
     {
       "source": "Client/propItem.txt",
       "target": "FinalRuntime/Client/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -159802,16 +159802,16 @@
       "target": "FinalRuntime/scripts/translate-v15-fashions.py"
     },
     {
-      "bytes": 2202,
+      "bytes": 3278,
       "lfs_required": false,
-      "sha256": "c7a939a1d3e8cb3162426c04e25d037d01029b78c2b14c273b7dd04d970c0076",
+      "sha256": "b32bab5495c906559e3fca2ab17753bfdca6d76fc3b5b806e2d3da74c748ae20",
       "source": "Server/inventory88-activation.json",
       "target": "FinalRuntime/Server/inventory88-activation.json"
     },
     {
-      "bytes": 3522560,
+      "bytes": 3526656,
       "lfs_required": true,
-      "sha256": "1293354dfe2d7b2ecbd83cb5da52e4f8ac7d981df3744982c9d3fa294a1400e7",
+      "sha256": "12857e2d26de6d92c4fa7a7729c5d554c442a894ed6e946350c98f37330163c3",
       "source": "Server/Program/AccountServer/AccountServer.exe",
       "target": "FinalRuntime/Server/Program/AccountServer/AccountServer.exe"
     },
@@ -159830,9 +159830,9 @@
       "target": "FinalRuntime/Server/Program/AccountServer/NeuzD.dll"
     },
     {
-      "bytes": 3454464,
+      "bytes": 3456512,
       "lfs_required": true,
-      "sha256": "42368ea8dd639ebcee9741de1252466728971a2ae2f6329cd58f89586f0db046",
+      "sha256": "b4fb1a8c28f9ed1a9aafa7101c4478f34dd14d4e0642a41b0581e926e805397a",
       "source": "Server/Program/CacheServer/CacheServer.exe",
       "target": "FinalRuntime/Server/Program/CacheServer/CacheServer.exe"
     },
@@ -159844,9 +159844,9 @@
       "target": "FinalRuntime/Server/Program/CacheServer/NeuzD.dll"
     },
     {
-      "bytes": 3434496,
+      "bytes": 3439104,
       "lfs_required": true,
-      "sha256": "c68e6a73a42a1c241a3ebf0a0c6782f52c0429fe6494c3815d918b50110d7ae0",
+      "sha256": "1ca8303ecc66671eff26d992553934dd88ce61ed625693b8fe347e5f2955dcf3",
       "source": "Server/Program/Certifier/Certifier.exe",
       "target": "FinalRuntime/Server/Program/Certifier/Certifier.exe"
     },
@@ -159858,9 +159858,9 @@
       "target": "FinalRuntime/Server/Program/Certifier/NeuzD.dll"
     },
     {
-      "bytes": 3710976,
+      "bytes": 3718144,
       "lfs_required": true,
-      "sha256": "7302237ab72037aa21ae2eb2c2d5fa63aada7405913845c2b71d65c9fd427bb5",
+      "sha256": "843c6d025daa562b60c522f2acf459a90c983ed6488e1119747c559e1fc2ef02",
       "source": "Server/Program/CoreServer/CoreServer.exe",
       "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe"
     },
@@ -159872,9 +159872,9 @@
       "target": "FinalRuntime/Server/Program/CoreServer/NeuzD.dll"
     },
     {
-      "bytes": 3427840,
+      "bytes": 3433472,
       "lfs_required": true,
-      "sha256": "f493640c07c363f035aa779dd21ebbe00acbc9d4fec2ee10e31e9baee89eb562",
+      "sha256": "4d3cd4ea35518fbe8c4e854c4bb8f4f7428388844eb9d1a4ffd397ae0600459d",
       "source": "Server/Program/LoginServer/LoginServer.exe",
       "target": "FinalRuntime/Server/Program/LoginServer/LoginServer.exe"
     },
@@ -159916,15 +159916,15 @@
     {
       "source": "Server/Resource/CoreJson/manifest.json",
       "target": "FinalRuntime/Server/Resource/CoreJson/manifest.json",
-      "sha256": "a916184aff5c3aa180de6b986ab2d475c25d62dab341fbfaef0fff9dc0723352",
+      "sha256": "b5142eae16907685fe08e97abf929524952da934c9c0b93bb094700722f7aa12",
       "bytes": 2452,
       "lfs_required": false
     },
     {
       "source": "Server/Resource/CoreJson/propItem.txt.runtime.json",
       "target": "FinalRuntime/Server/Resource/CoreJson/propItem.txt.runtime.json",
-      "sha256": "6d1e984499c9221824df34629c0cbbd76dfa9fae4467818cf08a421f4aa2e34e",
-      "bytes": 15297496,
+      "sha256": "86933567fc0b97e35e730b58f3d6e99b61de8808da8d67c15949e881f956cddb",
+      "bytes": 15297470,
       "lfs_required": true
     },
     {
@@ -159949,9 +159949,9 @@
       "target": "FinalRuntime/Server/Resource/CoreJson/propSkillAdd.csv.runtime.json"
     },
     {
-      "bytes": 4201472,
+      "bytes": 4289536,
       "lfs_required": true,
-      "sha256": "7f8b676c1e9da3076c7eab261e07d9180dec93ef6e1024fc1793443efea9dc34",
+      "sha256": "58584adcded217614627d9a61080d8eb4ebc5ac0eef799307b764e21359207a4",
       "source": "Server/Resource/DatabaseServer.exe",
       "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
     },
@@ -190870,8 +190870,8 @@
     {
       "source": "Server/Resource/propItem.txt",
       "target": "FinalRuntime/Server/Resource/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -191031,7 +191031,7 @@
     {
       "bytes": 96768,
       "lfs_required": true,
-      "sha256": "07b5b9b1008d05a5177fdb989ed7da450553107ac947231f173e467e5d59b092",
+      "sha256": "48d3b697f36bdb52d4dbd2d68eb924678046eb9f442ba546aeada6c995241ee6",
       "source": "Server/Resource/VoiceKeyTool.exe",
       "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
     },
@@ -191045,7 +191045,7 @@
     {
       "bytes": 662528,
       "lfs_required": true,
-      "sha256": "cbba16a81324cd6f3f0b5cac1493af503a1b3c965751365bb0c09b4728b9337b",
+      "sha256": "6cc9b75085dd5acff432b74b6000f6853c82d490da3755abb2622e3f11219397",
       "source": "Server/Resource/VoiceRelayServer.exe",
       "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
     },
@@ -202873,9 +202873,9 @@
       "target": "FinalRuntime/Server/Resource/WorldDialog.dll"
     },
     {
-      "bytes": 7446016,
+      "bytes": 7887360,
       "lfs_required": true,
-      "sha256": "e91b23217811afa0260182b9c33ad545594b426233b85c4cb4ef92e68dab2697",
+      "sha256": "f544246786397071dea433fe80cf90032f2d1a21022ecb3e29e5bbff2859d838",
       "source": "Server/Resource/WorldServer.exe",
       "target": "FinalRuntime/Server/Resource/WorldServer.exe"
     },
@@ -203323,7 +203323,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "17b9e90dbc6b7f09f262e54f18d0e2b6cc99631bff7a17468a80b05ab73d1129",
+      "sha256": "c18c8728ad808a4b140722a8a456e9a88b446bc35bf9956b12de7f51409e1b7a",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205430,7 +205430,7 @@
     {
       "source": "Source/Program/_Common/CoreJsonBridge.cpp",
       "target": "GameSource/Program/_Common/CoreJsonBridge.cpp",
-      "sha256": "ad7c89338d37f50a46f00b57cbfa8b85538992ca431d0ce919e665a8f0261153",
+      "sha256": "f55d32b79f3fbe1e9a0dadad5943330a088eb77d3262e5a6f47ed6ee4d87e53e",
       "bytes": 19973,
       "lfs_required": false
     },
@@ -205444,7 +205444,7 @@
     {
       "source": "Source/Program/_Common/CoreJsonVendor/BundleContract.h",
       "target": "GameSource/Program/_Common/CoreJsonVendor/BundleContract.h",
-      "sha256": "8d9ab431a2e5624d8dfdd4ce32586ef37762cb8c29c7dc3c587cdcdd4647f607",
+      "sha256": "9419ee1f333d4ec1ad0b47287bc062819cf3f4c8b42ebfe142139e3b6bd049a9",
       "bytes": 15545,
       "lfs_required": false
     },
@@ -216000,8 +216000,8 @@
     {
       "source": "Source/Program/WorldServer/WorldServer.cpp",
       "target": "GameSource/Program/WorldServer/WorldServer.cpp",
-      "sha256": "53207fdef69bba34871371e8f7c97c487e450be11798ef0204348ce91ff8176b",
-      "bytes": 15998,
+      "sha256": "970c9511c7ee5c22d5b08f32286d653defc5f937e20ebdd884c50c6886dc5c42",
+      "bytes": 16051,
       "lfs_required": false
     },
     {
@@ -216378,8 +216378,8 @@
     {
       "source": "Source/resource/propItem.txt",
       "target": "GameSource/resource/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -239732,6 +239732,13 @@
       "target": "GameTests/ChannelRoutingV1.py",
       "sha256": "688b77cbeaa8ba1e1996aed1fdca56b1410447c494a96317b0eb562394c51269",
       "bytes": 1545,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/CoreJsonRuntimeStartupV1.py",
+      "target": "GameTests/CoreJsonRuntimeStartupV1.py",
+      "sha256": "b3bb8f06b53602c24b1152b87f97675297ef72a5220b498eae7b85dc894f6a58",
+      "bytes": 3272,
       "lfs_required": false
     },
     {
@@ -295534,8 +295541,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "ba45eb2708c69a3b5fbbd3936dc2f1202937ae71e6439e05f64be18264c177ef",
-      "bytes": 17720,
+      "sha256": "8210b05e0a5922f6a11e0fe8ac5c6e81f082bcda7a1f39820945facd8f1800f9",
+      "bytes": 19663,
       "lfs_required": false
     },
     {
@@ -295779,8 +295786,8 @@
     {
       "source": "ResourceStudio/CoreJsonAuthoring/propItem.txt.json",
       "target": "ResourceStudio/CoreJsonAuthoring/propItem.txt.json",
-      "sha256": "01e91c5c45c9740eedeefc7c2dae1bf88b25fde84f0147374601e1fa0d2b5c8f",
-      "bytes": 6196217,
+      "sha256": "b7961ce25a92eb8e9babc09fdfc6ad89c8349e1e0d29e18aed5ceaadd1a0df02",
+      "bytes": 6196191,
       "lfs_required": true
     },
     {
@@ -303731,8 +303738,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -303948,8 +303955,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -304179,8 +304186,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -304396,8 +304403,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/propItem.txt",
-      "sha256": "7fe320b2f41a4cdb9203ae9d2aee219c4db64b793cd79823a0f95178eeaada90",
-      "bytes": 5308326,
+      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
+      "bytes": 5308274,
       "lfs_required": true
     },
     {
@@ -304529,8 +304536,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/items.json",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/items.json",
-      "sha256": "acc27e68c6fe978092a0a9e422fbe9c6b1e9e46f227eb74fd5478459a4e5d391",
-      "bytes": 11505694,
+      "sha256": "2ec3d0d281e60c086963f7930b30889d211914c2e8821ce121068bb7ccdc85c5",
+      "bytes": 11505639,
       "lfs_required": true
     },
     {
@@ -498911,8 +498918,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "5c3d962d540bf194ca9da03e65c062dbbeae9047",
-  "candidate_note": "Coordinated linked Release Win32 candidate built successfully, ten Run output hashes verified; updated build manifest is candidate evidence only. Historical installed runtime snapshot remains unchanged. Live paired trade remains disabled; no connected acceptance.",
+  "base_commit": "957977f2c75411cf07a38e01200555326a6d5d59",
+  "candidate_note": "Matched installed native build and resource alias startup repair, actual three-channel startup passed, all ten executable hashes verified. Live paired trade disabled; connected login and full acceptance remain open. Local voice and network configs, database records, logs and backups excluded from this update.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
