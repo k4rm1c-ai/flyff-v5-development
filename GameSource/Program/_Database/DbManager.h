@@ -495,6 +495,11 @@ public:
     BOOL BuildFencedSave(CMover* pMover, const ExpBox125::SaveEnvelope& envelope, PLAYER_SAVE_JOB& job);
     enum SAVE_RESULT { SAVE_RETRY=0, SAVE_APPLIED=1, SAVE_DUPLICATE=2, SAVE_STALE=3 };
     SAVE_RESULT ExecutePlayerSave(CQuery& query, const PLAYER_SAVE_JOB& job);
+    // Internal transaction body; caller owns a single active SQL transaction and
+    // native snapshot lock. Never call directly from a network handler.
+    SAVE_RESULT ExecutePlayerSaveBody(CQuery& query, const PLAYER_SAVE_JOB& job);
+    SAVE_RESULT ExecuteTradeSavePair(CQuery& query,const BYTE tradeId[16],
+                                    const PLAYER_SAVE_JOB& first,const PLAYER_SAVE_JOB& second);
     BOOL PublishSaveWithReservedSlot(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
     BOOL TryPublishImmutableSave(PLAYER_SAVE_JOB*& job,BOOL sendReceipt=FALSE);
 

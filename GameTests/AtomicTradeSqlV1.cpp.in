@@ -1,0 +1,248 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#define __FV5_FINAL_FVS2 1
+#define __FV5_SAVE_PAIR179 1
+#include <windows.h>
+#include <sql.h>
+#include <sqlext.h>
+#include <cstdio>
+#include <cstring>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include <cstdint>
+typedef long long EXPINTEGER;
+#define SAFE_DELETE_ARRAY(p) do { delete[] (p); (p)=NULL; } while(0)
+#define TRACE(...) ((void)0)
+#include "Query.h"
+#include "SavePair179Fvs2File.h"
+#include "TradeSavePairJournalV1.h"
+#include "PkAuxSaveSqlV1.h"
+#include "ExpBoxExpiryV1.h"
+
+static std::string dbName;
+static bool crashBeforeSecond=false,crashBeforeSingleCommit=false;
+static void BeforeSingleCommit() {
+    if(crashBeforeSingleCommit) {std::puts("ISOLATED_INTERRUPTION_BEFORE_SINGLE_COMMIT");std::fflush(stdout);ExitProcess(78);}
+}
+static void BeforeSecondSave() {
+    if(crashBeforeSecond) {
+        std::puts("ISOLATED_INTERRUPTION_AFTER_FIRST_OWNER");
+        std::fflush(stdout);
+        // Abruptly end only this disposable fixture process: no destructor
+        // rollback, no game processes, no service or database shutdown.
+        ExitProcess(77);
+    }
+}
+// @QUERY_METHODS@
+
+// Connection adapter for synthetic database only; actual transaction, execution,
+// fetch, disconnect and rollback methods above are unchanged production code.
+BOOL CQuery::Connect(int type,char* server,char*,char*) {
+    if(!server || !*server || strlen(server)>=sizeof(DBName) ||
+       dbName.compare(0,15,"FV5_PHASE03_QA_")!=0)return FALSE;
+    for(char c:dbName)if(!(c=='_'||(c>='A'&&c<='Z')||(c>='0'&&c<='9')))return FALSE;
+    char name[256]={0};strcpy_s(name,sizeof(name),server);
+    DisConnect();strcpy_s(DBName,sizeof(DBName),name);m_nConnectionType=type;
+    std::string connect="DRIVER={ODBC Driver 17 for SQL Server};SERVER=";
+    connect+=name;connect+=";DATABASE="+dbName+";Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;";
+    if(SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV,SQL_NULL_HANDLE,&hEnv)) &&
+       SQL_SUCCEEDED(SQLSetEnvAttr(hEnv,SQL_ATTR_ODBC_VERSION,(SQLPOINTER)SQL_OV_ODBC3,SQL_IS_INTEGER)) &&
+       SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_DBC,hEnv,&hDbc))) {
+        SQLSetConnectAttr(hDbc,SQL_LOGIN_TIMEOUT,(SQLPOINTER)5,0);
+        if(SQL_SUCCEEDED(SQLDriverConnectA(hDbc,NULL,(SQLCHAR*)connect.c_str(),SQL_NTS,NULL,0,NULL,SQL_DRIVER_NOPROMPT)) &&
+           SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_STMT,hDbc,&hStmt))) {
+            SQLSetStmtAttr(hStmt,SQL_ATTR_QUERY_TIMEOUT,(SQLPOINTER)20,0);
+            return TRUE;
+        }
+    }
+    PrintDiag(NULL);DisConnect();return FALSE;
+}
+void CQuery::PrintDiag(LPCTSTR,SQLSMALLINT type) {
+    SQLHANDLE h=type==SQL_HANDLE_STMT?(SQLHANDLE)hStmt:(SQLHANDLE)hDbc;
+    if(!h)return;
+    SQLCHAR state[6]={0},msg[256]={0};SQLINTEGER native=0;SQLSMALLINT length=0;
+    if(SQL_SUCCEEDED(SQLGetDiagRecA(type,h,1,state,&native,msg,sizeof(msg),&length)))
+        std::printf("ODBC state %s\n",(const char*)state);
+}
+namespace SocketPersistence129 {
+    static const char* kSnapshotLock="FV5_PHASE03_ATOMIC_TEST";
+    // @SNAPSHOT_LOCK@
+}
+namespace Fvs2TestProfile236 { inline const char* ExpectedDatabase(){return dbName.c_str();} }
+static void WriteLog(const char*,...){}
+struct CDbManager {
+    enum SAVE_RESULT {SAVE_RETRY=0,SAVE_APPLIED=1,SAVE_DUPLICATE=2,SAVE_STALE=3};
+    SAVE_RESULT ExecutePlayerSave(CQuery&,const PLAYER_SAVE_JOB&);
+    SAVE_RESULT ExecutePlayerSaveBody(CQuery&,const PLAYER_SAVE_JOB&);
+    SAVE_RESULT ExecuteTradeSavePair(CQuery&,const BYTE[16],const PLAYER_SAVE_JOB&,const PLAYER_SAVE_JOB&);
+};
+// @SAVE_METHODS@
+
+static unsigned checks=0;
+#define CHECK(x) do{++checks;if(!(x)){std::printf("FAIL line %d: %s\n",__LINE__,#x);return 1;}}while(0)
+static PLAYER_SAVE_JOB Make(DWORD owner,unsigned id,int penya,int item,unsigned revision=0) {
+    PLAYER_SAVE_JOB j;
+    j.playerId=owner;j.serverId=1;j.hasSaveFence=TRUE;
+    j.expectedRevision=revision;j.expBefore=j.expAfter=100;j.sessionId=1000+owner;
+    j.saveId[0]=(BYTE)id;j.fvs2Kind=UnifiedJournal176::EXP_ORDINARY;
+    char sql[256];
+    sprintf_s(sql,sizeof(sql),"EXEC dbo.EXP_BOX_SAVE_GUARD_V1 %u,%u,100,100",owner,revision);
+    j.statements.push_back(sql);
+    sprintf_s(sql,sizeof(sql),"CHARACTER_STR 'U1',%u,%d,%d",owner,penya,item);
+    j.statements.push_back(sql);
+    sprintf_s(sql,sizeof(sql),"EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 %u,%u,100,100",owner,revision);
+    j.statements.push_back(sql);
+    return j;
+}
+static int Scalar(CQuery& query,const char* sql) {
+    if(!query.Exec(sql)||!query.Fetch())return -99999;
+    const int value=query.GetInt(1);
+    return query.DrainResults()?value:-99999;
+}
+static int Inspect(CQuery& q,const PLAYER_SAVE_JOB& job){
+    char sql[2048];
+    if(!SavePair179::InspectReceiptSql(job,sql,sizeof(sql)))return -99999;
+    // Inspection runs after writer disconnect or under the same native
+    // snapshot lock, never treats matching EXP as authorization to resume.
+    CQueryTransaction tx(q);
+    if(!tx.IsActive()||!SocketPersistence129::AcquireLock(q,"Transaction"))return -99999;
+    const int result=Scalar(q,sql);
+    return tx.Commit()?result:-99999;
+}
+static bool Counts(CQuery& q,int receipts,int pairs) {
+    return Scalar(q,"SELECT COUNT(*) FROM dbo.SAVE_IDEMPOTENCY_V2")==receipts &&
+      Scalar(q,"SELECT COUNT(*) FROM dbo.TRADE_SAVE_PAIR_V1")==pairs;
+}
+static bool State(CQuery& q,int a,int b,int itemA,int itemB,int revA,int revB) {
+    return Scalar(q,"SELECT m_dwGold FROM dbo.CHARACTER_TBL WHERE m_idPlayer=4")==a &&
+       Scalar(q,"SELECT m_dwGold FROM dbo.CHARACTER_TBL WHERE m_idPlayer=5")==b &&
+       Scalar(q,"SELECT item_id FROM dbo.PHASE03_TEST_INVENTORY WHERE owner_player_id=4")==itemA &&
+       Scalar(q,"SELECT item_id FROM dbo.PHASE03_TEST_INVENTORY WHERE owner_player_id=5")==itemB &&
+       Scalar(q,"SELECT CAST(revision AS int) FROM dbo.EXP_BOX_STATE_V1 WHERE owner_player_id=4")==revA &&
+       Scalar(q,"SELECT CAST(revision AS int) FROM dbo.EXP_BOX_STATE_V1 WHERE owner_player_id=5")==revB;
+}
+int main(int argc,char** argv) {
+    CHECK(argc==2);
+    const char* server=getenv("FV5_PHASE03_SQL_SERVER");
+    const char* db=getenv("FV5_PHASE03_SQL_DATABASE");
+    CHECK(server&&db);dbName=db;
+    CHECK(dbName.compare(0,15,"FV5_PHASE03_QA_")==0);
+    CQuery q;CHECK(q.Connect(3,(char*)server));
+    CHECK(Scalar(q,"SELECT CASE WHEN DB_NAME() LIKE 'FV5[_]PHASE03[_]QA[_]%' THEN 1 ELSE 0 END")==1);
+    CDbManager m;
+    BYTE trade[16]={77};
+    auto a=Make(4,1,80,202),b=Make(5,2,220,101);
+    CHECK(m.ExecutePlayerSaveBody(q,a)==CDbManager::SAVE_RETRY);
+    if(!strcmp(argv[1],"--single-crash") || !strcmp(argv[1],"--single-verify")) {
+        auto single=Make(5,5,210,303,1);
+        CHECK(State(q,90,220,202,101,2,1)&&Counts(q,3,1));
+        CHECK(Inspect(q,single)==SavePair179::ReplayCandidate);
+        if(!strcmp(argv[1],"--single-crash")){
+            CHECK(SavePair179File::Persist(single));
+            crashBeforeSingleCommit=true;
+            m.ExecutePlayerSave(q,single);
+            CHECK(false);
+        }
+        std::vector<PLAYER_SAVE_JOB*> recovered;
+        CHECK(SavePair179File::Recover(recovered,1)&&recovered.size()==1);
+        std::vector<uint8_t> expected,actual;
+        CHECK(SavePair179::EncodeJob(single,expected)&&SavePair179::EncodeJob(*recovered.front(),actual)&&expected==actual);
+        CHECK(m.ExecutePlayerSave(q,*recovered.front())==CDbManager::SAVE_APPLIED);
+        CHECK(State(q,90,210,202,303,2,2)&&Counts(q,4,1));
+        CHECK(Inspect(q,*recovered.front())==SavePair179::CommittedCurrent);
+        auto altered=*recovered.front();altered.statements[1]="CHARACTER_STR 'U1',5,211,303";
+        CHECK(Inspect(q,altered)==SavePair179::ReceiptConflict);
+        q.DisConnect();
+        CHECK(m.ExecutePlayerSave(q,*recovered.front())==CDbManager::SAVE_DUPLICATE);
+        CHECK(SavePair179File::Acknowledge(*recovered.front()));delete recovered.front();recovered.clear();
+        CHECK(SavePair179File::Recover(recovered,1)&&recovered.empty());
+        auto next=Make(5,6,205,303,2);
+        CHECK(m.ExecutePlayerSave(q,next)==CDbManager::SAVE_APPLIED);
+        CHECK(Inspect(q,single)==SavePair179::CommittedHistorical);
+        CHECK(Inspect(q,next)==SavePair179::CommittedCurrent);
+        // Historical receipts may retire recovered offline journal bytes,
+        // but cannot be delivered as a current live World revision.
+        auto liveOld=single;liveOld.routeServer=1;
+        auto liveCurrent=next;liveCurrent.routeServer=1;
+        CHECK(m.ExecutePlayerSave(q,single)==CDbManager::SAVE_DUPLICATE);
+        CHECK(m.ExecutePlayerSave(q,liveOld)==CDbManager::SAVE_STALE);
+        CHECK(m.ExecutePlayerSave(q,liveCurrent)==CDbManager::SAVE_DUPLICATE);
+        CHECK(State(q,90,205,202,303,2,3)&&Counts(q,5,1));
+        CHECK(RemoveDirectoryA("PendingSavesV2"));
+        std::printf("PASS %u actual single-save interruption and receipt checks\n",checks);
+        return 0;
+    }
+    CHECK(State(q,100,200,101,202,0,0)&&Counts(q,0,0));
+    if(!strcmp(argv[1],"--crash")){
+        TradeSavePairJournalV1::Pair pending;
+        memcpy(pending.id,trade,16);pending.low=a;pending.high=b;
+        CHECK(TradeSavePairJournalV1::Persist(pending));
+        CHECK(!SavePair179File::Persist(a)); // never split the pair into two files
+        std::vector<PLAYER_SAVE_JOB*> singles;
+        CHECK(!SavePair179File::Recover(singles,1)&&singles.empty());
+        auto replay=pending;
+        CHECK(TradeSavePairJournalV1::Persist(replay)&&replay.path==pending.path);
+        auto mismatch=pending;mismatch.high.statements[1]="CHARACTER_STR 'U1',5,221,101";
+        CHECK(!TradeSavePairJournalV1::Persist(mismatch));
+        crashBeforeSecond=true;
+        m.ExecuteTradeSavePair(q,pending.id,pending.low,pending.high);
+        CHECK(false); // must exit in injected fixture failpoint
+    }
+    CHECK(!strcmp(argv[1],"--verify"));
+    std::vector<TradeSavePairJournalV1::Pair> pending;
+    CHECK(TradeSavePairJournalV1::Recover(1,pending)&&pending.size()==1);
+    auto durable=pending.front();
+    CHECK(!memcmp(durable.id,trade,16));
+    std::vector<uint8_t> exact,expected;
+    TradeSavePairJournalV1::Pair original;memcpy(original.id,trade,16);original.low=a;original.high=b;
+    CHECK(TradeSavePairJournalV1::Encode(original,expected));
+    CHECK(TradeSavePairJournalV1::Encode(durable,exact)&&expected==exact);
+    auto corrupt=exact;corrupt[corrupt.size()/2]^=1;
+    TradeSavePairJournalV1::Pair invalid;
+    CHECK(!TradeSavePairJournalV1::Decode(corrupt,invalid));
+    CHECK(!TradeSavePairJournalV1::Recover(2,pending));
+    CHECK(State(q,100,200,101,202,0,0)&&Counts(q,0,0));
+    // First fixture died after applying first owner in the same SQL
+    // transaction. Its connection disappeared: neither snapshot nor receipt survives.
+    auto bad=b;bad.statements[1]="CHARACTER_STR 'U1',5,-1,101";
+    CHECK(m.ExecuteTradeSavePair(q,trade,a,bad)==CDbManager::SAVE_RETRY);
+    CHECK(State(q,100,200,101,202,0,0)&&Counts(q,0,0));
+    // A downstream conflict rolls back the first owner's full write.
+    bad=b;bad.expBefore=99;bad.statements[0]="EXEC dbo.EXP_BOX_SAVE_GUARD_V1 5,0,99,100";
+    CHECK(m.ExecuteTradeSavePair(q,trade,a,bad)==CDbManager::SAVE_STALE);
+    CHECK(State(q,100,200,101,202,0,0)&&Counts(q,0,0));
+    CHECK(m.ExecuteTradeSavePair(q,durable.id,durable.low,durable.high)==CDbManager::SAVE_APPLIED);
+    CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
+    // Simulate lost terminal acknowledgement and a new SQL connection:
+    // recover unchanged paired bytes and require exact durable receipts.
+    q.DisConnect();
+    CHECK(TradeSavePairJournalV1::Recover(1,pending)&&pending.size()==1);
+    CHECK(m.ExecuteTradeSavePair(q,pending.front().id,pending.front().low,pending.front().high)==CDbManager::SAVE_DUPLICATE);
+    CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
+    CHECK(TradeSavePairJournalV1::Acknowledge(pending.front()));
+    CHECK(TradeSavePairJournalV1::Recover(1,pending)&&pending.empty());
+    CHECK(Inspect(q,a)==SavePair179::CommittedCurrent);
+    CHECK(Inspect(q,b)==SavePair179::CommittedCurrent);
+    CHECK(m.ExecuteTradeSavePair(q,trade,b,a)==CDbManager::SAVE_DUPLICATE);
+    CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
+    bad=b;bad.statements[1]="CHARACTER_STR 'U1',5,221,101";
+    CHECK(m.ExecuteTradeSavePair(q,trade,a,bad)==CDbManager::SAVE_STALE);
+    CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
+    BYTE otherTrade[16]={78};
+    CHECK(m.ExecuteTradeSavePair(q,otherTrade,a,b)==CDbManager::SAVE_STALE);
+    CHECK(State(q,80,220,202,101,1,1)&&Counts(q,2,1));
+    // An independently committed participant may not be relabelled as a pair.
+    auto a2=Make(4,3,90,202,1),b2=Make(5,4,210,101,1);
+    CHECK(m.ExecutePlayerSave(q,a2)==CDbManager::SAVE_APPLIED);
+    CHECK(Inspect(q,a)==SavePair179::CommittedHistorical);
+    CHECK(State(q,90,220,202,101,2,1)&&Counts(q,3,1));
+    CHECK(m.ExecuteTradeSavePair(q,otherTrade,a2,b2)==CDbManager::SAVE_STALE);
+    CHECK(State(q,90,220,202,101,2,1)&&Counts(q,3,1));
+    // Connection loss after successful commit: a fresh connection with
+    // exact original pair IDs returns the committed result, never replays.
+    q.DisConnect();CHECK(m.ExecuteTradeSavePair(q,trade,a,b)==CDbManager::SAVE_DUPLICATE);
+    CHECK(State(q,90,220,202,101,2,1)&&Counts(q,3,1));
+    std::printf("PASS %u actual SQL checks; synthetic database only\n",checks);
+    return 0;
+}

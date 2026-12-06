@@ -59,6 +59,7 @@ public:
 	BOOL GetSensitiveDiagnostics() const { return m_bSensitiveDiagnostics; }
 	void SetSensitiveDiagnostics(BOOL value) { m_bSensitiveDiagnostics=value; }
 	BOOL BeginTransaction();
+    BOOL TransactionUsable() const { return m_bInTransaction && !m_bTransactionFailed; }
 	BOOL CommitTransaction();
 	void RollbackTransaction();
 	void DisConnect();						// 데이터 소스 연결을 끊는다

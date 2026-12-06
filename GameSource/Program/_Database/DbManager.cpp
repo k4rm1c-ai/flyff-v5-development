@@ -3553,13 +3553,39 @@ void CDbManager::PutThread( void )	// log
 CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYER_SAVE_JOB& job)
 {
     CQueryTransaction transaction(query);
+    if(!transaction.IsActive() || !SocketPersistence129::AcquireLock(query,"Transaction"))return SAVE_RETRY;
+    const SAVE_RESULT outcome=ExecutePlayerSaveBody(query,job);
+#ifdef __FV5_SAVE_PAIR179
+    // A recovered offline journal may retire an exact historical receipt.
+    // A live route must never acknowledge an old revision as current.
+    if(outcome==SAVE_DUPLICATE && job.hasSaveFence && job.routeServer &&
+       (job.fvs2Kind==UnifiedJournal176::EXP_ORDINARY ||
+        job.fvs2Kind==UnifiedJournal176::EXP_DEATH ||
+        job.fvs2Kind==UnifiedJournal176::EXP_CLAIM))
+    {
+        char inspection[2048];
+        if(!SavePair179::InspectReceiptSql(job,inspection,sizeof(inspection)) ||
+           !query.Exec(inspection) || !query.Fetch())return SAVE_RETRY;
+        const int state=query.GetInt("ReceiptInspection");
+        if(!query.DrainResults())return SAVE_RETRY;
+        if(state==SavePair179::CommittedCurrent)return SAVE_DUPLICATE;
+        if(state==SavePair179::CommittedHistorical || state==SavePair179::ReceiptConflict)
+            return SAVE_STALE;
+        return SAVE_RETRY;
+    }
+#endif
+    if(outcome!=SAVE_APPLIED)return outcome;
+    return transaction.Commit()?SAVE_APPLIED:SAVE_RETRY;
+}
+
+CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PLAYER_SAVE_JOB& job)
+{
+    if(!query.TransactionUsable())return SAVE_RETRY;
 #ifdef __FV5_SAVE_PAIR179
     const bool exactIdentityRequired=job.hasSaveFence!=FALSE;
 #else
     const bool exactIdentityRequired=false;
 #endif
-    if (!transaction.IsActive()) return SAVE_RETRY;
-    if (!SocketPersistence129::AcquireLock(query, "Transaction")) return SAVE_RETRY;
 #if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
     char activeSaveDatabase[256] = {0};
     if (!query.Exec("SELECT CAST(DB_NAME() AS varchar(128)) AS ActiveDatabase") ||
@@ -3620,7 +3646,7 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
             }
             if(!query.DrainResults())return SAVE_RETRY;
         }
-        return transaction.Commit() ? SAVE_APPLIED : SAVE_RETRY;
+        return SAVE_APPLIED;
     }
     if (job.hasExpBoxTag && (job.expBoxTag.owner != job.playerId ||
         (job.expBoxTag.kind != ExpBox125::DEATH_LOSS && job.expBoxTag.kind != ExpBox125::CLAIM))) return SAVE_RETRY;
@@ -3692,7 +3718,44 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
         }
         if (!query.DrainResults()) return SAVE_RETRY;
     }
-    return transaction.Commit() ? SAVE_APPLIED : SAVE_RETRY;
+    return SAVE_APPLIED;
+}
+
+// Candidate database primitive. No independent owner save may be admitted for
+// this pair. World/DB admission and durable pair-file replay must use this
+// entry point before exposing the result to either player.
+CDbManager::SAVE_RESULT CDbManager::ExecuteTradeSavePair(CQuery& query,const BYTE tradeId[16],
+    const PLAYER_SAVE_JOB& first,const PLAYER_SAVE_JOB& second)
+{
+#ifdef __FV5_SAVE_PAIR179
+    const PLAYER_SAVE_JOB* low=NULL; const PLAYER_SAVE_JOB* high=NULL;
+    char sql[512];
+    if(!SavePair179::TradePairSql(tradeId,first,second,low,high,sql,sizeof(sql)))return SAVE_STALE;
+    CQueryTransaction transaction(query);
+    if(!transaction.IsActive() || !SocketPersistence129::AcquireLock(query,"Transaction"))return SAVE_RETRY;
+#if defined(__FV5_TEST_FVS2_236) || defined(__FV5_FINAL_FVS2)
+    char active[256]={0};
+    if(!query.Exec("SELECT CAST(DB_NAME() AS varchar(128)) AS ActiveDatabase") || !query.Fetch())return SAVE_RETRY;
+    query.GetStr("ActiveDatabase",active);
+    if(!query.DrainResults() || strcmp(active,Fvs2TestProfile236::ExpectedDatabase())!=0)return SAVE_RETRY;
+#endif
+    if(!query.Exec(sql)||!query.Fetch())return SAVE_RETRY;
+    const int paired=query.GetInt("TradePairOutcome");
+    if(!query.DrainResults())return SAVE_RETRY;
+    if(paired==SAVE_STALE)return SAVE_STALE;
+    if(paired!=SAVE_APPLIED && paired!=SAVE_DUPLICATE)return SAVE_RETRY;
+    const SAVE_RESULT a=ExecutePlayerSaveBody(query,*low);
+    if(a==SAVE_RETRY || a==SAVE_STALE)return a;
+    // A fresh pair cannot absorb an independently committed participant.
+    if((int)a!=paired)return SAVE_STALE;
+    const SAVE_RESULT b=ExecutePlayerSaveBody(query,*high);
+    if(b==SAVE_RETRY || b==SAVE_STALE)return b;
+    if((int)b!=paired)return SAVE_STALE;
+    if(paired==SAVE_DUPLICATE)return SAVE_DUPLICATE; // exact pair AND both exact owner receipts
+    return transaction.Commit()?SAVE_APPLIED:SAVE_RETRY;
+#else
+    return SAVE_RETRY;
+#endif
 }
 
 BOOL CDbManager::PublishSaveWithReservedSlot(PLAYER_SAVE_JOB*& job,BOOL sendReceipt)

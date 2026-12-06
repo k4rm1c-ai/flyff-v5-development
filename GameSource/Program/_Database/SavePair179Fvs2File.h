@@ -57,6 +57,9 @@ inline bool Persist(PLAYER_SAVE_JOB& job) {
     HANDLE tempScan=FindFirstFileA("PendingSavesV2\\*.tmp",&oldData);
     if(tempScan!=INVALID_HANDLE_VALUE) { FindClose(tempScan); return false; }
     if(GetLastError()!=ERROR_FILE_NOT_FOUND) return false;
+    HANDLE pairScan=FindFirstFileA("PendingSavesV2\\*.tradepair",&oldData);
+    if(pairScan!=INVALID_HANDLE_VALUE){FindClose(pairScan);return false;}
+    if(GetLastError()!=ERROR_FILE_NOT_FOUND)return false;
     // A retry must find the same UUID and exact bytes, independent of the
     // order prefix assigned when the first copy was published.
     WIN32_FIND_DATAA found;
@@ -146,6 +149,7 @@ inline bool Recover(std::vector<PLAYER_SAVE_JOB*>& jobs,DWORD server) {
         const std::string name=data.cFileName;
         if (name.size()>5 && name.substr(name.size()-5)==".fvs2") paths.push_back(std::string("PendingSavesV2\\")+name);
         else if (name.size()>4 && name.substr(name.size()-4)==".tmp") { FindClose(scan); return false; }
+        else if (name.size()>=10 && _stricmp(name.c_str()+name.size()-10,".tradepair")==0) { FindClose(scan); return false; }
     } while (FindNextFileA(scan,&data));
     const DWORD scanError=GetLastError(); FindClose(scan);
     if (scanError!=ERROR_NO_MORE_FILES || paths.size()>64) return false;

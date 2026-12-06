@@ -20,7 +20,8 @@ struct CQuery {
     std::vector<Step> steps;
     size_t next=0;
     const Step* current=nullptr;
-    bool error=false, commitOK=true;
+    bool error=false, commitOK=true, active=false;
+    BOOL TransactionUsable() const{return active&&!error;}
     int commits=0,rollbacks=0;
     explicit CQuery(const std::vector<Step>& s):steps(s){}
     BOOL Exec(const char* sql) {
@@ -42,10 +43,10 @@ struct CQuery {
 };
 struct CQueryTransaction {
     CQuery& q; bool committed=false;
-    explicit CQueryTransaction(CQuery& value):q(value){}
+    explicit CQueryTransaction(CQuery& value):q(value){q.active=true;}
     BOOL IsActive(){return TRUE;}
     BOOL Commit(){++q.commits;committed=q.commitOK;return committed;}
-    ~CQueryTransaction(){if(!committed)++q.rollbacks;}
+    ~CQueryTransaction(){if(!committed)++q.rollbacks;q.active=false;}
 };
 namespace SocketPersistence129 { inline BOOL AcquireLock(CQuery&,const char*){return TRUE;} }
 namespace Fvs2TestProfile236 { inline const char* ExpectedDatabase(){return "CHARACTER_01_DBF";} }
@@ -53,6 +54,8 @@ static void WriteLog(const char*,...){}
 struct CDbManager {
     enum SAVE_RESULT {SAVE_RETRY=0,SAVE_APPLIED=1,SAVE_DUPLICATE=2,SAVE_STALE=3};
     SAVE_RESULT ExecutePlayerSave(CQuery&,const PLAYER_SAVE_JOB&);
+    SAVE_RESULT ExecutePlayerSaveBody(CQuery&,const PLAYER_SAVE_JOB&);
+    SAVE_RESULT ExecuteTradeSavePair(CQuery&,const BYTE[16],const PLAYER_SAVE_JOB&,const PLAYER_SAVE_JOB&);
 };
 // @ACTUAL_EXECUTE_PLAYER_SAVE@
 
