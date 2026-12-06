@@ -34,6 +34,10 @@ inline bool Valid(const Identity& i){
 }
 inline bool Same(const Identity& a,const Identity& b){return Same(a.binding,b.binding)&&a.revision==b.revision&&a.after==b.after&&a.id==b.id;}
 struct Request {Identity identity;Digest digest;bool tagged,logout;};
+struct JoinTicket {Binding binding;uint32_t auth;uint32_t slot;uint32_t issued;std::string account;};
+static const uint32_t JoinTicketLifetime=60000;
+inline bool FreshJoinTicket(uint32_t issued,uint32_t now){return uint32_t(now-issued)<JoinTicketLifetime;}
+
 inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout;}
 struct Result {uint32_t outcome;int64_t revision,exp;uint64_t deadline,claimEvent;};
 inline bool Success(const Result& r){return r.outcome==1||r.outcome==2;}
@@ -49,6 +53,7 @@ template<class Job> struct Entry {
 };
 template<class Job> class Book {
  std::map<uint32_t,Entry<Job>> entries_;
+ std::map<uint32_t,JoinTicket> pendingJoins_;
  std::set<uint32_t> connected_;
  std::deque<Identity> released_;
  size_t outstanding_=0;
@@ -59,7 +64,9 @@ public:
  bool Connect(uint32_t server){return accepting_&&Endpoint(server)&&connected_.insert(server).second;}
  static std::string Account(const char* value){
   if(!value)return {};
-  std::string result(value);
+  size_t n=0;while(n<=32 && value[n])++n;
+  if(n>32)return {};
+  std::string result(value,n);
   if(result.empty()||result.size()>32)return {};
   for(auto& c:result)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
   return result;
@@ -71,6 +78,33 @@ public:
   for(const auto& x:entries_)if(x.second.account==name)return false;
   return true;
  }
+ // Under the existing delivery lock: bind the AccountServer round trip
+ // to the exact current connection, account, slot and World nonce.
+ bool BeginJoin(const Binding& b,uint32_t auth,uint32_t slot,const char* account,uint32_t now){
+  const auto name=Account(account);
+  if(!Endpoint(auth)||slot>=3||!CanRegister(b,0,account))return false;
+  for(auto it=pendingJoins_.begin();it!=pendingJoins_.end();)
+   if(!FreshJoinTicket(it->second.issued,now))it=pendingJoins_.erase(it);else ++it;
+  if(pendingJoins_.size()>=MaxSessions||pendingJoins_.count(b.owner))return false;
+  for(const auto& p:pendingJoins_)
+   if(p.second.account==name || Equal(p.second.binding.route,b.route))return false;
+  pendingJoins_.emplace(b.owner,JoinTicket{b,auth,slot,now,name});return true;
+ }
+ bool ConsumeJoin(const Binding& b,uint32_t auth,uint32_t slot,const char* account,uint32_t now){
+  auto it=pendingJoins_.find(b.owner);
+  if(it==pendingJoins_.end())return false;
+  if(!FreshJoinTicket(it->second.issued,now)){pendingJoins_.erase(it);return false;}
+  const auto& ticket=it->second;
+  if(!Same(ticket.binding,b)||ticket.auth!=auth||ticket.slot!=slot||ticket.account!=Account(account)||
+     !CanRegister(b,0,account))return false;
+  pendingJoins_.erase(it);return true;
+ }
+ bool CancelJoin(const Binding& b){
+  auto it=pendingJoins_.find(b.owner);
+  if(it==pendingJoins_.end()||!Same(it->second.binding,b))return false;
+  pendingJoins_.erase(it);return true;
+ }
+ size_t PendingJoins()const{return pendingJoins_.size();}
  bool Register(const Binding& b,uint64_t revision,const char* account){
   if(!CanRegister(b,revision,account))return false;
   auto& e=entries_[b.owner];e.binding=b;e.account=Account(account);e.initialRevision=revision;return true;
@@ -156,6 +190,8 @@ public:
  }
  void Disconnect(uint32_t server){
   connected_.erase(server);
+  for(auto it=pendingJoins_.begin();it!=pendingJoins_.end();)
+   if(it->second.binding.route.server==server)it=pendingJoins_.erase(it);else ++it;
   for(auto it=released_.begin();it!=released_.end();)
    if(it->binding.route.server==server)it=released_.erase(it);else ++it;
   for(auto it=entries_.begin();it!=entries_.end();){

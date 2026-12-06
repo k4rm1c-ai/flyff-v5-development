@@ -5,6 +5,7 @@
 #include "SaveRetryOwnership187.h"
 #include "SavePair179Fvs2.h"
 #include "SaveDeliveryV1.h"
+#include "LegacyLoginIngressV1.h"
 #include "../_Database/UnifiedSaveJournal176.h"
 #include "../_PendingPk/PKDeathDropGate156.h"
 #include "../_PendingPk/Database/PkFvs2StageSql179.h"
@@ -313,6 +314,20 @@ for( i = 0 ; i < nCount ; ++i )
 
 void CDPDatabaseSrvr::OnJoin( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
+    if(!lpBuf || !uBufSize || uBufSize>512)return;
+    DWORD auth=0;u_long owner=0;BYTE slot=0;ULONGLONG nonce=0;
+    char account[MAX_ACCOUNT]={0},password[MAX_PASSWORD]={0};
+    struct Scrub { char* p;~Scrub(){SecureZeroMemory(p,MAX_PASSWORD);} } scrub={password};
+    ar>>auth;
+    if(!LegacyLoginIngressV1::ReadField(ar,account,32) ||
+       !LegacyLoginIngressV1::ReadField(ar,password,32))return;
+    ar>>slot>>owner;ar.Read(&nonce,sizeof(nonce));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    const SaveDeliveryV1::Binding binding={owner,nonce,{dpid,dpidCache,dpidUser}};
+    {
+        CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+        if(!g_DbManager.m_saveDelivery.BeginJoin(binding,auth,slot,account,GetTickCount()))return;
+    }
 	CAr ar1;
 	ar1 << PACKETTYPE_JOIN;
 	ar1.Write( lpBuf, uBufSize );
@@ -323,7 +338,11 @@ void CDPDatabaseSrvr::OnJoin( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser
 
 	int nBlockSize;
 	LPBYTE pBlock	= ar1.GetBuffer( &nBlockSize );
-	g_dpAccountClient.Send( pBlock, nBlockSize, DPID_SERVERPLAYER );
+	if(!g_dpAccountClient.Send(pBlock,nBlockSize,DPID_SERVERPLAYER))
+    {
+        CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+        g_DbManager.m_saveDelivery.CancelJoin(binding);
+    }
 }
 
 static BOOL ReadSaveSnapshot(CAr& ar,CMover& target,u_long expectedId,const char* expectedName
@@ -436,7 +455,10 @@ void CDPDatabaseSrvr::OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID us
     const SaveDeliveryV1::Binding binding={owner,session,{dpid,cache,user}};
     CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
     if(action==0 && !revision && !after && !SaveDeliveryV1::HasId(id))
+    {
+        g_DbManager.m_saveDelivery.CancelJoin(binding);
         g_DbManager.m_saveDelivery.CancelIdle(binding);
+    }
     else if(action==1 && g_DbManager.m_saveDelivery.ReleaseLogout({binding,revision,after,id}))
     {
         // Return the exact terminal release identity. Duplicate requests
@@ -450,6 +472,9 @@ void CDPDatabaseSrvr::OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID us
 
 void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced )
 {
+#ifdef __FV5_FINAL_FVS2
+    if(!fenced)return;
+#endif
 	if(tagged && fenced) WriteLog("EXP_BOX_DB_RECEIVED bytes=%lu",(unsigned long)uBufSize);
 	CHAR sPlayer[36]	= { 0, };
 	DWORD dwWorldID;

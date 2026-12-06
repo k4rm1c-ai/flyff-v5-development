@@ -166,6 +166,54 @@ int main(int argc,char** argv) {
     CHECK(!stale.ReleaseLogout(r.identity)&&stale.Size()==1);
     CHECK(!stale.Register(next,9,"qa"));
     Registry cold;CHECK(cold.Connect(1));CHECK(cold.Probe(r,e)==Denied);
+    // A new authenticated join can be admitted only after issuing the exact
+    // one-use authorization ticket to the AccountServer. No password is retained.
+    Registry auth;Binding joining={42,123456,{7,8,9}};
+    CHECK(!auth.BeginJoin(joining,111,0,"Alpha-Test",100));
+    CHECK(auth.Connect(7));
+    CHECK(!auth.ConsumeJoin(joining,111,0,"Alpha-Test",100));
+    CHECK(!auth.BeginJoin(joining,0,0,"Alpha-Test",100));
+    CHECK(!auth.BeginJoin(joining,111,3,"Alpha-Test",100));
+    CHECK(auth.BeginJoin(joining,111,0,"Alpha-Test",100));
+    CHECK(auth.PendingJoins()==1);
+    CHECK(!auth.BeginJoin(joining,111,0,"Alpha-Test",101));
+    CHECK(!auth.BeginJoin({43,123457,{7,8,10}},112,1,"alpha-test",101));
+    CHECK(!auth.BeginJoin({43,123457,{7,8,9}},112,1,"other",101));
+    CHECK(!auth.ConsumeJoin(joining,112,0,"Alpha-Test",101));
+    CHECK(!auth.ConsumeJoin(joining,111,1,"Alpha-Test",101));
+    CHECK(!auth.ConsumeJoin(joining,111,0,"another",101));
+    CHECK(!auth.ConsumeJoin({42,999,{7,8,9}},111,0,"Alpha-Test",101));
+    CHECK(!auth.ConsumeJoin({42,123456,{7,8,10}},111,0,"Alpha-Test",101));
+    CHECK(auth.PendingJoins()==1);
+    CHECK(auth.ConsumeJoin(joining,111,0,"alpha-test",101));
+    CHECK(!auth.ConsumeJoin(joining,111,0,"alpha-test",101));
+    CHECK(auth.PendingJoins()==0);
+    CHECK(auth.Register(joining,5,"alpha-test"));
+    CHECK(!auth.BeginJoin({42,222,{7,8,9}},111,0,"alpha-test",102));
+    auth.Disconnect(7);
+    CHECK(auth.Connect(7));
+    CHECK(!auth.ConsumeJoin(joining,111,0,"alpha-test",103));
+    Binding replacement={42,222,{7,8,9}};
+    CHECK(auth.BeginJoin(replacement,112,0,"alpha-test",103));
+    CHECK(!auth.ConsumeJoin(joining,111,0,"alpha-test",104));
+    auth.Disconnect(7);
+    CHECK(auth.PendingJoins()==0&&auth.Connect(7));
+    CHECK(!auth.ConsumeJoin(replacement,112,0,"alpha-test",105));
+    CHECK(auth.BeginJoin(replacement,112,0,"alpha-test",105));
+    CHECK(!auth.CancelJoin(joining)&&auth.CancelJoin(replacement));
+    CHECK(auth.PendingJoins()==0);
+    // Expiry and wraparound, with identical route reused safely.
+    CHECK(auth.BeginJoin(replacement,112,0,"alpha-test",1000));
+    CHECK(!auth.ConsumeJoin(replacement,112,0,"alpha-test",61000));
+    CHECK(auth.PendingJoins()==0);
+    CHECK(auth.BeginJoin(replacement,112,0,"alpha-test",0xfffffff0u));
+    CHECK(auth.ConsumeJoin(replacement,112,0,"alpha-test",0x00000010u));
+    CHECK(!auth.BeginJoin(replacement,112,0,"012345678901234567890123456789012",100));
+    CHECK(auth.BeginJoin(replacement,112,0,"alpha-test",200));
+    auth.StopAccepting();CHECK(auth.PendingJoins()==0);
+    CHECK(!auth.Connect(7)&&!auth.ConsumeJoin(replacement,112,0,"alpha-test",201));
+    for(uint32_t elapsed=0;elapsed<120000;++elapsed)
+        CHECK(SaveDeliveryV1::FreshJoinTicket(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed<60000));
     CHECK(RemoveDirectoryA("PendingSavesV2"));
     std::printf("PASS %u checks; actual FVS2 file round trips; simulated SQL completion only\n",checks);
     return 0;

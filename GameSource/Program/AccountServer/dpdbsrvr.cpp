@@ -167,11 +167,22 @@ void CDPDBSrvr::OnGetPlayerList( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufS
 
 void CDPDBSrvr::OnJoin( CAr & ar, DPID dpid, LPBYTE lpBuf, u_long uBufSize )
 {
-	DWORD dwAuthKey;
-	char lpszAccount[MAX_ACCOUNT]	= { 0, };
-
-	ar >> dwAuthKey;	// o
-	ar.ReadString( lpszAccount );	// o
+    if(!lpBuf || uBufSize>512)return;
+    DWORD dwAuthKey=0;char lpszAccount[MAX_ACCOUNT]={0},password[MAX_PASSWORD]={0};
+    struct Scrub {char* p;~Scrub(){SecureZeroMemory(p,MAX_PASSWORD);}} scrub={password};
+    BYTE slot=0;u_long owner=0;ULONGLONG nonce=0;
+    DPID world=0,cache=0,user=0;
+    ar>>dwAuthKey;
+    if(!LegacyLoginIngressV1::ReadField(ar,lpszAccount,32) ||
+       !LegacyLoginIngressV1::ReadField(ar,password,32))return;
+    ar>>slot>>owner;ar.Read(&nonce,sizeof(nonce));ar>>world>>cache>>user;
+#ifdef __BILLING0712
+    DWORD billing=0;ar>>billing;
+#endif
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LegacyLoginIngressV1::ValidKey(dwAuthKey)||
+       slot>=3||!LegacyLoginIngressV1::ValidKey(owner)||!nonce||
+       !LegacyLoginIngressV1::ValidKey(world)||!LegacyLoginIngressV1::ValidKey(cache)||
+       !LegacyLoginIngressV1::ValidKey(user))return;
 
 	CMclAutoLock	Lock( g_AccountMng.m_AddRemoveLock );
 	CAccount* pAccount	= g_AccountMng.GetAccount( lpszAccount );

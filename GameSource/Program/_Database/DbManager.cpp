@@ -1030,13 +1030,14 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 	lpDbOverlappedPlus->bLoadFailed = FALSE;
 	CAr arRead( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
 
-	BYTE nSlot;
-	u_long uidPlayer;
-	DWORD dwAuthKey;
+	BYTE nSlot=0;
+	u_long uidPlayer=0;
+	DWORD dwAuthKey=0;
 	arRead >> dwAuthKey;	// o
 
-	arRead.ReadString( lpDbOverlappedPlus->AccountInfo.szAccount, sizeof(lpDbOverlappedPlus->AccountInfo.szAccount) );
-	arRead.ReadString( lpDbOverlappedPlus->AccountInfo.szPassword, sizeof(lpDbOverlappedPlus->AccountInfo.szPassword) );
+	if(!LegacyLoginIngressV1::ReadField(arRead,lpDbOverlappedPlus->AccountInfo.szAccount,32) ||
+       !LegacyLoginIngressV1::ReadField(arRead,lpDbOverlappedPlus->AccountInfo.szPassword,32))
+    { m_pDbIOData->Free(lpDbOverlappedPlus);return; }
 	arRead >> nSlot >> uidPlayer;
     ULONGLONG saveNonce=0;arRead.Read(&saveNonce,sizeof(saveNonce));
 	lpDbOverlappedPlus->AccountInfo.nPlayerSlot = nSlot;
@@ -1053,7 +1054,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 	arRead >> dwBillingClass;
 #endif	// __BILLING0712
 
-	if( arRead.IsOverrun() || arRead.GetRemaining() != 0 || nSlot >= 3 || uidPlayer == 0 || !saveNonce )
+	if( arRead.IsOverrun() || arRead.GetRemaining() != 0 || nSlot >= 3 || !LegacyLoginIngressV1::ValidKey(uidPlayer) || !LegacyLoginIngressV1::ValidKey(dwAuthKey) || !saveNonce )
 	{
 		m_pDbIOData->Free( lpDbOverlappedPlus );
 		return;
@@ -1075,9 +1076,35 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
     SocketPersistence129::JoinSnapshotLock socketSnapshot;
     if (!socketSnapshot.IsHeld())
     { WriteLog("Join: socket snapshot lock failed for player %u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
+    const SaveDeliveryV1::Binding saveBinding={uidPlayer,saveNonce,
+        {lpDbOverlappedPlus->dpid,lpDbOverlappedPlus->dpidCache,lpDbOverlappedPlus->dpidUser}};
+    // Hold the existing delivery lock through registration: a disconnect
+    // cannot recycle this connection's pending authorization.
+    CMclAutoLock deliveryLock(m_csSaveDelivery);
+    if(!m_saveDelivery.ConsumeJoin(saveBinding,dwAuthKey,nSlot,lpDbOverlappedPlus->AccountInfo.szAccount,GetTickCount()))
+    {
+        WriteLog("SAVE_DELIVERY_JOIN_AUTHORITY_MISSING owner=%u",uidPlayer);
+        m_pDbIOData->Free(lpDbOverlappedPlus);return;
+    }
     CQuery expStateQuery;
     if(!expStateQuery.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,DB_ADMIN_PASS_CHARACTER01))
     { m_pDbIOData->Free(lpDbOverlappedPlus); return; }
+    // Verify character ownership against authoritative SQL, not the cached
+    // mover or the requested character ID alone.
+    char ownershipSql[384],sqlAccount[MAX_ACCOUNT]={0};
+    if(uidPlayer>999999 || g_appInfo.dwSys>99 ||
+       !CharacterQueryText::Format(ownershipSql,sizeof(ownershipSql),
+         "SELECT account,playerslot FROM dbo.CHARACTER_TBL WHERE m_idPlayer='%06u' AND serverindex='%02u'",
+         (unsigned)uidPlayer,(unsigned)g_appInfo.dwSys) ||
+       !expStateQuery.Exec(ownershipSql) || !expStateQuery.Fetch() ||
+       !expStateQuery.GetBoundedStr("account",sqlAccount,sizeof(sqlAccount)))
+    { m_pDbIOData->Free(lpDbOverlappedPlus);return; }
+    const int sqlSlot=expStateQuery.GetInt("playerslot");
+    const auto requestedAccount=SaveDeliveryV1::Book<PLAYER_SAVE_JOB>::Account(lpDbOverlappedPlus->AccountInfo.szAccount);
+    const bool owned=!requestedAccount.empty() &&
+        requestedAccount==SaveDeliveryV1::Book<PLAYER_SAVE_JOB>::Account(sqlAccount) && sqlSlot==(int)nSlot;
+    if(!owned || expStateQuery.Fetch() || !expStateQuery.FetchReachedEnd() || !expStateQuery.DrainResults())
+    { WriteLog("SAVE_DELIVERY_JOIN_OWNER_MISMATCH owner=%u",uidPlayer);m_pDbIOData->Free(lpDbOverlappedPlus);return; }
     char expStateSql[256];
     sprintf_s(expStateSql,sizeof(expStateSql),
         "SELECT revision,exp_value FROM dbo.EXP_BOX_STATE_V1 WHERE owner_player_id=%u",uidPlayer);
@@ -1203,9 +1230,6 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 		{ m_pDbIOData->Free(lpDbOverlappedPlus); return; }
 #endif // __ADDNEWGUILD
 
-        const SaveDeliveryV1::Binding saveBinding={uidPlayer,saveNonce,
-            {lpDbOverlappedPlus->dpid,lpDbOverlappedPlus->dpidCache,lpDbOverlappedPlus->dpidUser}};
-        CMclAutoLock deliveryLock(m_csSaveDelivery);
         if(!m_saveDelivery.CanRegister(saveBinding,(ULONGLONG)expJoinRevision,lpDbOverlappedPlus->AccountInfo.szAccount))
         {
             WriteLog("SAVE_DELIVERY_JOIN_HELD owner=%u",uidPlayer);
@@ -1231,6 +1255,33 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
 			return;
 		}
 #endif // __S0114_RELOADPRO
+#if defined(__FV5_FINAL_FVS2) && !defined(__S0105_ACCOUNT_CACHE)
+    // This new authenticated session owns an idle reserved queue and the
+    // native snapshot lock. Invalidate any old character-keyed cached mover
+    // before the existing complete SQL inventory/bank/socket load branch.
+    {
+        CMclAutoLock dirtyLock(m_csSavePlayerset);
+        if(!m_savePlayerset.empty())
+        {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
+        CMover* previous=NULL;
+#ifdef __MEM_RELEASE1209
+        auto previousIt=m_2Mover.find(lpDbOverlappedPlus->AccountInfo.szPlayer);
+        if(previousIt!=m_2Mover.end()){
+            previous=previousIt->second;
+            if(!previous || previous->m_idPlayer!=uidPlayer)
+            {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
+            m_2Mover.erase(previousIt);delete previous;
+        }
+#else
+        if(m_2Mover.Lookup(lpDbOverlappedPlus->AccountInfo.szPlayer,previous)){
+            if(!previous || previous->m_idPlayer!=uidPlayer ||
+               !m_2Mover.RemoveKey(lpDbOverlappedPlus->AccountInfo.szPlayer))
+            {m_pDbIOData->Free(lpDbOverlappedPlus);return;}
+            delete previous;
+        }
+#endif
+    }
+#endif
 #ifdef __MEM_RELEASE1209
 		map<string, CMover*>::iterator it	= m_2Mover.find( lpDbOverlappedPlus->AccountInfo.szPlayer );
 		if( it != m_2Mover.end() )
