@@ -17,6 +17,7 @@ FIXTURE=r"""
 #include <cstring>
 #include "PkJournalTimeV1.h"
 #include "PkGroundRegistry178.h"
+#include "PkClaimTerminalV1.h"
 #include "PkItemReservation161.h"
 static unsigned checks=0;
 #define CHECK(x) do{++checks;if(!(x)){printf("FAIL %d: %s\n",__LINE__,#x);return 1;}}while(0)
@@ -64,6 +65,29 @@ int main(){
  CHECK(registry.PruneExpired(expiry+1000)==1&&!registry.Find(ev3,entry));
  CHECK(registry.RetryClaim(ev2,claim,2)&&registry.RejectClaim(ev2,claim));
  CHECK(registry.PruneExpired(expiry+1000)==1&&!registry.Find(ev2,entry));
+ // A failed pickup may release a logout only after exact negative evidence.
+ PkClaimTerminalV1::Book denials(2);
+ const PkClaimTerminalV1::Evidence proof={true,true,true,true,true};
+ for(unsigned mask=0;mask<32;++mask) {
+  const PkClaimTerminalV1::Evidence evidence={(mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0,(mask&16)!=0};
+  PkClaimTerminalV1::Book probe;
+  CHECK(probe.Remember(claim,2,280,evidence)==(mask==31));
+  CHECK(probe.Denied(claim)==(mask==31));
+ }
+ unsigned char claim2[16]={5},claim3[16]={6},zero[16]={0};
+ CHECK(!denials.Remember(zero,2,280,proof));
+ CHECK(!denials.Remember(claim,0,280,proof));
+ CHECK(denials.Remember(claim,2,280,proof)&&denials.Denied(claim));
+ CHECK(denials.Remember(claim,2,280,proof)&&denials.Size()==1);
+ CHECK(denials.Remember(claim2,3,280,proof)&&denials.Size()==2);
+ CHECK(!denials.Remember(claim3,2,280,proof)&&!denials.Denied(claim3));
+ CHECK(denials.Remember(claim3,2,281,proof)&&!denials.Denied(claim)&&denials.Denied(claim2));
+ PkGroundRegistry178::Book pendingLogout;
+ CHECK(pendingLogout.ReservePublication(ev1,1,false,expiry)&&pendingLogout.Published(ev1,12));
+ CHECK(pendingLogout.BeginClaim(ev1,12,2,claim3,123)&&pendingLogout.HasClaimant(2));
+ CHECK(denials.Denied(claim3)&&pendingLogout.RejectClaim(ev1,claim3)&&!pendingLogout.HasClaimant(2));
+ CHECK(!pendingLogout.RetryClaim(ev1,claim3,2));
+ CHECK(pendingLogout.PruneExpired(expiry)==1);
  PkItemReservation161::Book reservations;
  PkItemReservation161::Entry r;r.owner=1;r.itemId=2;r.slot=3;r.serial=4;r.session=9;r.generation=1;
  r.itemPayload={1};r.projectedOwnerSnapshot={2};memcpy(r.eventId,ev1,16);
@@ -81,7 +105,7 @@ def main():
     def run(arch):
         with TemporaryDirectory(prefix='fv5-pk-time-') as td:
             w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')
-            cmd=f'call "{a.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SRC/"_Common"}" /I"{SRC/"_PendingPk/World"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
+            cmd=f'call "{a.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SRC/"_Common"}" /I"{SRC/"_PendingPk/World"}" /I"{SRC/"_PendingPk/Database"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
             (w/'run.cmd').write_text('@echo off\n'+cmd+'\nexit /b %errorlevel%\n',encoding='ascii')
             x=subprocess.run(['cmd.exe','/d','/c','run.cmd'],cwd=w,capture_output=True,text=True,timeout=90)
             print(arch,x.stdout.strip(),x.stderr.strip(),flush=True)

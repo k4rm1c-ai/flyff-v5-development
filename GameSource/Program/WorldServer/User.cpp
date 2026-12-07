@@ -3028,7 +3028,21 @@ void CUserMng::WaitForExpSaveAcceptance()
             pending=m_expPendingDeletes.size();
             for(std::map<DWORD,CUser*>::iterator it=m_expPendingDeletes.begin();
                 it!=m_expPendingDeletes.end();++it)
-                g_dpDBClient.RetryPendingSave(it->second);
+            {
+                CUser* owner=it->second;
+                if(polls%300==0)
+                {
+                    owner->Lock(theLineFile);
+                    WriteLog("LOGOUT_PENDING_V1 owner=%u state=%u receipt=%u commit=%u final=%u dirty=%u pkClaim=%u pkDrop=%u revision=%I64u committed=%I64u",
+                        it->first,(unsigned)owner->m_expStateReady,(unsigned)owner->m_expAwaitingReceipt,
+                        (unsigned)owner->m_expAwaitingCommit,(unsigned)owner->m_expFinalAckPending,
+                        (unsigned)owner->m_expDirty,(unsigned)g_dpDBClient.HasPkClaim180(it->first),
+                        (unsigned)g_dpDBClient.HasPkReservation179(it->first),
+                        owner->m_expRevision,owner->m_expCommittedRevision);
+                    owner->Unlock(theLineFile);
+                }
+                g_dpDBClient.RetryPendingSave(owner);
+            }
         }
         if(!pending) return;
         if(++polls%300==0)

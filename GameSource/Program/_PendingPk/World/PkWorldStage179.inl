@@ -444,8 +444,17 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
         return;
     }
     if(outcome==3&&!committed&&!retired) {
-        m_pkGroundLock.Enter();m_pkGround.RejectClaim(eventId,claimId);m_pkGroundLock.Leave();
-        if(owner&&owner->m_idPlayer==entry.claimantId)FlushDeferredPkSave180(owner);
+        m_pkGroundLock.Enter();
+        const BOOL released=m_pkGround.RejectClaim(eventId,claimId)?TRUE:FALSE;
+        m_pkGroundLock.Leave();
+        if(released&&owner&&owner->m_idPlayer==entry.claimantId) {
+            WriteLog("PK_CLAIM_UNADMITTED_RELEASE_V1 owner=%u revision=%I64u logout=%u",
+                entry.claimantId,revision,(unsigned)owner->m_expLogoutPending);
+            // An active claimant may have inventory changes newer than the
+            // DB cache. Refresh the ordinary save before a new attempt.
+            owner->m_dwTimeout4Save=1;
+            FlushDeferredPkSave180(owner);
+        }
         return;
     }
     if((outcome!=1&&outcome!=2)||!committed||!retired)return;

@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "8feb0147d90d9bd99421a2f5608cf893503fed99cb31f00fb2c6454c25d69f0f",
+      "sha256": "26c41fc11a8547df93d54ee27f62cef6a69cc44fcba5508532b395a36c882a60",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -211931,10 +211931,17 @@
       "target": "GameSource/Program/_patch/include/PatchHdr.h"
     },
     {
+      "source": "Source/Program/_PendingPk/Database/PkClaimTerminalV1.h",
+      "target": "GameSource/Program/_PendingPk/Database/PkClaimTerminalV1.h",
+      "sha256": "aa549ed28e0d857b25442f7f5a50946d46499c9564af6a06f535de48f9c3ce27",
+      "bytes": 1686,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_PendingPk/Database/PkDropAdmission179.inl",
       "target": "GameSource/Program/_PendingPk/Database/PkDropAdmission179.inl",
-      "sha256": "d383299bc4abe09992787b823d21d62228305ea30d09024b0a29f4e90ab7436a",
-      "bytes": 20620,
+      "sha256": "8903dcac5073fb85ae03bf4dae13e70cff6634694131aecdbd5da666f91afd73",
+      "bytes": 24938,
       "lfs_required": false
     },
     {
@@ -212087,8 +212094,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "410141aee090ba0902c288b56ed306509c98e02bfc111b54eeb540e97a3703c4",
-      "bytes": 30223,
+      "sha256": "3226f12614189d145fd44d5ee632a6dbd90d2eb9acb3b9a1c399cbbc39a8bc11",
+      "bytes": 30673,
       "lfs_required": false
     },
     {
@@ -215993,8 +216000,8 @@
     {
       "source": "Source/Program/WorldServer/User.cpp",
       "target": "GameSource/Program/WorldServer/User.cpp",
-      "sha256": "96ece7f05d883075f2d754b76d639f161b3278fcc23f0339671204d2285ca34e",
-      "bytes": 157746,
+      "sha256": "dacdfa0ec6a5db0a17be9be3072d48589f93cf9e8420f4aff4655d6fc8c4d181",
+      "bytes": 158609,
       "lfs_required": false
     },
     {
@@ -239884,8 +239891,8 @@
     {
       "source": "Tests/PkAdmissionTimeV1.py",
       "target": "GameTests/PkAdmissionTimeV1.py",
-      "sha256": "e2608b4fef709ee56db5482263725637c1a89c9ad298e67602acdb4646361bfe",
-      "bytes": 5049,
+      "sha256": "e8ab7747a79a0de2139e1f849167885192151835f182afc6e9bc3ccc465edc6b",
+      "bytes": 6537,
       "lfs_required": false
     },
     {
@@ -295655,6 +295662,13 @@
       "target": "ProjectDocs/Original/knowledge/ALPHA-RETEST-06c423b9-2026-12-07.md",
       "sha256": "8c9f40c6cd8920552533a0202615884cd8f47f2c60e96cdc36f6604322ace636",
       "bytes": 4546,
+      "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/ALPHA-RETEST-e72488a2-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/ALPHA-RETEST-e72488a2-2026-12-07.md",
+      "sha256": "89dcdb08f8c817c6502f7bac20bfc0ba393045d24eb7b957d31c9f13e6ad7113",
+      "bytes": 2643,
       "lfs_required": false
     },
     {
@@ -499058,8 +499072,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "06c423b9f06ad9d69fcc2b9f9a3c3414a8a2941d",
-  "candidate_note": "Alpha retest 06c423b9; exact committed PK ground payload and native elevation repair; actual NPC bindings and explicit requirements in original quest UI. Fully linked candidate verified; installed runtime unchanged and servers offline. Connected acceptance pending.",
+  "base_commit": "e72488a2d8843a3fa4fde954343c64ca9504eb6c",
+  "candidate_note": "Alpha e72488a2: fail-closed terminal rejection for proven never-admitted PK claims; release deferred logout save and add diagnostics. All ten build outputs verified; connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

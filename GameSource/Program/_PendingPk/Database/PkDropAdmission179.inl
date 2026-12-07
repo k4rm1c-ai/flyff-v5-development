@@ -1,5 +1,6 @@
 // Compiled in DPDatabaseSrvr.cpp. SQL and World activation remain closed.
 #include "PkInventoryCloneV1.h"
+#include "PkClaimTerminalV1.h"
 // Caller holds the native cache lock. Support both cache layouts, and
 // reject ambiguous owners instead of selecting an arbitrary stale mover.
 static CMover* FindPkOwner179(DWORD player)
@@ -303,7 +304,9 @@ static BOOL ExactPkClaimRow180(const PkGroundWire161::Claim& request,
                     <<PkFvs2StageSql179::Hex(request.claimId,16)
                     <<" AND s.revision="<<request.expectedRevision
                     <<" AND x.revision>="<<(request.expectedRevision+1);
-    else sql<<" AND g.state=1 AND g.expires_utc>SYSUTCDATETIME()";
+    else sql<<" AND g.state=1 AND g.expires_utc>SYSUTCDATETIME()"
+            <<" AND EXISTS(SELECT 1 FROM dbo.EXP_BOX_STATE_V1 x WHERE x.owner_player_id="
+            <<request.claimantId<<" AND x.revision="<<request.expectedRevision<<")";
     sql<<") THEN 1 ELSE 0 END AS ExactPkClaim";
     const std::string text=sql.str();if(text.size()>65535)return FALSE;
     CQuery query;
@@ -321,6 +324,48 @@ static BOOL ExactPkClaimRow180(const PkGroundWire161::Claim& request,
     return error==ERROR_FILE_NOT_FOUND||error==ERROR_PATH_NOT_FOUND;
 }
 
+// Caller holds the authenticated delivery lock. Journal publication and
+// retirement share this lock with the file proof, so absence cannot race a
+// pending rename. A committed, ambiguous, or preserved-rejected claim is
+// never cancelled by a retry or a shutdown deadline.
+static PkClaimTerminalV1::Book g_pkClaimDeniedV1;
+static BOOL ProveAndDenyUnadmittedPkClaimV1(const PkGroundWire161::Claim& request)
+{
+    CMclAutoLock publicationLock(g_DbManager.m_csJournalPublish);
+    const DWORD attr=GetFileAttributesA("PendingSavesV2");
+    if(attr==INVALID_FILE_ATTRIBUTES||!(attr&FILE_ATTRIBUTE_DIRECTORY)||
+       (attr&FILE_ATTRIBUTE_REPARSE_POINT))return FALSE;
+    const std::string pattern=std::string("PendingSavesV2\\*-")+
+        PkFvs2StageSql179::Hex(request.claimId,16)+".fvs2*";
+    WIN32_FIND_DATAA data;HANDLE scan=FindFirstFileA(pattern.c_str(),&data);
+    if(scan!=INVALID_HANDLE_VALUE){FindClose(scan);return FALSE;}
+    if(GetLastError()!=ERROR_FILE_NOT_FOUND)return FALSE;
+    char claim[37];
+    if(!PkFvs2StageSql179::Guid(request.claimId,claim))return FALSE;
+    std::ostringstream sql;sql.imbue(std::locale::classic());
+    sql<<"SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM dbo.SAVE_IDEMPOTENCY_V2 WHERE save_id=0x"
+       <<PkFvs2StageSql179::Hex(request.claimId,16)
+       <<") THEN 1 ELSE 0 END AS NoReceipt,"
+       <<"CASE WHEN NOT EXISTS(SELECT 1 FROM dbo.PK_GROUND_FVS2_V1 WHERE claim_id='"
+       <<claim<<"') THEN 1 ELSE 0 END AS NoLedgerClaim,"
+       <<"CASE WHEN EXISTS(SELECT 1 FROM dbo.EXP_BOX_STATE_V1 WHERE owner_player_id="
+       <<request.claimantId<<" AND revision="<<request.expectedRevision
+       <<") THEN 1 ELSE 0 END AS ExactRevision";
+    CQuery query;
+    if(!query.Connect(3,DSN_NAME_CHARACTER01,DB_ADMIN_ID_CHARACTER01,
+                      DB_ADMIN_PASS_CHARACTER01)||!query.Exec(sql.str().c_str())||
+       !query.Fetch())return FALSE;
+    const bool noReceipt=query.GetInt("NoReceipt")==1;
+    const bool noLedgerClaim=query.GetInt("NoLedgerClaim")==1;
+    const bool exactRevision=query.GetInt("ExactRevision")==1;
+    const bool complete=query.DrainResults()!=FALSE;
+    const PkClaimTerminalV1::Evidence proof={true,complete,noReceipt,noLedgerClaim,exactRevision};
+    // Fence duplicate in-flight packets before replying with terminal denial.
+    // If evidence is missing or the bounded registry is full, keep retrying.
+    return g_pkClaimDeniedV1.Remember(request.claimId,request.claimantId,
+                                     request.expectedRevision,proof)?TRUE:FALSE;
+}
+
 void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
     DPID dpidUser,LPBYTE,u_long)
 {
@@ -330,8 +375,20 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
        CObj::GetMethod()!=METHOD_NONE)return;
     CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
     const SaveDeliveryV1::Binding binding={request.claimantId,request.sessionId,{dpid,dpidCache,dpidUser}};
-    if(!g_DbManager.m_saveDelivery.CanUsePkRoute(binding,request.expectedRevision))return;
+    if(!g_DbManager.m_saveDelivery.CanUsePkRoute(binding,request.expectedRevision)) {
+        static DWORD lastRouteLog=0;const DWORD now=GetTickCount();
+        if(!lastRouteLog||DWORD(now-lastRouteLog)>=30000) {
+            lastRouteLog=now?now:1;WriteLog("PK_CLAIM_RETRY_V2 reason=route_not_ready owner=%u",request.claimantId);
+        }
+        return;
+    }
+    if(g_pkClaimDeniedV1.Denied(request.claimId)) {
+        SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,request.claimId,
+            UnifiedJournal176::PK_CLAIM,3,request.expectedRevision,FALSE,FALSE);
+        return;
+    }
     BOOL published=FALSE,duplicate=FALSE;
+    const char* rejection="claim_owner_not_ready";
     {
     CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
     CMover* cached=FindPkOwner179(request.claimantId);
@@ -339,6 +396,7 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
         CMclAutoLock moverLock(cached->m_AccessLock);
         CMover projected;
         CAr snapshot(&request.recipientSnapshot[0],(u_int)request.recipientSnapshot.size());
+        rejection="claim_snapshot_decode_or_pending_tag";
         if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
 #ifdef __SSVRBANK
             ,cached->m_nSlot
@@ -355,8 +413,11 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
             duplicate=cachedBytes&&projectedBytes&&cachedSize==projectedSize&&
                 !memcmp(cachedBytes,projectedBytes,cachedSize)&&
                 ExactPkClaimRow180(request,TRUE);
-            if(!duplicate&&SamePkClaimInventory180(*cached,projected,request)&&
-               ExactPkClaimRow180(request,FALSE)) {
+            rejection="claim_inventory_projection";
+            const BOOL exactInventory=!duplicate&&SamePkClaimInventory180(*cached,projected,request);
+            if(exactInventory)rejection="claim_ledger_or_revision";
+            if(exactInventory&&ExactPkClaimRow180(request,FALSE)) {
+                rejection="claim_fenced_save";
                 ExpBox125::SaveEnvelope envelope={0};
                 envelope.magic=ExpBox125::SAVE_ENVELOPE_MAGIC;
                 envelope.version=5;envelope.bytes=(uint16_t)sizeof(envelope);
@@ -377,6 +438,7 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
                     memcpy(job->pkClaimId,request.claimId,16);
                     job->routeServer=dpid;job->routeCache=dpidCache;
                     job->routeUser=dpidUser;
+                    rejection="claim_journal_publication";
                     published=g_DbManager.TryPublishImmutableSave(job);
                     if(published) {
                         CAr replay(&request.recipientSnapshot[0],
@@ -398,7 +460,19 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
     if(duplicate)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
         request.eventId,request.claimId,UnifiedJournal176::PK_CLAIM,2,
         request.expectedRevision+1,TRUE,TRUE);
-    else if(!published)SendPkGroundResultV1(dpid,dpidCache,dpidUser,
-        request.eventId,request.claimId,UnifiedJournal176::PK_CLAIM,5,
-        ~0ULL,FALSE,FALSE);
+    else if(!published) {
+        if(ProveAndDenyUnadmittedPkClaimV1(request)) {
+            WriteLog("PK_CLAIM_TERMINAL_UNADMITTED_V1 owner=%u revision=%I64u reason=%s",
+                request.claimantId,request.expectedRevision,rejection);
+            SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,request.claimId,
+                UnifiedJournal176::PK_CLAIM,3,request.expectedRevision,FALSE,FALSE);
+        } else {
+            static DWORD lastLog=0;const DWORD now=GetTickCount();
+            if(!lastLog||DWORD(now-lastLog)>=30000) {
+                lastLog=now?now:1;WriteLog("PK_CLAIM_RETRY_V2 owner=%u reason=%s",request.claimantId,rejection);
+            }
+            SendPkGroundResultV1(dpid,dpidCache,dpidUser,request.eventId,request.claimId,
+                UnifiedJournal176::PK_CLAIM,5,~0ULL,FALSE,FALSE);
+        }
+    }
 }
