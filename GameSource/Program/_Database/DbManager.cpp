@@ -1125,7 +1125,7 @@ void CDbManager::Join( CQuery* qry, CQuery* qry1, CQuery* qrylog, LPDB_OVERLAPPE
     sprintf_s(expBoxSql,sizeof(expBoxSql),
         "SELECT e.event_id,e.world_id,e.layer_id,e.pos_x,e.pos_y,e.pos_z,e.amount,e.claimed,ISNULL(e.origin_channel_key,0) AS origin_channel_key,"
         "ISNULL(DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),"
-        "DATEADD(MINUTE,30,i.committed_utc)),0) AS deadline_ms,"
+        "DATEADD(MINUTE,15,i.committed_utc)),0) AS deadline_ms,"
         "DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),SYSUTCDATETIME()) AS now_ms "
         "FROM dbo.EXP_BOX_EVENT_V1 e LEFT JOIN dbo.EXP_BOX_APPLIED_V1 a "
         "ON a.owner_player_id=e.owner_player_id AND a.event_id=e.event_id AND a.operation=1 AND a.outcome=1 "
@@ -4032,7 +4032,7 @@ void CDbManager::UpdateThread(void)
             char deadlineSql[768];
             sprintf_s(deadlineSql,sizeof(deadlineSql),
                 "SELECT ISNULL(MAX(DATEDIFF_BIG(MILLISECOND,CONVERT(datetime2(3),'16010101',112),"
-                "DATEADD(MINUTE,30,i.committed_utc))),0) AS deadline_ms "
+                "DATEADD(MINUTE,15,i.committed_utc))),0) AS deadline_ms "
                 "FROM dbo.EXP_BOX_APPLIED_V1 a JOIN dbo.SAVE_IDEMPOTENCY_V2 i "
                 "ON i.owner_player_id=a.owner_player_id AND i.revision=a.revision_after-1 "
                 "WHERE a.owner_player_id=%u AND a.event_id=%I64u AND a.operation=1 AND a.outcome=1 "

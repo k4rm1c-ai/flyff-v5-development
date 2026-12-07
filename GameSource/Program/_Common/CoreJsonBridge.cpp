@@ -456,7 +456,7 @@ static const HeaderPin Headers[]={
     {"define.h","e8c331e16c07f5a0b8ed271bbb983e7364034d98fa7c77ed49d12dd39f3966ad"},
     {"defineNeuz.h","e09439f26aace8a3ab5a85ac6ad6bbda993787d1f70f5de15eb059df0612c4fe"},
     {"defineQuest.h","624ca7c86cce937892f86a81491444385ba4fd3f0ea08e1f21f218a68001ab60"},
-    {"defineJob.h","3fbbac26128913bee3e0733ed427f035581c34eb4aba6431aeef80f0d390afb0"},
+    {"defineJob.h","b7df4684307e836f7d77e8bd416ea315559981fede187d8b13f4c050da26e017"},
     {"defineItem.h","de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33"},
     {"defineWorld.h","074c208f90213c61b14b0e068a38fa8488ee5bef343c0e9be07300043eaf5289"},
     {"defineItemkind.h","b7ea525ab2c15118a3b6494a6614edbf0d5ac8a4023c4b6d5d84b15ba4fce76b"},
@@ -467,7 +467,7 @@ static const HeaderPin Headers[]={
     {"defineText.h","bcf6c8d7f7a82ccee40b08ab3628a669deee06d2977b98a090c60e15d769a117"},
     {"defineSound.h","33fc3b903aabe9cf8fb3ff9ac26aaa44a0a9d1bcffc505c7a0c2eb20d0692b99"},
 };
-static const char* ManifestPin="b5142eae16907685fe08e97abf929524952da934c9c0b93bb094700722f7aa12";
+static const char* ManifestPin="c48ffd1cad7d653b05b0f4ebff2560a3ace802cec1e9ec48383457d8bd6bde34";
 static const char* ProjectPin="074dd2b82421b321de465ef0f2ffa9a3791241d8a248fa449bf913fdee8e992e";
 int64_t integerValue(const Json& v, Kind k)
 {

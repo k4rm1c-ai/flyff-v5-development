@@ -642,7 +642,7 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
     {
         if(!q.m_nEndCondKillNPCIdx[i])continue;
         MoverProp* p=prj.GetMoverProp(q.m_nEndCondKillNPCIdx[i]);
-        line.Format("Defeat %d %s\n",q.m_nEndCondKillNPCNum[i],p?p->szName:"required monsters");text+=line;
+        line.Format("%s (0/%d)\n",p?p->szName:"Required monsters",q.m_nEndCondKillNPCNum[i]);text+=line;
     }
 #ifdef __V050524_QUEST
     if(q.m_paEndCondItem&&q.m_nEndCondItemNum>0&&q.m_nEndCondItemNum<=MAX_QUESTCONDITEM)
@@ -653,7 +653,7 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
             if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
             if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
             ItemProp* p=prj.GetItemProp(item.m_nItemIdx);
-            line.Format("Collect %d %s\n",item.m_nItemNum,p?p->szName:"required items");text+=line;
+            line.Format("%s (%d/%d)\n",p?p->szName:"Required items",max(0,min(player->GetItemNum(item.m_nItemIdx),item.m_nItemNum)),item.m_nItemNum);text+=line;
         }
 #endif
     if(q.m_dwEndCondPatrolWorld&&q.m_szPatrolZoneName[0])
@@ -1319,10 +1319,8 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
         CString desc="Available.\n";desc+=QuestGuideNpcSummary(*pQuestProp);
         if(pQuestProp->m_questState[0]){desc+="\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
         pTextDesc->SetString(desc,0xff000000);
-        CString conditions="Start requirements:\n";conditions+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
         CString objectives=QuestGuideObjectives(*pQuestProp,g_pPlayer);
-        if(!objectives.IsEmpty()){conditions+="\nObjectives:\n";conditions+=objectives;}
-        pTextCond->SetString(conditions,0xff404040);
+        pTextCond->SetString(objectives,0xff404040);
         CString rewards=QuestV15CompatV1::Reward("Penya",pQuestProp->m_nEndRewardGoldMin,pQuestProp->m_nEndRewardGoldMax).c_str();
         rewards+=QuestGuideExpReward(*pQuestProp,g_pPlayer);
         pTextReward->SetString(rewards,0xff000000);

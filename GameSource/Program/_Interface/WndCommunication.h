@@ -129,6 +129,7 @@ public:
 	virtual BOOL Initialize(CWndBase* pWndParent = NULL,DWORD dwWndId = 0);
 	// message
 	void SetChannel();
+    BOOL RestoreEntryLayout();
 	virtual	void SetWndRect( CRect rectWnd, BOOL bOnSize = TRUE);
 	virtual BOOL OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ); 
 	virtual BOOL OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase = NULL );

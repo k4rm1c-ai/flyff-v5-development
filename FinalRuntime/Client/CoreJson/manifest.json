@@ -8,17 +8,17 @@
       "file": "propItem.txt.runtime.json",
       "records": 3969,
       "numeric_fields": 159,
-      "bytes": 15297470,
-      "sha256": "86933567fc0b97e35e730b58f3d6e99b61de8808da8d67c15949e881f956cddb",
+      "bytes": 15297477,
+      "sha256": "c82ff9f55584a220667b4321fd3e1414bd7b45a06d559769c512cf57e4057e56",
       "schema_summary": {
         "records": 3969,
         "mapped_cells": 686637,
         "extra_whitespace_cells": 24,
         "kinds": {
-          "symbol": 40476,
+          "symbol": 40475,
           "legacy_string_group": 55566,
           "integer": 92993,
-          "sentinel": 496839,
+          "sentinel": 496840,
           "decimal_text": 763
         }
       }

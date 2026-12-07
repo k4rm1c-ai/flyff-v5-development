@@ -28,7 +28,7 @@ inline bool Resolve(Pending& p,uint64_t generation,uint64_t before,uint64_t afte
  } else return false;
  p.before=before;p.after=after;p.boundary=boundary;p.loss=lost;
  p.levelBefore=levelBefore;p.levelAfter=levelAfter;
- p.amount=(lost/10)*3+((lost%10)*3)/10;
+ p.amount=lost/2; // 50% of the actual EXP lost; round down.
  p.resolved=true;p.awaitingLoss=false;return true;
 }
 // A completed death must not recycle its generation while PK reservations

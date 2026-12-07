@@ -15,7 +15,7 @@ def main():
     q=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
     details=q[q.index('static CString QuestGuideNpcNames('):q.index('\n#endif\n\nvoid CWndQuest::UpdateText()')]
     assert 'QuestGuideNpcSummary(*pQuestProp)' in q
-    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==3
+    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==2
     assert 'QuestGuideObjectives(*pQuestProp,g_pPlayer)' in q
     w=(SRC/'_PendingPk/World/PkWorldProjection179.h').read_text(encoding='latin1')
     payload=w[w.index('inline BOOL ReadCommittedGround('):w.index('inline BOOL GroundPayload(')]
@@ -32,6 +32,8 @@ def main():
 #include <map>
 #include <set>
 #include <cstdlib>
+#include <algorithm>
+using std::min;using std::max;
 #include "QuestNpcNavigationV1.h"
 #include "QuestV15CompatV1.h"
 #define MAX_EXPCHARACTER 256
@@ -152,7 +154,7 @@ int main(){
  q.m_nEndCondKillNPCIdx[0]=60;q.m_nEndCondKillNPCNum[0]=10;q.m_paEndCondItem=&begin;q.m_nEndCondItemNum=1;
  q.m_dwEndCondPatrolWorld=1;strcpy_s(q.m_szPatrolZoneName,"Flaris");
  CString obj=QuestGuideObjectives(q,&player);
- CHECK(Contains(obj,"Defeat 10 Aibatt")&&Contains(obj,"Collect 5 Krasec")&&Contains(obj,"Visit: Flaris"));
+ CHECK(Contains(obj,"Aibatt (0/10)")&&Contains(obj,"Krasec (2/5)")&&Contains(obj,"Visit: Flaris"));
  // Actual committed-item helper with an archive actor preserving native
  // serialized object identity and the old assignment omission.
  for(DWORD slot=0;slot<119;++slot){

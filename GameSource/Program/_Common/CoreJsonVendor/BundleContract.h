@@ -105,7 +105,7 @@ inline constexpr unsigned char Masks3[] = {
 };
 inline constexpr Table Tables[] = {
  {"propMover.txt","propMover.txt.runtime.json","98a5fda8347182614c085da2076eb857603ed8f119882a245028477348ea2229","605f5b8c418a5b6a68c8ec9fdc1f0d30ac2a9903e9f955ec3e0f03b245a94769",481,81,Masks0,Edits0,2},
- {"propItem.txt","propItem.txt.runtime.json","7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22","9fe3dac5850212f86834f0ee3939fbb86a1ecc0e34a2b241666d7597b35e8edf",3969,159,Masks1,Edits1,3},
+ {"propItem.txt","propItem.txt.runtime.json","d24297fe21edc44d3770c0cb2341dd4c83b50af603909b2c91b7ad4509d62d67","0cbb7c8d67de0b1d20358b4ea05efa422adbd847e34a7fe1d26427e335cf021e",3969,159,Masks1,Edits1,3},
  {"propSkill.txt","propSkill.txt.runtime.json","94266212ef0805d83643cbe8156fc923f1e9a8f3b63123bc9a378425200c0221","5b0504e2c2fd20513173a4b0e1b13bd74c06d8ded51ac1dda4db01b69e7d7fa6",157,159,Masks2,nullptr,0},
  {"propSkillAdd.csv","propSkillAdd.csv.runtime.json","5a38a91b3075b5bb6d194c49bb9b43a0374c2458fdb5713def3b9e1dba2ed87f","1648916ca5744836dfd70e8d024e2c88a08eb589568f8deef82df40347e30aab",2176,31,Masks3,nullptr,0}
 };

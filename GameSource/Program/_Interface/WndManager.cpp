@@ -189,6 +189,7 @@ CWndMgr::CWndMgr()
 {
 	m_bTitle = FALSE;
 	m_dwSkillRestoreAt = 0;
+    m_bChatEntryRestore=FALSE;
 	m_pWndActiveDesktop = NULL;
 	m_pWndShop = NULL;
 	m_pWndDialog = NULL;
@@ -1092,6 +1093,7 @@ for( i = 0; i < 5; i++ )
 	//OpenChat();
 	// Flag set
 	m_bTitle = FALSE;
+    m_bChatEntryRestore=TRUE;
 }
 BOOL CWndMgr::OnCommand(UINT nID,DWORD dwMessage)
 {
@@ -1912,6 +1914,14 @@ BOOL CWndMgr::OnEraseBkgnd( C2DRender* p2DRender )
 }
 BOOL CWndMgr::Process()
 {
+    // Run after saved windows and world layout are initialized, not during
+    // the title renderer. One successful repair per world-entry session.
+    if(m_bChatEntryRestore&&!m_bTitle&&g_pPlayer&&g_pPlayer->GetWorld())
+    {
+        CWndChat* chat=(CWndChat*)GetWndBase(APP_COMMUNICATION_CHAT);
+        if(!chat)chat=(CWndChat*)CreateApplet(APP_COMMUNICATION_CHAT);
+        if(chat&&chat->RestoreEntryLayout())m_bChatEntryRestore=FALSE;
+    }
 	// Skill icons are unsafe while the saved windows are rebuilt during OnJoin.
 	if( m_dwSkillRestoreAt && !m_bTitle && g_pPlayer &&
 		(LONG)( GetTickCount() - m_dwSkillRestoreAt ) >= 0 )

@@ -2,6 +2,8 @@
 #define FV5_MONSTER_COLLECTION_SUMMON_V1_H
 #include "MonsterCollectionStateV1.h"
 namespace MonsterCollectionV1 {
+static const unsigned MaxPetAllStatBonus=15;
+inline unsigned ClampPetAllStatBonus(unsigned bonus){return bonus>MaxPetAllStatBonus?MaxPetAllStatBonus:bonus;}
 // A paid/traded/GM-issued cage does not establish collection entitlement.
 // Only the committed owner-bound progress selects the collection identity.
 inline const Family* CommittedPet(const State& committed,uint32_t owner) {
@@ -19,7 +21,7 @@ inline unsigned ActiveBonus(const State& committed,uint32_t owner,uint32_t owner
  uint32_t activePet,uint32_t actualPet,bool usableOwner,bool sameWorld,bool inRange,bool livePet) {
  if(!usableOwner||!sameWorld||!inRange||!livePet||!ObjectIdValid(activePet)||activePet!=actualPet||
     !BindingMatches(committed,owner,ownerObject,boundPlayer,boundObject,cage,mover))return 0;
- return 1; // Explicit Aibatt milestone. No later percentage denominator assumed.
+ return ClampPetAllStatBonus(1); // Explicit Aibatt milestone. No later percentage denominator assumed.
 }
 #pragma pack(push,1)
 struct PetStatusV1 { State committed;uint32_t petObject,bonus; };

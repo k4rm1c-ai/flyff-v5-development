@@ -55,7 +55,7 @@ inline bool Valid(const Tag& t) {
       t.expBefore>INT64_MAX-t.boundary || t.expAfter>t.expBefore+t.boundary)return false;
    lost=t.expBefore+t.boundary-t.expAfter;
   }
-  if(t.loss!=lost || t.amount!=(lost/10)*3+((lost%10)*3)/10)return false;
+  if(t.loss!=lost || t.amount!=lost/2)return false;
  }
  if(t.kind==CLAIM) {
   if(t.amount==0 || t.outcome!=0 || t.loss)return false;

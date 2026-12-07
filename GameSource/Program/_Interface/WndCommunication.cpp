@@ -657,6 +657,23 @@ void CWndChat::OnInitialUpdate()
 	OnSize( 0, GetClientRect().Width(), GetClientRect().Height() );
 	SetChannel(); // rebuild text against its final viewport
 }
+BOOL CWndChat::RestoreEntryLayout()
+{
+    if(!g_pPlayer||!m_pWndRoot||!GetDlgItem(WIDC_TEXT)||!GetDlgItem(WIDC_EDIT))return FALSE;
+    CRect root=m_pWndRoot->GetLayoutRect();
+    if(root.Width()<464||root.Height()<128)return FALSE;
+    const int width=min(528,root.Width());
+    m_bCollapsed=FALSE;m_bMaximized=FALSE;
+    m_nExpandedHeight=128;m_nRestoreHeight=128;
+    SetVisible(TRUE);
+    if(CWndBase* text=GetDlgItem(WIDC_TEXT))text->SetVisible(TRUE);
+    if(CWndButton* button=(CWndButton*)GetDlgItem(WIDC_MOVELOCK))button->SetCheck(FALSE);
+    SetWndRect(CRect(root.left,root.bottom-128,root.left+width,root.bottom),TRUE);
+    // A position-only change can bypass OnSize in the native setter.
+    OnSize(0,GetClientRect().Width(),GetClientRect().Height());
+    SetChannel();
+    return TRUE;
+}
 void CWndChat::SetChannel()
 {
 	m_wndText.SetString( "" );

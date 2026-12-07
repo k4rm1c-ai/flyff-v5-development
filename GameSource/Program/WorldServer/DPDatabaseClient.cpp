@@ -554,7 +554,16 @@ void CDPDatabaseClient::OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUs
         user->AddSetExperience(user->GetExp1(),user->GetExp2(),(WORD)user->m_nLevel);
         if(!user->m_expLogoutPending&&user->m_dpidCache!=DPID_UNKNOWN)
         {
-            CString notice;notice.Format("EXP Box recovered successfully! Restored %I64u EXP.",(ULONGLONG)recovered);
+            const EXPINTEGER levelMax=user->GetMaxExp1();
+            CString notice;
+            if(levelMax>0)
+            {
+                const double pct=100.0*(double)recovered/(double)levelMax;
+                if(pct>0.0&&pct<0.01)notice="EXP Box recovered successfully! Restored <0.01% EXP.";
+                else notice.Format("EXP Box recovered successfully! Restored %.2f%% EXP.",pct);
+            }
+            else notice="EXP Box recovered successfully!";
+            // Exact credited amount remains in the authoritative audit log.
             user->AddText(notice);
             WriteLog("EXP_BOX_RECOVERY_NOTIFY_V1 owner=%u amount=%I64u revision=%I64u",
                 result.owner,(ULONGLONG)recovered,result.committedRevision);

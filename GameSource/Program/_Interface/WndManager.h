@@ -128,6 +128,7 @@ public:
 	CPtrArray	m_awndShortCut;
 	BOOL	m_bTitle        ;
 	DWORD	m_dwSkillRestoreAt;
+    BOOL m_bChatEntryRestore;
 	CMapDWordToPtr	m_mapAppletFunc ;
 
 	void*	GetAppletMainFunc( DWORD dwIdApplet );

@@ -39,7 +39,7 @@ inline bool Valid(const Record& r){
     lost=r.expBefore+r.boundary-r.expAfter;
    }else return false;
    return r.session&&r.world&&Finite(r.x)&&Finite(r.y)&&Finite(r.z)&&
-      r.loss==lost&&r.amount==(lost/10)*3+((lost%10)*3)/10;
+      r.loss==lost&&r.amount==lost/2;
   }
   return !r.expEvent&&!r.amount&&
          (r.kind==PK_DROP ? r.expAfter>=r.expBefore : r.expBefore==r.expAfter)&&
@@ -57,7 +57,7 @@ inline bool Valid(const Record& r){
       r.expBefore>INT64_MAX-r.boundary||r.expAfter>r.expBefore+r.boundary)return false;
    lost=r.expBefore+r.boundary-r.expAfter;
   }else return false;
-  return r.loss==lost && r.amount==(lost/10)*3+((lost%10)*3)/10;
+  return r.loss==lost && r.amount==lost/2;
  }
  if(r.levelBefore==r.levelAfter)return !r.boundary&&!r.loss&&r.expAfter>=r.expBefore&&r.expAfter-r.expBefore==r.amount;
  return r.levelAfter==r.levelBefore+1&&r.boundary&&r.expBefore<r.boundary&&!r.loss&&

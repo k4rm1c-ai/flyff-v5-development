@@ -118,9 +118,9 @@ int main(int argc,char** argv){
     // including a tagged death/claim; no downstream event lookup is executed.
     auto death=Base(EXP_DEATH);
     death.expAfter=90;death.hasExpBoxTag=TRUE;
-    death.expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,4,8,7,1,0,2,3,4,3,100,90);
+    death.expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,4,8,7,1,0,2,3,4,5,100,90);
     death.statements[0]="EXEC dbo.EXP_BOX_SAVE_GUARD_V1 4,7,100,90";
-    death.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,8,1,7,100,90,3,1,0,2,3,4";
+    death.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,8,1,7,100,90,5,1,0,2,3,4";
     CHECK(ExpBox125::Valid(death.expBoxTag));
     CHECK(Run(death,{Profile,Identity(1),Guard(2)},3));
     CHECK(Run(death,{Profile,Identity(2)},2));

@@ -48,7 +48,7 @@ BEGIN
       (@level_before=@level_after+1 AND (@boundary<=0 OR @exp_before>=@boundary OR @exp_after>=@boundary OR
         @loss<>@exp_before+@boundary-@exp_after)) OR
       (@level_before<>@level_after AND @level_before<>@level_after+1)) OR
-     @amount<>((@loss/10)*3+((@loss%10)*3)/10) OR
+     @amount<>@loss/2 OR
      NOT EXISTS(SELECT 1 FROM dbo.CHARACTER_TBL WITH (UPDLOCK,HOLDLOCK)
                 WHERE m_idPlayer=@owner AND m_nExp1=@exp_after AND
                  (@level_after=0 OR m_nLevel=@level_after))
@@ -75,7 +75,7 @@ BEGIN
     WHERE a.owner_player_id=@owner AND a.event_id=@event AND a.operation=1 AND a.outcome=1;
   SET @admitted_filetime_ms=ISNULL(@admitted_filetime_ms,@now_ms);
   IF @death_ms IS NULL OR @death_ms<=0 OR @admitted_filetime_ms<@death_ms OR
-     @admitted_filetime_ms>@now_ms OR @admitted_filetime_ms>=@death_ms+1800000
+     @admitted_filetime_ms>@now_ms OR @admitted_filetime_ms>=@death_ms+900000
   BEGIN SELECT 3 AS ExpBoxOutcome; RETURN; END;
   -- Claim is a standalone FIFO job. Exact owner/event/location and one-claim
   -- condition are server-owned; both EXP stores change in this transaction.

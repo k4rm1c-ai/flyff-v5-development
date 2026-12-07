@@ -71,3 +71,23 @@ lang LANG_CHI // Language settings; applies to the Korean version below
     monsterHitRate = 1.0
   }
 }
+// English beta defaults. Edit formula values and restart WorldServer.
+lang LANG_ENG
+{
+  formula
+  {
+    itemDropRate = 1.0
+    goldDropRate = 1.0
+    monsterExpRate = 1.0
+    monsterHitRate = 1.0
+    skillExpRate = 1.0
+  }
+  test
+  {
+    itemDropRate = 1.0
+    goldDropRate = 1.0
+    monsterExpRate = 1.0
+    monsterHitRate = 1.0
+    skillExpRate = 1.0
+  }
+}

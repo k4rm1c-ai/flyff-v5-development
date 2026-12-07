@@ -16,16 +16,16 @@ int main() {
     // One durable death record must carry both the item projection and the
     // exact EXP loss so replay cannot commit only one half of the death.
     record.expBefore=100;record.expAfter=90;record.session=11;
-    record.expEvent=12;record.amount=3;record.world=1;record.layer=0;
+    record.expEvent=12;record.amount=5;record.world=1;record.layer=0;
     record.levelBefore=record.levelAfter=1;record.loss=10;
     record.x=2;record.y=3;record.z=4;
-    record.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,12,1,7,100,90,3,1,0,2,3,4";
+    record.statements.back()="EXEC dbo.EXP_BOX_APPLY_V2 4,12,1,7,100,90,5,1,0,2,3,4";
     assert(UnifiedJournal176::Encode(record,bytes));
     assert(UnifiedJournal176::Decode(bytes,decoded));
     assert(decoded.expBefore==100 && decoded.expAfter==90 && decoded.expEvent==12);
     record.amount=4;
     assert(!UnifiedJournal176::Encode(record,bytes));
-    record.amount=3;
+    record.amount=5;
     record.session=0;
     assert(!UnifiedJournal176::Encode(record,bytes));
     record.session=11;

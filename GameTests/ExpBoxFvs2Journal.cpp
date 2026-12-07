@@ -53,13 +53,13 @@ int main()
     PLAYER_SAVE_JOB death=BaseJob();
     death.fvs2Kind=UnifiedJournal176::EXP_DEATH;
     death.expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,4,8,7,
-        1,0,2,3,4,3,100,90);
+        1,0,2,3,4,5,100,90);
     std::vector<uint8_t> bytes;
     UnifiedJournal176::Record replay;
     assert(SavePair179::EncodeJob(death,bytes));
     assert(UnifiedJournal176::Decode(bytes,replay));
     assert(replay.kind==UnifiedJournal176::EXP_DEATH && replay.expEvent==8 &&
-        replay.amount==3 && replay.session==11);
+        replay.amount==5 && replay.session==11);
     CheckPublication(death);
     // Existing version-one journals remain recoverable after the level fields.
     std::vector<uint8_t> legacy=bytes;
@@ -80,13 +80,13 @@ int main()
 
     PLAYER_SAVE_JOB claim=BaseJob();
     claim.fvs2Kind=UnifiedJournal176::EXP_CLAIM;
-    claim.expBefore=90; claim.expAfter=93;
+    claim.expBefore=90; claim.expAfter=95;
     claim.expBoxTag=ExpBox125::Make(ExpBox125::CLAIM,4,8,7,
-        1,0,2,3,4,3,90,93);
+        1,0,2,3,4,5,90,95);
     assert(SavePair179::EncodeJob(claim,bytes));
     assert(UnifiedJournal176::Decode(bytes,replay));
     assert(replay.kind==UnifiedJournal176::EXP_CLAIM && replay.expBefore==90 &&
-        replay.expAfter==93 && replay.amount==3);
+        replay.expAfter==95 && replay.amount==5);
     CheckPublication(claim);
     ExpBox125::Tag recoveredClaim=ExpBox125::Make(ExpBox125::CLAIM,
         replay.player,replay.expEvent,replay.revision,replay.world,replay.layer,
@@ -99,22 +99,22 @@ int main()
     bytes[bytes.size()-5]^=1;
     assert(!UnifiedJournal176::Decode(bytes,replay));
     // Level 110 to 109: raw EXP wraps to the previous level's range.
-    // The actual loss is 0 + 1000 - 970 = 30, so only nine is recoverable.
+    // The actual loss is 0 + 1000 - 970 = 30, so fifteen is recoverable.
     ExpBoxDeath170::Pending pending;
     ExpBoxDeath170::Site site={1,0,2,3,4};
     assert(ExpBoxDeath170::Begin(pending,4,site));
     assert(ExpBoxDeath170::Resolve(pending,pending.generation,0,970,110,109,1000));
-    assert(pending.loss==30 && pending.amount==9 && pending.levelAfter==109);
+    assert(pending.loss==30 && pending.amount==15 && pending.levelAfter==109);
     PLAYER_SAVE_JOB levelDown=BaseJob();
     levelDown.fvs2Kind=UnifiedJournal176::EXP_DEATH;
     levelDown.expBefore=0; levelDown.expAfter=970;
     levelDown.expBoxTag=ExpBox125::Make(ExpBox125::DEATH_LOSS,4,8,7,
-        1,0,2,3,4,9,0,970,0,110,109,1000,30);
+        1,0,2,3,4,15,0,970,0,110,109,1000,30);
     assert(ExpBox125::Valid(levelDown.expBoxTag));
     assert(SavePair179::EncodeJob(levelDown,bytes));
     assert(UnifiedJournal176::Decode(bytes,replay));
     assert(replay.levelBefore==110 && replay.levelAfter==109 &&
-        replay.boundary==1000 && replay.loss==30 && replay.amount==9);
+        replay.boundary==1000 && replay.loss==30 && replay.amount==15);
     CheckPublication(levelDown);
     ExpBox125::Tag replayed=ExpBox125::Make(ExpBox125::DEATH_LOSS,
         replay.player,replay.expEvent,replay.revision,replay.world,replay.layer,
@@ -128,16 +128,16 @@ int main()
     assert(!SavePair179::EncodeJob(levelDown,bytes));
     PLAYER_SAVE_JOB levelUp=BaseJob();
     levelUp.fvs2Kind=UnifiedJournal176::EXP_CLAIM;
-    levelUp.expBefore=995; levelUp.expAfter=4;
+    levelUp.expBefore=995; levelUp.expAfter=10;
     levelUp.expBoxTag=ExpBox125::Make(ExpBox125::CLAIM,4,8,7,
-        1,0,2,3,4,9,995,4,0,109,110,1000,0);
+        1,0,2,3,4,15,995,10,0,109,110,1000,0);
     assert(ExpBox125::Valid(levelUp.expBoxTag));
     assert(SavePair179::EncodeJob(levelUp,bytes));
     assert(UnifiedJournal176::Decode(bytes,replay));
     assert(replay.kind==UnifiedJournal176::EXP_CLAIM && replay.levelAfter==110 &&
-        replay.boundary==1000 && replay.expAfter==4);
+        replay.boundary==1000 && replay.expAfter==10);
     CheckPublication(levelUp);
-    levelUp.expBoxTag.expAfter=5;
+    levelUp.expBoxTag.expAfter=11;
     assert(!SavePair179::EncodeJob(levelUp,bytes));
     return 0;
 }

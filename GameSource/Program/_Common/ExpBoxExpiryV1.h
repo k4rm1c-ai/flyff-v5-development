@@ -10,7 +10,7 @@ namespace ExpBoxExpiryV1 {
 // SQL uses the death SAVE_IDEMPOTENCY_V2 recorded timestamp. No per-session
 // uptime or guessed creation time. A durable FVS2 filename preserves the
 // database publisher's admission time across replay without changing bytes.
-static const uint64_t LifetimeMs=30ULL*60*1000;
+static const uint64_t LifetimeMs=15ULL*60*1000;
 inline bool Active(uint64_t deadline,uint64_t now) {
     return deadline!=0 && now!=0 && now<deadline;
 }

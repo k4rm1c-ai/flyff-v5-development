@@ -137,7 +137,7 @@ int main(){
  ExpBoxDeath170::Pending p;ExpBoxDeath170::Site site{2,0,100,10,100};
  for(unsigned i=1;i<=10000;++i){
   CHECK(ExpBoxDeath170::Begin(p,3,site)&&p.generation==i);
-  CHECK(ExpBoxDeath170::Resolve(p,i,1000,900,100,100,0)&&p.amount==30);
+  CHECK(ExpBoxDeath170::Resolve(p,i,1000,900,100,100,0)&&p.amount==50);
   ExpBoxDeath170::Retire(p);
   CHECK(p.generation==i&&!p.resolved&&!p.awaitingLoss);
  }

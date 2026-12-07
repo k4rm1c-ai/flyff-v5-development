@@ -7463,7 +7463,7 @@ for( i = 0;i < 4; i++ )
 		{
 			// 아이템 드롭 확률		
 			int nProbability	= 100, nPenyaRate	= 100;
-			if( GetIndex() != MI_CLOCKWORK1 )
+			if( GetIndex() != MI_CLOCKWORK1 && lpMoverProp->dwLevel < 100 )
 			{
 				int d	= pAttacker->m_nLevel - (int)lpMoverProp->dwLevel;
 				if( d <= 1 )	{	nProbability	= 100;	nPenyaRate	= 100;	}

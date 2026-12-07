@@ -17,7 +17,7 @@
 #define MAX_PRO_LEVEL			30
 #define MAX_TROUPE_LEVEL		1
 
-#define MAX_LEVEL				150
+#define MAX_LEVEL				110
 
 //-------------------------------------------------------
 // Do not change job IDs arbitrarily.
