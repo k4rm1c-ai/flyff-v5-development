@@ -2,6 +2,7 @@
 #include "CharacterHandoffV1.h"
 #include "SessionCleanupV1.h"
 #include "ExpBoxExpiryV1.h"
+#include "PkJournalTimeV1.h"
 #include "ExpBoxChannelV1.h"
 #include "MonsterCollectionStateV1.h"
 #include <float.h>
@@ -3688,7 +3689,10 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PL
            job.statements.back().compare(0,strlen(advance),advance)!=0 ||
            !PkAuxSaveSqlV1::Validate(job.statements,job.playerId,job.serverId))
             return SAVE_STALE;
-        if(!query.Exec(job.statements[0].c_str()) || !query.Fetch())return SAVE_RETRY;
+        std::string timedStage;
+        if(!PkJournalTimeV1::Stage(job.statements[0],job.journalPath,
+                ExpBoxExpiryV1::UtcNowMs(),timedStage))return SAVE_STALE;
+        if(!query.Exec(timedStage.c_str()) || !query.Fetch())return SAVE_RETRY;
         const int stageOutcome=query.GetInt("PkOutcome");
         if(!query.DrainResults())return SAVE_RETRY;
         if(stageOutcome!=SAVE_APPLIED)
@@ -4154,6 +4158,24 @@ void CDbManager::SPThread(void)
         WriteLog("FVS2 profile refused: connected character database changed");
         ExitProcess(ERROR_ACCESS_DENIED);
     }
+#ifdef __FV5_FINAL_FVS2
+    // Refuse to open the FIFO against the old wall-clock-only PK procedures.
+    // Never let a missing migration become an endless recovery retry.
+    if(!copiedProfileQuery.Exec(
+        "SELECT CASE WHEN (SELECT COUNT(*) FROM sys.sql_modules m "
+        "WHERE m.object_id IN(OBJECT_ID('dbo.PK_FVS2_DROP_STAGE_V1'),"
+        "OBJECT_ID('dbo.PK_FVS2_CLAIM_STAGE_V1')) AND m.uses_quoted_identifier=1 AND m.uses_ansi_nulls=1)=2 "
+        "AND (SELECT COUNT(*) FROM sys.parameters p WHERE p.object_id=OBJECT_ID('dbo.PK_FVS2_DROP_STAGE_V1'))=26 "
+        "AND (SELECT COUNT(*) FROM sys.parameters p WHERE p.object_id=OBJECT_ID('dbo.PK_FVS2_CLAIM_STAGE_V1'))=7 "
+        "AND (SELECT COUNT(*) FROM sys.parameters p WHERE p.object_id IN("
+        "OBJECT_ID('dbo.PK_FVS2_DROP_STAGE_V1'),OBJECT_ID('dbo.PK_FVS2_CLAIM_STAGE_V1')) "
+        "AND p.name='@admitted_filetime_ms' AND TYPE_NAME(p.user_type_id)='bigint')=2 "
+        "THEN 1 ELSE 0 END AS PkAdmissionReady") || !copiedProfileQuery.Fetch())
+    {WriteError("PK admission-time schema check unavailable; pending journals retained");ExitProcess(ERROR_INVALID_DATA);}
+    const BOOL pkReady=copiedProfileQuery.GetInt("PkAdmissionReady")==1;
+    if(!copiedProfileQuery.DrainResults()||!pkReady)
+    {WriteError("PK admission-time migration required before FVS2 recovery; pending journals retained");ExitProcess(ERROR_INVALID_DATA);}
+#endif
 #endif
     m_hIOCPUpdate = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     m_hWait = CreateEvent(NULL, FALSE, FALSE, NULL);

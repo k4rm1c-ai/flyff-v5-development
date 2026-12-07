@@ -1143,7 +1143,9 @@ public:
 #ifdef __WORLDSERVER
 	BYTE m_pkGroundEventId[16];
 	BOOL IsPkLedgerGround() const;
-	BOOL SetPkLedgerGroundEvent(const BYTE* eventId);
+    int64_t m_pkGroundExpiresUnixMs;
+    BOOL IsPkLedgerGroundActive() const;
+    BOOL SetPkLedgerGroundEvent(const BYTE* eventId,int64_t expiresUnixMs);
 #endif
 #if !defined(__NPP_050308)						
 	OBJID	m_idFrom;		// 누가 떨어트린건가.

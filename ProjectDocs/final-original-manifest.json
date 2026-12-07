@@ -121806,9 +121806,9 @@
       "target": "FinalRuntime/Client/Music/default.bgm"
     },
     {
-      "bytes": 10383872,
+      "bytes": 10387456,
       "lfs_required": true,
-      "sha256": "960ba6803ae04555cbc40686a7a95f502af86aa341f382e985f9f276ae6586bb",
+      "sha256": "a0f9f7f29e3b249f6235fa50ac0400ade4b364e2b9beea232dc5280b559ff1db",
       "source": "Client/Neuz.exe",
       "target": "FinalRuntime/Client/Neuz.exe"
     },
@@ -159720,8 +159720,8 @@
     {
       "source": "scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
       "target": "FinalRuntime/scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
-      "sha256": "8a2ec24d923001451730ec27cd823ddcbf4a54574d57374accf150c3929d5c3f",
-      "bytes": 14529,
+      "sha256": "350e66c5fded5f085bf0bc5e2641ce2f1a580eccd4bad5fc7fcc77386d691ff1",
+      "bytes": 15419,
       "lfs_required": false
     },
     {
@@ -159762,8 +159762,8 @@
     {
       "source": "scripts/start-original.ps1",
       "target": "FinalRuntime/scripts/start-original.ps1",
-      "sha256": "2bb4fd56b4f4d91f6c65d458be0c8a0ed14658f94456318375b9f4a8e3da714b",
-      "bytes": 17827,
+      "sha256": "7d6dff5275aafcf4edcd6143f8851b5385d060d149d72507e23ff0b3649a51ff",
+      "bytes": 18709,
       "lfs_required": false
     },
     {
@@ -159804,7 +159804,7 @@
     {
       "bytes": 3278,
       "lfs_required": false,
-      "sha256": "0b4b1b4899d2bc1955e4a924a6652234e574a61fb4f57237300a72ee0752adc7",
+      "sha256": "915b3e4b0ce12fdff88e4d227f223d360407ef5810a14cd2b5663009773b8540",
       "source": "Server/inventory88-activation.json",
       "target": "FinalRuntime/Server/inventory88-activation.json"
     },
@@ -159858,9 +159858,9 @@
       "target": "FinalRuntime/Server/Program/Certifier/NeuzD.dll"
     },
     {
-      "bytes": 3718144,
+      "bytes": 3719168,
       "lfs_required": true,
-      "sha256": "31e0cbf9ee3a6455767542b2dfabc3a9067448653cd022736079259f637fb840",
+      "sha256": "71188383f292b07b3c9a04263e1801123780197f04651f76d13643c8e7719fa9",
       "source": "Server/Program/CoreServer/CoreServer.exe",
       "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe"
     },
@@ -159949,9 +159949,9 @@
       "target": "FinalRuntime/Server/Resource/CoreJson/propSkillAdd.csv.runtime.json"
     },
     {
-      "bytes": 4320768,
+      "bytes": 4325888,
       "lfs_required": true,
-      "sha256": "a5eff01229f70950cf3e21cd5634b923b58e7e9354a8d4374864b04959b2cfbf",
+      "sha256": "77b503d47c9a1528973cdcc219bbec7c9610606a3f423293b151fab71127be97",
       "source": "Server/Resource/DatabaseServer.exe",
       "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
     },
@@ -191031,7 +191031,7 @@
     {
       "bytes": 96768,
       "lfs_required": true,
-      "sha256": "21f45889906bd8bfb03b3d85d32b8c0ce49a79f1d3b724b302dc0fb7cbc51797",
+      "sha256": "b2660b54e053b0c0191b244460873a5e7be9f3aa7acd1353a5cddb7e647a5c16",
       "source": "Server/Resource/VoiceKeyTool.exe",
       "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
     },
@@ -191045,7 +191045,7 @@
     {
       "bytes": 662528,
       "lfs_required": true,
-      "sha256": "2181d8d2b047c5fbf997a01e431b390c9480e9c5081c4596e42f2ca10f525cc8",
+      "sha256": "e531c974729798a1cfd58160181fd9c2369b7b04f2e75428ddbab8487981efcf",
       "source": "Server/Resource/VoiceRelayServer.exe",
       "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
     },
@@ -202873,9 +202873,9 @@
       "target": "FinalRuntime/Server/Resource/WorldDialog.dll"
     },
     {
-      "bytes": 7898112,
+      "bytes": 7904768,
       "lfs_required": true,
-      "sha256": "52389d54b42adc2c1c72a01b7d5876a6f32b0f483a59f539884ca44925c82151",
+      "sha256": "eade4359d4e1f850151f9a1d5fb9f03abe53506f5f580c7ac71daf290fdb8d55",
       "source": "Server/Resource/WorldServer.exe",
       "target": "FinalRuntime/Server/Resource/WorldServer.exe"
     },
@@ -203060,6 +203060,13 @@
       "sha256": "597fa291cfb7878e668684747f731cf17bb8199c36412780a76b2ffd71850438",
       "source": "Database/PendingMigrations/PK_CANDIDATE_save_receipt_v1.sql",
       "target": "GameDatabase/Original/PendingMigrations/PK_CANDIDATE_save_receipt_v1.sql"
+    },
+    {
+      "source": "Database/PendingMigrations/PK_FVS2_ADMISSION_TIME_REPAIR_V1_ORIGINAL.sql",
+      "target": "GameDatabase/Original/PendingMigrations/PK_FVS2_ADMISSION_TIME_REPAIR_V1_ORIGINAL.sql",
+      "sha256": "b2c50d5a0a0c6d336bdb9df226515ebccfc856e7b1596a7356745552007f0a7f",
+      "bytes": 7866,
+      "lfs_required": false
     },
     {
       "bytes": 6873,
@@ -203330,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "2457f8047428442f5caf468fe6a41cea30b2c54089fbf4bdf03972d1c8e287d7",
+      "sha256": "e349d75c1cf23540ee2aec2315d170021f7c32fecb461fda328a0e5d236edb82",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205862,17 +205869,17 @@
       "target": "GameSource/Program/_Common/HwOption.h"
     },
     {
-      "bytes": 13565,
+      "bytes": 14129,
       "lfs_required": false,
-      "sha256": "96360a94eaf66ccdba1f204b8d5db358bf2686684520ad82bba12d52b54373a4",
+      "sha256": "fd5d09de6301f4fbb0e1f1e2fef1130198f1a689f07801233c677a8f3db59fb3",
       "source": "Source/Program/_Common/Item.cpp",
       "target": "GameSource/Program/_Common/Item.cpp"
     },
     {
       "source": "Source/Program/_Common/item.h",
       "target": "GameSource/Program/_Common/Item.h",
-      "sha256": "4a709efbf70903185ff49b2888a451926a5f6fa756cc8d4c4e810aaa89eb1c13",
-      "bytes": 33807,
+      "sha256": "fc92eac0b30afde063111c8f8d2f5c8cb6f160591a3b9c9ff373bfc5bea3a6da",
+      "bytes": 33912,
       "lfs_required": false
     },
     {
@@ -206321,6 +206328,13 @@
       "target": "GameSource/Program/_Common/PiercingResultCountV1.h",
       "sha256": "3c01664ce5ed9178ee2b89c6c3663e1b9fdddcf555b8399771edbc77ac564c07",
       "bytes": 373,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/PkJournalTimeV1.h",
+      "target": "GameSource/Program/_Common/PkJournalTimeV1.h",
+      "sha256": "55e11777592d299688070647538fd1a9098cd8ce8b199a943d19bb6dcf6aa98f",
+      "bytes": 1599,
       "lfs_required": false
     },
     {
@@ -206935,8 +206949,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "00cd7246085906191f5966830371ef0aa7a5ed4fddc5a5e7840ec78d00d4c9e4",
-      "bytes": 254295,
+      "sha256": "70fa73ed9f435265cbad167b3ac05565b2cc083e909fe8b5c87ae375a2a71212",
+      "bytes": 255929,
       "lfs_required": false
     },
     {
@@ -212003,8 +212017,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkGroundRegistry178.h",
       "target": "GameSource/Program/_PendingPk/World/PkGroundRegistry178.h",
-      "sha256": "4e7536c05a550ddeb56866df3eb4ee2504bcc2b8c968e36be6820b60a7b8b2e3",
-      "bytes": 8256,
+      "sha256": "a6ddf82805ef1da7576ef8f32b3e9e4d9f2d57d40049d4a67e84009a1434df1b",
+      "bytes": 8896,
       "lfs_required": false
     },
     {
@@ -212031,8 +212045,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkItemReservation161.h",
       "target": "GameSource/Program/_PendingPk/World/PkItemReservation161.h",
-      "sha256": "fa188f7635b71d398d0f20f770de909fd4dc063fde6d089cf277b2663b5efd33",
-      "bytes": 8127,
+      "sha256": "39c562ee3edd6b81f1e1a52359f1978458e3aee1f3d8407955ce7c0a316169e9",
+      "bytes": 8239,
       "lfs_required": false
     },
     {
@@ -212073,8 +212087,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "dc55363ad0fc21bcd35d170d04f28a141882f896facbc70c9764f16a6a033507",
-      "bytes": 27606,
+      "sha256": "e2c949f3fbda19daf97919a145d1f153f45d5946dde9dd89f9477a7a60443235",
+      "bytes": 29082,
       "lfs_required": false
     },
     {
@@ -239744,8 +239758,8 @@
     {
       "source": "Tests/AtomicTradeSqlV1.cpp.in",
       "target": "GameTests/AtomicTradeSqlV1.cpp.in",
-      "sha256": "e257153682d70eb82bd3102d6025fe0999dec7026047acd01d8c45c0198c5ebd",
-      "bytes": 13638,
+      "sha256": "9050ac19f308fb7e24e466c4218fcb52f42607a5bf722ed30750dbb596138eda",
+      "bytes": 13667,
       "lfs_required": false
     },
     {
@@ -239861,6 +239875,20 @@
       "lfs_required": false
     },
     {
+      "source": "Tests/PkAdmissionTimeSqlV1.py",
+      "target": "GameTests/PkAdmissionTimeSqlV1.py",
+      "sha256": "2a51e92d85f091a2d76dab1867c84dc1a783ae3bad04fbfc40522ad77b62938f",
+      "bytes": 9475,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/PkAdmissionTimeV1.py",
+      "target": "GameTests/PkAdmissionTimeV1.py",
+      "sha256": "e2608b4fef709ee56db5482263725637c1a89c9ad298e67602acdb4646361bfe",
+      "bytes": 5049,
+      "lfs_required": false
+    },
+    {
       "source": "Tests/PkCacheProfileV1.py",
       "target": "GameTests/PkCacheProfileV1.py",
       "sha256": "882ec0c3f68a85a87ff795363c1bc21820be06af4967a25546b23c8cb5306ad0",
@@ -239933,8 +239961,8 @@
     {
       "source": "Tests/SaveTerminalReconciliationV1.cpp.in",
       "target": "GameTests/SaveTerminalReconciliationV1.cpp.in",
-      "sha256": "1a5a614dac637063b833f7b29651ab8eb0d7ac0962a72da86593c41578552c68",
-      "bytes": 8809,
+      "sha256": "b591398764bcb3848b9d47b16ab2d582beaa3cc4ad613f126c7ad34d875474f5",
+      "bytes": 9510,
       "lfs_required": false
     },
     {
@@ -295618,8 +295646,8 @@
     {
       "source": "Docs/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
-      "sha256": "7e33521383275cd90054ceb5f48634ed2abb3818b60f437def7d6e76647cb76d",
-      "bytes": 9103,
+      "sha256": "bf92b90ffc3e38fc4c8da18ebfccf35670eaabc86d4832260a48b3e21152b430",
+      "bytes": 11963,
       "lfs_required": false
     },
     {
@@ -499016,8 +499044,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "2f85d01dc6ae0624bfc98ef68d75396e311b3130",
-  "candidate_note": "Original V5 quest catalog, eligibility/confirmation safeguards, native regression and fully linked candidate build verified. UI layout unchanged. FinalRuntime remains installed aab6b8c4; deployment held for PK SQL and journal recovery.",
+  "base_commit": "f0203c1cff128a705363d218945ecfa8939376c0",
+  "candidate_note": "Matched installed PK admission-time repair; SQL migration applied and exact preserved journal recovered normally. Quest UI resources unchanged; three-channel startup passed. Fresh connected gameplay acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

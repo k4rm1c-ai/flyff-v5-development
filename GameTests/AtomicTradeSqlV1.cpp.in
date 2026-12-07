@@ -19,6 +19,7 @@ typedef long long EXPINTEGER;
 #include "TradeSavePairJournalV1.h"
 #include "PkAuxSaveSqlV1.h"
 #include "ExpBoxExpiryV1.h"
+#include "PkJournalTimeV1.h"
 
 static std::string dbName;
 static bool crashBeforeSecond=false,crashBeforeSingleCommit=false;

@@ -1,6 +1,7 @@
 #ifndef V5_PK_ITEM_RESERVATION_161_H
 #define V5_PK_ITEM_RESERVATION_161_H
 #include <map>
+#include <stdint.h>
 #include <set>
 #include <string>
 #include <vector>
@@ -9,10 +10,11 @@ namespace PkItemReservation161 {
 struct Entry {
  DWORD owner,slot,itemId,serial,worldId,layer;float x,y,z; BYTE eventId[16];
  unsigned long long expectedRevision,committedRevision,session,generation,order,dispatchedExpAfter;
+ int64_t expiresUnixMs;
  std::vector<BYTE> itemPayload,projectedOwnerSnapshot,packet;
  DWORD retryTick;
  bool dispatched,committed,applied;
- Entry():owner(0),slot(0),itemId(0),serial(0),worldId(0),layer(0),x(0),y(0),z(0),expectedRevision(0),committedRevision(0),session(0),generation(0),order(0),dispatchedExpAfter(0),retryTick(0),dispatched(false),committed(false),applied(false){memset(eventId,0,16);}
+ Entry():owner(0),slot(0),itemId(0),serial(0),worldId(0),layer(0),x(0),y(0),z(0),expectedRevision(0),committedRevision(0),session(0),generation(0),order(0),dispatchedExpAfter(0),expiresUnixMs(0),retryTick(0),dispatched(false),committed(false),applied(false){memset(eventId,0,16);}
 };
 class Book {
  std::map<std::string,Entry> entries;
@@ -88,12 +90,12 @@ public:
    if(p->second.owner==owner&&p->second.dispatched)return false;
   it->second.dispatched=true;return true;
  }
- bool SetPacket(const BYTE id[16],const BYTE* bytes,size_t count,DWORD nextTick,unsigned long long expAfter=0){
+ bool SetPacket(const BYTE id[16],const BYTE* bytes,size_t count,DWORD nextTick,unsigned long long expAfter=0,int64_t expiry=0){
   if(!id||!bytes||!count||count>524288+16384+1024)return false;
   std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)id,16));
   if(it==entries.end()||!it->second.dispatched||it->second.committed)return false;
   if(!it->second.packet.empty()||expAfter>0x7fffffffffffffffULL)return false;
-  it->second.packet.assign(bytes,bytes+count);it->second.dispatchedExpAfter=expAfter;it->second.retryTick=nextTick;return true;
+  it->second.packet.assign(bytes,bytes+count);it->second.dispatchedExpAfter=expAfter;it->second.expiresUnixMs=expiry;it->second.retryTick=nextTick;return true;
  }
  bool SetLocation(const BYTE id[16],DWORD world,DWORD layer,float x,float y,float z){
   if(!id||!world)return false;

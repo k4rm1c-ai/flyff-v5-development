@@ -1,6 +1,9 @@
 #include "stdafx.h"
 #include "defineObj.h"
 #include "CreateObj.h"
+#ifdef __WORLDSERVER
+#include "PkJournalTimeV1.h"
+#endif
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -313,6 +316,7 @@ CItem::CItem()
 	m_bDropMob = 0;
 #ifdef __WORLDSERVER
 	memset(m_pkGroundEventId, 0, sizeof(m_pkGroundEventId));
+    m_pkGroundExpiresUnixMs=0;
 #endif
 	m_dwDropTime = timeGetTime();
 #ifdef __XITEMDROP0908
@@ -332,14 +336,19 @@ BOOL CItem::IsPkLedgerGround() const
 		if (m_pkGroundEventId[i] != 0) return TRUE;
 	return FALSE;
 }
-BOOL CItem::SetPkLedgerGroundEvent(const BYTE* eventId)
+BOOL CItem::IsPkLedgerGroundActive() const
 {
-	if (!eventId || IsPkLedgerGround()) return FALSE;
+    return IsPkLedgerGround()&&PkJournalTimeV1::Active(m_pkGroundExpiresUnixMs,ExpBoxExpiryV1::UtcNowMs());
+}
+BOOL CItem::SetPkLedgerGroundEvent(const BYTE* eventId,int64_t expiresUnixMs)
+{
+    if(!eventId||IsPkLedgerGround()||!PkJournalTimeV1::Active(expiresUnixMs,ExpBoxExpiryV1::UtcNowMs()))return FALSE;
 	BOOL nonzero = FALSE;
 	for (size_t i = 0; i < sizeof(m_pkGroundEventId); ++i)
 		if (eventId[i] != 0) nonzero = TRUE;
 	if (!nonzero) return FALSE;
 	memcpy(m_pkGroundEventId, eventId, sizeof(m_pkGroundEventId));
+    m_pkGroundExpiresUnixMs=expiresUnixMs;
 	return TRUE;
 }
 #endif
@@ -449,6 +458,11 @@ void CItem::Process( FLOAT fElapsedTime )
 #endif // Client
 
 #ifdef __WORLDSERVER
+    if(IsPkLedgerGround())
+    {
+        if(!IsPkLedgerGroundActive())Delete();
+        return; // PK ledger uses its original absolute expiry, not native mob-loot TTL.
+    }
 #ifdef __SCHOOL0701
 	if( g_eLocal.GetState( EVE_SCHOOL ) )
 		return;

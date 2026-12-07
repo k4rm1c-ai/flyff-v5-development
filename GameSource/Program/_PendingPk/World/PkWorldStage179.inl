@@ -1,5 +1,6 @@
 // Compiled in DPDatabaseClient.cpp.
 #include "PkGroundVisual181.h"
+#include "../../_Common/PkJournalTimeV1.h"
 static DWORD PkGroundVisualItem181(DWORD actualItemId)
 {
     // Some real inventory items, including the built-in Hand, have no
@@ -131,7 +132,7 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
     m_pkReservationLock.Enter();
     const BOOL dispatched=m_pkReservations.Dispatch(entry.eventId,entry.owner,entry.slot,entry.serial);
     const BOOL retained=dispatched && m_pkReservations.SetPacket(entry.eventId,bytes,nBufSize,
-        GetTickCount()+2000,drop.expAfter);
+        GetTickCount()+2000,drop.expAfter,drop.expiresUnixMs);
     if(dispatched && !retained)m_pkReservations.ReleaseRejected(entry.eventId);
     m_pkReservationLock.Leave();
     if(!retained)return FALSE;
@@ -226,7 +227,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     // If the owner changed after the projection, leave World unchanged and
     // force reconciliation from SQL on rejoin rather than dropping a new item.
     CWorld* deathWorld=g_WorldMng.GetWorld(entry.worldId);
-    if(!deathWorld || entry.slot>255 || entry.itemPayload.empty()) {reconcile();return;}
+    if(entry.slot>255||entry.itemPayload.empty()){reconcile();return;}
     owner->Lock(theLineFile);
     CItemElem* live=owner->m_Inventory.GetAtId(entry.slot);
     BYTE sockets=0;DWORD cards[SocketPayloadV3::Physical]={0};std::vector<BYTE> payload;
@@ -240,16 +241,23 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
             entry.owner,entry.slot);
         reconcile();return;
     }
+    const uint64_t nowMs=ExpBoxExpiryV1::UtcNowMs();
+    const bool active=PkJournalTimeV1::Active(entry.expiresUnixMs,nowMs);
+    if(active)
+    {
+    if(!deathWorld){owner->Unlock(theLineFile);reconcile();return;}
     m_pkGroundLock.Enter();
+    if(nowMs>=PkJournalTimeV1::UnixEpochMs)
+        m_pkGround.PruneExpired((int64_t)(nowMs-PkJournalTimeV1::UnixEpochMs));
     const bool ownerOnly=live->GetProp() && live->GetProp()->dwItemKind3==IK3_QUEST;
-    const BOOL reserved=m_pkGround.ReservePublication(eventId,entry.owner,ownerOnly)?TRUE:FALSE;
+    const BOOL reserved=m_pkGround.ReservePublication(eventId,entry.owner,ownerOnly,entry.expiresUnixMs)?TRUE:FALSE;
     m_pkGroundLock.Leave();
     if(!reserved) {owner->Unlock(theLineFile);reconcile();return;}
     CItem* ground=new CItem;
     ground->m_pItemBase=new CItemElem;
     *(CItemElem*)ground->m_pItemBase=*live;
     ((CItemElem*)ground->m_pItemBase)->m_bEquip=FALSE;
-    if(!ground->SetPkLedgerGroundEvent(eventId)) {
+    if(!ground->SetPkLedgerGroundEvent(eventId,entry.expiresUnixMs)) {
         m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(eventId);m_pkGroundLock.Leave();
         delete ground;owner->Unlock(theLineFile);reconcile();return;
     }
@@ -273,6 +281,13 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
             entry.owner,entry.slot);
         reconcile();return;
     }
+    }
+    else
+    {
+        // The admitted penalty is committed in SQL, but its original drop
+        // window is over. Reconcile removal without creating fresh loot.
+        WriteLog("PK_DROP_EXPIRED_BEFORE_PUBLICATION owner=%u revision=%I64u",entry.owner,revision);
+    }
     // UpdateItem removes equipped items through DoEquip and emits the normal
     // inventory snapshot to the owner. SQL already owns this exact removal.
     owner->UpdateItem(ITYPE_ITEM,(BYTE)entry.slot,UI_NUM,0);
@@ -294,7 +309,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
 
 BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
 {
-    if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGround()||
+    if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGroundActive()||
        !owner->GetWorld()||owner->GetWorld()!=ground->GetWorld()||
        (ground->m_idHolder && ground->m_idHolder!=owner->m_idPlayer)||!ground->GetId()||
        !ground->m_pItemBase||!owner->m_expStateReady||owner->m_expPendingClaim.active||
@@ -506,7 +521,9 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
     if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||
        owner->m_idPlayer!=ownerId||!owner->GetWorld())return;
     std::vector<PkGroundRecovery164::Row> rows;
-    const __int64 now=(__int64)time(NULL)*1000;
+    const uint64_t utc=ExpBoxExpiryV1::UtcNowMs();
+    if(utc<PkJournalTimeV1::UnixEpochMs)return;
+    const __int64 now=(__int64)(utc-PkJournalTimeV1::UnixEpochMs);
     if(!PkGroundRecovery164::Read(ar,rows,now))return;
     for(size_t i=0;i<rows.size();++i) {
         const PkGroundRecovery164::Row& row=rows[i];
@@ -514,10 +531,11 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
         CWorld* world=g_WorldMng.GetWorld(row.worldId);
         if(!world)continue;
         m_pkGroundLock.Enter();
+        m_pkGround.PruneExpired(now);
         PkGroundRegistry178::Entry existing;
         const BOOL reserved=!m_pkGround.Find(row.eventId,existing)&&
             m_pkGround.ReservePublication(row.eventId,row.ownerId,
-                !prj.GetItemProp(row.itemId) || prj.GetItemProp(row.itemId)->dwItemKind3==IK3_QUEST);
+                !prj.GetItemProp(row.itemId) || prj.GetItemProp(row.itemId)->dwItemKind3==IK3_QUEST,row.expiresUnixMs);
         m_pkGroundLock.Leave();
         if(!reserved)continue;
         CAr itemAr(const_cast<BYTE*>(&row.item[0]),(u_int)row.item.size());
@@ -532,7 +550,7 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
         CItem* ground=new CItem;
         ground->m_pItemBase=new CItemElem;
         *(CItemElem*)ground->m_pItemBase=item;
-        if(!ground->SetPkLedgerGroundEvent(row.eventId)) {
+        if(!ground->SetPkLedgerGroundEvent(row.eventId,row.expiresUnixMs)) {
             delete ground;m_pkGroundLock.Enter();
             m_pkGround.CancelUnpublished(row.eventId);m_pkGroundLock.Leave();continue;
         }

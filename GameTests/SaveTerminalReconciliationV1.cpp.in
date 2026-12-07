@@ -11,6 +11,7 @@
 #include "SavePair179Fvs2File.h"
 #include "PkAuxSaveSqlV1.h"
 #include "ExpBoxExpiryV1.h"
+#include "PkJournalTimeV1.h"
 
 // The production ExecutePlayerSave function is inserted verbatim. This adapter
 // supplies deterministic SQL outcomes and records transaction control. No SQL
@@ -71,6 +72,8 @@ static PLAYER_SAVE_JOB Base(DWORD kind=EXP_ORDINARY) {
                   "CHARACTER_STR 'U1',4",
                   "EXEC dbo.EXP_BOX_SAVE_ADVANCE_V1 4,7,100,100"};
     if(kind==PK_DROP||kind==PK_CLAIM) {
+        // Canonical FILETIME prefix for a durable synthetic job.
+        j.journalPath="PendingSavesV2\\01d9000000000000-01000000000000000000000000000000.fvs2";
         j.pkEventId[0]=2;
         if(kind==PK_CLAIM)j.pkClaimId[0]=3;
         j.statements[0]=kind==PK_DROP?"EXEC dbo.PK_FVS2_DROP_STAGE_V1 1":"EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 1";
@@ -79,6 +82,7 @@ static PLAYER_SAVE_JOB Base(DWORD kind=EXP_ORDINARY) {
     }
     return j;
 }
+static const Step PkOptions={"SET ANSI_NULLS ON;SET QUOTED_IDENTIFIER ON","",0};
 static const Step Profile={"SELECT CAST(DB_NAME()","ActiveDatabase",0};
 static const Step Identity(const int outcome){return {"EXEC dbo.SAVE_ID_BEGIN_V2 ","SaveIdOutcome",outcome};}
 static const Step Guard(const int outcome){return {"EXEC dbo.EXP_BOX_SAVE_GUARD_V1 ","SaveFenceOutcome",outcome};}
@@ -126,12 +130,17 @@ int main(int argc,char** argv){
         auto pk=Base(kind);
         CHECK(PkAuxSaveSqlV1::Validate(pk.statements,4,1));
         const char* stage=kind==PK_DROP?"EXEC dbo.PK_FVS2_DROP_STAGE_V1 ":"EXEC dbo.PK_FVS2_CLAIM_STAGE_V1 ";
+        std::string timed;
+        CHECK(PkJournalTimeV1::Stage(pk.statements[0],pk.journalPath,ExpBoxExpiryV1::UtcNowMs(),timed));
+        CHECK(timed.compare(0,pk.statements[0].size(),pk.statements[0])==0&&timed.find(",@admitted_filetime_ms=")!=std::string::npos);
+        auto bad=pk;bad.journalPath="PendingSavesV2\\bad.fvs2";
+        CHECK(Run(bad,{PkOptions,Profile,Identity(1)},3));
         const Step aux={"DELETE FROM dbo.ITEM_SOCKET_V2_TBL ","",0};
         for(int v=-1;v<=4;++v){
-            if(v!=1)CHECK(Run(pk,{Profile,Identity(1),{stage,"PkOutcome",v}},v==2||v==3?3:0));
-            CHECK(Run(pk,{Profile,Identity(1),{stage,"PkOutcome",1},U1,aux,Advance(v)},v==1?1:v==2||v==3?3:0));
+            if(v!=1)CHECK(Run(pk,{PkOptions,Profile,Identity(1),{stage,"PkOutcome",v}},v==2||v==3?3:0));
+            CHECK(Run(pk,{PkOptions,Profile,Identity(1),{stage,"PkOutcome",1},U1,aux,Advance(v)},v==1?1:v==2||v==3?3:0));
         }
-        CHECK(Run(pk,{Profile,Identity(2)},2));
+        CHECK(Run(pk,{PkOptions,Profile,Identity(2)},2));
     }
 
     // Real FVS2 file lifecycle, independent of simulated SQL above.

@@ -78,6 +78,21 @@ THEN 1 ELSE 0 END
   }
   $command.CommandText = @'
 SELECT CASE WHEN
+  (SELECT COUNT(*) FROM sys.sql_modules WHERE object_id IN(
+     OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'), OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))
+     AND uses_quoted_identifier=1 AND uses_ansi_nulls=1)=2
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'))=26
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))=7
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id IN(
+     OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'),OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))
+     AND name=N'@admitted_filetime_ms' AND TYPE_NAME(user_type_id)=N'bigint')=2
+THEN 1 ELSE 0 END
+'@
+  if ([int]$command.ExecuteScalar() -ne 1) {
+    throw 'PK admission-time migration required. Recovery journals retained; do not start or install until SQL acceptance.'
+  }
+  $command.CommandText = @'
+SELECT CASE WHEN
   COL_LENGTH(N'dbo.INVENTORY_TBL', N'inventory_format_version') IS NOT NULL AND
   CHARINDEX(N'DATALENGTH(@im_Inventory) > 32767', OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR', N'P'))) > 0 AND
   CHARINDEX(N'$expectedInventoryGuard', OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR', N'P'))) > 0

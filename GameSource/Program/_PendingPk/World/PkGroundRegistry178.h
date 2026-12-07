@@ -2,6 +2,7 @@
 #define V5_PK_GROUND_REGISTRY_178_H
 
 #include <map>
+#include <stdint.h>
 #include <string>
 #include <vector>
 #include <string.h>
@@ -22,8 +23,9 @@ struct Entry {
     Phase phase;
     bool ownerOnly;
     unsigned long long claimSession;
+    int64_t expiresUnixMs;
     Entry() : objectId(0), ownerId(0), claimantId(0), claimSlot(0),
-        claimIndex(0), retryTick(0), phase(PUBLISHING),ownerOnly(true),claimSession(0) {
+        claimIndex(0), retryTick(0), phase(PUBLISHING),ownerOnly(true),claimSession(0),expiresUnixMs(0) {
         memset(claimId,0,sizeof(claimId));
     }
 };
@@ -35,12 +37,26 @@ inline bool HasId(const unsigned char id[16]) {
 class Book {
     std::map<std::string,Entry> entries;
 public:
-    bool ReservePublication(const unsigned char eventId[16],unsigned long ownerId,bool ownerOnly=true) {
+    bool ReservePublication(const unsigned char eventId[16],unsigned long ownerId,bool ownerOnly=true,int64_t expiry=0) {
         if(!HasId(eventId)||!ownerId)return false;
         const std::string key((const char*)eventId,16);
         if(entries.find(key)!=entries.end())return false;
-        Entry e;e.ownerId=ownerId;e.ownerOnly=ownerOnly;
+        Entry e;e.ownerId=ownerId;e.ownerOnly=ownerOnly;e.expiresUnixMs=expiry;
         return entries.insert(std::make_pair(key,e)).second;
+    }
+    // Expiry removes only World-local unclaimed mirrors. Never release
+    // a claimant whose durable SQL result is still unknown.
+    size_t PruneExpired(int64_t nowUnixMs) {
+        if(nowUnixMs<=0)return 0;
+        size_t n=0;
+        for(auto it=entries.begin();it!=entries.end();)
+        {
+            const Entry& e=it->second;
+            if((e.phase==PUBLISHING||e.phase==ACTIVE)&&e.expiresUnixMs>0&&e.expiresUnixMs<=nowUnixMs)
+            {it=entries.erase(it);++n;}
+            else ++it;
+        }
+        return n;
     }
     bool CancelUnpublished(const unsigned char eventId[16]) {
         if(!HasId(eventId))return false;

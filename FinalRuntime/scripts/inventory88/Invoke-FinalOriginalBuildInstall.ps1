@@ -158,6 +158,21 @@ SELECT CASE WHEN OBJECT_ID(N'dbo.ITEM_SOCKET_V1_TBL',N'U') IS NOT NULL
 '@
     if ([int]$command.ExecuteScalar() -ne 1) { throw 'Paired socket V1/V2 tables or eight-card V2 columns are missing.' }
     $command.CommandText = @'
+SELECT CASE WHEN
+  (SELECT COUNT(*) FROM sys.sql_modules WHERE object_id IN(
+     OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'), OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))
+     AND uses_quoted_identifier=1 AND uses_ansi_nulls=1)=2
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'))=26
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))=7
+  AND (SELECT COUNT(*) FROM sys.parameters WHERE object_id IN(
+     OBJECT_ID(N'dbo.PK_FVS2_DROP_STAGE_V1'),OBJECT_ID(N'dbo.PK_FVS2_CLAIM_STAGE_V1'))
+     AND name=N'@admitted_filetime_ms' AND TYPE_NAME(user_type_id)=N'bigint')=2
+THEN 1 ELSE 0 END
+'@
+    if ([int]$command.ExecuteScalar() -ne 1) {
+      throw 'PK admission-time migration required. Recovery journals retained; do not start or install until SQL acceptance.'
+    }
+    $command.CommandText = @'
 SELECT COUNT_BIG(*) FROM (
     SELECT owner_player_id,container_kind,bank_slot,item_slot,item_id,item_serial,
            socket_count,card0,card1,card2,card3
