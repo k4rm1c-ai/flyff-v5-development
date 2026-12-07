@@ -67,7 +67,7 @@ void CWndParty::OnDraw( C2DRender* p2DRender )
 		m_pWndTransfer->EnableWindow( TRUE );
 	}
 
-	if( g_Party.GetLevel() >= 10 && g_Party.IsLeader( g_pPlayer->m_idPlayer ) )
+	if(PartyGuildLifecycleV1::AdvancedAllowed(g_Party.m_nKindTroup,g_Party.GetLevel())&&g_Party.IsLeader(g_pPlayer->m_idPlayer))
 		m_pWndChange->EnableWindow( TRUE );
 	else
 		m_pWndChange->EnableWindow( FALSE );
@@ -360,7 +360,7 @@ BOOL CWndParty::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 	}
 	else if( nID==WIDC_CHANGE )
 	{
-		if( g_Party.m_nKindTroup == 0 /* && g_Party.m_nLevel == 10 */ )
+		if(g_pPlayer&&g_Party.IsLeader(g_pPlayer->m_idPlayer)&&PartyGuildLifecycleV1::AdvancedAllowed(g_Party.m_nKindTroup,g_Party.GetLevel()))
 		{
 			// 순회극단으로 바꾸기~
 			SAFE_DELETE( m_WndPartyChangeTroup );

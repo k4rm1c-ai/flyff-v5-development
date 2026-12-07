@@ -2,6 +2,8 @@
 
 #ifdef __NEWGUILD
 #include "guild.h"
+#include "PartyGuildLifecycleV1.h"
+#include <memory>
 #ifdef __CORESERVER
 #include "player.h"
 extern	CPlayerMng	g_PlayerMng;
@@ -112,7 +114,7 @@ for( i=0; i<4; i++ )
 // 투표하기 
 void CGuildVote::Cast( BYTE cbSelect )
 {
-	ASSERT( cbSelect < 4 );
+    if(cbSelect>=4||m_selects[cbSelect].cbCount==255)return;
 	m_selects[cbSelect].cbCount++;
 }
 
@@ -224,21 +226,21 @@ BOOL CGuildTable::ReadBlock( CScript & script )
 // 레벨업에 필요한 PXP공헌횟수  
 DWORD CGuildTable::GetPxpCount(WORD nLevel) const
 {
-	ASSERT( 1 <= nLevel && nLevel <= m_nCount );
+	if(!PartyGuildLifecycleV1::GuildLevel(nLevel,m_nCount))return 0;
 	return m_table[nLevel - 1].dwPxpCount;
 }
 
 // 레벨업에 필요한 페냐 
 DWORD CGuildTable::GetPenya(WORD nLevel) const 
 {
-	ASSERT( 1 <= nLevel && nLevel <= m_nCount );
+	if(!PartyGuildLifecycleV1::GuildLevel(nLevel,m_nCount))return 0;
 	return m_table[nLevel - 1].dwPenya;
 }
 
 // 최대인원수 
 WORD CGuildTable::GetMaxMemeber(WORD nLevel) const
 {
-	ASSERT( 1 <= nLevel && nLevel <= m_nCount );
+	if(!PartyGuildLifecycleV1::GuildLevel(nLevel,m_nCount))return 0;
 	return m_table[nLevel - 1].nMaxMember;
 }
 
@@ -404,7 +406,7 @@ void CGuild::Clear( void )
 
 BOOL CGuild::AddMember( CGuildMember* pMember )
 {
-	if( GetMember( pMember->m_idPlayer ) )
+	if(!pMember||!PartyGuildLifecycleV1::MemberId(pMember->m_idPlayer)||!PartyGuildLifecycleV1::GuildRank(pMember->m_nMemberLv)||GetMember(pMember->m_idPlayer))
 		return FALSE;	// already exists
 	m_mapPMember.insert( map<u_long, CGuildMember*>::value_type( pMember->m_idPlayer, pMember ) );
 	return TRUE;	//
@@ -456,54 +458,78 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
 #endif	// __GUILDQUEST0826
 		}
 	}
-	else
-	{
-#ifdef __CLIENT
-		Clear();
-#endif	// __CLIENT
-		ar >> m_idGuild >> m_idMaster >> m_nLevel;
-		ar.ReadString(m_szGuild,sizeof(m_szGuild));
-        if(ar.IsOverrun())return;
-		ar >> m_dwLogo;
-		ar >> m_nGoldGuild;
+    else
+    {
+        CGuild staged;
+        ar>>staged.m_idGuild>>staged.m_idMaster>>staged.m_nLevel;
+        ar.ReadString(staged.m_szGuild,sizeof(staged.m_szGuild));
+        ar>>staged.m_dwLogo>>staged.m_nGoldGuild;
 #ifdef __GUILDWAR
-		ar >> m_nWin >> m_nLose >> m_nSurrender;
-#endif	// __GUILDWAR
-		if( !bDesc )
-		{
-			ar.Read( m_adwPower, sizeof(m_adwPower) );
-			ar.Read( m_adwPenya, sizeof(m_adwPenya) );
-			ar.ReadString(m_szNotice,sizeof(m_szNotice));
-            if(ar.IsOverrun())return;	// 공지사항 
-			ar >> m_dwContributionPxp;		// 공헌된 PXP
-			ar >> m_nLevel;					// 레벨 
+        ar>>staged.m_nWin>>staged.m_nLose>>staged.m_nSurrender;
+#endif
+        if(ar.IsOverrun()||!staged.m_idGuild||!PartyGuildLifecycleV1::GuildLevel(staged.m_nLevel,MAX_GUILD_LEVEL))
+        {ar.OnOverrun(NULL,0);return;}
+        if(!bDesc)
+        {
+            ar.Read(staged.m_adwPower,sizeof(staged.m_adwPower));
+            ar.Read(staged.m_adwPenya,sizeof(staged.m_adwPenya));
+            ar.ReadString(staged.m_szNotice,sizeof(staged.m_szNotice));
+            ar>>staged.m_dwContributionPxp>>staged.m_nLevel;
 #ifdef __GUILDWAR
-			ar >> m_idEnemyGuild;
-#endif	// __GUILDWAR
-
-			short i, nSize	= 0;
-			ar >> nSize;
-			for( i = 0; i < nSize; i++ )
-			{
-				CGuildMember* pMember	= new CGuildMember;
-				pMember->Serialize( ar );
-				m_mapPMember.insert( map<u_long, CGuildMember*>::value_type( pMember->m_idPlayer, pMember ) );
-			}
-
-			ar >> nSize;
-			for( i = 0; i < nSize; i++ )
-			{
-				CGuildVote* pVote = new CGuildVote;
-				pVote->Serialize( ar );
-				m_votes.push_back( pVote );
-			}
-
+            ar>>staged.m_idEnemyGuild;
+#endif
+            short count=0;ar>>count;
+            if(ar.IsOverrun()||count<0||count>MAX_GM_SIZE||
+                !PartyGuildLifecycleV1::GuildLevel(staged.m_nLevel,MAX_GUILD_LEVEL))
+            {ar.OnOverrun(NULL,0);return;}
+            for(int i=0;i<count;++i)
+            {
+                std::unique_ptr<CGuildMember> member(new CGuildMember);
+                member->Serialize(ar);
+                if(ar.IsOverrun()||!staged.AddMember(member.get()))
+                {ar.OnOverrun(NULL,0);return;}
+                member.release();
+            }
+            ar>>count;
+            if(ar.IsOverrun()||count<0||count>MAX_VOTE_ENTRY){ar.OnOverrun(NULL,0);return;}
+            for(int i=0;i<count;++i)
+            {
+                std::unique_ptr<CGuildVote> vote(new CGuildVote);
+                vote->Serialize(ar);
+                if(ar.IsOverrun()||!vote->GetID()||staged.FindVote(vote->GetID()))
+                {ar.OnOverrun(NULL,0);return;}
+                staged.m_votes.push_back(vote.get());vote.release();
+            }
 #ifdef __GUILDQUEST0826
-			ar >> m_nQuestSize;
-			ar.Read( (void*)m_aQuest, sizeof(GUILDQUEST) * m_nQuestSize );
-#endif	// __GUILDQUEST0826
-		}
-	}
+            ar>>staged.m_nQuestSize;
+            ar.Read(staged.m_aQuest,sizeof(GUILDQUEST)*staged.m_nQuestSize);
+#endif
+            if(ar.IsOverrun())return;
+        }
+        // Publish only after the complete archive has been validated.
+        m_idGuild=staged.m_idGuild;m_idMaster=staged.m_idMaster;m_nLevel=staged.m_nLevel;
+        memcpy(m_szGuild,staged.m_szGuild,sizeof(m_szGuild));
+        m_dwLogo=staged.m_dwLogo;m_nGoldGuild=staged.m_nGoldGuild;
+#ifdef __GUILDWAR
+        m_nWin=staged.m_nWin;m_nLose=staged.m_nLose;m_nSurrender=staged.m_nSurrender;
+#endif
+        if(!bDesc)
+        {
+            memcpy(m_adwPower,staged.m_adwPower,sizeof(m_adwPower));
+            memcpy(m_adwPenya,staged.m_adwPenya,sizeof(m_adwPenya));
+            memcpy(m_szNotice,staged.m_szNotice,sizeof(m_szNotice));
+            m_dwContributionPxp=staged.m_dwContributionPxp;
+#ifdef __GUILDWAR
+            m_idEnemyGuild=staged.m_idEnemyGuild;
+#endif
+            m_mapPMember.swap(staged.m_mapPMember);
+            m_votes.swap(staged.m_votes);
+#ifdef __GUILDQUEST0826
+            m_nQuestSize=staged.m_nQuestSize;
+            memcpy(m_aQuest,staged.m_aQuest,sizeof(m_aQuest));m_pQuest=NULL;
+#endif
+        }
+    }
 }
 
 CGuildMember* CGuild::GetMember( u_long idPlayer )
@@ -583,6 +609,7 @@ void CGuild::DecrementMemberContribution( u_long idPlayer, DWORD dwPenya, DWORD 
 //공헌가능한가?
 CONTRIBUTION_RESULT CGuild::CanContribute( DWORD dwPxp, DWORD dwPenya, u_long idPlayer )
 {
+    if(!PartyGuildLifecycleV1::GuildLevel(m_nLevel,CGuildTable::GetInstance().GetMaxLevel()))return CONTRIBUTION_FAIL_INVALID_CONDITION;
 	if( dwPxp > 0 && m_nLevel >= CGuildTable::GetInstance().GetMaxLevel() )  // pxp만 최대레벨에서 체크 
 		return CONTRIBUTION_FAIL_MAXLEVEL;
 
@@ -602,7 +629,7 @@ CONTRIBUTION_RESULT CGuild::CanContribute( DWORD dwPxp, DWORD dwPenya, u_long id
 	if( pMember->m_dwGivePxpCount + dwPxp < pMember->m_dwGivePxpCount )  
 		return CONTRIBUTION_FAIL_OVERFLOW_PXP;
 
-	if( pMember->m_nGiveGold + (int)dwPenya < pMember->m_nGiveGold )  
+	if(!PartyGuildLifecycleV1::SignedDonation(pMember->m_nGiveGold,dwPenya))  
 		return CONTRIBUTION_FAIL_OVERFLOW_PENYA;
 
 	return CONTRIBUTION_OK;
@@ -778,9 +805,9 @@ void CGuildMng::Clear( void )
 
 BOOL CGuildMng::SetName( CGuild* pGuild, const char* szName )
 {
+    if(!pGuild||!szName||!szName[0]||strlen(szName)>=sizeof(pGuild->m_szGuild))return FALSE;
 	CGuild* ptmp	= GetGuild( szName );
-	if( ptmp )
-		return FALSE;
+	if(ptmp)return ptmp==pGuild?TRUE:FALSE;
 	if( lstrlen( pGuild->m_szGuild ) > 0 )
 		m_mapPGuild2.erase( pGuild->m_szGuild );	// erase
 	lstrcpy( pGuild->m_szGuild, szName );	// set
@@ -990,15 +1017,20 @@ void CGuildMng::Worker( void )
 				// 0시에 한번이도 보냈는지 확인
 				if( pGuild->m_bSendPay == FALSE )
 				{
-					dwPay = 0;		
+					dwPay = 0;
+                    bool validPay=true;
 					CGuildMember* pMember;
 					for( map<u_long, CGuildMember*>::iterator i = pGuild->m_mapPMember.begin(); i != pGuild->m_mapPMember.end(); ++i )
 					{
 						pMember		= i->second;
-						dwPay += pGuild->m_adwPenya[ pMember->m_nMemberLv ];
+                        if(!pMember||!PartyGuildLifecycleV1::GuildRank(pMember->m_nMemberLv))
+                        {validPay=false;break;}
+                        const DWORD pay=pGuild->m_adwPenya[pMember->m_nMemberLv];
+                        if(pay>0xffffffffu-dwPay){validPay=false;break;}
+                        dwPay+=pay;
 					}
 					
-					if( 0 < dwPay && dwPay <= pGuild->m_nGoldGuild )
+					if(validPay&&0<dwPay&&dwPay<=pGuild->m_nGoldGuild)
 					{
 						pGuild->m_bSendPay = TRUE;
 						// DB에 월급을 지급해라라는 명령을 보냄

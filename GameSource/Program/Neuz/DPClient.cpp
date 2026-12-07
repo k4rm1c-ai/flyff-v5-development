@@ -4016,6 +4016,7 @@ void CDPClient::OnAddPartyMember( CAr & ar )
 	int nSizeofMember;
 	ar >> uPlayerId;
 	ar >> nSizeofMember;
+    if(ar.IsOverrun()||!g_pPlayer||nSizeofMember<0||nSizeofMember>MAX_PTMEMBER_SIZE)return;
 	char lpszPlayer[MAX_PLAYER]	= { 0, };
 	int nOldSize	= g_Party.GetSizeofMember();
 	
@@ -4029,6 +4030,7 @@ void CDPClient::OnAddPartyMember( CAr & ar )
 	if( nSizeofMember != 0 )
 	{
 		g_Party.Serialize( ar );
+        if(ar.IsOverrun()||g_Party.GetSizeofMember()!=nSizeofMember)return;
 
 		if( nOldSize < nSizeofMember ) // 참가 했을시 이름가져오기
 		{
@@ -4618,6 +4620,7 @@ void CDPClient::OnPartyChangeLeader( CAr  & ar )
 {
 	u_long uidChangeLeader;
 	ar >> uidChangeLeader;
+    if(ar.IsOverrun()||!g_Party.IsMember(uidChangeLeader))return;
 	g_Party.ChangeLeader( uidChangeLeader );
 
 	int i = 0;
@@ -4876,26 +4879,30 @@ for( i = 0 ; i < g_Party.GetSizeofMember() ; i++ )
 
 void CDPClient::OnPartyChangeItemMode( CAr & ar )
 {
-	ar >> g_Party.m_nTroupeShareItem;
+    int mode=0;ar>>mode;
+    if(!ar.IsOverrun()&&PartyGuildLifecycleV1::ItemMode(mode))g_Party.m_nTroupeShareItem=mode;
 }
 
 void CDPClient::OnPartyChangeExpMode( CAr & ar )
 {
-	ar >> g_Party.m_nTroupsShareExp;
+    int mode=0;ar>>mode;
+    if(!ar.IsOverrun()&&PartyGuildLifecycleV1::ExpMode(mode))g_Party.m_nTroupsShareExp=mode;
 }
 
 void CDPClient::OnPartyMemberJob( CAr & ar )
 {
 	int MemberIndex;
 	ar >> MemberIndex;
-	ar >> g_Party.m_aMember[MemberIndex].m_nJob;
+    LONG value=0;ar>>value;
+    if(!ar.IsOverrun()&&PartyGuildLifecycleV1::Index(MemberIndex,g_Party.GetSizeofMember(),MAX_PTMEMBER_SIZE))g_Party.m_aMember[MemberIndex].m_nJob=value;
 }
 
 void CDPClient::OnPartyMemberLevel( CAr & ar )
 {
 	int MemberIndex;
 	ar >> MemberIndex;
-	ar >> g_Party.m_aMember[MemberIndex].m_nLevel;
+    LONG value=0;ar>>value;
+    if(!ar.IsOverrun()&&PartyGuildLifecycleV1::Index(MemberIndex,g_Party.GetSizeofMember(),MAX_PTMEMBER_SIZE))g_Party.m_aMember[MemberIndex].m_nLevel=value;
 }
 
 void CDPClient::OnPartyChangeName( CAr & ar )
@@ -9933,6 +9940,7 @@ void CDPClient::OnGuildMemberLv( CAr & ar )
 	u_long idPlayer;
 	int nMemberLv;
 	ar >> idPlayer >> nMemberLv;
+    if(ar.IsOverrun()||!g_pPlayer||!PartyGuildLifecycleV1::GuildRank(nMemberLv))return;
 
 	CGuild* pGuild	= g_pPlayer->GetGuild();
 	if( pGuild && pGuild->IsMember( idPlayer ) )
@@ -10426,6 +10434,7 @@ void CDPClient::OnGuildAuthority( CAr & ar )
 	DWORD dwAuthority[MAX_GM_LEVEL];
 
 	ar.Read( dwAuthority, sizeof(dwAuthority) );
+    if(ar.IsOverrun()||!g_pPlayer)return;
 	
 	CGuild* pGuild = g_pPlayer->GetGuild();
 	if( pGuild )
@@ -10445,6 +10454,7 @@ void CDPClient::OnGuildPenya( CAr & ar )
 	DWORD dwType, dwPenya;
 
 	ar >> dwType >> dwPenya;
+    if(ar.IsOverrun()||!g_pPlayer||!PartyGuildLifecycleV1::GuildSalary(dwType,dwPenya))return;
 
 	CGuild* pGuild = g_pPlayer->GetGuild();
 	if( pGuild )

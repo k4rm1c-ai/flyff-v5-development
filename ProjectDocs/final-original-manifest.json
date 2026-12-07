@@ -160005,6 +160005,13 @@
       "lfs_required": false
     },
     {
+      "source": "Docs/knowledge/PARTY-GUILD-LIFECYCLE-V2-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/PARTY-GUILD-LIFECYCLE-V2-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "e2eb416478c5ca2c9f187a10af5e37271a03477251f3398770358fbf660398c7",
+      "bytes": 2298
+    },
+    {
       "bytes": 4843,
       "lfs_required": false,
       "sha256": "4736ccf10bc11772af61d57462f50ae6e7883792c38a61c55564ee5777c824f0",
@@ -406841,7 +406848,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "a18623452e3f6273a8a87d274edb9d5ce07d70eef5e42ad838af9779cf09db5f",
+      "sha256": "7d3a10e32064340e4d555c8e0179c75dcbf287780b8973eb1b10e8277af24485",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409284,8 +409291,8 @@
     {
       "source": "Source/Program/_Common/guild.cpp",
       "target": "GameSource/Program/_Common/guild.cpp",
-      "sha256": "32a8ac3167202ca1e48ab42a4deade03b8fbf7d87818f2edd4cc35c611cfc72a",
-      "bytes": 32982,
+      "sha256": "2af8045945de4b5b63572c5526d64165b3870f52a8eb950e58dfb6156a0716a3",
+      "bytes": 35710,
       "lfs_required": false
     },
     {
@@ -409564,8 +409571,8 @@
     {
       "source": "Source/Program/_Common/MonsterCollectionViewV1.h",
       "target": "GameSource/Program/_Common/MonsterCollectionViewV1.h",
-      "sha256": "5e8c8320ff390fde92fa6dc0dc9817ec3c6fc528f95866540a03e07c682520a2",
-      "bytes": 1371,
+      "sha256": "b77aa99948ada760ecff87a1fa0072ad333c488b0001ca23f42183027f8ce44d",
+      "bytes": 1679,
       "lfs_required": false
     },
     {
@@ -409781,16 +409788,23 @@
     {
       "source": "Source/Program/_Common/party.cpp",
       "target": "GameSource/Program/_Common/party.cpp",
-      "sha256": "813cf50296364c17a7c125218e8d294b783e118c8e2ce594dcb40459733258a9",
-      "bytes": 33085,
+      "sha256": "ee7d76fefb01c2faaab9efd751b6d77aefa176698d72258e6b36ee6de43219eb",
+      "bytes": 36745,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/party.h",
       "target": "GameSource/Program/_Common/party.h",
-      "sha256": "4125e34eb00b8da57541891fdffe409e3c9788a54b74d0d3e68ff26615c346dd",
-      "bytes": 7614,
+      "sha256": "fc0034158aa4bdad9bc0fa81a14985ab46eed809d8426afe511e31350479ac67",
+      "bytes": 8181,
       "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/PartyGuildLifecycleV1.h",
+      "target": "GameSource/Program/_Common/PartyGuildLifecycleV1.h",
+      "lfs_required": false,
+      "sha256": "eaa3aa1e16bf30a3e7a0507b4d5a31bdf95b9f2b36b7b83734a9ca519922bc05",
+      "bytes": 1022
     },
     {
       "source": "Source/Program/_Common/PartyScrollPortV1.h",
@@ -412924,8 +412938,8 @@
     {
       "source": "Source/Program/_Interface/WndMonsterCollectionV1.h",
       "target": "GameSource/Program/_Interface/WndMonsterCollectionV1.h",
-      "sha256": "f86461563251fc3badee880cd78c2a719ddf3f91acadffb339904ebcdbb7cab3",
-      "bytes": 9814,
+      "sha256": "38366b6877db61e80e5811c3f05065c92ea7af360d97acc13c59d3d0ce9b6847",
+      "bytes": 10962,
       "lfs_required": false
     },
     {
@@ -413001,8 +413015,8 @@
     {
       "source": "Source/Program/_Interface/WndParty.cpp",
       "target": "GameSource/Program/_Interface/WndParty.cpp",
-      "sha256": "cd434bffdb81c0e5f0f1f8fc4cb3c61e3682f8f3eae6d33b7df2ad37c680702e",
-      "bytes": 27882,
+      "sha256": "b6b0c2c08404c8fb00048a7b10782b03a734edf4fab5dd6401c75bcbdc76ac23",
+      "bytes": 28003,
       "lfs_required": false
     },
     {
@@ -417166,8 +417180,8 @@
     {
       "source": "Source/Program/CoreServer/DPCacheSrvr.cpp",
       "target": "GameSource/Program/CoreServer/DPCacheSrvr.cpp",
-      "sha256": "24c0dc9bb61b59dfb0622c9b7bc5546048ff1bdd315cf49d75a9730e594de94a",
-      "bytes": 78703,
+      "sha256": "4466c7162bd2553fe20d6c329947da533797b8b1b6114582d7b0dcf6637bed2d",
+      "bytes": 81398,
       "lfs_required": false
     },
     {
@@ -418216,8 +418230,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "a16bea767e4165d76e7e13240f3e9deeac8c1ca0bf21750aa278ed822dfdae06",
-      "bytes": 370217,
+      "sha256": "0a1f409e16328a3ad0b2376938c364b9ad22de85fc40d0f471a20672927dc193",
+      "bytes": 371129,
       "lfs_required": false
     },
     {
@@ -419378,8 +419392,8 @@
     {
       "source": "Source/Program/WorldServer/DPCoreClient.cpp",
       "target": "GameSource/Program/WorldServer/DPCoreClient.cpp",
-      "sha256": "0284cb1768f9d5876017b4074446e1b5c79040cd2cbcf513b0ff1116ba587756",
-      "bytes": 137619,
+      "sha256": "547ddcb942efded1211f335fb5884070c8a1e0a8c2edf090e62ec9ec2ddbf1c2",
+      "bytes": 138071,
       "lfs_required": false
     },
     {
@@ -443503,6 +443517,13 @@
       "sha256": "1c1fbc636c99b9e21fe2c7e0de8fab07a003d877a5cdecc529c522fa83e14cab",
       "bytes": 6008,
       "lfs_required": false
+    },
+    {
+      "source": "Tests/PartyGuildLifecycleV2.py",
+      "target": "GameTests/PartyGuildLifecycleV2.py",
+      "lfs_required": false,
+      "sha256": "2dd79e0fc86a4aabb0616ebde5dad502eb673f51d2d0e060d81aaa42aed3b230",
+      "bytes": 14401
     },
     {
       "source": "Tests/PiercingResultCountV1.cpp",
@@ -499331,8 +499352,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "a236aa63d55b0c04fb141f73272c623b74afc6cd",
-  "candidate_note": "Quest scripted source audit: 23 verified NPC grants, 35 unresolved item requirements, stable objective links; native UI/collision and beta balance retained; 17 gates passed.",
+  "base_commit": "3fe2b1babe302099f772e91fafb8d0b0ccf40cf4",
+  "candidate_note": "Native party reconnect and promotion lifecycle, guild validation, Collection pagination; Voice deferred; 18/18 gates passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

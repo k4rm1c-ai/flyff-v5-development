@@ -2451,6 +2451,7 @@ void CDPCoreClient::OnPartyChangeItemMode( CAr & ar, DPID, DPID, OBJID )
 	u_long uPartyId;
 	int nMode;
 	ar >> uPartyId >> nMode;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyGuildLifecycleV1::ItemMode(nMode))return;
 	
 //	CMclAutoLock	Lock( prj.m_AddRemoveLock );
 //	CMclAutoLock	Lock2( g_PartyMng.m_AddRemoveLock );
@@ -2480,6 +2481,7 @@ void CDPCoreClient::OnPartyChangeExpMode( CAr & ar, DPID, DPID, OBJID )
 	u_long uPartyId;
 	int nMode;
 	ar >> uPartyId >> nMode;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyGuildLifecycleV1::ExpMode(nMode))return;
 	
 //	CMclAutoLock	Lock( prj.m_AddRemoveLock );
 //	CMclAutoLock	Lock2( g_PartyMng.m_AddRemoveLock );
@@ -3226,6 +3228,7 @@ void CDPCoreClient::OnGuildMemberLv( CAr & ar, DPID, DPID, OBJID )
 	u_long idPlayer, idGuild;
 	int nMemberLv;
 	ar >> idPlayer >> nMemberLv >> idGuild;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyGuildLifecycleV1::GuildRank(nMemberLv))return;
 	prj.m_AddRemoveLock.Enter( theLineFile );
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
 	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );
@@ -3685,6 +3688,7 @@ void CDPCoreClient::OnGuildAuthority( CAr & ar, DPID, DPID, OBJID )
 	ar >> uGuildId;
 
 	ar.Read( dwAuthority, sizeof(dwAuthority) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||false)return;
 
 	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );	// lock2
@@ -3715,6 +3719,7 @@ void CDPCoreClient::OnGuildPenya( CAr & ar, DPID, DPID, OBJID )
 
 	ar >> uGuildId;
 	ar >> dwType >> dwPenya;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyGuildLifecycleV1::GuildSalary(dwType,dwPenya))return;
 
 	prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );	// lock2

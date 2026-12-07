@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "PartyGuildLifecycleV1.h"
 #include "CharacterHandoffV1.h"
 #include "dpcoresrvr.h"
 #include "dpdatabaseclient.h"
@@ -662,6 +663,7 @@ void CDPCacheSrvr::OnPartyChangeLeader( CAr & ar, DPID dpidCache, DPID dpidUser,
 {
 	u_long idLeader, idChangeLeader;
 	ar >> idLeader >> idChangeLeader;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idLeader||!idChangeLeader)return;
 	
 	CPlayer* pLeader;
 	CPlayer* pChangeLeader;
@@ -671,7 +673,7 @@ void CDPCacheSrvr::OnPartyChangeLeader( CAr & ar, DPID dpidCache, DPID dpidUser,
 	pLeader = g_PlayerMng.GetPlayer( idLeader );
 	pChangeLeader = g_PlayerMng.GetPlayer( idChangeLeader );
 	
-	if( !pLeader )
+	if(!pLeader||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pLeader)
 	{
 		//		player not found
 		return;
@@ -708,6 +710,9 @@ void CDPCacheSrvr::OnPartyChangeLeader( CAr & ar, DPID dpidCache, DPID dpidUser,
 		return;
 	}
 
+    const int index=pParty->FindMember(idChangeLeader);
+    if(!pChangeLeader||index<0||pParty->m_aMember[index].m_bRemove||pChangeLeader->m_uPartyId!=pParty->m_uPartyId)return;
+    pParty->ClearLeaderModes();
 	pParty->ChangeLeader( idChangeLeader );
 	g_dpCoreSrvr.SendChangeLeader( pParty->m_uPartyId, idChangeLeader );
 	if( pParty->IsLeader( idChangeLeader ) )
@@ -805,6 +810,7 @@ void CDPCacheSrvr::OnRemovePartyMember( CAr & ar, DPID dpidCache, DPID dpidUser,
 {
 	u_long idLeader, idMember;
 	ar >> idLeader >> idMember;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idLeader||!idMember)return;
 
 	CPlayer* pLeader;
 	CPlayer* pMember;
@@ -814,7 +820,7 @@ void CDPCacheSrvr::OnRemovePartyMember( CAr & ar, DPID dpidCache, DPID dpidUser,
 	pLeader = g_PlayerMng.GetPlayer( idLeader );
 	pMember = g_PlayerMng.GetPlayer( idMember );
 
-	if( !pLeader )
+	if(!pLeader||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pLeader)
 	{
 //		player not found
 		return;
@@ -855,6 +861,7 @@ void CDPCacheSrvr::OnRemovePartyMember( CAr & ar, DPID dpidCache, DPID dpidUser,
 			return;
 		}
 	}
+    if(pParty->IsLeader(idMember))pParty->ClearLeaderModes();
 	if( pParty->DeleteMember( idMember ) )
 	{
 		if( pMember )
@@ -878,6 +885,7 @@ void CDPCacheSrvr::OnPartyChangeName( CAr & ar, DPID dpidCache, DPID dpidUser, u
 	TCHAR	sParty[33];	// 32
 	ar >> uidPlayer;	// 4
 	ar.ReadString( sParty, sizeof( sParty ) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!sParty[0])return;
 
 	CPlayer* pPlayer;
 		
@@ -885,7 +893,7 @@ void CDPCacheSrvr::OnPartyChangeName( CAr & ar, DPID dpidCache, DPID dpidUser, u
 	
 	pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
 	
-	if( !pPlayer )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 	{
 		// player not found
 		return;
@@ -938,6 +946,7 @@ void CDPCacheSrvr::OnPartyChangeItemMode( CAr & ar, DPID dpidCache, DPID dpidUse
 	u_long uidPlayer;
 	int nItemMode;
 	ar >> uidPlayer >> nItemMode;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!PartyGuildLifecycleV1::ItemMode(nItemMode))return;
 
 	CPlayer* pPlayer;
 	
@@ -945,7 +954,7 @@ void CDPCacheSrvr::OnPartyChangeItemMode( CAr & ar, DPID dpidCache, DPID dpidUse
 	
 	pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
 	
-	if( !pPlayer )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 	{
 		// 사용자 찾기 실패
 		return;
@@ -978,6 +987,7 @@ void CDPCacheSrvr::OnPartyChangeExpMode( CAr & ar, DPID dpidCache, DPID dpidUser
 	u_long uidPlayer;
 	int nExpMode;
 	ar >> uidPlayer >> nExpMode;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!PartyGuildLifecycleV1::ExpMode(nExpMode))return;
 
 	CPlayer* pPlayer;
 	
@@ -985,7 +995,7 @@ void CDPCacheSrvr::OnPartyChangeExpMode( CAr & ar, DPID dpidCache, DPID dpidUser
 	
 	pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
 	
-	if( !pPlayer )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 	{
 		// 사용자 찾기 실패
 		return;
@@ -1024,11 +1034,12 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 {
 	u_long uidPlayer;
 	BOOL   bSendName;
-	char szPartyName[33];
+	char szPartyName[33]={0};
 	ar >> uidPlayer;
 	ar >> bSendName;
 	if( bSendName )
 		ar.ReadString( szPartyName, sizeof( szPartyName ) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||(bSendName!=TRUE&&bSendName!=FALSE)||(bSendName&&!szPartyName[0]))return;
 
 	CPlayer* pPlayer;
 		
@@ -1036,7 +1047,7 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 	
 	pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
 	
-	if( !pPlayer )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 	{
 		// 사용자 찾기 실패
 		return;
@@ -1055,21 +1066,23 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 	
 	if( pParty->IsLeader( uidPlayer ) )
 	{	
-		if( pParty->m_nKindTroup != 1 )
+		if(PartyGuildLifecycleV1::AdvancedAllowed(pParty->m_nKindTroup,pParty->GetLevel()))
 		{
 			LPCSTR lpszPlayer = g_PartyMng.GetPartyString( uidPlayer );
+            if(!bSendName){if(!lpszPlayer||!lpszPlayer[0])return;lstrcpyn(szPartyName,lpszPlayer,sizeof(szPartyName));}
 			if( lpszPlayer != NULL && 0 == strcmp( lpszPlayer, szPartyName ) )
 			{
-				strcpy( g_Party.m_sParty, lpszPlayer );
+				lstrcpyn(pParty->m_sParty,lpszPlayer,sizeof(pParty->m_sParty));
 				pParty->m_nKindTroup = 1;
-				g_dpCoreSrvr.SendPartyChangeTroup( pParty->m_uPartyId, g_Party.m_sParty );
+				g_dpCoreSrvr.SendPartyChangeTroup( pParty->m_uPartyId, pParty->m_sParty );
 			}
 			else
 			{
 				if( g_PartyMng.IsPartyName( szPartyName ) == FALSE )		
 				{
+					lstrcpyn(pParty->m_sParty,szPartyName,sizeof(pParty->m_sParty));
 					pParty->m_nKindTroup = 1;
-					g_dpCoreSrvr.SendPartyChangeTroup( pParty->m_uPartyId, g_Party.m_sParty );						
+					g_dpCoreSrvr.SendPartyChangeTroup( pParty->m_uPartyId, pParty->m_sParty );						
 					
 					if( lpszPlayer != NULL )
 					{
@@ -1079,7 +1092,7 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 					g_PartyMng.AddPartyName( uidPlayer, szPartyName );
 					g_dpDatabaseClient.SendAddPartyName( uidPlayer, szPartyName );
 					g_dpCoreSrvr.SendPartyChangeName( pParty->m_uPartyId, szPartyName );
-					strcpy( g_Party.m_sParty, szPartyName );
+					lstrcpyn(pParty->m_sParty,szPartyName,sizeof(pParty->m_sParty));
 				}
 				else
 				{
@@ -1104,12 +1117,13 @@ void CDPCacheSrvr::OnDestroyGuild( CAr & ar, DPID dpidCache, DPID dpidUser, u_lo
 {
 	u_long idMaster;
 	ar >> idMaster;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster)return;
 
 	CPlayer* pMaster;
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 //	0
 	pMaster	= g_PlayerMng.GetPlayer( idMaster );
-	if( !pMaster )
+	if(!pMaster||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster)
 	{
 		// player not found
 		return;
@@ -1171,14 +1185,14 @@ void CDPCacheSrvr::OnAddGuildMember( CAr & ar, DPID dpidCache, DPID dpidUser, u_
 	ar >> idMaster;// >> idPlayer;
 	memset( &info, 0, sizeof(info) );
 	ar.Read( &info, sizeof(GUILD_MEMBER_INFO) );
-	if( ar.IsOverrun() ) return;
+	if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!info.idPlayer||idMaster==info.idPlayer)return;
 	CPlayer* pMaster, *pPlayer;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 
 	pMaster	= g_PlayerMng.GetPlayer( idMaster );
 	pPlayer	= g_PlayerMng.GetPlayer( info.idPlayer );
-	if( !pPlayer )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 		return;
 	if( !pMaster )
 	{
@@ -1280,13 +1294,14 @@ void CDPCacheSrvr::OnRemoveGuildMember( CAr & ar, DPID dpidCache, DPID dpidUser,
 {
 	u_long idMaster, idPlayer;
 	ar >> idMaster >> idPlayer;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer)return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 
 	CPlayer* pMaster	= g_PlayerMng.GetPlayer( idMaster );
 	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
 
-	if( !pMaster )
+	if(!pMaster||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster)
 	{
 		// player not found
 		return;
@@ -1372,13 +1387,14 @@ void CDPCacheSrvr::OnGuildMemberLv( CAr & ar, DPID dpidCache, DPID dpidUser, u_l
 	u_long idMaster, idPlayer;
 	int nMemberLv;
 	ar >> idMaster >> idPlayer >> nMemberLv;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer||!PartyGuildLifecycleV1::GuildRank(nMemberLv))return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 
 	CPlayer* pMaster	= g_PlayerMng.GetPlayer( idMaster );
 	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
 
-	if( !pMaster )
+	if(!pMaster||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster)
 	{
 		// player not found
 		return;
@@ -1472,10 +1488,13 @@ void CDPCacheSrvr::OnGuildAuthority( CAr & ar, DPID dpidCache, DPID dpidUser, u_
 	ar >> uidPlayer >> uGuildId;
 	
 	ar.Read( dwAuthority, sizeof(dwAuthority) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!uGuildId)return;
 	
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );	
 	
+    CPlayer* actor=g_PlayerMng.GetPlayer(dpidCache,dpidUser);
+    if(!actor||actor->uKey!=uidPlayer||actor->m_idGuild!=uGuildId)return;
 	CGuild* pGuild = g_GuildMng.GetGuild( uGuildId );
 	if( pGuild && pGuild->IsMaster( uidPlayer ) )
 	{
@@ -1503,12 +1522,13 @@ void CDPCacheSrvr::OnGuildSetName( CAr & ar, DPID dpidCache, DPID dpidUser, u_lo
 	
 	ar >> uidPlayer >> uGuildId;
 	ar.ReadString( szName, sizeof( szName ) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!uGuildId||!szName[0]||strlen(szName)>MAX_SQL_G_NAME)return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );	
 	
 	CPlayer* pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
-	if( pPlayer == NULL )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 		return;
 
 	CGuild* pGuild = g_GuildMng.GetGuild( uGuildId );
@@ -1551,12 +1571,13 @@ void CDPCacheSrvr::OnGuildPenya( CAr & ar, DPID dpidCache, DPID dpidUser, u_long
 
 	ar >> uidPlayer >> uGuildId;
 	ar >> dwType >> dwPenya;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!uGuildId||!PartyGuildLifecycleV1::GuildSalary(dwType,dwPenya))return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );	
 
 	CPlayer* pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
-	if( pPlayer == NULL )
+	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 		return;
 	
 	CGuild* pGuild = g_GuildMng.GetGuild( uGuildId );
@@ -1604,13 +1625,14 @@ void CDPCacheSrvr::OnGuildClass( CAr & ar, DPID dpidCache, DPID dpidUser, u_long
 	BYTE nFlag;
 	u_long idMaster, idPlayer;
 	ar >> nFlag >> idMaster >> idPlayer;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer)return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	
 	CPlayer* pMaster	= g_PlayerMng.GetPlayer( idMaster );
 	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
 	
-	if( !pMaster )
+	if(!pMaster||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster)
 	{
 		// player not found
 		return;

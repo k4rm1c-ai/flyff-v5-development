@@ -3,6 +3,7 @@
 #include "defineSkill.h"
 #include "party.h"
 #include "PartyScrollPortV1.h"
+#include <memory>
 
 #ifdef __CORESERVER
 #include "dpcoresrvr.h"
@@ -61,15 +62,9 @@ void CParty::InitParty()
 	m_nTroupsShareExp = m_nTroupeShareItem = 0;
 	m_nKindTroup = 0;							// 단막극단
 	m_nReferens = 0;	
-	int i = 0;
-for( i = 0 ; i < MAX_PTMEMBER_SIZE ; i++ )
-	{
-		m_aMember[i].m_uPlayerId	= 0;
-		m_aMember[i].m_tTime = CTime::GetCurrentTime();
-		m_aMember[i].m_bRemove = FALSE;
-		m_aMember[i].m_nLevel = m_aMember[i].m_nJob = 0;
-		m_aMember[i].m_szName[0] = '\0';
-	}
+    m_nGetItemPlayerId=0;m_idDuelParty=0;
+    for(int i=0;i<MAX_PARTYMODE;++i)m_nModeTime[i]=0;
+    for(int i=0;i<MAX_PTMEMBER_SIZE;++i)m_aMember[i]=PartyMember();
 }
 
 #ifndef __CORESERVER
@@ -89,6 +84,7 @@ int CParty::FindMember( u_long uPlayerId )
 {
 //	CMclAutoLock	Lock( m_AddRemoveLock );
 
+    if(!PartyGuildLifecycleV1::MemberId(uPlayerId)||m_nSizeofMember<0||m_nSizeofMember>MAX_PTMEMBER_SIZE)return -1;
 	int i = 0;
 for( i = 0; i < m_nSizeofMember && i < MAX_PTMEMBER_SIZE; i++ )
 		if( m_aMember[i].m_uPlayerId == uPlayerId )
@@ -99,11 +95,12 @@ for( i = 0; i < m_nSizeofMember && i < MAX_PTMEMBER_SIZE; i++ )
 BOOL CParty::NewMember( u_long uPlayerId, LONG nLevel, LONG nJob, BYTE nSex, LPSTR szName )
 {
 //	CMclAutoLock	Lock( m_AddRemoveLock );
-	if( szName == NULL )
+	if(!szName||!szName[0]||!PartyGuildLifecycleV1::MemberId(uPlayerId)||m_nSizeofMember<0||m_nSizeofMember>=MAX_PTMEMBER_SIZE)
 		return FALSE;
 	
 	if( IsMember( uPlayerId ) == FALSE && m_nSizeofMember < MAX_PTMEMBER_SIZE )
 	{
+        m_aMember[m_nSizeofMember]=PartyMember();
 		m_aMember[m_nSizeofMember].m_uPlayerId = uPlayerId;
 		m_aMember[m_nSizeofMember].m_nLevel = nLevel;
 		m_aMember[m_nSizeofMember].m_nJob = nJob;
@@ -111,6 +108,7 @@ BOOL CParty::NewMember( u_long uPlayerId, LONG nLevel, LONG nJob, BYTE nSex, LPS
         m_aMember[m_nSizeofMember].m_bRemove = FALSE;
 		lstrcpyn( m_aMember[m_nSizeofMember].m_szName, szName ? szName : "", _countof(m_aMember[m_nSizeofMember].m_szName) );
 		m_nSizeofMember++;
+        RecountDisconnected();
 		return TRUE;
 	}
 	return FALSE;
@@ -128,6 +126,11 @@ for( i = Findid ; i < m_nSizeofMember-1 ; i++ )
 		}
 		m_nSizeofMember--;
         m_aMember[m_nSizeofMember]=PartyMember();
+        if(Findid==0&&m_nSizeofMember>0&&m_aMember[0].m_bRemove)
+            for(int i=1;i<m_nSizeofMember;++i)if(!m_aMember[i].m_bRemove){SwapPartyMember(0,i);break;}
+        if(!IsMember((u_long)m_nGetItemPlayerId))
+            m_nGetItemPlayerId=(int)GetPlayerId(0);
+        RecountDisconnected();
 		return TRUE;
 	}
 	return FALSE;
@@ -136,8 +139,33 @@ for( i = Findid ; i < m_nSizeofMember-1 ; i++ )
 void CParty::ChangeLeader( u_long uLeaderId )
 {
 	int changeIndex = FindMember( uLeaderId );
-	SwapPartyMember( 0, changeIndex );
+    if(changeIndex>=0&&!m_aMember[changeIndex].m_bRemove)SwapPartyMember(0,changeIndex);
 }
+
+void CParty::RecountDisconnected()
+{
+    m_nReferens=0;
+    for(int i=0;i<m_nSizeofMember&&i<MAX_PTMEMBER_SIZE;++i)
+        if(m_aMember[i].m_uPlayerId&&m_aMember[i].m_bRemove)++m_nReferens;
+}
+bool CParty::SetMemberConnection(u_long id,bool disconnected)
+{
+    const int i=FindMember(id);
+    if(i<0)return false;
+    PartyMember& member=m_aMember[i];
+    if((member.m_bRemove!=FALSE)==disconnected){RecountDisconnected();return false;}
+    member.m_bRemove=disconnected?TRUE:FALSE;
+    if(disconnected)member.m_tTime=CTime::GetCurrentTime();
+    RecountDisconnected();
+    return true;
+}
+#ifdef __CORESERVER
+void CParty::ClearLeaderModes()
+{
+    for(int i=0;i<MAX_PARTYMODE;++i)if(m_nModeTime[i])
+    {m_nModeTime[i]=0;g_dpCoreSrvr.SendSetPartyMode(m_uPartyId,i,FALSE);}
+}
+#endif
 
 void CParty::Serialize( CAr & ar )
 {
@@ -173,32 +201,49 @@ void CParty::Serialize( CAr & ar )
 		LONG level = 0, exp = 0, point = 0;
 		int modeTime[MAX_PARTYMODE] = { 0 };
 		TCHAR name[33];
-		memcpy( name, m_sParty, sizeof(name) );
+		ZeroMemory(name,sizeof(name));
 		PartyMember members[MAX_PTMEMBER_SIZE];
-		for( int i = 0; i < MAX_PTMEMBER_SIZE; ++i )
-			members[i] = m_aMember[i]; // retain nonserialized member state
 		ar >> partyId >> kind >> count;
-		if( ar.IsOverrun() || count < 0 || count > MAX_PTMEMBER_SIZE )
+		if(ar.IsOverrun()||count<0||count>MAX_PTMEMBER_SIZE||(kind!=0&&kind!=1)||(count>0&&!PartyGuildLifecycleV1::MemberId(partyId)))
 		{ ar.OnOverrun(NULL, 0); return; }
 		ar >> level >> exp >> point >> shareExp >> shareItem >> duelId;
 		for( int i = 0; i < MAX_PARTYMODE; ++i )
 			ar >> modeTime[i];
 		if( kind )
 			ar.ReadString( name, sizeof(name) / sizeof(name[0]) );
-		if( ar.IsOverrun() ) return;
+        if(ar.IsOverrun()||level<1||exp<0||point<0||
+           !PartyGuildLifecycleV1::SnapshotExpMode(shareExp)||!PartyGuildLifecycleV1::ItemMode(shareItem))
+        {ar.OnOverrun(NULL,0);return;}
+        for(int i=0;i<MAX_PARTYMODE;++i)if(modeTime[i]<0){ar.OnOverrun(NULL,0);return;}
 		for( int i = 0; i < count; ++i )
 		{
 			ar >> members[i].m_uPlayerId >> members[i].m_nLevel >> members[i].m_nJob;
 			ar >> members[i].m_bRemove >> members[i].m_nSex;
 			ar.ReadString( members[i].m_szName, sizeof(members[i].m_szName) / sizeof(members[i].m_szName[0]) );
-			if( ar.IsOverrun() ) return;
+            if(ar.IsOverrun()||!PartyGuildLifecycleV1::MemberId(members[i].m_uPlayerId)||
+               (members[i].m_bRemove!=TRUE&&members[i].m_bRemove!=FALSE))
+            {ar.OnOverrun(NULL,0);return;}
+            for(int j=0;j<i;++j)if(members[j].m_uPlayerId==members[i].m_uPlayerId)
+            {ar.OnOverrun(NULL,0);return;}
+            // Preserve non-wire state by character identity, never slot.
+            const int old=(partyId==m_uPartyId)?FindMember(members[i].m_uPlayerId):-1;
+            if(old>=0)
+            {
+                if(m_aMember[old].m_bRemove==members[i].m_bRemove)members[i].m_tTime=m_aMember[old].m_tTime;
+#if defined(__WORLDSERVER)||defined(__CLIENT)
+                members[i].m_vPos=m_aMember[old].m_vPos;
+#endif
+            }
 		}
+        const bool sameParty=partyId==m_uPartyId;
 		m_uPartyId = partyId; m_nKindTroup = kind; m_nSizeofMember = count;
 		m_nLevel = level; m_nExp = exp; m_nPoint = point;
 		m_nTroupsShareExp = shareExp; m_nTroupeShareItem = shareItem; m_idDuelParty = duelId;
 		memcpy( m_nModeTime, modeTime, sizeof(modeTime) );
 		memcpy( m_sParty, name, sizeof(name) );
-		for( int i = 0; i < count; ++i ) m_aMember[i] = members[i];
+        for(int i=0;i<MAX_PTMEMBER_SIZE;++i)m_aMember[i]=members[i];
+        if(!sameParty||!IsMember((u_long)m_nGetItemPlayerId))m_nGetItemPlayerId=(int)GetPlayerId(0);
+        RecountDisconnected();
 	}
 }
 
@@ -215,7 +260,7 @@ void CParty::SwapPartyMember( int first, int Second )
 
 void CParty::SetPartyMode( int nMode, DWORD dwSkillTime )
 {
-	if( nMode < 0 || nMode >= MAX_PARTYMODE )
+	if(nMode<0||nMode>=MAX_PARTYMODE||dwSkillTime>0x7fffffffu)
 		return;
 	m_nModeTime[nMode] = (int)dwSkillTime;	
 }
@@ -693,7 +738,10 @@ CPartyMng::~CPartyMng()
 
 void CPartyMng::Clear( void )
 {
-//	CMclAutoLock	Lock( m_AddRemoveLock );
+#ifdef __CORESERVER
+    // Join the worker before acquiring a lock it may be waiting for.
+    CloseWorkers();
+#endif
 	m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 	for( C2PartyPtr::iterator i	= m_2PartyPtr.begin(); i != m_2PartyPtr.end(); ++i )
@@ -701,9 +749,6 @@ void CPartyMng::Clear( void )
 
 	m_2PartyPtr.clear();
 	
-#ifdef __CORESERVER
-	CloseWorkers();
-#endif // __CORESERVER
 
 	m_AddRemoveLock.Leave( theLineFile );	// unlock1
 }
@@ -828,18 +873,24 @@ void CPartyMng::Serialize( CAr & ar )
 	}
 	else
 	{
-		int nCount;
-		ar >> m_id;
-		ar >> nCount;		
-		int i = 0;
-for( i = 0 ; i < nCount ; i++ )
-		{
-			CParty* pParty	= new CParty;
-//			pParty->Lock();
-			pParty->Serialize( ar );
-			m_2PartyPtr.insert( C2PartyPtr::value_type( pParty->m_uPartyId, pParty ) );
-//			pParty->Unlock();
-		}
+        u_long nextId=0;int nCount=0;
+        ar>>nextId>>nCount;
+        if(ar.IsOverrun()||nCount<0||(unsigned)nCount>ar.GetRemaining()/48u)
+        {ar.OnOverrun(NULL,0);m_AddRemoveLock.Leave(theLineFile);return;}
+        C2PartyPtr staged;
+        std::vector<std::unique_ptr<CParty> > owners;
+        for(int i=0;i<nCount;++i)
+        {
+            std::unique_ptr<CParty> party(new CParty);
+            party->Serialize(ar);
+            if(ar.IsOverrun()||!party->m_uPartyId||party->GetSizeofMember()<2||
+               !staged.insert(C2PartyPtr::value_type(party->m_uPartyId,party.get())).second)
+            {ar.OnOverrun(NULL,0);m_AddRemoveLock.Leave(theLineFile);return;}
+            owners.push_back(std::move(party));
+        }
+        m_2PartyPtr.swap(staged);m_id=nextId;
+        for(auto& owner:owners)owner.release();
+        for(auto& old:staged)delete old.second;
 	}
 
 	m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -883,8 +934,17 @@ u_long CPartyMng::GetPartyID( const char* szPartyName )
 
 void CPartyMng::AddPartyName( u_long uidPlayer, const char* szPartyName )
 {
-	m_2PartyNameLongPtr.insert(  map<u_long, string>::value_type( uidPlayer, szPartyName ) );
-	m_2PartyNameStringPtr.insert(  map<string, u_long>::value_type(szPartyName, uidPlayer ) );
+    if(!uidPlayer||!szPartyName||!szPartyName[0]||strlen(szPartyName)>=33)return;
+    const auto taken=m_2PartyNameStringPtr.find(szPartyName);
+    if(taken!=m_2PartyNameStringPtr.end()&&taken->second!=uidPlayer)return;
+    const auto old=m_2PartyNameLongPtr.find(uidPlayer);
+    if(old!=m_2PartyNameLongPtr.end())
+    {
+        auto inverse=m_2PartyNameStringPtr.find(old->second);
+        if(inverse!=m_2PartyNameStringPtr.end()&&inverse->second==uidPlayer)m_2PartyNameStringPtr.erase(inverse);
+    }
+    m_2PartyNameLongPtr[uidPlayer]=szPartyName;
+    m_2PartyNameStringPtr[szPartyName]=uidPlayer;
 }
 
 void CPartyMng::RemovePartyName( u_long uidPlayer, const char* szPartyName )
@@ -923,12 +983,36 @@ UINT CPartyMng::_Worker( LPVOID pParam )
 	return 0;
 }
 
+bool CPartyMng::ExpireDisconnected(CParty* party,const CTime& now)
+{
+    if(!party)return false;
+    party->RecountDisconnected();
+    for(int j=1;j<party->GetSizeofMember();)
+    {
+        const PartyMember& member=party->m_aMember[j];
+        if(!member.m_bRemove||!PartyGuildLifecycleV1::Expired(now.GetTime(),member.m_tTime.GetTime()))
+        {++j;continue;}
+        const u_long id=member.m_uPlayerId,partyId=party->m_uPartyId,leader=party->GetPlayerId(0);
+        if(!party->DeleteMember(id)){++j;continue;}
+        if(CPlayer* departed=g_PlayerMng.GetPlayer(id))
+            if(departed->m_uPartyId==partyId)departed->m_uPartyId=0;
+        g_dpCoreSrvr.SendRemoveParty(partyId,leader,id);
+        if(party->GetSizeofMember()<2)
+        {
+            if(CPlayer* last=g_PlayerMng.GetPlayer(party->GetPlayerId(0)))
+                if(last->m_uPartyId==partyId)last->m_uPartyId=0;
+            DeleteParty(partyId);
+            return false; // do not access the deleted party or its timers
+        }
+        // Deletion shifted the next member into j; inspect it now.
+    }
+    return true;
+}
+
 void CPartyMng::Worker( void )
 {
-	CPlayer* pMember;
-
 	HANDLE hHandle	= m_hCloseWorker;
-	while( WaitForSingleObject( hHandle, 5000 ) == WAIT_TIMEOUT )	// 10초	= 1000 * 10 //1000 * 60 * 5
+	while( WaitForSingleObject( hHandle, 1000 ) == WAIT_TIMEOUT )	// 10초	= 1000 * 10 //1000 * 60 * 5
 	{
 		CTime timeCurr	= CTime::GetCurrentTime();
 
@@ -944,48 +1028,13 @@ void CPartyMng::Worker( void )
 		{
 			CParty* pParty = (CParty*)i->second;
 			++i;
-			if( pParty->m_nReferens > 0 )
-			{
-				int j = 0;
-	for( j = 1; j < pParty->m_nSizeofMember; j++ )
-				{
-					if( pParty->m_aMember[j].m_uPlayerId != 0 && pParty->m_aMember[j].m_bRemove )
-					{
-						if( timeCurr.GetTime() - pParty->m_aMember[j].m_tTime.GetTime() > 60 * 10 )	// 10분 : 60 * 10 // 지금은 1분
-						{
-							u_long idMember		= pParty->GetPlayerId( j );
-							if( pParty->DeleteMember( idMember ) )
-							{
-								TRACE( "%d\n", idMember );
-								pParty->m_nReferens--;
-//								chASSERT( pParty->m_nReferens >= 0 );
-								
-								g_dpCoreSrvr.SendRemoveParty( pParty->m_uPartyId, pParty->m_aMember[0].m_uPlayerId, idMember );
-								
-								if( pParty->GetSizeofMember() < 2 )
-								{
-									pMember		= g_PlayerMng.GetPlayer( pParty->GetPlayerId( 0 ) );
-									if( pMember )
-										pMember->m_uPartyId	= 0;
-									DeleteParty( pParty->m_uPartyId );
-									break;
-								}
-
-								if( pParty->m_nReferens == 0 )
-									break;
-							}
-						}
-					}
-				}	// for
-			}	// if
-
-			// 파티모드를 체크
+            if(!ExpireDisconnected(pParty,timeCurr))continue;
 			int j = 0;
 	for( j = 0 ; j < MAX_PARTYMODE ; j++ )
 			{
 				if( pParty->m_nModeTime[j] )
 				{
-					pParty->m_nModeTime[j] -= 5000;
+					pParty->m_nModeTime[j] -= 1000;
 					if( pParty->m_nModeTime[j] <= 0 )
 					{
 						pParty->m_nModeTime[j] = 0;
@@ -1013,8 +1062,7 @@ void CPartyMng::AddConnection( CPlayer* pPlayer )
 			return;
 		}
 
-		pParty->m_aMember[i].m_bRemove	= FALSE;
-		pParty->m_nReferens--;
+        if(!pParty->SetMemberConnection(pPlayer->uKey,false))return;
 
 		BEFORESENDDUAL( ar, PACKETTYPE_ADDPLAYERPARTY, DPID_UNKNOWN, DPID_UNKNOWN );
 		ar << pPlayer->m_uPartyId << pPlayer->uKey;
@@ -1038,9 +1086,8 @@ void CPartyMng::RemoveConnection( CPlayer* pPlayer )
 		int i	= pParty->FindMember( pPlayer->uKey );
 		if( i < 0 )
 			return;
-		pParty->m_aMember[i].m_tTime	= CTime::GetCurrentTime();
-		pParty->m_aMember[i].m_bRemove	= TRUE;
-		pParty->m_nReferens++;
+        if(!pParty->SetMemberConnection(pPlayer->uKey,true))return;
+        if(i==0)pParty->ClearLeaderModes();
 
 		BEFORESENDDUAL( ar, PACKETTYPE_REMOVEPLAYERPARTY, DPID_UNKNOWN, DPID_UNKNOWN );
 		ar << pPlayer->m_uPartyId << pPlayer->uKey;

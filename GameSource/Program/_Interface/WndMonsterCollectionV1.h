@@ -11,6 +11,14 @@ class CWndMonsterCollectionV1 : public CWndNeuz
     unsigned m_stage;
     DWORD m_lastAction;
     CTexture* m_slotTexture;
+    enum { PrevPage=0x7f20,NextPage=0x7f21 };
+    void AddPageButton(UINT id,const char* title,const CRect& rect)
+    {
+        if(GetDlgItem(id))return;
+        CWndButton* button=new CWndButton;
+        if(!button->Create(title,0x220011,rect,this,id)){delete button;return;}
+        button->SetTexture(g_Neuz.m_pd3dDevice,MakePath(DIR_THEME,"ButtEmpty.tga"),TRUE);
+    }
     bool Ready() const {
         return g_DPlay.m_fConn && IsValidObj(g_pPlayer) && g_pPlayer->GetWorld();
     }
@@ -43,6 +51,8 @@ class CWndMonsterCollectionV1 : public CWndNeuz
     void SetButtons(const MonsterCollectionV1::View& v) {
         Enable(WIDC_COLLECTION_PREV,m_stage>1);
         Enable(WIDC_COLLECTION_NEXT,m_stage<MonsterCollectionV1::TotalStages);
+        Enable(PrevPage,MonsterCollectionV1::PageFirst(m_stage)>1);
+        Enable(NextPage,MonsterCollectionV1::PageFirst(m_stage)+24<=MonsterCollectionV1::TotalStages);
         const DWORD now=GetTickCount();
         const bool allowed=Ready() && (!m_lastAction || DWORD(now-m_lastAction)>=500);
         Enable(WIDC_COLLECTION_SUMMON,allowed&&v.canSummon&&!g_pPlayer->IsDie()&&!g_pPlayer->IsFly());
@@ -54,7 +64,10 @@ public:
         return CWndNeuz::InitDialog(g_Neuz.GetSafeHwnd(),APP_MONSTER_COLLECTION,0,CPoint(0,0),parent);
     }
     virtual void OnInitialUpdate() {
-        CWndNeuz::OnInitialUpdate();MoveParentCenter();SetButtons(Current());
+        CWndNeuz::OnInitialUpdate();MoveParentCenter();
+        AddPageButton(PrevPage,"Prev page",CRect(409,263,493,283));
+        AddPageButton(NextPage,"Next page",CRect(498,263,582,283));
+        SetButtons(Current());
         m_slotTexture=CWndBase::m_textureMng.AddTexture(g_Neuz.m_pd3dDevice,MakePath(DIR_THEME,"WndChgElemItem.bmp"),0xffff00ff);
 #ifdef __ONLINE
         if(g_pPlayer && g_pPlayer->GetWorld())g_DPlay.SendChat("/collection refresh");
@@ -65,9 +78,14 @@ public:
         using namespace MonsterCollectionV1;
         const View v=Current();SetButtons(v);
         // Native-model catalog: selectable pages of 24 cages. Entitlements remain server-owned.
-        const unsigned first=((m_stage-1)/24)*24+1;
+        const unsigned first=MonsterCollectionV1::PageFirst(m_stage);
         CString page;page.Format("Catalog %u / %u",(m_stage-1)/24+1,(TotalStages+23)/24);
         render->TextOut(411,5,page,0xff594329);
+        if(Ready()&&ValidStatus(g_DPlay.m_collectionStatus,g_pPlayer->m_idPlayer))
+        {
+            CString progress;progress.Format("Unlocked: %u / %u",g_DPlay.m_collectionStatus.committed.unlocked,TotalStages);
+            render->TextOut(409,248,progress,0xff594329);
+        }
         for(unsigned i=0;i<24;++i){
             const unsigned stage=first+i;
             if(stage>TotalStages)break;
@@ -148,7 +166,7 @@ public:
         render->TextOut(14,205,"Saved kills only. Ordinary cage pets are separate.",0xff404040);
     }
     virtual void OnLButtonUp(UINT flags,CPoint point) {
-        const unsigned first=((m_stage-1)/24)*24+1;
+        const unsigned first=MonsterCollectionV1::PageFirst(m_stage);
         for(unsigned i=0;i<24;++i){
             const int x=409+(i%4)*43,y=25+(i/4)*40;
             if(CRect(x,y,x+32,y+32).PtInRect(point)&&first+i<=MonsterCollectionV1::TotalStages){
@@ -162,6 +180,8 @@ public:
         using namespace MonsterCollectionV1;
         if(id==WIDC_COLLECTION_PREV)m_stage=Step(m_stage,-1);
         else if(id==WIDC_COLLECTION_NEXT)m_stage=Step(m_stage,1);
+        else if(id==PrevPage)m_stage=PageStep(m_stage,-1);
+        else if(id==NextPage)m_stage=PageStep(m_stage,1);
         else if(id==WIDC_COLLECTION_CLOSE){Destroy();return TRUE;}
         else if(id==WIDC_COLLECTION_SUMMON || id==WIDC_COLLECTION_DISMISS) {
             if(!Ready())return TRUE;

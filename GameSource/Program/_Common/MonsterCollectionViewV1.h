@@ -9,6 +9,8 @@ inline unsigned Step(unsigned current,int direction) {
  if(direction>0 && current<TotalStages)return current+1;
  return current;
 }
+inline unsigned PageFirst(unsigned current){return current>=1&&current<=TotalStages?((current-1)/24)*24+1:1;}
+inline unsigned PageStep(unsigned current,int direction){const unsigned first=PageFirst(current);return direction<0?(first>24?first-24:first):(direction>0&&first+24<=TotalStages?first+24:first);}
 inline unsigned Fill(uint32_t count,uint32_t goal,unsigned width) {
  if(!goal)return 0;
  return (unsigned)(uint64_t(count>goal?goal:count)*width/goal);

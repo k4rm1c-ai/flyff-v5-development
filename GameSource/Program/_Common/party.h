@@ -1,5 +1,6 @@
 #ifndef __PARTY_H__
 #define	__PARTY_H__
+#include "PartyGuildLifecycleV1.h"
 
 #ifdef __CORESERVER
 #include "Ar.h"
@@ -87,15 +88,15 @@ public:
 //	Operations
 	void	InitParty();
 	BOOL	IsMember( u_long uPlayerId )		{	return( FindMember( uPlayerId ) >= 0 );	}
-	int		IsLeader( u_long uPlayerId )		{	return( m_aMember[0].m_uPlayerId == uPlayerId );	}
+	int		IsLeader( u_long uPlayerId )		{	return( PartyGuildLifecycleV1::MemberId(uPlayerId)&&m_nSizeofMember>0&&m_nSizeofMember<=MAX_PTMEMBER_SIZE&&m_aMember[0].m_uPlayerId==uPlayerId );	}
 	int		GetSizeofMember()					{	return m_nSizeofMember;		}
 	int		GetLevel()							{	return m_nLevel;			}
 	int		GetExp()							{	return m_nExp;			}
 	int		GetPoint()							{	return m_nPoint;		}
-	u_long	GetPlayerId( int i )	{	return m_aMember[i].m_uPlayerId;	}
+	u_long	GetPlayerId( int i )	{	return PartyGuildLifecycleV1::Index(i,m_nSizeofMember,MAX_PTMEMBER_SIZE)?m_aMember[i].m_uPlayerId:0;	}
 #if defined( __WORLDSERVER ) || defined( __CLIENT )
-	D3DXVECTOR3	GetPos( int i )		{	return m_aMember[i].m_vPos;			}
-	void	SetPos( int i, D3DXVECTOR3 vPos )	{ m_aMember[i].m_vPos = vPos; }
+	D3DXVECTOR3	GetPos( int i )		{	return PartyGuildLifecycleV1::Index(i,m_nSizeofMember,MAX_PTMEMBER_SIZE)?m_aMember[i].m_vPos:D3DXVECTOR3(0,0,0);			}
+	void	SetPos( int i, D3DXVECTOR3 vPos )	{ if(PartyGuildLifecycleV1::Index(i,m_nSizeofMember,MAX_PTMEMBER_SIZE))m_aMember[i].m_vPos=vPos; }
 #endif // #if defined( __WORLDSERVER ) || defined( __CLIENT )
 #ifndef __CORESERVER
 	CMover* GetLeader( void );
@@ -118,6 +119,11 @@ public:
 #endif	// __INFOCRITSECT_DEBUG__
 
 	void	ChangeLeader( u_long uLeaderId );
+    void RecountDisconnected();
+    bool SetMemberConnection(u_long id,bool disconnected);
+#ifdef __CORESERVER
+    void ClearLeaderModes();
+#endif
 
 	void	Serialize( CAr & ar );
 
@@ -220,6 +226,7 @@ public:
 	void	CloseWorkers( void );
 	static	UINT	_Worker( LPVOID pParam );
 	void	Worker( void );
+    bool ExpireDisconnected(CParty* party,const CTime& now);
 	void	RemovePartyName( u_long uidPlayer, const char* szPartyName );
 
 	void	AddConnection( CPlayer* pPlayer );
