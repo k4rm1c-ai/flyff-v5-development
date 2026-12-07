@@ -12,6 +12,10 @@ inline BOOL OwnerWithoutItem(CUser* owner,DWORD slot,DWORD itemId,DWORD serial,
                              std::vector<BYTE>& snapshot) {
     if(!owner || !owner->GetWorld())return FALSE;
     owner->Lock(theLineFile);
+    CWorld* saveWorld=owner->GetWorld();
+    if(!saveWorld||!saveWorld->VecInWorld(owner->GetPos()))
+    {owner->Unlock(theLineFile);return FALSE;}
+    const DWORD saveWorldId=saveWorld->GetID();
     CItemElem* live=owner->m_Inventory.GetAtId(slot);
     if(!live || live->m_dwItemId!=itemId || live->m_dwSerialNumber!=serial) {
         owner->Unlock(theLineFile);return FALSE;
@@ -33,7 +37,12 @@ inline BOOL OwnerWithoutItem(CUser* owner,DWORD slot,DWORD itemId,DWORD serial,
     if(!PkInventoryCloneV1::RemoveExact(projected.m_Inventory,slot,itemId,serial,
                                       MAX_HUMAN_PARTS,PARTS_RWEAPON,PARTS_LWEAPON))
     {owner->Unlock(theLineFile);return FALSE;}
+    if(!saveWorld->VecInWorld(projected.GetPos()))
+    {owner->Unlock(theLineFile);return FALSE;}
     CAr out;
+    // Internal World/DB PK snapshot: character world is independent
+    // from the immutable ground event's death-site coordinates.
+    out<<saveWorldId;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
     projected.Serialize(out);
     CObj::UnlockMethod(__LINE__,__FILE__);

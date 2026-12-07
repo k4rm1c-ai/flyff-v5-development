@@ -1887,7 +1887,7 @@ void CWorld::_replace( void )
 for( i = 0; i < m_cbReplaceObj; i++ )
 	{
 		pMover	= m_aReplaceObj[i].pObj;
-		if( ::IsInvalidObj( (CObj*)pMover ) )
+		if( ::IsInvalidObj( (CObj*)pMover ) || pMover->GetWorld()!=this )
 			continue;
 		dwWorldID	= m_aReplaceObj[i].dwWorldID;
 		vPos	= m_aReplaceObj[i].vPos;
@@ -1902,12 +1902,28 @@ for( i = 0; i < m_cbReplaceObj; i++ )
 		if( GetID() == dwWorldID )
 #endif	// __MSVR
 		{
+            if(!VecInWorld(vPos))
+            {
+                if(pMover->IsPlayer())((CUser*)pMover)->CompleteGMCommandMove(FALSE);
+                continue;
+            }
 			if( vPos.y == 0.0f )
 			{
 				vPos.y = 1000.0f;
 				vPos.y = GetFullHeight( vPos );
 			}
+            if(!VecInWorld(vPos))
+            {
+                if(pMover->IsPlayer())((CUser*)pMover)->CompleteGMCommandMove(FALSE);
+                continue;
+            }
 			pMover->SetPos( vPos );
+            if(!(pMover->GetPos()==vPos))
+            {
+                if(pMover->IsPlayer())((CUser*)pMover)->CompleteGMCommandMove(FALSE);
+                continue;
+            }
+            pMover->ClearDest();
 			g_UserMng.AddSetPos( (CCtrl*)pMover, vPos );
 			if( pMover->IsPlayer() )
             {
@@ -1931,8 +1947,18 @@ for( i = 0; i < m_cbReplaceObj; i++ )
 			CWorld* pWorld	= g_WorldMng.GetWorld( dwWorldID );
 #endif	// __MSVR
 
-			if( pWorld )	// && pWorld->GetPosAttr( vPos ) >= 0 )
+			if( pWorld )
 			{
+                // The destination's AddObj rejects a full queue. Hold its
+                // admission lock and validate before detaching from source.
+                CMclAutoLock admissionLock(pWorld->m_AddRemoveLock);
+                if(!pWorld->VecInWorld(vPos)||pWorld->m_cbAddObjs<0||
+                   pWorld->m_cbAddObjs>=MAX_ADDOBJS)
+                {
+                    if(pUser)pUser->CompleteGMCommandMove(FALSE);
+                    continue;
+                }
+                pMover->ClearDest();
 //				WriteError( "REPLACE//1" );
 				if( pUser != NULL )	// pc
 				{

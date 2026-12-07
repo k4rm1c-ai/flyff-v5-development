@@ -1574,6 +1574,15 @@ BOOL CMover::Replace( DWORD dwWorldID, D3DXVECTOR3 & vPos, DWORD dpid )
         || !_finite( vPos.x ) || !_finite( vPos.y ) || !_finite( vPos.z ) )
         return FALSE;
 
+    // V15/V21 validate the local destination before moving a character.
+    // Preserve V5's remote-world routing when the destination is not local.
+#ifdef __MSVR
+    CWorld* destination=uIdofMulti==g_uIdofMulti?g_WorldMng.GetWorld(dwWorldID):NULL;
+#else
+    CWorld* destination=g_WorldMng.GetWorld(dwWorldID);
+#endif
+    if(destination&&!destination->VecInWorld(vPos))return FALSE;
+
     CMclAutoLock replacementLock( pWorld->m_csReplaceObj );
     CMclAutoLock linkLock( pWorld->m_csModifyLink );
     LPREPLACEOBJ lpReplaceObj = NULL;

@@ -764,18 +764,17 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 		
 		CObj::UnlockMethod( __LINE__, __FILE__);
 		pUser->SetAngle( 0.0f );	// 각도 초기화, 임시 코드이므로 원인을 분석하여 수정하도록 하자.
-		if( pUser->GetPos().x < 100.0f || pUser->GetPos().x > 15260.0f || pUser->GetPos().z < 100.0f || pUser->GetPos().z > 15260.0f )
-			pUser->SetPos( D3DXVECTOR3( 6971.984f, 100.0f, 3336.884f ) );
-
-		// 이상타 땜방 dwWorldID가 200이면서 못 들어가는 유저들이 생김 
-		{
-			CWorld* pWorld = g_WorldMng.GetWorld( dwWorldID );
-			if( pWorld && pWorld->VecInWorld( pUser->GetPos() ) == FALSE )
-			{
-				dwWorldID = 1;
-				pUser->SetPos( D3DXVECTOR3( 6971.984f, 100.0f, 3336.884f ) );
-			}
-		}
+        // Use the saved world's actual bounds, as in V15/V21. Change
+        // world and coordinates together only when the location is invalid.
+        {
+            CWorld* savedWorld=g_WorldMng.GetWorld(dwWorldID);
+            if(!savedWorld||!savedWorld->VecInWorld(pUser->GetPos()))
+            {
+                WriteLog("LOGIN_POSITION_FALLBACK_V1 owner=%u world=%u",pUser->m_idPlayer,dwWorldID);
+                dwWorldID=1;
+                pUser->SetPos(D3DXVECTOR3(6971.984f,100.0f,3336.884f));
+            }
+        }
 
 #ifdef __GUILDQUEST0826
 		CGuildQuestProcessor* pProcessor	= CGuildQuestProcessor::GetInstance();
@@ -804,8 +803,12 @@ void CDPDatabaseClient::OnJoin( CAr & ar, DPID dpidCache, DPID dpidUser )
 
 					if( pRgnElem )
 					{
-//						dwWorldID	= pRgnElem->m_dwWorldId;	// temp
-						pUser->SetPos( pRgnElem->m_vPos );
+                        CWorld* revivalWorld=g_WorldMng.GetWorld(pRgnElem->m_dwWorldId);
+                        if(revivalWorld&&revivalWorld->VecInWorld(pRgnElem->m_vPos))
+                        {
+                            dwWorldID=pRgnElem->m_dwWorldId;
+                            pUser->SetPos(pRgnElem->m_vPos);
+                        }
 					}
 				}
 			}

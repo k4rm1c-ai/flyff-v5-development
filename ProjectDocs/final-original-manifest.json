@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "26c41fc11a8547df93d54ee27f62cef6a69cc44fcba5508532b395a36c882a60",
+      "sha256": "d08665c3c0d9af05a52480fcb4f1317c0ef3652c295511a052c7b12a5525c457",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -206081,8 +206081,8 @@
     {
       "source": "Source/Program/_Common/Mover.cpp",
       "target": "GameSource/Program/_Common/Mover.cpp",
-      "sha256": "1e27f3dbb9ea73408cc87fd7b57d7ca5ced02628a63e8e7c627dd282b14cc3d3",
-      "bytes": 252983,
+      "sha256": "bdf80147667e9bef0ea09b8500cb4fb7fcfb8f70e9deac777cf5b0f2b391b7a4",
+      "bytes": 253377,
       "lfs_required": false
     },
     {
@@ -206205,9 +206205,9 @@
       "target": "GameSource/Program/_Common/NpcProperty.h"
     },
     {
-      "bytes": 48031,
+      "bytes": 48436,
       "lfs_required": false,
-      "sha256": "2cb552eb82092e1227221f47d89027fb0d986b3a46019514cc6831ba97916fae",
+      "sha256": "a3c01b5856ed8ce2f17d3b3dbb85191151b924ac225d917c8481833c876363fb",
       "source": "Source/Program/_Common/Obj.cpp",
       "target": "GameSource/Program/_Common/Obj.cpp"
     },
@@ -206793,16 +206793,16 @@
       "lfs_required": false
     },
     {
-      "bytes": 65472,
+      "bytes": 66562,
       "lfs_required": false,
-      "sha256": "00e096046e36e79e11356e862985f5ca1d49df45a36b9ca56c12a75e5ce92d30",
+      "sha256": "a9ddc5bb475200489258aee8bde0666b518878a771d9ec4f2bca1f9aa7f4e788",
       "source": "Source/Program/_Common/World.cpp",
       "target": "GameSource/Program/_Common/World.cpp"
     },
     {
-      "bytes": 30438,
+      "bytes": 29518,
       "lfs_required": false,
-      "sha256": "86962be5453aec42300e1a5cf624327decd632020a4c71ccac6b185b46ace96f",
+      "sha256": "ba7239e89ab7c3d4d886941f7c021093ead07efb450aa206a05d7a202fb61110",
       "source": "Source/Program/_Common/World.h",
       "target": "GameSource/Program/_Common/World.h"
     },
@@ -206842,9 +206842,9 @@
       "target": "GameSource/Program/_Common/WorldIntersect.cpp"
     },
     {
-      "bytes": 22530,
+      "bytes": 23660,
       "lfs_required": false,
-      "sha256": "00b6e8459b2ee38ee320a0c68560ae2f860f1b5a827b6f6d85c4b6a7dbbbf5a3",
+      "sha256": "3f425d377fa7ccc59ad2c2d05e161e8fac163251bbce3bb1e34dd2403fc50847",
       "source": "Source/Program/_Common/worldmng.cpp",
       "target": "GameSource/Program/_Common/worldmng.cpp"
     },
@@ -206854,6 +206854,13 @@
       "sha256": "e2e844cc4e21265848c73a4c0c43486ceee4a5ab0329fb3d6d3b1ec53d310bba",
       "source": "Source/Program/_Common/worldmng.h",
       "target": "GameSource/Program/_Common/worldmng.h"
+    },
+    {
+      "source": "Source/Program/_Common/WorldPositionV1.h",
+      "target": "GameSource/Program/_Common/WorldPositionV1.h",
+      "sha256": "e3b5e80aaf1e031469c8aa824ebbc871aa0e34cfcfa7dcd075b3a305c2d0efe9",
+      "bytes": 1325,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/WorldReconnectCleanupV1.h",
@@ -211940,8 +211947,8 @@
     {
       "source": "Source/Program/_PendingPk/Database/PkDropAdmission179.inl",
       "target": "GameSource/Program/_PendingPk/Database/PkDropAdmission179.inl",
-      "sha256": "8903dcac5073fb85ae03bf4dae13e70cff6634694131aecdbd5da666f91afd73",
-      "bytes": 24938,
+      "sha256": "1084cc4d1350f27c8fbf1de33084925433f4e2b1c311ac60ebff5f0c136ff850",
+      "bytes": 25796,
       "lfs_required": false
     },
     {
@@ -212078,17 +212085,17 @@
       "target": "GameSource/Program/_PendingPk/World/PkSaveQueue158.h"
     },
     {
-      "bytes": 2837,
+      "bytes": 3287,
       "lfs_required": false,
-      "sha256": "9b74dda080ced45cb5f126882167819996d93055c5bf69d3374cba0357216a7b",
+      "sha256": "e94beba382a2697389c64c6cbfdab55b9b911e564ba5926a89bf3045ee58e0c3",
       "source": "Source/Program/_PendingPk/World/PkWorldClaimProjection180.h",
       "target": "GameSource/Program/_PendingPk/World/PkWorldClaimProjection180.h"
     },
     {
       "source": "Source/Program/_PendingPk/World/PkWorldProjection179.h",
       "target": "GameSource/Program/_PendingPk/World/PkWorldProjection179.h",
-      "sha256": "b07bd28d04f935f0f6551d665ec6b25b6d2f38b9795346da9aefc89aea73115a",
-      "bytes": 3927,
+      "sha256": "2975f70ad520ab69c63fc241b18fe6a932187f0377dba4fb338f6406c3ab84d5",
+      "bytes": 4377,
       "lfs_required": false
     },
     {
@@ -215804,8 +215811,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "a3e5c023f5e9632b81f34e9303227c81daa7b7c28dc5e5736a8e92af86307893",
-      "bytes": 68351,
+      "sha256": "6cb4471284c0bcc76fcf5db323cd3f79685d7f0ce379402e14ff4ccc1b9f8305",
+      "bytes": 68657,
       "lfs_required": false
     },
     {
@@ -215818,8 +215825,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "7d01dcdd0480c8c4501d679ca937170746c6059c154029bdd7aa6bccdd005715",
-      "bytes": 370980,
+      "sha256": "6e2e6359f822f9dd79aea2f029b85708ee49c48e989041bc0250746ca1b33255",
+      "bytes": 371170,
       "lfs_required": false
     },
     {
@@ -240019,6 +240026,13 @@
       "target": "GameTests/UpgradeVisualV1.cpp",
       "sha256": "35027abb37ba05a6af0a267f328a9793ee8d5ebd7d09c8cc35fd729634318dc2",
       "bytes": 551,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/WorldPositionParityV1.py",
+      "target": "GameTests/WorldPositionParityV1.py",
+      "sha256": "93dc1b826689357c4494ec565dae1754652627ae636915e770bed5ac6b4ac042",
+      "bytes": 3977,
       "lfs_required": false
     },
     {
@@ -295726,6 +295740,13 @@
       "sha256": "c29be89b868b5d9d5d53566c6e694bbd995cf960545946ee518924851e235540",
       "source": "Docs/knowledge/README.md",
       "target": "ProjectDocs/Original/knowledge/README.md"
+    },
+    {
+      "source": "Docs/knowledge/WORLD-POSITION-PARITY-V15-V21-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/WORLD-POSITION-PARITY-V15-V21-2026-12-07.md",
+      "sha256": "1ae2313b8d73c22962e055b201ecf11f8751d5a2c09a1888a398be72b7d44856",
+      "bytes": 4109,
+      "lfs_required": false
     },
     {
       "bytes": 5046,
@@ -499072,8 +499093,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "e72488a2d8843a3fa4fde954343c64ca9504eb6c",
-  "candidate_note": "Alpha e72488a2: fail-closed terminal rejection for proven never-admitted PK claims; release deferred logout save and add diagnostics. All ten build outputs verified; connected acceptance pending.",
+  "base_commit": "8f6e061ffa4d04b3258c44254c47f5d8ad0d3877",
+  "candidate_note": "V15/V21 position audit; V5-compatible world bounds, login and revival selection, replacement capacity, terrain indexing, PK character-world preservation. Original quests unchanged. Coordinated build passed; connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

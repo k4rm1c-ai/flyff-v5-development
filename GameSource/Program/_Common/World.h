@@ -5,6 +5,7 @@
 #include <list>
 #include <basetsd.h> 
 #include "Respawn.h"
+#include "WorldPositionV1.h"
 
 #ifdef __WORLDSERVER
 	#include "ServerDesc.h"
@@ -587,8 +588,10 @@ inline BOOL CWorld::LandInWorld( int x, int z )
 
 inline BOOL CWorld::IsVecInVisibleLand( D3DXVECTOR3 vPos, D3DXVECTOR3 vCenterPos, int nVisibilityLand )
 {
-	if( (int)vPos.x < 0 || (int)vPos.z < 0 || (int)vPos.x >= WORLD_WIDTH * MPU || (int)vPos.z >= WORLD_HEIGHT * MPU )
-		return FALSE;
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)||
+       !WorldPositionV1::InBounds(vPos.x,vPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0)||
+       !WorldPositionV1::Finite(vCenterPos.x,vCenterPos.y,vCenterPos.z))return FALSE;
+    if(!WorldPositionV1::InBounds(vCenterPos.x,vCenterPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0))return FALSE;
 	int x1 = int( vCenterPos.x ) / ( MAP_SIZE * MPU );
 	int z1 = int( vCenterPos.z ) / ( MAP_SIZE * MPU );
 	int x2 = int( vPos.x ) / ( MAP_SIZE * MPU );
@@ -599,8 +602,9 @@ inline BOOL CWorld::IsVecInVisibleLand( D3DXVECTOR3 vPos, D3DXVECTOR3 vCenterPos
 
 inline BOOL CWorld::IsVecInRange( D3DXVECTOR3 vPos, D3DXVECTOR3 vCenterPos, FLOAT fRadius  )
 {
-	if( (int)vPos.x < 0 || (int)vPos.z < 0 || (int)vPos.x >= WORLD_WIDTH * MPU || (int)vPos.z >= WORLD_HEIGHT * MPU )
-		return FALSE;
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)||
+       !WorldPositionV1::InBounds(vPos.x,vPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0)||
+       !WorldPositionV1::Finite(vCenterPos.x,vCenterPos.y,vCenterPos.z))return FALSE;
 	if( vPos.x >= ( vCenterPos.x - fRadius ) && vPos.z >= ( vCenterPos.z - fRadius ) 
 		&& vPos.x < ( vCenterPos.x + fRadius ) && vPos.z < ( vCenterPos.z + fRadius ) )
 		return TRUE;
@@ -621,36 +625,25 @@ inline void CWorld::WorldPosToLandPos( D3DXVECTOR3 vPos, int& x, int& z )
 
 inline CLandscape* CWorld::GetLandscape( CObj* pObj )
 {
-	FLOAT rX = pObj->GetPos().x;// - m_nWorldX;
-	FLOAT rZ = pObj->GetPos().z;// - m_nWorldY;
-	int   mX = int( rX / ( MAP_SIZE * MPU ) );
-	int   mZ = int( rZ / ( MAP_SIZE * MPU ) );
-	int   nOffset = mX + mZ * m_nLandWidth;
-	if( nOffset < 0 || nOffset >= m_nLandWidth * m_nLandHeight )
-		return NULL;
-	return m_apLand[ nOffset ];
+    return pObj?GetLandscape(pObj->GetPos()):NULL;
 }
 
 inline CLandscape* CWorld::GetLandscape( D3DXVECTOR3 vPos )
 {
-	FLOAT rX = vPos.x;// - m_nWorldX;
-	FLOAT rZ = vPos.z ;//- m_nWorldY;
-	int   mX = int( rX / ( MAP_SIZE * MPU ) );
-	int   mZ = int( rZ / ( MAP_SIZE * MPU ) );
-	int   nOffset = mX + mZ * m_nLandWidth;
-	if( nOffset < 0 || nOffset >= m_nLandWidth * m_nLandHeight )
-		return NULL;
-	return m_apLand[ nOffset ];
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)||
+       !WorldPositionV1::InBounds(vPos.x,vPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0))return NULL;
+    return GetLandscape((int)(vPos.x/(MAP_SIZE*MPU)),(int)(vPos.z/(MAP_SIZE*MPU)));
 }
 
 inline CLandscape* CWorld::GetLandscape( int x, int z )
 {
-	return m_apLand[ x + z * m_nLandWidth ];
+    return LandInWorld(x,z)?m_apLand[x+z*m_nLandWidth]:NULL;
 }
 
 inline CPatch* CWorld::GetPatch( D3DXVECTOR3 vPos )
 {
-	if( (int)vPos.x < 0 || (int)vPos.z < 0 || (int)vPos.x >= m_nLandWidth * MAP_SIZE * MPU|| (int)vPos.z >= m_nLandHeight * MAP_SIZE * MPU ) return NULL;
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)||
+       !WorldPositionV1::InBounds(vPos.x,vPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0))return NULL;
 	FLOAT rX = vPos.x/MPU;// - m_nWorldX;
 	FLOAT rZ = vPos.z/MPU ;//- m_nWorldY;
 	int   mX = int( rX / ( MAP_SIZE ) );
@@ -659,42 +652,19 @@ inline CPatch* CWorld::GetPatch( D3DXVECTOR3 vPos )
 	FLOAT rPZ = rZ - mZ*MAP_SIZE ;//- m_nWorldY;
 	int   mPX = int( rPX / ( PATCH_SIZE ) );
 	int   mPZ = int( rPZ / ( PATCH_SIZE ) );
-	return &(m_apLand[ mX + mZ * m_nLandWidth ]->m_aPatches[mPZ][mPX]);
+    CLandscape* land=GetLandscape(mX,mZ);
+    return land?&(land->m_aPatches[mPZ][mPX]):NULL;
 }
 #endif	// !__WORLDSERVER
 
 
 inline BOOL CWorld::VecInWorld( const D3DXVECTOR3 & vPos )
 {
-//#if defined( __ONLINE ) || defined( __WORLDSERVER )
-//	if( (int)vPos.x < WLD_EXTRA_WIDTH || (int)vPos.z < WLD_EXTRA_WIDTH || (int)vPos.x >= m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH || (int)vPos.z >= m_nLandHeight * MAP_SIZE * MPU - WLD_EXTRA_WIDTH )
-//		return FALSE;
-//#else
-#ifdef __NAN0713
-	if( _isnan( (double)vPos.x ) || _isnan( (double)vPos.y ) || _isnan( (double)vPos.z ) )
-		return FALSE;
-#endif	// __NAN0713
-
-	if( (int)vPos.x < 0 || (int)vPos.z < 0 || (int)vPos.x >= m_nLandWidth * MAP_SIZE * MPU - 4 || (int)vPos.z >= m_nLandHeight * MAP_SIZE * MPU - 4 )
-		return FALSE;
-//#endif
-	return TRUE;
+    return WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)&&VecInWorld(vPos.x,vPos.z);
 }
 inline BOOL CWorld::VecInWorld( FLOAT x, FLOAT z )
 {
-//#if defined( __ONLINE ) || defined( __WORLDSERVER )
-//	if( x < WLD_EXTRA_WIDTH || z < WLD_EXTRA_WIDTH || (int)x >= m_nLandWidth * ( MAP_SIZE * MPU ) - WLD_EXTRA_WIDTH || (int)z >= m_nLandHeight * ( MAP_SIZE * MPU ) - WLD_EXTRA_WIDTH )
-//		return FALSE;
-//#else
-#ifdef __NAN0713
-	if( _isnan( (double)x ) || _isnan( (double)z ) )
-		return FALSE;
-#endif	// __NAN0713
-
-	if( x < 0 || z < 0 || (int)x >= m_nLandWidth * ( MAP_SIZE * MPU ) - 4 || (int)z >= m_nLandHeight * ( MAP_SIZE * MPU ) - 4 )
-		return FALSE;
-//#endif
-	return TRUE;
+    return WorldPositionV1::InBounds(x,z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,4.0);
 }
 
 VOID UpdateCullInfo(D3DXMATRIX* pMatView, D3DXMATRIX* pMatProj );

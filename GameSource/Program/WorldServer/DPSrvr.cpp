@@ -2072,6 +2072,8 @@ void CDPSrvr::OnSetLodelight( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 	if( TRUE == IsValidObj( (CObj*)pUser ) )
 	{
+        if(!pUser->GetWorld()||pUser->IsDie()||
+           !pUser->GetWorld()->VecInWorld(pUser->GetPos()))return;
 		pUser->Lock( theLineFile );	// lock
 		pUser->SetMarkingPos();
 		pUser->Unlock( theLineFile );	// unlock
@@ -5015,7 +5017,8 @@ void CDPSrvr::OnRevivalLodelight( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 		DWORD dwWorldId;
 		D3DXVECTOR3 vPos;
 
-		if( pUser->m_idMarkingWorld == NULL_ID || pUser->m_idMarkingWorld == 0 )
+        CWorld* markedWorld=g_WorldMng.GetWorld(pUser->m_idMarkingWorld);
+        if(!markedWorld||!markedWorld->VecInWorld(pUser->m_vMarkingPos))
 		{
 //			loadstar
 			pUser->Lock( theLineFile );	// lock

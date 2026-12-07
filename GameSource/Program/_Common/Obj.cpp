@@ -722,6 +722,7 @@ if( m_dwIndex == 781 || m_dwIndex == 779 && m_dwType == 0 )
 
 void CObj::SetPos( const D3DXVECTOR3& vPos )      
 { 
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z))return;
 	if( m_vPos == vPos )
 		return;
 
@@ -751,6 +752,13 @@ void CObj::SetPos( const D3DXVECTOR3& vPos )
 
 			if( m_vRemoval == D3DXVECTOR3( 0, 0, 0 ) )
 			{
+                // Check capacity before writing the fixed-size link queue.
+                if(pWorld->m_cbModifyLink<0||pWorld->m_cbModifyLink>=MAX_MODIFYLINK)
+                {
+                    pWorld->m_csModifyLink.Leave(theLineFile);
+                    Error("MODIFYLINK//FULL");
+                    return;
+                }
 				pWorld->m_apModifyLink[pWorld->m_cbModifyLink++]	= this;
 				if( pWorld->m_cbModifyLink >= MAX_MODIFYLINK )
 					Error( "MODIFYLINK//MAX//%d", pWorld->m_cbModifyLink ); 

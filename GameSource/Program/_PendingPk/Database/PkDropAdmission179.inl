@@ -1,6 +1,26 @@
 // Compiled in DPDatabaseSrvr.cpp. SQL and World activation remain closed.
 #include "PkInventoryCloneV1.h"
 #include "PkClaimTerminalV1.h"
+#include "../../_Common/WorldPositionV1.h"
+// The PK snapshot is server-internal and includes its own current world ID.
+// Ordinary CMover serialization includes position but not the world ID.
+static BOOL ReadPkSaveSnapshotV1(CAr& ar,CMover& target,u_long expectedId,const char* expectedName
+#ifdef __SSVRBANK
+    ,BYTE expectedSlot
+#endif
+    )
+{
+    DWORD world=0;ar>>world;
+    if(ar.IsOverrun()||world==0||world==NULL_ID)return FALSE;
+    if(!ReadSaveSnapshot(ar,target,expectedId,expectedName
+#ifdef __SSVRBANK
+        ,expectedSlot
+#endif
+        ))return FALSE;
+    if(!WorldPositionV1::ValidSaveLocation(world,target.m_vPos.x,target.m_vPos.y,target.m_vPos.z))return FALSE;
+    target.m_dwWorldID=world;
+    return TRUE;
+}
 // Caller holds the native cache lock. Support both cache layouts, and
 // reject ambiguous owners instead of selecting an arbitrary stale mover.
 static CMover* FindPkOwner179(DWORD player)
@@ -160,7 +180,7 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
         CAr snapshot(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
         const BOOL cacheProjected=cached->m_Inventory.GetAtId(request.slot)==NULL;
         rejection="drop_snapshot_decode";
-        const BOOL decoded=ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
+        const BOOL decoded=ReadPkSaveSnapshotV1(snapshot,projected,cached->m_idPlayer,cached->m_szName
 #ifdef __SSVRBANK
             ,cached->m_nSlot
 #endif
@@ -186,8 +206,9 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
             memcpy(envelope.saveId,request.saveId,16);
             PLAYER_SAVE_JOB* job=new PLAYER_SAVE_JOB;
             char query[65536];std::string stage;
-            projected.m_dwWorldID=request.worldId;
-            projected.m_vPos=D3DXVECTOR3(request.x,request.y,request.z);
+            // Ground site belongs only to the ledger, never the saved mover.
+            WriteLog("PK_DROP_POSITION_V1 owner=%u characterWorld=%u groundWorld=%u",
+                request.ownerId,projected.m_dwWorldID,request.worldId);
             rejection="build_fenced_save";
                 if(PkFvs2StageSql179::Drop(request,stage) &&
                g_DbManager.BuildFencedSave(&projected,envelope,*job) &&
@@ -200,7 +221,7 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
                     published=g_DbManager.TryPublishImmutableSave(job);
                 if(published) {
                     CAr replay(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
-                    if(!ReadSaveSnapshot(replay,*cached,request.ownerId,cached->m_szName
+                    if(!ReadPkSaveSnapshotV1(replay,*cached,request.ownerId,cached->m_szName
 #ifdef __SSVRBANK
                         ,cached->m_nSlot
 #endif
@@ -397,7 +418,7 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
         CMover projected;
         CAr snapshot(&request.recipientSnapshot[0],(u_int)request.recipientSnapshot.size());
         rejection="claim_snapshot_decode_or_pending_tag";
-        if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
+        if(ReadPkSaveSnapshotV1(snapshot,projected,cached->m_idPlayer,cached->m_szName
 #ifdef __SSVRBANK
             ,cached->m_nSlot
 #endif
@@ -443,7 +464,7 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
                     if(published) {
                         CAr replay(&request.recipientSnapshot[0],
                                    (u_int)request.recipientSnapshot.size());
-                        if(!ReadSaveSnapshot(replay,*cached,request.claimantId,
+                        if(!ReadPkSaveSnapshotV1(replay,*cached,request.claimantId,
                                              cached->m_szName
 #ifdef __SSVRBANK
                             ,cached->m_nSlot

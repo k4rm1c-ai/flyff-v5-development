@@ -24,6 +24,10 @@ inline BOOL RecipientWithGround(CUser* owner,const CItemElem* ground,
     CItemElem accepted=*ground;
     if(!accepted.GetProp())return FALSE;
     owner->Lock(theLineFile);
+    CWorld* saveWorld=owner->GetWorld();
+    if(!saveWorld||!saveWorld->VecInWorld(owner->GetPos()))
+    {owner->Unlock(theLineFile);return FALSE;}
+    const DWORD saveWorldId=saveWorld->GetID();
     CAr sourceOut;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
     owner->Serialize(sourceOut);
@@ -51,7 +55,12 @@ inline BOOL RecipientWithGround(CUser* owner,const CItemElem* ground,
     projected.m_Inventory.m_apItem[freeSlot]=accepted;
     projected.m_Inventory.m_apItem[freeSlot].m_dwObjId=freeSlot;
     projected.m_Inventory.m_apItem[freeSlot].m_dwObjIndex=freeIndex;
+    if(!saveWorld->VecInWorld(projected.GetPos()))
+    {owner->Unlock(theLineFile);return FALSE;}
     CAr out;
+    // Internal World/DB PK snapshot: character world is independent
+    // from the immutable ground event's death-site coordinates.
+    out<<saveWorldId;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
     projected.Serialize(out);
     CObj::UnlockMethod(__LINE__,__FILE__);

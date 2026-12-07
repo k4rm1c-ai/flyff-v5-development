@@ -784,110 +784,97 @@ void CWorldMng::LoadAllMoverDialog()
 
 #ifdef __WORLDSERVER
 
+// V15/V21 keep ordinary and chaotic revival points separate. Preserve
+// the original V5 region keys and cross-world fallback for chaotic players.
+static bool NativeRevivalModeV1(PRegionElem point,bool chaotic)
+{
+    if(!point)return false;
+#ifdef __N_TRIGGER_AREASET_050203
+    return WorldPositionV1::RevivalMode(point->m_bChaoKey!=FALSE,chaotic);
+#else
+    return !chaotic;
+#endif
+}
+static bool NativeRevivalLocationV1(CWorldMng& manager,PRegionElem point)
+{
+    if(!point||!WorldPositionV1::ValidSaveLocation(point->m_dwWorldId,
+        point->m_vPos.x,point->m_vPos.y,point->m_vPos.z))return false;
+    CWorld* world=manager.GetWorld(point->m_dwWorldId);
+    return !world||world->VecInWorld(point->m_vPos);
+}
 #ifdef __NPP_050308
-PRegionElem CWorldMng::GetNearRevivalPosChao( DWORD dwWorldId, D3DXVECTOR3 & vPos )
+PRegionElem CWorldMng::GetNearRevivalPosChao(DWORD dwWorldId,D3DXVECTOR3& vPos)
 {
-	RegionElem *pRgnElem, *ptr	= NULL;
-	CPoint point;
-	
-	int nSize;
-	
-	nSize	= m_aRevivalPos.GetSize();
-	long	d	= 2147483647L, tmp;	// 46340	// 21722
-	int i = 0;
-for( i = 0; i < nSize; i++ )
-	{
-		pRgnElem	= m_aRevivalPos.GetAt( i );
-		if( dwWorldId == pRgnElem->m_dwWorldId )
-		{
-			D3DXVECTOR3 vd	= vPos - pRgnElem->m_vPos;
-			tmp		= (long)D3DXVec3LengthSq( &vd );
-			if( pRgnElem->m_bChaoKey )
-			{
-				if( tmp < d )
-				{
-					ptr		= pRgnElem;
-					d	= tmp;
-				}
-			}
-		}
-	}
-
-	if( ptr == NULL )	// 같은 서버에 찾지를 못했을 경우 다른서버검색
-	{
-		for( i = 0; i < nSize; i++ )
-		{
-			pRgnElem	= m_aRevivalPos.GetAt( i );
-			if( dwWorldId != pRgnElem->m_dwWorldId )
-			{
-				if( pRgnElem->m_bChaoKey )
-				{
-					ptr		= pRgnElem;
-					break;			// 거리계산은 필요없음
-				}
-			}
-		}
-	}
-	return ptr;
+    PRegionElem best=NULL;
+    double distance=DBL_MAX;
+    const int count=m_aRevivalPos.GetSize();
+    for(int i=0;i<count;++i)
+    {
+        PRegionElem point=m_aRevivalPos.GetAt(i);
+        if(!NativeRevivalModeV1(point,true)||!NativeRevivalLocationV1(*this,point)||
+           point->m_dwWorldId!=dwWorldId)continue;
+        const double candidate=WorldPositionV1::DistanceSquared(vPos.x,vPos.y,vPos.z,
+            point->m_vPos.x,point->m_vPos.y,point->m_vPos.z);
+        if(!best||candidate<distance){best=point;distance=candidate;}
+    }
+    if(best)return best;
+    for(int i=0;i<count;++i)
+    {
+        PRegionElem point=m_aRevivalPos.GetAt(i);
+        if(NativeRevivalModeV1(point,true)&&NativeRevivalLocationV1(*this,point)&&
+           point->m_dwWorldId!=dwWorldId)return point;
+    }
+    return NULL;
 }
-#endif // __NPP_050308
+#endif
 
-PRegionElem	CWorldMng::GetRevivalPos( DWORD dwWorldId, LPCTSTR sKey )
+PRegionElem CWorldMng::GetRevivalPos(DWORD dwWorldId,LPCTSTR sKey)
 {
-	int nSize	= m_aRevivalPos.GetSize();
-	PRegionElem pRgnElem;
-	int i = 0;
-for( i = 0; i < nSize; i++ )
-	{
-		pRgnElem	= m_aRevivalPos.GetAt( i );
-		if( dwWorldId == pRgnElem->m_dwWorldId && strcmp( sKey, pRgnElem->m_szKey ) == 0 )
-		{
-			return pRgnElem;
-		}
-	}
-	return NULL;	// not found
+    if(!sKey)return NULL;
+    for(int i=0;i<m_aRevivalPos.GetSize();++i)
+    {
+        PRegionElem point=m_aRevivalPos.GetAt(i);
+        if(NativeRevivalModeV1(point,false)&&NativeRevivalLocationV1(*this,point)&&
+           point->m_dwWorldId==dwWorldId&&strcmp(sKey,point->m_szKey)==0)return point;
+    }
+    return NULL;
 }
 
-PRegionElem CWorldMng::GetNearRevivalPos( DWORD dwWorldId, D3DXVECTOR3 & vPos )
+PRegionElem CWorldMng::GetNearRevivalPos(DWORD dwWorldId,D3DXVECTOR3& vPos)
 {
-	RegionElem *pRgnElem, *ptr	= NULL;
-	CPoint point;
-
-	int nSize	= m_aRevivalRgn.GetSize();
-	int i = 0;
-for( i = 0; i < nSize; i++ )
-	{
-		pRgnElem	= m_aRevivalRgn.GetAt( i );
-		if( dwWorldId == pRgnElem->m_dwWorldId
+    if(!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z))return NULL;
+    CWorld* world=GetWorld(dwWorldId);
+    if(world&&world->VecInWorld(vPos))
+    {
+        CPoint position((LONG)vPos.x,(LONG)vPos.z);
+        for(int i=0;i<m_aRevivalRgn.GetSize();++i)
+        {
+            PRegionElem point=m_aRevivalRgn.GetAt(i);
+            if(NativeRevivalModeV1(point,false)&&point->m_dwWorldId==dwWorldId
 #ifdef __DUNGEON_1118
-			&& pRgnElem->m_dwIndex == RI_REVIVAL 
-#endif	// __DUNGEON_1118
-			)
-		{
-			point.x	= vPos.x;	point.y	= vPos.z;
-			if( pRgnElem->m_rect.PtInRect( point ) )
-				return GetRevivalPos( dwWorldId, pRgnElem->m_szKey );
-		}
-	}
-
-	nSize	= m_aRevivalPos.GetSize();
-	long	d	= 2147483647L, tmp;	// 46340	// 21722
-	for( i = 0; i < nSize; i++ )
-	{
-		pRgnElem	= m_aRevivalPos.GetAt( i );
-		if( dwWorldId == pRgnElem->m_dwWorldId )
-		{
-			D3DXVECTOR3 vd	= vPos - pRgnElem->m_vPos;
-			tmp		= (long)D3DXVec3LengthSq( &vd );
-			if( tmp < d )
-			{
-				ptr		= pRgnElem;
-				d	= tmp;
-			}
-		}
-	}
-	return ptr;
+                &&point->m_dwIndex==RI_REVIVAL
+#endif
+                &&point->m_rect.PtInRect(position))
+            {
+                PRegionElem target=GetRevivalPos(dwWorldId,point->m_szKey);
+                if(target)return target;
+            }
+        }
+    }
+    PRegionElem best=NULL;
+    double distance=DBL_MAX;
+    for(int i=0;i<m_aRevivalPos.GetSize();++i)
+    {
+        PRegionElem point=m_aRevivalPos.GetAt(i);
+        if(!NativeRevivalModeV1(point,false)||!NativeRevivalLocationV1(*this,point)||
+           point->m_dwWorldId!=dwWorldId)continue;
+        const double candidate=WorldPositionV1::DistanceSquared(vPos.x,vPos.y,vPos.z,
+            point->m_vPos.x,point->m_vPos.y,point->m_vPos.z);
+        if(!best||candidate<distance){best=point;distance=candidate;}
+    }
+    return best;
 }
+
 #endif	// __WORLDSERVER
 
 #ifdef __WORLDSERVER
