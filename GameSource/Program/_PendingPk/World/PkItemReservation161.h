@@ -68,13 +68,13 @@ public:
   for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it)if(it->second.owner==owner)return true;
   return false;
  }
- // An unsent reservation may permit only its own revival/death save.
- // Once a drop is dispatched, its exact revision must retire first.
- bool AllowsSave(DWORD owner,unsigned long long session,unsigned long long generation,bool untaggedDeath) const {
+ // An unsent reservation may permit only its own death-time baseline
+ // or revival/death save. Once dispatched, the exact revision must retire.
+ bool AllowsSave(DWORD owner,unsigned long long session,unsigned long long generation,bool deathSaveAllowed) const {
   for(std::map<std::string,Entry>::const_iterator it=entries.begin();it!=entries.end();++it) {
    const Entry& e=it->second;
    if(e.owner!=owner)continue;
-   if(!untaggedDeath||!session||!generation||e.session!=session||e.generation!=generation||e.dispatched||e.committed)return false;
+   if(!deathSaveAllowed||!session||!generation||e.session!=session||e.generation!=generation||e.dispatched||e.committed)return false;
   }
   return true;
  }

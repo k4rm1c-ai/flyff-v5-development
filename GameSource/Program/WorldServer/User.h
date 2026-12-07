@@ -17,6 +17,7 @@ struct SaveCommitId179 { BYTE bytes[16]; };
 #include "ExpBoxJoin173.h"
 #include "ExpBoxClaim174.h"
 #include "ExpBoxDeath170.h"
+#include "PkDeathDispatchV1.h"
 #include "ExpBoxCollectionV1.h"
 #include "MonsterCollectionSummonV1.h"
 #include "LooterPetSettingsV1.h"
@@ -143,6 +144,7 @@ public:
     DWORD m_expBoxChannelKey; // durable native origin channel
     BOOL ExpireExpBoxIfDue();
     ExpBoxClaim174::Pending m_expPendingClaim; // dormant until claim producer is paired
+    PkDeathDispatchV1::Baseline m_pkDeathBaseline; // exact death-time inventory save
     ExpBoxDeath170::Pending m_expDeath; // death site and actual revival loss; no published box yet
     ULONGLONG m_expDeathTaggedGeneration, m_expDeathTaggedRevision; // exact in-flight death event
     CCommonCtrl* m_expBoxObject; // world object visible only to this owner

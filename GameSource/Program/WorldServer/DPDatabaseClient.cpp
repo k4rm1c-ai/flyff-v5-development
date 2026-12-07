@@ -203,13 +203,18 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
             pUser->m_expRetryTick=GetTickCount()+1000;
     }
     BOOL pkBlocksSave=FALSE;
+    bool pkDeathBaseline=false;
     if(PKDeathDropLedger156Ready()) {
-        const bool untaggedDeath=!pExpBoxTag && pUser->m_expDeath.resolved &&
-            pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation;
+        pkDeathBaseline=!explicitTag&&HasPkReservation179(pUser->m_idPlayer)&&
+            pUser->m_pkDeathBaseline.CanStage(pUser->m_expDeath.generation,
+                pUser->m_expDeath.awaitingLoss,pUser->m_expDeath.resolved,pUser->IsDie()!=FALSE);
+        const bool deathSaveAllowed=PkDeathDispatchV1::DeathSaveAllowed(pkDeathBaseline,
+            pUser->m_expDeath.resolved,pUser->m_expDeathTaggedGeneration==pUser->m_expDeath.generation,
+            explicitTag);
         {
             CMclAutoLock lock(m_pkReservationLock);
             pkBlocksSave=!m_pkReservations.AllowsSave(pUser->m_idPlayer,pUser->m_expSaveNonce,
-                pUser->m_expDeath.generation,untaggedDeath);
+                pUser->m_expDeath.generation,deathSaveAllowed);
         }
         if(HasPkClaim180(pUser->m_idPlayer))pkBlocksSave=TRUE;
     }
@@ -365,6 +370,13 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     ar.Write(&collectionState,sizeof(collectionState));
     ar.Write(&envelope,sizeof(envelope));
     LPBYTE raw=ar.GetBuffer(&nBufSize);
+    if(pkDeathBaseline&&!pExpBoxTag&&!pUser->m_pkDeathBaseline.Arm(pUser->m_expDeath.generation,envelope.revision))
+    {
+        pUser->Unlock(theLineFile);return;
+    }
+    if(pkDeathBaseline&&!pExpBoxTag)
+        WriteLog("PK_DEATH_BASELINE_SENT_V1 owner=%u generation=%I64u revision=%I64u",
+            envelope.owner,pUser->m_expDeath.generation,envelope.revision);
     pUser->m_expPendingPacket.assign(raw,raw+nBufSize);
     pUser->m_expFinalAckPending=FALSE;
     pUser->m_expPendingIsLogout=bLogout;
@@ -440,14 +452,16 @@ void CDPDatabaseClient::RetryPendingSave(CUser* pUser)
     if(PKDeathDropLedger156Ready()) {
         std::vector<BYTE> pkPacket;
         pUser->Lock(theLineFile);
-        const bool untaggedDeath=pUser->m_expDeath.resolved &&
-            pUser->m_expDeathTaggedGeneration!=pUser->m_expDeath.generation;
+        const bool early=pUser->m_pkDeathBaseline.CanStage(pUser->m_expDeath.generation,
+            pUser->m_expDeath.awaitingLoss,pUser->m_expDeath.resolved,pUser->IsDie()!=FALSE);
+        const bool deathSaveAllowed=PkDeathDispatchV1::DeathSaveAllowed(early,
+            pUser->m_expDeath.resolved,pUser->m_expDeathTaggedGeneration==pUser->m_expDeath.generation,false);
         bool allowSave=false;
         {
             CMclAutoLock lock(m_pkReservationLock);
             m_pkReservations.DuePacket(pUser->m_idPlayer,GetTickCount(),pkPacket);
             allowSave=m_pkReservations.AllowsSave(pUser->m_idPlayer,pUser->m_expSaveNonce,
-                pUser->m_expDeath.generation,untaggedDeath);
+                pUser->m_expDeath.generation,deathSaveAllowed);
         }
         const BOOL claimHeld=HasPkClaim180(pUser->m_idPlayer);
         pUser->Unlock(theLineFile);
@@ -580,6 +594,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     if(!exact||(!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit)||
        commitId==user->m_expCommitIds.end()||memcmp(commitId->second.bytes,saveId,16)||(outcome!=3&&!success))
     {user->Unlock(theLineFile);return;}
+    const bool pkBaselineExact=user->m_pkDeathBaseline.Take(user->m_expDeath.generation,revision);
     if(success)
     {
         user->m_expAwaitingReceipt=user->m_expAwaitingCommit=FALSE;
@@ -653,6 +668,17 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
         WriteLog("SavePlayerV3: player %u stale at requested revision %I64u; SQL revision %I64d EXP %I64d; saves halted",
             owner,revision,currentRevision,currentExp);
     }
+    if(PkDeathDispatchV1::DispatchAfterBaseline(pkBaselineExact,success,
+        user->m_expDeath.awaitingLoss,user->m_expDeath.resolved,user->IsDie()!=FALSE,
+        user->m_expLogoutPending!=FALSE,user->m_nExp1>=0&&
+        (ULONGLONG)user->m_nExp1==expAfter)&&HasPkReservation179(owner))
+    {
+        dispatchPkAfterDeath=TRUE;
+        WriteLog("PK_DEATH_BASELINE_COMMITTED_V1 owner=%u revision=%I64u",owner,revision+1);
+    }
+    else if(pkBaselineExact&&success&&user->m_expDeath.awaitingLoss&&
+            HasPkReservation179(owner))
+        user->m_dwTimeout4Save=1;
     const BOOL flushDirty=success&&user->m_expDirty&&!user->m_expPendingClaim.active;
     const DWORD dirtyWorld=user->m_expDirtyWorld;const D3DXVECTOR3 dirtyPos=user->m_expDirtyPos;
     const BOOL dirtyLogout=user->m_expDirtyLogout;

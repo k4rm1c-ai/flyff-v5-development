@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "d08665c3c0d9af05a52480fcb4f1317c0ef3652c295511a052c7b12a5525c457",
+      "sha256": "05eec85b4c9ea970ee26eedb9a89779d6871015ec92d7d40544f7874b5c21d96",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -206328,6 +206328,13 @@
       "target": "GameSource/Program/_Common/PiercingResultCountV1.h",
       "sha256": "3c01664ce5ed9178ee2b89c6c3663e1b9fdddcf555b8399771edbc77ac564c07",
       "bytes": 373,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/PkDeathDispatchV1.h",
+      "target": "GameSource/Program/_Common/PkDeathDispatchV1.h",
+      "sha256": "26407ab738e6c1b0f808376db6b2abb280d3e95431113c0e29fd80e41b84e724",
+      "bytes": 1813,
       "lfs_required": false
     },
     {
@@ -212059,8 +212066,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkItemReservation161.h",
       "target": "GameSource/Program/_PendingPk/World/PkItemReservation161.h",
-      "sha256": "39c562ee3edd6b81f1e1a52359f1978458e3aee1f3d8407955ce7c0a316169e9",
-      "bytes": 8239,
+      "sha256": "a7595c1e21300788c15ba53ee1befcdaee548703f97774ef3ee79874c4af9c15",
+      "bytes": 8252,
       "lfs_required": false
     },
     {
@@ -212101,8 +212108,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "3226f12614189d145fd44d5ee632a6dbd90d2eb9acb3b9a1c399cbbc39a8bc11",
-      "bytes": 30673,
+      "sha256": "cbcfbe1a64ee3ee3aa60a16926f34db493d864a551a843e58a9c67698db3f3e7",
+      "bytes": 32069,
       "lfs_required": false
     },
     {
@@ -215762,8 +215769,8 @@
     {
       "source": "Source/Program/WorldServer/AttackArbiter.cpp",
       "target": "GameSource/Program/WorldServer/AttackArbiter.cpp",
-      "sha256": "a49d218ba6c96335796320b2804b9d4c9022382e747778988b38ef84aa727d42",
-      "bytes": 27801,
+      "sha256": "3bfab2a54f257e8f3476bb51ce63e2bede3aad05aba544697b1dd27cde4423d6",
+      "bytes": 28443,
       "lfs_required": false
     },
     {
@@ -215811,8 +215818,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "6cb4471284c0bcc76fcf5db323cd3f79685d7f0ce379402e14ff4ccc1b9f8305",
-      "bytes": 68657,
+      "sha256": "16966c55290103bee6a595373e9b3dc8112eea313d6144886ac32b4bc0d9d2e5",
+      "bytes": 70316,
       "lfs_required": false
     },
     {
@@ -215825,8 +215832,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "6e2e6359f822f9dd79aea2f029b85708ee49c48e989041bc0250746ca1b33255",
-      "bytes": 371170,
+      "sha256": "765d4886aafe15a5fe7bf8131c0ab5bf72f3af3a3184c4f52ad1315c954788a9",
+      "bytes": 371492,
       "lfs_required": false
     },
     {
@@ -216014,8 +216021,8 @@
     {
       "source": "Source/Program/WorldServer/User.h",
       "target": "GameSource/Program/WorldServer/User.h",
-      "sha256": "3165bc1b9d6474b6ece2716bd64266714be666ba210697b2fd0ca9d4bc6390e3",
-      "bytes": 33130,
+      "sha256": "8bfa5eded94ad24b9d8be5d8179a445ae099364fdddc01f5bd15adb4bcd49f23",
+      "bytes": 33249,
       "lfs_required": false
     },
     {
@@ -239915,6 +239922,13 @@
       "sha256": "a35d8b6933273952056bc48372049dfa28ec0b2d493a5fed1a72ba632ede1fbf",
       "source": "Tests/PkCombinedDeathReplay179.cpp",
       "target": "GameTests/PkCombinedDeathReplay179.cpp"
+    },
+    {
+      "source": "Tests/PkDeathDispatchV1.py",
+      "target": "GameTests/PkDeathDispatchV1.py",
+      "sha256": "ea85014ddfa73fd65efcc217a6ab369c1858b9c09798e55cf4a8397c1e7b5e27",
+      "bytes": 4702,
+      "lfs_required": false
     },
     {
       "bytes": 855,
@@ -295726,6 +295740,13 @@
       "sha256": "39a85723931c5331d2b0a2ad8a19a8705b213488d24796f0c0d115a04b47a14c",
       "source": "Docs/knowledge/PHASE06-ACCEPTANCE-B067.md",
       "target": "ProjectDocs/Original/knowledge/PHASE06-ACCEPTANCE-B067.md"
+    },
+    {
+      "source": "Docs/knowledge/PK-DEATH-TIMING-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/PK-DEATH-TIMING-V1-2026-12-07.md",
+      "sha256": "f22239a9faded86d6be446347aa4fdf1c4a16d335c4e253f684363d9585b97d3",
+      "bytes": 2839,
+      "lfs_required": false
     },
     {
       "bytes": 4622,
@@ -499093,8 +499114,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "8f6e061ffa4d04b3258c44254c47f5d8ad0d3877",
-  "candidate_note": "V15/V21 position audit; V5-compatible world bounds, login and revival selection, replacement capacity, terrain indexing, PK character-world preservation. Original quests unchanged. Coordinated build passed; connected acceptance pending.",
+  "base_commit": "104e134ba233cb9cc1b2394777840b4dac30da62",
+  "candidate_note": "PK death-time inventory baseline and serialized durable item dispatch independent of revival; preserve original EXP-loss and ground-location rules. Coordinated build passed; connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

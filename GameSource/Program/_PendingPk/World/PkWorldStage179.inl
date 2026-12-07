@@ -27,7 +27,10 @@ BOOL CDPDatabaseClient::IsPkItemReserved179(DWORD owner,DWORD slot,DWORD serial)
 BOOL CDPDatabaseClient::StagePkDeathDrop179(CUser* owner,const CItemElem* item,DWORD killerId)
 {
     if(!g_eLocal.GetState(EVE_PK) || !PKDeathDropLedger156Ready() || !owner || !item || !owner->GetWorld())return FALSE;
-    if(!owner->m_expStateReady || owner->m_expAwaitingReceipt || owner->m_expAwaitingCommit ||
+    // Reservations may be queued during an ordinary save. The exact new
+    // death-time baseline must commit before any reserved item is dispatched.
+    if(!owner->m_expStateReady || owner->m_expLogoutPending || owner->m_expFinalAckPending ||
+       owner->m_expPendingClaim.active || HasPkClaim180(owner->m_idPlayer) ||
        !owner->m_expSaveNonce || !killerId ||
        owner->m_idMurderer!=killerId ||
        owner->m_expRevision>=0x7ffffffffffffffeULL ||
@@ -76,8 +79,8 @@ BOOL CDPDatabaseClient::StagePkDeathDrop179(CUser* owner,const CItemElem* item,D
 
 BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
 {
-    // Run only after the revival EXP save has committed and retired. Rebuild
-    // the projection here; the reservation's death snapshot is never sent.
+    // Run after the exact committed death-time inventory baseline (or the
+    // revival EXP save if revival raced it). Rebuild the projection here.
     if(!g_eLocal.GetState(EVE_PK) || !PKDeathDropLedger156Ready() || !owner || !owner->GetWorld() ||
        !owner->m_expStateReady ||
        owner->m_expAwaitingReceipt || owner->m_expAwaitingCommit || !owner->m_expSaveNonce ||
@@ -146,6 +149,31 @@ BOOL CDPDatabaseClient::DispatchPkDeathDrop179(CUser* owner)
 void CDPDatabaseClient::DispatchRemainingPkDrops179(CUser* owner)
 {
     if(!owner)return;
+    owner->Lock(theLineFile);
+    if(!HasPkReservation179(owner->m_idPlayer))
+    {
+        owner->Unlock(theLineFile);
+        FlushDeferredPkSave180(owner);return;
+    }
+    // A quick revival or a dead-character logout may resolve EXP while a
+    // drop is in flight. Finish its tagged save before dispatching another
+    // item; never cancel the remaining unsent reservations on that race.
+    if(PkDeathDispatchV1::DeferForRevival(owner->m_expDeath.resolved,
+        owner->m_expAwaitingReceipt!=FALSE,owner->m_expAwaitingCommit!=FALSE,
+        owner->m_expPendingClaim.active,owner->m_expFinalAckPending!=FALSE))
+    {
+        owner->m_dwTimeout4Save=1;
+        owner->Unlock(theLineFile);
+        FlushDeferredPkSave180(owner);return;
+    }
+    if(owner->m_expDeath.awaitingLoss&&
+       (!owner->m_pkDeathBaseline.CanStage(owner->m_expDeath.generation,
+            true,false,owner->IsDie()!=FALSE)||owner->m_nExp1<0||
+            owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1))
+    {
+        owner->m_dwTimeout4Save=1;
+        owner->Unlock(theLineFile);return;
+    }
     BOOL pending=FALSE;
     {
         CMclAutoLock lock(m_pkReservationLock);
@@ -153,12 +181,13 @@ void CDPDatabaseClient::DispatchRemainingPkDrops179(CUser* owner)
     }
     if(pending)
     {
-        if(DispatchPkDeathDrop179(owner))return;
+        if(DispatchPkDeathDrop179(owner)){owner->Unlock(theLineFile);return;}
         CMclAutoLock lock(m_pkReservationLock);
         const size_t cancelled=m_pkReservations.CancelUnsent(owner->m_idPlayer);
         WriteLog("PK undispatched reservations cancelled owner=%u count=%u",
             owner->m_idPlayer,(unsigned)cancelled);
     }
+    owner->Unlock(theLineFile);
     if(!HasPkReservation179(owner->m_idPlayer))FlushDeferredPkSave180(owner);
 }
 

@@ -175,6 +175,20 @@ int CAttackArbiter::OnDamageMsgW()
 		OnDied();											// 경험치, 아이템 드랍 
 	
 	m_pDefender->m_nHitPoint = nHP;
+    // All native death processing, including the final HP assignment, has
+    // completed. The save scheduler now admits the PK inventory baseline;
+    // neither Lodestar nor resurrection is required to begin this work.
+    if(nHP<=0&&m_pDefender->IsPlayer())
+    {
+        CUser* owner=(CUser*)m_pDefender;
+        if(owner->m_expDeath.awaitingLoss&&g_dpDBClient.HasPkReservation179(owner->m_idPlayer))
+        {
+            owner->Lock(theLineFile);
+            owner->m_pkDeathBaseline.MarkReady(owner->m_expDeath.generation);
+            owner->m_dwTimeout4Save=1;
+            owner->Unlock(theLineFile);
+        }
+    }
 
 	nDamage = max( nDamage, 1 );
 	return nDamage;

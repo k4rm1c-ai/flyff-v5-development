@@ -1958,6 +1958,13 @@ void CDPSrvr::OnRevival( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 		
 		pUser->Lock( theLineFile );	// lock1
 		CItemElem* pItemElem = pUser->m_Inventory.GetAtItemId( II_SYS_SYS_SCR_RESURRECTION );
+        if(pItemElem&&g_dpDBClient.IsPkItemReserved179(pUser->m_idPlayer,
+            pItemElem->m_dwObjId,pItemElem->m_dwSerialNumber))
+        {
+            pUser->Unlock(theLineFile);
+            pUser->AddText("Please wait for the reserved resurrection scroll's item-drop save.");
+            return;
+        }
 		if( pItemElem != NULL )
 		{
 			pUser->m_nDead = PROCESS_COUNT * 5;		// ���� �� 5�ʰ��� ����

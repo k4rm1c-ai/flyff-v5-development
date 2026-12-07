@@ -3,8 +3,8 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-07T08:19:03.3664007Z",
-    "sourceFingerprint":  "B326D4082945EFAA25AD41FA9F9A329DAFAB06FD45C1C62E31981298AF6C9776",
+    "builtUtc":  "2026-12-07T08:31:21.5003879Z",
+    "sourceFingerprint":  "857892C3C9F0726087CFCEFD5987770F7820151E333FDD7B29DDCE099BABD5E0",
     "binaries":  [
                      {
                          "name":  "AccountServer",
@@ -52,8 +52,8 @@
                          "name":  "WorldServer",
                          "path":  "Server\\Resource\\WorldServer.exe",
                          "runPath":  "Run\\Server\\Resource\\WorldServer.exe",
-                         "sha256":  "5ED73C088D8D57D851FA8BC64741068DC807D490D1203F37767FE531F9BD0278",
-                         "bytes":  7910912
+                         "sha256":  "49A210BFC52D5CBE4CCB86BCAB277C3376D8871C07F28ECBB195D19CA1936CBE",
+                         "bytes":  7912448
                      },
                      {
                          "name":  "Neuz",
@@ -66,14 +66,14 @@
                          "name":  "VoiceRelayServer",
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
                          "runPath":  "Run\\VoiceRelayServer.exe",
-                         "sha256":  "C60155E2F04761DE92F66FC78816038AE0C139446E598E792C731D96AFB281DC",
+                         "sha256":  "4049004595BFA27A40198BB6C63D843A5142C9A2BA2D7CD3E015123E521C36F6",
                          "bytes":  662528
                      },
                      {
                          "name":  "VoiceKeyTool",
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
                          "runPath":  "Run\\VoiceKeyTool.exe",
-                         "sha256":  "54AA6761E68D058760280F2110CA406A4CFEA20FF04654876FCF755B0084E791",
+                         "sha256":  "9EE15ADFAAC8A5357680F38F69B33A6D836097980873AB552E688E4FBBF147C9",
                          "bytes":  96768
                      }
                  ],
