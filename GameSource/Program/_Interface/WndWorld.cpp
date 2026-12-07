@@ -32,7 +32,7 @@ extern	CDPClient	g_DPlay;
 static const UINT MMI_HIDE_LOOTER_PET = 10000;
 static const UINT MMI_LOOT_CATEGORY=10001,MMI_LOOT_PRIORITY=10012,
     MMI_LOOT_FOLLOW=10016,MMI_LOOT_RESUME=10017,MMI_LOOT_STATS=10018,MMI_LOOT_RESET=10019,
-    MMI_LOOT_FEEDBACK=10020,MMI_LOOT_HIDE=10021;
+    MMI_LOOT_FEEDBACK=10020,MMI_LOOT_HIDE=10021,MMI_LOOT_FILTERS_PAGE=10022,MMI_LOOT_PRIORITY_PAGE=10023,MMI_LOOT_BACK=10024;
 
 #include "party.h"
 extern	CParty		g_Party;
@@ -2279,12 +2279,17 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 {
 	CCtrl* pFocusObj = (CCtrl*)g_WorldMng()->GetObjFocus();
 	CMover* pFocusMover = (CMover*)pFocusObj;
-    if(pWndBase==&m_wndMenuMover&&pFocusObj&&pFocusObj->GetType()==OT_MOVER&&
-       nID>=MMI_HIDE_LOOTER_PET&&nID<=MMI_LOOT_HIDE)
+    if(pWndBase==&m_wndMenuMover&&nID>=MMI_HIDE_LOOTER_PET&&nID<=MMI_LOOT_BACK)
     {
-        if(!g_pPlayer||g_DPlay.m_looterStatus.owner!=g_pPlayer->m_idPlayer||
-           pFocusMover->m_dwAIInterface!=AII_PET||pFocusMover->GetId()!=g_DPlay.m_looterStatus.pet)return TRUE;
-        if(nID==MMI_LOOT_HIDE){g_DPlay.SetLooterPetHidden(true);return TRUE;}
+        CMover* pet=prj.GetMover(m_looterMenuPet);
+        if(!g_DPlay.IsOwnLooterPet(pet)){m_looterMenuPet=0;return TRUE;}
+        if(nID==MMI_LOOT_FILTERS_PAGE||nID==MMI_LOOT_PRIORITY_PAGE||nID==MMI_LOOT_BACK)
+        {
+            // Defer menu rebuild: the clicked native button is still executing.
+            m_looterPendingPage=nID==MMI_LOOT_FILTERS_PAGE?1:nID==MMI_LOOT_PRIORITY_PAGE?2:0;
+            return TRUE;
+        }
+        if(nID==MMI_LOOT_HIDE){g_DPlay.SetLooterPetHidden(!g_DPlay.m_looterHidden);return TRUE;}
         using namespace LooterPetSettingsV1;
         BYTE action=0,value=0;
         if(nID==MMI_HIDE_LOOTER_PET)action=Dismiss;
@@ -2297,7 +2302,7 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
         else if(nID==MMI_LOOT_STATS)action=ShowStats;
         else if(nID==MMI_LOOT_RESET)action=Reset;
         else if(nID==MMI_LOOT_FEEDBACK)action=ToggleFeedback;
-        if(action)g_DPlay.SendLooterPetControlV1(pFocusMover->GetId(),action,value);
+        if(action)g_DPlay.SendLooterPetControlV1(pet->GetId(),action,value);
         return TRUE;
     }
 	if( pWndBase == &m_wndMenuMover && pFocusObj )
@@ -3467,8 +3472,65 @@ void CWndWorld::OnLButtonUp(UINT nFlags, CPoint point)
 
 
 // pTarget에 맞는 메뉴를 띄운다.
+void CWndWorld::ShowLooterPetMenu(CMover* pet,CPoint point,int page)
+{
+    if(!g_DPlay.IsOwnLooterPet(pet))return;
+    m_looterMenuPet=pet->GetId();m_looterPendingPage=-1;
+    m_looterMenuPoint=point;
+    m_wndMenuMover.DeleteAllMenu();
+    using namespace LooterPetSettingsV1;
+    const auto& status=g_DPlay.m_looterStatus;
+    if(page==1)
+    {
+        for(unsigned i=0;i<Count;++i)
+        {
+            char label[64];sprintf_s(label,sizeof(label),"[%s] %s",status.mask&(1u<<i)?"On":"Off",CategoryName(i));
+            m_wndMenuMover.AppendMenu(0,MMI_LOOT_CATEGORY+i,label);
+        }
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_BACK,"Back");
+    }
+    else if(page==2)
+    {
+        for(unsigned i=0;i<4;++i)
+        {
+            char label[64];sprintf_s(label,sizeof(label),"%s %s",status.priority==i?"*":" ",PriorityName(i));
+            m_wndMenuMover.AppendMenu(0,MMI_LOOT_PRIORITY+i,label);
+        }
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_BACK,"Back");
+    }
+    else
+    {
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_FILTERS_PAGE,"Loot filters...");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_PRIORITY_PAGE,"Loot priority...");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_FOLLOW,status.flags&1?"Resume looting":"Follow only");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESUME,status.flags&2?"Auto-resummon: on":"Auto-resummon: off");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_FEEDBACK,status.flags&4?"Pickup sound: on":"Pickup sound: off");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_STATS,"Loot statistics");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESET,"Reset loot settings");
+        m_wndMenuMover.AppendMenu(0,MMI_LOOT_HIDE,g_DPlay.m_looterHidden?"Show pet":"Hide pet (visual only)");
+        m_wndMenuMover.AppendMenu(0,MMI_HIDE_LOOTER_PET,"Dismiss pet");
+    }
+    const CRect bounds=GetClientRect(),menu=m_wndMenuMover.GetWindowRect(TRUE);
+    point.x=max(bounds.left,min(point.x,bounds.right-menu.Width()));
+    point.y=max(bounds.top,min(point.y,bounds.bottom-menu.Height()));
+    m_wndMenuMover.Move(point);
+    m_wndMenuMover.SetVisible(TRUE);m_wndMenuMover.SetFocus();
+}
+void CWndWorld::OpenLooterPetSettings()
+{
+    CMover* pet=prj.GetMover(g_DPlay.m_looterStatus.pet);
+    if(!g_DPlay.IsOwnLooterPet(pet))
+    {g_WndMng.PutString("Summon your looter pet first, then use /petsettings.",NULL,0xffeeeeee);return;}
+    ShowLooterPetMenu(pet,GetClientRect().CenterPoint());
+}
 void CWndWorld::ShowMoverMenu( CMover* pTarget )
 {
+    if(g_DPlay.IsOwnLooterPet(pTarget))
+    {
+        CRect rect;GetBoundRect(pTarget,&rect);
+        ShowLooterPetMenu(pTarget,CPoint(rect.right,rect.top));return;
+    }
+    m_looterMenuPet=0;m_looterPendingPage=-1;
 	// 메뉴를 띄우기에 적당한 거리인지 확인.
 	D3DXVECTOR3 vDist = pTarget->GetPos() - g_pPlayer->GetPos();
 	FLOAT fDistSq = D3DXVec3LengthSq( &vDist );
@@ -3527,32 +3589,7 @@ void CWndWorld::ShowMoverMenu( CMover* pTarget )
 
 			m_wndMenuMover.AppendMenu( 0, MMI_TRACE, prj.GetText( TID_MMI_TRACE ) );								
 		}
-        else if (pTarget->m_dwAIInterface == AII_PET)
-        {
-            if(g_pPlayer&&g_DPlay.m_looterStatus.owner==g_pPlayer->m_idPlayer&&
-               g_DPlay.m_looterStatus.pet==pTarget->GetId())
-            {
-                using namespace LooterPetSettingsV1;
-                const auto& status=g_DPlay.m_looterStatus;
-                m_wndMenuMover.AppendMenu(0,MMI_HIDE_LOOTER_PET,"Dismiss pet");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_HIDE,"Hide pet (visual only)");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_FOLLOW,status.flags&1?"Resume looting":"Follow only");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESUME,status.flags&2?"Auto-resummon: on":"Auto-resummon: off");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_FEEDBACK,status.flags&4?"Pickup sound: on":"Pickup sound: off");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_STATS,"Loot statistics");
-                m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESET,"Reset loot settings");
-                for(unsigned i=0;i<4;++i)
-                {
-                    char label[64];sprintf_s(label,sizeof(label),"%s %s",status.priority==i?"*":" ",PriorityName(i));
-                    m_wndMenuMover.AppendMenu(0,MMI_LOOT_PRIORITY+i,label);
-                }
-                for(unsigned i=0;i<Count;++i)
-                {
-                    char label[64];sprintf_s(label,sizeof(label),"[%s] %s",status.mask&(1u<<i)?"On":"Off",CategoryName(i));
-                    m_wndMenuMover.AppendMenu(0,MMI_LOOT_CATEGORY+i,label);
-                }
-            }
-        }
+
 		else
 		{
 			LPCHARACTER lpCharacter = pTarget->GetCharacter();
@@ -3779,6 +3816,16 @@ void CWndWorld::OnLButtonDown(UINT nFlags, CPoint point)
 
 void CWndWorld::OnRButtonUp(UINT nFlags, CPoint point)
 {
+    if(m_looterRightPet)
+    {
+        const OBJID clicked=m_looterRightPet;m_looterRightPet=0;
+        ReleaseCapture();
+        CMover* pet=prj.GetMover(clicked);
+        if(g_DPlay.IsOwnLooterPet(pet)&&!g_DPlay.m_looterHidden&&
+           abs(point.x-m_looterRightStart.x)<=6&&abs(point.y-m_looterRightStart.y)<=6)
+            ShowLooterPetMenu(pet,point);
+        return;
+    }
 	if( m_nMouseMode == 0 )	// 모드1일땐 릴리즈 해선 안된다.
 		ReleaseCapture();
 	ControlPlayer( WM_RBUTTONUP, point );
@@ -3799,6 +3846,7 @@ void CWndWorld::OnRButtonUp(UINT nFlags, CPoint point)
 }
 void CWndWorld::OnRButtonDown(UINT nFlags, CPoint point)
 {
+    m_looterRightPet=0;
 	if( g_Option.m_nInterface == 0 )	// 구버전일때만
 		m_objidTracking		= NULL_ID;	// 오른버튼 누르면 따라가기 해제된다.
 	if( IsFullMax() && m_wndTitleBar.GetWindowRect( TRUE ).PtInRect( point ) )
@@ -3824,6 +3872,18 @@ void CWndWorld::OnRButtonDown(UINT nFlags, CPoint point)
 	}
 #endif
 //	m_bAutoAttack = FALSE;
+    if(g_pPlayer&&!g_pPlayer->IsDie()&&!g_pPlayer->IsFly()&&g_pPlayer->GetWorld()&&
+       !g_DPlay.m_looterHidden&&m_nMouseMode==0)
+    {
+        CObj* picked=PickObj(point,FALSE);
+        CMover* pet=picked&&picked->GetType()==OT_MOVER?static_cast<CMover*>(picked):NULL;
+        if(g_DPlay.IsOwnLooterPet(pet))
+        {
+            m_looterRightPet=pet->GetId();m_looterRightStart=point;
+            m_ptMouseSpot=point;m_ptMouseOld=point;
+            SetCapture();return;
+        }
+    }
 	m_ptMouseSpot = point;
 	SetCapture();
 	m_timerRButtonDown.Set( 0 );;
@@ -4494,6 +4554,12 @@ BOOL CWndWorld::OnDropIcon( LPSHORTCUT pShortcut, CPoint point )
 
 BOOL CWndWorld::Process()
 {
+    if(m_looterPendingPage>=0)
+    {
+        const int page=m_looterPendingPage;m_looterPendingPage=-1;
+        CMover* pet=prj.GetMover(m_looterMenuPet);
+        if(g_DPlay.IsOwnLooterPet(pet))ShowLooterPetMenu(pet,m_looterMenuPoint,page);
+    }
 	if( g_pPlayer )
 	{
 		// 퀘스트 제한 시간 체크 및 시간 출력 세팅 

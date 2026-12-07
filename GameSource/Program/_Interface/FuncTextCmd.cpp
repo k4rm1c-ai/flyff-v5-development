@@ -4044,6 +4044,14 @@ BOOL TextCmd_MonsterCollectionWindow(CScanner& scanner)
 #endif
     return TRUE;
 }
+BOOL TextCmd_LooterPetSettings(CScanner&)
+{
+#if defined(__CLIENT)&&defined(__ONLINE)
+    if(IsValidObj(g_pPlayer)&&g_WndMng.m_pWndWorld)
+        g_WndMng.m_pWndWorld->OpenLooterPetSettings();
+#endif
+    return TRUE;
+}
 BOOL TextCmd_HideLooterPet(CScanner&)
 {
 #if defined(__CLIENT)&&defined(__ONLINE)
@@ -4061,6 +4069,7 @@ BOOL TextCmd_ShowLooterPet(CScanner&)
 
 BEGINE_TEXTCMDFUNC_MAP
 
+ON_TEXTCMDFUNC(TextCmd_LooterPetSettings,_T("petsettings"),_T("petsettings"),_T("petsettings"),_T("petsettings"),TCM_CLIENT,AUTH_GENERAL,"Open own looter pet settings")
 ON_TEXTCMDFUNC(TextCmd_HideLooterPet,_T("hidepet"),_T("hidepet"),_T("hidepet"),_T("hidepet"),TCM_CLIENT,AUTH_GENERAL,"Hide own looter pet locally")
 ON_TEXTCMDFUNC(TextCmd_ShowLooterPet,_T("showpet"),_T("showpet"),_T("showpet"),_T("showpet"),TCM_CLIENT,AUTH_GENERAL,"Show own looter pet locally")
     ON_TEXTCMDFUNC(TextCmd_CancelAmpES,_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),TCM_SERVER,AUTH_GENERAL,"Cancel one active Amplification ES effect")

@@ -99,7 +99,8 @@ public:
     MonsterCollectionV1::PetStatusV1 m_collectionStatus;
     LooterPetSettingsV1::Status m_looterStatus;
     bool m_looterHidden=false;
-    bool IsHiddenLooterPet(const CMover* pet) const;
+    bool IsOwnLooterPet(CMover* pet) const;
+    bool IsHiddenLooterPet(CMover* pet) const;
     void SetLooterPetHidden(bool hidden);
     void SendExpBoxCollectionCancel();
 #ifdef __VOICE_CONTROL_V1

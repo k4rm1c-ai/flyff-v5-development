@@ -11794,23 +11794,35 @@ void CDPClient::SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int sl
     SEND(ar,this,DPID_SERVERPLAYER);
 }
 
-bool CDPClient::IsHiddenLooterPet(const CMover* pet) const
+bool CDPClient::IsOwnLooterPet(CMover* pet) const
 {
-    return m_looterHidden&&g_pPlayer&&pet&&m_looterStatus.owner==g_pPlayer->m_idPlayer&&
-        m_looterStatus.pet&&pet->m_dwAIInterface==AII_PET&&
-        const_cast<CMover*>(pet)->GetId()==m_looterStatus.pet;
+    // Online movers do not initialize m_dwAIInterface from their resource.
+    // Bind the actual non-player mover to the server-issued owner/object IDs.
+    if(!IsValidObj(g_pPlayer)||!IsValidObj(pet)||pet==g_pPlayer||pet->IsPlayer()||
+       !g_pPlayer->GetWorld()||pet->GetWorld()!=g_pPlayer->GetWorld()||
+       !LooterPetSettingsV1::ValidStatus(m_looterStatus,g_pPlayer->m_idPlayer)||
+       !m_looterStatus.pet||pet->GetId()!=m_looterStatus.pet)return false;
+    MoverProp* prop=pet->GetProp();
+    return prop&&prop->dwAI==AII_PET;
+}
+bool CDPClient::IsHiddenLooterPet(CMover* pet) const
+{
+    return m_looterHidden&&IsOwnLooterPet(pet);
 }
 void CDPClient::SetLooterPetHidden(bool hidden)
 {
     m_looterHidden=hidden;
-    if(hidden&&g_pPlayer&&g_pPlayer->GetWorld())
+    CMover* pet=prj.GetMover(m_looterStatus.pet);
+    const bool active=IsOwnLooterPet(pet);
+    if(hidden&&active)
     {
-        CObj* focus=g_pPlayer->GetWorld()->GetObjFocus();
-        if(focus&&focus->GetType()==OT_MOVER&&IsHiddenLooterPet(static_cast<CMover*>(focus)))
-            g_pPlayer->GetWorld()->SetObjFocus(NULL);
+        CWorld* world=g_pPlayer->GetWorld();
+        if(world->GetObjFocus()==pet)world->SetObjFocus(NULL);
+        if(CObj::m_pObjHighlight==pet)CObj::m_pObjHighlight=NULL;
     }
-    g_WndMng.PutString(hidden?"Your looter pet is hidden (still looting). Use /showpet to show it.":
-                               "Your looter pet is visible.",NULL,0xffeeeeee);
+    g_WndMng.PutString(hidden?(active?"Your looter pet is hidden (still looting). Use /showpet to show it.":
+             "Pet visibility set to hidden for the next active pet."):
+             "Your looter pet is visible.",NULL,0xffeeeeee);
 }
 void CDPClient::SendLooterPetControlV1(OBJID pet,BYTE action,BYTE value)
 {

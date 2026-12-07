@@ -2466,6 +2466,9 @@ CObj* CWorld::PickObject( RECT rectClient, POINT ptClient, D3DXMATRIX* pmatProj,
 for( i = 0; i < m_nObjCullSize; i++ )
 	{
 		pObj = m_aobjCull[ i ];
+#ifdef __CLIENT
+        if(pObj&&pObj->GetType()==OT_MOVER&&g_DPlay.IsHiddenLooterPet(static_cast<CMover*>(pObj)))continue;
+#endif
 		if( pObj )
 		{
 			if( bOnlyTopPick && pObj->GetModel()->m_pModelElem->m_bPick == FALSE )
@@ -2540,6 +2543,9 @@ CObj* CWorld::PickObject_Fast( RECT rectClient, POINT ptClient, D3DXMATRIX* pmat
 for( i = 0; i < m_nObjCullSize; i++ )
 	{
 		pObj = m_aobjCull[ i ];
+#ifdef __CLIENT
+        if(pObj&&pObj->GetType()==OT_MOVER&&g_DPlay.IsHiddenLooterPet(static_cast<CMover*>(pObj)))continue;
+#endif
 		if( pObj )
 		{
 			if( pObj->IsCull() == FALSE /*&& pObj->GetModel()->m_pModelElem->m_dwDistant <= 1*/ ) 

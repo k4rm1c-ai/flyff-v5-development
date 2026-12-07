@@ -155,6 +155,10 @@ public:
 	//CObj* m_pCaptureObj;
 
 	CWndMenu m_wndMenuMover;
+    // Menu identity is captured when opened, never inferred from current focus.
+    OBJID m_looterMenuPet=0,m_looterRightPet=0;
+    CPoint m_looterRightStart,m_looterMenuPoint;
+    int m_looterPendingPage=-1;
 
 	//ect m_rectBound;
 
@@ -339,6 +343,7 @@ public:
 	virtual void OnMouseWndSurface( CPoint point );
 	
 	BOOL UseFocusObj( CCtrl* pFocusObj );
+    void OpenLooterPetSettings();
 
 	virtual HRESULT RestoreDeviceObjects();
 	virtual HRESULT InvalidateDeviceObjects();
@@ -346,6 +351,7 @@ public:
 
 private:
 	void	ShowMoverMenu( CMover* pTarget );
+    void ShowLooterPetMenu(CMover* pet,CPoint point,int page=0);
 	int		GetGaugePower( int* pnValue );
 
 };
