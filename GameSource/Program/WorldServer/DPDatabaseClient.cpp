@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "defineText.h"
 #include "ExpBoxExpiryV1.h"
 #include "ExpBoxChannelV1.h"
 #include "ExpBoxProtocol125.h"

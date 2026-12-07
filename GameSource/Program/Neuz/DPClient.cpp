@@ -9385,8 +9385,9 @@ void CDPClient::OnExpBoxMarker(CAr & ar)
 {
     DWORD owner=0,world=0; BOOL active=FALSE; D3DXVECTOR3 pos(0,0,0);
     ar >> owner >> active >> world >> pos;
-    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner) return;
-    if(active && (!world || !_finite(pos.x) || !_finite(pos.y) || !_finite(pos.z))) return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!owner||(active!=FALSE&&active!=TRUE))return;
+    if(g_pPlayer&&owner!=g_pPlayer->m_idPlayer)return;
+    if(active&&!WorldPositionV1::ValidSaveLocation(world,pos.x,pos.y,pos.z))return;
     m_expBoxMarkerActive=active; m_expBoxMarkerWorld=active ? world : 0; m_expBoxMarkerOwner=active ? owner : 0;
     m_expBoxMarkerPos=active ? pos : D3DXVECTOR3(0,0,0);
     if(!active) m_expBoxCollection.Reset();

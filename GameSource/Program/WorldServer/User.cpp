@@ -551,6 +551,13 @@ void CUser::TickExpBoxSync(DWORD now)
         m_expBoxSyncPending=FALSE;
         SyncExpBoxObject();
     }
+    else if(m_expStateReady&&!m_expStaleDiscard&&!m_expLogoutPending&&GetWorld()&&
+            m_expActiveBox.hasBox&&ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey))
+    {
+        // Refresh the owner-only marker during the normal one-second sync.
+        // A join/map change must not permanently lose the marker packet.
+        SendExpBoxMarker();
+    }
     Unlock(theLineFile);
 }
 void CUser::SyncExpBoxObject()

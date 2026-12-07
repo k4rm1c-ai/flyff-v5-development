@@ -121913,7 +121913,7 @@
     {
       "source": "Client/resdata.inc",
       "target": "FinalRuntime/Client/resdata.inc",
-      "sha256": "f8c1811f9fe6f9a4f95991ede3a48ef6c42478af5e90a705094ae220bc9a132b",
+      "sha256": "945dca3d63201f8894a98b334ea0acbc10676e84dee80eedf8da079d4f4ef284",
       "bytes": 1241594,
       "lfs_required": false
     },
@@ -160045,6 +160045,13 @@
       "sha256": "9633737a5e1ddc314dccfc0da2e60a63e187e406dc3792014aa82dec92937fa3",
       "source": "Docs/knowledge/PROJECT-PHASES-2026-12-02.md",
       "target": "ProjectDocs/Original/knowledge/PROJECT-PHASES-2026-12-02.md"
+    },
+    {
+      "source": "Docs/knowledge/QUEST-DIARY-EXPBOX-LOOT-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-DIARY-EXPBOX-LOOT-V1-2026-12-07.md",
+      "sha256": "a9ca60cad7f714d8bb44c60ea19247fe1b17df905fdc0a7849d67b098e7e32ad",
+      "bytes": 2551,
+      "lfs_required": false
     },
     {
       "source": "Docs/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
@@ -394731,7 +394738,7 @@
     {
       "bytes": 1188840,
       "lfs_required": false,
-      "sha256": "8794fa95ea57495a0194c681ec5ea7c2187c8611110dcb906ea5a7bfd34c5181",
+      "sha256": "15a727a6f3ab53b4d023db04bb28e0c7be6ec1fbe00c9fce9ec5314b709afdc4",
       "source": "Server/Resource/resdata.inc",
       "target": "FinalRuntime/Server/Resource/resdata.inc"
     },
@@ -406785,7 +406792,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "8a178034bfad3c147ab37261c7ded3ba8d81fb40d052fdb677e5714e2544e595",
+      "sha256": "10892dce766c6cbb63e790d665831fe53ebf0f11076d406adb018c61a0f978f4",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409849,6 +409856,13 @@
       "target": "GameSource/Program/_Common/propdamage.h"
     },
     {
+      "source": "Source/Program/_Common/QuestDiaryPresentationV1.h",
+      "target": "GameSource/Program/_Common/QuestDiaryPresentationV1.h",
+      "sha256": "a32969f0db16760faecb841c332b4d57e77c4640e89dd7ec7969c4b5a4c3ba4d",
+      "bytes": 1661,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_Common/QuestNpcLocationDataV1.inl",
       "target": "GameSource/Program/_Common/QuestNpcLocationDataV1.inl",
       "sha256": "cb72fbaf16ea21d3020284482ed64dd5d1717a223a71f81e0dead4c629dcff68",
@@ -411998,6 +412012,13 @@
       "lfs_required": false
     },
     {
+      "source": "Source/Program/_Interface/QuestDiaryChromeV1.h",
+      "target": "GameSource/Program/_Interface/QuestDiaryChromeV1.h",
+      "sha256": "22ed0c51a6557dd6001c7dfab8be05b59f89c3d1b41f27616abdd3979dc4b8df",
+      "bytes": 2958,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_Interface/SocketTooltipV1.h",
       "target": "GameSource/Program/_Interface/SocketTooltipV1.h",
       "sha256": "b524f003351a5b8bc9b83d1f38377585d40e40c4e41aa5487617d6761d6b100b",
@@ -412306,9 +412327,9 @@
       "target": "GameSource/Program/_Interface/WndCompanyName.h"
     },
     {
-      "bytes": 148594,
+      "bytes": 152529,
       "lfs_required": false,
-      "sha256": "dd6e9fa9065c899f0b04d632de78f7c0f87109aa4cecd894d72736b36b9ede33",
+      "sha256": "7e7b41316ec6f8496114c93ffb02e8d36219080d5a20be40f8ba59e1200e9e50",
       "source": "Source/Program/_Interface/WndControl.cpp",
       "target": "GameSource/Program/_Interface/WndControl.cpp"
     },
@@ -412413,8 +412434,8 @@
     {
       "source": "Source/Program/_Interface/WndField.cpp",
       "target": "GameSource/Program/_Interface/WndField.cpp",
-      "sha256": "79d58e98d684356679096205abc3823cfbc09ab6c57c2e14641daa17848e6be9",
-      "bytes": 342914,
+      "sha256": "2fa889b848b68977af9ca636bb51feeffaef52bd7065ea3b1fb696c96c7d1917",
+      "bytes": 342980,
       "lfs_required": false
     },
     {
@@ -412980,14 +413001,14 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "c1ba539fbf46326cd4f9c57bdfec812506a27c871e10022c761a963f8a3c7842",
-      "bytes": 56301,
+      "sha256": "9b5049dd2b876ace1ff814a83d738bcfe5523e141e4c02063b909899947dbc82",
+      "bytes": 58128,
       "lfs_required": false
     },
     {
-      "bytes": 1454,
+      "bytes": 1507,
       "lfs_required": false,
-      "sha256": "71d88bba41270f5d307b5fe80298de91c7ca38fe396c0e11a1b7ba8db0e904fc",
+      "sha256": "e2aa2d8bb82353ff38a01ec61bbfb5d33b83a45ba7942f19c674f0eb1f52c443",
       "source": "Source/Program/_Interface/WndQuest.h",
       "target": "GameSource/Program/_Interface/WndQuest.h"
     },
@@ -415577,8 +415598,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "8c886b931f29ecde4409a0224c47dce13160c0af8e850875ae32f92f58b771ff",
-      "bytes": 39387,
+      "sha256": "56fdaa231fee3d3cc94fd937abafc0f09f40b3c3f649d26e80b40439369215f9",
+      "bytes": 39896,
       "lfs_required": false
     },
     {
@@ -418111,8 +418132,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "4b16e6364418647968063f4f2ab2d38e83b8a2e2c10422f6a3b3f114b8e7e159",
-      "bytes": 370143,
+      "sha256": "a16bea767e4165d76e7e13240f3e9deeac8c1ca0bf21750aa278ed822dfdae06",
+      "bytes": 370217,
       "lfs_required": false
     },
     {
@@ -419287,8 +419308,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "a5271de87962405cc2ff02aa55cf8187a5b46c5c82244a5ced9b95815ef17eda",
-      "bytes": 71009,
+      "sha256": "974633ba17e029a245a124317f7b53af242e2fbbd16a5250125b240caac7f1fd",
+      "bytes": 71034,
       "lfs_required": false
     },
     {
@@ -419483,8 +419504,8 @@
     {
       "source": "Source/Program/WorldServer/User.cpp",
       "target": "GameSource/Program/WorldServer/User.cpp",
-      "sha256": "2a6c6251ed475c2776dfc6fc9f126c051e236a81b50ea32013adfe120db37ab0",
-      "bytes": 158660,
+      "sha256": "89063e07d22068180eb2213292370faf91f73624fdd11e1f01f3754435085443",
+      "bytes": 159025,
       "lfs_required": false
     },
     {
@@ -420036,7 +420057,7 @@
     {
       "source": "Source/resource/resdata.inc",
       "target": "GameSource/resource/resdata.inc",
-      "sha256": "f8c1811f9fe6f9a4f95991ede3a48ef6c42478af5e90a705094ae220bc9a132b",
+      "sha256": "945dca3d63201f8894a98b334ea0acbc10676e84dee80eedf8da079d4f4ef284",
       "bytes": 1241594,
       "lfs_required": false
     },
@@ -443481,6 +443502,13 @@
       "target": "GameTests/QuestDetailsPkPayloadV1.py",
       "sha256": "c43866b732551526b15b0cc1c1c5f8ae0afe6b76faa7124b539516c30df0f28d",
       "bytes": 11386,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/QuestDiaryPresentationV1.py",
+      "target": "GameTests/QuestDiaryPresentationV1.py",
+      "sha256": "bd19b6a8d05c7aba757af59f24a72a522c67aee9ef4ccc9826e3aa5e85fa3f75",
+      "bytes": 6118,
       "lfs_required": false
     },
     {
@@ -499177,8 +499205,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "3a0e6846190b41d4bcaa02af45d58e35ec20b095",
-  "candidate_note": "Restore original V5 ground and flight collision; retain position validation, pet pickup, quest diary and marker changes. All ten regression suites and 84 resource checks passed.",
+  "base_commit": "9e12e15e7d6435f159bb5fef808c0ab85342b635",
+  "candidate_note": "Restyle original Quest Diary, render owner EXP Box markers indoors and outdoors, and restore localized durable pickup text. Three focused native suites passed on x86/x64; resource gate 84/84; full batch not rerun.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

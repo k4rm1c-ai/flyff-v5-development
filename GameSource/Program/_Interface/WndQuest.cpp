@@ -3,6 +3,7 @@
 #include "AppDefine.h"
 #include "WndQuest.h"
 #include "QuestNpcNavigationV1.h"
+#include "QuestDiaryChromeV1.h"
 #include <set>
 #include <map>
 #include <vector>
@@ -69,6 +70,30 @@ CWndQuest::CWndQuest()
 CWndQuest::~CWndQuest() 
 { 
 } 
+BOOL CWndQuest::OnEraseBkgnd(C2DRender* p2DRender)
+{
+    CWndNeuz::OnEraseBkgnd(p2DRender);
+#ifdef __V050322_CACHEQUEST
+    using namespace QuestDiaryChromeV1;
+    CD3DFont* oldFont=p2DRender->GetFont();
+    if(m_Theme.m_pFontText)p2DRender->SetFont(m_Theme.m_pFontText);
+    if(!p2DRender->GetFont()){p2DRender->SetFont(oldFont);return TRUE;}
+    for(UINT id:{WIDC_TREECTRL1,WIDC_TEXT1,WIDC_TEXT2,WIDC_TEXT3})
+    {
+        CWndBase* pane=GetDlgItem(id);
+        if(pane){CRect rc=pane->GetWindowRect(TRUE);rc.right-=15;Panel(p2DRender,rc);}
+    }
+    CString count;
+    if(g_pPlayer)count.Format("%d / %d",(int)g_pPlayer->m_nQuestSize,(int)MAX_QUEST);
+    Header(p2DRender,CRect(14,10,309,30),"Quest List",0,count);
+    Header(p2DRender,CRect(329,10,603,30),"Quest Details",1);
+    Header(p2DRender,CRect(329,221,603,241),"Job & Objectives",2);
+    Header(p2DRender,CRect(14,290,309,310),"Quest Memo",0);
+    p2DRender->SetFont(oldFont);
+#endif
+    return TRUE;
+}
+
 void CWndQuest::OnDraw( C2DRender* p2DRender )
 {
 #ifdef __V050322_CACHEQUEST
@@ -584,7 +609,7 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
     {
         if(!q.m_nEndCondKillNPCIdx[i])continue;
         MoverProp* p=prj.GetMoverProp(q.m_nEndCondKillNPCIdx[i]);
-        line.Format("Defeat %d %s\n",q.m_nEndCondKillNPCNum[i],p?p->szName:"required monsters");text+=line;
+        line.Format("[ ] Defeat %d %s\n",q.m_nEndCondKillNPCNum[i],p?p->szName:"required monsters");text+=line;
     }
 #ifdef __V050524_QUEST
     if(q.m_paEndCondItem&&q.m_nEndCondItemNum>0&&q.m_nEndCondItemNum<=MAX_QUESTCONDITEM)
@@ -595,11 +620,11 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
             if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
             if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
             ItemProp* p=prj.GetItemProp(item.m_nItemIdx);
-            line.Format("Collect %d %s\n",item.m_nItemNum,p?p->szName:"required items");text+=line;
+            line.Format("[ ] Collect %d %s\n",item.m_nItemNum,p?p->szName:"required items");text+=line;
         }
 #endif
     if(q.m_dwEndCondPatrolWorld&&q.m_szPatrolZoneName[0])
-    {text+="Visit: ";text+=q.m_szPatrolZoneName;text+="\n";}
+    {text+="[ ] Visit: ";text+=q.m_szPatrolZoneName;text+="\n";}
     return text;
 }
 static CString QuestGuideNpcSummary(const QuestProp& q)
@@ -608,12 +633,12 @@ static CString QuestGuideNpcSummary(const QuestProp& q)
     for(bool finish:{false,true})
         for(const auto& row:QuestGuideLocationRows(q,finish))
         {
-            if(row.location){text+="#cff245c9c#u";hasLocation=true;}
+            if(row.location){text+="#cff245c9c> #u";hasLocation=true;}
             text+=row.label.c_str();
             if(row.location)text+="#nu#nc";
             text+="\n";
         }
-    if(hasLocation)text+="Click a blue NPC to mark the Navigator.\n";
+    if(hasLocation)text+="\nClick a blue NPC to mark the Navigator.\n";
     return text;
 }
 #endif
@@ -669,7 +694,8 @@ void CWndQuest::UpdateText()
 			}
 		}
 		// 디스크립션만 출력
-        CString details=QuestGuideNpcSummary(*pQuestProp);
+        CString details=bComplete?"#bCompleted.#nb\n":"#bActive.#nb\n";
+        details+=QuestGuideNpcSummary(*pQuestProp);
 		if( bComplete )
 		{
 			int i = 0;
@@ -1114,7 +1140,8 @@ for( i = 0; i < 10; i++ )
 				}
 			}
 			if(!strCond.IsEmpty())strCond+="\n";
-            strCond+="Start requirements:\n";strCond+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+            if(!strCond.IsEmpty())strCond="#cff245c9c#bObjectives#nb#nc\n"+strCond;
+            strCond+="#cff245c9c#bStart requirements#nb#nc\n";strCond+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
             pTextCond->SetString(strCond,0xff404040);
 		}
 
@@ -1247,20 +1274,20 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
 			}
 			strReward += strTemp + "\n";
 		}
+        if(!strReward.IsEmpty())strReward="#cff245c9c#bRewards#nb#nc\n"+strReward;
         pTextReward->SetString( strReward );
     }
     else if(nQuest!=-1&&(pQuestProp=prj.m_aPropQuest.GetAt(nQuest))!=NULL)
     {
         pWndRemove->EnableWindow(FALSE);
         const bool available=__IsBeginQuestCondition(g_pPlayer,nQuest)!=0;
-        CString desc=available?"Available.\n":"Unavailable.\n";
+        CString desc=available?"#bAvailable.#nb\n":"#bUnavailable.#nb\n";
         desc+=QuestGuideNpcSummary(*pQuestProp);
         if(pQuestProp->m_questState[0]&&pQuestProp->m_questState[0]->m_szDesc[0])
         {desc+="\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
-        CString conditions="Start requirements:\n";
-        conditions+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+        CString conditions=QuestGuideRequirements(*pQuestProp,g_pPlayer);
         CString objectives=QuestGuideObjectives(*pQuestProp,g_pPlayer);
-        if(!objectives.IsEmpty()){conditions+="\nObjectives:\n";conditions+=objectives;}
+        if(!objectives.IsEmpty()){conditions+="\n#cff245c9c#bObjectives#nb#nc\n";conditions+=objectives;}
         pTextDesc->SetString(desc,0xff000000);
         pTextCond->SetString(conditions,0xff404040);
         // Do not expose hidden rewards or synthesize active quest progress.
@@ -1371,7 +1398,14 @@ void CWndQuest::OnInitialUpdate()
 { 
 	CWndNeuz::OnInitialUpdate(); 
 
-#ifdef __V050322_CACHEQUEST	
+#ifdef __V050322_CACHEQUEST
+    // Section bars are drawn before the child panes; hide old static labels.
+    for(UINT id:{WIDC_STATIC2,WIDC_STATIC4,WIDC_STATIC3,WIDC_STATIC6})
+        if(CWndBase* label=GetDlgItem(id))label->SetVisible(FALSE);
+    for(UINT id:{WIDC_TEXT1,WIDC_TEXT2,WIDC_TEXT3})
+        if(CWndText* pane=(CWndText*)GetDlgItem(id)){pane->m_nLineSpace=4;pane->SetWndRect(pane->GetWindowRect(TRUE));}
+    if(CWndTreeCtrl* tree=(CWndTreeCtrl*)GetDlgItem(WIDC_TREECTRL1))
+    {tree->m_nLineSpace=4;tree->m_nFontColor=0xff30302e;tree->m_nSelectColor=0xff214b9c;}
 #else // __V050322_CACHEQUEST
 	CWndTabCtrl* lpTapCtrl = (CWndTabCtrl*)GetDlgItem( WIDC_TABCTRL1 );
 

@@ -679,6 +679,14 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
     owner->m_expRevision=revision;
     owner->m_expCommittedRevision=revision;
     owner->m_expBaseline=(ULONGLONG)owner->m_nExp1;
+    // The durable PK path bypasses legacy ProcessGroundItemPickup121.
+    // Restore the same localized pickup text after exact successful apply.
+    if(count>0&&!owner->m_expLogoutPending&&owner->m_dpidCache!=DPID_UNKNOWN)
+    {
+        owner->AddDefinedText(TID_GAME_REAPITEM,"\"%s\"",item.GetProp()->szName);
+        WriteLog("PK_PICKUP_NOTIFY_V1 owner=%u item=%u count=%d viaPet=%u revision=%I64u",
+            owner->m_idPlayer,item.m_dwItemId,(int)count,(unsigned)entry.viaPet,revision);
+    }
     if(entry.viaPet&&count>0)
     {
         owner->m_looterStats.Record(false,(uint32_t)count);

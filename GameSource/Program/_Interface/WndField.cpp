@@ -12,6 +12,7 @@
 #include "DialogMsg.h"
 #include "WndField.h"
 #include "QuestNpcNavigationV1.h"
+#include "QuestDiaryPresentationV1.h"
 #include "SocketCombatV1.h"
 #include "StatPortV15.h"
 #include "Environment.h"
@@ -6113,39 +6114,6 @@ if(killer)
 			}
 		}
 		m_texNavObjs.Render( m_pApp->m_pd3dDevice, vertex, ( (int) pVertices - (int) vertex ) / sizeof( TEXTUREVERTEX ) );
-        // The server sends this SQL-confirmed box only to its owner. Keep the
-        // marker across travel and rejoin; draw it on its own world map.
-        if(QuestNpcNavigationV1::MarkerVisible(GetTickCount())&&g_DPlay.m_expBoxMarkerActive && g_DPlay.m_expBoxMarkerOwner==g_pPlayer->m_idPlayer &&
-           g_DPlay.m_expBoxMarkerWorld==pWorld->GetID())
-        {
-            const D3DXVECTOR3& boxPos=g_DPlay.m_expBoxMarkerPos;
-            CPoint boxPoint((rect.Width()/2)+(int)(boxPos.x*fx)-xCenter,
-                            (rect.Height()/2)-(int)(boxPos.z*fy)-yCenter);
-            if(rect.PtInRect(boxPoint))
-            {
-                DWORD oldOp=0,oldArg1=0,oldArg2=0;
-                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLOROP,&oldOp);
-                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLORARG1,&oldArg1);
-                m_pApp->m_pd3dDevice->GetTextureStageState(0,D3DTSS_COLORARG2,&oldArg2);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG2,D3DTA_DIFFUSE);
-                TEXTUREVERTEX2 verts[6]; TEXTUREVERTEX2* next=verts;
-                m_texNavObjs.MakeVertex(p2DRender,CPoint(boxPoint.x-2,boxPoint.y-2),3,
-                    &next,D3DCOLOR_ARGB(255,105,210,255));
-                const float cx=(verts[0].vec.x+verts[1].vec.x)*0.5f;
-                const float cy=(verts[0].vec.y+verts[2].vec.y)*0.5f;
-                for(int v=0;v<6;++v)
-                {
-                    verts[v].vec.x=cx+(verts[v].vec.x-cx)*1.5f;
-                    verts[v].vec.y=cy+(verts[v].vec.y-cy)*1.5f;
-                }
-                m_texNavObjs.Render(m_pApp->m_pd3dDevice,verts,6);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLOROP,oldOp);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG1,oldArg1);
-                m_pApp->m_pd3dDevice->SetTextureStageState(0,D3DTSS_COLORARG2,oldArg2);
-            }
-        }
 		if( nBossMarkerCount > 0 || nKillerMarkerCount > 0 )
 		{
 			DWORD dwColorOp, dwColorArg1, dwColorArg2, dwAlphaOp, dwAlphaArg1, dwAlphaArg2, dwAlphaBlend;
@@ -6411,7 +6379,15 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
 {
     const CRect rc=GetClientRect();
     if(rc.Height()<55 || rc.Width()<70)return;
+    using namespace QuestDiaryPresentationV1;
     auto& selected=QuestNpcNavigationV1::Selected();
+    CWorld* currentWorld=g_WorldMng();
+    const DWORD currentId=currentWorld?currentWorld->GetID():0;
+    const DWORD viewer=g_pPlayer?g_pPlayer->m_idPlayer:0;
+    const MarkerMode boxMode=BoxMode(g_DPlay.m_expBoxMarkerActive!=FALSE,
+        g_DPlay.m_expBoxMarkerOwner,viewer,g_DPlay.m_expBoxMarkerWorld,currentId);
+    const bool questElsewhere=selected.For(viewer)&&selected.location->world!=currentId;
+    const int topNotice=(questElsewhere?16:0)+(boxMode==OtherMap?16:0);
     if(g_pPlayer&&selected.owner&&selected.owner!=g_pPlayer->m_idPlayer)selected.Clear();
     if(g_pPlayer&&selected.For(g_pPlayer->m_idPlayer))
     {
@@ -6423,7 +6399,7 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
             QuestNpcNavigationV1::ScreenPoint marker={};
             if(QuestNpcNavigationV1::Project((double)target.x-pos.x,(double)target.z-pos.z,
                 (double)m_size.cx/(MAP_SIZE*MPU),(double)m_size.cy/(MAP_SIZE*MPU),
-                rc.Width()/2,rc.Height()/2,20,8,rc.right-9,rc.bottom-35,marker))
+                rc.Width()/2,rc.Height()/2,24,8+topNotice,rc.right-9,rc.bottom-35,marker))
             {
                 const CPoint pt((int)marker.x,(int)marker.y);
                 const CRect hit(pt.x-7,pt.y-7,pt.x+8,pt.y+8);
@@ -6451,6 +6427,39 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
             p2DRender->RenderFillRect(CRect(18,2,rc.right-2,17),0xff57431f);
             p2DRender->TextOut(21,3,"Quest: other map",0xffffd261);
         }
+    }
+    // Draw the owner-only EXP marker in the final overlay, including
+    // indoor maps such as Kebaras and dungeon minimaps. Do not depend
+    // on the landscape texture, camera visibility, or NPC filters.
+    if(boxMode==SameMap&&g_pPlayer)
+    {
+        const D3DXVECTOR3 pos=g_pPlayer->GetPos(),target=g_DPlay.m_expBoxMarkerPos;
+        QuestNpcNavigationV1::ScreenPoint marker={};
+        if(QuestNpcNavigationV1::Project((double)target.x-pos.x,(double)target.z-pos.z,
+            (double)m_size.cx/(MAP_SIZE*MPU),(double)m_size.cy/(MAP_SIZE*MPU),
+            rc.Width()/2,rc.Height()/2,24,8+topNotice,rc.right-9,rc.bottom-35,marker))
+        {
+            const CPoint pt((int)marker.x,(int)marker.y);
+            const CRect hit(pt.x-7,pt.y-7,pt.x+8,pt.y+8);
+            if(QuestNpcNavigationV1::MarkerVisible(GetTickCount()))
+            {
+                p2DRender->RenderFillRect(hit,0xff174353);
+                p2DRender->RenderFillRect(CRect(pt.x-6,pt.y-6,pt.x+7,pt.y+7),0xff69d2ff);
+                p2DRender->TextOut(pt.x-4,pt.y-6,"E",0xff123143);
+            }
+            CPoint mouse=GetMousePoint();
+            if(hit.PtInRect(mouse))
+            {
+                CRect tipRect=hit;ClientToScreen(&mouse);ClientToScreen(&tipRect);
+                g_toolTip.PutToolTip(0x45585042,marker.onMap?"EXP Box":"EXP Box - direction",tipRect,mouse,0);
+            }
+        }
+    }
+    else if(boxMode==OtherMap)
+    {
+        const int y=questElsewhere?18:2;
+        p2DRender->RenderFillRect(CRect(18,y,rc.right-2,y+15),0xff174353);
+        p2DRender->TextOut(21,y+1,"EXP Box: other map",0xff69d2ff);
     }
     CRect footer(18,rc.bottom-26,rc.right-2,rc.bottom-2);
     p2DRender->RenderFillRect(footer,0xffded4bd);

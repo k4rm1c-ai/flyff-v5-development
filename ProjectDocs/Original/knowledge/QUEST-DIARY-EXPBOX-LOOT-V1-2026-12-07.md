@@ -1,0 +1,12 @@
+# Quest Diary presentation, EXP Box navigation and durable loot notifications
+
+## Retest evidence
+On 9e12e15e, eight PK item claims committed (four via the looter pet, four manually). The videos reported missing pickup text; the inventory credits were successful. EXP Box creation was logged on Iblis/Kebaras, but the previous marker was inside the outdoor-only minimap branch. The original V5 collision preservation hashes remain protected.
+
+## Corrections
+- Send the original localized TID_GAME_REAPITEM exactly once on the successful live application of a committed PK item claim, for both pet and manual paths. Do not announce rejected, replayed, or unapplied claims, or send a pickup notification to a logging-out user. Log PK_PICKUP_NOTIFY_V1 for connected verification. Ordinary non-PK pickup behavior remains unchanged.
+- Draw the owner-only blinking cyan E marker in the final Navigator overlay, on indoor and outdoor maps, above fog and object filters. Distant boxes use edge projection; a different-world box gets a separate text notice. Keep the quest marker and time/weather footer. Refresh the active box's owner-only packet during normal periodic synchronization; existing collection and expiration clear behavior remains. No EXP ledger or claim rules changed.
+- Retain the 648 x 460 native V5 Quest Diary. Match the supplied reference with blue rounded section bars, recessed pale panels, selected quest row highlighting, actual quest capacity counter, underlined blue start/finish NPC links, status strip, job/objectives headings, reward text under Quest Memo, and word-boundary wrapping that preserves parsed byte offsets. The original tree, scrollbars, click handlers and quest rules remain. Unplaced NPCs still have no invented location, and the memo section retains the original reward information rather than creating an editable memo system.
+
+## Acceptance
+The exact image is a design reference, not an asset pasted onto the client. The native rendered appearance needs in-game visual confirmation. Test EXP Box display inside Kebaras, outside, outside the viewport, across maps, collection and expiry; verify owner-only visibility and blinking. Pick up CS and ordinary equipment/stack items via pet and manual click, verify original localized text exactly once per committed item, inventory persistence, no duplicate claims and graceful logout. Verify the new diary controls, status, actual requirements, word wrapping, clickable NPC links, active/completed quests and Remove Quest. Classic collision is unchanged.
