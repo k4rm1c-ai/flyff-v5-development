@@ -48,6 +48,22 @@ inline BOOL OwnerWithoutItem(CUser* owner,DWORD slot,DWORD itemId,DWORD serial,
     owner->Unlock(theLineFile);
     return TRUE;
 }
+// Assignment drops serialized object-ID/trade metadata. Construct the
+// visible ground object from the exact committed bytes instead.
+inline BOOL ReadCommittedGround(const std::vector<BYTE>& payload,CItemElem& item,
+                                DWORD itemId,DWORD serial)
+{
+    if(payload.empty()||payload.size()>PkGroundWire160::kMaxItemPayload)return FALSE;
+    CAr in(const_cast<BYTE*>(&payload[0]),(u_int)payload.size());
+    item.Serialize(in);
+    if(in.IsOverrun()||in.GetRemaining()!=0||item.m_dwItemId!=itemId||
+       item.m_dwSerialNumber!=serial||item.m_dwItemType!=ITYPE_ITEM||
+       item.m_bEquip||item.m_nItemNum<=0||!item.GetProp())return FALSE;
+    CAr out;item.Serialize(out);
+    int size=0;LPBYTE bytes=out.GetBuffer(&size);
+    return !out.IsOverrun()&&bytes&&size==(int)payload.size()&&
+        !memcmp(bytes,&payload[0],size);
+}
 inline BOOL GroundPayload(const CItemElem* live,std::vector<BYTE>& payload,
                           BYTE& socketCount,DWORD cards[SocketPayloadV3::Physical]) {
     if(!live || live->m_nItemNum<=0 || !live->m_dwItemId)return FALSE;

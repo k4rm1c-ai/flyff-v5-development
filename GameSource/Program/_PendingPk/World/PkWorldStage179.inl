@@ -255,8 +255,12 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     if(!reserved) {owner->Unlock(theLineFile);reconcile();return;}
     CItem* ground=new CItem;
     ground->m_pItemBase=new CItemElem;
-    *(CItemElem*)ground->m_pItemBase=*live;
-    ((CItemElem*)ground->m_pItemBase)->m_bEquip=FALSE;
+    if(!PkWorldProjection179::ReadCommittedGround(entry.itemPayload,
+        *(CItemElem*)ground->m_pItemBase,entry.itemId,entry.serial))
+    {
+        m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(eventId);m_pkGroundLock.Leave();
+        delete ground;owner->Unlock(theLineFile);reconcile();return;
+    }
     if(!ground->SetPkLedgerGroundEvent(eventId,entry.expiresUnixMs)) {
         m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(eventId);m_pkGroundLock.Leave();
         delete ground;owner->Unlock(theLineFile);reconcile();return;
@@ -269,8 +273,11 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
         m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(eventId);m_pkGroundLock.Leave();
         delete ground;owner->Unlock(theLineFile);reconcile();return;
     }
-    const D3DXVECTOR3 site(entry.x,entry.y,entry.z);
+    D3DXVECTOR3 site(entry.x,entry.y,entry.z);
+    // Match the original V5 native drop placement above the floor.
+    site.y+=(ground->m_pModel->m_vMax.y-ground->m_pModel->m_vMin.y)*0.5f;
     ground->SetPos(site);
+    ground->SetAngle(xRandom(360));
     ground->m_dwDropTime=timeGetTime();
     CWorld* world=deathWorld;
     world->AddObj(ground,TRUE);
@@ -315,8 +322,14 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
        !ground->m_pItemBase||!owner->m_expStateReady||owner->m_expPendingClaim.active||
         HasPkReservation179(owner->m_idPlayer)||HasPkClaim180(owner->m_idPlayer)||
        owner->m_expAwaitingReceipt||owner->m_expAwaitingCommit||!owner->m_expSaveNonce||
-        owner->m_expCommittedRevision!=owner->m_expRevision ||
-        owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1)return FALSE;
+        owner->m_expCommittedRevision!=owner->m_expRevision)return FALSE;
+    if(owner->m_nExp1<0||owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1)
+    {
+        // Ask the ordinary save scheduler to establish the exact baseline.
+        // Never grant loot against an uncommitted EXP snapshot.
+        owner->m_dwTimeout4Save=1;
+        return FALSE;
+    }
     CItemElem* source=(CItemElem*)ground->m_pItemBase;
     if(source->m_dwItemType!=ITYPE_ITEM||source->m_bEquip)return FALSE;
     CAr itemOut;source->Serialize(itemOut);
@@ -362,6 +375,8 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
         m_pkGroundLock.Enter();m_pkGround.RejectClaim(claim.eventId,claimId);
         m_pkGroundLock.Leave();return FALSE;
     }
+    WriteLog("PK_CLAIM_DISPATCH_V1 owner=%u item=%u slot=%u revision=%I64u",
+        owner->m_idPlayer,source->m_dwItemId,slot,claim.expectedRevision);
     Send(bytes,nBufSize,DPID_SERVERPLAYER);
     return TRUE;
 }
@@ -549,7 +564,11 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
         }
         CItem* ground=new CItem;
         ground->m_pItemBase=new CItemElem;
-        *(CItemElem*)ground->m_pItemBase=item;
+        if(!PkWorldProjection179::ReadCommittedGround(row.item,
+            *(CItemElem*)ground->m_pItemBase,row.itemId,row.serial))
+        {
+            delete ground;m_pkGroundLock.Enter();m_pkGround.CancelUnpublished(row.eventId);m_pkGroundLock.Leave();continue;
+        }
         if(!ground->SetPkLedgerGroundEvent(row.eventId,row.expiresUnixMs)) {
             delete ground;m_pkGroundLock.Enter();
             m_pkGround.CancelUnpublished(row.eventId);m_pkGroundLock.Leave();continue;
@@ -558,12 +577,14 @@ void CDPDatabaseClient::OnPkGroundRecoverResult180(CAr& ar,
         const DWORD visual=PkGroundVisualItem181(row.itemId);
         if(!ground->SetIndex(D3DDEVICE,visual) || !ground->m_pModel)
             ground->SetIndex(D3DDEVICE,II_ARM_M_VAG_SUIT01);
-        ground->SetPos(D3DXVECTOR3(row.x,row.y,row.z));
         ground->m_dwDropTime=timeGetTime();
         if(!ground->m_pModel) {
             delete ground;m_pkGroundLock.Enter();
             m_pkGround.CancelUnpublished(row.eventId);m_pkGroundLock.Leave();continue;
         }
+        D3DXVECTOR3 site(row.x,row.y,row.z);
+        site.y+=(ground->m_pModel->m_vMax.y-ground->m_pModel->m_vMin.y)*0.5f;
+        ground->SetPos(site);ground->SetAngle(xRandom(360));
         world->AddObj(ground,TRUE);
         if(ground->GetWorld()!=world) {
             delete ground;m_pkGroundLock.Enter();

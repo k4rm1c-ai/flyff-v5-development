@@ -400,6 +400,168 @@ CString CWndQuest::MakeQuestString( CString& string, BOOL bCond )
 		strResult = string + "\n";
 	return strResult;
 }
+#ifdef __V050322_CACHEQUEST
+static CString QuestGuideNpcNames(const QuestProp& quest,bool finish)
+{
+    std::set<std::string> names;
+    POSITION pos=prj.m_mapCharacter.GetStartPosition();
+    while(pos)
+    {
+        CString key;LPCHARACTER npc=NULL;
+        prj.m_mapCharacter.GetNextAssoc(pos,key,(void*&)npc);
+        if(!npc)continue;
+        CWordArray& ids=finish?npc->m_awDstQuest:npc->m_awSrcQuest;
+        for(int i=0;i<ids.GetSize();++i)
+            if(ids.GetAt(i)==quest.m_wId)
+            {
+                CString name=npc->m_strName;
+                if(name.IsEmpty())
+                {name="NPC key: ";name+=key;}
+                if(!name.IsEmpty())names.insert((LPCSTR)name);
+                break;
+            }
+    }
+    CString text;
+    for(const auto& name:names)
+    {
+        if(!text.IsEmpty())text+=", ";
+        text+=name.c_str();
+    }
+    if(text.IsEmpty()&&!finish&&quest.m_szNpcName[0])text=quest.m_szNpcName;
+    if(text.IsEmpty())text=finish?"See quest instructions.":"Not listed in quest data.";
+    return text;
+}
+static const char* QuestGuideComparison(int value,bool strict)
+{
+    return value==0?"=":value==-1?(strict?"<":"<="):value==1?(strict?">":">="):"?";
+}
+static CString QuestGuideRequirements(const QuestProp& q,CMover* player)
+{
+    CString text,line;
+    if(q.m_nBeginCondLevelMin)
+    {
+        line.Format("Level %u-%u (you: %d)\n",(unsigned)q.m_nBeginCondLevelMin,
+            (unsigned)q.m_nBeginCondLevelMax,player->GetLevel());text+=line;
+    }
+    if(q.m_nBeginCondJobNum>0&&q.m_nBeginCondJobNum<=MAX_JOB)
+    {
+        text+="Job: ";
+        for(int i=0;i<q.m_nBeginCondJobNum;++i)
+        {
+            if(i)text+=", ";
+            const int job=q.m_nBeginCondJob[i];
+            if(job>=0&&job<MAX_JOB)text+=prj.m_aJob[job].szName;
+            else {line.Format("Job #%d",job);text+=line;}
+        }
+        text+="\n";
+    }
+    for(int i=0;i<6;++i)
+    {
+        const WORD id=q.m_anBeginCondPreviousQuest[i];
+        if(id)
+        {
+            const char* label=q.m_nBeginCondPreviousQuestType==1?"Complete: ":
+                q.m_nBeginCondPreviousQuestType==2?"Active: ":"Start or complete: ";
+            text+=label;
+            QuestProp* p=prj.m_aPropQuest.GetAt(id);
+            if(p&&p->m_szTitle[0])text+=p->m_szTitle;
+            else {line.Format("Quest #%u",(unsigned)id);text+=line;}
+            text+="\n";
+        }
+        const WORD excluded=q.m_anBeginCondExclusiveQuest[i];
+        if(excluded)
+        {
+            text+="Must not start/complete: ";
+            QuestProp* p=prj.m_aPropQuest.GetAt(excluded);
+            if(p&&p->m_szTitle[0])text+=p->m_szTitle;
+            else {line.Format("Quest #%u",(unsigned)excluded);text+=line;}
+            text+="\n";
+        }
+    }
+    if(q.m_nBeginCondSex!=-1)
+        text+=q.m_nBeginCondSex==SEX_MALE?"Male character required.\n":
+              q.m_nBeginCondSex==SEX_FEMALE?"Female character required.\n":"Character sex requirement.\n";
+    auto membership=[&](const char* label,int mode,int leader,int count,int comp)
+    {
+        if(!mode)return;
+        if(mode==1){line.Format("No %s membership.\n",label);text+=line;return;}
+        line.Format("%s required%s.\n",label,leader==1?" (leader)":leader==0?" (non-leader)":"");text+=line;
+        if(count){line.Format("%s members %s %d\n",label,QuestGuideComparison(comp,false),count);text+=line;}
+    };
+    membership("Party",q.m_nBeginCondParty,q.m_nBeginCondPartyLeader,q.m_nBeginCondPartyNum,q.m_nBeginCondPartyNumComp);
+    membership("Guild",q.m_nBeginCondGuild,q.m_nBeginCondGuildLeader,q.m_nBeginCondGuildNum,q.m_nBeginCondGuildNumComp);
+    if(q.m_nBeginCondSkillIdx)
+    {
+        ItemProp* p=prj.GetSkillProp(q.m_nBeginCondSkillIdx);
+        LPSKILL skill=player->GetSkill(q.m_nBeginCondSkillIdx);
+        line.Format("Skill: %s Lv. %d (you: %u)\n",p?p->szName:"Unknown skill",q.m_nBeginCondSkillLvl,skill?(unsigned)skill->dwLevel:0u);text+=line;
+    }
+    if(q.m_nBeginCondKarmaPoint)
+    {
+        line.Format("Karma %s %d (you: %d)\n",QuestGuideComparison(q.m_nBeginCondKarmaComp,true),q.m_nBeginCondKarmaPoint,player->GetKarma());text+=line;
+    }
+    if(q.m_nBeginCondChaotic)text+=q.m_nBeginCondChaotic==1?"Chaotic status required.\n":"Non-chaotic status required.\n";
+    if(q.m_nBeginCondDisguiseMoverIndex==-1)text+="Must not be disguised.\n";
+    else if(q.m_nBeginCondDisguiseMoverIndex)
+    {
+        MoverProp* p=prj.GetMoverProp(q.m_nBeginCondDisguiseMoverIndex);
+        line.Format("Disguise: %s\n",p?p->szName:"Required disguise");text+=line;
+    }
+#ifdef __V050524_QUEST
+    if(q.m_paBeginCondItem&&q.m_nBeginCondItemNum>0&&q.m_nBeginCondItemNum<=MAX_QUESTCONDITEM)
+    {
+        for(int i=0;i<q.m_nBeginCondItemNum;++i)
+        {
+            const QuestPropItem& item=q.m_paBeginCondItem[i];
+            if(!item.m_nItemIdx)continue;
+            if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
+            if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
+            ItemProp* p=prj.GetItemProp(item.m_nItemIdx);
+            line.Format("%s: %d/%d\n",p?p->szName:"Required item",player->GetItemNum(item.m_nItemIdx),item.m_nItemNum);text+=line;
+            if(item.m_nSex!=-1&&item.m_nSex!=player->GetSex())
+                text+="Item requirement has a character sex condition.\n";
+        }
+    }
+#endif
+    if(player->m_nQuestSize>=MAX_QUEST)text+="Quest diary full.\n";
+    if(player->m_nCompleteQuestSize>=MAX_COMPLETE_QUEST||player->m_nCompleteQuestSize>=255)
+        text+="Completed quest storage full.\n";
+    if(text.IsEmpty())text="No additional start requirements.\n";
+    return text;
+}
+static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
+{
+    CString text,line;
+    for(int i=0;i<2;++i)
+    {
+        if(!q.m_nEndCondKillNPCIdx[i])continue;
+        MoverProp* p=prj.GetMoverProp(q.m_nEndCondKillNPCIdx[i]);
+        line.Format("Defeat %d %s\n",q.m_nEndCondKillNPCNum[i],p?p->szName:"required monsters");text+=line;
+    }
+#ifdef __V050524_QUEST
+    if(q.m_paEndCondItem&&q.m_nEndCondItemNum>0&&q.m_nEndCondItemNum<=MAX_QUESTCONDITEM)
+        for(int i=0;i<q.m_nEndCondItemNum;++i)
+        {
+            const QuestPropItem& item=q.m_paEndCondItem[i];
+            if(!item.m_nItemIdx||(item.m_nSex!=-1&&item.m_nSex!=player->GetSex()))continue;
+            if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
+            if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
+            ItemProp* p=prj.GetItemProp(item.m_nItemIdx);
+            line.Format("Collect %d %s\n",item.m_nItemNum,p?p->szName:"required items");text+=line;
+        }
+#endif
+    if(q.m_dwEndCondPatrolWorld&&q.m_szPatrolZoneName[0])
+    {text+="Visit: ";text+=q.m_szPatrolZoneName;text+="\n";}
+    return text;
+}
+static CString QuestGuideNpcSummary(const QuestProp& q)
+{
+    CString text="Start NPC: ";text+=QuestGuideNpcNames(q,false);
+    text+="\nFinish NPC: ";text+=QuestGuideNpcNames(q,true);text+="\n";
+    return text;
+}
+#endif
+
 void CWndQuest::UpdateText() 
 {
 #ifdef __V050322_CACHEQUEST
@@ -451,7 +613,7 @@ void CWndQuest::UpdateText()
 			}
 		}
 		// 디스크립션만 출력
-        pTextDesc->SetString("");
+        CString details=QuestGuideNpcSummary(*pQuestProp);
 		if( bComplete )
 		{
 			int i = 0;
@@ -460,7 +622,7 @@ for( i = QS_END; i >= 0; i-- )
 				QuestState* pQuestState = pQuestProp->m_questState[ i ];
 				if( pQuestState )
 				{
-					pTextDesc->SetString( pQuestState->m_szDesc, 0xff000000 );
+					details+="\n";details+=pQuestState->m_szDesc;
 					break;
 				}
 			}
@@ -469,17 +631,22 @@ for( i = QS_END; i >= 0; i-- )
 		{
 			const int state=lpQuest->m_nState;
             QuestState* pQuestState=state>=0&&state<16?pQuestProp->m_questState[state]:NULL;
-            if(pQuestState)pTextDesc->SetString(pQuestState->m_szDesc,0xff000000);
+            if(pQuestState){details+="\n";details+=pQuestState->m_szDesc;}
 		}
 		//////////////////////////////////////////////////////////////////////////////////
 		// 퀘스트 종료 조건 
 		//////////////////////////////////////////////////////////////////////////////////
+		pTextDesc->SetString(details,0xff000000);
 		CString strTemp;
 		CString strCond;
 		CString strComplete;
 
-		if( bComplete )
-			pTextCond->SetString( GETTEXT( TID_QUEST_COMPLETED  ), 0xff404040 );
+        if(bComplete)
+        {
+            CString complete=GETTEXT(TID_QUEST_COMPLETED);
+            complete+="\n\nStart requirements:\n";complete+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+            pTextCond->SetString(complete,0xff404040);
+        }
 		else
 		{
 			int i = 0;
@@ -890,7 +1057,9 @@ for( i = 0; i < 10; i++ )
 					}
 				}
 			}
-			pTextCond->SetString( strCond, 0xff404040 );
+			if(!strCond.IsEmpty())strCond+="\n";
+            strCond+="Start requirements:\n";strCond+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+            pTextCond->SetString(strCond,0xff404040);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////
@@ -1028,45 +1197,14 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
     {
         pWndRemove->EnableWindow(FALSE);
         const bool available=__IsBeginQuestCondition(g_pPlayer,nQuest)!=0;
-        CString desc=available?"Available - speak to the quest NPC.":"Unavailable - requirements not met.";
-        if(pQuestProp->m_szNpcName[0])
-        {desc+="\nNPC: ";desc+=pQuestProp->m_szNpcName;}
+        CString desc=available?"Available.\n":"Unavailable.\n";
+        desc+=QuestGuideNpcSummary(*pQuestProp);
         if(pQuestProp->m_questState[0]&&pQuestProp->m_questState[0]->m_szDesc[0])
-        {desc+="\n\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
-        CString conditions,line;
-        if(pQuestProp->m_nBeginCondLevelMin)
-        {
-            line.Format("Level: %u - %u\n",(unsigned)pQuestProp->m_nBeginCondLevelMin,
-                (unsigned)pQuestProp->m_nBeginCondLevelMax);conditions+=line;
-        }
-        if(pQuestProp->m_nBeginCondJobNum>0)
-        {
-            conditions+="Required job: ";
-            for(int i=0;i<pQuestProp->m_nBeginCondJobNum&&i<MAX_JOB;++i)
-            {
-                const int job=pQuestProp->m_nBeginCondJob[i];
-                if(i)conditions+=", ";
-                if(job>=0&&job<MAX_JOB)conditions+=prj.m_aJob[job].szName;
-                else conditions+="Unknown";
-            }
-            conditions+="\n";
-        }
-        for(int i=0;i<6;++i)
-        {
-            const WORD id=pQuestProp->m_anBeginCondPreviousQuest[i];
-            QuestProp* previous=id?prj.m_aPropQuest.GetAt(id):NULL;
-            if(previous)
-            {
-                const char* label=pQuestProp->m_nBeginCondPreviousQuestType==1?"Complete: ":
-                    pQuestProp->m_nBeginCondPreviousQuestType==2?"Active: ":"Start or complete: ";
-                conditions+=label;conditions+=previous->m_szTitle;conditions+="\n";
-            }
-        }
-        if(pQuestProp->m_nBeginCondParty)conditions+="Party requirements apply.\n";
-        if(pQuestProp->m_nBeginCondGuild)conditions+="Guild requirements apply.\n";
-        if(pQuestProp->m_nBeginCondItemNum)conditions+="Required items apply.\n";
-        if(pQuestProp->m_nBeginCondSkillIdx)conditions+="Required skill applies.\n";
-        if(pQuestProp->m_nBeginCondKarmaPoint||pQuestProp->m_nBeginCondChaotic)conditions+="Karma requirements apply.\n";
+        {desc+="\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
+        CString conditions="Start requirements:\n";
+        conditions+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+        CString objectives=QuestGuideObjectives(*pQuestProp,g_pPlayer);
+        if(!objectives.IsEmpty()){conditions+="\nObjectives:\n";conditions+=objectives;}
         pTextDesc->SetString(desc,0xff000000);
         pTextCond->SetString(conditions,0xff404040);
         // Do not expose hidden rewards or synthesize active quest progress.
@@ -1302,9 +1440,14 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 	if( lpTreeElem )
 		m_idSelQuest = lpTreeElem->m_dwData;
 
-	if( ( message == WNM_CLICKED || message == WNM_SELCANCEL ) ) //&& (nID == 100000 || nID == 1000001 || nID == 1000002 ) )
+	if( ( message == WNM_CLICKED || message == WNM_SELCANCEL || message == WNM_SELCHANGE || message == WNM_DBLCLK ) ) //&& (nID == 100000 || nID == 1000001 || nID == 1000002 ) )
 	{
-		UpdateText(); 
+        UpdateText();
+        for(UINT id: {WIDC_TEXT1,WIDC_TEXT2,WIDC_TEXT3})
+        {
+            CWndText* panel=(CWndText*)GetDlgItem(id);
+            if(panel)panel->m_wndScrollBar.SetScrollPos(0);
+        }
 		LPTREEELEM lpRoot = pTreeCtrl->GetRootElem();
 		int nPos = 0;
 		LPTREEELEM lpElem = NULL;

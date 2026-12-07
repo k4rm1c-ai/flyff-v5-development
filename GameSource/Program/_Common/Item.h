@@ -1160,7 +1160,13 @@ public:
 	void SetItemBase( CItemBase* pItemBase ) { m_pItemBase = pItemBase; }
 
 	CItemBase* GetItemBase() const { return m_pItemBase; }
-	ItemProp* GetProp() { return prj.GetItemProp( GetIndex() ); }
+	ItemProp* GetProp()
+    {
+#ifdef __WORLDSERVER
+        if(IsPkLedgerGround()&&m_pItemBase)return m_pItemBase->GetProp();
+#endif
+        return prj.GetItemProp(GetIndex());
+    }
 	
 	virtual void Serialize( CAr & ar );
 	virtual void Process( FLOAT fElapsedTime );

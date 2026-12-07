@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "e349d75c1cf23540ee2aec2315d170021f7c32fecb461fda328a0e5d236edb82",
+      "sha256": "8feb0147d90d9bd99421a2f5608cf893503fed99cb31f00fb2c6454c25d69f0f",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205878,8 +205878,8 @@
     {
       "source": "Source/Program/_Common/item.h",
       "target": "GameSource/Program/_Common/Item.h",
-      "sha256": "fc92eac0b30afde063111c8f8d2f5c8cb6f160591a3b9c9ff373bfc5bea3a6da",
-      "bytes": 33912,
+      "sha256": "647a0bb4e91ef6f245101416d79896e3397627f8d4c791b97ab577c6ebd888d4",
+      "bytes": 34034,
       "lfs_required": false
     },
     {
@@ -209497,8 +209497,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "12e1ccefa94662baaf9404e91ada1bb5c4fb5b83eed7e98410b723d206368ec8",
-      "bytes": 44965,
+      "sha256": "c2fda8b2f7af022da6573dcc5690a761ea54169db63f1b8c9aa16884363147eb",
+      "bytes": 51338,
       "lfs_required": false
     },
     {
@@ -212080,15 +212080,15 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldProjection179.h",
       "target": "GameSource/Program/_PendingPk/World/PkWorldProjection179.h",
-      "sha256": "331e2277a7fe2daf8a80da63d2dd8273a2883381ad228bc616b956ccfc37cd57",
-      "bytes": 3069,
+      "sha256": "b07bd28d04f935f0f6551d665ec6b25b6d2f38b9795346da9aefc89aea73115a",
+      "bytes": 3927,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "e2c949f3fbda19daf97919a145d1f153f45d5946dde9dd89f9477a7a60443235",
-      "bytes": 29082,
+      "sha256": "410141aee090ba0902c288b56ed306509c98e02bfc111b54eeb540e97a3703c4",
+      "bytes": 30223,
       "lfs_required": false
     },
     {
@@ -239942,6 +239942,13 @@
       "target": "GameTests/QuestCatalogV1.py",
       "sha256": "ae573c7bee092d02144d01a7c9441412d20fa0a83d7aac9f7c77b6c2e4a2d212",
       "bytes": 15921,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/QuestDetailsPkPayloadV1.py",
+      "target": "GameTests/QuestDetailsPkPayloadV1.py",
+      "sha256": "6d38f17f8fbc97bd62ab9e814c4b018ba2ab8252472a240ce425d47a0d1230ee",
+      "bytes": 11251,
       "lfs_required": false
     },
     {
@@ -295641,6 +295648,13 @@
       "target": "ProjectDocs/Original/knowledge/ALPHA-ACCEPTANCE-74435883-2026-12-07.md",
       "sha256": "d9792b0307d563f1f67d4637fea45a41fd23b43f1a55a74d1fbff9bb9ac03e3c",
       "bytes": 6125,
+      "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/ALPHA-RETEST-06c423b9-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/ALPHA-RETEST-06c423b9-2026-12-07.md",
+      "sha256": "8c9f40c6cd8920552533a0202615884cd8f47f2c60e96cdc36f6604322ace636",
+      "bytes": 4546,
       "lfs_required": false
     },
     {
@@ -499044,8 +499058,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "f0203c1cff128a705363d218945ecfa8939376c0",
-  "candidate_note": "Matched installed PK admission-time repair; SQL migration applied and exact preserved journal recovered normally. Quest UI resources unchanged; three-channel startup passed. Fresh connected gameplay acceptance pending.",
+  "base_commit": "06c423b9f06ad9d69fcc2b9f9a3c3414a8a2941d",
+  "candidate_note": "Alpha retest 06c423b9; exact committed PK ground payload and native elevation repair; actual NPC bindings and explicit requirements in original quest UI. Fully linked candidate verified; installed runtime unchanged and servers offline. Connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
