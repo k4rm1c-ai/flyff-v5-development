@@ -1,11 +1,36 @@
 #ifndef FV5_LOOTER_PET_BEHAVIOR_V1_H
 #define FV5_LOOTER_PET_BEHAVIOR_V1_H
 #include <stdint.h>
+#include <math.h>
 namespace LooterPetBehaviorV1 {
 constexpr float SearchRadius=15.0f,SearchRadiusSq=SearchRadius*SearchRadius;
 constexpr float LeashRadiusSq=30.0f*30.0f,ArrivalRadiusSq=2.0f*2.0f;
 constexpr uint32_t ScanInterval=500,LootTimeout=8000,RetryCooldown=10000;
 inline uint32_t ScanDelay(unsigned misses){return misses>=2?2000:misses?1000:ScanInterval;}
+// Small local recovery only. Never teleport a pet or change its loot target.
+struct StallWatch {
+ bool tracking=false,detouring=false;
+ uint32_t since=0,detourStart=0;
+ float x=0,z=0;unsigned turn=0;
+ void Clear(){tracking=detouring=false;since=detourStart=0;turn=0;}
+ void Anchor(float px,float pz,uint32_t now){x=px;z=pz;since=now;tracking=true;}
+ bool Stalled(float px,float pz,uint32_t now){
+  const float dx=px-x,dz=pz-z;
+  if(!tracking||dx*dx+dz*dz>=0.0625f){Anchor(px,pz,now);return false;}
+  return uint32_t(now-since)>=1200;
+ }
+ void Start(float px,float pz,uint32_t now){Anchor(px,pz,now);detouring=true;detourStart=now;++turn;}
+ bool Continue(uint32_t now,bool empty)const{return detouring&&!empty&&uint32_t(now-detourStart)<1200;}
+ void Finish(float px,float pz,uint32_t now){detouring=false;Anchor(px,pz,now);}
+};
+inline bool DetourPoint(float x,float z,float gx,float gz,unsigned side,float& ox,float& oz){
+ const float dx=gx-x,dz=gz-z,d=dx*dx+dz*dz;
+ if(!(d>0.0625f&&d<=LeashRadiusSq*4.0f))return false;
+ const float inv=1.0f/sqrtf(d),sign=(side&1)?-1.0f:1.0f;
+ ox=x+dx*inv*0.75f-dz*inv*2.0f*sign;
+ oz=z+dz*inv*0.75f+dx*inv*2.0f*sign;
+ return true;
+}
 struct RetryBlock {
  uint32_t ids[4]={},ticks[4]={};
  unsigned next=0;

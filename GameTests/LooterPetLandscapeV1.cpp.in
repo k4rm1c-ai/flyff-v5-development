@@ -49,7 +49,12 @@ struct CObj{
  bool IsDelete()const{return deleted;}
 };
 CObj* CObj::m_pObjHighlight=nullptr;
+#define HATTR_NONE 0
+#define HATTR_NOFLY 2
 struct CWorld{
+ bool VecInWorld(const D3DXVECTOR3& p){return p.x>=0&&p.z>=0&&p.x<10000&&p.z<10000;}
+ float GetLandHeight(const D3DXVECTOR3&){return 0;}
+ int GetHeightAttribute(int,int){return HATTR_NONE;}
  CObj* m_pObjFocus=nullptr;
  std::vector<CObj*> drops;
  void SetObjFocus(CObj* p){m_pObjFocus=p;}
@@ -160,7 +165,7 @@ struct CAIPet122{
  CMover* pet=nullptr;
  OBJID m_idOwner=1,m_idCage=2,m_idLootItem=NULL_ID;
  DWORD m_dwPetMoverId=5,m_dwCageSerial=77,m_dwCageItemId=33,m_dwNextLootTick=0,m_dwLootStarted=0;
- unsigned m_scanMisses=0;LooterPetBehaviorV1::RetryBlock m_blockedDrops;
+ unsigned m_scanMisses=0;LooterPetBehaviorV1::RetryBlock m_blockedDrops;LooterPetBehaviorV1::StallWatch m_stall;
  CMover* GetMover(){return pet;}
  bool IsCollection(){return false;}
  BOOL StateIdle(const AIMSG&);
@@ -292,6 +297,36 @@ int main(){
  CHECK(DismissOwnedLooterPet129(&owner)&&pet.deleted&&!owner.m_looterResume.Wanted());
  CHECK(LooterPetBehaviorV1::ScanDelay(0)==500&&LooterPetBehaviorV1::ScanDelay(1)==1000&&LooterPetBehaviorV1::ScanDelay(2)==2000);
  CHECK(LooterPetBehaviorV1::FollowSpeed(10,200,false)==12&&LooterPetBehaviorV1::FollowSpeed(10,200,true)==10);
+ // Real idle handler: a stationary following pet tries a lateral waypoint,
+ // then returns to its owner destination. Movement remains a request, not
+ // a teleport; no pickup is credited during the sidestep.
+ owner.m_expLogoutPending=false;owner.m_idLooterPet=pet.id;pet.deleted=false;
+ owner.m_looterSettings.followOnly=true;owner.pos={110,0,100};pet.pos={100,0,100};
+ ai.m_idLootItem=NULL_ID;ai.m_stall.Clear();pet.ClearDest();
+ const unsigned beforeCredits=credits;
+ tick=30000;CHECK(ai.StateIdle(process)&&pet.dest.x==110);
+ tick=31199;CHECK(ai.StateIdle(process)&&!ai.m_stall.detouring);
+ tick=31200;CHECK(ai.StateIdle(process)&&ai.m_stall.detouring&&pet.dest.z==102);
+ CHECK(pet.pos.x==100&&pet.pos.z==100&&credits==beforeCredits);
+ tick=31800;CHECK(ai.StateIdle(process)&&ai.m_stall.detouring&&pet.dest.z==102);
+ tick=32400;CHECK(ai.StateIdle(process)&&!ai.m_stall.detouring&&pet.dest.x==110&&credits==beforeCredits);
+ LooterPetBehaviorV1::StallWatch watch;
+ const uint32_t origin=0xfffffff0u;
+ CHECK(!watch.Stalled(10,10,origin));
+ CHECK(!watch.Stalled(10,10,origin+1199));
+ CHECK(watch.Stalled(10,10,origin+1200));
+ watch.Start(10,10,origin+1200);
+ CHECK(watch.Continue(origin+2399,false)&&!watch.Continue(origin+2400,false));
+ CHECK(!watch.Continue(origin+1201,true));
+ watch.Finish(10,10,origin+2400);
+ CHECK(!watch.Stalled(10,10,origin+2401));
+ CHECK(!watch.Stalled(10.3f,10,origin+3600));
+ watch.Clear();CHECK(!watch.detouring&&!watch.tracking&&watch.turn==0);
+ float dx=0,dz=0;
+ CHECK(LooterPetBehaviorV1::DetourPoint(10,10,20,10,0,dx,dz)&&dx==10.75f&&dz==12);
+ CHECK(LooterPetBehaviorV1::DetourPoint(10,10,20,10,1,dx,dz)&&dx==10.75f&&dz==8);
+ CHECK(!LooterPetBehaviorV1::DetourPoint(10,10,10,10,0,dx,dz));
+ CHECK(!LooterPetBehaviorV1::DetourPoint(10,10,1000,10,0,dx,dz));
  LooterPetBehaviorV1::RetryBlock block;block.Add(77,0xfffffff0u);
  for(uint32_t elapsed=0;elapsed<20000;++elapsed){
   CHECK(LooterPetBehaviorV1::ScanReady(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed>=500));

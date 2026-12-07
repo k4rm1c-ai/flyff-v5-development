@@ -213,35 +213,21 @@ void CWndBank::OnInitialUpdate()
 #ifdef __SSVRBANK
 void CWndBank::ReSetBank( )
 {
-	int i = 0;
-for( i = 0 ; i < 3 ; ++i )
-	{
-		if( g_pPlayer->m_nSlot == i )
-		{
-			bUse[i] = TRUE;
-		}
-		else
-#ifdef __S1105_BANKOPEN
-		if( g_pPlayer->m_idPlayerBank[i] == 0 )
-#else //__S1105_BANKOPEN
-		if( g_pPlayer->m_idPlayerBank[i] == 0 || !( g_pPlayer->IsSMMode( SM_BANK15 ) || g_pPlayer->IsSMMode( SM_BANK30 ) ) )
-#endif // __S1105_BANKOPEN
-		{
-			m_wndItemCtrl[i].SetScrollBarVisible( FALSE );
-			m_wndItemCtrl[i].EnableWindow( FALSE );
-			m_wndGold[i].EnableWindow( FALSE );
-			bUse[i] = FALSE;
-		}
-		else
-		{
-			m_wndItemCtrl[i].SetScrollBarVisible( TRUE );
-			m_wndItemCtrl[i].EnableWindow( TRUE );
-			m_wndGold[i].EnableWindow( TRUE );
-			bUse[i] = TRUE;
-		}
-		RectGold[i] = pCost[i]->m_rectClient;
-	}	
+    if(!g_pPlayer)return;
+    for(int i=0;i<3;++i)
+    {
+        BOOL allowed=g_pPlayer->m_idPlayerBank[i]!=0;
+#ifndef __S1105_BANKOPEN
+        allowed=allowed&&(g_pPlayer->m_nSlot==i||g_pPlayer->IsSMMode(SM_BANK15)||g_pPlayer->IsSMMode(SM_BANK30));
+#endif
+        bUse[i]=allowed;
+        m_wndItemCtrl[i].SetScrollBarVisible(allowed);
+        m_wndItemCtrl[i].EnableWindow(allowed);
+        m_wndGold[i].EnableWindow(allowed);
+        RectGold[i]=pCost[i]->m_rectClient;
+    }
 }
+
 #endif // __SSVRBANK
 
 // 처음 이 함수를 부르면 윈도가 열린다.
@@ -290,24 +276,20 @@ BOOL CWndBank::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 #ifdef __SSVRBANK
 	if( message == WIN_ITEMDROP )
 	{
-		LPSHORTCUT lpShortcut = (LPSHORTCUT)pLResult;
-		CWndBase* pWndFrame = lpShortcut->m_pFromWnd->GetFrameWnd();
-		CWndBase* pWndTarget = pWndFrame->m_pWndOnMouseMove;
-		CWndBase* pWndPut = pWndFrame->m_pCurFocus;
-		BYTE nSlot;
-		if( pWndTarget == &(m_wndItemCtrl[0]) )
-		{
-			nSlot = 0;
-		}
-		else if( pWndTarget == &(m_wndItemCtrl[1]) )
-		{
-			nSlot = 1;
-		}
-		else
-		{
-			nSlot = 2;
-		}
-		
+        LPSHORTCUT lpShortcut=(LPSHORTCUT)pLResult;
+        if(!g_pPlayer||!lpShortcut||!lpShortcut->m_pFromWnd)return TRUE;
+        CWndBase* pWndPut=lpShortcut->m_pFromWnd;
+        CWndBase* pWndFrame=pWndPut->GetFrameWnd();
+        if(!pWndFrame)return TRUE;
+        CWndBase* pWndTarget=pWndFrame->m_pWndOnMouseMove;
+        BYTE nSlot=255;
+        for(BYTE i=0;i<3;++i)
+            if(pWndTarget==&m_wndItemCtrl[i]||pWndTarget==&m_wndGold[i]){nSlot=i;break;}
+        if(nSlot>=3||!bUse[nSlot]||!g_pPlayer->m_idPlayerBank[nSlot])
+        {
+            g_WndMng.PutString("This bank tab has no accessible character.",NULL,0xffffff00);
+            return TRUE;
+        }
 		BOOL bForbid = TRUE;
 		if( nID == 11 ) // item
 		{
@@ -384,24 +366,17 @@ for( i = 0; i < SelectCount; i++ )
 			}
 			else if( pWndFrame->GetWndId() == APP_COMMON_BANK )
 			{
-				BYTE nPutSolt;
-			
+                BYTE nPutSolt=255;
+                for(BYTE i=0;i<3;++i)
+                    if(pWndPut==&m_wndItemCtrl[i]||pWndPut==&m_wndGold[i]){nPutSolt=i;break;}
+                if(nPutSolt>=3||nPutSolt==nSlot||!bUse[nPutSolt]||!g_pPlayer->m_idPlayerBank[nPutSolt])
+                {
+                    g_WndMng.PutString("Bank transfer requires two accessible character tabs.",NULL,0xffffff00);
+                    return TRUE;
+                }
 				SAFE_DELETE( g_WndMng.m_pWndTradeGold );
 				if( lpShortcut->m_dwData != 0 )
 				{
-					if( pWndPut == &(m_wndItemCtrl[0]) )
-					{
-						nPutSolt = 0;
-					}
-					else if( pWndPut == &(m_wndItemCtrl[1]) )
-					{
-						nPutSolt = 1;
-					}
-					else
-					{
-						nPutSolt = 2;
-					}
-
 					CWndItemCtrl* pWndItemCtrl = (CWndItemCtrl*)lpShortcut->m_pFromWnd;
 					UINT SelectCount = pWndItemCtrl->GetSelectedCount();
 					if( SelectCount != 1)
@@ -450,34 +425,6 @@ for( i = 0; i < SelectCount; i++ )
 				else
 				{
 
-					if( pWndPut == &(m_wndItemCtrl[0]) )
-					{
-						nPutSolt = 0;
-					}
-					else if( pWndPut == &(m_wndItemCtrl[1]) )
-					{
-						nPutSolt = 1;
-					}
-					else
-					{
-						nPutSolt = 2;
-					}
-
-
-					if( pWndPut == &(m_wndGold[0]) )
-					{
-						nPutSolt = 0;
-					}
-					else if( pWndPut == &(m_wndGold[1]) )
-					{
-						nPutSolt = 1;
-					}
-					else
-					{
-						nPutSolt = 2;
-					}
-					
-					// 페냐 (돈)
 					g_WndMng.m_pWndTradeGold = new CWndTradeGold;
 					memcpy( &g_WndMng.m_pWndTradeGold->m_Shortcut, pLResult, sizeof(SHORTCUT) );
 					g_WndMng.m_pWndTradeGold->m_dwGold = g_pPlayer->m_dwGoldBank[nPutSolt];

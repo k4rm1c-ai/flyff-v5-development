@@ -146,6 +146,26 @@ public:
   if(!CanRegister(b,revision,account))return false;
   auto& e=entries_[b.owner];e.binding=b;e.account=Account(account);e.initialRevision=revision;return true;
  }
+ // Legacy PK ledger is a separate durable operation. Its native ingress
+ // must still belong to an authenticated, currently connected World route.
+ bool HasLivePkRoute(uint32_t owner,Route route)const{
+  auto it=entries_.find(owner);
+  if(it==entries_.end()||!accepting_||!Original(route)||!connected_.count(route.server))return false;
+  const auto& e=it->second;
+  return !e.disconnected&&Equal(e.binding.route,route)&&
+    (e.phase==Idle||(e.phase==Terminal&&Success(e.result)&&!e.request.logout));
+ }
+ bool CanUsePkRoute(const Binding& binding,uint64_t revision)const{
+  if(!Endpoint(binding.owner)||!binding.session||revision>=INT64_MAX)return false;
+  auto it=entries_.find(binding.owner);
+  if(it==entries_.end())return false;
+  const auto& e=it->second;
+  if(!HasLivePkRoute(binding.owner,e.binding.route)||e.binding.session!=binding.session||
+     !Allowed(e.binding.route,binding.route)||revision<e.initialRevision)return false;
+  // The ledger's existing SQL revision guard checks exact state; an external
+  // PK commit can advance it beyond the last ordinary save receipt.
+  return e.phase==Idle||revision>=(uint64_t)e.result.revision;
+ }
  bool AccountMatches(const Entry<Job>& e,const char* account)const{
   const auto name=Account(account);return !name.empty()&&name==e.account;
  }

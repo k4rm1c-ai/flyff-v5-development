@@ -302,6 +302,28 @@ int main(int argc,char** argv) {
         CHECK(!held.RegisterAuthoritative(newBinding,9,90,"recovery-test"));
         CHECK(held.Size()==1);
     }
+    Registry pk;
+    Binding p={301,9001,{101,102,103}};
+    CHECK(!pk.HasLivePkRoute(p.owner,p.route)&&!pk.CanUsePkRoute(p,10));
+    CHECK(pk.Connect(101)&&pk.Register(p,10,"pk-route"));
+    CHECK(pk.HasLivePkRoute(p.owner,p.route)&&pk.CanUsePkRoute(p,10));
+    CHECK(!pk.CanUsePkRoute(p,9)&&!pk.CanUsePkRoute(p,INT64_MAX));
+    CHECK(!pk.CanUsePkRoute({301,9002,{101,102,103}},10));
+    CHECK(!pk.HasLivePkRoute(302,p.route)&&!pk.HasLivePkRoute(301,{101,102,104}));
+    CHECK(!pk.HasLivePkRoute(301,{101,Unknown,Unknown}));
+    CHECK(pk.CanUsePkRoute({301,9001,{101,Unknown,Unknown}},10));
+    CHECK(!pk.CanUsePkRoute({301,9002,{101,Unknown,Unknown}},10));
+    CHECK(!pk.CanUsePkRoute({301,9001,{101,Unknown,103}},10));
+    CHECK(!pk.CanUsePkRoute({301,9001,{102,Unknown,Unknown}},10));
+    auto death=Make(p,10,201);death.tagged=true;
+    CHECK(pk.Prepare(death,Job(death),e)&&!pk.CanUsePkRoute(p,10));
+    CHECK(pk.PublishPrepared(*e,publish)&&queue.Retire()&&!pk.HasLivePkRoute(p.owner,p.route));
+    CHECK(pk.Complete(death.identity,Done(death))&&pk.CanUsePkRoute(p,11)&&!pk.CanUsePkRoute(p,10));
+    CHECK(pk.CanUsePkRoute(p,12)); // SQL ledger enforces exact authoritative revision
+    auto last=Make(p,12,202,true);
+    CHECK(pk.Prepare(last,Job(last),e)&&pk.PublishPrepared(*e,publish)&&queue.Retire());
+    CHECK(pk.Complete(last.identity,Done(last))&&!pk.HasLivePkRoute(p.owner,p.route));
+    pk.Disconnect(101);CHECK(pk.Connect(101)&&!pk.CanUsePkRoute(p,13));
     CHECK(RemoveDirectoryA("PendingSavesV2"));
     std::printf("PASS %u checks; actual FVS2 file round trips; simulated SQL completion only\n",checks);
     return 0;

@@ -1,18 +1,37 @@
 // Compiled in DPDatabaseSrvr.cpp. SQL and World activation remain closed.
 #include "PkInventoryCloneV1.h"
+// Caller holds the native cache lock. Support both cache layouts, and
+// reject ambiguous owners instead of selecting an arbitrary stale mover.
 static CMover* FindPkOwner179(DWORD player)
 {
+    if(!player||g_DbManager.m_retiredPlayerIds.count(player))return NULL;
+    CMover* found=NULL;
 #ifdef __S0105_ACCOUNT_CACHE
     ULONG2STRING::iterator name=g_DbManager.m_2AccountPtr.find(player);
     if(name==g_DbManager.m_2AccountPtr.end())return NULL;
     map<string,ACCOUNT_CACHE*>::iterator account=g_DbManager.m_2Account.find(name->second);
-    if(account==g_DbManager.m_2Account.end())return NULL;
+    if(account==g_DbManager.m_2Account.end()||!account->second)return NULL;
     for(int slot=0;slot<3;++slot)
-        if(account->second->pMover[slot] &&
-           account->second->pMover[slot]->m_idPlayer==player)
-            return account->second->pMover[slot];
+    {
+        CMover* mover=account->second->pMover[slot];
+        if(mover&&mover->m_idPlayer==player){if(found)return NULL;found=mover;}
+    }
+#else
+#ifdef __MEM_RELEASE1209
+    for(auto& row:g_DbManager.m_2Mover)
+    {
+        CMover* mover=row.second;
+        if(mover&&mover->m_idPlayer==player){if(found)return NULL;found=mover;}
+    }
+#else
+    for(CMoverBucket* bucket=g_DbManager.m_2Mover.GetFirstActive();bucket;bucket=bucket->pNext)
+    {
+        CMover* mover=bucket->m_value;
+        if(mover&&mover->m_idPlayer==player){if(found)return NULL;found=mover;}
+    }
 #endif
-    return NULL;
+#endif
+    return found;
 }
 
 static BOOL SamePkInventory179(CMover& cached,CMover& pending,
@@ -131,6 +150,9 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
             noClaim,UnifiedJournal176::PK_DROP,5,~0ULL,FALSE,FALSE);
         return;
     }
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+    const SaveDeliveryV1::Binding binding={request.ownerId,request.sessionId,{dpid,dpidCache,dpidUser}};
+    if(!g_DbManager.m_saveDelivery.CanUsePkRoute(binding,request.expectedRevision))return;
     BOOL published=FALSE;
     BOOL duplicateCommitted=FALSE;
     const char* rejection="owner_not_ready";
@@ -308,6 +330,9 @@ void CDPDatabaseSrvr::OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,
     const BOOL parsed=PkGroundWire161::Read(ar,request);
     if(!parsed||!PKDeathDropLedger156Ready()||
        CObj::GetMethod()!=METHOD_NONE)return;
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
+    const SaveDeliveryV1::Binding binding={request.claimantId,request.sessionId,{dpid,dpidCache,dpidUser}};
+    if(!g_DbManager.m_saveDelivery.CanUsePkRoute(binding,request.expectedRevision))return;
     BOOL published=FALSE,duplicate=FALSE;
     {
     CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);

@@ -7697,6 +7697,8 @@ void CDPClient::SendPutItemBank( BYTE nSlot, BYTE nId, short ItemNum )
 void CDPClient::SendPutItemBank( BYTE nSlot, BYTE nId, BYTE ItemNum )
 #endif	// __ITEMNUM1025
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_PUTITEMBACK, DPID_UNKNOWN );
 	ar << nSlot << nId << ItemNum;
 	SEND( ar, this, DPID_SERVERPLAYER );
@@ -7708,6 +7710,8 @@ void CDPClient::SendPutItemBankToBank( BYTE nPutSlot, BYTE nSlot, BYTE nId, shor
 void CDPClient::SendPutItemBankToBank( BYTE nPutSlot, BYTE nSlot, BYTE nId, BYTE ItemNum )
 #endif	// __ITEMNUM1025
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot]||nPutSlot>=3||nPutSlot==nSlot||!g_pPlayer->m_idPlayerBank[nPutSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_PUTBACKTOBANK, DPID_UNKNOWN );
 	BYTE nFlag = 1;
 	ar << nFlag<< nPutSlot << nSlot << nId << ItemNum;
@@ -7715,6 +7719,8 @@ void CDPClient::SendPutItemBankToBank( BYTE nPutSlot, BYTE nSlot, BYTE nId, BYTE
 }
 void CDPClient::SendPutGoldBankToBank( BYTE nPutSlot, BYTE nSlot, DWORD dwGold )
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot]||nPutSlot>=3||nPutSlot==nSlot||!g_pPlayer->m_idPlayerBank[nPutSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_PUTBACKTOBANK, DPID_UNKNOWN );
 	BYTE nFlag = 0;
 	ar << nFlag << nPutSlot << nSlot << dwGold;
@@ -7757,6 +7763,8 @@ void CDPClient::SendGetItemGuildBank( BYTE nId, DWORD ItemNum, BYTE p_Mode )
 #ifdef __SSVRBANK
 void CDPClient::SendPutGoldBank( BYTE nSlot, DWORD dwGold )
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_PUTGOLDBACK, DPID_UNKNOWN );
 	ar << nSlot << dwGold;
 	SEND( ar, this, DPID_SERVERPLAYER );	
@@ -7768,6 +7776,8 @@ void CDPClient::SendGetItemBank( BYTE nSlot, BYTE nId, short ItemNum )
 void CDPClient::SendGetItemBank( BYTE nSlot, BYTE nId, BYTE ItemNum )
 #endif	// __ITEMNUM1025
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_GETITEMBACK, DPID_UNKNOWN );
 	ar << nSlot << nId << ItemNum;
 	SEND( ar, this, DPID_SERVERPLAYER );
@@ -7775,6 +7785,8 @@ void CDPClient::SendGetItemBank( BYTE nSlot, BYTE nId, BYTE ItemNum )
 
 void CDPClient::SendGetGoldBank( BYTE nSlot, DWORD dwGold )
 {
+    if(!g_pPlayer||nSlot>=3||!g_pPlayer->m_idPlayerBank[nSlot])
+    {g_WndMng.PutString("Bank transfer requires an existing character.",NULL,0xffffff00);return;}
 	BEFORESENDSOLE( ar, PACKETTYPE_GETGOLDBACK, DPID_UNKNOWN );
 	ar << nSlot << dwGold;
 	SEND( ar, this, DPID_SERVERPLAYER );	

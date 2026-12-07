@@ -6,8 +6,10 @@ void CDPDatabaseSrvr::OnPkGroundRecover180(CAr& ar,DPID dpid,DPID dpidCache,
     DWORD owner=0;BYTE cursor[16]={0};ar>>owner;ar.Read(cursor,16);
     std::vector<PkGroundRecoveryDb180::Row> rows;
     BOOL complete=FALSE;
+    CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
     if(!ar.IsOverrun()&&ar.GetRemaining()==0&&owner&&
-       PKDeathDropLedger156Ready()) {
+       PKDeathDropLedger156Ready()&&
+       g_DbManager.m_saveDelivery.HasLivePkRoute(owner,{dpid,dpidCache,dpidUser})) {
         CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
         CMover* cached=FindPkOwner179(owner);
         if(cached&&!g_DbManager.m_retiredPlayerIds.count(owner)) {

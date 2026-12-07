@@ -543,7 +543,7 @@ void CDPDatabaseClient::OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUs
     }
     if(matching) user->m_expClaimBefore=user->m_expClaimAfter=0;
     user->Unlock(theLineFile);
-    if(syncBox) user->SyncExpBoxObject();
+    if(syncBox){user->Lock(theLineFile);user->m_expBoxSyncPending=TRUE;user->Unlock(theLineFile);}
     if(flushDirty) g_dpDBClient.SavePlayer(user,dirtyWorld,dirtyPos,dirtyLogout);
     }
     if(kickCache!=DPID_UNKNOWN) g_DPSrvr.QueryDestroyPlayer(kickCache,kickUser,kickAuth,kickGeneration,kickAttachment);
@@ -615,6 +615,9 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
        user->m_expDeathTaggedRevision==revision)
     {
         const ExpBoxDeath170::Pending& death=user->m_expDeath;
+        WriteLog("EXP_BOX_DEATH_COMMIT owner=%u event=%I64u amount=%I64u deadline=%I64u now=%I64u channel=%u site=%u current=%u",
+            owner,revision+1,death.amount,deathDeadline,ExpBoxExpiryV1::UtcNowMs(),g_uKey,death.site.world,
+            user->GetWorld()?user->GetWorld()->GetID():0);
         ExpBoxJoin173::Row row=ExpBoxJoin173::Empty(owner,revision+1);
         if(death.amount && ExpBoxChannelV1::Valid(g_uKey) && ExpBoxExpiryV1::Active(deathDeadline,ExpBoxExpiryV1::UtcNowMs()))
         {
@@ -628,6 +631,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
             user->m_expBoxDeadlineMs=row.hasBox?deathDeadline:0;
             user->m_expBoxChannelKey=row.hasBox?g_uKey:0;
             syncExpBox=TRUE;
+            user->m_expBoxSyncPending=TRUE;
         }
         dispatchPkAfterDeath=TRUE;
         user->m_expDeath=ExpBoxDeath170::Pending();
@@ -662,7 +666,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
         m_pkReservationLock.Leave();
         if(held)ForcePkRejoin180(user);
     }
-    if(syncExpBox) user->SyncExpBoxObject();
+    // World object publication is deferred to the serialized notification tick.
     if(collectionChanged && g_UserMng.GetUser(dpidCache,dpidUser)==user)
         user->PublishCollectionStatus(TRUE);
     if(collectionUnlocked)

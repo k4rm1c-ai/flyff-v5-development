@@ -26,7 +26,7 @@ CAIPet122::CAIPet122(CObj* pObj) : CAIInterface(pObj,AII_PET),
     m_idOwner(NULL_ID),m_idCage(NULL_ID),m_dwCageSerial(0),m_dwNextLootTick(0),m_idLootItem(NULL_ID),m_dwLootStarted(0),
     m_dwCageItemId(0),m_dwPetMoverId(0),m_collectionPlayer(0) {}
 void CAIPet122::Bind(OBJID owner,OBJID cage,DWORD serial,DWORD cageItemId,DWORD petMoverId)
-{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; m_collectionPlayer=0; m_idLootItem=NULL_ID; m_dwLootStarted=0; m_dwNextLootTick=0; m_scanMisses=0; m_blockedDrops.Clear(); }
+{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; m_collectionPlayer=0; m_idLootItem=NULL_ID; m_dwLootStarted=0; m_dwNextLootTick=0; m_scanMisses=0; m_blockedDrops.Clear(); m_stall.Clear(); }
 void CAIPet122::BindCollection(OBJID owner,DWORD player,DWORD cageItemId,DWORD petMoverId)
 {
     Bind(owner,NULL_ID,0,cageItemId,petMoverId);
@@ -142,8 +142,45 @@ BOOL CAIPet122::StateIdle()
         g_UserMng.AddSetDestPos(pet,dest,1);
     };
     auto stop=[&]() {
-        pet->ClearDest();pet->SendActMsg(OBJMSG_STOP);
+        m_stall.Clear();pet->ClearDest();pet->SendActMsg(OBJMSG_STOP);
         g_UserMng.AddMotion(pet,OBJMSG_STOP);
+    };
+    // Local recovery uses the real server height map. No object-mesh
+    // pathfinder is available here; normal movement still owns collision.
+    auto recoverStall=[&](const D3DXVECTOR3& goal)->bool {
+        if(m_stall.detouring)
+        {
+            if(m_stall.Continue(now,pet->IsEmptyDest()))return true;
+            m_stall.Finish(pos.x,pos.z,now);move(goal);return true;
+        }
+        if(!m_stall.Stalled(pos.x,pos.z,now))return false;
+        CWorld* world=pet->GetWorld();
+        if(!world)return false;
+        for(unsigned side=0;side<2;++side)
+        {
+            D3DXVECTOR3 waypoint=pos;
+            if(!LooterPetBehaviorV1::DetourPoint(pos.x,pos.z,goal.x,goal.z,m_stall.turn+side,waypoint.x,waypoint.z))continue;
+            if(!world->VecInWorld(waypoint))continue;
+            bool walkable=true;float previous=world->GetLandHeight(pos);
+            for(unsigned step=1;step<=4;++step)
+            {
+                const float t=step*0.25f;
+                D3DXVECTOR3 sample(pos.x+(waypoint.x-pos.x)*t,pos.y,pos.z+(waypoint.z-pos.z)*t);
+                if(!world->VecInWorld(sample)){walkable=false;break;}
+                const int attr=world->GetHeightAttribute((int)sample.x,(int)sample.z);
+                sample.y=world->GetLandHeight(sample);
+                const D3DXVECTOR3 leash=sample-ownerPos;
+                if((attr!=HATTR_NONE&&attr!=HATTR_NOFLY)||!(fabsf(sample.y-previous)<=1.5f)||
+                   !LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&leash)))
+                {walkable=false;break;}
+                previous=sample.y;
+            }
+            if(!walkable)continue;
+            waypoint.y=previous;
+            m_stall.turn+=side;m_stall.Start(pos.x,pos.z,now);move(waypoint);return true;
+        }
+        m_stall.Finish(pos.x,pos.z,now);++m_stall.turn;
+        return false;
     };
     if(m_idLootItem!=NULL_ID)
     {
@@ -163,6 +200,7 @@ BOOL CAIPet122::StateIdle()
                 m_dwNextLootTick=now-LooterPetBehaviorV1::ScanInterval;
                 return TRUE;
             }
+            if(recoverStall(itemPos))return TRUE;
             if(pet->IsEmptyDest())move(itemPos);
             return TRUE;
         }
@@ -202,7 +240,7 @@ BOOL CAIPet122::StateIdle()
             CItem* item=prj.GetItem(nearest);
             if(eligible(item))
             {
-                m_idLootItem=nearest;m_dwLootStarted=now;m_scanMisses=0;
+                m_idLootItem=nearest;m_dwLootStarted=now;m_scanMisses=0;m_stall.Clear();
                 move(item->GetPos());
                 return TRUE; // credit only after a later physical arrival check
             }
@@ -211,10 +249,11 @@ BOOL CAIPet122::StateIdle()
     }
     if(dist2>1.5f*1.5f)
     {
+        if(recoverStall(ownerPos))return TRUE;
         const D3DXVECTOR3 destDelta=ownerPos-pet->GetDestPos();
         if(pet->IsEmptyDest()||D3DXVec3LengthSq(&destDelta)>0.25f)move(ownerPos);
     }
-    else if(!pet->IsEmptyDest())stop();
+    else {m_stall.Clear();if(!pet->IsEmptyDest())stop();}
     return TRUE;
 }
 

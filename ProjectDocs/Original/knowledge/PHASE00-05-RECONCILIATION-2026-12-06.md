@@ -111,6 +111,12 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Coordinated Release Win32 build and installation passed for eight game programs and two voice tools; 10/10 installed and previous backup hashes verified. All three channels registered with CoreServer and own their expected listeners. Build fingerprint: 59BA4D95FE671932A180FD1B21865B90F9C6A2B559A85A4A44DB93EA47EEACFB. Rollback set: Server/Backups/inventory88-install-20261207-081925.
 - Actual connected right-click, submenu actions, hide/show, collection and other gameplay acceptance remain pending owner retest. No new server protocol, persistence or schema changes; the unfinished live paired-trade path remains disabled.
 
+## Follow-up: Alpha acceptance 102/110 and targeted bank/PK/EXP/pet corrections
+- Owner-submitted connected gameplay results for 74435883: 102/110 confirmed, eight unconfirmed. The exact group counts, remaining IDs, observations, diagnosed PK cache mismatch, candidate repairs and runtime boundary are recorded in ALPHA-ACCEPTANCE-74435883-2026-12-07.md. Normal V5 trading, save persistence, bank operations, rejoin, Neuz stability and pet interface passed on that build. Live paired atomic trade remains disabled.
+- Targeted source corrections: reject empty/inaccessible bank-tab transfers at native UI and packet sender, add explicit PK notices, restore authenticated PK cache lookup in both native character-cache layouts, defer/retry EXP Box object publication through serialized notification and log exact terminal state, add bounded terrain-aware pet stall recovery without teleportation.
+- Focused native regression: 120,768 save delivery checks and 62,613 pet/landscape checks per architecture; all six PK cache profile/architecture fixtures pass; selected native compile 10/10; native resource gate 84/84. Actual PK/EXP and obstacle behavior still need connected retest.
+- The old active World has a repeatedly rejected PK reservation. Installation held to avoid forced shutdown or discarding unresolved state. No live database mutations or new schemas; original results remain attributable only to the tested build.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

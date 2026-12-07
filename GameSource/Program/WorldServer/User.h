@@ -146,6 +146,9 @@ public:
     ExpBoxDeath170::Pending m_expDeath; // death site and actual revival loss; no published box yet
     ULONGLONG m_expDeathTaggedGeneration, m_expDeathTaggedRevision; // exact in-flight death event
     CCommonCtrl* m_expBoxObject; // world object visible only to this owner
+    DWORD m_expBoxSyncTick;
+    BOOL m_expBoxSyncPending;
+    void TickExpBoxSync(DWORD now);
     void SyncExpBoxObject();
     void SendExpBoxMarker();
     ExpBoxCollectionV1::State m_expCollection;

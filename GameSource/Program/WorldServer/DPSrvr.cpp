@@ -5722,7 +5722,9 @@ void CDPSrvr::OnBankToBank( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
            pUser->m_pVendor || pUser->m_fVending || pUser->m_bGuildBank)
         { pUser->Unlock(theLineFile); return; }
 		
-	#ifdef __S1105_BANKOPEN
+	if(!pUser->m_idPlayerBank[nPutSlot]||!pUser->m_idPlayerBank[nSlot])
+        {pUser->AddText("Bank transfer requires an existing character in both tabs.");pUser->Unlock(theLineFile);return;}
+    #ifdef __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nPutSlot] != 0 && pUser->m_idPlayerBank[nSlot] != 0 )
 	#else // __S1105_BANKOPEN
 		if( pUser->m_idPlayerBank[nPutSlot] != 0 && pUser->m_idPlayerBank[nSlot] != 0 && ( pUser->IsSMMode( SM_BANK15 ) || pUser->IsSMMode( SM_BANK30 ) ) )

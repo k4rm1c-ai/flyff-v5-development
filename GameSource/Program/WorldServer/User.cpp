@@ -140,6 +140,7 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
     m_expActiveBox=ExpBoxJoin173::Empty(0,0);
     m_expBoxDeadlineMs=0;
     m_expBoxChannelKey=0;
+    m_expBoxSyncTick=0;m_expBoxSyncPending=FALSE;
     m_expDeathTaggedGeneration=0; m_expDeathTaggedRevision=0;
     m_expBoxObject=NULL;
     m_expCollection.Reset();
@@ -324,6 +325,7 @@ void CUser::Notify( void )
 	int nBufSize;
 
 	const DWORD now = GetTickCount();
+    TickExpBoxSync(now);
     TickExpBoxCollection(now);
     TickLooterPetResume129(this,now);
     PublishLooterPetStatus();
@@ -532,6 +534,24 @@ void CUser::SendExpBoxMarker()
     SEND(ar,&g_DPSrvr,m_dpidCache);
 }
 
+// Called from the serialized native notification thread. The durable
+// receipt may arrive before the character has returned to the death map.
+void CUser::TickExpBoxSync(DWORD now)
+{
+    if(uint32_t(now-m_expBoxSyncTick)<1000)return;
+    m_expBoxSyncTick=now;
+    Lock(theLineFile);
+    if(m_expStateReady&&!m_expStaleDiscard&&!m_expLogoutPending&&GetWorld()&&
+       (m_expBoxSyncPending||
+        (m_expActiveBox.hasBox&&ExpBoxChannelV1::Same(m_expBoxChannelKey,g_uKey)&&
+         GetWorld()->GetID()==m_expActiveBox.world&&!m_expBoxObject)||
+        (m_expBoxObject&&m_expBoxObject->GetWorld()!=GetWorld())))
+    {
+        m_expBoxSyncPending=FALSE;
+        SyncExpBoxObject();
+    }
+    Unlock(theLineFile);
+}
 void CUser::SyncExpBoxObject()
 {
     Lock(theLineFile);
@@ -561,7 +581,7 @@ void CUser::SyncExpBoxObject()
     if(box->GetWorld()==GetWorld())
     {
         m_expBoxObject=box;
-        WriteLog("EXP_BOX_OBJECT_QUEUED");
+        WriteLog("EXP_BOX_OBJECT_QUEUED owner=%u event=%I64u world=%u channel=%u",m_idPlayer,m_expActiveBox.event,m_expActiveBox.world,g_uKey);
     }
     else
     {

@@ -5954,7 +5954,14 @@ BOOL CMover::IsAttackAble( CObj *pObj )
 			}
 			else
 			{
-				bAble	= IsAttackAbleNPC( pMover );
+                // On a non-PK channel the player target must not silently
+                // fall through the NPC attack predicate.
+                if(pMover->IsPlayer())
+                {
+                    if(!g_eLocal.GetState(EVE_PK))IsPKAttackAble(pMover);
+                    bAble=FALSE;
+                }
+                else bAble=IsAttackAbleNPC(pMover);
 			}
 		}
 		else
@@ -6193,8 +6200,18 @@ BOOL CMover::IsPKAttackAble( CMover* pMover )
 {
 	BOOL bResult	= FALSE;
 
-	if( !g_eLocal.GetState( EVE_PK ) )
-		return bResult;
+    if(!g_eLocal.GetState(EVE_PK))
+    {
+#ifdef __CLIENT
+        if(pMover&&pMover!=this&&pMover->IsPlayer()&&IsActiveMover())
+        {
+            static DWORD lastPkNotice=0;const DWORD now=GetTickCount();
+            if(!lastPkNotice||DWORD(now-lastPkNotice)>=1000)
+            {g_WndMng.PutString("PK is not available on this server.",NULL,0xffffff00);lastPkNotice=now?now:1;}
+        }
+#endif
+        return FALSE;
+    }
 
 #ifdef __NPP_050308
 #ifdef __CLIENT
@@ -6203,8 +6220,9 @@ BOOL CMover::IsPKAttackAble( CMover* pMover )
         static DWORD lastSafeNotice=0;
         const DWORD now=GetTickCount();
         if(IsActiveMover() && (!lastSafeNotice || now-lastSafeNotice>=1000)){
-            const DWORD text=GetPKPVPRegionAttr()==RA_SAFETY?TID_GAME_SAFEZONE:TID_GAME_SAFEZONENOTATTACK;
-            g_WndMng.PutString(prj.GetText(text),NULL,prj.GetTextColor(text));
+            g_WndMng.PutString(GetPKPVPRegionAttr()==RA_SAFETY?
+                "PK is not available in a safe zone.":"PK is not available against a player in a safe zone.",
+                NULL,0xffffff00);
             lastSafeNotice=now;
         }
         return FALSE;
