@@ -2156,10 +2156,11 @@ void CDPSrvr::OnCorrReq( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, 
 	{
 		OBJID idObj;
 		ar >> idObj;
+        if(ar.IsOverrun()||!pUser->GetWorld())return;
 
 		prj.m_AddRemoveLock.Enter( theLineFile );
 		CMover *pMover = prj.GetMover( idObj );	// ���õ� ������Ʈ�� ������
-		if( IsValidObj(pMover) )
+		if(IsValidObj(pMover)&&pMover->GetWorld()==pUser->GetWorld())
 		{
 			pUser->AddCorrReq( pMover );	// ��û�� Ŭ�󿡰� ���õ� ������Ʈ�� ������ ����.
 		}
@@ -2333,12 +2334,13 @@ void CDPSrvr::OnQueryGetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
 	{
 		OBJID objid;
 		ar >> objid;
+        if(ar.IsOverrun()||!pUser->GetWorld())return;
 
 //		CMclAutoLock	Lock( prj.m_AddRemoveLock );
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pMover	= prj.GetMover( objid );
-		if( TRUE == IsValidObj( (CObj*)pMover ) )
+		if(IsValidObj(pMover)&&pMover->GetWorld()==pUser->GetWorld())
 		{
 			if( FALSE == pMover->IsPlayer() )
 			{
@@ -2362,6 +2364,9 @@ void CDPSrvr::OnGetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 	{
 		OBJID objid, objidDest;
 		ar >> objid >> objidDest;
+        if(ar.IsOverrun()||!pUser->GetWorld())return;
+        if(objidDest!=NULL_ID){CCtrl* dest=prj.GetCtrl(objidDest);
+            if(!IsValidObj(dest)||dest->GetWorld()!=pUser->GetWorld())return;}
 
 		if( NULL_ID == objid )
 		{
@@ -2375,7 +2380,7 @@ void CDPSrvr::OnGetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 			prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 			CUser* ptr	= prj.GetUser( objid );
-			if( TRUE == IsValidObj( (CObj*)ptr ) )
+			if(IsValidObj(ptr)&&ptr->GetWorld()==pUser->GetWorld())
 				ptr->AddGetDestObj( pUser->GetId(), objidDest, ptr->m_fArrivalRange );
 
 			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -2391,12 +2396,13 @@ void CDPSrvr::OnQueryGetPos( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 	{
 		OBJID objid;
 		ar >> objid;
+        if(ar.IsOverrun()||!pUser->GetWorld())return;
 
 //		CMclAutoLock	Lock( prj.m_AddRemoveLock );
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		CMover* pMover	= prj.GetMover( objid );
-		if( TRUE == IsValidObj( (CObj*)pMover ) )
+		if(IsValidObj(pMover)&&pMover->GetWorld()==pUser->GetWorld())
 		{
 			if( FALSE == pMover->IsPlayer() )
 			{
@@ -2423,9 +2429,11 @@ void CDPSrvr::OnGetPos( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u
 		float fAngle;
 		OBJID objid;
 		ar >> vPos >> fAngle >> objid;
+        if(ar.IsOverrun()||!pUser->GetWorld()||!pUser->GetWorld()->VecInWorld(vPos)||!_finite((double)fAngle))return;
 
 		if( NULL_ID == objid )
 		{
+            if(!AntiCheat_CheckMove(pUser,vPos))return;
 			pUser->Lock( theLineFile );	// lock2
 			
 			pUser->SetPos( vPos );
@@ -2444,7 +2452,7 @@ void CDPSrvr::OnGetPos( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u
 			prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 			CUser* ptr	= prj.GetUser( objid );
-			if( TRUE == IsValidObj( (CObj*)ptr ) )
+			if(IsValidObj(ptr)&&ptr->GetWorld()==pUser->GetWorld())
 				ptr->AddGetPos( pUser->GetId(), vPos, fAngle );
 
 			prj.m_AddRemoveLock.Leave( theLineFile );	// unlock1
@@ -3967,7 +3975,7 @@ void CDPSrvr::OnPlayerMoved2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lp
             !FlyffRequestValidation::Finite(v.x) || !FlyffRequestValidation::Finite(v.y) ||
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
-            !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+            !FlyffRequestValidation::Finite(f) || !WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle) || !pUser->GetWorld()->VecInWorld(v)) return;
         if (!AntiCheat_CheckMove(pUser, v)) return;
 
 		ar >> nLoop >> dwMotionOption;
@@ -4073,7 +4081,7 @@ void CDPSrvr::OnPlayerBehavior2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE
             !FlyffRequestValidation::Finite(v.x) || !FlyffRequestValidation::Finite(v.y) ||
             !FlyffRequestValidation::Finite(v.z) || !FlyffRequestValidation::Finite(vd.x) ||
             !FlyffRequestValidation::Finite(vd.y) || !FlyffRequestValidation::Finite(vd.z) ||
-            !FlyffRequestValidation::Finite(f) || !pUser->GetWorld()->VecInWorld(v)) return;
+            !FlyffRequestValidation::Finite(f) || !WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle) || !pUser->GetWorld()->VecInWorld(v)) return;
         if (!AntiCheat_CheckMove(pUser, v)) return;
 
     if (ar.IsOverrun()) return;
@@ -4233,12 +4241,18 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 		ar >> d;
 #endif	// __BUGFIX_BOT0415
 
+        if(ar.IsOverrun()||!pUser->GetWorld()||!pUser->m_pActMover||
+           !WorldPositionV1::ValidRange(fRange))return;
+#ifdef __BUGFIX_BOT0415
+        if(!_finite((double)d))return;
+#endif
 		CCtrl* pCtrl;
 //		CMclAutoLock	Lock( prj.m_AddRemoveLock );
 		prj.m_AddRemoveLock.Enter( theLineFile );	// lock1
 
 		pCtrl	= prj.GetCtrl( objid );
-		if( IsValidObj( (CObj*)pCtrl ) )
+		if(IsValidObj((CObj*)pCtrl)&&pCtrl->GetWorld()==pUser->GetWorld()&&
+           pUser->GetWorld()->VecInWorld(pCtrl->GetPos()))
 		{
 			if( pCtrl->GetType()==OT_CTRL && pCtrl->GetIndex()==CI_EXPBOX )
 			{
@@ -4265,6 +4279,7 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
 				pUser->ClearDestAngle();
 				memset( &pUser->m_CorrAction, 0, sizeof(CORR_ACTION) );
 				g_UserMng.AddSetPos( pUser, pUser->GetPos() );
+                prj.m_AddRemoveLock.Leave(theLineFile);
 				return;
 			}
 #endif	// __BUGFIX_BOT0415
@@ -4916,7 +4931,9 @@ void CDPSrvr::OnPlayerCorr( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
-		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
+		if(ar.IsOverrun()||!pUser->GetWorld()||!pUser->m_pActMover||
+           !pUser->GetWorld()->VecInWorld(v)||!WorldPositionV1::Finite(vd.x,vd.y,vd.z)||
+           !_finite((double)f)||!AntiCheat_CheckMove(pUser,v))return;
 
 		if( pUser->m_pActMover->IsFly() == FALSE )
 		{
@@ -4985,7 +5002,9 @@ void CDPSrvr::OnPlayerCorr2( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 #endif	// __J0520
 		ar >> nLoop >> dwMotionOption;
 		ar >> nTickCount;
-		if( ar.IsOverrun() || !AntiCheat_CheckMove( pUser, v ) ) return;
+		if(ar.IsOverrun()||!pUser->GetWorld()||!pUser->m_pActMover||
+           !pUser->GetWorld()->VecInWorld(v)||!WorldPositionV1::Finite(vd.x,vd.y,vd.z)||
+           !_finite((double)f)||!WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)||!AntiCheat_CheckMove(pUser,v))return;
 
 		if( pUser->m_pActMover->IsFly() )
 		{
@@ -7655,11 +7674,14 @@ void CDPSrvr::OnPlayerPos( CAr & ar, CUser* pUser )
 {
 	D3DXVECTOR3 vPos, vDelta;
 	ar >> vPos >> vDelta;
+    if(ar.IsOverrun()||!IsValidObj(pUser)||!pUser->GetWorld()||!pUser->m_pActMover||
+       !pUser->GetWorld()->VecInWorld(vPos)||!WorldPositionV1::Finite(vDelta.x,vDelta.y,vDelta.z)||
+       !AntiCheat_CheckMove(pUser,vPos))return;
 
 //	CMclAutoLock	Lock( pUser->m_AccessLock );
 	pUser->Lock( theLineFile );	// lock1
 	pUser->SetPos( vPos );
-	pUser->m_pActMover->m_vDelta	= vDelta;
+	if(pUser->GetPos()==vPos)pUser->m_pActMover->m_vDelta	= vDelta;
 	pUser->Unlock( theLineFile );	// unlock1
 }
 
@@ -7676,10 +7698,12 @@ void CDPSrvr::OnPlayerDestPos( CAr & ar, CUser* pUser )
 #else	// __J0520
 	ar >> vPos >> fForward;
 #endif	// __J0520
-
+    if(ar.IsOverrun()||!IsValidObj(pUser)||!pUser->GetWorld()||!pUser->m_pActMover||
+       !pUser->GetWorld()->VecInWorld(vPos))return;
 #ifdef __BUGFIX_BOT0415
 	FLOAT d;
 	ar >> d;
+    if(ar.IsOverrun()||!_finite((double)d))return;
 	D3DXVECTOR3 vOut	= pUser->GetPos() - vPos;
 	FLOAT d1	= D3DXVec3LengthSq( &vOut );
 	if( fabs( (double)d1-d ) > 100 )
@@ -7711,6 +7735,7 @@ void CDPSrvr::OnPlayerDestAngle( CAr & ar, CUser* pUser )
 	float fDestAngle;
 	BYTE fLeft;
 	ar >> fDestAngle >> fLeft;
+    if(ar.IsOverrun()||!IsValidObj(pUser)||!_finite((double)fDestAngle)||fLeft>1)return;
 
 	pUser->Lock( theLineFile );	// lock
 	pUser->SetDestAngle( fDestAngle, (bool)(fLeft != 0) );

@@ -15,12 +15,12 @@ inline bool HasId(const unsigned char* id) {
 // until the normal PK claim producer admits its immutable packet.
 struct Intent {
     Phase phase;
-    uint32_t object,world,start;
+    uint32_t object,world,start,pet;
     uint64_t session,revision;
     unsigned attempts;
     bool flying;
     unsigned char eventId[16],claimId[16];
-    Intent():phase(Idle),object(0),world(0),start(0),session(0),
+    Intent():phase(Idle),object(0),world(0),start(0),pet(0),session(0),
         revision(0),attempts(0),flying(false) {
         memset(eventId,0,16);memset(claimId,0,16);
     }
@@ -30,11 +30,11 @@ struct Intent {
     bool Matches(uint32_t obj,uint32_t w,uint64_t nonce,const unsigned char* event)const {
         return Active()&&object==obj&&world==w&&session==nonce&&HasId(event)&&!memcmp(eventId,event,16);
     }
-    bool Queue(uint32_t obj,uint32_t w,uint64_t nonce,const unsigned char* event,bool fly,uint32_t now) {
-        if(!obj||obj==UINT32_MAX||!w||w==UINT32_MAX||!nonce||!HasId(event))return false;
+    bool Queue(uint32_t obj,uint32_t w,uint64_t nonce,const unsigned char* event,bool fly,uint32_t now,uint32_t actor=0) {
+        if(!obj||obj==UINT32_MAX||!w||w==UINT32_MAX||!nonce||!HasId(event)||actor==UINT32_MAX||(actor&&fly))return false;
         if(Expired(now))Clear();
-        if(Active())return Matches(obj,w,nonce,event)&&flying==fly;
-        phase=NeedBaseline;object=obj;world=w;session=nonce;flying=fly;start=now;
+        if(Active())return Matches(obj,w,nonce,event)&&flying==fly&&pet==actor;
+        phase=NeedBaseline;object=obj;world=w;session=nonce;flying=fly;start=now;pet=actor;
         memcpy(eventId,event,16);return true;
     }
     bool Arm(uint64_t nonce,uint64_t rev,uint32_t now) {

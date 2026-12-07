@@ -5365,18 +5365,11 @@ int CMover::SubExperience( CMover *pDead )
 
 BOOL CMover::IsValidArea( CMover* pMover, float fLength )
 {
-	float fDist;
-	D3DXVECTOR3	vDist;
-	if( IsValidObj( (CObj*)this) && IsValidObj( (CObj*)pMover ) )
-	{
-		vDist = pMover->GetPos() - GetPos();
-		fDist = D3DXVec3LengthSq( &vDist );
-		if( fDist < fLength * fLength )
-		{
-			return TRUE;
-		}
-	}
-	return FALSE;
+    if(!IsValidObj((CObj*)this)||!IsValidObj((CObj*)pMover)||!GetWorld()||
+       GetWorld()!=pMover->GetWorld()||!WorldPositionV1::ValidRange(fLength))return FALSE;
+    const D3DXVECTOR3 a=GetPos(), b=pMover->GetPos();
+    if(!WorldPositionV1::Finite(a.x,a.y,a.z)||!WorldPositionV1::Finite(b.x,b.y,b.z))return FALSE;
+    return WorldPositionV1::DistanceSquared(a.x,a.y,a.z,b.x,b.y,b.z)<(double)fLength*fLength;
 }
 
 BOOL CMover::GetPartyMemberFind( CParty* pParty, CUser* apMember[], int* nTotalLevel, int* nMaxLevel10, int* nMaxLevel, int* nMemberSize )

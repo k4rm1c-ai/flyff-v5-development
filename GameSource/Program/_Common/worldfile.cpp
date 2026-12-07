@@ -227,7 +227,7 @@ BOOL CWorld::LoadLandAttr()
 BOOL CWorld::OpenWorld( OBJID idWorld, BOOL bDir )
 {
 	LPWORLD lpWorld	= g_WorldMng.GetWorldStruct( idWorld );
-	ASSERT( lpWorld->IsValid() );
+	if(!lpWorld||!lpWorld->IsValid())return FALSE;
 	return( OpenWorld( lpWorld->m_szFileName, bDir ) );
 }
 
@@ -2876,6 +2876,8 @@ BOOL CWorld::ReadWorld()
 #endif // BEAST
 BOOL CWorld::ReadWorld( D3DXVECTOR3 vPos, BOOL bEraseOldLand  )
 {
+    if(!m_apLand||!WorldPositionV1::Finite(vPos.x,vPos.y,vPos.z)||
+       !WorldPositionV1::InBounds(vPos.x,vPos.z,m_nLandWidth,m_nLandHeight,MAP_SIZE,MPU,0.0))return FALSE;
 	CString strFileName;
 	CString strLandName = m_szFileName;
 	CString strLandTemp;

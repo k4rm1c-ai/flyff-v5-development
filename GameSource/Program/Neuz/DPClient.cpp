@@ -1879,9 +1879,10 @@ void CDPClient::OnSetPos( OBJID objid, CAr & ar )
 	CWorld* pWorld;
 	D3DXVECTOR3 vPos;
 	ar >> vPos;
+    if(ar.IsOverrun())return;
 
 	CCtrl* pCtrl	= prj.GetCtrl( objid );
-	if( IsValidObj( (CObj*)pCtrl ) && ( pWorld = pCtrl->GetWorld() ) )
+	if(IsValidObj((CObj*)pCtrl)&&(pWorld=pCtrl->GetWorld())&&pWorld->VecInWorld(vPos))
 	{
 		if( pCtrl->IsActiveObj() )
 		{
@@ -1938,12 +1939,6 @@ void CDPClient::OnSetPosAngle( OBJID objid, CAr & ar )
 
 void CDPClient::OnReplace( CAr & ar )
 {
-    m_expBoxCollection.Reset();
-#ifdef __VOICE_CONTROL_V1
-    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
-    m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
-    m_voiceRelay.Stop();
-#endif
 	DWORD dwWorldID;
 	D3DXVECTOR3 vPos;
 
@@ -1954,6 +1949,14 @@ void CDPClient::OnReplace( CAr & ar )
 	if( dwWorldID > 1000 )
 		dwWorldID	/= 1000;
 #endif	// __INSTANCE_DUNGEON
+    LPWORLD descriptor=g_WorldMng.GetWorldStruct(dwWorldID);
+    if(ar.IsOverrun()||!descriptor||!descriptor->IsValid()||!WorldPositionV1::ValidSaveLocation(dwWorldID,vPos.x,vPos.y,vPos.z))return;
+    m_expBoxCollection.Reset();
+#ifdef __VOICE_CONTROL_V1
+    ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
+    m_voiceBindLifetimeMs=0; m_voiceBindAvailable=FALSE;
+    m_voiceRelay.Stop();
+#endif
 
 // 맵(던전) 로딩시 이미지 출력
 #ifdef __DUNGEON_1118
@@ -3488,7 +3491,7 @@ void CDPClient::OnSetDestPos( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) )
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&pMover->GetWorld()->VecInWorld(vPos))
 	{
 		pMover->m_pActMover->DefaultSet();
 		pMover->BehaviorActionForceSet();	// 명령이 행동 명령이면 강제 동기하고, 무빙 명령이면 무시한다.
@@ -3501,6 +3504,7 @@ void CDPClient::OnSetDestAngle( OBJID objid, CAr & ar )
 	float fDestAngle;
 	BYTE fLeft;
 	ar >> fDestAngle >> fLeft;
+    if(ar.IsOverrun()||!_finite((double)fDestAngle)||fLeft>1)return;
 
 	CMover* pMover	= prj.GetMover( objid );
 	if( IsValidObj( (CObj*)pMover ) )
@@ -6537,7 +6541,9 @@ void CDPClient::OnMoverMoved( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)) {
 		if( pMover->m_pActMover->IsFly() )		return;
 		int delay	= (int)( (float)g_TickCount.GetOffset( nTickCount ) / 16.6667f );
 		// 2
@@ -6625,7 +6631,9 @@ void CDPClient::OnMoverBehavior( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)) {
 		if( pMover->m_pActMover->IsFly() )		return;
 		int delay	= (int)( (float)g_TickCount.GetOffset( nTickCount ) / 16.6667f );
 		TRACE( "d = %d\n", delay );
@@ -6710,7 +6718,9 @@ void CDPClient::OnMoverMoved2( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)&&WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)) {
 		if( pMover->m_pActMover->IsFly() == FALSE )		return;
 		// 2
 		// 3
@@ -6820,7 +6830,9 @@ void CDPClient::OnMoverBehavior2( OBJID objid, CAr & ar )
 	TRACE( "d = %d\n", delay );
 	delay	-= ( nRevision * 2 );	// an accidental error
 
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)&&WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)) {
 		if( pMover->m_pActMover->IsFly() == FALSE )		return;
 		if( dwStateFlag & OBJSTAF_FLY ) {
 			if( delay >= MAX_CORR_SIZE_150 ) {
@@ -6965,7 +6977,9 @@ void CDPClient::OnMoverCorr( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)) {
 		if( pMover->m_pActMover->IsFly() )		return;
 		//		pMover->ClearDest();
 		pMover->ClearDestPos();
@@ -7010,7 +7024,9 @@ void CDPClient::OnMoverCorr2( OBJID objid, CAr & ar )
 
 	if( ar.IsOverrun() ) return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) ) {
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&
+       pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite(vd.x,vd.y,vd.z)&&
+       _finite((double)f)&&WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)) {
 		if( pMover->m_pActMover->IsFly() == FALSE )		return;
 		//		pMover->ClearDest();
 		pMover->ClearDestPos();

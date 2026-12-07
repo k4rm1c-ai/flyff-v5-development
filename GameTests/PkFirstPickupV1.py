@@ -45,6 +45,15 @@ int main(){
  CHECK(!i.Expired(0x10u));CHECK(i.Expired(0xfffffff0u+LifetimeMs));
  i.Clear();CHECK(i.Queue(1,2,3,ev,false,1));
  CHECK(i.Arm(3,282,2));CHECK(!i.Finish(3,282,false,3)&&!i.Active());
+ i.Clear();CHECK(i.Queue(1,2,3,ev,false,100,17)&&i.pet==17);
+ CHECK(!i.Queue(1,2,3,ev,false,101,18));
+ CHECK(!i.Queue(1,2,3,ev,false,101,0));
+ CHECK(i.Queue(1,2,3,ev,false,101,17));
+ CHECK(i.Arm(3,280,102)&&i.Finish(3,280,true,103)&&i.pet==17);
+ CHECK(i.StartClaim(281,cl,104)&&i.RetryRejected(ev,cl,281,105)&&i.pet==17);
+ i.Clear();CHECK(!i.Queue(1,2,3,ev,true,100,17));
+ CHECK(!i.Queue(1,2,3,ev,false,100,UINT32_MAX));
+ CHECK(i.Queue(1,2,3,ev,false,100)&&i.pet==0);
  for(unsigned n=0;n<5000;++n){
    Intent j;CHECK(j.Queue(123,1,10,ev,false,n));CHECK(j.Matches(123,1,10,ev));
    CHECK(!j.Matches(123,1,11,ev));CHECK(!j.Matches(123,2,10,ev));
@@ -65,11 +74,11 @@ def main():
  db=rd('WorldServer/DPDatabaseClient.cpp')
  assert 'm_pkPickupIntent.Arm(' in db and 'm_pkPickupIntent.Finish(' in db and 'if(bLogout)pUser->m_pkPickupIntent.Clear()' in db
  s=rd('_PendingPk/World/PkWorldStage179.inl')
- assert 'ManualPkPickupEligible181(owner,ground)' in s and 'ground->IsRangeObj(owner,owner->IsFly()?20.0f:0.0f)' in s
+ assert 'PkPickupEligible181(owner,ground,intent.pet)' in s and 'ground->IsRangeObj(owner,owner->IsFly()?20.0f:0.0f)' in s
  assert s.index('m_pkPickupIntent.StartClaim(')<s.index('PK_CLAIM_DISPATCH_V1')
  assert s.index('if(outcome==3&&!committed&&!retired)')<s.index('m_pkPickupIntent.RetryRejected(')
  assert 'g_dpDBClient.TickPkGroundPickup181(this,now)' in rd('WorldServer/User.cpp')
- assert 'else g_dpDBClient.QueuePkGroundPickup181' in rd('_AIInterface/aihuman.cpp')
+ assert 'g_dpDBClient.QueuePkGroundPickup181((CUser*)pMover,pItem,pLootPet)' in rd('_AIInterface/aihuman.cpp')
  def run(arch):
   with TemporaryDirectory(prefix='fv5-pk-pickup-') as td:
    w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')

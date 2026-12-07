@@ -71,9 +71,9 @@ public:
     BOOL IsPkItemReserved179(DWORD owner,DWORD slot,DWORD serial);
     void DispatchRemainingPkDrops179(CUser* owner);
     void OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpidUser);
-    BOOL QueuePkGroundPickup181(CUser* owner,CItem* ground);
+    BOOL QueuePkGroundPickup181(CUser* owner,CItem* ground,CMover* pet=NULL);
     void TickPkGroundPickup181(CUser* owner,DWORD now);
-    BOOL BeginPkGroundClaim180(CUser* owner,CItem* ground,BOOL preparedManual=FALSE);
+    BOOL BeginPkGroundClaim180(CUser* owner,CItem* ground);
     BOOL HasPkClaim180(DWORD owner);
     void ForcePkRejoin180(CUser* owner);
     void FlushDeferredPkSave180(CUser* owner);

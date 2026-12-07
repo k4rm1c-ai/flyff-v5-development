@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include "LooterPetBehaviorV1.h"
 #include "LooterPetSettingsV1.h"
+#include "PkPickupIntentV1.h"
 using DWORD=uint32_t;using OBJID=uint32_t;using BOOL=int;using BYTE=uint8_t;
 #define TRUE 1
 #define FALSE 0
@@ -68,7 +69,7 @@ struct CItemBase{
  ItemProp* GetProp(){return &prop;}
 };
 struct CItemElem:CItemBase{
- int m_nItemNum=1,m_nTrade=0,m_nVend=0,amount=0;
+ int m_nItemNum=1,m_nTrade=0,m_nVend=0,amount=0;bool m_bEquip=false;
  DWORD m_dwObjId=0,m_dwObjIndex=0;
  bool IsEmpty()const{return !m_dwItemId;}
  int GetGold()const{return amount;}
@@ -104,7 +105,9 @@ struct CMover: CObj{
 };
 struct CItem:CObj{
  CItemElem base;CItemBase* m_pItemBase=&base;
- DWORD m_idHolder=0;bool allowed=true,m_bDropMob=false;int attr=0;
+ DWORD m_idHolder=0;bool allowed=true,m_bDropMob=false,pkLedger=false,pkActive=false;int attr=0;
+ bool IsPkLedgerGround()const{return pkLedger;}
+ bool IsPkLedgerGroundActive()const{return pkLedger&&pkActive;}
  CItem(){type=OT_ITEM;base.m_dwItemId=44;}
  int GetPosAttr()const{return attr;}
  ItemProp* GetProp(){return m_pItemBase?m_pItemBase->GetProp():nullptr;}
@@ -114,6 +117,7 @@ struct CUser:CMover{
  bool m_expStateReady=true,m_expStaleDiscard=false,m_expLogoutPending=false;
  DWORD m_dpidCache=1,m_looterResumeTick=0;
  LooterPetSettingsV1::Settings m_looterSettings;
+ PkPickupIntentV1::Intent m_pkPickupIntent;
  LooterPetSettingsV1::Resume m_looterResume;
  LooterPetSettingsV1::Stats m_looterStats;
  bool m_collectionCommitted=false;
@@ -242,6 +246,13 @@ int main(){
  CHECK(CanLooterPetReceive129(&owner,&close.base));
  close.base.m_nItemNum=2;CHECK(!CanLooterPetReceive129(&owner,&close.base));
  matching.m_nItemNum=90;CHECK(CanLooterPetReceive129(&owner,&close.base));
+ close.pkLedger=true;close.pkActive=true;
+ CHECK(!CanLooterPetTake129(&owner,&close));
+ const DWORD savedItemId=owner.m_Inventory.slots[0].m_dwItemId;
+ owner.m_Inventory.slots[0].m_dwItemId=0;CHECK(CanLooterPetTake129(&owner,&close));
+ close.base.m_bEquip=true;CHECK(!CanLooterPetTake129(&owner,&close));close.base.m_bEquip=false;
+ close.pkActive=false;CHECK(!CanLooterPetTake129(&owner,&close));
+ close.pkLedger=false;owner.m_Inventory.slots[0].m_dwItemId=savedItemId;
  matching.m_nTrade=1;CHECK(!CanLooterPetReceive129(&owner,&close.base));matching.m_nTrade=0;
  matching.m_nVend=1;CHECK(!CanLooterPetReceive129(&owner,&close.base));matching.m_nVend=0;
  owner.m_Inventory.indices[1]=0;CHECK(!CanLooterPetReceive129(&owner,&close.base));owner.m_Inventory.indices[1]=1;

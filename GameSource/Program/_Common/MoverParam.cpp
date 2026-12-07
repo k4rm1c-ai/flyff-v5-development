@@ -3184,12 +3184,14 @@ void CMover::ActionForceSet( D3DXVECTOR3 &vPos, D3DXVECTOR3 &vDelta, FLOAT fAngl
 							 DWORD dwState, DWORD dwStateFlag, int nMotion, int nMotionEx, int nLoop, DWORD dwMotionOption )
 {
 #ifndef __BEAST
+    if(!m_pActMover||!m_pModel||!GetWorld()||!GetWorld()->VecInWorld(vPos)||
+       !WorldPositionV1::Finite(vDelta.x,vDelta.y,vDelta.z)||!_finite((double)fAngle))return;
+    SetPos(vPos);
+    if(GetPos()!=vPos)return;
 	m_uRemnantCorrFrm	= 0;
-	if( m_pActMover == NULL )	return;
 	CModelObject* pModel = (CModelObject*)m_pModel;
 	ClearDest();
 	ClearDestAngle();
-	SetPos( vPos );
 	SetAngle( fAngle );
 	m_pActMover->ForcedSet( vDelta, dwState, dwStateFlag, nMotionEx );
 	m_dwMotion = -1;
@@ -3203,12 +3205,15 @@ void CMover::ActionForceSet2( D3DXVECTOR3 &vPos, D3DXVECTOR3 &vDelta, FLOAT fAng
 							 DWORD dwState, DWORD dwStateFlag, int nMotion, int nMotionEx, int nLoop, DWORD dwMotionOption )
 {
 #ifndef __BEAST
+    if(!m_pActMover||!m_pModel||!GetWorld()||!GetWorld()->VecInWorld(vPos)||
+       !WorldPositionV1::Finite(vDelta.x,vDelta.y,vDelta.z)||!_finite((double)fAngle)||
+       !WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle))return;
+    SetPos(vPos);
+    if(GetPos()!=vPos)return;
 	m_uRemnantCorrFrm	= 0;
-	if( m_pActMover == NULL )	return;
 	CModelObject* pModel = (CModelObject*)m_pModel;
 	ClearDest();
 	ClearDestAngle();
-	SetPos( vPos );
 	SetAngle( fAngle );
 	SetAngleX( fAngleX );
 	m_pActMover->ForcedSet2( vDelta, fAccPower, fTurnAngle, dwState, dwStateFlag, nMotionEx );
@@ -3229,11 +3234,14 @@ void CMover::ActionForceSet2( D3DXVECTOR3 &vPos, D3DXVECTOR3 &vDelta, FLOAT fAng
 void CMover::HalfForceSet( D3DXVECTOR3 & vPos, D3DXVECTOR3 & vd, float fAngle, float fAngleX, float fAccPower, float fTurnAngle )
 {
 #ifndef __BEAST
+    if(!m_pActMover||!m_pModel||!GetWorld()||!GetWorld()->VecInWorld(vPos)||
+       !WorldPositionV1::Finite(vd.x,vd.y,vd.z)||!_finite((double)fAngle)||
+       !WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle))return;
+    SetPos(vPos);
+    if(GetPos()!=vPos)return;
 	m_uRemnantCorrFrm	= 0;
-	if( m_pActMover == NULL )	return;
 	ClearDest();
 	ClearDestAngle();
-	SetPos( vPos );
 	SetAngle( fAngle );
 	SetAngleX( fAngleX );
 	m_pActMover->HalfForcedSet( vd, fAccPower, fTurnAngle );

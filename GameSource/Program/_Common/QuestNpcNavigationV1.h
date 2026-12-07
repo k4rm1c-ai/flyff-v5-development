@@ -34,6 +34,8 @@ struct Marker {
 };
 // Persistent only within the client session. No packet, teleport, or quest mutation.
 inline Marker& Selected(){static Marker marker;return marker;}
+// A 750 ms cycle: 500 ms visible, 250 ms dark. No rapid strobe.
+inline bool MarkerVisible(uint32_t tick){return tick%750u<500u;}
 struct ScreenPoint {double x,y;bool onMap;};
 inline bool Project(double dx,double dz,double fx,double fy,double cx,double cy,
                     double left,double top,double right,double bottom,ScreenPoint& out){

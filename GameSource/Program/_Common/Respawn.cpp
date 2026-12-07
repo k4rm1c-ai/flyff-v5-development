@@ -549,12 +549,13 @@ for( i = 0; i < nSize; i++ )			// 04.10.11 - 480개 정도 이다.
 					nRetry	= 0;
 	lbl_retry:
 					pi->GetPos( v ); // v에 랜덤 좌표를 얻는다.
-					nAttr	= pWorld->GetHeightAttribute( v.x, v.z );
+					nAttr = pWorld->VecInWorld(v)?pWorld->GetHeightAttribute(v.x,v.z):-1;
 
 					if( nAttr == -1 || nAttr == HATTR_NOMOVE || nAttr == nCheckAttr ) 
 					{
 						v	= pi->m_vPos;
-						if( v == D3DXVECTOR3( 0.0f, 0.0f, 0.0f ) )
+						nAttr = pWorld->VecInWorld(v)?pWorld->GetHeightAttribute(v.x,v.z):-1;
+						if(nAttr<0||nAttr==HATTR_NOMOVE||nAttr==nCheckAttr||v==D3DXVECTOR3(0.0f,0.0f,0.0f))
 						{
 							if( ++nRetry < 100 )
 								goto lbl_retry;
@@ -930,12 +931,13 @@ for( i = 0; i < m_nRespawnInfo; i++ )			// 04.10.11 - 480개 정도 이다.
 				nRetry	= 0;
 lbl_retry:
 				pi->GetPos( v ); // v에 랜덤 좌표를 얻는다.
-				nAttr	= pWorld->GetHeightAttribute( v.x, v.z );
+				nAttr = pWorld->VecInWorld(v)?pWorld->GetHeightAttribute(v.x,v.z):-1;
 
 				if( nAttr == -1 || nAttr == HATTR_NOMOVE || nAttr == nCheckAttr ) 
 				{
 					v	= pi->m_vPos;
-					if( v == D3DXVECTOR3( 0.0f, 0.0f, 0.0f ) )
+					nAttr = pWorld->VecInWorld(v)?pWorld->GetHeightAttribute(v.x,v.z):-1;
+					if(nAttr<0||nAttr==HATTR_NOMOVE||nAttr==nCheckAttr||v==D3DXVECTOR3(0.0f,0.0f,0.0f))
 					{
 						if( ++nRetry < 100 )
 							goto lbl_retry;

@@ -95,6 +95,7 @@ int main(){
  CHECK(!m.Toggle(4,lurif[0],"Lurif")&&!m.For(4));
  CHECK(m.Toggle(4,lurif[0],"Lurif"));m.Clear();CHECK(!m.For(4));
  CHECK(HitSpan(10,10,5)&&HitSpan(14,10,5)&&!HitSpan(15,10,5)&&!HitSpan(9,10,5)&&!HitSpan(-1,0,2));
+ CHECK(MarkerVisible(0)&&MarkerVisible(499)&&!MarkerVisible(500)&&!MarkerVisible(749)&&MarkerVisible(750));
  ScreenPoint p={};CHECK(Project(5,5,1,1,50,50,10,10,90,90,p)&&p.onMap&&p.x==55&&p.y==45);
  CHECK(Project(500,1000,1,1,50,50,10,10,90,90,p)&&!p.onMap&&p.x==70&&p.y==10);
  CHECK(Project(-100,0,1,1,50,50,10,10,90,90,p)&&!p.onMap&&p.x==10&&p.y==50);
@@ -123,6 +124,7 @@ def main():
  f=(SRC/'_Interface/WndField.cpp').read_text(encoding='latin1')
  assert 'QuestNpcNavigationV1::Project(' in f and 'world->GetID()==target.world' in f
  assert 'g_DPlay.m_expBoxMarkerActive' in f and 'Quest: other map' in f
+ assert f.count('QuestNpcNavigationV1::MarkerVisible(GetTickCount())')==2
  def run(arch):
   with TemporaryDirectory(prefix='fv5-quest-npc-navigation-') as td:
    w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')

@@ -3,8 +3,8 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-07T09:14:44.9128411Z",
-    "sourceFingerprint":  "0434150A0CF9DCB4D416CC2F068313A0B8A4D610E19DE8A7D69E2F8EC236C113",
+    "builtUtc":  "2026-12-07T09:59:36.5307999Z",
+    "sourceFingerprint":  "3AB711D431B494D69B58F76A7DEB7355ED759DDEB41FDBAF614D0F0A371A409E",
     "binaries":  [
                      {
                          "name":  "AccountServer",
@@ -24,7 +24,7 @@
                          "name":  "DatabaseServer",
                          "path":  "Server\\Resource\\DatabaseServer.exe",
                          "runPath":  "Run\\Server\\Resource\\DatabaseServer.exe",
-                         "sha256":  "E4C792CA1B611575012D2DCEEF7E838C01BE2A3D99F6D5B56E740EF6CE641B93",
+                         "sha256":  "B5FB8A5257B8B9539AC44D88E22FC274FE4A52C28026E048E95D82610A1248FD",
                          "bytes":  4332032
                      },
                      {
@@ -52,28 +52,28 @@
                          "name":  "WorldServer",
                          "path":  "Server\\Resource\\WorldServer.exe",
                          "runPath":  "Run\\Server\\Resource\\WorldServer.exe",
-                         "sha256":  "C41351D4AA4BB79C3B0D79FBE6485AEE21E0BC3598C72E065BAED598B29DD7EF",
-                         "bytes":  7917056
+                         "sha256":  "081471F862527E6557F079EA6834DE93629E0292EC1BF3F0EEFC1EE86DFCE015",
+                         "bytes":  7924224
                      },
                      {
                          "name":  "Neuz",
                          "path":  "Client\\Neuz.exe",
                          "runPath":  "Run\\Client\\Neuz.exe",
-                         "sha256":  "3733292C9B9CD3D03AB41BF5B28B3F30A43A430ED054890E5E1786C43C0493E5",
-                         "bytes":  10422272
+                         "sha256":  "88715CCBD726D56D44EAE869D529F72E8928A6942C92B3669A1B4ED4173506CF",
+                         "bytes":  10428416
                      },
                      {
                          "name":  "VoiceRelayServer",
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
                          "runPath":  "Run\\VoiceRelayServer.exe",
-                         "sha256":  "6C5919B1E69373BB554E850E23B572C7FB017BC54E07F5F9C658D77564F90806",
+                         "sha256":  "D1D0F58CBB98AAC5347F4D4F6EA885F8B7C4A6A7F9509411B507CC65F2A97C23",
                          "bytes":  662528
                      },
                      {
                          "name":  "VoiceKeyTool",
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
                          "runPath":  "Run\\VoiceKeyTool.exe",
-                         "sha256":  "33F1AA60F7C4789A7EE4199A3306D1B5E0963F2A911DEF4F37F4DD7DB220BD48",
+                         "sha256":  "3342606F26D73CB80565E2467E56211E1B015F8DAF26DA91C802700AD50AD8FD",
                          "bytes":  96768
                      }
                  ],

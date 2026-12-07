@@ -21,11 +21,11 @@ struct Entry {
     unsigned long claimSlot,claimIndex;
     unsigned long retryTick;
     Phase phase;
-    bool ownerOnly;
+    bool ownerOnly,viaPet;
     unsigned long long claimSession;
     int64_t expiresUnixMs;
     Entry() : objectId(0), ownerId(0), claimantId(0), claimSlot(0),
-        claimIndex(0), retryTick(0), phase(PUBLISHING),ownerOnly(true),claimSession(0),expiresUnixMs(0) {
+        claimIndex(0), retryTick(0), phase(PUBLISHING),ownerOnly(true),viaPet(false),claimSession(0),expiresUnixMs(0) {
         memset(claimId,0,sizeof(claimId));
     }
 };
@@ -102,13 +102,13 @@ public:
     }
     bool SetClaimItem(const unsigned char eventId[16],const unsigned char claimId[16],
                       const unsigned char* payload,size_t length,
-                      unsigned long slot,unsigned long index) {
+                      unsigned long slot,unsigned long index,bool viaPet=false) {
         if(!HasId(eventId)||!HasId(claimId)||!payload||!length||length>16384)return false;
         std::map<std::string,Entry>::iterator it=entries.find(std::string((const char*)eventId,16));
         if(it==entries.end()||it->second.phase!=CLAIMING||
            memcmp(it->second.claimId,claimId,16))return false;
         it->second.itemPayload.assign(payload,payload+length);
-        it->second.claimSlot=slot;it->second.claimIndex=index;return true;
+        it->second.claimSlot=slot;it->second.claimIndex=index;it->second.viaPet=viaPet;return true;
     }
     bool DueClaimPacket(unsigned long claimant,unsigned long now,std::vector<unsigned char>& packet) {
         for(std::map<std::string,Entry>::iterator it=entries.begin();it!=entries.end();++it)
@@ -150,7 +150,7 @@ public:
         if(it==entries.end()||it->second.phase!=CLAIMING||memcmp(it->second.claimId,claimId,16))return false;
         it->second.claimantId=0;it->second.claimSession=0;memset(it->second.claimId,0,16);
         it->second.claimPacket.clear();it->second.itemPayload.clear();
-        it->second.claimSlot=it->second.claimIndex=0;
+        it->second.claimSlot=it->second.claimIndex=0;it->second.viaPet=false;
         it->second.phase=ACTIVE;return true;
     }
     // Retire only after removing the exact World object and reconciling SQL.

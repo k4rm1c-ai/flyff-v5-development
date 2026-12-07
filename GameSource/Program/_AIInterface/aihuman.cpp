@@ -121,6 +121,28 @@ bool CanLooterPetTake129(CMover* owner,CItem* ground)
     ItemProp* prop=ground->GetProp();
     auto* base=ground->m_pItemBase;
     const bool gold=prop->dwItemKind1==IK1_GOLD;
+    if(ground->IsPkLedgerGround())
+    {
+        // Durable claims place the exact whole item in one free physical
+        // slot, not a legacy stack merge. Match that capacity contract.
+        const CItemElem* item=static_cast<CItemElem*>(base);
+        if(gold||!ground->IsPkLedgerGroundActive()||item->m_bEquip||
+           item->m_nItemNum<=0||prop->dwPackMax<1||
+           (DWORD)item->m_nItemNum>prop->dwPackMax)return false;
+        auto& bag=owner->m_Inventory;
+        if(!bag.m_apItem||!bag.m_apIndex||bag.GetSize()<=0||bag.GetSize()>MAX_INVENTORY||
+           bag.GetMax()<bag.GetSize()||bag.GetMax()>256)return false;
+        bool seen[256]={};bool freeSlot=false;
+        for(int i=0;i<bag.GetSize();++i)
+        {
+            const DWORD id=bag.m_apIndex[i];
+            if(id>=(DWORD)bag.GetMax()||seen[id])return false;
+            seen[id]=true;CItemElem& slot=bag.m_apItem[id];
+            if(slot.m_dwObjId!=id||slot.m_dwObjIndex!=(DWORD)i)return false;
+            if(slot.IsEmpty())freeSlot=true;
+        }
+        return freeSlot;
+    }
     const int amount=gold?static_cast<CItemElem*>(base)->GetGold():0;
     if(!ground->m_bDropMob||!owner->m_idparty)
         return gold?LooterPetSettingsV1::CanCreditGold(owner->GetGold(),amount):CanLooterPetReceive129(owner,base);
@@ -237,8 +259,7 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 				// Leave the object untouched until its committed claim result arrives.
 				if( pItem->IsPkLedgerGround() )
                 {
-                    if(pLootPet)g_dpDBClient.BeginPkGroundClaim180((CUser*)pMover,pItem);
-                    else g_dpDBClient.QueuePkGroundPickup181((CUser*)pMover,pItem);
+                    g_dpDBClient.QueuePkGroundPickup181((CUser*)pMover,pItem,pLootPet);
                     pItem->Unlock(theLineFile);
                     return TRUE;
                 }

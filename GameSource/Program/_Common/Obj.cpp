@@ -821,14 +821,14 @@ for( i = 0; i < pWorld->m_cbModifyLink; i++ )
 			int nCurZ = int( vCur.z / MAP_SIZE );   
 			if( nOldX != nCurX || nOldZ != nCurZ )
 			{
-				CLandscape* pOldLandscape	= pWorld->m_apLand[ nOldX + nOldZ * pWorld->m_nLandWidth ];
+				CLandscape* pOldLandscape	= pWorld->GetLandscape(nOldX,nOldZ);
 				if( NULL != pOldLandscape )
 				{
 					pOldLandscape->RemoveObjLink( this );
 					pOldLandscape->RemoveObjArray( this );
 				}
 				m_vPos = vPos;
-				CLandscape* pCurLandscape	= pWorld->m_apLand[ nCurX + nCurZ * pWorld->m_nLandWidth ];
+				CLandscape* pCurLandscape	= pWorld->GetLandscape(nCurX,nCurZ);
 				if( NULL != pCurLandscape )
 				{
 					pCurLandscape->InsertObjLink( this );
@@ -882,7 +882,8 @@ for( i = 0; i < pWorld->m_cbModifyLink; i++ )
 }
 
 void CObj::SetAngle( FLOAT fAngle )
-{ 
+{
+    if(!_finite((double)fAngle))return; 
 	if( fAngle > 360.0f ) 
 		fAngle = fmod( fAngle, 360.0f );
 	else if( fAngle < 0.0f )
@@ -1240,6 +1241,8 @@ BOOL CObj::IsTouchObj( CObj* pObj )
 //
 BOOL	CObj::IsRangeObj( CObj *pSrc, float fRange )
 {
+    if(!m_pModel||!WorldPositionV1::ValidRange(fRange))return FALSE;
+    if(!IsValidObj(pSrc)||!pSrc->m_pModel||!GetWorld()||GetWorld()!=pSrc->GetWorld())return FALSE;
 	if( m_pModel == NULL )	return FALSE;
 	if( fRange == 0.0f )
 		fRange = 1.0f;		// 일단 임시로...
@@ -1281,6 +1284,7 @@ BOOL	CObj::IsRangeObj( CObj *pSrc, float fRange )
 //
 BOOL	CObj::IsRangeObj( const D3DXVECTOR3 &vDest, float fRange )
 {
+    if(!m_pModel||!WorldPositionV1::ValidRange(fRange))return FALSE;
 	if( m_pModel == NULL )	return FALSE;
 //	if( fRange == 0.0f )
 //		fRange = 1.0f;		// 일단 임시로...
@@ -1313,6 +1317,8 @@ BOOL	CObj::IsRangeObj( const D3DXVECTOR3 &vDest, float fRange )
 
 BOOL	CObj::IsRangeObj_Plane( CObj *pObj, float fRange )
 {
+    if(!m_pModel||!WorldPositionV1::ValidRange(fRange))return FALSE;
+    if(!IsValidObj(pObj)||!pObj->m_pModel||!GetWorld()||GetWorld()!=pObj->GetWorld())return FALSE;
 	if( fRange == 0.0f )
 		fRange = 1.0f;		// 일단 임시로...
 	// this모델의 가로세로크기의 평균을 반지름으로 택함. (xDist + yDist + zDist) / 3 / 2;

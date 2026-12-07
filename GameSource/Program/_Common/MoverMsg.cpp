@@ -71,6 +71,7 @@ void	CMover::SetCmd( OBJACT cmd, int nParam1, int nParam2, int nParam3 )
 // fRange = 도달범위.  디폴트는 0.0f은 상대방의 반경까지 붙는거다.
 void CMover::SetDestObj( OBJID objid, float fRange )
 {
+    if(!WorldPositionV1::ValidRange(fRange))return;
 #ifdef __WORLDSERVER
 	if( FALSE == IsPlayer() && m_idDest != objid )
 		m_nCorr		= -1;
@@ -99,6 +100,8 @@ void CMover::SetDestObj( OBJID objid, float fRange )
 //
 void CMover::SetDestPos( CONST D3DXVECTOR3 & vDestPos, bool bForward, BOOL fTransfer )
 {
+    if(!WorldPositionV1::Finite(vDestPos.x,vDestPos.y,vDestPos.z)||
+       (GetWorld()&&!GetWorld()->VecInWorld(vDestPos)))return;
 	m_vDestPos	= vDestPos;
 #ifdef _DEBUG
 	if( IsPlayer() )

@@ -404,8 +404,9 @@ CWorld* CWorldMng::Open( LPDIRECT3DDEVICE9 pd3dDevice, OBJID idWorld )
 {
 	CWorld* pWorld	= NULL;
 	LPWORLD	lpWorld	= GetWorldStruct( idWorld );
-	if( lpWorld ) {
+	if(lpWorld&&lpWorld->IsValid()) {
 		pWorld	= Open( pd3dDevice, lpWorld->m_szFileName );
+		if(!pWorld)return NULL;
 		pWorld->m_dwWorldID	= idWorld;
 #ifdef __NPP_050308
 		strcpy( pWorld->m_szWorldName, lpWorld->m_szWorldName );

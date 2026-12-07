@@ -119,6 +119,11 @@ BOOL CAIPet122::StateIdle()
     if(!LooterPetBehaviorV1::WithinLeash(dist2))
     { RetireOwnedPet129(pet,owner);return TRUE; }
     const DWORD now=GetTickCount();
+    // Arrival stops the pet before the soft claim is queued. Keep it at
+    // that spot while the owner baseline commits; never report loot credit
+    // or blacklist the ground item merely because a save is outstanding.
+    if(user->m_pkPickupIntent.Active()&&!user->m_pkPickupIntent.Expired(now)&&
+       user->m_pkPickupIntent.pet==pet->GetId())return TRUE;
     if(owner->m_pActMover && owner->m_pActMover->m_fSpeed>0.0f)
         pet->m_pActMover->m_fSpeed=LooterPetBehaviorV1::FollowSpeed(
             owner->m_pActMover->m_fSpeed,dist2,m_idLootItem!=NULL_ID);
@@ -195,7 +200,10 @@ BOOL CAIPet122::StateIdle()
                 stop();
                 int seq=0;bool credited=false;
                 ProcessGroundItemPickup121(owner,item,seq,pet,&credited);
-                if(!credited)m_blockedDrops.Add(finished,now);
+                const auto& intent=user->m_pkPickupIntent;
+                const bool queued=intent.Active()&&intent.object==finished&&
+                    intent.pet==pet->GetId()&&!intent.Expired(now);
+                if(!credited&&!queued)m_blockedDrops.Add(finished,now);
                 m_scanMisses=0;
                 m_dwNextLootTick=now-LooterPetBehaviorV1::ScanInterval;
                 return TRUE;

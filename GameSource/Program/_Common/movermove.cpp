@@ -299,6 +299,7 @@ void CMover::ProcessMoveArrival( CCtrl *pObj )
 void CMover::ProcessMove()
 {
 #ifndef __BEAST
+    if(!m_pActMover||!GetWorld()||!GetWorld()->VecInWorld(GetPos()))return;
 	if( m_pActMover->IsSit() )	return;
 
 	EnforcedGhostCorr();	// 고스트의 강제 동기가 필요하다면 실행
@@ -320,7 +321,10 @@ void CMover::ProcessMove()
 		return;
 	
 	D3DXVECTOR3 vPos = GetPos(); 
-	D3DXVECTOR3 vDestPos	= m_vDestPos; 
+	D3DXVECTOR3 vDestPos	= m_vDestPos;
+    if(!GetWorld()||!GetWorld()->VecInWorld(vPos)||
+       (!IsEmptyDestPos()&&!GetWorld()->VecInWorld(vDestPos)))
+    {ClearDest();SendActMsg(OBJMSG_STAND);return;} 
 
 	if( !IsEmptyDestPos() )	// 좌표
 	{
@@ -333,8 +337,10 @@ void CMover::ProcessMove()
 	else	// 오브젝트
 	{
 		CCtrl* pObj = prj.GetCtrl( m_idDest );
-		if( pObj == NULL )
+		if(!IsValidObj(pObj)||pObj->GetWorld()!=GetWorld()||
+           !GetWorld()->VecInWorld(pObj->GetPos()))
 		{
+            ClearDest();
 			SendActMsg( OBJMSG_STAND );
 			return;
 		}

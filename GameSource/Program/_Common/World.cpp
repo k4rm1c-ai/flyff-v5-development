@@ -1060,6 +1060,7 @@ FLOAT CWorld::GetLandHeight( float x, float z )
 	x /= MPU; 
 	z /= MPU;
 #ifdef __WORLDSERVER
+    if(!m_apHeightMap)return 0;
 	int px, pz;
 	FLOAT dx, dz;
 	FLOAT dy1, dy2, dy3, dy4;
@@ -1106,7 +1107,7 @@ FLOAT CWorld::GetLandHeight( float x, float z )
 	float rZ = z;
 	int mX = int( rX / MAP_SIZE );
 	int mZ = int( rZ / MAP_SIZE );
-	CLandscape* pLand = m_apLand[ mX + mZ * m_nLandWidth ];
+	CLandscape* pLand = GetLandscape(mX,mZ);
 	if( pLand == NULL ) 
 		return 0;
 
@@ -1138,7 +1139,7 @@ FLOAT CWorld::GetLandHeight_Fast( float x, float z )
 		ASSERT( 0 );
 		return 0;
 	}
-	CLandscape* pLand = m_apLand[ mX + mZ * m_nLandWidth ];
+	CLandscape* pLand = GetLandscape(mX,mZ);
 	if( pLand == NULL ) 
 		return 0;
 	return pLand->GetHeight_Fast( x - ( mX * MAP_SIZE ), z - ( mZ * MAP_SIZE ) );
@@ -1160,12 +1161,13 @@ int CWorld::GetLandTris( float x, float z, D3DXVECTOR3* pTris )
 }
 BOOL CWorld::GetLandTri2( float x, float z, D3DXVECTOR3* pTri )
 {
-	if( VecInWorld( x, z ) == FALSE ) return FALSE;
+	if(!pTri||!VecInWorld(x,z))return FALSE;
 
 	x /= MPU; 
 	z /= MPU;
 
 #ifdef __WORLDSERVER
+    if(!m_apHeightMap)return FALSE;
 	int gx = (int)x;
 	int gz = (int)z;
 	float glx = x - gx;
@@ -1265,7 +1267,7 @@ BOOL CWorld::GetLandTri2( float x, float z, D3DXVECTOR3* pTri )
 	float glx=x-(int)x;
 	float glz=z-(int)z;
 
-	CLandscape* pLand = m_apLand[ lx + lz * m_nLandWidth ];
+	CLandscape* pLand = GetLandscape(lx,lz);
 	if( pLand == NULL ) return FALSE;
 
 	//	pLand->GetHeight();;
@@ -1386,7 +1388,7 @@ void CWorld::GetLandTri( float x, float z, D3DXVECTOR3* pTri )
 	float glx=x-(int)x;
 	float glz=z-(int)z;
 
-	CLandscape* pLand = m_apLand[ lx + lz * m_nLandWidth ];
+	CLandscape* pLand = GetLandscape(lx,lz);
 	if( pLand == NULL ) return;
 
 	//	pLand->GetHeight();;
@@ -1509,7 +1511,7 @@ for( i = -nRange; i <= nRange; i++ )
 		{
 			int mX = int( ( rX + ( j * MPU ) ) / MAP_SIZE );
 			int mZ = int( ( rZ + ( i * MPU ) ) / MAP_SIZE );
-			CLandscape* pLand = m_apLand[ mX + mZ * m_nLandWidth ];
+			CLandscape* pLand = GetLandscape(mX,mZ);
 			if( pLand ) 
 			{
 				int nMaxWidth = MAP_SIZE;
@@ -2160,13 +2162,13 @@ LPWATERHEIGHT CWorld::GetWaterHeight(int x, int z )
 	int mX=int(rX/MAP_SIZE);
 	int mZ=int(rZ/MAP_SIZE);
 	
-	if( m_apLand[ mX + mZ * m_nLandWidth ] == NULL )
+	if(!GetLandscape(mX,mZ))
 		return 0;
 	
 	int tx = ( x % MAP_SIZE ) / PATCH_SIZE;
 	int tz = ( z % MAP_SIZE ) / PATCH_SIZE;
 	
-	return m_apLand[ mX + mZ * m_nLandWidth ]->GetWaterHeight( tx, tz );
+	return GetLandscape(mX,mZ)->GetWaterHeight( tx, tz );
 }
 int CWorld::GetHeightAttribute(int x, int z )
 {
@@ -2178,9 +2180,9 @@ int CWorld::GetHeightAttribute(int x, int z )
 	int rZ = z;
 	int mX=int( rX / MAP_SIZE);
 	int mZ=int( rZ / MAP_SIZE);
-	if( m_apLand[mX + mZ * m_nLandWidth] == NULL ) 
+	if(!GetLandscape(mX,mZ)) 
 		return -1;
-	return m_apLand[ mX + mZ * m_nLandWidth ]->GetHeightAttribute( x-(mX*MAP_SIZE), z-(mZ*MAP_SIZE) );
+	return GetLandscape(mX,mZ)->GetHeightAttribute( x-(mX*MAP_SIZE), z-(mZ*MAP_SIZE) );
 }
 
 #endif // not WORLDSERVER
@@ -2191,7 +2193,7 @@ int CWorld::GetHeightAttribute( int x, int z )
 //	if( x < 0 || x > MAP_SIZE || z < 0 || z > MAP_SIZE ) 
 //		return -1;
 
-	if( VecInWorld( x, z ) == FALSE )
+	if(!m_apHeightMap||!VecInWorld(x,z))
 		return -1;
 
 	x /= MPU;
@@ -2218,7 +2220,7 @@ LPWATERHEIGHT CWorld::GetWaterHeight(int x, int z )
 //	if( x < 0 || x > MAP_SIZE || z < 0 || z > MAP_SIZE ) 
 //		return -1;
 
-	if( VecInWorld( x, z ) == FALSE )
+	if(!m_apWaterHeight||!VecInWorld(x,z))
 		return NULL;
 
 	x /= MPU;

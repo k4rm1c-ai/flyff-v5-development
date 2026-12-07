@@ -345,7 +345,7 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
 
 // Reuse the native ownership policy; do not create a remote auto-loot path.
 extern BOOL CanOwnerTakeGroundItem(CMover* pOwner,CItem* pItem);
-static BOOL ManualPkPickupEligible181(CUser* owner,CItem* ground)
+static BOOL PkPickupEligible181(CUser* owner,CItem* ground,OBJID petId)
 {
     if(!IsValidObj(owner)||!IsValidObj(ground)||!owner->GetWorld()||
        owner->GetWorld()!=ground->GetWorld()||owner->IsDie()||
@@ -360,24 +360,41 @@ static BOOL ManualPkPickupEligible181(CUser* owner,CItem* ground)
     if(owner->IsMode(ITEM_MODE))return FALSE;
 #endif
     if(ground->GetPosAttr()<0||!CanOwnerTakeGroundItem(owner,ground))return FALSE;
-    return ground->IsRangeObj(owner,owner->IsFly()?20.0f:0.0f);
+    if(!petId)return ground->IsRangeObj(owner,owner->IsFly()?20.0f:0.0f);
+    CMover* pet=prj.GetMover(petId);
+    if(owner->IsFly()||owner->m_idLooterPet!=petId||
+       !IsOwnedOriginalLooterPet129(pet,owner->GetId())||pet->IsDie()||
+       pet->GetWorld()!=owner->GetWorld()||
+       !owner->GetWorld()->VecInWorld(pet->GetPos()))return FALSE;
+    const ItemProp* prop=ground->GetProp();
+    if(!LooterPetSettingsV1::Allowed(owner->m_looterSettings,
+        LooterPetSettingsV1::Classify(prop->dwItemKind1,prop->dwItemKind2,prop->dwItemKind3))||
+       !CanLooterPetTake129(owner,ground))return FALSE;
+    const D3DXVECTOR3 petDistance=ground->GetPos()-pet->GetPos();
+    const D3DXVECTOR3 ownerDistance=ground->GetPos()-owner->GetPos();
+    const D3DXVECTOR3 leashDistance=pet->GetPos()-owner->GetPos();
+    return LooterPetBehaviorV1::Arrived(D3DXVec3LengthSq(&petDistance))&&
+        LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&ownerDistance))&&
+        LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&leashDistance));
 }
 
-BOOL CDPDatabaseClient::QueuePkGroundPickup181(CUser* owner,CItem* ground)
+BOOL CDPDatabaseClient::QueuePkGroundPickup181(CUser* owner,CItem* ground,CMover* pet)
 {
     // Native arrival already holds the ground lock. Take the user lock
     // after it, and keep only IDs (never an asynchronous object pointer).
     if(!owner||!ground||!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready())return FALSE;
     CMclAutoLock userLock(owner->m_AccessLock);
-    if(!ManualPkPickupEligible181(owner,ground))return FALSE;
+    const OBJID petId=pet?pet->GetId():0;
+    if(pet&&(!IsValidObj(pet)||!petId||petId==NULL_ID))return FALSE;
+    if(!PkPickupEligible181(owner,ground,petId))return FALSE;
     const DWORD now=GetTickCount();
     const BOOL queued=owner->m_pkPickupIntent.Queue(ground->GetId(),
         owner->GetWorld()->GetID(),owner->m_expSaveNonce,ground->m_pkGroundEventId,
-        owner->IsFly()!=FALSE,now)?TRUE:FALSE;
+        owner->IsFly()!=FALSE,now,petId)?TRUE:FALSE;
     if(queued&&owner->m_pkPickupIntent.phase==PkPickupIntentV1::NeedBaseline)
     {
         owner->m_dwTimeout4Save=1;
-        WriteLog("PK_PICKUP_INTENT_V1 owner=%u object=%u",owner->m_idPlayer,ground->GetId());
+        WriteLog("PK_PICKUP_INTENT_V1 owner=%u object=%u pet=%u",owner->m_idPlayer,ground->GetId(),petId);
     }
     return queued;
 }
@@ -413,7 +430,7 @@ void CDPDatabaseClient::TickPkGroundPickup181(CUser* owner,DWORD now)
     CMclAutoLock userLock(owner->m_AccessLock);
     auto& intent=owner->m_pkPickupIntent;
     if(!intent.Matches(wanted.object,wanted.world,wanted.session,wanted.eventId))return;
-    if(intent.Expired(now)||!ManualPkPickupEligible181(owner,ground)||
+    if(intent.pet!=wanted.pet||intent.Expired(now)||!PkPickupEligible181(owner,ground,intent.pet)||
        memcmp(ground->m_pkGroundEventId,intent.eventId,16))
     {intent.Clear();return;}
     if(intent.phase==PkPickupIntentV1::Saving||intent.phase==PkPickupIntentV1::Claiming||
@@ -430,21 +447,19 @@ void CDPDatabaseClient::TickPkGroundPickup181(CUser* owner,DWORD now)
         owner->m_dwTimeout4Save=1;return;
     }
     if(intent.phase!=PkPickupIntentV1::Ready)return;
-    if(!BeginPkGroundClaim180(owner,ground,TRUE))
+    if(!BeginPkGroundClaim180(owner,ground))
         intent.Clear(); // no packet was admitted; never keep a stale request
 }
 
-BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground,BOOL preparedManual)
+BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
 {
     if(!owner||!ground)return FALSE;
     CMclAutoLock userLock(owner->m_AccessLock);
-    if(preparedManual)
-    {
-        if(owner->m_pkPickupIntent.phase!=PkPickupIntentV1::Ready||
-           owner->m_pkPickupIntent.revision!=owner->m_expRevision||
-           !ManualPkPickupEligible181(owner,ground))return FALSE;
-    }
-    else if(owner->m_pkPickupIntent.Active())return FALSE; // pet path stays native
+    const auto& intent=owner->m_pkPickupIntent;
+    if(intent.phase!=PkPickupIntentV1::Ready||intent.revision!=owner->m_expRevision||
+       !owner->GetWorld()||!intent.Matches(ground->GetId(),owner->GetWorld()->GetID(),
+           owner->m_expSaveNonce,ground->m_pkGroundEventId)||
+       !PkPickupEligible181(owner,ground,intent.pet))return FALSE;
 
     if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGroundActive()||
        !owner->GetWorld()||owner->GetWorld()!=ground->GetWorld()||
@@ -487,7 +502,7 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground,BOOL pr
     const BOOL begun=bound&&m_pkGround.BeginClaim(claim.eventId,ground->GetId(),
         owner->m_idPlayer,claimId,owner->m_expSaveNonce);
     const BOOL admitted=begun&&m_pkGround.SetClaimItem(claim.eventId,claimId,
-        &item[0],item.size(),slot,index);
+        &item[0],item.size(),slot,index,intent.pet!=0);
     if(begun&&!admitted)m_pkGround.RejectClaim(claim.eventId,claimId);
     m_pkGroundLock.Leave();
     if(!admitted)return FALSE;
@@ -505,14 +520,14 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground,BOOL pr
         m_pkGroundLock.Enter();m_pkGround.RejectClaim(claim.eventId,claimId);
         m_pkGroundLock.Leave();return FALSE;
     }
-    if(preparedManual&&!owner->m_pkPickupIntent.StartClaim(claim.expectedRevision,claimId,GetTickCount()))
+    if(!owner->m_pkPickupIntent.StartClaim(claim.expectedRevision,claimId,GetTickCount()))
     {
         // No packet has been sent: this local reservation may be released.
         CMclAutoLock groundBookLock(m_pkGroundLock);
         m_pkGround.RejectClaim(claim.eventId,claimId);return FALSE;
     }
-    WriteLog("PK_CLAIM_DISPATCH_V1 owner=%u item=%u slot=%u revision=%I64u",
-        owner->m_idPlayer,source->m_dwItemId,slot,claim.expectedRevision);
+    WriteLog("PK_CLAIM_DISPATCH_V1 owner=%u item=%u slot=%u revision=%I64u pet=%u",
+        owner->m_idPlayer,source->m_dwItemId,slot,claim.expectedRevision,intent.pet);
     Send(bytes,nBufSize,DPID_SERVERPLAYER);
     return TRUE;
 }
@@ -664,6 +679,12 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
     owner->m_expRevision=revision;
     owner->m_expCommittedRevision=revision;
     owner->m_expBaseline=(ULONGLONG)owner->m_nExp1;
+    if(entry.viaPet&&count>0)
+    {
+        owner->m_looterStats.Record(false,(uint32_t)count);
+        WriteLog("PK_PET_PICKUP_COMMITTED_V1 owner=%u item=%u count=%d revision=%I64u",
+            owner->m_idPlayer,item.m_dwItemId,(int)count,revision);
+    }
     if(owner->m_pkPickupIntent.ClaimMatches(eventId,claimId))
         owner->m_pkPickupIntent.Clear();
     owner->Unlock(theLineFile);

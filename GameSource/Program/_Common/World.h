@@ -637,7 +637,7 @@ inline CLandscape* CWorld::GetLandscape( D3DXVECTOR3 vPos )
 
 inline CLandscape* CWorld::GetLandscape( int x, int z )
 {
-    return LandInWorld(x,z)?m_apLand[x+z*m_nLandWidth]:NULL;
+    return (m_apLand&&LandInWorld(x,z))?m_apLand[x+z*m_nLandWidth]:NULL;
 }
 
 inline CPatch* CWorld::GetPatch( D3DXVECTOR3 vPos )

@@ -6115,7 +6115,7 @@ if(killer)
 		m_texNavObjs.Render( m_pApp->m_pd3dDevice, vertex, ( (int) pVertices - (int) vertex ) / sizeof( TEXTUREVERTEX ) );
         // The server sends this SQL-confirmed box only to its owner. Keep the
         // marker across travel and rejoin; draw it on its own world map.
-        if(g_DPlay.m_expBoxMarkerActive && g_DPlay.m_expBoxMarkerOwner==g_pPlayer->m_idPlayer &&
+        if(QuestNpcNavigationV1::MarkerVisible(GetTickCount())&&g_DPlay.m_expBoxMarkerActive && g_DPlay.m_expBoxMarkerOwner==g_pPlayer->m_idPlayer &&
            g_DPlay.m_expBoxMarkerWorld==pWorld->GetID())
         {
             const D3DXVECTOR3& boxPos=g_DPlay.m_expBoxMarkerPos;
@@ -6427,9 +6427,12 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
             {
                 const CPoint pt((int)marker.x,(int)marker.y);
                 const CRect hit(pt.x-7,pt.y-7,pt.x+8,pt.y+8);
-                p2DRender->RenderFillRect(hit,0xff57431f);
-                p2DRender->RenderFillRect(CRect(pt.x-6,pt.y-6,pt.x+7,pt.y+7),0xffffd261);
-                p2DRender->TextOut(pt.x-4,pt.y-6,"Q",0xff332307);
+                if(QuestNpcNavigationV1::MarkerVisible(GetTickCount()))
+                {
+                    p2DRender->RenderFillRect(hit,0xff57431f);
+                    p2DRender->RenderFillRect(CRect(pt.x-6,pt.y-6,pt.x+7,pt.y+7),0xffffd261);
+                    p2DRender->TextOut(pt.x-4,pt.y-6,"Q",0xff332307);
+                }
                 CPoint mouse=GetMousePoint();
                 if(hit.PtInRect(mouse))
                 {
