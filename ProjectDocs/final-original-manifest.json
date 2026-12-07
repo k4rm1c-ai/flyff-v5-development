@@ -160110,6 +160110,13 @@
       "bytes": 3000
     },
     {
+      "source": "Docs/knowledge/QUEST-NATIVE-CONTROL-SOURCES-V6-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-NATIVE-CONTROL-SOURCES-V6-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "22b7ca0453cf7410f6a8998b9f1a81f45bf58a44a78f5f1ef674dd733c6ec0a1",
+      "bytes": 1685
+    },
+    {
       "source": "Docs/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
       "sha256": "49f1f4471cf95e424749214c375a60ee22eaf22fc9f2f15878957a71101416c7",
@@ -406869,7 +406876,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "af215734b360ec43e2723f49be65d4345e3e6c080bbd40b890c68e6fd6ef4b8e",
+      "sha256": "c0adea7062a4dd6d6d3bfdb3be2e262764e5b7a9fd05ef26b98a9bef13425fd7",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409585,15 +409592,15 @@
     {
       "source": "Source/Program/_Common/MonsterCollectionSummonV1.h",
       "target": "GameSource/Program/_Common/MonsterCollectionSummonV1.h",
-      "sha256": "0c3772986f6b19b5ba63928c5dd694a2cabbc76c9c894df5a6f85aa772e226b8",
-      "bytes": 2387,
+      "sha256": "a5c8b250d2d316c83663ddac702113555bee254182f0707f23ecf9b948f0457d",
+      "bytes": 2737,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/MonsterCollectionViewV1.h",
       "target": "GameSource/Program/_Common/MonsterCollectionViewV1.h",
-      "sha256": "b77aa99948ada760ecff87a1fa0072ad333c488b0001ca23f42183027f8ce44d",
-      "bytes": 1679,
+      "sha256": "1cc7fa995b83aa6b2352b09494cb9e2ee8055c5ad97bfdc503c829019a419c43",
+      "bytes": 1738,
       "lfs_required": false
     },
     {
@@ -409978,15 +409985,15 @@
       "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "lfs_required": false,
-      "sha256": "6b12d18e2de9defed63d581890aa6e66f18a38ed9a832cb3e755cc08300c9077",
-      "bytes": 94645
+      "sha256": "5900de328a0d972978cb99bf57684382ca8e7a528e7c4e6faebd999bc1fb0558",
+      "bytes": 96130
     },
     {
       "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
       "target": "GameSource/Program/_Common/QuestObjectiveSourcesV2.h",
       "lfs_required": false,
-      "sha256": "02705eaf530ca3e7d1c15f2f42d87b25ae179b98b0d128d0f6f1982c6d442100",
-      "bytes": 2146
+      "sha256": "2f78a12bd7841b5ac3acb7426e9f527fa998cbe85bdd268142f2914d3dd7babc",
+      "bytes": 2996
     },
     {
       "source": "Source/Program/_Common/QuestV15CompatV1.h",
@@ -412959,8 +412966,8 @@
     {
       "source": "Source/Program/_Interface/WndMonsterCollectionV1.h",
       "target": "GameSource/Program/_Interface/WndMonsterCollectionV1.h",
-      "sha256": "38366b6877db61e80e5811c3f05065c92ea7af360d97acc13c59d3d0ce9b6847",
-      "bytes": 10962,
+      "sha256": "ea74d97e6776ca7c5ff6d3b5ffad4419f32df1aa1feb085d1d78ba134ef0a4fe",
+      "bytes": 11219,
       "lfs_required": false
     },
     {
@@ -413120,8 +413127,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "f29b5e9c6645abf0e2c7ad6cd230aac6eab101186b92f8dc9667cd7b99be9fa6",
-      "bytes": 69699,
+      "sha256": "ba08befea1e6534f375f30c5883351bbffdc9d6cc82bac44cb6da6af4cb8e533",
+      "bytes": 71120,
       "lfs_required": false
     },
     {
@@ -418251,8 +418258,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "0a1f409e16328a3ad0b2376938c364b9ad22de85fc40d0f471a20672927dc193",
-      "bytes": 371129,
+      "sha256": "dd2b645855cca33d274ca4df3fa44b8b83e56994b22b3cf377e6a02c46281355",
+      "bytes": 371149,
       "lfs_required": false
     },
     {
@@ -443543,8 +443550,8 @@
       "source": "Tests/PartyGuildLifecycleV2.py",
       "target": "GameTests/PartyGuildLifecycleV2.py",
       "lfs_required": false,
-      "sha256": "2dd79e0fc86a4aabb0616ebde5dad502eb673f51d2d0e060d81aaa42aed3b230",
-      "bytes": 14401
+      "sha256": "e5d3c7c6513a1727c0aaf49b9c84d13b96577179f1e18c4808455af14e77977c",
+      "bytes": 15041
     },
     {
       "source": "Tests/PiercingResultCountV1.cpp",
@@ -443669,15 +443676,15 @@
       "source": "Tests/QuestObjectiveLinksV2.py",
       "target": "GameTests/QuestObjectiveLinksV2.py",
       "lfs_required": false,
-      "sha256": "4b102af222a33c684d26140d323a338f75bff8b529bd3a519f8960058ce00cab",
-      "bytes": 4687
+      "sha256": "d89032a097e4b302305e47cf1396da3bbbdb6782f57043b2d0e77d5f4ce63aec",
+      "bytes": 6162
     },
     {
       "source": "Tests/QuestObjectiveSourcesV2.py",
       "target": "GameTests/QuestObjectiveSourcesV2.py",
       "lfs_required": false,
-      "sha256": "14fe371e7838f86c812640615a06848405a3e35b0ef55b2f60d8d4375380352c",
-      "bytes": 15124
+      "sha256": "50daa4a107d5671e84bf6f55e18052f1dd4712655544fa6eaa5a7d8ecf0c3b56",
+      "bytes": 19105
     },
     {
       "source": "Tests/QuestV15PursuitV1.py",
@@ -499373,8 +499380,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "134d89c8fd29f7b1295b5020a9b47b13af29d17e",
-  "candidate_note": "Restore 12 compatible quest NPCs and eight respawns in V5 formats, preserve town guardians and terrain; 18/18 gates; Voice deferred.",
+  "base_commit": "c39a27a50837851dffa22cc3f851855892f44ab3",
+  "candidate_note": "Native egg, carryover and quest reward sources; collection snapshot and dismiss improvements; 18/18 gates; Voice deferred.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

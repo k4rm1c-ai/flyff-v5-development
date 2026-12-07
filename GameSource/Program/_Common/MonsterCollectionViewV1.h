@@ -23,6 +23,7 @@ inline View Project(const PetStatusV1& status,uint32_t owner,unsigned selected,b
  if(!connected || !ValidStatus(status,owner))return v;
  const Family* f=GetFamily(selected);
  if(!f)return v;
+ v.canDismiss=status.committed.unlocked&&status.bonus==1;
  if(selected!=1){v.state=f->encounter?RulePending:EncounterPending;return v;}
  const State& c=status.committed;
  v.count[0]=c.smallCount;v.count[1]=c.normalCount;

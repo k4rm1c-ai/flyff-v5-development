@@ -56,7 +56,7 @@ class CWndMonsterCollectionV1 : public CWndNeuz
         const DWORD now=GetTickCount();
         const bool allowed=Ready() && (!m_lastAction || DWORD(now-m_lastAction)>=500);
         Enable(WIDC_COLLECTION_SUMMON,allowed&&v.canSummon&&!g_pPlayer->IsDie()&&!g_pPlayer->IsFly());
-        Enable(WIDC_COLLECTION_DISMISS,allowed&&v.canDismiss);
+        Enable(WIDC_COLLECTION_DISMISS,Ready()&&v.canDismiss);
     }
 public:
     CWndMonsterCollectionV1():m_stage(1),m_lastAction(0),m_slotTexture(NULL){SetPutRegInfo(FALSE);}
@@ -94,6 +94,8 @@ public:
             CRect slot(x,y,x+32,y+32);
             if(m_slotTexture)m_slotTexture->Render(render,slot.TopLeft());
             UpgradeUiPreviewV1::Draw(render,entry->cage,slot,stage!=1);
+            if(stage==1&&Ready()&&ValidStatus(g_DPlay.m_collectionStatus,g_pPlayer->m_idPlayer)&&g_DPlay.m_collectionStatus.bonus==1)
+            {CRect active=slot;active.InflateRect(2,2);render->RenderRect(active,0xff52956b);}
             if(stage==m_stage){CRect border=slot;border.InflateRect(1,1);render->RenderRect(border,0xff96754a);}
             CString number;number.Format("%u",stage);
             render->TextOut(x+1,y+20,number,0xffffffff,0xff000000);
@@ -186,7 +188,7 @@ public:
         else if(id==WIDC_COLLECTION_SUMMON || id==WIDC_COLLECTION_DISMISS) {
             if(!Ready())return TRUE;
             const View v=Current();const DWORD now=GetTickCount();
-            if(m_lastAction && DWORD(now-m_lastAction)<500)return TRUE;
+            if(id==WIDC_COLLECTION_SUMMON&&m_lastAction&&DWORD(now-m_lastAction)<500)return TRUE;
             if(id==WIDC_COLLECTION_SUMMON && v.canSummon && !g_pPlayer->IsDie() && !g_pPlayer->IsFly()) {
                 m_lastAction=now?now:1;
 #ifdef __ONLINE

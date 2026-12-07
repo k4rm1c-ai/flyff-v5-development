@@ -142,6 +142,16 @@ int main(){
  for(int i=0;i<30;++i)Count(c,123,21,1,NaturalRegion);
  for(int i=0;i<20;++i)Count(c,123,22,1,NaturalRegion);
  CHECK(c.unlocked==1&&Valid(c,123)&&CommittedPet(c,123)->stage==1);
+ const auto unlocked=MakeStatus(c,0,0),active=MakeStatus(c,200,1),initial=MakeStatus(Empty(123),0,0);
+ CHECK(AcceptStatus(initial,unlocked,123)&&AcceptStatus(unlocked,active,123)&&AcceptStatus(active,unlocked,123));
+ CHECK(!AcceptStatus(active,initial,123)&&!AcceptStatus(active,MakeStatus(Empty(124),0,0),123));
+ CHECK(AcceptStatus(MakeStatus(Empty(0),0,0),active,123));
+ for(unsigned selected=1;selected<=TotalStages;++selected){
+  auto v=Project(active,123,selected,true);
+  CHECK(v.canDismiss&&!v.canSummon);
+  CHECK(!Project(unlocked,123,selected,true).canDismiss);
+  CHECK(!Project(active,124,selected,true).canDismiss);
+ }
  CHECK(ActiveBonus(c,123,100,123,100,21001,721,200,200,true,true,true,true)==1);
  CHECK(ActiveBonus(c,123,100,123,100,21001,721,200,201,true,true,true,true)==0);
  printf("PASS %u native lifecycle checks: party roster/reconnect, guild snapshot and collection navigation\n",checks);

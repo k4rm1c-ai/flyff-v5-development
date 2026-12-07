@@ -35,6 +35,11 @@ inline bool ValidStatus(const PetStatusV1& status,uint32_t owner) {
   (status.bonus==0?status.petObject==0:
    status.bonus==1&&ObjectIdValid(status.petObject)&&CommittedPet(status.committed,owner)!=0);
 }
+// Accept only valid same-owner non-regressing committed snapshots. The
+// active object/bonus may legitimately change with summon/dismiss.
+inline bool AcceptStatus(const PetStatusV1& current,const PetStatusV1& next,uint32_t owner) {
+ return ValidStatus(next,owner)&&(!ValidStatus(current,owner)||Monotonic(current.committed,next.committed));
+}
 // A short summon-only throttle bounds object churn. Dismissal is immediate.
 inline bool SummonReady(uint32_t last,uint32_t now) {return !last||uint32_t(now-last)>=500u;}
 }

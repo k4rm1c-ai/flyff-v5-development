@@ -612,7 +612,7 @@ void CDPClient::OnSnapshot( CAr & ar )
                 ar.Read(&status,sizeof(status));
                 if(ar.IsOverrun())return;
                 if(g_pPlayer && objid==g_pPlayer->GetId() &&
-                    MonsterCollectionV1::ValidStatus(status,g_pPlayer->m_idPlayer))
+                    MonsterCollectionV1::AcceptStatus(m_collectionStatus,status,g_pPlayer->m_idPlayer))
                 {
                     m_collectionStatus=status;
                     g_pPlayer->m_collectionPetObject=status.petObject?status.petObject:NULL_ID;

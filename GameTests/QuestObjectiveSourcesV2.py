@@ -164,6 +164,37 @@ def derive(client=CLIENT,server=SERVER):
  assert re.search(r'\bSetBeginCondPreviousQuest\s*\(\s*1\s*,\s*QUEST_VOCACR_TRN2\s*\)',next_body)
  npc_sources.append((56,items['II_SYS_SYS_QUE_NTSKILL'],'MaFl_Tucani'))
  grant_evidence.append(dict(quest=56,item='II_SYS_SYS_QUE_NTSKILL',npc='MaFl_Tucani',producer=55,method='SetEndRewardItem',argument=1))
+ # Exact exchange chain: quest 75 remains active while quest 76
+ # is completed, and 76 grants the ten Pure Ribenuum required by 75.
+ byid={q['id']:q for q in quests if q['has_state0']}
+ def quest_body(id):
+  q=byid[id]
+  return next(b for k,b in blocks(raw[q['file']]) if resolve(k)==id)
+ def preceding(id,source,kind):
+  b=quest_body(id)
+  for mode,key in re.findall(r'\bSetBeginCondPreviousQuest\s*\(\s*(\d+)\s*,\s*(\w+)\s*\)',b):
+   if int(mode)==kind and resolve(key)==source:return True
+  return False
+ def retained(source,item):
+  b=quest_body(source)
+  assert not re.search(r'\bSetEndRemoveItem\s*\([^)]*\b'+item+r'\b',b)
+  assert items[item] in byid[source]['required']
+  assert any(q==source and i==items[item] for q,i,m in drops)
+ carry=[]
+ for consumer,producer,item in ((59,58,'II_SYS_SYS_QUE_RENSRING'),(64,63,'II_SYS_SYS_QUE_LTHYNAN'),(76,74,'II_SYS_SYS_QUE_FAKERIBENUUM')):
+  retained(producer,item)
+  assert items[item] in byid[consumer]['required']
+  if consumer==76:
+   assert preceding(75,74,1) and preceding(76,75,2)
+  else:assert preceding(consumer,producer,1)
+  carry.append((consumer,items[item],producer))
+ assert preceding(76,75,2)
+ assert byid[76]['finish']==['MaDa_Nein'] and 'mada_nein' in placed
+ assert re.search(r'\bSetEndRewardItem\s*\(\s*-1\s*,\s*0\s*,\s*-1\s*,\s*II_SYS_SYS_QUE_PURERIBENUUM\s*,\s*10\s*\)',quest_body(76))
+ assert items['II_SYS_SYS_QUE_PURERIBENUUM'] in byid[75]['required']
+ npc_sources.append((75,items['II_SYS_SYS_QUE_PURERIBENUUM'],'MaDa_Nein'))
+ grant_evidence.append(dict(quest=75,item='II_SYS_SYS_QUE_PURERIBENUUM',npc='MaDa_Nein',producer=76,method='SetEndRewardItem',argument=10))
+ reward_sources=sorted((g['quest'],items[g['item']],g['producer']) for g in grant_evidence if g.get('method')=='SetEndRewardItem')
  # Do not use Radion's one-voucher turn-in reward as the source of six
  # required traces. Ancimys is the original repeatable source.
  assert len({(x[0],x[1]) for x in npc_sources})==len(npc_sources)
@@ -172,7 +203,15 @@ def derive(client=CLIENT,server=SERVER):
  script=mask(nav.native_text(b));assert 'QUEST_15' in script and 'CreateItem( II_SYS_SYS_MAP_FLARIS, 1)' in script
  wanted_movers=kills|{x[2] for x in drops}
  mover_symbols={v:k for k,v in movers.items()};item_symbols={v:k for k,v in items.items()}
- spawns=set()
+ spawns=set();control_spawns=set()
+ # Native respawn3 control version 2: 11 condition fields, 16 jobs,
+ # durability, min/max item count, four item IDs and four chances,
+ # then 3 monster kinds, 3 counts and 3 active-attack counts.
+ # Only the actual Dekanes egg records are indexed.
+ egg_map={35:('CI_DUDKROEGG1',movers['MI_DU_DKROACHFL3']),
+          36:('CI_DUDKROEGG2',movers['MI_DU_DKROACHFL5']),
+          37:('CI_DUDKROEGG3',movers['MI_DU_DKROACHFL4']),
+          38:('CI_DUDKROEGG4',movers['MI_DU_DKROACHFL6'])}
  for world,folder,name in nav.WORLDS:
   text=tx('World/'+folder+'/'+folder+'.rgn')
   wld=tx('World/'+folder+'/'+folder+'.wld')
@@ -186,6 +225,17 @@ def derive(client=CLIENT,server=SERVER):
   for l in text.splitlines():
    if not l.startswith(('respawn ','respawn2 ','respawn3 ')):continue
    t=l.split();kind,id=int(t[1]),int(t[2]);x,y,z=map(float,t[3:6])
+   if world==201 and kind==2 and id in egg_map:
+    assert t[0]=='respawn3' and len(t)==80 and t[19]=='2',(folder,id)
+    key,mover=egg_map[id]
+    kinds,counts,attack=([int(v) for v in t[a:a+3]] for a in (58,61,64))
+    assert all(0<=a<=c for a,c in zip(attack,counts))
+    if mover in kinds and counts[kinds.index(mover)]>0 and int(t[6])>0:
+     assert all(math.isfinite(v) for v in (x,y,z)) and 0<=x<width and 0<=z<height
+     assert int(t[20]) in (0,1) and int(t[21]) in (0,items['II_SYS_SYS_QUE_WAKEROACHWATER'])
+     required_item=int(t[21]) if int(t[20])==1 else 0
+     control_spawns.add((mover,required_item,key,world,x,y,z,name))
+    continue
    if kind==5 and id in wanted_movers:key=mover_symbols[id]
    elif kind==4 and id in targets:key=item_symbols[id]
    else:continue
@@ -196,21 +246,21 @@ def derive(client=CLIENT,server=SERVER):
     nearest=min(anchors,key=lambda k:(x-anchors[k][0])**2+(z-anchors[k][1])**2)
     label='Near '+nav.TOWNS[nearest]
    spawns.add((kind,id,key,world,x,y,z,label))
- spawns=sorted(spawns);drops=sorted(drops);npc_sources=sorted(npc_sources)
- live_mobs={s[1] for s in spawns if s[0]==5};live_items={s[1] for s in spawns if s[0]==4}
+ spawns=sorted(spawns);drops=sorted(drops);npc_sources=sorted(npc_sources);control_spawns=sorted(control_spawns);carry=sorted(carry)
+ live_mobs={s[1] for s in spawns if s[0]==5}|{s[0] for s in control_spawns};live_items={s[1] for s in spawns if s[0]==4}
  gaps=[]
  for q in quests:
   if not q['has_state0']:continue
   for item in q['required']:
    special=[m for qi,i,m in drops if qi==q['id'] and i==item]
    ordinary=[m for qi,i,m in drops if qi==0 and i==item]
-   has=any(qi==q['id'] and i==item for qi,i,k in npc_sources) or item in live_items or bool(set(special or ordinary)&live_mobs)
+   has=any(qi==q['id'] and i==item for qi,i,k in npc_sources) or any(qi==q['id'] and i==item for qi,i,p in carry) or item in live_items or bool(set(special or ordinary)&live_mobs)
    if not has:gaps.append({'quest':q['id'],'title':q['title'],'item':itemnames.get(item,str(item)),'reason':'no verified static direct-drop, ground spawn or audited scripted NPC source'})
  assert [q['id'] for q in quests if q['errors']]==[500,501,502],[(q['id'],q['errors']) for q in quests if q['errors']]
  duplicates={str(id):n for id,n in collections.Counter(q['id'] for q in quests).items() if n>1}
  assert duplicates=={'1995':2},duplicates
  assert len(npc)==166
- return dict(quests=quests,spawns=spawns,drops=drops,npc_sources=npc_sources,grant_evidence=grant_evidence,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
+ return dict(quests=quests,spawns=spawns,control_spawns=control_spawns,carry=carry,reward_sources=reward_sources,drops=drops,npc_sources=npc_sources,grant_evidence=grant_evidence,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
 def render(data):
  def fl(v):
   s=format(v,'.9g');return s+('' if '.' in s or 'e' in s else '.0')+'f'
@@ -221,6 +271,13 @@ def render(data):
   out.append('    {%du,%du,{"%s",%du,%s,%s,%s,"%s"}},'%(kind,id,key,world,fl(x),fl(y),fl(z),town))
  out.extend(['};','static const Drop kDrops[] = {'])
  out.extend('    {%du,%du,%du},'%tuple(x) for x in data['drops'])
+ out.extend(['};','static const ControlSpawn kControlSpawns[] = {'])
+ for mover,req,key,world,x,y,z,town in data['control_spawns']:
+  out.append('    {%du,%du,{"%s",%du,%s,%s,%s,"%s"}},'%(mover,req,key,world,fl(x),fl(y),fl(z),town))
+ out.extend(['};','static const CarryOver kCarryOver[] = {'])
+ out.extend('    {%du,%du,%du},'%tuple(x) for x in data['carry'])
+ out.extend(['};','static const CarryOver kRewardSources[] = {'])
+ out.extend('    {%du,%du,%du},'%tuple(x) for x in data['reward_sources'])
  out.extend(['};','static const NpcGrant kNpcGrants[] = {'])
  out.extend('    {%du,%du,"%s"},'%tuple(x) for x in data['npc_sources'])
  out.extend(['};',''])
@@ -230,7 +287,11 @@ def main():
  loader=(SRC/'_Common/scriptdialog.cpp').read_text(encoding='latin1')
  assert 'string.Format( "%s%s-*%s", dir, name, ext );' in loader
  assert '_findfirst( string, &c_file )' in loader and '_findnext( hFile, &c_file )' in loader
+ ctrl=(SRC/'_Common/worldfile.cpp').read_text(encoding='latin1')
+ assert 'm_dwMonResKind[ i ] = s.GetNumber()' in ctrl and 'm_dwMonResNum[ i ] = s.GetNumber()' in ctrl
  data=derive()
+ assert len(data['control_spawns'])==14 and len(data['carry'])==3 and len(data['reward_sources'])==2
+ assert not data['unverified_sources'],data['unverified_sources']
  assert (SRC/'_Common/QuestObjectiveSourceDataV2.inl').read_text(encoding='ascii')==render(data)
  if a.report:a.report.write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding='utf-8')
  q=data['quests'];print('PASS native quest objective sources:',sum(x['has_state0'] for x in q),'quests;',len(data['spawns']),'spawn rows;',len(data['drops']),'drop relationships;',len(data['npc_sources']),'verified NPC grants;',len(data['unverified_sources']),'unverified item requirements.')

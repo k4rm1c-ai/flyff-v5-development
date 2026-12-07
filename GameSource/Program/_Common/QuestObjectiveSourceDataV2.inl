@@ -1897,6 +1897,31 @@ static const Drop kDrops[] = {
     {1015u,6235u,502u},
     {1016u,6236u,538u},
 };
+static const ControlSpawn kControlSpawns[] = {
+    {705u,0u,{"CI_DUDKROEGG1",201u,1430.48743f,85.0f,662.75708f,"Dekanes Mines"}},
+    {705u,10405u,{"CI_DUDKROEGG1",201u,1381.31958f,85.0f,695.895264f,"Dekanes Mines"}},
+    {705u,10405u,{"CI_DUDKROEGG1",201u,1393.69055f,85.0f,666.109436f,"Dekanes Mines"}},
+    {716u,0u,{"CI_DUDKROEGG2",201u,1380.24915f,85.000008f,701.219788f,"Dekanes Mines"}},
+    {716u,0u,{"CI_DUDKROEGG2",201u,1391.18237f,85.0f,668.873779f,"Dekanes Mines"}},
+    {716u,0u,{"CI_DUDKROEGG2",201u,1429.54236f,85.0f,665.248108f,"Dekanes Mines"}},
+    {716u,0u,{"CI_DUDKROEGG2",201u,1435.38086f,85.0f,692.977295f,"Dekanes Mines"}},
+    {717u,0u,{"CI_DUDKROEGG4",201u,1217.36706f,84.902328f,789.186707f,"Dekanes Mines"}},
+    {717u,0u,{"CI_DUDKROEGG4",201u,1243.62732f,85.0f,813.497986f,"Dekanes Mines"}},
+    {717u,0u,{"CI_DUDKROEGG4",201u,1251.80041f,85.0f,779.977417f,"Dekanes Mines"}},
+    {717u,0u,{"CI_DUDKROEGG4",201u,1259.63562f,85.0f,799.849121f,"Dekanes Mines"}},
+    {718u,10405u,{"CI_DUDKROEGG3",201u,1211.71338f,85.0f,782.872742f,"Dekanes Mines"}},
+    {718u,10405u,{"CI_DUDKROEGG3",201u,1243.75671f,85.0f,813.933716f,"Dekanes Mines"}},
+    {718u,10405u,{"CI_DUDKROEGG3",201u,1250.03772f,85.0f,777.099121f,"Dekanes Mines"}},
+};
+static const CarryOver kCarryOver[] = {
+    {59u,10390u,58u},
+    {64u,10392u,63u},
+    {76u,10416u,74u},
+};
+static const CarryOver kRewardSources[] = {
+    {56u,10388u,55u},
+    {75u,10417u,76u},
+};
 static const NpcGrant kNpcGrants[] = {
     {1u,6014u,"MaFl_Boboko"},
     {4u,6022u,"MaFl_Marche"},
@@ -1932,6 +1957,7 @@ static const NpcGrant kNpcGrants[] = {
     {56u,10388u,"MaFl_Tucani"},
     {67u,10394u,"MaDa_Rankashu"},
     {70u,10401u,"DuDk_Drian"},
+    {75u,10417u,"MaDa_Nein"},
     {1000u,6204u,"MaFl_Zaikun"},
     {1000u,6206u,"MaFl_Macus"},
     {1000u,6208u,"MaFl_Noier"},

@@ -1581,14 +1581,14 @@ void CWndQuest::OnLButtonDown( UINT nFlags, CPoint point )
 // nearest spawn in the current map where possible. Never synthesize a
 // destination for an unverified item or teleport a player.
 struct QuestObjectiveLinkV2 {QuestGuideLocationRow row;std::string source;};
-static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestProp& quest,CMover* player)
+static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestProp& quest,CMover* player,CString* chainNotes=NULL)
 {
     std::vector<QuestObjectiveLinkV2> rows;
     if(!player||!player->GetWorld())return rows;
     const DWORD world=player->GetWorld()->GetID();
     const D3DXVECTOR3 pos=player->GetPos();
     std::set<int> items,mobs;
-    auto add=[&](const char* objective,const QuestObjectiveSourcesV2::Choice& choice)
+    auto add=[&](const char* objective,const QuestObjectiveSourcesV2::Choice& choice,DWORD producer=0)
     {
         if(!objective||!*objective||!choice.location)return;
         std::string label=std::string("Find: ")+objective;
@@ -1604,8 +1604,24 @@ static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestPro
             if(!mob)return;
             source=mob->szName;
         }
+        else if(choice.kind==QuestObjectiveSourcesV2::Control)
+        {
+            MoverProp* mob=prj.GetMoverProp(choice.id);
+            if(!mob)return;
+            source=std::string("Hatch egg: ")+mob->szName;
+        }
         else source="Ground pickup";
         std::string line=source+" ("+choice.location->town+")";
+        if(choice.requiredItem)
+        {
+            ItemProp* requirement=prj.GetItemProp(choice.requiredItem);
+            if(requirement){line+=". Requires ";line+=requirement->szName;}
+        }
+        if(producer)
+        {
+            QuestProp* prior=prj.m_aPropQuest.GetAt(producer);
+            if(prior&&prior->m_szTitle[0]){line+=". Reward: ";line+=prior->m_szTitle;}
+        }
         rows.push_back({{label,source,choice.location},line});
     };
     for(int i=0;i<2;++i)
@@ -1625,16 +1641,32 @@ static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestPro
         if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
         if(!items.insert(item.m_nItemIdx).second)continue;
         ItemProp* prop=prj.GetItemProp(item.m_nItemIdx);
-        if(prop)add(prop->szName,QuestObjectiveSourcesV2::FindItem(quest.m_wId,item.m_nItemIdx,world,pos.x,pos.z));
+        if(!prop)continue;
+        const DWORD carried=QuestObjectiveSourcesV2::CarryFrom(quest.m_wId,item.m_nItemIdx);
+        if(carried)
+        {
+            if(chainNotes)
+            {
+                QuestProp* prior=prj.m_aPropQuest.GetAt(carried);
+                *chainNotes+="Carry over: ";*chainNotes+=prop->szName;*chainNotes+="\n";
+                if(prior&&prior->m_szTitle[0]){*chainNotes+="From ";*chainNotes+=prior->m_szTitle;*chainNotes+=". ";}
+                *chainNotes+="Keep the item from the earlier quest.\n";
+            }
+            continue;
+        }
+        add(prop->szName,QuestObjectiveSourcesV2::FindItem(quest.m_wId,item.m_nItemIdx,world,pos.x,pos.z),
+            QuestObjectiveSourcesV2::RewardFrom(quest.m_wId,item.m_nItemIdx));
     }
 #endif
     return rows;
 }
 static void QuestGuideAppendObjectiveLinks(CString& text,const QuestProp& quest,CMover* player)
 {
-    const auto links=QuestGuideObjectiveLinks(quest,player);
-    if(links.empty())return;
-    text+="\nItem / monster locations:\n";
+    CString chainNotes;
+    const auto links=QuestGuideObjectiveLinks(quest,player,&chainNotes);
+    if(links.empty()&&chainNotes.IsEmpty())return;
+    text+="\nItem / monster sources:\n";
+    text+=chainNotes;
     for(const auto& link:links)
     {
         text+="#cff245c9c#u";text+=link.row.label.c_str();text+="#nu#nc\n";
