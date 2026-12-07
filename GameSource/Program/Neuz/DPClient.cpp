@@ -6498,9 +6498,10 @@ void CDPClient::OnMoverSetDestObj( OBJID objid, CAr & ar )
 	CMover* pMover	= prj.GetMover( objid );
 	float fRange;
 	ar >> objid >> fRange;
+    if(ar.IsOverrun()||!WorldPositionV1::ValidRange(fRange))return;
 
 	CCtrl* pCtrl	= prj.GetCtrl( objid );
-	if( IsValidObj( (CObj*)pMover ) && IsValidObj( (CCtrl*)pCtrl ) )
+	if(IsValidObj(pMover)&&IsValidObj(pCtrl)&&pMover->GetWorld()&&pCtrl->GetWorld()==pMover->GetWorld())
 		pMover->SetDestObj( objid, fRange );
 }
 
@@ -6893,9 +6894,10 @@ void CDPClient::OnMoverAngle( OBJID objid, CAr & ar )
 	ar >> nTickCount;
 #endif	// __J0520
 
-	if( ar.IsOverrun() ) return;
+	if(ar.IsOverrun()||!WorldPositionV1::Finite(vd.x,vd.y,vd.z)||
+       !_finite((double)f)||!WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle))return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) )
+	if(IsValidObj(pMover)&&pMover->m_pActMover&&pMover->GetWorld()&&pMover->GetWorld()->VecInWorld(v))
 	{
 		if( pMover->m_pActMover->IsFly() == FALSE )		return;
 		int delay	= (int)( (float)g_TickCount.GetOffset( nTickCount ) / 16.6667f );
@@ -6929,11 +6931,11 @@ void CDPClient::OnMoverAngle( OBJID objid, CAr & ar )
 	
 	ar >> f >> fAngleX;
 	
-	if( ar.IsOverrun() ) return;
+	if(ar.IsOverrun()||!_finite((double)f)||!_finite((double)fAngleX))return;
 	CMover* pMover	= prj.GetMover( objid );
 	
 	
-	if( IsValidObj( (CObj*)pMover ) ) 
+	if(IsValidObj(pMover)&&pMover->m_pActMover)
 	{
 		pMover->SetAngle( f );
 		if( pMover->m_pActMover->IsFly() )		// 지상모드에선 XAngle를 바꾸면 안된다. 
@@ -7045,6 +7047,7 @@ void CDPClient::OnQueryGetDestObj( CAr & ar )
 
 	OBJID objid;
 	ar >> objid;
+    if(ar.IsOverrun())return;
 	if( g_pPlayer && !g_pPlayer->IsEmptyDestObj() )
 		SendGetDestObj( objid, g_pPlayer->GetDestId() );
 }
@@ -7060,7 +7063,10 @@ void CDPClient::OnGetDestObj( OBJID objid, CAr & ar )
 	ar >> fRange;
 #endif
 	
+    if(ar.IsOverrun()||!WorldPositionV1::ValidRange(fRange))return;
 	CMover* pMover	= prj.GetMover( objid );
+    CCtrl* target=objidDest==NULL_ID?NULL:prj.GetCtrl(objidDest);
+    if(IsValidObj(target)&&IsValidObj(pMover)&&target->GetWorld()!=pMover->GetWorld())return;
 	if( IsValidObj( (CObj*)pMover ) )
 		pMover->SetDestObj( objidDest, fRange );
 }
@@ -7070,6 +7076,7 @@ void CDPClient::OnQueryGetPos( CAr & ar )
 {
 	OBJID objid;
 	ar >> objid;
+    if(ar.IsOverrun())return;
 
 	if( NULL != g_pPlayer )
 		SendGetPos( g_pPlayer->GetPos(), g_pPlayer->GetAngle(), objid );
@@ -7081,10 +7088,12 @@ void CDPClient::OnGetPos( OBJID objid, CAr & ar )
 	float fAngle;
 	
 	ar >> vPos >> fAngle;
+    if(ar.IsOverrun()||!_finite((double)fAngle))return;
 	CMover* pMover	= prj.GetMover( objid );
-	if( IsValidObj( (CObj*)pMover ) )
+	if(IsValidObj(pMover)&&pMover->GetWorld()&&pMover->GetWorld()->VecInWorld(vPos))
 	{
 		pMover->SetPos( vPos );
+        if(pMover->GetPos()!=vPos)return;
 		pMover->SetAngle( fAngle );
 
 		pMover->m_fWaitQueryGetPos	= FALSE;
@@ -8009,11 +8018,13 @@ void CDPClient::OnCorrReq( OBJID objid, CAr & ar )
 	D3DXVECTOR3 vPos;
 	OBJID idAttacker;
 	ar >> vPos >> idAttacker;
+    if(ar.IsOverrun())return;
 	
 	CMover *pMover = prj.GetMover( objid );
-	if( IsValidObj( pMover ) ) 
+	if(IsValidObj(pMover)&&pMover->GetWorld()&&pMover->GetWorld()->VecInWorld(vPos)) 
 	{
 		pMover->SetPos( vPos );
+        if(pMover->GetPos()!=vPos)return;
 		pMover->m_idAttacker = idAttacker;
 	}
 }

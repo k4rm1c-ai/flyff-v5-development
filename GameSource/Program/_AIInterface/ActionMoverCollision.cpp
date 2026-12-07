@@ -32,8 +32,6 @@ static char THIS_FILE[] = __FILE__;
 BOOL	CActionMover::ProcessCollisionFly( D3DXVECTOR3 *vPos )
 {
 	CMover* pMover = m_pMover;
-    if(!pMover||!pMover->GetWorld()||!vPos||!pMover->GetWorld()->VecInWorld(*vPos)||
-        !WorldPositionV1::Finite(m_vDeltaAccu.x,m_vDeltaAccu.y,m_vDeltaAccu.z))return FALSE;
 	
 	D3DXVECTOR3 vStart = *vPos;
 	D3DXVECTOR3 vDelta = m_vDeltaAccu;
@@ -89,31 +87,31 @@ BOOL	CActionMover::ProcessCollisionFly( D3DXVECTOR3 *vPos )
 	CWorld *pWorld = pMover->GetWorld();
 
 	// x축 더함
-	const float original_x=vPos->x;
-    vPos->x=WorldPositionV1::ClipAxis(original_x,vDelta.x,pWorld->m_nLandWidth,MAP_SIZE,MPU,WLD_EXTRA_WIDTH);
+	vPos->x += vDelta.x;
 #if defined( __ONLINE ) || defined( __WORLDSERVER )
+	if( vPos->x <= WLD_EXTRA_WIDTH ) vPos->x = WLD_EXTRA_WIDTH;
+	if( vPos->x >= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH ) )	vPos->x	= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH );
 
 	int nAttr = pWorld->GetHeightAttribute( vPos->x, vPos->z );		// 이동할 위치의 속성 읽음.
-    if(nAttr<0){vPos->x=original_x; nAttr=HATTR_NONE; fResult=TRUE;}
 	switch( nAttr )
 	{
 	case HATTR_NOMOVE:	// 이동 금지.
-		vPos->x = original_x;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
+		vPos->x -= vDelta.x;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
 		break;
 	}
 #endif // online || worldserver
 
 	// z축 더함
-	const float original_z=vPos->z;
-    vPos->z=WorldPositionV1::ClipAxis(original_z,vDelta.z,pWorld->m_nLandHeight,MAP_SIZE,MPU,WLD_EXTRA_WIDTH);
+	vPos->z += vDelta.z;
 #if defined( __ONLINE ) || defined( __WORLDSERVER )
+	if( vPos->z <= WLD_EXTRA_WIDTH ) vPos->z	= WLD_EXTRA_WIDTH;
+	if( vPos->z >= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH ) )	vPos->z	= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH );
 
 	nAttr = pWorld->GetHeightAttribute( vPos->x, vPos->z );		// 이동할 위치의 속성 읽음.
-    if(nAttr<0){vPos->z=original_z; nAttr=HATTR_NONE; fResult=TRUE;}
 	switch( nAttr )
 	{
 	case HATTR_NOMOVE:	// 이동 금지.
-		vPos->z = original_z;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
+		vPos->z -= vDelta.z;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
 		break;
 	case HATTR_DIE:		// 이영역에 들어가면 죽음.
 		pMover->DoDie( NULL );
@@ -200,9 +198,6 @@ D3DXVECTOR3 __vOld;
 BOOL	CActionMover::ProcessCollisionGround( D3DXVECTOR3 *vPos )
 {
 	CMover* pMover = m_pMover;
-    if(!pMover||!pMover->GetWorld()||!vPos||!pMover->GetWorld()->VecInWorld(*vPos)||
-        !WorldPositionV1::Finite(m_vDeltaAccu.x,m_vDeltaAccu.y,m_vDeltaAccu.z))return FALSE;
-	if(!pMover->m_pModel)return FALSE;
 	CModelObject	*pModel = (CModelObject *)pMover->m_pModel;
 	D3DXVECTOR3	vKneePos, vDeltaXZ, vTemp, vIntersect;
 	D3DXVECTOR3 vDelta = m_vDeltaAccu;
@@ -279,20 +274,20 @@ BOOL	CActionMover::ProcessCollisionGround( D3DXVECTOR3 *vPos )
 
 	BOOL bCollision = FALSE;
 	// x축 더하기.
-	const float original_x=vPos->x;
-    vPos->x=WorldPositionV1::ClipAxis(original_x,vDeltaXZ.x,pWorld->m_nLandWidth,MAP_SIZE,MPU,WLD_EXTRA_WIDTH);
+	vPos->x += vDeltaXZ.x;
 #if defined( __ONLINE ) || defined( __WORLDSERVER )
+	if( vPos->x <= WLD_EXTRA_WIDTH ) 
 		vPos->x = WLD_EXTRA_WIDTH;
+	if( vPos->x >= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH ) )	vPos->x	= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH );
 
 	int nAttr = pWorld->GetHeightAttribute( vPos->x, vPos->z );		// 이동할 위치의 속성 읽음.
-    if(nAttr<0){vPos->x=original_x; nAttr=HATTR_NONE; fResult=TRUE;}
 	switch( nAttr )
 	{
 	case HATTR_NOWALK:	// 걷기 금지
 	case HATTR_NOMOVE:	// 이동 금지.
 		if( pMover->GetIAObjLink() == NULL )	// 배를 타고 있을때는 지상에서의 속성이 무시된다.
 		{
-			vPos->x = original_x;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
+			vPos->x -= vDeltaXZ.x;		// 이동하려는 곳이 이동 금지 구역이면 좌표를 다시 뺌
 			bCollision = TRUE;
 		}
 		break;
@@ -300,19 +295,19 @@ BOOL	CActionMover::ProcessCollisionGround( D3DXVECTOR3 *vPos )
 #endif // online || worldserver
 
 	// z축 더하기
-	const float original_z=vPos->z;
-    vPos->z=WorldPositionV1::ClipAxis(original_z,vDeltaXZ.z,pWorld->m_nLandHeight,MAP_SIZE,MPU,WLD_EXTRA_WIDTH);
+	vPos->z += vDeltaXZ.z;
 #if defined( __ONLINE ) || defined( __WORLDSERVER )
+	if( vPos->z <= WLD_EXTRA_WIDTH ) vPos->z	= WLD_EXTRA_WIDTH;
+	if( vPos->z >= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH ) )	vPos->z	= ( pWorld->m_nLandWidth * MAP_SIZE * MPU - WLD_EXTRA_WIDTH );
 	
 	nAttr = pWorld->GetHeightAttribute( vPos->x, vPos->z );		// 이동할 위치의 속성 읽음.
-    if(nAttr<0){vPos->z=original_z; nAttr=HATTR_NONE; fResult=TRUE;}
 	switch( nAttr )	
 	{
 	case HATTR_NOWALK:	// 걷기 금지
 	case HATTR_NOMOVE:	// 이동 금지.
 		if( pMover->GetIAObjLink() == NULL )
 		{
-			vPos->z = original_z;
+			vPos->z -= vDeltaXZ.z;
 			bCollision = TRUE;
 		}
 		break;

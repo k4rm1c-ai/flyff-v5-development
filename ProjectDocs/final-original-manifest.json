@@ -159970,6 +159970,13 @@
       "lfs_required": false
     },
     {
+      "source": "Docs/knowledge/CLASSIC-COLLISION-PRESERVATION-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/CLASSIC-COLLISION-PRESERVATION-V1-2026-12-07.md",
+      "sha256": "efcb307c987d900d52b8c1f2cdb457b5a1f00ce746594ff319c21c29da0fd5fe",
+      "bytes": 1879,
+      "lfs_required": false
+    },
+    {
       "source": "Docs/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
       "sha256": "bf92b90ffc3e38fc4c8da18ebfccf35670eaabc86d4832260a48b3e21152b430",
@@ -406778,7 +406785,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "90508604aa6c40b0a97230d7b68e6eeff53171dcea8dd990e39911ea302cb14d",
+      "sha256": "8a178034bfad3c147ab37261c7ded3ba8d81fb40d052fdb677e5714e2544e595",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -408505,9 +408512,9 @@
       "target": "GameSource/Program/_AIInterface/ActionMover.h"
     },
     {
-      "bytes": 14957,
+      "bytes": 14612,
       "lfs_required": false,
-      "sha256": "6bc414b2418c814e8a27d8757ae3c7be30eca68bc280f6c6011ea56354c11990",
+      "sha256": "077c29b108bc94f78501ee0035b3edd99597fed3975da42bdcb04fea3de07f09",
       "source": "Source/Program/_AIInterface/ActionMoverCollision.cpp",
       "target": "GameSource/Program/_AIInterface/ActionMoverCollision.cpp"
     },
@@ -409646,9 +409653,9 @@
       "target": "GameSource/Program/_Common/NpcProperty.h"
     },
     {
-      "bytes": 48841,
+      "bytes": 48881,
       "lfs_required": false,
-      "sha256": "f76431356b26633910666e36b3439de41dd5a79afe3693b173589bd93ef4708f",
+      "sha256": "fc7058800ac222d03b14c027465f05b68c9fcd1601b7fa2668e2c90d93934588",
       "source": "Source/Program/_Common/Obj.cpp",
       "target": "GameSource/Program/_Common/Obj.cpp"
     },
@@ -410327,8 +410334,8 @@
     {
       "source": "Source/Program/_Common/WorldPositionV1.h",
       "target": "GameSource/Program/_Common/WorldPositionV1.h",
-      "sha256": "caa07e33aaa4dbbfcdf6129d18f15bf03abed3266e34df5150d6d7fc528a8ae0",
-      "bytes": 1940,
+      "sha256": "c60a2b50bb3f765f872c6f12815d5322ad953f65b0e70f4afbc8f663dcba8dc9",
+      "bytes": 1409,
       "lfs_required": false
     },
     {
@@ -418104,8 +418111,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "a2564c03aad755733f42d2e0fd9c3c8959951c087ba8171c8cad3faf94719bd2",
-      "bytes": 369226,
+      "sha256": "4b16e6364418647968063f4f2ab2d38e83b8a2e2c10422f6a3b3f114b8e7e159",
+      "bytes": 370143,
       "lfs_required": false
     },
     {
@@ -419294,8 +419301,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "c9fcdca3897cc158f0896a28219a7f25216de9013010d50f5881a8556bc33989",
-      "bytes": 373839,
+      "sha256": "a27be0a31a59337e248eb028b410ade14435395f05675f3ecc44193252c73ac2",
+      "bytes": 374312,
       "lfs_required": false
     },
     {
@@ -443549,8 +443556,8 @@
     {
       "source": "Tests/WorldPositionParityV1.py",
       "target": "GameTests/WorldPositionParityV1.py",
-      "sha256": "bb345d43c542f97d6d59ec0f7f918a177d1c1d234e94849afbe1314c18201beb",
-      "bytes": 5392,
+      "sha256": "402c9541a1f663c69a925b761341879e612ceef21b7bdc07b5da7611d45aaffe",
+      "bytes": 5607,
       "lfs_required": false
     },
     {
@@ -499170,8 +499177,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "73a3c5ca761519f27de22e744212ec925c6e3d40",
-  "candidate_note": "Prepared looter-pet PK/CS pickup, Quest Diary 648x460, blinking quest/EXP Box markers, expanded V15/V21 position audit and compatible movement/terrain/respawn validation. Native build and all ten regression suites plus resource gate passed.",
+  "base_commit": "3a0e6846190b41d4bcaa02af45d58e35ec20b095",
+  "candidate_note": "Restore original V5 ground and flight collision; retain position validation, pet pickup, quest diary and marker changes. All ten regression suites and 84 resource checks passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

@@ -2437,6 +2437,7 @@ void CDPSrvr::OnGetPos( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u
 			pUser->Lock( theLineFile );	// lock2
 			
 			pUser->SetPos( vPos );
+            if(pUser->GetPos()!=vPos){pUser->Unlock(theLineFile);return;}
 			pUser->SetAngle( fAngle );
 			
 			pUser->m_fWaitQueryGetPos	= FALSE;
@@ -4124,7 +4125,7 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 {
 	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
 
-	if( IsValidObj( pUser ) )
+	if(IsValidObj(pUser)&&pUser->m_pActMover&&pUser->GetWorld())
 	{
 #ifdef __DEADLOCK__
 		if( pUser->GetIndex() == 0 )
@@ -4139,8 +4140,8 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		__int64 nTickCount;
 
  #ifdef __J0520
-		VECTOR v1, v2;
-		FVPACK fvp;
+		VECTOR v1={}, v2={};
+		FVPACK fvp={};
 		ar.Read( &v1, sizeof(VECTOR) );
 		ar.Read( &v2, sizeof(VECTOR) );
 		v.x		= (float)v1.x / 100.0f;	v.y		= (float)v1.y / 100.0f;		v.z		= (float)v1.z / 100.0f;
@@ -4151,10 +4152,14 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		ar >> v >> vd >> f >> fAngleX >> fAccPower >> fTurnAngle;
  #endif	// __J0520
 		ar >> nTickCount;
+        if(ar.IsOverrun()||!pUser->GetWorld()->VecInWorld(v)||
+           !WorldPositionV1::Finite(vd.x,vd.y,vd.z)||!_finite((double)f)||
+           !WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle))return;
 
 #ifdef __BUGFIX_BOT0415
 		FLOAT d;
 		ar >> d;
+        if(ar.IsOverrun()||!_finite((double)d))return;
 		D3DXVECTOR3 vOut	= pUser->GetPos() - v;
 		FLOAT d1	= D3DXVec3LengthSq( &vOut );
 		if( fabs( (double)d1-d ) > 100 )
@@ -4208,6 +4213,7 @@ void CDPSrvr::OnPlayerAngle( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpB
 		float f, fAngleX;
 
 		ar >> f >> fAngleX;
+        if(ar.IsOverrun()||!_finite((double)f)||!_finite((double)fAngleX))return;
 
 		pUser->Lock( theLineFile );	// lock
 		pUser->SetAngle( f );

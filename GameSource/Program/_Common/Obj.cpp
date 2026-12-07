@@ -931,7 +931,8 @@ void CObj::AddAngleX( FLOAT fAngle )
 }
 
 void CObj::SetAngleX( FLOAT fAngX )
-{ 
+{
+    if(!_finite((double)fAngX))return; 
 #ifndef __ONLINE
 	SetAngle( m_fAngle );
 

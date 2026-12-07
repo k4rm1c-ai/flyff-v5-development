@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
-import subprocess,argparse
+import subprocess,argparse,hashlib
 ROOT=Path(__file__).resolve().parent.parent
 SRC=ROOT/'Source/Program'
 if not SRC.is_dir():SRC=ROOT/'GameSource/Program'
@@ -30,17 +30,6 @@ int main(){
  CHECK(!ValidSaveLocation(UINT32_MAX,1,10,3));CHECK(!ValidSaveLocation(2,-.1f,10,3));CHECK(!ValidSaveLocation(2,1,nan,3));
  CHECK(RevivalMode(false,false)&&RevivalMode(true,true)&&!RevivalMode(true,false)&&!RevivalMode(false,true));
  CHECK(ValidRange(0)&&ValidRange(20)&&!ValidRange(-1)&&!ValidRange(nan)&&!ValidRange(inf));
- CHECK(ClipAxis(500,5000,2,128,4,100)==924);
- CHECK(ClipAxis(500,5000,3,128,4,100)==1436);
- CHECK(ClipAxis(100,-50,2,128,4,100)==100);
- CHECK(ClipAxis(500,10,2,128,4,100)==510);
- CHECK(ClipAxis(500,inf,2,128,4,100)==500);
- CHECK(ClipAxis(20,0,1,32,4,100)==64);
- for(int w=1;w<=8;++w)for(int h=1;h<=9;++h)
-   for(int offset=-2500;offset<=2500;offset+=25){
-      float x=ClipAxis(200,(float)offset,w,128,4,100),z=ClipAxis(200,(float)offset,h,128,4,100);
-      CHECK(x>=100&&x<=w*512-100&&z>=100&&z<=h*512-100);
-   }
  CHECK(DistanceSquared(0,0,0,3,4,12)==169);
  CHECK(DistanceSquared(0,0,0,80000,0,80000)==12800000000.0);
  printf("PASS %u checks: actual position/terrain bounds, finite coordinates, revival filtering and distance\n",checks);
@@ -64,17 +53,22 @@ def main():
  world=read('_Common/World.cpp')
  assert world.index('if(!pWorld->VecInWorld(vPos)||pWorld->m_cbAddObjs<0')<world.index('pUser->RemoveItFromView( TRUE );',world.index('void CWorld::_replace'))
  assert 'pWorld->m_cbModifyLink>=MAX_MODIFYLINK' in read('_Common/Obj.cpp')
- collision=read('_AIInterface/ActionMoverCollision.cpp')
- assert collision.count('ClipAxis(original_z,')==2
- assert collision.count('pWorld->m_nLandHeight,MAP_SIZE,MPU,WLD_EXTRA_WIDTH)')==2
- assert collision.count('vPos->z = original_z;')==2
+ # Protected native V5 collision sources; update only after explicit approval.
+ protected_collision = {'_AIInterface/ActionMoverCollision.cpp': '077c29b108bc94f78501ee0035b3edd99597fed3975da42bdcb04fea3de07f09', '_Common/Object3D.cpp': '119d04bcbbc6827a66c8ff1af2d4b4c6f91d30754b597892146f53ba6a4bf04d', '_Common/WorldIntersect.cpp': '9fb38d633bade506616cc894bda1c4b3de6f474a5807d2760f7b71b7629390d3'}
+ for filename,digest in protected_collision.items():
+  assert hashlib.sha256((SRC/filename).read_bytes()).hexdigest()==digest, 'Classic collision changed: '+filename
+ assert 'ClipAxis(' not in read('_Common/WorldPositionV1.h')
  assert 'pObj->GetWorld()!=GetWorld()' in read('_Common/movermove.cpp')
  assert 'GetWorld()!=pMover->GetWorld()' in read('_Common/Mover.cpp')
  server=read('WorldServer/DPSrvr.cpp')
- assert server.count('WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)')>=3
+ assert server.count('WorldPositionV1::Finite(fAngleX,fAccPower,fTurnAngle)')>=4
  client=read('Neuz/DPClient.cpp')
  assert client.count('pMover->GetWorld()->VecInWorld(v)&&WorldPositionV1::Finite')>=6
  assert 'if(ar.IsOverrun()||!descriptor||!descriptor->IsValid()' in client
+ assert 'pMover->GetPos()!=vPos' in client and 'pUser->GetPos()!=vPos' in server
+ assert 'if(ar.IsOverrun()||!WorldPositionV1::ValidRange(fRange))return;' in client
+ assert 'if(!_finite((double)fAngX))return;' in read('_Common/Obj.cpp')
+ print('PASS: protected original movement, mesh and world collision sources (3/3 exact hashes)')
  assert read('_Common/Respawn.cpp').count('pWorld->VecInWorld(v)?pWorld->GetHeightAttribute(v.x,v.z):-1')==4
 
  def run(arch):
