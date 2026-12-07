@@ -94,6 +94,8 @@ public:
     ULONGLONG m_partySummonToken, m_partySummonLeaderNonce, m_partySummonActiveToken;
     DWORD m_partySummonTick, m_partySummonActiveTick, m_partySummonLeader;
     DWORD m_partySummonParty, m_partySummonWorld;
+    DWORD m_partyRangeReportTick,m_partyRangeReportedParty;
+    void TickPartyRangeScroll(DWORD now);
     OBJID m_idPendingTradeFrom;
     DWORD m_dwPendingTradeTick;
     DWORD m_dwLastMessengerSearchTick;

@@ -15,6 +15,8 @@
 #include "RequestValidation.h"
 #include "AntiCheat.h"
 #include "defineSkill.h"
+#include "Party.h"
+extern CPartyMng g_PartyMng;
 #include "DPDatabaseClient.h"
 #include "dpcoreclient.h"
 #include "DPSrvr.h"
@@ -111,6 +113,7 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
     m_partySummonToken=m_partySummonLeaderNonce=m_partySummonActiveToken=0;
     m_partySummonTick=m_partySummonActiveTick=m_partySummonLeader=0;
     m_partySummonParty=m_partySummonWorld=0;
+    m_partyRangeReportTick=m_partyRangeReportedParty=0;
     m_idPendingTradeFrom = NULL_ID;
     m_dwPendingTradeTick = 0;
     m_dwLastMessengerSearchTick = 0;
@@ -311,6 +314,29 @@ void CUser::Open( void )
 	}
 }
 
+void CUser::TickPartyRangeScroll(DWORD now)
+{
+#ifdef __SM_CODE_0729
+    if(!m_idparty||m_commandSession<=0||!m_commandRevision||!GetWorld())
+    {m_partyRangeReportedParty=0;return;}
+    const bool active=IsSMMode(SM_PARTYSKILL1)||IsSMMode(SM_PARTYSKILL15)||IsSMMode(SM_PARTYSKILL30);
+    if(!active&&!m_partyRangeReportedParty)return;
+    if(m_partyRangeReportTick&&DWORD(now-m_partyRangeReportTick)<PartyScrollPortV1::RangeRefreshMs&&
+       ((active&&m_partyRangeReportedParty==m_idparty)||(!active&&!m_partyRangeReportedParty)))return;
+    bool leader=false;
+    {
+        CMclAutoLock lock(g_PartyMng.m_AddRemoveLock);
+        CParty* party=g_PartyMng.GetParty(m_idparty);
+        leader=party&&party->m_nKindTroup==1&&party->IsLeader(m_idPlayer)&&!party->m_aMember[0].m_bRemove;
+    }
+    if(!leader){m_partyRangeReportedParty=0;return;}
+    g_DPCoreClient.SendUserPartySkill(m_idPlayer,PARTY_PARSKILL_MODE,
+       active?PartyScrollPortV1::RangeLeaseMs:0,0,FALSE);
+    m_partyRangeReportTick=now;
+    m_partyRangeReportedParty=active?m_idparty:0;
+#endif
+}
+
 void CUser::Notify( void )
 {
 	if( TRUE == IsDelete() )
@@ -331,6 +357,7 @@ void CUser::Notify( void )
     TickLooterPetResume129(this,now);
     PublishLooterPetStatus();
     PublishCollectionStatus();
+    TickPartyRangeScroll(now);
 	if( m_idPlayer && m_dpidCache != DPID_UNKNOWN && now - m_dwMessengerPositionTick >= 1000 )
 	{
 		const D3DXVECTOR3 pos = GetPos();

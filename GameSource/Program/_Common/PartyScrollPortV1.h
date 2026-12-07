@@ -1,8 +1,27 @@
 #pragma once
 #include <limits.h>
+#include <stdint.h>
 // Party scroll arithmetic, ported from restored V15/V21 donors.
 namespace PartyScrollPortV1 {
 enum {Bless=1,ExpUp=2,AllFlags=3};
+enum {RangeMode=4,ModeCount=5,RangeLeaseMs=6000,RangeRefreshMs=2000};
+inline bool ValidModeDuration(int mode,unsigned duration) {
+ return mode>=0&&mode<ModeCount&&duration<=(mode==RangeMode?(unsigned)RangeLeaseMs:(unsigned)INT_MAX);
+}
+inline unsigned RangeRemaining(unsigned duration,uint32_t observed,uint32_t now) {
+ if(!duration||duration>RangeLeaseMs)return 0;
+ const uint32_t elapsed=now-observed;
+ return elapsed<duration?duration-elapsed:0;
+}
+inline bool RangeReport(unsigned duration,int point,bool stack) {
+ return point==0&&!stack&&(duration==0||duration==RangeLeaseMs);
+}
+inline bool SkillArea(bool range,bool localLeader,bool nearby) {
+ return range||(localLeader&&nearby);
+}
+inline int RecoveryPercent(bool allowed,bool assistLeader) {
+ return allowed?(assistLeader?180:150):100;
+}
 inline bool ValidFlags(unsigned flags){return (flags&~(unsigned)AllFlags)==0;}
 inline int ScaleExp(int base,unsigned flags){
     if(base<=0||!ValidFlags(flags))return base;

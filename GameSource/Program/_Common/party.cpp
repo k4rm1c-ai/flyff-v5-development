@@ -40,6 +40,7 @@ CParty::CParty()
 	m_nKindTroup = 0;							// ´Ü¸·±Ø´Ü
 	m_nReferens = 0;
 	m_nGetItemPlayerId = 0;
+    m_dwRangeObservedTick=0;
 	int i = 0;
 for( i = 0 ; i < MAX_PARTYMODE ; i++ )
 	{
@@ -62,7 +63,7 @@ void CParty::InitParty()
 	m_nTroupsShareExp = m_nTroupeShareItem = 0;
 	m_nKindTroup = 0;							// ´Ü¸·±Ø´Ü
 	m_nReferens = 0;	
-    m_nGetItemPlayerId=0;m_idDuelParty=0;
+    m_nGetItemPlayerId=0;m_idDuelParty=0;m_dwRangeObservedTick=0;
     for(int i=0;i<MAX_PARTYMODE;++i)m_nModeTime[i]=0;
     for(int i=0;i<MAX_PTMEMBER_SIZE;++i)m_aMember[i]=PartyMember();
 }
@@ -139,7 +140,11 @@ for( i = Findid ; i < m_nSizeofMember-1 ; i++ )
 void CParty::ChangeLeader( u_long uLeaderId )
 {
 	int changeIndex = FindMember( uLeaderId );
-    if(changeIndex>=0&&!m_aMember[changeIndex].m_bRemove)SwapPartyMember(0,changeIndex);
+    if(changeIndex>=0&&!m_aMember[changeIndex].m_bRemove)
+    {
+        if(changeIndex!=0)SetPartyMode(PARTY_PARSKILL_MODE,0);
+        SwapPartyMember(0,changeIndex);
+    }
 }
 
 void CParty::RecountDisconnected()
@@ -180,7 +185,7 @@ void CParty::Serialize( CAr & ar )
 		int i = 0;
 		for( i = 0 ; i < MAX_PARTYMODE  ; i++ )
 		{
-			ar << m_nModeTime[i];
+			ar << (i==PARTY_PARSKILL_MODE?(int)RangeRemaining():m_nModeTime[i]);
 		}
 		if( m_nKindTroup )
 			ar.WriteString( m_sParty );
@@ -214,7 +219,7 @@ void CParty::Serialize( CAr & ar )
         if(ar.IsOverrun()||level<1||exp<0||point<0||
            !PartyGuildLifecycleV1::SnapshotExpMode(shareExp)||!PartyGuildLifecycleV1::ItemMode(shareItem))
         {ar.OnOverrun(NULL,0);return;}
-        for(int i=0;i<MAX_PARTYMODE;++i)if(modeTime[i]<0){ar.OnOverrun(NULL,0);return;}
+        for(int i=0;i<MAX_PARTYMODE;++i)if(modeTime[i]<0||!PartyScrollPortV1::ValidModeDuration(i,(unsigned)modeTime[i])){ar.OnOverrun(NULL,0);return;}
 		for( int i = 0; i < count; ++i )
 		{
 			ar >> members[i].m_uPlayerId >> members[i].m_nLevel >> members[i].m_nJob;
@@ -240,6 +245,7 @@ void CParty::Serialize( CAr & ar )
 		m_nLevel = level; m_nExp = exp; m_nPoint = point;
 		m_nTroupsShareExp = shareExp; m_nTroupeShareItem = shareItem; m_idDuelParty = duelId;
 		memcpy( m_nModeTime, modeTime, sizeof(modeTime) );
+        m_dwRangeObservedTick=GetTickCount();
 		memcpy( m_sParty, name, sizeof(name) );
         for(int i=0;i<MAX_PTMEMBER_SIZE;++i)m_aMember[i]=members[i];
         if(!sameParty||!IsMember((u_long)m_nGetItemPlayerId))m_nGetItemPlayerId=(int)GetPlayerId(0);
@@ -260,9 +266,10 @@ void CParty::SwapPartyMember( int first, int Second )
 
 void CParty::SetPartyMode( int nMode, DWORD dwSkillTime )
 {
-	if(nMode<0||nMode>=MAX_PARTYMODE||dwSkillTime>0x7fffffffu)
+	if(!PartyScrollPortV1::ValidModeDuration(nMode,dwSkillTime))
 		return;
-	m_nModeTime[nMode] = (int)dwSkillTime;	
+	m_nModeTime[nMode] = (int)dwSkillTime;
+    if(nMode==PARTY_PARSKILL_MODE)m_dwRangeObservedTick=GetTickCount();	
 }
 
 #ifdef __WORLDSERVER
@@ -1034,6 +1041,13 @@ void CPartyMng::Worker( void )
 			{
 				if( pParty->m_nModeTime[j] )
 				{
+                    if(j==PARTY_PARSKILL_MODE)
+                    {
+                        if(pParty->RangeRemaining())continue;
+                        pParty->SetPartyMode(j,0);
+                        g_dpCoreSrvr.SendSetPartyMode(pParty->m_uPartyId,j,FALSE);
+                        continue;
+                    }
 					pParty->m_nModeTime[j] -= 1000;
 					if( pParty->m_nModeTime[j] <= 0 )
 					{

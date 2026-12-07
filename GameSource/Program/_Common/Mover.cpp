@@ -7373,87 +7373,25 @@ for( i = 0;i < 4; i++ )
 			}
 		}
 
-		int nloop = 1;
-		BOOL bUnique = FALSE;
-		if( pAttacker->m_idparty ) // 내가 파티에 참여 여부
-		{
-			g_PartyMng.Lock( theLineFile );
-			CParty* pParty = g_PartyMng.GetParty( pAttacker->m_idparty );
-			if( pParty )
-			{
-				// 순회극단이며 링크어택중이며 단장만 데미지를 높여준다
-				if( pParty->m_nKindTroup == 1 )
-				{
-#ifdef __S0603_PATRTY_SKILL
-#ifdef __SM_PARTYSKILL_0728
-					if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] || pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-					{
-						// 여기서 단장주위를 검색하여 주위이면 할수 잇게 함
-						CUser* pLeader = g_UserMng.GetUserByPlayerID( pParty->m_aMember[0].m_uPlayerId );
-						if( IsValidObj( (CObj*)pLeader )/* && pLeader->IsNearPC( (CUser*)pAttacker ) && IsOrigin()*/ )
-						{
-							if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) || pLeader->IsSMMode(SM_PARTYSKILL1) )	// 여기서 유료 아이템 사용중인지 확인
-							{
-								if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] )
-								{
-									nloop = 2;
-								}
-								if( pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-								{
-									bUnique = TRUE;
-								}
-							}
-							else
-							{
-								if( pLeader->IsValidArea( pAttacker, 255.0f ) )
-								{
-									if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] )
-									{
-										nloop = 2;
-									}
-									if( pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-									{
-										bUnique = TRUE;
-									}
-								}
-							}
-						}
-					}
-#else // __SM_PARTYSKILL_0728
-					if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] || pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-					{
-						// 여기서 단장주위를 검색하여 주위이면 할수 잇게 함
-						CUser* pLeader = g_UserMng.GetUserByPlayerID( pParty->m_aMember[0].m_uPlayerId );
-						if( IsValidObj( (CObj*)pLeader )/* && pLeader->IsNearPC( (CUser*)pAttacker ) && IsOrigin()*/ )
-						{
-							if( pLeader->IsValidArea( pAttacker, 255.0f ) )
-							{
-								if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] )
-								{
-									nloop = 2;
-								}
-								if( pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-								{
-									bUnique = TRUE;
-								}
-							}
-						}
-					}
-#endif // __SM_PARTYSKILL_0728
-#else // __S0603_PATRTY_SKILL
-					if( pParty->m_nModeTime[PARTY_GIFTBOX_MODE] )
-					{
-						nloop = 2;
-					}
-					if( pParty->m_nModeTime[PARTY_FORTUNECIRCLE_MODE] )
-					{
-						bUnique = TRUE;
-					}
-#endif // __S0603_PATRTY_SKILL
-				}
-			}
-			g_PartyMng.Unlock( theLineFile );	// 더 이상 파티를 참조할 필요가 없다.
-		}
+        int nloop=1;
+        BOOL bUnique=FALSE;
+        if(pAttacker->m_idparty)
+        {
+            g_PartyMng.Lock(theLineFile);
+            CParty* party=g_PartyMng.GetParty(pAttacker->m_idparty);
+            if(party&&party->m_nKindTroup==1&&party->IsMember(pAttacker->m_idPlayer))
+            {
+                CUser* leader=g_UserMng.GetUserByPlayerID(party->GetPlayerId(0));
+                const bool local=IsValidObj(leader)!=FALSE;
+                const bool nearby=local&&leader->IsValidArea(pAttacker,255.0f);
+                if(PartyScrollPortV1::SkillArea(party->HasRangeScroll(),local,nearby))
+                {
+                    if(party->m_nModeTime[PARTY_GIFTBOX_MODE])nloop=2;
+                    if(party->m_nModeTime[PARTY_FORTUNECIRCLE_MODE])bUnique=TRUE;
+                }
+            }
+            g_PartyMng.Unlock(theLineFile);
+        }
 
 		D3DXVECTOR3 vPos;		// 드랍될 위치.
 		
@@ -8161,62 +8099,16 @@ void CMover::ProcessRecovery()
 		CParty* pParty = g_PartyMng.GetParty( m_idparty );
 		if( pParty && pParty->IsMember( m_idPlayer ) )
 		{
-			if( pParty->m_nKindTroup == 1 && pParty->m_nModeTime[PARTY_STRETCHING_MODE] )
-			{
-				CUser* pLeader = g_UserMng.GetUserByPlayerID( pParty->m_aMember[0].m_uPlayerId );
-				if( IsValidObj( (CObj*)pLeader ) )
-				{
-#ifdef __S0603_PATRTY_SKILL
-	#ifdef __SM_PARTYSKILL_0728
-					BOOL nMItem = FALSE;
-					if( pLeader->IsSMMode( SM_PARTYSKILL15 ) || pLeader->IsSMMode( SM_PARTYSKILL30 ) || pLeader->IsSMMode(SM_PARTYSKILL1) )	// 여기서 유료 아이템 사용중인지 확인
-					{
-						nMItem = TRUE;
-					}
-					else
-					{
-						if( IsValidArea( pLeader, 255.0f ) )
-						{
-							nMItem = TRUE;
-						}
-					}				
-
-					if( nMItem )
-					{
-						if( pLeader->GetJob() == JOB_ASSIST || pLeader->GetJob() == JOB_RINGMASTER || pLeader->GetJob() == JOB_BILLPOSTER )
-						{
-							nRecovery = 180;
-						}
-						else
-						{
-							nRecovery = 150;
-						}
-					}
-	#else // __SM_PARTYSKILL_0728
-					if( IsValidArea( pLeader, 255.0f ) )
-					{
-						if( pLeader->GetJob() == JOB_ASSIST || pLeader->GetJob() == JOB_RINGMASTER || pLeader->GetJob() == JOB_BILLPOSTER )
-						{
-							nRecovery = 180;
-						}
-						else
-						{
-							nRecovery = 150;
-						}
-					}				
-	#endif // __SM_PARTYSKILL_0728
-#else // __S0603_PATRTY_SKILL
-					if( pLeader->GetJob() == JOB_ASSIST || pLeader->GetJob() == JOB_RINGMASTER || pLeader->GetJob() == JOB_BILLPOSTER )
-					{
-						nRecovery = 180;
-					}
-					else
-					{
-						nRecovery = 150;
-					}
-#endif // __S0603_PATRTY_SKILL
-				}
-			}
+            if(pParty->m_nKindTroup==1&&pParty->m_nModeTime[PARTY_STRETCHING_MODE])
+            {
+                CUser* leader=g_UserMng.GetUserByPlayerID(pParty->GetPlayerId(0));
+                const bool local=IsValidObj(leader)!=FALSE;
+                const bool nearby=local&&IsValidArea(leader,255.0f);
+                const int job=local?leader->GetJob():pParty->m_aMember[0].m_nJob;
+                const bool assist=job==JOB_ASSIST||job==JOB_RINGMASTER||job==JOB_BILLPOSTER;
+                nRecovery=PartyScrollPortV1::RecoveryPercent(
+                    PartyScrollPortV1::SkillArea(pParty->HasRangeScroll(),local,nearby),assist);
+            }
 		}
 		else
 		{

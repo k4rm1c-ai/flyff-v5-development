@@ -1,6 +1,7 @@
 #ifndef __PARTY_H__
 #define	__PARTY_H__
 #include "PartyGuildLifecycleV1.h"
+#include "PartyScrollPortV1.h"
 
 #ifdef __CORESERVER
 #include "Ar.h"
@@ -21,7 +22,8 @@
 #define PARTY_FORTUNECIRCLE_MODE	1	// 포춘서클 상태	: 유니크 드롭확률
 #define PARTY_STRETCHING_MODE		2	// 스트레칭 상태	: 휴식 2배 : 단장 어시스트 3배
 #define PARTY_GIFTBOX_MODE			3	// 기프트박스 상태  : 아이템 양 2배
-#define MAX_PARTYMODE				4
+#define PARTY_PARSKILL_MODE         PartyScrollPortV1::RangeMode
+#define MAX_PARTYMODE               PartyScrollPortV1::ModeCount
 
 #define	PP_REMOVE	0
 
@@ -73,6 +75,7 @@ public:
 	int		m_nTroupsShareExp, m_nTroupeShareItem;	// 경험치 분배방식, 아이템 분배방식
 	int		m_nKindTroup;							// 극단 종류 : 단막극단, 순회극단
 	int		m_nReferens;							// 극단에 포함되어 있는 상태일때 게임에 나갔을경우 10분후에 탈퇴 검색할 파티
+    DWORD m_dwRangeObservedTick;
 	int		m_nModeTime[MAX_PARTYMODE];				// 모드 시간
 	int		m_nGetItemPlayerId;						// 아이템 얻은 캐릭터
 	u_long	m_idDuelParty;							// 파티 듀얼중이면 상대방 파티의 ID, 아니면 0
@@ -128,6 +131,8 @@ public:
 	void	Serialize( CAr & ar );
 
 	void	SwapPartyMember( int first, int Second );
+    DWORD RangeRemaining() const { return PartyScrollPortV1::RangeRemaining((unsigned)m_nModeTime[PARTY_PARSKILL_MODE],m_dwRangeObservedTick,GetTickCount()); }
+    bool HasRangeScroll() const { return m_nKindTroup==1&&m_nSizeofMember>0&&!m_aMember[0].m_bRemove&&RangeRemaining()>0; }
 	void	SetPartyMode( int nMode, DWORD dwSkillTime );
 
 

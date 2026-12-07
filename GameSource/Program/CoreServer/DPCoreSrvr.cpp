@@ -1392,57 +1392,37 @@ void CDPCoreSrvr::OnFriendChangeJob( CAr & ar, DPID, DPID, DPID, u_long )
 	}
 }
 
-void CDPCoreSrvr::OnPartySkillUse( CAr & ar, DPID, DPID, DPID, u_long uBufSize )
+void CDPCoreSrvr::OnPartySkillUse( CAr & ar, DPID source, DPID, DPID, u_long uBufSize )
 {
-	u_long uidPlayer;
-	int nMode;
-	DWORD dwSkillTime;
-	int nRemovePoint;
-
-	ar >> uidPlayer;
-	ar >> nMode;
-	ar >> dwSkillTime;
-	ar >> nRemovePoint;
-    BOOL stack=FALSE;ar >> stack;
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||nMode<0||nMode>=MAX_PARTYMODE||nRemovePoint<0||(stack!=TRUE&&stack!=FALSE))return;
-
-	CPlayer* pSender;
-	
-	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
-	pSender = g_PlayerMng.GetPlayer( uidPlayer );
-	
-	if( !pSender )
-	{
-		// 사용자 찾기 실패
-		return;		
-	}
-	
-	if( pSender->m_uPartyId != 0 )
-	{
-		CParty* pParty;
-		
-		CMclAutoLock	Lock1( g_PartyMng.m_AddRemoveLock );
-		pParty	= g_PartyMng.GetParty( pSender->m_uPartyId );
-		
-		if( pParty )
-		{
-			int next=0;
-            if(!pParty->IsLeader(uidPlayer)||pParty->m_nKindTroup!=1||
-               pParty->m_nPoint<nRemovePoint||
-               !PartyScrollPortV1::ExtendMode(pParty->m_nModeTime[nMode],dwSkillTime,stack!=FALSE,next))return;
-            pParty->m_nPoint-=nRemovePoint;
-            pParty->SetPartyMode(nMode,(DWORD)next);
-            SendSetPartyMode(pParty->m_uPartyId,nMode,TRUE,pParty->m_nPoint,(DWORD)next);
-		}
-		else
-		{
-			// 극단이 없거나 극단에 소속되어 있지 않다.
-		}
-	}
-	else
-	{
-		//극단에 소속되어 있지 않다
-	}
+    u_long uidPlayer=0,partyId=0;
+    int nMode=-1,nRemovePoint=0;
+    DWORD dwSkillTime=0,auth=0,handoff=0;
+    BOOL stack=FALSE;
+    __int64 session=0;
+    ar>>uidPlayer>>nMode>>dwSkillTime>>nRemovePoint>>stack>>partyId>>auth>>session>>handoff;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!m_apServer.GetAt(source)||
+       !PartyScrollPortV1::ValidModeDuration(nMode,dwSkillTime)||nRemovePoint<0||
+       (stack!=TRUE&&stack!=FALSE)||!partyId)return;
+    CMclAutoLock Lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* actor=MessengerActor(uidPlayer,auth,session,handoff,source);
+    if(!actor||actor->m_uPartyId!=partyId)return;
+    CMclAutoLock partyLock(g_PartyMng.m_AddRemoveLock);
+    CParty* party=g_PartyMng.GetParty(partyId);
+    if(!party||!party->IsLeader(uidPlayer)||party->m_nKindTroup!=1||party->m_aMember[0].m_bRemove)return;
+    if(nMode==PARTY_PARSKILL_MODE)
+    {
+        if(!PartyScrollPortV1::RangeReport(dwSkillTime,nRemovePoint,stack!=FALSE))return;
+        const bool wasActive=party->m_nModeTime[nMode]!=0;
+        party->SetPartyMode(nMode,dwSkillTime);
+        if(dwSkillTime||wasActive)SendSetPartyMode(partyId,nMode,dwSkillTime?TRUE:FALSE,party->m_nPoint,dwSkillTime);
+        return;
+    }
+    int next=0;
+    if(party->m_nPoint<nRemovePoint||
+       !PartyScrollPortV1::ExtendMode(party->m_nModeTime[nMode],dwSkillTime,stack!=FALSE,next))return;
+    party->m_nPoint-=nRemovePoint;
+    party->SetPartyMode(nMode,(DWORD)next);
+    SendSetPartyMode(partyId,nMode,TRUE,party->m_nPoint,(DWORD)next);
 }
 
 void CDPCoreSrvr::OnPartyChat( CAr & ar, DPID, DPID, DPID, u_long uBufSize )

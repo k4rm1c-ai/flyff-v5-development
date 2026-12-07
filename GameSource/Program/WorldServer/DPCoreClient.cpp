@@ -1784,12 +1784,12 @@ void CDPCoreClient::SendPartyChat( CUser* pUser, const CHAR* lpString )
 
 void CDPCoreClient::SendUserPartySkill( u_long uidPlayer, int nMode, DWORD dwSkillTime, int nRemovePoint,BOOL stack )
 {
-	BEFORESENDDUAL( ar, PACKETTYPE_PARTYSKILLUSE, DPID_UNKNOWN, DPID_UNKNOWN );
-	ar << uidPlayer;
-	ar << nMode;
-	ar << dwSkillTime;
-	ar << nRemovePoint << stack;
-	SEND( ar, this, DPID_SERVERPLAYER );
+    CUser* actor=g_UserMng.GetUserByPlayerID(uidPlayer);
+    if(!IsValidObj(actor)||!actor->m_idparty||actor->m_commandSession<=0||!actor->m_commandRevision)return;
+    BEFORESENDDUAL( ar, PACKETTYPE_PARTYSKILLUSE, DPID_UNKNOWN, DPID_UNKNOWN );
+    ar << uidPlayer << nMode << dwSkillTime << nRemovePoint << stack
+       << actor->m_idparty << actor->m_dwAuthKey << actor->m_commandSession << actor->m_commandRevision;
+    SEND( ar, this, DPID_SERVERPLAYER );
 }
 
 void CDPCoreClient::SendGMSay( u_long idPlayer, DWORD dwWorldID, const CHAR* lpString )
@@ -2419,7 +2419,7 @@ void CDPCoreClient::OnSetPartyMode( CAr & ar, DPID, DPID, OBJID )
 	ar >> uPartyId >> nMode >> bOnOfff >> duration;
 	if( bOnOfff == TRUE )
 		ar >> nPoint;
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||nMode<0||nMode>=MAX_PARTYMODE||duration>0x7fffffffu||(bOnOfff!=TRUE&&bOnOfff!=FALSE)||(bOnOfff?(duration==0):(duration!=0)))return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!PartyScrollPortV1::ValidModeDuration(nMode,duration)||(bOnOfff!=TRUE&&bOnOfff!=FALSE)||(bOnOfff?(duration==0):(duration!=0)))return;
 
 //	CMclAutoLock	Lock( prj.m_AddRemoveLock );
 //	CMclAutoLock	Lock2( g_PartyMng.m_AddRemoveLock );
@@ -2431,7 +2431,7 @@ void CDPCoreClient::OnSetPartyMode( CAr & ar, DPID, DPID, OBJID )
 	{
 		if( bOnOfff == TRUE )
 			pParty->m_nPoint = nPoint;
-		pParty->m_nModeTime[nMode] = bOnOfff?(int)duration:0;
+		pParty->SetPartyMode(nMode,bOnOfff?duration:0);
 		
 		int i = 0;
 for( i = 0 ; i < pParty->m_nSizeofMember ; i++ )

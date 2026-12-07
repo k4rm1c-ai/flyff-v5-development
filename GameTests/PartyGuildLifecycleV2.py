@@ -23,6 +23,7 @@ PRELUDE=r"""
 #include <algorithm>
 #include <string>
 #include "PartyGuildLifecycleV1.h"
+#include "PartyScrollPortV1.h"
 #include "MonsterCollectionViewV1.h"
 #define TRUE 1
 #define FALSE 0
@@ -39,9 +40,10 @@ PRELUDE=r"""
 using namespace std;
 using BOOL=int;using BYTE=uint8_t;using DWORD=uint32_t;using LONG=int32_t;
 using WORD=uint16_t;using TCHAR=char;using u_long=uint32_t;using LPSTR=char*;
-const int MAX_PTMEMBER_SIZE=15,MAX_PARTYMODE=4,MAX_GUILD_LEVEL=50,MAX_GM_LEVEL=5,MAX_GM_SIZE=128,MAX_VOTE_ENTRY=20;
+const int MAX_PTMEMBER_SIZE=15,MAX_PARTYMODE=5,PARTY_PARSKILL_MODE=4,MAX_GUILD_LEVEL=50,MAX_GM_LEVEL=5,MAX_GM_SIZE=128,MAX_VOTE_ENTRY=20;
 struct CTime{int64_t t=0;static int64_t clock;static CTime GetCurrentTime(){return CTime{clock};}int64_t GetTime()const{return t;}};
 int64_t CTime::clock=1000;
+DWORD testTick=100;DWORD GetTickCount(){return testTick;}
 struct D3DXVECTOR3{float x,y,z;D3DXVECTOR3(float a=0,float b=0,float c=0):x(a),y(b),z(c){}};
 void lstrcpyn(char* a,const char* b,size_t n){if(n){strncpy(a,b,n-1);a[n-1]=0;}}
 struct CAr{
@@ -61,7 +63,8 @@ struct PartyMember{u_long m_uPlayerId=0;CTime m_tTime=CTime::GetCurrentTime();BO
 struct CParty {
  u_long m_uPartyId=0;TCHAR m_sParty[33]={};PartyMember m_aMember[MAX_PTMEMBER_SIZE];
  int m_nSizeofMember=0;LONG m_nLevel=1,m_nExp=0,m_nPoint=0;int m_nTroupsShareExp=0,m_nTroupeShareItem=0;
- int m_nKindTroup=0,m_nReferens=0,m_nModeTime[MAX_PARTYMODE]={},m_nGetItemPlayerId=0;u_long m_idDuelParty=0;
+ int m_nKindTroup=0,m_nReferens=0,m_nModeTime[MAX_PARTYMODE]={},m_nGetItemPlayerId=0;u_long m_idDuelParty=0;DWORD m_dwRangeObservedTick=0;
+ DWORD RangeRemaining()const{return PartyScrollPortV1::RangeRemaining((unsigned)m_nModeTime[PARTY_PARSKILL_MODE],m_dwRangeObservedTick,GetTickCount());}
  int FindMember(u_long);BOOL IsMember(u_long id){return FindMember(id)>=0;}
  int GetSizeofMember(){return m_nSizeofMember;}u_long GetPlayerId(int i){return PartyGuildLifecycleV1::Index(i,m_nSizeofMember,MAX_PTMEMBER_SIZE)?m_aMember[i].m_uPlayerId:0;}
  void InitParty();BOOL NewMember(u_long,LONG,LONG,BYTE,LPSTR);BOOL DeleteMember(u_long);void ChangeLeader(u_long);void SwapPartyMember(int,int);void RecountDisconnected();bool SetMemberConnection(u_long,bool);void Serialize(CAr&);void SetPartyMode(int,DWORD);
@@ -106,10 +109,26 @@ int main(){
  CTime::clock=1010;CHECK(!p.SetMemberConnection(2,true)&&p.m_aMember[1].m_tTime.t==1000&&p.m_nReferens==1);
  p.ChangeLeader(2);CHECK(p.GetPlayerId(0)==1);
  CHECK(p.SetMemberConnection(2,false)&&!p.SetMemberConnection(2,false)&&p.m_nReferens==0);
- p.ChangeLeader(3);CHECK(p.GetPlayerId(0)==3);
+ p.SetPartyMode(PARTY_PARSKILL_MODE,6000);
+ p.ChangeLeader(3);CHECK(p.GetPlayerId(0)==3&&p.RangeRemaining()==0);
+ p.m_nKindTroup=1;testTick=100;p.SetPartyMode(PARTY_PARSKILL_MODE,6000);
+ CHECK(p.RangeRemaining()==6000);testTick=1100;CHECK(p.RangeRemaining()==5000);
  CParty mirror;mirror.m_uPartyId=5;for(unsigned i=1;i<=15;i++){CHECK(mirror.NewMember(i,20,1,0,name));mirror.m_aMember[i-1].m_vPos.x=float(i*100);}
  CAr archive;p.Serialize(archive);CAr read(archive.bytes);mirror.Serialize(read);
- CHECK(!read.bad&&mirror.GetPlayerId(0)==3&&mirror.m_aMember[0].m_vPos.x==300);
+ CHECK(!read.bad&&mirror.GetPlayerId(0)==3&&mirror.m_aMember[0].m_vPos.x==300&&mirror.RangeRemaining()==5000);
+ testTick=6100;CHECK(!mirror.RangeRemaining());testTick=1100;
+ for(unsigned age=0;age<=7000;++age){
+  CHECK(PartyScrollPortV1::RangeRemaining(6000,0xffffff00u,0xffffff00u+age)==(age<6000?6000-age:0));
+ }
+ for(int range=0;range<=1;++range)for(int local=0;local<=1;++local)for(int near=0;near<=1;++near){
+  bool ok=range||(local&&near);
+  CHECK(PartyScrollPortV1::SkillArea(range,local,near)==ok);
+  CHECK(PartyScrollPortV1::RecoveryPercent(ok,true)==(ok?180:100));
+  CHECK(PartyScrollPortV1::RecoveryPercent(ok,false)==(ok?150:100));
+ }
+ CHECK(PartyScrollPortV1::RangeReport(6000,0,false)&&PartyScrollPortV1::RangeReport(0,0,false));
+ CHECK(!PartyScrollPortV1::RangeReport(6001,0,false)&&!PartyScrollPortV1::RangeReport(6000,1,false)&&!PartyScrollPortV1::RangeReport(6000,0,true));
+
  CHECK(mirror.m_aMember[mirror.FindMember(1)].m_vPos.x==100);
  for(size_t len=0;len<archive.bytes.size();++len){CAr broken(vector<unsigned char>(archive.bytes.begin(),archive.bytes.begin()+len));mirror.Serialize(broken);CHECK(broken.bad&&mirror.GetPlayerId(0)==3&&mirror.GetSizeofMember()==15&&mirror.m_aMember[0].m_vPos.x==300);}
  p.m_aMember[1].m_uPlayerId=p.m_aMember[0].m_uPlayerId;CAr duplicate;p.Serialize(duplicate);CAr dr(duplicate.bytes);mirror.Serialize(dr);CHECK(dr.bad&&mirror.GetSizeofMember()==15);
@@ -176,6 +195,12 @@ def main():
  assert 'AdvancedAllowed(' in convert and 'g_Party.m_sParty' not in convert
  assert 'ClearLeaderModes()' in extract(core,'void CDPCacheSrvr::OnPartyChangeLeader(')
  assert 'PartyGuildLifecycleV1::GuildSalary(dwType,dwPenya)' in extract(core,'void CDPCacheSrvr::OnGuildPenya(')
+ mode=extract(rd('CoreServer/DPCoreSrvr.cpp'),'void CDPCoreSrvr::OnPartySkillUse(')
+ assert 'MessengerActor(uidPlayer,auth,session,handoff,source)' in mode and 'actor->m_uPartyId!=partyId' in mode
+ assert 'RangeReport(dwSkillTime,nRemovePoint,stack!=FALSE)' in mode
+ assert 'TickPartyRangeScroll(now)' in rd('WorldServer/User.cpp')
+ assert 'if(nMode==PARTY_PARSKILL_MODE)return;' in rd('Neuz/DPClient.cpp')
+ assert rd('_Common/Mover.cpp').count('PartyScrollPortV1::SkillArea(')==2
  def run(arch):
   with TemporaryDirectory(prefix='fv5-party-guild-') as td:
    w=Path(td);(w/'fixture.cpp').write_text(fixture,encoding='latin1')

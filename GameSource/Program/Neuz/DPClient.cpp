@@ -4652,10 +4652,12 @@ void CDPClient::OnSetPartyMode( CAr & ar )
 	{
 		ar >> point;
 	}
-	if(ar.IsOverrun()||nMode<0||nMode>=MAX_PARTYMODE||duration>0x7fffffffu||(bOnOff!=TRUE&&bOnOff!=FALSE)||(bOnOff?(duration==0):(duration!=0)))return;
+	if(ar.IsOverrun()||!PartyScrollPortV1::ValidModeDuration(nMode,duration)||(bOnOff!=TRUE&&bOnOff!=FALSE)||(bOnOff?(duration==0):(duration!=0)))return;
     const bool wasActive=g_Party.m_nModeTime[nMode]!=0;
     if(bOnOff)g_Party.m_nPoint=point;
-    g_Party.m_nModeTime[nMode]=bOnOff?(int)duration:0;
+    g_Party.SetPartyMode(nMode,bOnOff?duration:0);
+    // This fifth mode is a range entitlement, not an active skill/SFX.
+    if(nMode==PARTY_PARSKILL_MODE)return;
     if(!IsValidObj(g_pPlayer))return;
 	CString csBufString;
 
