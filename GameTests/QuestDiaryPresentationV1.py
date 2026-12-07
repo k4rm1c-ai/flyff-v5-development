@@ -1,4 +1,4 @@
-"""Native diary wrapping and owner-only, indoor/outdoor EXP marker coverage."""
+"""V15-compatible diary geometry, shared loot notice and owner-only EXP marker coverage."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
@@ -77,17 +77,20 @@ def main():
  assert 'EXP Box: other map' in field[start:]
  assert 'SendExpBoxMarker();' in rd('WorldServer/User.cpp')
  assert 'if(g_pPlayer&&owner!=g_pPlayer->m_idPlayer)return;' in rd('Neuz/DPClient.cpp')
- q=rd('_Interface/WndQuest.cpp');assert 'CWndQuest::OnEraseBkgnd' in q and 'Quest Memo' in q and 'Job & Objectives' in q
+ q=rd('_Interface/WndQuest.cpp')
+ assert 'CWndQuest::OnEraseBkgnd' not in q and 'QuestDiaryChromeV1.h' not in q
  assert 'QuestGuideLocateClicked(this,panel)' in q and 'QuestGuideRequirements(*pQuestProp,g_pPlayer)' in q
- ctrl=rd('_Interface/WndControl.cpp');assert 'ReflowDiaryText(this);' in ctrl and 'GetParentWnd()->GetWndId()==APP_QUEST' in ctrl
+ assert 'APP_QUEST_EX_DETAIL' in q and 'APP_QUEST_QUICK_INFO' in q
+ assert 'tabs->InsertItem(n,&item)' in q and 'filter->AddString("Completed quests")' in q
+ assert 'D3DCOLOR_ARGB(255,105,210,255)' in field[start:]
+ assert 'TextOut(pt.x-4,pt.y-6,"E"' not in field[start:]
  if (ROOT/'Client/resdata.inc').is_file():
   for name in ('Client/resdata.inc','Server/Resource/resdata.inc','Source/resource/resdata.inc'):
    s=(ROOT/name).read_text(encoding='utf-16')
-   m=re.search(r'(?m)^APP_QUEST "WndTile00.tga" 1 648 460 .*$',s);assert m
-   end=re.search(r'(?m)^APP_',s[m.end():]);assert end
-   block=s[m.start():m.end()+end.start()]
-   for id,coords in [('WIDC_TEXT3','14 318 324 411'),('WIDC_TEXT2','329 249 618 411'),('WIDC_TEXT1','329 38 618 212'),('WIDC_TREECTRL1','14 38 324 252')]:
-    assert re.search(r'(?m)^\s*WTYPE_\w+\s+'+id+r'\s+"[^"]+"\s+-?\d+\s+'+coords+r'\s',block), (name,id)
+   for app,width,height in [('APP_QUEST',336,416),('APP_QUEST_EX_DETAIL',272,416),('APP_QUEST_QUICK_INFO',224,144)]:
+    assert re.search(r'(?m)^'+app+r' "WndTile00.tga" 1 '+str(width)+' '+str(height)+r' .*$',s),(name,app)
+   assert 'WTYPE_TABCTRL WIDC_TABCTRL1 "" 1 16 28 320 328' in s
+   assert 'WTYPE_TEXT WIDC_TEXT1 "WndEditTile00.tga" 1 12 28 252 156' in s
  def run(arch):
   with TemporaryDirectory(prefix='fv5-diary-presentation-') as td:
    w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')

@@ -1599,7 +1599,10 @@ BOOL CAIMonster::MoveProcessRage()
 	ADDERRORSEQ( _i, 170 );
 	CMover* pMover = GetMover();
 	CWorld* pWorld = GetWorld();
+	if( !IsValidObj(pMover) || !pWorld || !pMover->m_pActMover )
+		return FALSE;
 	MoverProp *pProp = pMover->GetProp();
+	if( !pProp ) return FALSE;
 	
 #ifdef __CLIENT
 	if( pWorld->GetLandscape( pMover->GetPos() ) == NULL )
@@ -1611,11 +1614,12 @@ BOOL CAIMonster::MoveProcessRage()
 		return FALSE;
 //	CCtrl* pTarget = prj.GetCtrl( m_dwIdTarget ); // 목표를 재설정해준다.
 	CMover* pTarget = prj.GetMover( m_dwIdTarget ); // 목표를 재설정해준다.
-	if( IsValidObj( pTarget ) == FALSE )
+	if(!IsValidObj(pTarget)||!pMover||!pWorld||pTarget->GetWorld()!=pWorld||!pTarget->m_pActMover||!pWorld->VecInWorld(pTarget->GetPos()))
 	{
 		ADDERRORSEQ( _i, 171 );
 		m_dwIdTarget = NULL_ID;
 		SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
+        return TRUE;
 	}
 	else
 	{
@@ -1633,55 +1637,17 @@ BOOL CAIMonster::MoveProcessRage()
 		{
 //			m_dwIdTarget = NULL_ID;		// 비행내리면 다시 공격하라고 이부분 처리 않음.
 			SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
+            return TRUE;
 		}
 #ifdef __X0902
-		if( m_timerAttack.TimeOut() )	// 공격 못한지 5초 지났냐?
-		{
-			ADDERRORSEQ( _i, 174 );
-			m_timerAttack.Set( s_tmAttack );		// 타이머 리셋
-
-			D3DXVECTOR3 vDist = pMover->GetPos() - m_vOldPos;
-			vDist.y = 0;		// 옆으로 살짝움직였는데 산위로 확 올라갔을땐 거리가 엄청 멀수 있다. 그래서 이렇게 한것.
-			FLOAT fLenSq = D3DXVec3LengthSq( &vDist );		// 5초전 좌표와 지금 좌표의 거리를 계산.
-			if( fLenSq < 2.0f * 2.0f )		// 2미터를 못벗어났다면 어딘가에 갖혔다는 뜻.
-//			if( 1 )
-			{
-				if( pMover->GetSpeed( pMover->m_pActMover->m_fSpeed ) > 0 )		// 마법적으로 움직이지 못하게 된상태에선 워프하면 안됨.
-				{
-					D3DXVECTOR3 vTarget = pTarget->GetPos();
-					pMover->SetPos( vTarget );		// 갖혔으면 타겟쪽으로 바로 워프.
-					g_UserMng.AddSetPos( pMover, pMover->GetPos() );
-				} else
-				{
-					int a = 0;
-				}
-			} else
-			{
-				m_tmReturnToBegin = timeGetTime();			// 다시 돌아갈땐 시간을 재기시작.  x초간은 맞아도 반격안하고 계속 간다.
-				SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
-			}
-			m_vOldPos = pMover->GetPos();	// x초마다 현재 좌표를 저장함.
-		}
-/*		if( m_bRangeOut == FALSE && IsInRange( m_vPosBegin - pMover->GetPos(), 20.0f ) == FALSE )		// 활동반경 20미터를 벗어났다.
-		{
-			m_bRangeOut = TRUE;			// 활동반경을 벗어난상태.
-			m_timerTrace.Set( s_tmTrace );		// 추적시작!
-		}
-		if( m_bRangeOut && m_timerTrace.TimeOut() )	// 활동반경을 벗어나서 추적한지 10초 지나면
-		{
-			m_dwIdTarget = NULL_ID;		// 타겟을 포기함.
-			SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );		// 되돌아 간다.
-			m_bRangeOut = FALSE;
-		} */
-#else // x0902
-		if( prj.m_nLanguage == LANG_JAP && m_timerAttack.TimeOut() )	// 너무 오래 ?아가고 있으면 포기.
-		{
-			ADDERRORSEQ( _i, 175 );
-			m_dwIdTarget = NULL_ID;		// 타겟을 포기함.
-			SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
-			m_timerAttack.Set( s_tmAttack );
-		}
-#endif // 
+        if(m_timerAttack.TimeOut())
+        {
+            m_timerAttack.Set(s_tmAttack);
+            m_vOldPos=pMover->GetPos();
+            // A blocked or still-moving monster retains its attacker.
+            // Normal range and target checks below decide disengagement.
+        }
+#endif
 
 		ADDERRORSEQ( _i, 176 );
 		D3DXVECTOR3	vTargetTo = pTarget->GetPos() - pMover->GetPos();	
@@ -1929,21 +1895,20 @@ BOOL CAIMonster::StateRage()
 #endif // not __VAISETCALLHELPER
 	///////////////////////////////////////////////////////////////////////////////////////////////////
 	OnMessage( AIMSG_COLLISION )
-		ADDERRORSEQ( _i, 104 );
-#ifdef __XNORUNAWAY
-		MoveToRandom( STATE_RAGE );
-#else
-		m_nCollisionCount++;
-		if( m_nCollisionCount <= 3 )
-			MoveToRandom( STATE_RAGE );
-		else
-		{
-			m_nCollisionCount = 0;
-			SendAIMsg( AIMSG_SETSTATE, STATE_RUNAWAY, TRUE );
-		}
-#endif
-	///////////////////////////////////////////////////////////////////////////////////////////////////
-	OnMessage( AIMSG_DIE ) 
+        ADDERRORSEQ( _i, 104 );
+        // The collision engine still performs the native slide/stop. Do
+        // not replace an engaged monster's attacker with a random point.
+        {
+            CMover* attacker=prj.GetMover(m_dwIdTarget);
+            if(IsValidObj(attacker)&&!attacker->IsDie()&&attacker->GetWorld()==pWorld&&
+               pWorld&&pWorld->VecInWorld(attacker->GetPos()))
+            {
+                MoveToDst(m_dwIdTarget);
+                m_bGoTarget=TRUE;
+            }
+        }
+
+    OnMessage( AIMSG_DIE ) 
 		ADDERRORSEQ( _i, 105 );
 #ifdef __VAISETCALLHELPER
 #ifndef __XAI1013
@@ -1967,19 +1932,24 @@ BOOL CAIMonster::StateRage()
 #else	// __POSTAIMSG1008
 		if( m_dwIdTarget == m_AIMsg.dwParam1 )
 #endif	// __POSTAIMSG1008
+		{
 			m_dwIdTarget = NULL_ID;
-		TRACE( "TARGET CLEARED\n" );
-		SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
+			TRACE( "TARGET CLEARED\n" );
+			SendAIMsg( AIMSG_SETSTATE, STATE_IDLE );
+		}
 
-	OnMessage( AIMSG_NOMOVE ) 
-		ADDERRORSEQ( _i, 108 );
-		// 타겟에 갈 수가 없는데, 상대가 날아 올랐다. 그렇다면 IDLE로 바꾸고 그렇지 않다면 도망가자(장거리 공격수가 장애물 위에 있는 상황)
-#ifndef __XNORUNAWAY
-		SendAIMsg( AIMSG_SETSTATE, STATE_RUNAWAY, TRUE );
-#else
-		MoveToRandom( STATE_RAGE );
-#endif
-	OnMessage( AIMSG_BEGINMOVE )
+	OnMessage( AIMSG_NOMOVE )
+        ADDERRORSEQ( _i, 108 );
+        {
+            CMover* attacker=prj.GetMover(m_dwIdTarget);
+            if(IsValidObj(attacker)&&!attacker->IsDie()&&attacker->GetWorld()==pWorld&&
+               pWorld&&pWorld->VecInWorld(attacker->GetPos()))
+            {
+                MoveToDst(m_dwIdTarget);
+                m_bGoTarget=TRUE;
+            }
+        }
+    OnMessage( AIMSG_BEGINMOVE )
 		m_bGoTarget = FALSE; 
 
 	OnMessage( AIMSG_ARRIVAL )

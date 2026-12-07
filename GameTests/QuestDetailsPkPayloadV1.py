@@ -15,7 +15,7 @@ def main():
     q=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
     details=q[q.index('static CString QuestGuideNpcNames('):q.index('\n#endif\n\nvoid CWndQuest::UpdateText()')]
     assert 'QuestGuideNpcSummary(*pQuestProp)' in q
-    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==3
+    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==2
     assert 'QuestGuideObjectives(*pQuestProp,g_pPlayer)' in q
     w=(SRC/'_PendingPk/World/PkWorldProjection179.h').read_text(encoding='latin1')
     payload=w[w.index('inline BOOL ReadCommittedGround('):w.index('inline BOOL GroundPayload(')]

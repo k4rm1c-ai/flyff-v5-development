@@ -13,9 +13,9 @@ def main():
     eligibility=s[s.index('int __IsBeginQuestCondition( CMover*'):s.index('int IsBeginQuestCondition( CScript*')]
     confirm=s[s.index('void __QuestBeginYes( CScript*'):s.index('void __QuestBeginNo(')]
     w=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
-    helper=w[w.index('static bool IsQuestGuideLeaf('):w.index('void CWndQuest::SerializeRegInfo')]
+    helper=w[w.index('static bool IsQuestGuideLeaf('):w.index('static CWndQuestDetailV15* FindQuestDetailV15()')]
     update=w[w.index('void CWndQuest::Update( int nNewQuestId )'):w.index('\n#else\n//{{AFX\nvoid CWndQuest::Update()')]
-    assert 'APP_QUEST' in w and 'WIDC_TREECTRL1' in update
+    assert 'APP_QUEST' in w and 'CategoryFor(id,head)' in update and 'Include(m_v15Group,active,completed)' in update
     assert 'Send' not in update and 'SetQuest(' not in update
     fixture=r"""
 #include <cstdio>
@@ -28,6 +28,7 @@ def main():
 #include <cstdarg>
 #include <algorithm>
 #include <memory>
+#include "QuestV15CompatV1.h"
 #define __NPP_050308
 #define __NEWGUILD
 #define __V050524_QUEST
@@ -150,11 +151,12 @@ struct CWndTreeCtrl{
  LPTREEELEM Find(DWORD id){for(auto& e:store)if(e->m_dwData==id)return e.get();return nullptr;}
 };
 struct CWndQuest{
- CWndTreeCtrl tree;int m_idSelQuest=-1;Array m_aOpenTree;DWORD m_dwGuideRefresh=0;unsigned updates=0;
- void* GetDlgItem(int){return &tree;}
- void TreeOpen(){tree.focus=tree.Find((DWORD)m_idSelQuest);}
+ CWndTreeCtrl trees[4];int selected=1,m_v15Group=0,m_idSelQuest=-1;Array m_aOpenTree;DWORD m_dwGuideRefresh=0;unsigned updates=0;
+ CWndTreeCtrl* QuestTree(){return &trees[selected];}
+ CWndTreeCtrl* TreeForCategory(int n){return &trees[n];}
+ void SelectCategory(int n){selected=n;}
+ void TreeOpen(){for(auto& tree:trees)tree.focus=tree.Find((DWORD)m_idSelQuest);}
  void UpdateText(){++updates;}
- void RefreshGuideAvailability();
  void Update(int);
 };
 static void __SayQuest(CScript*,int,int){++says;}
@@ -205,19 +207,23 @@ int main(){
  Character a,b;a.m_awSrcQuest.v={10,11,12,14,15,16,100,65535};b.m_awSrcQuest.v={10,13,16};
  prj.m_mapCharacter.values={&a,&b,nullptr};
  player.questStorage[0]={12,0};player.m_nQuestSize=1;player.completeStorage[0]=13;player.m_nCompleteQuestSize=1;
- CWndQuest wnd;wnd.Update(10);
- CHECK(wnd.tree.store.size()==6&&wnd.tree.Find(100)->m_ptrArray.GetSize()==4);
- CHECK(wnd.tree.Find(10)->m_dwColor==wnd.tree.m_nFontColor);
- CHECK(wnd.tree.Find(11)->m_dwColor==0xff909090);
- CHECK(wnd.tree.Find(12)->m_dwColor==wnd.tree.m_nFontColor);
- CHECK(wnd.tree.Find(13)->m_dwColor==0xffc0c0c0);
- CHECK(wnd.tree.Find(16)&&!wnd.tree.Find(16)->m_lpParent);
- CHECK(!wnd.tree.Find(14)&&!wnd.tree.Find(15)&&!wnd.tree.Find(17));
- CHECK(!IsQuestGuideLeaf(wnd.tree.Find(100))&&IsQuestGuideLeaf(wnd.tree.Find(16)));
- CHECK(wnd.tree.GetCurSel()==wnd.tree.Find(10)&&wnd.tree.Find(100)->m_bOpen);
- wnd.tree.focus=wnd.tree.Find(11);const unsigned oldUpdates=wnd.updates;
- player.level=40;wnd.RefreshGuideAvailability();
- CHECK(wnd.tree.Find(11)->m_dwColor==wnd.tree.m_nFontColor&&wnd.updates==oldUpdates+1);
+ CWndQuest wnd;wnd.Update(12);
+ auto& tree=wnd.trees[1];
+ CHECK(tree.store.size()==3&&tree.Find(100)->m_ptrArray.GetSize()==2);
+ CHECK(!tree.Find(10)&&!tree.Find(11)&&!tree.Find(16)&&!tree.Find(17));
+ CHECK(tree.Find(12)->m_dwColor==tree.m_nFontColor);
+ CHECK(tree.Find(13)->m_dwColor==0xffc0c0c0);
+ CHECK(tree.GetCurSel()==tree.Find(12)&&tree.Find(100)->m_bOpen);
+ CHECK(!IsQuestGuideLeaf(tree.Find(100))&&IsQuestGuideLeaf(tree.Find(12)));
+ wnd.m_v15Group=1;wnd.Update(12);CHECK(tree.Find(12)&&!tree.Find(13));
+ wnd.m_v15Group=2;wnd.Update(13);CHECK(!tree.Find(12)&&tree.Find(13));
+ wnd.m_v15Group=0;wnd.Update(12);
+ using namespace QuestV15CompatV1;
+ CHECK(CategoryFor(2000,1999)==Request&&CategoryFor(500,505)==Request);
+ CHECK(CategoryFor(1000,995)==Scenario&&CategoryFor(47,1997)==Event);
+ CHECK(CategoryFor(4000,1998)==Normal&&CategoryFor(7,1997)==Normal);
+ CHECK(Tracked().Toggle(12,true));wnd.Update(12);CHECK(tree.Find(12)->m_strKeyword.find("[x] ")==0);
+ CHECK(!Tracked().Toggle(13,false));CHECK(Tracked().Toggle(12,true));
  CHECK(player.m_nQuestSize==1&&player.m_nCompleteQuestSize==1&&runs==0);
  // Existing NPC confirmation must recheck binding and eligibility.
  NpcProperty np;npc.npc=true;npc.character=&a;npc.m_pNpcProperty=&np;
@@ -236,16 +242,17 @@ int main(){
   q.m_nBeginCondLevelMin=lo;q.m_nBeginCondLevelMax=lo+20;
   for(int level=1;level<=200;++level){player.level=level;CHECK(eligible()==(level>=lo&&level<=lo+20));}
  }
- printf("PASS %u checks; actual eligibility, native tree population and color; isolated actors\n",checks);return 0;
+ printf("PASS %u checks; actual eligibility, V15 filtered tree population and color; isolated actors\n",checks);return 0;
 }
 """
+    common=SRC/"_Common"
     vcvars=Path(r'C:\Program Files\Microsoft Visual Studio\2026\BuildTools\VC\Auxiliary\Build\vcvarsall.bat')
     def run(job):
         arch,profile=job
         with TemporaryDirectory(prefix='fv5-quest-guide-') as td:
             p=Path(td);(p/'fixture.cpp').write_text(fixture.encode('ascii','backslashreplace').decode('ascii'),encoding='ascii')
             flag='/D__WORLDSERVER' if profile=='world' else '/D__CLIENT'
-            command=f'call "{vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 {flag} fixture.cpp /Fe:fixture.exe && fixture.exe'
+            command=f'call "{vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 {flag} /I"{common}" fixture.cpp /Fe:fixture.exe && fixture.exe'
             (p/'run.cmd').write_text('@echo off\n'+command+'\nexit /b %errorlevel%\n',encoding='ascii')
             x=subprocess.run(['cmd.exe','/d','/c','run.cmd'],cwd=p,capture_output=True,text=True,timeout=90)
             print(arch,profile,x.stdout.strip(),x.stderr.strip(),flush=True)

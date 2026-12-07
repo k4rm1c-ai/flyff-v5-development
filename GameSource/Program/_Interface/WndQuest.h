@@ -23,7 +23,17 @@ public:
 	int m_idSelQuest;
 	CWordArray m_aOpenTree;
     DWORD m_dwGuideRefresh=0;
+    int m_v15Group=0;
+    CWndTreeCtrl m_v15Trees[4];
+    CWndTreeCtrl* QuestTree();
+    CWndTreeCtrl* TreeForCategory(int n);
+    int SelectedCategory();
+    void SelectCategory(int n);
     void RefreshGuideAvailability();
+    void OpenQuestDetail();
+    void UpdateTracking();
+    void CloseQuestDetail();
+    virtual void OnDestroy();
 	void Update( int nNewQuestId = -1 );
 #else // __V050322_CACHEQUEST
 	CTexture m_texChar;
@@ -38,7 +48,6 @@ public:
 #endif
 	virtual BOOL Initialize( CWndBase* pWndParent = NULL, DWORD nType = MB_OK ); 
 	virtual BOOL OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ); 
-	virtual BOOL OnEraseBkgnd( C2DRender* p2DRender );
 	virtual void OnDraw( C2DRender* p2DRender ); 
 	virtual	void OnInitialUpdate(); 
 	virtual BOOL OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase ); 
@@ -46,4 +55,20 @@ public:
 	virtual void OnLButtonUp( UINT nFlags, CPoint point ); 
 	virtual void OnLButtonDown( UINT nFlags, CPoint point ); 
 }; 
+#ifdef __V050322_CACHEQUEST
+class CWndQuestDetailV15 : public CWndNeuz
+{
+public:
+    virtual BOOL Initialize(CWndBase* parent=NULL,DWORD id=0);
+    virtual BOOL OnChildNotify(UINT message,UINT id,LRESULT* result);
+};
+class CWndQuestQuickV15 : public CWndNeuz
+{
+public:
+    DWORD m_lastUpdate=0;
+    CString m_lastText;
+    virtual BOOL Initialize(CWndBase* parent=NULL,DWORD id=0);
+    virtual void OnDraw(C2DRender* renderer);
+};
+#endif
 #endif

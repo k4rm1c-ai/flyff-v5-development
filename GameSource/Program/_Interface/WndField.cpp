@@ -6443,9 +6443,32 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
             const CRect hit(pt.x-7,pt.y-7,pt.x+8,pt.y+8);
             if(QuestNpcNavigationV1::MarkerVisible(GetTickCount()))
             {
-                p2DRender->RenderFillRect(hit,0xff174353);
-                p2DRender->RenderFillRect(CRect(pt.x-6,pt.y-6,pt.x+7,pt.y+7),0xff69d2ff);
-                p2DRender->TextOut(pt.x-4,pt.y-6,"E",0xff123143);
+                // Original blue Navigator dot (texture index 3), not a letter badge.
+                LPDIRECT3DDEVICE9 dev=p2DRender->m_pd3dDevice;
+                DWORD oldOp=0,oldArg1=0,oldArg2=0;
+                dev->GetTextureStageState(0,D3DTSS_COLOROP,&oldOp);
+                dev->GetTextureStageState(0,D3DTSS_COLORARG1,&oldArg1);
+                dev->GetTextureStageState(0,D3DTSS_COLORARG2,&oldArg2);
+                dev->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
+                dev->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+                dev->SetTextureStageState(0,D3DTSS_COLORARG2,D3DTA_DIFFUSE);
+                TEXTUREVERTEX2 verts[6];TEXTUREVERTEX2* next=verts;
+                m_texNavObjs.MakeVertex(p2DRender,CPoint(pt.x-2,pt.y-2),3,
+                    &next,D3DCOLOR_ARGB(255,105,210,255));
+                if(next==verts+6)
+                {
+                    const float cx=(verts[0].vec.x+verts[1].vec.x)*0.5f;
+                    const float cy=(verts[0].vec.y+verts[2].vec.y)*0.5f;
+                    for(int k=0;k<6;++k)
+                    {
+                        verts[k].vec.x=cx+(verts[k].vec.x-cx)*1.5f;
+                        verts[k].vec.y=cy+(verts[k].vec.y-cy)*1.5f;
+                    }
+                    m_texNavObjs.Render(dev,verts,6);
+                }
+                dev->SetTextureStageState(0,D3DTSS_COLOROP,oldOp);
+                dev->SetTextureStageState(0,D3DTSS_COLORARG1,oldArg1);
+                dev->SetTextureStageState(0,D3DTSS_COLORARG2,oldArg2);
             }
             CPoint mouse=GetMousePoint();
             if(hit.PtInRect(mouse))

@@ -896,4 +896,7 @@
 #define WIDC_RADIO13                    1159
 #define WIDC_EVENT                      1160
 
+#define APP_QUEST_EX_DETAIL 2200
+#define APP_QUEST_QUICK_INFO 2201
+
 #endif

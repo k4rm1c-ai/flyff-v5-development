@@ -6,8 +6,6 @@
 #include "defineSound.h" 
 #include "AppDefine.h" // 여기서 이걸 왜 include하지? 
 #include "clipboard.h"
-#include "QuestDiaryChromeV1.h"
-#include "QuestDiaryPresentationV1.h"
 //#ifndef __DAISY 
 //#include "WndManager.h" // 하부 클래스에서 WndManager같은거 인크루드 하지 말기. 모듈화와 거리가 멀어짐.
 //
@@ -1061,54 +1059,11 @@ void CWndTreeCtrl::PaintFrame(C2DRender* p2DRender)
 	//p2DRender->RenderFillRect ( rect, D3DCOLOR_TEMP( 128,  50,  50,  50 ) );
 	//p2DRender->RenderRoundRect( rect, D3DCOLOR_TEMP( 128, 200, 200, 200 ) );
 }
-static bool IsDiaryControl(CWndBase* control)
-{
-    return control&&control->GetParentWnd()&&control->GetParentWnd()->GetWndId()==APP_QUEST;
-}
-static void ReflowDiaryText(CWndText* pane)
-{
-    if(!IsDiaryControl(pane)||!pane->GetFont()||pane->GetClientRect().Width()<=0)return;
-    auto& text=pane->m_string;
-    const int length=text.GetLength();
-    std::vector<QuestDiaryPresentationV1::Glyph> glyphs;
-    glyphs.reserve(length);
-    const char* raw=(LPCSTR)text;
-    for(int i=0;i<length;)
-    {
-        const char ch=raw[i];
-        if(ch=='\r'||ch=='\n')
-        {
-            glyphs.push_back({(unsigned)i,0,false,ch=='\n'});++i;continue;
-        }
-        int bytes=1;SIZE size={};
-#ifdef _MULTI_LANGUAGE_
-        const WORD code=text.m_awCodePage[i];
-        const char* next=CharNextEx(raw+i,code);
-        const ptrdiff_t n=next-(raw+i);
-        if(n>0&&n<=length-i&&n<16)bytes=(int)n;
-#else
-        if(IsDBCSLeadByte(ch)&&i+1<length)bytes=2;
-#endif
-        char glyph[16]={};memcpy(glyph,raw+i,bytes);
-#ifdef _MULTI_LANGUAGE_
-        pane->GetFont()->GetTextExtent(glyph,&size,code);
-#else
-        pane->GetFont()->GetTextExtent(glyph,&size);
-#endif
-        glyphs.push_back({(unsigned)i,(int)size.cx,bytes==1&&(ch==' '||ch=='\t'),false});
-        i+=bytes;
-    }
-    const auto lines=QuestDiaryPresentationV1::Wrap(glyphs,pane->GetClientRect().Width()-2);
-    if(length&&!lines.size())return;
-    text.m_adwLineOffset.RemoveAll();
-    for(unsigned offset:lines)text.m_adwLineOffset.Add(offset);
-}
-
 void CWndTreeCtrl::OnDraw(C2DRender* p2DRender) 
 {
 	CPoint pt( 3, 3);
 	m_nFontHeight = GetFontHeight();
-	pt.y -= (m_nFontHeight + (IsDiaryControl(this)?0:3)) * m_wndScrollBar.GetScrollPos();
+	pt.y -= (m_nFontHeight + 3) * m_wndScrollBar.GetScrollPos();
 	int i = 0;
 for( i = 0; i < m_treeItemArray.GetSize(); i++)
 		delete m_treeItemArray.GetAt(i);
@@ -1156,19 +1111,6 @@ for( i = 0; i < ptrArray.GetSize(); i++)
 		p2DRender->m_pFont->GetTextExtent( pTreeElem->m_strKeyword, &sizeStr);
 		pTreeItem->m_rect.SetRect( pt.x, pt.y, pt.x + m_nFontHeight + 5 + sizeStr.cx, pt.y + sizeStr.cy );
 		pTreeItem->m_lpTreeElem = pTreeElem;
-        if(IsDiaryControl(this))
-        {
-            CRect row(pt.x,pt.y,GetClientRect().right-3,pt.y+m_nFontHeight);
-            pTreeItem->m_rect=row;
-            if(row.bottom>0&&row.top<GetClientRect().bottom)
-            {
-                CRect paint=row;paint.top=max(0,paint.top);paint.bottom=min(GetClientRect().bottom,paint.bottom);
-                if(m_pFocusElem==pTreeElem)QuestDiaryChromeV1::Selected(p2DRender,paint);
-                else p2DRender->RenderLine(CPoint(paint.left,paint.bottom-1),CPoint(paint.right,paint.bottom-1),0xffddd8d0);
-                if(m_pFocusElem==pTreeElem&&!pTreeElem->m_ptrArray.GetSize())
-                    p2DRender->TextOut(pt.x+3,pt.y,">",0xff214b9c);
-            }
-        }
 		m_treeItemArray.Add( pTreeItem );
 		if( pTreeElem->m_ptrArray.GetSize() )
 		{
@@ -1286,7 +1228,7 @@ for( i = 0; i < m_treeItemArray.GetSize(); i++)
 		{
 			CRect rect = pTreeItem->m_rect;
 			rect.SetRect(rect.left,rect.top,rect.left+m_nFontHeight,rect.top+m_nFontHeight);
-			if(rect.PtInRect(point)&&(!IsDiaryControl(this)||pTreeItem->m_lpTreeElem->m_ptrArray.GetSize()))
+			if(rect.PtInRect(point))
 				pTreeItem->m_lpTreeElem->m_bOpen = !pTreeItem->m_lpTreeElem->m_bOpen;
 			else
 				m_pFocusElem = pTreeItem->m_lpTreeElem;
@@ -2585,7 +2527,6 @@ void CWndText::OnSize( UINT nType, int cx, int cy )
 {
 	CRect rect = GetClientRect();
 	m_string.Init( m_pFont, &rect );
-    ReflowDiaryText(this);
 	rect = GetWindowRect();
 #ifdef __V050322_CACHEQUEST
 	if( IsWndStyle( WBS_VSCROLL ) ) 
@@ -2954,30 +2895,6 @@ for( i2 = 0; i2 < nLength; i2++)
 		}
 
 		//ptCaret = OffsetToPoint( m_dwOffset, m_szCaret );
-        if(IsDiaryControl(this))
-        {
-            const int h=GetFontHeight();
-            const int right=GetClientRect().right-2;
-            for(int i=nPos;i<(int)dwLineCount&&i<nPos+nLines;++i)
-            {
-                const int y=(i-nPos)*h;
-                if(y+h>GetClientRect().bottom)break;
-                CString line=m_string.GetLine(i);line.TrimRight("\r\n");
-                if(GetWndId()==WIDC_TEXT1&&i==0&&
-                   (line=="Available."||line=="Unavailable."||line=="Completed."||line=="Active."))
-                    QuestDiaryChromeV1::RoundFill(p2DRender,CRect(0,y,right,y+h-1),5,0xffdedbd6,0xffe7e3de);
-                if(GetWndId()==WIDC_TEXT2&&(line=="Objectives"||line=="Start requirements"||line.Left(5)=="Job: "))
-                {
-                    const bool job=line.Left(5)=="Job: ";
-                    const CString label=job?"Job:":line;
-                    const int w=min(right,m_pFont->GetTextExtent(label).cx+3);
-                    if(y>2&&!job)p2DRender->RenderLine(CPoint(0,y-2),CPoint(right,y-2),0xffbcb5a9);
-                    QuestDiaryChromeV1::RoundFill(p2DRender,CRect(0,y,w,y+h-1),5,0xffdbe8fc,0xffbfd2ed);
-                }
-                if(GetWndId()==WIDC_TEXT1&&line.Left(17)=="Click a blue NPC ")
-                    if(y>2)p2DRender->RenderLine(CPoint(0,y-2),CPoint(right,y-2),0xffbcb5a9);
-            }
-        }
 		p2DRender->TextOut_EditString( 0, 0, m_string, nPos, nLines, m_nLineSpace );
 	}
 	//SetCaretPos( ptCaret );
@@ -3470,7 +3387,6 @@ void CWndText::SetString( LPCTSTR pszString, DWORD dwColor )
 	m_string.Init( m_pFont, &GetClientRect() );
 	// 이 내부에서 Align을 한다.
 	m_string.SetParsingString( pszString, dwColor );
-    ReflowDiaryText(this);
 	if( IsWndStyle( WBS_VSCROLL ) )
 		UpdateScrollBar();
 	m_dwOffset = m_string.GetLength();
