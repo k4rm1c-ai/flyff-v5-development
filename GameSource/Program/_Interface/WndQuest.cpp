@@ -86,8 +86,9 @@ extern int __IsBeginQuestCondition(CMover*,int);
 // No new quest state is created and no acceptance packet is sent.
 static bool IsQuestGuideLeaf(LPTREEELEM elem)
 {
-    if(!elem||elem->m_ptrArray.GetSize()!=0||elem->m_dwData>=0xffffu)return false;
-    return prj.m_aPropQuest.GetAt(elem->m_dwData)!=NULL;
+    if(!elem||elem->m_ptrArray.GetSize()!=0||!elem->m_dwData||elem->m_dwData>=0xffffu)return false;
+    QuestProp* prop=prj.m_aPropQuest.GetAt(elem->m_dwData);
+    return prop&&prop->m_wId==elem->m_dwData;
 }
 static DWORD QuestGuideColor(CMover* player,int id,DWORD normal)
 {
@@ -187,7 +188,7 @@ void CWndQuest::Update( int nNewQuestId )
     std::set<int> seen;
     auto append=[&](int id)
     {
-        if(id>=0&&id<0xffff&&prj.m_aPropQuest.GetAt(id)&&seen.insert(id).second)
+        if(id>0&&id<0xffff&&prj.m_aPropQuest.GetAt(id)&&seen.insert(id).second)
             ids.push_back(id);
     };
     // Preserve original ordering: completed quests, then accepted quests.
@@ -408,6 +409,7 @@ void CWndQuest::UpdateText()
 	CWndText* pTextDesc   = (CWndText*)GetDlgItem( WIDC_TEXT1 );
 	CWndText* pTextCond   = (CWndText*)GetDlgItem( WIDC_TEXT2 );
 	CWndText* pTextReward  = (CWndText*)GetDlgItem( WIDC_TEXT3 );
+    if(!g_pPlayer||!pTreeCtrl||!pWndRemove||!pTextDesc||!pTextCond||!pTextReward)return;
 	LPQUEST lpQuest = NULL;
 	LPTREEELEM lpTreeElem = pTreeCtrl->GetCurSel();
 	int nQuest = -1;
@@ -421,7 +423,7 @@ void CWndQuest::UpdateText()
 	if( (lpQuest || bComplete) && prj.m_aPropQuest.GetAt(nQuest) ) 
 	{
 		pQuestProp = prj.m_aPropQuest.GetAt( nQuest );
-		// 영자는 언제나 퀘스트를 지울 수 있다.
+		// Existing active/completed quest controls are retained.
 		if( g_pPlayer->IsAuthHigher( AUTH_GAMEMASTER ) && g_Option.m_bOperator )
 			pWndRemove->EnableWindow( TRUE );
 		else
@@ -449,6 +451,7 @@ void CWndQuest::UpdateText()
 			}
 		}
 		// 디스크립션만 출력
+        pTextDesc->SetString("");
 		if( bComplete )
 		{
 			int i = 0;
@@ -464,8 +467,9 @@ for( i = QS_END; i >= 0; i-- )
 		}
 		else
 		{
-			QuestState* pQuestState = pQuestProp->m_questState[ lpQuest->m_nState ];
-			pTextDesc->SetString( pQuestState->m_szDesc, 0xff000000 );
+			const int state=lpQuest->m_nState;
+            QuestState* pQuestState=state>=0&&state<16?pQuestProp->m_questState[state]:NULL;
+            if(pQuestState)pTextDesc->SetString(pQuestState->m_szDesc,0xff000000);
 		}
 		//////////////////////////////////////////////////////////////////////////////////
 		// 퀘스트 종료 조건 

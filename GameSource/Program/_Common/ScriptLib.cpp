@@ -1366,7 +1366,11 @@ int IsEndQuestCondition( CScript* pScript )
 int __IsBeginQuestCondition( CMover* pMover, int nQuestId )
 {
 #ifdef __NPP_050308
-    if(!pMover||nQuestId<=0||nQuestId>=0xffff)return 0;
+    if(!pMover||nQuestId<=0||nQuestId>=0xffff||
+       !pMover->m_aQuest||!pMover->m_aCompleteQuest||
+       pMover->m_nQuestSize>=MAX_QUEST||
+       pMover->m_nCompleteQuestSize>=MAX_COMPLETE_QUEST||
+       pMover->m_nCompleteQuestSize>=255)return 0;
 	QuestProp* pQuestProp = prj.m_aPropQuest.GetAt( nQuestId );
 	if( pQuestProp )
 	{
@@ -1460,10 +1464,12 @@ for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 				
 			}
 			g_PartyMng.m_AddRemoveLock.Leave( theLineFile );
+            if(pMover->m_idparty&&!bParty)return 0;
 #else
             bParty=g_Party.IsMember(pMover->m_idPlayer);
             bLeader=bParty&&g_Party.IsLeader(pMover->m_idPlayer);
             nSize=bParty?g_Party.GetSizeofMember():0;
+            if(pMover->m_idparty&&!bParty)return 0;
 #endif
 			if( pQuestProp->m_nBeginCondParty == 1 && bParty == FALSE )
 				nResult++;
@@ -2261,6 +2267,28 @@ for( i=0;lpChar&&i<lpChar->m_awSrcQuest.GetSize()&&nResult<(int)_countof(anQuest
 }
 void __QuestBeginYes( CScript* pScript, int nQuestId )
 {
+#ifdef __WORLDSERVER
+    // Revalidate the ordinary NPC confirmation, not scripted quest-chain
+    // transitions. The guide itself never sends a quest acceptance.
+    if(!pScript)return;
+    CUser* player=prj.GetUser(pScript->GetPcId());
+    CMover* npc=prj.GetMover(pScript->GetNpcId());
+    if(!IsValidObj(player)||!IsValidObj(npc)||!npc->IsNPC()||
+       !player->GetWorld()||player->GetWorld()!=npc->GetWorld()||
+       !npc->m_pNpcProperty||player->IsDie()||player->IsFly())return;
+    D3DXVECTOR3 delta=player->GetPos()-npc->GetPos();
+    if(!(D3DXVec3LengthSq(&delta)<=20.0f*20.0f))return;
+    LPCHARACTER giver=npc->GetCharacter();
+    bool bound=false;
+    if(giver)
+        for(int i=0;i<giver->m_awSrcQuest.GetSize();++i)
+            if(giver->m_awSrcQuest.GetAt(i)==nQuestId){bound=true;break;}
+    if(!bound||!__IsBeginQuestCondition(player,nQuestId))
+    {
+        player->AddText("Quest is no longer available. Speak to the NPC again.");
+        return;
+    }
+#endif
 	__SayQuest( pScript, nQuestId, QSAY_BEGIN_YES );
 	__RunQuest( pScript, nQuestId ); // Äù½ºÆ® ½ÃÀÛ 
 	CMover* pMover = prj.GetMover( pScript->GetNpcId() );

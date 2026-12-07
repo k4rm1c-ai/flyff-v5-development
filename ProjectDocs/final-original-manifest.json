@@ -203330,7 +203330,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "b27722af77d1d9dfe7970803ec99e4d648846ca08c03214f8f01b88a34aba4e0",
+      "sha256": "2457f8047428442f5caf468fe6a41cea30b2c54089fbf4bdf03972d1c8e287d7",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -206466,8 +206466,8 @@
     {
       "source": "Source/Program/_Common/ScriptLib.cpp",
       "target": "GameSource/Program/_Common/ScriptLib.cpp",
-      "sha256": "c29e645b06c0897d4e105dd17c31541967a5f0d23ea1c5febeffece55664978d",
-      "bytes": 180398,
+      "sha256": "5a2e36714e32a82f0958566bfd95088faf418aa1b468bb7b27ba4ac45282c32b",
+      "bytes": 181709,
       "lfs_required": false
     },
     {
@@ -209483,8 +209483,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "e83f6aa5b4c681eada31e489a4503b599f87ace8254e77f86f44a6e0b75a3162",
-      "bytes": 44679,
+      "sha256": "12e1ccefa94662baaf9404e91ada1bb5c4fb5b83eed7e98410b723d206368ec8",
+      "bytes": 44965,
       "lfs_required": false
     },
     {
@@ -239907,6 +239907,13 @@
       "target": "GameTests/PkProjectionParityV1.py",
       "sha256": "a0e0bf8d89e3cd4248973033737b6c1b1cf0afe5b19247b316054eb1f61f185e",
       "bytes": 8101,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/QuestCatalogV1.py",
+      "target": "GameTests/QuestCatalogV1.py",
+      "sha256": "ae573c7bee092d02144d01a7c9441412d20fa0a83d7aac9f7c77b6c2e4a2d212",
+      "bytes": 15921,
       "lfs_required": false
     },
     {
@@ -295611,8 +295618,8 @@
     {
       "source": "Docs/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
-      "sha256": "7db3cefb742f894f3907e94886889e6874877e3790f33d7bcb7c51a5ca68d1c0",
-      "bytes": 7263,
+      "sha256": "7e33521383275cd90054ceb5f48634ed2abb3818b60f437def7d6e76647cb76d",
+      "bytes": 9103,
       "lfs_required": false
     },
     {
@@ -499009,8 +499016,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "ed5ab30cb7bfaed623185176cf9360e7c80a37fe",
-  "candidate_note": "Original V5 quest tree catalog and native prerequisite correction source only. Three selected native units compiled; coordinated link/build pending. Installed runtime and pending PK journal unchanged; servers offline.",
+  "base_commit": "2f85d01dc6ae0624bfc98ef68d75396e311b3130",
+  "candidate_note": "Original V5 quest catalog, eligibility/confirmation safeguards, native regression and fully linked candidate build verified. UI layout unchanged. FinalRuntime remains installed aab6b8c4; deployment held for PK SQL and journal recovery.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
