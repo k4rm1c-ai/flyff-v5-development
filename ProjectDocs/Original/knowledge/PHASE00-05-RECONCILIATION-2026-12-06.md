@@ -117,6 +117,10 @@ Original V5 gameplay and current currency cap remain unchanged, except for separ
 - Focused native regression: 120,768 save delivery checks and 62,613 pet/landscape checks per architecture; all six PK cache profile/architecture fixtures pass; selected native compile 10/10; native resource gate 84/84. Actual PK/EXP and obstacle behavior still need connected retest.
 - The old active World has a repeatedly rejected PK reservation. Installation held to avoid forced shutdown or discarding unresolved state. No live database mutations or new schemas; original results remain attributable only to the tested build.
 
+## Follow-up: controlled Alpha cutover
+- Owner authorized shutdown; the single old World blocked by a permanently unadmitted PK reservation was terminated after normal shutdown timed out, four verified database backups, and read-only SQL/journal reconciliation. Other game services shut down normally. Volatile unsaved changes may have been lost; no live SQL records were manually altered.
+- Installed the verified ten-output 124291cb candidate and preserved the preceding matched rollback set. See ALPHA-ACCEPTANCE-74435883-2026-12-07.md. Connected gameplay acceptance remains open.
+
 ## Remaining gates
 1. Complete the outstanding approved V15/V5 party/guild and persistence dependencies.
 2. Resolve the remaining Phase 02/03 security, durable trade and save/reconnect work.

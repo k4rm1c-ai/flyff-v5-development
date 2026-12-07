@@ -121806,9 +121806,9 @@
       "target": "FinalRuntime/Client/Music/default.bgm"
     },
     {
-      "bytes": 10383360,
+      "bytes": 10383872,
       "lfs_required": true,
-      "sha256": "48721ece345ab1a838fa1a0413ed95f8d564d87ff72af3eaec79e39f94d3b91b",
+      "sha256": "960ba6803ae04555cbc40686a7a95f502af86aa341f382e985f9f276ae6586bb",
       "source": "Client/Neuz.exe",
       "target": "FinalRuntime/Client/Neuz.exe"
     },
@@ -159804,7 +159804,7 @@
     {
       "bytes": 3278,
       "lfs_required": false,
-      "sha256": "533e1966c8edb95f8f183b68ba8d2b1865693b51cac20e35b40857e96f98c08a",
+      "sha256": "0b4b1b4899d2bc1955e4a924a6652234e574a61fb4f57237300a72ee0752adc7",
       "source": "Server/inventory88-activation.json",
       "target": "FinalRuntime/Server/inventory88-activation.json"
     },
@@ -159949,9 +159949,9 @@
       "target": "FinalRuntime/Server/Resource/CoreJson/propSkillAdd.csv.runtime.json"
     },
     {
-      "bytes": 4289536,
+      "bytes": 4320768,
       "lfs_required": true,
-      "sha256": "0d609262cf1cc00f0faa53a59b90ab6935d1f422c36a0880d90512392c9525f3",
+      "sha256": "a5eff01229f70950cf3e21cd5634b923b58e7e9354a8d4374864b04959b2cfbf",
       "source": "Server/Resource/DatabaseServer.exe",
       "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
     },
@@ -191031,7 +191031,7 @@
     {
       "bytes": 96768,
       "lfs_required": true,
-      "sha256": "6220d909c3d917405df4c0ed2d02bccb611cdaac0da06c27839db36787e44c6e",
+      "sha256": "21f45889906bd8bfb03b3d85d32b8c0ce49a79f1d3b724b302dc0fb7cbc51797",
       "source": "Server/Resource/VoiceKeyTool.exe",
       "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
     },
@@ -191045,7 +191045,7 @@
     {
       "bytes": 662528,
       "lfs_required": true,
-      "sha256": "a9ad70e086c12dac15d7fb1671dfdf559ea9fd3c60b61910af6d7ac018fdd459",
+      "sha256": "2181d8d2b047c5fbf997a01e431b390c9480e9c5081c4596e42f2ca10f525cc8",
       "source": "Server/Resource/VoiceRelayServer.exe",
       "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
     },
@@ -202873,9 +202873,9 @@
       "target": "FinalRuntime/Server/Resource/WorldDialog.dll"
     },
     {
-      "bytes": 7896064,
+      "bytes": 7898112,
       "lfs_required": true,
-      "sha256": "2fba7dd3a4d206951ec7a51548013e4be3178b016ee66761e090fe6a44a106a1",
+      "sha256": "52389d54b42adc2c1c72a01b7d5876a6f32b0f483a59f539884ca44925c82151",
       "source": "Server/Resource/WorldServer.exe",
       "target": "FinalRuntime/Server/Resource/WorldServer.exe"
     },
@@ -295576,8 +295576,8 @@
     {
       "source": "Docs/knowledge/ALPHA-ACCEPTANCE-74435883-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/ALPHA-ACCEPTANCE-74435883-2026-12-07.md",
-      "sha256": "c99728b90929e8790dab6ff131cf041028f4378d47da3f024de7b866d00bdaaa",
-      "bytes": 4501,
+      "sha256": "d9792b0307d563f1f67d4637fea45a41fd23b43f1a55a74d1fbff9bb9ac03e3c",
+      "bytes": 6125,
       "lfs_required": false
     },
     {
@@ -295590,8 +295590,8 @@
     {
       "source": "Docs/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
       "target": "ProjectDocs/Original/knowledge/PHASE00-05-RECONCILIATION-2026-12-06.md",
-      "sha256": "577f7f23a5f21d1c141833191b27acad6acd5193395bc96b555a36238f50f8ec",
-      "bytes": 28125,
+      "sha256": "4066dedb2f7a2c14899581f041885b582e0fa635b17c344bacbf0a3a6c595397",
+      "bytes": 28714,
       "lfs_required": false
     },
     {
@@ -498967,8 +498967,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "74435883c161aaed7382c177ed14b409c56a5019",
-  "candidate_note": "Connected acceptance 102/110 on installed 74435883; corrective source and fully linked candidate build verified. FinalRuntime remains the previous installed executable set. Deployment held for unresolved old PK reservation; connected retest pending.",
+  "base_commit": "124291cb6618a1386b68d979c6d23af6a313c8f6",
+  "candidate_note": "Installed matched bank/PK/EXP/pet repair candidate after controlled Alpha shutdown and verified database backups. Prior volatile state not guaranteed. Connected gameplay acceptance remains pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

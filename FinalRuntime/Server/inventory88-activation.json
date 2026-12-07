@@ -2,7 +2,7 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-07T00:18:43.3898343Z",
+    "builtUtc":  "2026-12-07T01:30:47.6710259Z",
     "binaries":  [
                      {
                          "path":  "Server\\Program\\AccountServer\\AccountServer.exe",
@@ -14,7 +14,7 @@
                      },
                      {
                          "path":  "Server\\Resource\\DatabaseServer.exe",
-                         "sha256":  "0D609262CF1CC00F0FAA53A59B90AB6935D1F422C36A0880D90512392C9525F3"
+                         "sha256":  "A5EFF01229F70950CF3E21CD5634B923B58E7E9354A8D4374864B04959B2CFBF"
                      },
                      {
                          "path":  "Server\\Program\\CoreServer\\CoreServer.exe",
@@ -30,19 +30,19 @@
                      },
                      {
                          "path":  "Server\\Resource\\WorldServer.exe",
-                         "sha256":  "2FBA7DD3A4D206951EC7A51548013E4BE3178B016EE66761E090FE6A44A106A1"
+                         "sha256":  "52389D54B42ADC2C1C72A01B7D5876A6F32B0F483A59F539884CA44925C82151"
                      },
                      {
                          "path":  "Client\\Neuz.exe",
-                         "sha256":  "48721ECE345AB1A838FA1A0413ED95F8D564D87FF72AF3EAEC79E39F94D3B91B"
+                         "sha256":  "960BA6803AE04555CBC40686A7A95F502AF86AA341F382E985F9F276AE6586BB"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
-                         "sha256":  "A9AD70E086C12DAC15D7FB1671DFDF559EA9FD3C60B61910AF6D7AC018FDD459"
+                         "sha256":  "2181D8D2B047C5FBF997A01E431B390C9480E9C5081C4596E42F2CA10F525CC8"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
-                         "sha256":  "6220D909C3D917405DF4C0ED2D02BCCB611CDAAC0DA06C27839DB36787E44C6E"
+                         "sha256":  "21F45889906BD8BFB03B3D85D32B8C0CE49A79F1D3B724B302DC0FB7CBC51797"
                      }
                  ],
     "voiceConfigs":  [
