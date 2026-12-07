@@ -6,7 +6,6 @@
 #include "defineSound.h" 
 #include "AppDefine.h" // 여기서 이걸 왜 include하지? 
 #include "clipboard.h"
-#include "QuestDiaryPresentationV1.h"
 //#ifndef __DAISY 
 //#include "WndManager.h" // 하부 클래스에서 WndManager같은거 인크루드 하지 말기. 모듈화와 거리가 멀어짐.
 //
@@ -59,48 +58,6 @@ BOOL CWndStatic::Create( LPCTSTR lpszCaption, DWORD dwStyle, const RECT& rect, C
 	}
 	return CWndBase::Create( dwStyle | WBS_CHILD | WBS_NOFRAME , rect,  pParentWnd, nID );
 }
-static CString FitUiLabel(CD3DFont* font,const CString& original,int width)
-{
-    if(!font||width<=0)return "";
-    if(font->GetTextExtent(original).cx<=width)return original;
-    if(font->GetTextExtent("...").cx>width)return "";
-    CString fitted=original;
-    while(!fitted.IsEmpty())
-    {
-        const char* start=(LPCSTR)fitted;
-        const char* last=CharPrevA(start,start+fitted.GetLength());
-        int len=(int)(last-start);
-        if(len<0||len>=fitted.GetLength())len=fitted.GetLength()-1;
-        fitted=fitted.Left(len);
-        CString trial=fitted+"...";
-        if(font->GetTextExtent(trial).cx<=width)return trial;
-    }
-    return "...";
-}
-static void DrawUiLabel(CWndBase* wnd,C2DRender* renderer,CPoint origin,
-                        const CString& label,DWORD color,bool bold,bool group)
-{
-    CD3DFont* font=renderer->GetFont();
-    if(!font||label.IsEmpty())return;
-    const CRect rc=wnd->GetClientRect();
-    const int height=max(1,font->GetMaxHeight());
-    if(rc.Height()<height)origin.y=0;
-    else if(!group&&rc.Height()<=2*height)origin.y=(rc.Height()-height)/2;
-    else origin.y=max(0,min(origin.y,rc.Height()-height));
-    CString fitted=label;
-    if(label.Find('\n')<0&&label.Find('\r')<0)
-        fitted=FitUiLabel(font,label,rc.right-origin.x-2-(bold?1:0));
-    renderer->TextOut(origin.x,origin.y,fitted,color);
-    if(bold)renderer->TextOut(origin.x+1,origin.y,fitted,color);
-#ifdef __CLIENT
-    if(fitted!=label&&rc.PtInRect(wnd->GetMousePoint()))
-    {
-        CPoint mouse=wnd->GetMousePoint();CRect tip=rc;
-        wnd->ClientToScreen(&mouse);wnd->ClientToScreen(&tip);
-        g_toolTip.PutToolTip(wnd->GetWndId(),label,tip,mouse,0);
-    }
-#endif
-}
 void CWndStatic::OnDraw( C2DRender* p2DRender )
 {
 	CPoint point( 4, 4 );
@@ -114,7 +71,8 @@ void CWndStatic::OnDraw( C2DRender* p2DRender )
 		//p2DRender->TextOut( 8, 0, m_strTitle, D3DCOLOR_ARGB( 255, 217, 91, 51) );
 		//p2DRender->TextOut( 7, 2, m_strTitle, D3DCOLOR_ARGB( 255, 217, 91, 51) );
 		//p2DRender->TextOut( 8, 2, m_strTitle, D3DCOLOR_ARGB( 255, 217, 91, 51) );
-		DrawUiLabel(this,p2DRender,point,m_strTitle,m_dwColor,true,true);
+		p2DRender->TextOut( 0 + point.x, point.y, m_strTitle, m_dwColor );//m_dwColor );
+		p2DRender->TextOut( 1 + point.x, point.y, m_strTitle, m_dwColor );
 		p2DRender->SetFont( pOldFont );
 			/*
 		CRect rect = GetWindowRect();
@@ -154,7 +112,8 @@ void CWndStatic::OnDraw( C2DRender* p2DRender )
 			str = GetNumberFormatEx(m_strTitle);
 			CD3DFont* pOldFont = p2DRender->GetFont();
 			p2DRender->SetFont( CWndBase::m_Theme.m_pFontText );
-			DrawUiLabel(this,p2DRender,point,str,m_dwColor,true,false);
+			p2DRender->TextOut( 0 + point.x, point.y, str, m_dwColor );
+			p2DRender->TextOut( 1 + point.x, point.y, str, m_dwColor );
 			p2DRender->SetFont( pOldFont );
 #endif
 		}
@@ -170,7 +129,8 @@ void CWndStatic::OnDraw( C2DRender* p2DRender )
 			//p2DRender->TextOut( 8, 2, m_strTitle, D3DCOLOR_ARGB( 255, 217, 91, 51) );
 			//p2DRender->TextOut( 1, 0, m_strTitle, 0xff10106f );//m_dwColor );
 			//p2DRender->TextOut( 0, 0, m_strTitle, 0xff7070cf );//m_dwColor );
-			DrawUiLabel(this,p2DRender,point,m_strTitle,m_dwColor,true,false);
+			p2DRender->TextOut( 0 + point.x, point.y,  m_strTitle, m_dwColor );//m_dwColor );
+			p2DRender->TextOut( 1 + point.x, point.y,  m_strTitle, m_dwColor );//m_dwColor );
 
 			p2DRender->SetFont( pOldFont );
 		}
@@ -1099,54 +1059,11 @@ void CWndTreeCtrl::PaintFrame(C2DRender* p2DRender)
 	//p2DRender->RenderFillRect ( rect, D3DCOLOR_TEMP( 128,  50,  50,  50 ) );
 	//p2DRender->RenderRoundRect( rect, D3DCOLOR_TEMP( 128, 200, 200, 200 ) );
 }
-static void ReflowDisplayText(CWndText* pane)
-{
-    if(!pane||pane->GetWndType()!=WTYPE_TEXT||!pane->GetFont()||pane->GetClientRect().Width()<=0)return;
-    auto& text=pane->m_string;
-    const int length=text.GetLength();
-    std::vector<QuestDiaryPresentationV1::Glyph> glyphs;
-    glyphs.reserve(length);
-    const char* raw=(LPCSTR)text;
-    for(int i=0;i<length;)
-    {
-        const char ch=raw[i];
-        if(ch=='\r'||ch=='\n')
-        {
-            glyphs.push_back({(unsigned)i,0,false,ch=='\n'});++i;continue;
-        }
-        int bytes=1;SIZE size={};
-#ifdef _MULTI_LANGUAGE_
-        const WORD code=i<text.m_awCodePage.GetSize()?text.m_awCodePage[i]:(WORD)GetACP();
-        const char* next=CharNextEx(raw+i,code);
-        const ptrdiff_t n=next-(raw+i);
-        if(n>0&&n<=length-i&&n<16)bytes=(int)n;
-#else
-        if(IsDBCSLeadByte(ch)&&i+1<length)bytes=2;
-#endif
-        char glyph[16]={};memcpy(glyph,raw+i,bytes);
-#ifdef _MULTI_LANGUAGE_
-        pane->GetFont()->GetTextExtent(glyph,&size,code);
-#else
-        pane->GetFont()->GetTextExtent(glyph,&size);
-#endif
-        glyphs.push_back({(unsigned)i,(int)size.cx+((i<text.m_abyStyle.GetSize()&&(text.m_abyStyle[i]&ESSTY_BOLD))?1:0),bytes==1&&(ch==' '||ch=='\t'),false});
-        i+=bytes;
-    }
-    const auto lines=QuestDiaryPresentationV1::Wrap(glyphs,pane->GetClientRect().Width()-2);
-    if(length&&!lines.size())return;
-    text.m_adwLineOffset.RemoveAll();
-    for(unsigned offset:lines)text.m_adwLineOffset.Add(offset);
-}
-
 void CWndTreeCtrl::OnDraw(C2DRender* p2DRender) 
 {
 	CPoint pt( 3, 3);
 	m_nFontHeight = GetFontHeight();
-	#ifdef __V050322_CACHEQUEST
-    pt.y -= m_nFontHeight * m_wndScrollBar.GetScrollPos();
-#else
-    pt.y -= (m_nFontHeight + 3) * m_wndScrollBar.GetScrollPos();
-#endif
+	pt.y -= (m_nFontHeight + 3) * m_wndScrollBar.GetScrollPos();
 	int i = 0;
 for( i = 0; i < m_treeItemArray.GetSize(); i++)
 		delete m_treeItemArray.GetAt(i);
@@ -1190,10 +1107,7 @@ for( i = 0; i < ptrArray.GetSize(); i++)
 	{
 		pTreeElem = (LPTREEELEM)ptrArray.GetAt( i );
 		pTreeItem = new TREEITEM;
-        const int textX=pt.x+m_nFontHeight+2;
-        CString display=FitUiLabel(p2DRender->GetFont(),pTreeElem->m_strKeyword,
-            GetClientRect().right-textX-2);
-        CSize sizeStr;
+		CSize sizeStr;
 		p2DRender->m_pFont->GetTextExtent( pTreeElem->m_strKeyword, &sizeStr);
 		pTreeItem->m_rect.SetRect( pt.x, pt.y, pt.x + m_nFontHeight + 5 + sizeStr.cx, pt.y + sizeStr.cy );
 		pTreeItem->m_lpTreeElem = pTreeElem;
@@ -1252,14 +1166,14 @@ for( i = 0; i < ptrArray.GetSize(); i++)
 		}
 		if( m_pFocusElem == pTreeElem )
 		{
-			p2DRender->TextOut( textX, pt.y, display, m_nSelectColor );
+			p2DRender->TextOut( pt.x + m_nFontHeight + 2, pt.y, pTreeElem->m_strKeyword, m_nSelectColor );
 		}
 		else
 		{
 #ifdef __V050322_CACHEQUEST
-			p2DRender->TextOut( textX, pt.y, display, pTreeElem->m_dwColor );
+			p2DRender->TextOut( pt.x + m_nFontHeight + 2, pt.y, pTreeElem->m_strKeyword, pTreeElem->m_dwColor );
 #else
-			p2DRender->TextOut( textX, pt.y, display, m_nFontColor );
+			p2DRender->TextOut( pt.x + m_nFontHeight + 2, pt.y, pTreeElem->m_strKeyword, m_nFontColor );
 #endif
 		}
 #ifdef __V050322_CACHEQUEST
@@ -2613,7 +2527,6 @@ void CWndText::OnSize( UINT nType, int cx, int cy )
 {
 	CRect rect = GetClientRect();
 	m_string.Init( m_pFont, &rect );
-    ReflowDisplayText(this);
 	rect = GetWindowRect();
 #ifdef __V050322_CACHEQUEST
 	if( IsWndStyle( WBS_VSCROLL ) ) 
@@ -2982,15 +2895,6 @@ for( i2 = 0; i2 < nLength; i2++)
 		}
 
 		//ptCaret = OffsetToPoint( m_dwOffset, m_szCaret );
-        if(GetWndType()==WTYPE_TEXT)
-        {
-            const int fontHeight=max(1,GetFontHeight());
-            const int page=max(0,(GetClientRect().Height()+m_nLineSpace)/fontHeight);
-            nPos=IsWndStyle(WBS_VSCROLL)?max(0,min(m_wndScrollBar.GetScrollPos(),max(0,(int)dwLineCount-page))):0;
-            if(IsWndStyle(WBS_VSCROLL))m_wndScrollBar.SetScrollPos(nPos);
-            nLines=min(page,max(0,(int)dwLineCount-nPos));
-        }
-        if(nLines>0)
 		p2DRender->TextOut_EditString( 0, 0, m_string, nPos, nLines, m_nLineSpace );
 	}
 	//SetCaretPos( ptCaret );
@@ -3483,7 +3387,6 @@ void CWndText::SetString( LPCTSTR pszString, DWORD dwColor )
 	m_string.Init( m_pFont, &GetClientRect() );
 	// 이 내부에서 Align을 한다.
 	m_string.SetParsingString( pszString, dwColor );
-    ReflowDisplayText(this);
 	if( IsWndStyle( WBS_VSCROLL ) )
 		UpdateScrollBar();
 	m_dwOffset = m_string.GetLength();
@@ -3498,7 +3401,6 @@ void CWndText::AddString(LPCTSTR pszString, DWORD dwColor)
 {
 	int nLine = m_string.GetLineCount() - 1;
 	m_string.AddParsingString( pszString, dwColor );//+= pszString;
-    ReflowDisplayText(this);
 	//m_string.Align( m_pFont, nLine );
 	UpdateScrollBar();
 	m_dwOffset = m_string.GetLength();
@@ -3507,7 +3409,6 @@ void CWndText::AddString(LPCTSTR pszString, DWORD dwColor)
 }
 void CWndText::ResetString()
 {
-    ReflowDisplayText(this);
 	//m_string.Reset( m_pFont, &GetClientRect() );
 	CPoint ptCaret = OffsetToPoint( m_dwOffset, m_szCaret );
 	SetCaretPos( ptCaret );
@@ -5057,18 +4958,7 @@ void CWndComboBox::Create( DWORD dwComboBoxStyle, const RECT& rect, CWndBase* pP
 }
 void CWndComboBox::SetWndRect( CRect rectWnd, BOOL bOnSize )
 {
-    CWndEdit::SetWndRect(rectWnd,FALSE);
-    const int h=m_pFont?m_pFont->GetMaxHeight():14;
-    const int pad=max(0,(rectWnd.Height()-h)/2);
-    m_rectClient=rectWnd;
-    m_rectClient.DeflateRect(4,pad,22,pad);
-    if(m_rectClient.right<m_rectClient.left)m_rectClient.right=m_rectClient.left;
-    if(m_wndButton.GetParentWnd()==this)
-    {
-        CRect arrow=GetWindowRect();arrow.left=max(0,arrow.right-20);
-        m_wndButton.SetWndRect(arrow);
-    }
-    if(bOnSize&&m_pFont)OnSize(0,m_rectClient.Width(),m_rectClient.Height());
+	CWndEdit::SetWndRect( rectWnd, bOnSize );
 }
 
 void CWndComboBox::PaintFrame( C2DRender* p2DRender )
@@ -5078,14 +4968,7 @@ void CWndComboBox::PaintFrame( C2DRender* p2DRender )
 
 void CWndComboBox::OnDraw( C2DRender* p2DRender )
 {
-    if(IsWndStyle(EBS_READONLY)&&m_pFont)
-    {
-        CD3DFont* old=p2DRender->GetFont();p2DRender->SetFont(m_pFont);
-        CString selected=m_string;
-        DrawUiLabel(this,p2DRender,CPoint(0,0),selected,m_dwColor,false,false);
-        p2DRender->SetFont(old);
-    }
-    else CWndEdit::OnDraw(p2DRender);
+	CWndEdit::OnDraw( p2DRender);
 }
 
 void CWndComboBox::OnLButtonDown( UINT nFlags, CPoint point )

@@ -121913,8 +121913,8 @@
     {
       "source": "Client/resdata.inc",
       "target": "FinalRuntime/Client/resdata.inc",
-      "sha256": "0d8249cb39b0ba46f1f44a35a166e53594e205b38dff3752a30a171a61ae61c5",
-      "bytes": 1240144,
+      "sha256": "07951a5fb7570125739e22c4a3f1f8978038f8ea8366a3153721253c99600554",
+      "bytes": 1240162,
       "lfs_required": false
     },
     {
@@ -160073,6 +160073,13 @@
       "sha256": "c29be89b868b5d9d5d53566c6e694bbd995cf960545946ee518924851e235540",
       "source": "Docs/knowledge/README.md",
       "target": "ProjectDocs/Original/knowledge/README.md"
+    },
+    {
+      "source": "Docs/knowledge/UI-ALIGNMENT-ROLLBACK-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/UI-ALIGNMENT-ROLLBACK-V1-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "9eefe7a5ee5e99022466ed8ccfd48bb744e278bec0f828ad850bdf9d87863a3c",
+      "bytes": 1583
     },
     {
       "source": "Docs/knowledge/V15-QUEST-PURSUIT-BLUEDOT-V1-2026-12-07.md",
@@ -394750,9 +394757,9 @@
       "target": "FinalRuntime/Server/Resource/ResData.h"
     },
     {
-      "bytes": 1187390,
+      "bytes": 1187408,
       "lfs_required": false,
-      "sha256": "b683e7c716a1035a975bbed000545f9d6d056c8b1c721c9cbd659fd9f1abe308",
+      "sha256": "56cb39a09a95835ab7893d85617585757a3f82b9e8db2189079b18bff9418f43",
       "source": "Server/Resource/resdata.inc",
       "target": "FinalRuntime/Server/Resource/resdata.inc"
     },
@@ -406806,7 +406813,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "b4996ff2e65f7e9e998a352e30a133d4cf8b4cc848ba9995544b49ef739dcf8e",
+      "sha256": "d2c6eabf863cc611aad8164e6e038848fb98ad785934f42fbc467e60b8770bdb",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -412355,9 +412362,9 @@
       "target": "GameSource/Program/_Interface/WndCompanyName.h"
     },
     {
-      "bytes": 153235,
+      "bytes": 148594,
       "lfs_required": false,
-      "sha256": "3993c5352d573a2e073e9441f3861a520e516cd5fd5fefaca4bdb31c88774f76",
+      "sha256": "dd6e9fa9065c899f0b04d632de78f7c0f87109aa4cecd894d72736b36b9ede33",
       "source": "Source/Program/_Interface/WndControl.cpp",
       "target": "GameSource/Program/_Interface/WndControl.cpp"
     },
@@ -420085,8 +420092,8 @@
     {
       "source": "Source/resource/resdata.inc",
       "target": "GameSource/resource/resdata.inc",
-      "sha256": "0d8249cb39b0ba46f1f44a35a166e53594e205b38dff3752a30a171a61ae61c5",
-      "bytes": 1240144,
+      "sha256": "07951a5fb7570125739e22c4a3f1f8978038f8ea8366a3153721253c99600554",
+      "bytes": 1240162,
       "lfs_required": false
     },
     {
@@ -443535,8 +443542,8 @@
     {
       "source": "Tests/QuestDiaryPresentationV1.py",
       "target": "GameTests/QuestDiaryPresentationV1.py",
-      "sha256": "71084e40f54264a7313de3a7d4380d9b7e8941bf749317ce75ec37d82647c7e6",
-      "bytes": 6858,
+      "sha256": "6b27871bd71a6c4c638504a8dbaf464c4c64e659bac0191e398a24e09daeed8e",
+      "bytes": 7131,
       "lfs_required": false
     },
     {
@@ -499240,8 +499247,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "185cb8c300b39a6710b9028647c1d9075062d507",
-  "candidate_note": "Available quests, live level/PXP-aware EXP reward, exact rewards and EXP Box recovery notice, spawn-centered pursuit leash, shared UI alignment; all 12 native suites and 84 resource checks passed.",
+  "base_commit": "b53eb64f791cd2866145b5793abfea871c9b130c",
+  "candidate_note": "Restore working 185cb8c3 native UI controls and layouts; retain b53eb64f quest and gameplay features; all 12 native regression suites and 84 resource checks passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
