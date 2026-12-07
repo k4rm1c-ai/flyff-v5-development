@@ -1366,9 +1366,18 @@ int IsEndQuestCondition( CScript* pScript )
 int __IsBeginQuestCondition( CMover* pMover, int nQuestId )
 {
 #ifdef __NPP_050308
+    if(!pMover||nQuestId<=0||nQuestId>=0xffff)return 0;
 	QuestProp* pQuestProp = prj.m_aPropQuest.GetAt( nQuestId );
 	if( pQuestProp )
 	{
+        if(pQuestProp->m_nBeginCondJobNum<0||pQuestProp->m_nBeginCondJobNum>MAX_JOB||
+           pQuestProp->m_nBeginCondItemNum<0||
+#ifdef __V050524_QUEST
+           pQuestProp->m_nBeginCondItemNum>MAX_QUESTCONDITEM||
+#else
+           pQuestProp->m_nBeginCondItemNum>MAX_JOB||
+#endif
+           (pQuestProp->m_nBeginCondItemNum&&!pQuestProp->m_paBeginCondItem))return 0;
 		int nResult = 0;
 		LPQUEST pCurQuest = pMover->GetQuest( nQuestId );
 		BOOL bComplete = pMover->IsCompleteQuest( nQuestId );
@@ -1444,16 +1453,17 @@ for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 #ifdef __WORLDSERVER
 			g_PartyMng.m_AddRemoveLock.Enter( theLineFile );
 			CParty* pParty = g_PartyMng.GetParty( pMover->m_idparty );
-			if( pParty )
-			{
-				bParty = TRUE;
-				nSize = pParty->GetSizeofMember();
+            if(pParty&&pParty->IsMember(pMover->m_idPlayer))
+            {
+                bParty=TRUE;bLeader=pParty->IsLeader(pMover->m_idPlayer);
+                nSize=pParty->GetSizeofMember();
 				
 			}
 			g_PartyMng.m_AddRemoveLock.Leave( theLineFile );
 #else
-			bParty = g_Party.IsMember( g_pPlayer->m_idPlayer );
-			nSize = g_Party.GetSizeofMember();
+            bParty=g_Party.IsMember(pMover->m_idPlayer);
+            bLeader=bParty&&g_Party.IsLeader(pMover->m_idPlayer);
+            nSize=bParty?g_Party.GetSizeofMember():0;
 #endif
 			if( pQuestProp->m_nBeginCondParty == 1 && bParty == FALSE )
 				nResult++;
@@ -1493,21 +1503,20 @@ for( int i = 0; i < pQuestProp->m_nBeginCondJobNum; i++ )
 			BOOL bGuild = FALSE;
 			BOOL bLeader = FALSE;
 			int nSize = 0;
-			/*
+#ifdef __NEWGUILD
 #ifdef __WORLDSERVER
-			g_PartyMng.m_AddRemoveLock.Enter( theLineFile );
-			CParty* pParty = g_PartyMng.GetParty( pMover->m_idparty );
-			if( pParty )
-			{
-				bParty = TRUE;
-				nSize = pParty->GetSizeofMember();
-			}
-			g_PartyMng.m_AddRemoveLock.Leave( theLineFile );
-#else
-			bParty = g_Party.IsMember( g_pPlayer->m_idPlayer );
-			nSize = g_Party.GetSizeofMember();
+            CMclAutoLock guildLock(g_GuildMng.m_AddRemoveLock);
 #endif
-			*/
+            CGuild* guild=g_GuildMng.GetGuild(pMover->m_idGuild);
+            if(guild&&guild->IsMember(pMover->m_idPlayer))
+            {
+                bGuild=TRUE;bLeader=guild->IsMaster(pMover->m_idPlayer);
+                nSize=guild->GetSize();
+            }
+            else if(pMover->m_idGuild)return 0; // unresolved cache, not "no guild"
+#else
+            if(pQuestProp->m_nBeginCondGuild==2)return 0;
+#endif
 			if( pQuestProp->m_nBeginCondGuild == 1 && bGuild == FALSE )
 				nResult++;
 			else
@@ -2218,7 +2227,7 @@ void __QuestEnd( CScript* pScript )
 		int anQuest[ 32 ];
 
 		int i = 0;
-for( i = 0; i < lpChar->m_awSrcQuest.GetSize(); i++ )
+for( i=0;lpChar&&i<lpChar->m_awSrcQuest.GetSize()&&nResult<(int)_countof(anQuest);++i )
 		{
 			int nQuest = lpChar->m_awSrcQuest.GetAt( i );
 			lpQuest = pUser->GetQuest( nQuest );

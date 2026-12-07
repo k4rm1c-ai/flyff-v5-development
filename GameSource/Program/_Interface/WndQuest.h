@@ -22,6 +22,8 @@ public:
 #ifdef __V050322_CACHEQUEST
 	int m_idSelQuest;
 	CWordArray m_aOpenTree;
+    DWORD m_dwGuideRefresh=0;
+    void RefreshGuideAvailability();
 	void Update( int nNewQuestId = -1 );
 #else // __V050322_CACHEQUEST
 	CTexture m_texChar;

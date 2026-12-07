@@ -2,6 +2,9 @@
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndQuest.h"
+#include <set>
+#include <map>
+#include <vector>
 
 #include "dpclient.h"
 extern	CDPClient	g_DPlay;
@@ -65,13 +68,59 @@ CWndQuest::CWndQuest()
 CWndQuest::~CWndQuest() 
 { 
 } 
-void CWndQuest::OnDraw( C2DRender* p2DRender ) 
-{ 
+void CWndQuest::OnDraw( C2DRender* p2DRender )
+{
+#ifdef __V050322_CACHEQUEST
+    const DWORD now=GetTickCount();
+    if(DWORD(now-m_dwGuideRefresh)>=500)
+    {m_dwGuideRefresh=now;RefreshGuideAvailability();}
+#endif 
 	//CWndText* pText4 = (CWndText*)GetDlgItem( WIDC_TEXT4 );
 	//CRect rect = pText4->GetWindowRect( TRUE );
 	//p2DRender->RenderTexture( rect.TopLeft(), &m_texChar, 255, 0.3, 0.3 );
 } 
 #ifdef __V050322_CACHEQUEST
+extern int __IsBeginQuestCondition(CMover*,int);
+
+// Catalog-only leaves are sourced from real loaded NPC start bindings.
+// No new quest state is created and no acceptance packet is sent.
+static bool IsQuestGuideLeaf(LPTREEELEM elem)
+{
+    if(!elem||elem->m_ptrArray.GetSize()!=0||elem->m_dwData>=0xffffu)return false;
+    return prj.m_aPropQuest.GetAt(elem->m_dwData)!=NULL;
+}
+static DWORD QuestGuideColor(CMover* player,int id,DWORD normal)
+{
+    if(player->IsCompleteQuest(id))return 0xffc0c0c0;
+    if(player->GetQuest(id))return normal;
+    return __IsBeginQuestCondition(player,id)?normal:0xff909090;
+}
+static void RefreshQuestGuideTree(CWndTreeCtrl* tree,LPTREEELEM parent,bool& selectionChanged)
+{
+    int pos=0;
+    while(LPTREEELEM elem=tree->GetNextElem(parent,pos))
+    {
+        if(elem->m_ptrArray.GetSize())RefreshQuestGuideTree(tree,elem,selectionChanged);
+        else if(IsQuestGuideLeaf(elem))
+        {
+            const DWORD color=QuestGuideColor(g_pPlayer,elem->m_dwData,tree->m_nFontColor);
+            if(elem->m_dwColor!=color)
+            {
+                elem->m_dwColor=color;
+                if(tree->GetCurSel()==elem)selectionChanged=true;
+            }
+        }
+    }
+}
+void CWndQuest::RefreshGuideAvailability()
+{
+    if(!g_pPlayer)return;
+    CWndTreeCtrl* tree=(CWndTreeCtrl*)GetDlgItem(WIDC_TREECTRL1);
+    if(!tree)return;
+    bool changed=false;
+    RefreshQuestGuideTree(tree,tree->GetRootElem(),changed);
+    if(changed)UpdateText();
+}
 void CWndQuest::SerializeRegInfo( CAr& ar, DWORD& dwVersion )
 {
 	CWndNeuz::SerializeRegInfo( ar, dwVersion );
@@ -129,160 +178,85 @@ for( i = 0; i < m_aOpenTree.GetSize(); i++ )
 	} while( lpElem );
 	pTreeCtrl->SetCurSel( m_idSelQuest );
 }
-void CWndQuest::Update( int nNewQuestId ) 
+void CWndQuest::Update( int nNewQuestId )
 {
-	CWndTreeCtrl* pTreeCtrl = (CWndTreeCtrl*)GetDlgItem( WIDC_TREECTRL1 );
+    CWndTreeCtrl* tree=(CWndTreeCtrl*)GetDlgItem(WIDC_TREECTRL1);
+    if(!tree||!g_pPlayer)return;
+    tree->DeleteAllItems();
+    std::vector<int> ids;
+    std::set<int> seen;
+    auto append=[&](int id)
+    {
+        if(id>=0&&id<0xffff&&prj.m_aPropQuest.GetAt(id)&&seen.insert(id).second)
+            ids.push_back(id);
+    };
+    // Preserve original ordering: completed quests, then accepted quests.
+    for(int i=0;g_pPlayer->m_aCompleteQuest&&i<g_pPlayer->m_nCompleteQuestSize;++i)
+        append(g_pPlayer->m_aCompleteQuest[i]);
+    for(int i=0;g_pPlayer->m_aQuest&&i<g_pPlayer->m_nQuestSize;++i)
+        append(g_pPlayer->m_aQuest[i].m_wId);
 
-	LPQUEST lpQuest = NULL;
-
-	CString strQuest;
-
-	//pTreeCtrl->GetText( pTreeCtrl->GetCurSel(), strQuest );
-
-	//pTreeCtrl->m_dwColor = 0xff000000;
-	pTreeCtrl->DeleteAllItems();
-
-	QuestProp * pQuestProp;
-	int nHeadQuest;
-	//CPtrArray* paQuestArray;
-	
-	CUIntArray* paHeadQuest;
-	CPtrArray aOrderQuest;
-	// 해드 퀘스트를 만든다. 
-	int i;
-	for( i = 0; i < g_pPlayer->m_nCompleteQuestSize; i++ )
-	{
-		WORD wQuest = g_pPlayer->m_aCompleteQuest[ i ];
-		if( wQuest != 0xffff )
-		{
-			pQuestProp = prj.m_aPropQuest.GetAt( wQuest );
-			if( pQuestProp )
-			{
-				int j = 0;
-				for( j = 0; j < aOrderQuest.GetSize(); j++ )
-				{
-					paHeadQuest = (CUIntArray*) aOrderQuest.GetAt( j );
-					// 같은게 발견되면 뒤를 이어 추가 : 추가된건 일반 퀘스트 
-					if( paHeadQuest->GetAt( 0 ) == pQuestProp->m_nHeadQuest ) 
-					{
-						paHeadQuest->Add( wQuest );
-						break;
-					}
-				}
-				// 발견 못했으면 해드 퀘스트를 처음 추가 
-				if( j == aOrderQuest.GetSize() )
-				{
-					paHeadQuest = new CUIntArray;
-					paHeadQuest->Add( pQuestProp->m_nHeadQuest );
-					paHeadQuest->Add( wQuest );
-					aOrderQuest.Add( paHeadQuest );
-				}
-			}
-			else
-			{
-				CString string;
-				string.Format( "CWndQuest::Update 1 : Quest %d의 pQuestProp NULL이다.", wQuest );
-				ADDERRORMSG( string );
-			}
-		}
-	}
-	for( i = 0; i < g_pPlayer->m_nQuestSize; i++ )
-	{
-		lpQuest = &g_pPlayer->m_aQuest[ i ];
-		if( lpQuest->m_wId != 0xffff )
-		{
-			pQuestProp = prj.m_aPropQuest.GetAt( lpQuest->m_wId );
-			if( pQuestProp )
-			{
-				int j = 0;
-				for( j = 0; j < aOrderQuest.GetSize(); j++ )
-				{
-					paHeadQuest = (CUIntArray*) aOrderQuest.GetAt( j );
-					// 같은게 발견되면 뒤를 이어 추가 : 추가된건 일반 퀘스트 
-					if( paHeadQuest->GetAt( 0 ) == pQuestProp->m_nHeadQuest ) 
-					{
-						paHeadQuest->Add( lpQuest->m_wId );
-						break;
-					}
-				}
-				// 발견 못했으면 해드 퀘스트를 처음 추가 
-				if( j == aOrderQuest.GetSize() )
-				{
-					paHeadQuest = new CUIntArray;
-					paHeadQuest->Add( pQuestProp->m_nHeadQuest );
-					paHeadQuest->Add( lpQuest->m_wId );
-					aOrderQuest.Add( paHeadQuest );
-				}
-			}
-			else
-			{
-				CString string;
-				string.Format( "CWndQuest::Update 2 : Quest %d의 pQuestProp NULL이다.", lpQuest->m_wId );
-				ADDERRORMSG( string );
-			}
-		}
-	}
-
-	// 퀘스트를 list에 넣는다.
-	QUEST questTemp;
-	BOOL bCompleteQuest;
-	for( i = 0; i < aOrderQuest.GetSize(); i++ )
-	{
-		paHeadQuest = (CUIntArray*)aOrderQuest.GetAt( i );
-		LPTREEELEM lpTreeElem = NULL;
-		int j = 0;
-	for( j = 0; j < paHeadQuest->GetSize(); j++ )
-		{
-			int nQuestId = paHeadQuest->GetAt( j );
-			QuestProp * pQuestProp = prj.m_aPropQuest.GetAt( nQuestId );
-			if( pQuestProp )
-			{
-				lpQuest = g_pPlayer->GetQuest( nQuestId );
-				bCompleteQuest = FALSE;
-				if( lpQuest == NULL )
-				{
-					if( g_pPlayer->IsCompleteQuest( nQuestId ) )
-					{
-						g_pPlayer->MakeCompleteQuest( nQuestId, &questTemp );
-						lpQuest = &questTemp;
-						bCompleteQuest = TRUE;
-					}
-				}
-				// 실제 퀘스트 
-				CString string;
-				if( lpQuest )
-				{
-					CString strState;
-					if( g_Option.m_bOperator || g_pPlayer->IsAuthHigher( AUTH_GAMEMASTER ) )
-						strState.Format( "(%d,%d)", lpQuest->m_nState, lpQuest->m_wId );
-					string.Format( "%s%s", pQuestProp->m_szTitle, strState );
-					if( bCompleteQuest )
-						pTreeCtrl->InsertItem( lpTreeElem, string, nQuestId )->m_dwColor = 0xffc0c0c0;
-					else
-						pTreeCtrl->InsertItem( lpTreeElem, string, nQuestId );
-
-				}
-				// 해드 퀘스트 
-				else
-				{
-					string.Format( "%s", pQuestProp->m_szTitle );
-					lpTreeElem = pTreeCtrl->InsertItem( NULL, string, nQuestId );
-					// 새 퀘스트의 헤드랑 나랑 같으면 트리 자동 오픈 
-					if( nNewQuestId != -1 && prj.m_aPropQuest.GetAt( nNewQuestId )->m_nHeadQuest == nQuestId )
-					{
-						lpTreeElem->m_bOpen = TRUE;
-						m_aOpenTree.Add( nQuestId );
-					}
-				}
-			}
-		}
-		delete paHeadQuest;
-	}
-	if( nNewQuestId != -1 )
-		m_idSelQuest = nNewQuestId;
-	TreeOpen();
-	UpdateText();
+    // Append the rest of the real quest catalog in stable numeric order.
+    // Header-only definitions and blank/test titles are not playable entries.
+    std::set<int> bound;
+    POSITION pos=prj.m_mapCharacter.GetStartPosition();
+    while(pos)
+    {
+        CString key;LPCHARACTER npc=NULL;
+        prj.m_mapCharacter.GetNextAssoc(pos,key,(void*&)npc);
+        if(!npc)continue;
+        for(int i=0;i<npc->m_awSrcQuest.GetSize();++i)
+            bound.insert(npc->m_awSrcQuest.GetAt(i));
+    }
+    for(int id:bound)
+    {
+        QuestProp* prop=prj.m_aPropQuest.GetAt(id);
+        if(!prop||id<=0||id>=0xffff||prop->m_wId!=id||
+           !prop->m_szTitle[0]||!prop->m_questState[0])continue;
+        append(id);
+    }
+    std::map<int,LPTREEELEM> groups;
+    for(int id:ids)
+    {
+        QuestProp* prop=prj.m_aPropQuest.GetAt(id);
+        if(!prop)continue;
+        const int head=prop->m_nHeadQuest;
+        LPTREEELEM parent=NULL;
+        QuestProp* heading=prj.m_aPropQuest.GetAt(head);
+        if(head!=id&&heading&&heading->m_szTitle[0]&&!heading->m_questState[0])
+        {
+            auto it=groups.find(head);
+            if(it==groups.end())
+            {
+                parent=tree->InsertItem(NULL,heading->m_szTitle,head);
+                groups[head]=parent;
+            }
+            else parent=it->second;
+        }
+        LPQUEST active=g_pPlayer->GetQuest(id);
+        QUEST completed;
+        if(!active&&g_pPlayer->IsCompleteQuest(id))
+        {g_pPlayer->MakeCompleteQuest(id,&completed);active=&completed;}
+        CString label=prop->m_szTitle;
+        if(active&&(g_Option.m_bOperator||g_pPlayer->IsAuthHigher(AUTH_GAMEMASTER)))
+        {
+            CString state;state.Format("(%d,%d)",active->m_nState,active->m_wId);
+            label+=state;
+        }
+        LPTREEELEM entry=tree->InsertItem(parent,label,id);
+        entry->m_dwColor=QuestGuideColor(g_pPlayer,id,tree->m_nFontColor);
+        if(parent&&nNewQuestId==id)
+        {
+            parent->m_bOpen=TRUE;
+            m_aOpenTree.Add(head);
+        }
+    }
+    if(nNewQuestId!=-1)m_idSelQuest=nNewQuestId;
+    TreeOpen();
+    UpdateText();
+    m_dwGuideRefresh=GetTickCount();
 }
+
 #else
 //{{AFX
 void CWndQuest::Update() 
@@ -437,14 +411,14 @@ void CWndQuest::UpdateText()
 	LPQUEST lpQuest = NULL;
 	LPTREEELEM lpTreeElem = pTreeCtrl->GetCurSel();
 	int nQuest = -1;
-	if( lpTreeElem && lpTreeElem->m_lpParent )
+	if( IsQuestGuideLeaf(lpTreeElem) )
 	{
 		nQuest = lpTreeElem->m_dwData ;
 		lpQuest = g_pPlayer->FindQuest( nQuest );
 	}
 	BOOL bComplete = nQuest != -1 && g_pPlayer->IsCompleteQuest( nQuest ); 
 
-	if( lpQuest || bComplete ) 
+	if( (lpQuest || bComplete) && prj.m_aPropQuest.GetAt(nQuest) ) 
 	{
 		pQuestProp = prj.m_aPropQuest.GetAt( nQuest );
 		// 영자는 언제나 퀘스트를 지울 수 있다.
@@ -1044,10 +1018,58 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
 			}
 			strReward += strTemp + "\n";
 		}
-		pTextReward->SetString( strReward );
-	}
-	else
-	{
+        pTextReward->SetString( strReward );
+    }
+    else if(nQuest!=-1&&(pQuestProp=prj.m_aPropQuest.GetAt(nQuest))!=NULL)
+    {
+        pWndRemove->EnableWindow(FALSE);
+        const bool available=__IsBeginQuestCondition(g_pPlayer,nQuest)!=0;
+        CString desc=available?"Available - speak to the quest NPC.":"Unavailable - requirements not met.";
+        if(pQuestProp->m_szNpcName[0])
+        {desc+="\nNPC: ";desc+=pQuestProp->m_szNpcName;}
+        if(pQuestProp->m_questState[0]&&pQuestProp->m_questState[0]->m_szDesc[0])
+        {desc+="\n\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
+        CString conditions,line;
+        if(pQuestProp->m_nBeginCondLevelMin)
+        {
+            line.Format("Level: %u - %u\n",(unsigned)pQuestProp->m_nBeginCondLevelMin,
+                (unsigned)pQuestProp->m_nBeginCondLevelMax);conditions+=line;
+        }
+        if(pQuestProp->m_nBeginCondJobNum>0)
+        {
+            conditions+="Required job: ";
+            for(int i=0;i<pQuestProp->m_nBeginCondJobNum&&i<MAX_JOB;++i)
+            {
+                const int job=pQuestProp->m_nBeginCondJob[i];
+                if(i)conditions+=", ";
+                if(job>=0&&job<MAX_JOB)conditions+=prj.m_aJob[job].szName;
+                else conditions+="Unknown";
+            }
+            conditions+="\n";
+        }
+        for(int i=0;i<6;++i)
+        {
+            const WORD id=pQuestProp->m_anBeginCondPreviousQuest[i];
+            QuestProp* previous=id?prj.m_aPropQuest.GetAt(id):NULL;
+            if(previous)
+            {
+                const char* label=pQuestProp->m_nBeginCondPreviousQuestType==1?"Complete: ":
+                    pQuestProp->m_nBeginCondPreviousQuestType==2?"Active: ":"Start or complete: ";
+                conditions+=label;conditions+=previous->m_szTitle;conditions+="\n";
+            }
+        }
+        if(pQuestProp->m_nBeginCondParty)conditions+="Party requirements apply.\n";
+        if(pQuestProp->m_nBeginCondGuild)conditions+="Guild requirements apply.\n";
+        if(pQuestProp->m_nBeginCondItemNum)conditions+="Required items apply.\n";
+        if(pQuestProp->m_nBeginCondSkillIdx)conditions+="Required skill applies.\n";
+        if(pQuestProp->m_nBeginCondKarmaPoint||pQuestProp->m_nBeginCondChaotic)conditions+="Karma requirements apply.\n";
+        pTextDesc->SetString(desc,0xff000000);
+        pTextCond->SetString(conditions,0xff404040);
+        // Do not expose hidden rewards or synthesize active quest progress.
+        pTextReward->SetString("");
+    }
+    else
+    {
 		pWndRemove->EnableWindow( FALSE );
 		pTextDesc->SetString( "" );
 		pTextCond->SetString( "" );
@@ -1271,7 +1293,7 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 	int nId = 0;
 	CWndTreeCtrl* pTreeCtrl = (CWndTreeCtrl*)GetDlgItem( WIDC_TREECTRL1 );
 	LPTREEELEM lpTreeElem = pTreeCtrl->GetCurSel();
-	if( lpTreeElem && lpTreeElem->m_lpParent )
+	if( IsQuestGuideLeaf(lpTreeElem) )
 		nId = lpTreeElem->m_dwData;
 	if( lpTreeElem )
 		m_idSelQuest = lpTreeElem->m_dwData;
@@ -1314,7 +1336,11 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 		switch(nID)
 		{
 		case WIDC_REMOVE: // cancel
-			{
+            {
+#ifdef __V050322_CACHEQUEST
+                if(!IsQuestGuideLeaf(lpTreeElem)||!g_pPlayer||
+                   !g_pPlayer->FindQuest(nId))break;
+#endif
 				CWndRemoveQuest* pWndRemoveQuest = new CWndRemoveQuest;
 				pWndRemoveQuest->m_nRemoveQuestId = nId;
 				g_WndMng.OpenCustomBox( NULL, pWndRemoveQuest );

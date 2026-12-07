@@ -206466,8 +206466,8 @@
     {
       "source": "Source/Program/_Common/ScriptLib.cpp",
       "target": "GameSource/Program/_Common/ScriptLib.cpp",
-      "sha256": "9f66dda44966981117e41d344ce8db23503a4780308c89e5bb4b655f6d15ed40",
-      "bytes": 179582,
+      "sha256": "c29e645b06c0897d4e105dd17c31541967a5f0d23ea1c5febeffece55664978d",
+      "bytes": 180398,
       "lfs_required": false
     },
     {
@@ -209483,14 +209483,14 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "e8ff1c0abb1319a3c14dda9f9c11cc70eeedcf43f2f142c542d401d2859931e8",
-      "bytes": 41482,
+      "sha256": "e83f6aa5b4c681eada31e489a4503b599f87ace8254e77f86f44a6e0b75a3162",
+      "bytes": 44679,
       "lfs_required": false
     },
     {
-      "bytes": 1385,
+      "bytes": 1454,
       "lfs_required": false,
-      "sha256": "0dce4273f855282760f3355d61e017ada65142eb58b20572634e91ce7c4854a3",
+      "sha256": "71d88bba41270f5d307b5fe80298de91c7ca38fe396c0e11a1b7ba8db0e904fc",
       "source": "Source/Program/_Interface/WndQuest.h",
       "target": "GameSource/Program/_Interface/WndQuest.h"
     },
@@ -295611,8 +295611,8 @@
     {
       "source": "Docs/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
-      "sha256": "4ee0ab9edfb3718410958c42588ba7a133d07d687428586fec4bd4c7b2484525",
-      "bytes": 6021,
+      "sha256": "7db3cefb742f894f3907e94886889e6874877e3790f33d7bcb7c51a5ca68d1c0",
+      "bytes": 7263,
       "lfs_required": false
     },
     {
@@ -499009,8 +499009,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "aab6b8c4c3992400e17cf3c835e05d0cb6176264",
-  "candidate_note": "PK projection and SQL SET-option repair source, four exact GM karma commands, command/gameplay audit and verified retired duplicate cleanup. All ten candidate outputs compiled. Installed FinalRuntime unchanged; SQL metadata/recovery acceptance pending, all game servers offline.",
+  "base_commit": "ed5ab30cb7bfaed623185176cf9360e7c80a37fe",
+  "candidate_note": "Original V5 quest tree catalog and native prerequisite correction source only. Three selected native units compiled; coordinated link/build pending. Installed runtime and pending PK journal unchanged; servers offline.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
