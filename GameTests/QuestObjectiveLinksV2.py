@@ -20,12 +20,25 @@ int main(){
  CHECK(jeff.location&&jeff.kind==Npc&&QuestNpcNavigationV1::SameKey(jeff.location->key,"MaFl_Jeff"));
  CHECK(tommy.location&&tommy.kind==Npc&&QuestNpcNavigationV1::SameKey(tommy.location->key,"MaFl_Tommy"));
  CHECK(!FindItem(19,6031,1,7000,3300).location);
- CHECK(sizeof(kNpcGrants)/sizeof(kNpcGrants[0])==23);
+ CHECK(sizeof(kNpcGrants)/sizeof(kNpcGrants[0])==38);
  for(const auto& grant:kNpcGrants){
   auto loc=FindItem(grant.quest,grant.item,1,7000,3300);
   CHECK(loc.location&&loc.kind==Npc);
   CHECK(QuestNpcNavigationV1::SameKey(loc.location->key,grant.key));
  }
+ // The native source for six traces is Ancimys, not Radion's
+ // one-voucher completion reward. Source selection follows nearest spawn.
+ unsigned traces=0,histories=0,signs=0;
+ for(const auto& grant:kNpcGrants){
+  if(grant.quest==42){
+   ++traces;CHECK(QuestNpcNavigationV1::SameKey(grant.key,"MaMa_Ancimys"));
+   const auto placements=QuestNpcNavigationV1::Find(grant.key);CHECK(placements.size()==3);
+   for(const auto* p:placements){auto c=FindItem(42,grant.item,p->world,p->x,p->z);CHECK(c.location==p);}
+  }
+  if(grant.quest==43){++histories;CHECK(QuestNpcNavigationV1::SameKey(grant.key,"MaSa_Kheymerhan"));}
+  if(grant.quest==44)++signs;
+ }
+ CHECK(traces==6&&histories==6&&signs==3);
  bool estern=false;
  for(const auto& grant:kNpcGrants)if(grant.quest==40&&QuestNpcNavigationV1::SameKey(grant.key,"MaFl_DrEstern"))estern=true;
  CHECK(estern);

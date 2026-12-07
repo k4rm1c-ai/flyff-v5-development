@@ -121876,9 +121876,9 @@
       "target": "FinalRuntime/Client/propQuest-Scenario.inc"
     },
     {
-      "bytes": 612886,
+      "bytes": 612894,
       "lfs_required": false,
-      "sha256": "7b66ac0bb3d056401124d19d38c90aa82fd7be59b6530d88f249d098cdf16d27",
+      "sha256": "b185c75a523d3039b9705cbd3e200dba3dcddd882d380ee4a559979dae36250f",
       "source": "Client/propQuest.inc",
       "target": "FinalRuntime/Client/propQuest.inc"
     },
@@ -160080,6 +160080,13 @@
       "sha256": "a9ca60cad7f714d8bb44c60ea19247fe1b17df905fdc0a7849d67b098e7e32ad",
       "bytes": 2551,
       "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/QUEST-HERO-SOURCE-AUDIT-V4-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-HERO-SOURCE-AUDIT-V4-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "7ecd98247e09248f84cffcb818c03760bc0c9b84e3f2f33e9fa19a4772dc0575",
+      "bytes": 1489
     },
     {
       "source": "Docs/knowledge/QUEST-LEASH-RECOVERY-UI-V1-2026-12-07.md",
@@ -394757,9 +394764,9 @@
       "target": "FinalRuntime/Server/Resource/propQuest-Scenario.inc"
     },
     {
-      "bytes": 612886,
+      "bytes": 612894,
       "lfs_required": false,
-      "sha256": "7b66ac0bb3d056401124d19d38c90aa82fd7be59b6530d88f249d098cdf16d27",
+      "sha256": "b185c75a523d3039b9705cbd3e200dba3dcddd882d380ee4a559979dae36250f",
       "source": "Server/Resource/propQuest.inc",
       "target": "FinalRuntime/Server/Resource/propQuest.inc"
     },
@@ -406848,7 +406855,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "7d3a10e32064340e4d555c8e0179c75dcbf287780b8973eb1b10e8277af24485",
+      "sha256": "5c5d07eb6188179fee355b1a52159579ece2656337b81cb8ba49b821b069557c",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409957,8 +409964,8 @@
       "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "lfs_required": false,
-      "sha256": "4b3046ed1fa00e738fb4da2e6480ed8ef02a458bcfa25c3f55c139225cc23361",
-      "bytes": 92146
+      "sha256": "1f2a630c62d42f8d2b98721f2c18854639f58a8015254ed3f2eb1a7d815d4e07",
+      "bytes": 93744
     },
     {
       "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
@@ -420118,9 +420125,9 @@
       "target": "GameSource/resource/propQuest-Scenario.inc"
     },
     {
-      "bytes": 612886,
+      "bytes": 612894,
       "lfs_required": false,
-      "sha256": "7b66ac0bb3d056401124d19d38c90aa82fd7be59b6530d88f249d098cdf16d27",
+      "sha256": "b185c75a523d3039b9705cbd3e200dba3dcddd882d380ee4a559979dae36250f",
       "source": "Source/resource/propQuest.inc",
       "target": "GameSource/resource/propQuest.inc"
     },
@@ -443648,15 +443655,15 @@
       "source": "Tests/QuestObjectiveLinksV2.py",
       "target": "GameTests/QuestObjectiveLinksV2.py",
       "lfs_required": false,
-      "sha256": "3f04d10e0633dcad770e2e0bfca42b7fea6f237d0cf5dfe71a5620dea8bf0974",
-      "bytes": 3795
+      "sha256": "11f0765e00b8f011ec8df52111f226650ad471742d498558f62f17eb02ef4e0a",
+      "bytes": 4487
     },
     {
       "source": "Tests/QuestObjectiveSourcesV2.py",
       "target": "GameTests/QuestObjectiveSourcesV2.py",
       "lfs_required": false,
-      "sha256": "8617b0ef3c5070045fba75161f900d96923d108407f384f5399d01830ac50d03",
-      "bytes": 11665
+      "sha256": "d44d35ae7049e598bf1ae16c3025e1ef1129bb20f36d276e2861dabef7b874c6",
+      "bytes": 14177
     },
     {
       "source": "Tests/QuestV15PursuitV1.py",
@@ -499352,8 +499359,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "3fe2b1babe302099f772e91fafb8d0b0ccf40cf4",
-  "candidate_note": "Native party reconnect and promotion lifecycle, guild validation, Collection pagination; Voice deferred; 18/18 gates passed.",
+  "base_commit": "4b969b6b8020934c94edab3d64eaeb0dcef32abd",
+  "candidate_note": "Hero source audit: 38 verified NPC grant relationships, 14 unresolved requirements, corrected native finish binding and conditional objective audit; 18/18 gates; Voice deferred.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

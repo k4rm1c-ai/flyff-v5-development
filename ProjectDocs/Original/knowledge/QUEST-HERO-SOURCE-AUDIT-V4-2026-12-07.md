@@ -1,0 +1,7 @@
+# Hero objective-source and finish binding audit V4
+
+Continue from 4b969b6b with Voice Chat deferred. V5 CScriptDialog::LoadScript already enumerates name-* companions. Do not merge scripts or change the dialogue loader. Verified actual base-to-companion dispatch and grant calls for six Ancimys Trace of Hero items (DropQuestItem, argument 1001), six Kheymerhan history items, and three signature items from Ollien, Bulrox, Losha. Radion grants a single selected voucher after the collection task and is not the source of the six required traces.
+
+Correct the native five-field SetEndCondItem audit: the conditional prerequisite is not a separate required item. Accept the unquoted SetCharacter token used by Brodeay; this removes the previous false placement warning for quest 41. Repair the single unsupported SetEndCharacter keyword in quest 43 to the native SetEndCondCharacter, pointing to Dien, verified in all three mirrored propQuest.inc files. No other quest settings, rewards, mechanics, maps or scripts changed.
+
+Audit: 38 verified NPC grant relationships, 14 unresolved item requirements (35 previously; 15 sources added and 6 conditional prerequisite false positives removed), 30 placement warnings (31 previously). Unplaced second-job/dungeon producers and missing monster spawns still require evidence. No invented placements or new progression quotas. Original UI, collision, PK/EXP policy and Voice source unchanged. Live quest interaction verification is still pending.

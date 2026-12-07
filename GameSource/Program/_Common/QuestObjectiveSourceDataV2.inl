@@ -3,12 +3,16 @@
 // CoreJson/propMover.txt.runtime.json sha256 2ed9405efa96b819f270943f48894300dd40bfd9a381c9495f41674c6074c896
 // Dialog/English/DuDk_Drian.txt sha256 8b47c937aab7941d7830ecda2c9f4556b2465b1150a0bd7dd7964502f9e10157
 // Dialog/English/MaDa_DrEst.txt sha256 bcd29b55ee4fc84a1812ddb9c3eb6507a336580dd6dacfd96b38305d0cafab62
+// Dialog/English/MaDa_Ollien-SQ1.txt sha256 7413e647e26279c259db6c55b9f7fba321a6805120260309a9ffc4f18f0aae89
+// Dialog/English/MaDa_Ollien.txt sha256 df986974ae87b8e09c953800e3036f1cd87fc44c662eff92205ed49aab3ef923
 // Dialog/English/MaFl_Benku.txt sha256 ecbbff4445d5a191fe1f21a43bb22ab5ce26892915fd93dda2a7fb86d0707222
 // Dialog/English/MaFl_Boboko.txt sha256 048eda7ef2d802d41750ce2b1f8b2ce04046e81f06d7dcccbf38b4918832f0c4
 // Dialog/English/MaFl_Dior.txt sha256 d1448061341fc0c47193dcffd0d189e23af2cb9c5ca676e995c57fab35894a6b
 // Dialog/English/MaFl_DrEstly.txt sha256 c5ee9b31f01b46812baeee7be8e7ade0aceb840e45b252dcf587a05d80f17ab1
 // Dialog/English/MaFl_Ismeralda.txt sha256 48810321154e1ad9395177859d5a9e27d8850e1df359840bb36a25d0acb272c0
 // Dialog/English/MaFl_Jeff.txt sha256 ef3eb934da46f82ba6b8e9a982e47020f86df06f18414e0c115c6271cba01df1
+// Dialog/English/MaFl_Losha-SQ1.txt sha256 4a0116efbcae608e35eac5a1297d8c73d9f54ffc6a9c72f633fc2edd31c52df1
+// Dialog/English/MaFl_Losha.txt sha256 28ae04b6173ba74223689b9f5d22674cb16875fbda0d6533f7bd85dcfa463c0a
 // Dialog/English/MaFl_Macus.txt sha256 b64545f88add0916bc28cc48772a0815fd8b7b3fe146a6e77b885a067439b1f9
 // Dialog/English/MaFl_Marche.txt sha256 dd5ec3f68b4578d13f58dd660d68f496bbfb0ccb8435dfefc0d5b0615e9d32ee
 // Dialog/English/MaFl_Masa.txt sha256 0c1dc37f6ae1422651084bf86f5f4f8248772356ba8d724e7417bd9eff391576
@@ -17,9 +21,15 @@
 // Dialog/English/MaFl_Tommy.txt sha256 09db39c8008b83ec05270bfd0b7178c43442504b86390d6c1a1b891eb60ac337
 // Dialog/English/MaFl_Valin.txt sha256 2ce01779a04ecbb7017b3c6fcc9b987b584ca3a427475b04da0e832f9680dcd3
 // Dialog/English/MaFl_Zaikun.txt sha256 748515538534fc5c7acbc4b28b7418429bc368f4abce81205d8d59cebc5bee69
+// Dialog/English/MaMa_Ancimys-SQ1.txt sha256 cd7d5cee28cc6ab79cd7f9e858da4e5ef5c4e4bc6569f7a24dbf6c9aecb1c238
+// Dialog/English/MaMa_Ancimys.txt sha256 0e351678d4366b79d509834e3d17dc3311f039172ea1376f2f45699104093e2b
 // Dialog/English/MaSa_Bill.txt sha256 96c3fdaebd0c1bd4fb48702df709a00da5a50e34656733422b79bdf36b21ee9b
+// Dialog/English/MaSa_Bulrox-SQ02.txt sha256 386837011b650c8e467d437233c59ae23ddac3548ccec08c43dc93a847a3755a
+// Dialog/English/MaSa_Bulrox.txt sha256 bdf1ecc97076daa812590440a81b58e064a007187cff7b6e778cc433a371bf81
 // Dialog/English/MaSa_DrEstern.txt sha256 2259157c9d64835f47e0183ef6888136b71c51fc86af3c4c74643a07a56f0b9c
 // Dialog/English/MaSa_Herth.txt sha256 5c81f07fa2e9e1a6eb092ee739adb87228e2346393c9c5bb3be0fb2a369e0ad1
+// Dialog/English/MaSa_Kheymerhan-SQ1.txt sha256 d2e9a19f7f4f1e06082d023fea868dbf108fe0d39e9fef55c217b961b825b621
+// Dialog/English/MaSa_Kheymerhan.txt sha256 09a118017d742277ce650b4ffb19b9b0d020bd74d0caffe059485e48a4c2bdbb
 // Dialog/English/MaSa_Kimberley.txt sha256 2b6639c06208eb951bd0d1da6e9478322152037c923cc77c7d2753626aae3a0f
 // Dialog/English/MaSa_Maki.txt sha256 bcadb07763524f2cd52bbeb363eea8f88017bf33e33bc6914474fad75f4fd0ce
 // Dialog/English/MaSa_Tina.txt sha256 51ef9a65b0a3c46e6b16bf8b1b8ba278119d53a9dc79347e123ecdc57eb44e6e
@@ -47,7 +57,7 @@
 // propQuest-RequestBox.inc sha256 79c50ae3284bdb1e9d1a8779b0c6b00b383b570c8815ac96a15d428d66ff7092
 // propQuest-RequestBox2.inc sha256 a7ed23ad543039c326ac331d4c578a4c1a8e191c3e19bab3be03f82a0e6445d3
 // propQuest-Scenario.inc sha256 cc763bed63830deb57609b5aa75b2b9406f7c22d32176b9deb30bd74a07e9a89
-// propQuest.inc sha256 7b66ac0bb3d056401124d19d38c90aa82fd7be59b6530d88f249d098cdf16d27
+// propQuest.inc sha256 b185c75a523d3039b9705cbd3e200dba3dcddd882d380ee4a559979dae36250f
 static const Spawn kSpawns[] = {
     {4u,6069u,{"II_SYS_SYS_QUE_NYANYA",1u,7415.8418f,149.662506f,4284.81445f,"Near Flaris"}},
     {4u,6070u,{"II_SYS_SYS_QUE_UNKLETTER",1u,7378.15674f,160.392319f,3875.53931f,"Near Flaris"}},
@@ -1895,6 +1905,21 @@ static const NpcGrant kNpcGrants[] = {
     {40u,6059u,"MaDa_DrEst"},
     {40u,6060u,"MaFl_DrEstern"},
     {40u,6061u,"MaFl_DrEstly"},
+    {42u,10233u,"MaMa_Ancimys"},
+    {42u,10234u,"MaMa_Ancimys"},
+    {42u,10235u,"MaMa_Ancimys"},
+    {42u,10236u,"MaMa_Ancimys"},
+    {42u,10237u,"MaMa_Ancimys"},
+    {42u,10238u,"MaMa_Ancimys"},
+    {43u,10239u,"MaSa_Kheymerhan"},
+    {43u,10240u,"MaSa_Kheymerhan"},
+    {43u,10241u,"MaSa_Kheymerhan"},
+    {43u,10242u,"MaSa_Kheymerhan"},
+    {43u,10243u,"MaSa_Kheymerhan"},
+    {43u,10244u,"MaSa_Kheymerhan"},
+    {44u,10250u,"MaDa_Ollien"},
+    {44u,10251u,"MaSa_Bulrox"},
+    {44u,10252u,"MaFl_Losha"},
     {70u,10401u,"DuDk_Drian"},
     {1000u,6204u,"MaFl_Zaikun"},
     {1000u,6206u,"MaFl_Macus"},

@@ -45,7 +45,11 @@ def derive(client=CLIENT,server=SERVER):
    q=resolve(symbol);title=english(body,'SetTitle');state0=bool(re.search(r'\bstate\s+0\b',body))
    start=[];finish=[]
    for fun,args in re.findall(r'\b(SetCharacter|SetMultiCharacter|SetEndCondCharacter|SetEndCondMultiCharacter)\s*\(([^)]*)\)',body):
-    (finish if 'End' in fun else start).extend(re.findall(r'"([^"]*)"',args))
+    keys=re.findall(r'"([^"]*)"',args)
+    if not keys and fun in ('SetCharacter','SetEndCondCharacter'):
+     key=args.strip()
+     if re.fullmatch(r'[A-Za-z_]\w*',key):keys=[key]
+    (finish if 'End' in fun else start).extend(keys)
    if not finish or finish==['']:finish=start
    errors=[];warnings=[];required=[];kills=[]
    repeat=bool(re.search(r'\bSetRepeat\s*\(\s*1\s*\)',body))
@@ -62,8 +66,12 @@ def derive(client=CLIENT,server=SERVER):
       if sym.startswith('II_') and sym not in items:errors.append(fun+' undefined item '+sym)
       if sym.startswith('MI_') and sym not in movers:errors.append(fun+' undefined monster '+sym)
      if fun=='SetEndCondItem':
-      for sym in syms:
-       if sym in items:required.append(items[sym]);targets.add(items[sym])
+      fields=[x.strip() for x in args.split(',')]
+      # Native __V050524_QUEST: sex, condition type, job-or-item,
+      # required item, count. Only the required-item field is an objective.
+      assert len(fields)==5,(fn,symbol,args)
+      sym=fields[3]
+      if sym in items:required.append(items[sym]);targets.add(items[sym])
      elif fun=='SetEndCondKillNPC':
       for sym in syms:
        if sym in movers:kills.append(movers[sym]);kill.add(movers[sym])
@@ -119,6 +127,34 @@ def derive(client=CLIENT,server=SERVER):
   assert key.lower() in placed,(key,dialog)
   npc_sources.append((quest,items[item],key))
   grant_evidence.append(dict(quest=quest,item=item,npc=key,dialog=dialog,producer=producer))
+ # Native CScriptDialog::LoadScript loads base and name-* companion
+ # scripts. Use an explicit grant list, check source/finish distinction
+ # and verify the base dialog dispatches into the companion.
+ companions=[
+  *[('QUEST2_ACHIVEMENT1',f'HEROTRACE{i:02d}','MaMa_Ancimys','SQ1','DropQuestItem',1001) for i in range(1,7)],
+  *[('QUEST2_ACHIVEMENT2',f'HEROLIFE{i:02d}','MaSa_Kheymerhan','SQ1','CreateItem',1) for i in range(1,7)],
+  ('QUEST2_HEROWAY','OLISIGN','MaDa_Ollien','SQ1','CreateItem',1),
+  ('QUEST2_HEROWAY','BULSIGN','MaSa_Bulrox','SQ02','CreateItem',1),
+  ('QUEST2_HEROWAY','LOSIGN','MaFl_Losha','SQ1','CreateItem',1),
+ ]
+ for q,short,key,suffix,method,count in companions:
+  item='II_SYS_SYS_QUE_'+short;quest=resolve(q)
+  base='Dialog/English/'+dialogs[key.lower()]
+  file=Path(base);dialog=file.with_name(file.stem+'-'+suffix+file.suffix).as_posix()
+  bb=(server/base).read_bytes();b=(server/dialog).read_bytes()
+  provenance[base]=hashlib.sha256(bb).hexdigest();provenance[dialog]=hashlib.sha256(b).hexdigest()
+  script=mask(nav.native_text(b));dispatch=mask(nav.native_text(bb))
+  assert re.search(r'\b'+q+r'\b',dispatch),base
+  assert re.search(r'\bRun\s*\(\s*"KEYQUEST2_QUESTINIT"',dispatch),base
+  assert re.search(r'(?m)^\s*"KEYQUEST2_QUESTINIT"\s*\{',script),dialog
+  assert re.search(r'\b'+method+r'\s*\(\s*'+item+r'\s*,\s*'+str(count)+r'\s*\)',script),dialog
+  assert any(x['id']==quest and items[item] in x['required'] for x in quests),(q,item)
+  assert key.lower() in placed,(key,dialog)
+  npc_sources.append((quest,items[item],key))
+  grant_evidence.append(dict(quest=quest,item=item,npc=key,dialog=dialog,base_dialog=base,producer=q,method=method,argument=count))
+ # Do not use Radion's one-voucher turn-in reward as the source of six
+ # required traces. Ancimys is the original repeatable source.
+ assert len({(x[0],x[1]) for x in npc_sources})==len(npc_sources)
  masa='Dialog/English/'+dialogs['mafl_masa']
  b=(server/masa).read_bytes();provenance[masa]=hashlib.sha256(b).hexdigest()
  script=mask(nav.native_text(b));assert 'QUEST_15' in script and 'CreateItem( II_SYS_SYS_MAP_FLARIS, 1)' in script
@@ -179,6 +215,9 @@ def render(data):
  return '\n'.join(out)
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--report',type=Path);a=ap.parse_args()
+ loader=(SRC/'_Common/scriptdialog.cpp').read_text(encoding='latin1')
+ assert 'string.Format( "%s%s-*%s", dir, name, ext );' in loader
+ assert '_findfirst( string, &c_file )' in loader and '_findnext( hFile, &c_file )' in loader
  data=derive()
  assert (SRC/'_Common/QuestObjectiveSourceDataV2.inl').read_text(encoding='ascii')==render(data)
  if a.report:a.report.write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding='utf-8')
