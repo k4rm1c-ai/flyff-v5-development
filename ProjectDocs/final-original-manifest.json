@@ -159970,6 +159970,13 @@
       "lfs_required": false
     },
     {
+      "source": "Docs/knowledge/AMPLIFICATION-LIMITS-V3-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/AMPLIFICATION-LIMITS-V3-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "59bfca11729e3b50e114a28dd430e8b8550d7f20ab9aeb1ad26c66cba016a1a0",
+      "bytes": 1094
+    },
+    {
       "source": "Docs/knowledge/CLASSIC-COLLISION-PRESERVATION-V1-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/CLASSIC-COLLISION-PRESERVATION-V1-2026-12-07.md",
       "sha256": "efcb307c987d900d52b8c1f2cdb457b5a1f00ce746594ff319c21c29da0fd5fe",
@@ -406813,7 +406820,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "d2c6eabf863cc611aad8164e6e038848fb98ad785934f42fbc467e60b8770bdb",
+      "sha256": "ff5359fffc9353d1d79f84ebffdabcfceb095c7cefdc8961485e08f318f0cb4a",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -410012,8 +410019,8 @@
     {
       "source": "Source/Program/_Common/ScrollPortV1.h",
       "target": "GameSource/Program/_Common/ScrollPortV1.h",
-      "sha256": "a8f59aaf0c2bafa906c069dc42016a4f7082915d411be8e028319050c4073945",
-      "bytes": 2841,
+      "sha256": "3aa7e71aa308e7de87c126f961e9af7bab916be1596751794b4126fcb6910303",
+      "bytes": 3369,
       "lfs_required": false
     },
     {
@@ -413330,8 +413337,8 @@
     {
       "source": "Source/Program/_Interface/WndWorld.cpp",
       "target": "GameSource/Program/_Interface/WndWorld.cpp",
-      "sha256": "f815439b1567b0fcd8f701d0e92d4b603cd33c523f88fd8f32225dde8a26c22c",
-      "bytes": 185821,
+      "sha256": "beaca3e80016acb3ec8e91095407a6efe982b1b6ac1f06a341acbf03d579b6ab",
+      "bytes": 186075,
       "lfs_required": false
     },
     {
@@ -419357,8 +419364,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "a27be0a31a59337e248eb028b410ade14435395f05675f3ecc44193252c73ac2",
-      "bytes": 374312,
+      "sha256": "8d810d1edafd21126deb2cd3a6d087753708dfb0f21741de1dd4ea3c865d90bb",
+      "bytes": 374761,
       "lfs_required": false
     },
     {
@@ -443328,6 +443335,13 @@
       "sha256": "d044a24c078567017b424dab8d80b55feb4f5e76288e66d15cb437abbf33379d",
       "source": "Stop Servers.bat",
       "target": "FinalRuntime/Root/Stop Servers.bat"
+    },
+    {
+      "source": "Tests/AmplificationLimitsV3.py",
+      "target": "GameTests/AmplificationLimitsV3.py",
+      "lfs_required": false,
+      "sha256": "5b67a17fa997370fbba74efcb4de19ef09298cded1d8344e07578f584c32581c",
+      "bytes": 3398
     },
     {
       "source": "Tests/AtomicTradeSqlV1.cpp.in",
@@ -499247,8 +499261,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "b53eb64f791cd2866145b5793abfea871c9b130c",
-  "candidate_note": "Restore working 185cb8c3 native UI controls and layouts; retain b53eb64f quest and gameplay features; all 12 native regression suites and 84 resource checks passed.",
+  "base_commit": "b1777c0f93b9d7f8d2cb40814f6220170918b301",
+  "candidate_note": "EM one 2x, ES up to three 2.5x, mutually exclusive; native UI and collision preserved; all 13 native regression suites and 84 resource checks passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

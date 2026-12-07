@@ -5444,7 +5444,9 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 //		Count = 0;
 //		Rpoint.y += 32+5;
 		bool ampIconDrawn[2]={false,false};
-        const int counts[2]={ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_ES_S_1),ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_EM_1)};
+        const int rawES=ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_ES_S_1);
+        const int rawEM=ScrollPortV1::ActiveAmpSlots(g_pPlayer->m_dwSMTime+SM_AMP_EM_1);
+        const int counts[2]={ScrollPortV1::EffectiveES(rawES),ScrollPortV1::EffectiveEM(rawES,rawEM)};
         for( i = 0; i < SM_MAX ; ++i )
 		{
 			if( g_pPlayer->m_dwSMTime[i] <= 0 )
@@ -5591,7 +5593,9 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 					}
 					
 #endif //__NPP_050308
-					if(isAmp)str.Format("\nStacks: %d/5 (+%d%% EXP)\nNext expires: %02d:%02d",ampCount,ampCount*(isEM?100:50),(int)(remaining/60),(int)(remaining%60));
+					if(isAmp)str.Format("\nStacks: %d/%d (%.1fx EXP)\nNext expires: %02d:%02d",
+                        ampCount,isEM?ScrollPortV1::AmpEMLimit:ScrollPortV1::AmpESLimit,
+                        ScrollPortV1::CombinedExpFactor(rawES,rawEM),(int)(remaining/60),(int)(remaining%60));
                     strEdit += str;
 					g_toolTip.PutToolTip( g_AddSMMode.dwSMItemID[i], strEdit, rectHittest, ptMouse, 0 );
 

@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <limits>
 namespace ScrollPortV1 {
-enum { AmpSlots=5,AmpDurationSeconds=3600 };
+enum { AmpSlots=5,AmpESLimit=3,AmpEMLimit=1,AmpDurationSeconds=3600 };
 template<class T> int FreeAmpSlot(const T* timers) {
     for(int i=0;i<AmpSlots;++i)if(!timers[i])return i;
     return -1;
@@ -11,9 +11,18 @@ template<class T> int ActiveAmpSlots(const T* timers) {
     int count=0;for(int i=0;i<AmpSlots;++i)if(timers[i]>0&&timers[i]<=AmpDurationSeconds)++count;
     return count;
 }
-inline double ExpFactor(int n){return n>=0&&n<=AmpSlots?1.0+n*.5:1.0;}
+inline int EffectiveES(int es){return es>0?(es>AmpESLimit?AmpESLimit:es):0;}
+inline int EffectiveEM(int es,int em){return es<=0&&em>0?AmpEMLimit:0;}
+inline double ExpFactor(int n){return 1.0+EffectiveES(n)*.5;}
+template<class T> int NextAmpSlot(const T* es,const T* em,bool isEM) {
+    const int esCount=ActiveAmpSlots(es),emCount=ActiveAmpSlots(em);
+    if(isEM){if(esCount||emCount>=AmpEMLimit)return -1;return FreeAmpSlot(em);}
+    if(emCount||esCount>=AmpESLimit)return -1;
+    return FreeAmpSlot(es);
+}
 template<class T> T ScaleIntegerExp(T base,int count) {
-    if(base<=0||count<=0||count>AmpSlots)return base;
+    count=EffectiveES(count);
+    if(base<=0||count<=0)return base;
     const T limit=(std::numeric_limits<T>::max)();
     // Compute floor(base * (2+count) / 2) without intermediate overflow.
     const T half=base/2,tail=(base%2)*count/2;
@@ -22,9 +31,10 @@ template<class T> T ScaleIntegerExp(T base,int count) {
     if(tail>limit-base-bonus)return limit;
     return base+bonus+tail;
 }
-// Preserve existing ES arithmetic; EM contributes two half-units.
+// Legacy mixed timers are preserved, but never multiply together. ES
+// takes precedence while active; excess timers expire naturally.
 inline int CombinedHalfUnits(int es,int em) {
-    return es>=0&&es<=AmpSlots&&em>=0&&em<=AmpSlots ? es+2*em : 0;
+    return EffectiveES(es)+2*EffectiveEM(es,em);
 }
 inline double CombinedExpFactor(int es,int em) {
     return 1.0+CombinedHalfUnits(es,em)*.5;

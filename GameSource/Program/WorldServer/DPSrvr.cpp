@@ -4622,9 +4622,12 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
 #ifdef __SM_CODE_0729
             const bool em=dwID==II_SYS_SYS_SCR_AMPEM;
         const int first=em?SM_AMP_EM_1:SM_AMP_ES_S_1;
-        const int free=ScrollPortV1::FreeAmpSlot(pUser->m_dwSMTime+first);
+        const int free=ScrollPortV1::NextAmpSlot(pUser->m_dwSMTime+SM_AMP_ES_S_1,
+            pUser->m_dwSMTime+SM_AMP_EM_1,em);
             if(free<0) {
-                pUser->AddText(em?"Maximum five Amplification EM effects. No scroll was consumed.":"Maximum five Amplification ES (S) effects. No scroll was consumed.");
+                const bool mixed=ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+(em?SM_AMP_ES_S_1:SM_AMP_EM_1))!=0;
+                pUser->AddText(mixed?"EM and ES cannot be used together. No scroll was consumed.":
+                    (em?"Maximum one Amplification EM effect. No scroll was consumed.":"Maximum three Amplification ES (S) effects. No scroll was consumed."));
                 pUser->Unlock(theLineFile);return;
             }
             if(!pUser->SetSMMode(first+free,ScrollPortV1::AmpDurationSeconds)) {
@@ -4633,7 +4636,10 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
             pUser->UpdateItem(ITYPE_ITEM,(BYTE)dwId,UI_NUM,scroll->m_nItemNum-1);
             if(!pUser->IsMode(TRANSPARENT_MODE))
                 g_UserMng.AddCreateSfxObj(pUser,XI_SYS_EXPAN01,pUser->GetPos().x,pUser->GetPos().y,pUser->GetPos().z);
-            CString text;text.Format("Amplification %s: +%d%% monster EXP.",em?"EM":"ES (S)",(em?100:50)*ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+first));
+            const int esCount=ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+SM_AMP_ES_S_1);
+            const int emCount=ScrollPortV1::ActiveAmpSlots(pUser->m_dwSMTime+SM_AMP_EM_1);
+            CString text;text.Format("Amplification %s: %.1fx monster EXP.",em?"EM":"ES (S)",
+                ScrollPortV1::CombinedExpFactor(esCount,emCount));
             pUser->AddText(text);
             g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos());
             WriteLog("AMPLIFICATION_STACK_V2 type=%s stack=%d duration=%d",em?"EM":"ES",free+1,ScrollPortV1::AmpDurationSeconds);
