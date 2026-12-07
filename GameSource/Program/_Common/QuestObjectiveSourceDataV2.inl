@@ -5,6 +5,7 @@
 // Dialog/English/MaDa_DrEst.txt sha256 bcd29b55ee4fc84a1812ddb9c3eb6507a336580dd6dacfd96b38305d0cafab62
 // Dialog/English/MaDa_Ollien-SQ1.txt sha256 7413e647e26279c259db6c55b9f7fba321a6805120260309a9ffc4f18f0aae89
 // Dialog/English/MaDa_Ollien.txt sha256 df986974ae87b8e09c953800e3036f1cd87fc44c662eff92205ed49aab3ef923
+// Dialog/English/MaDa_Rankashu.txt sha256 562c0b5b726c4ce8e8ad2b992aba279a9e6afecec7a7cda9234ead2c45751425
 // Dialog/English/MaFl_Benku.txt sha256 ecbbff4445d5a191fe1f21a43bb22ab5ce26892915fd93dda2a7fb86d0707222
 // Dialog/English/MaFl_Boboko.txt sha256 048eda7ef2d802d41750ce2b1f8b2ce04046e81f06d7dcccbf38b4918832f0c4
 // Dialog/English/MaFl_Dior.txt sha256 d1448061341fc0c47193dcffd0d189e23af2cb9c5ca676e995c57fab35894a6b
@@ -46,8 +47,8 @@
 // World/WdKebaras/WdKebaras.dyo sha256 c6b252ce2660af76736c34e593c7426bee4d4a43a162217c12292a67c1f4b236
 // World/WdKebaras/WdKebaras.rgn sha256 3be35f5610ac228bff65a6eb95f7a0d28e15cadaef2f455cfc9a6031129fccfa
 // World/WdKebaras/WdKebaras.wld sha256 1067678e5641496e6843071ea72332543006b22a631bf71949b0ac3aab505997
-// World/WdMadrigal/WdMadrigal.dyo sha256 fd172795c3d95f753e00d6a1cead3647a05e142e885ffb22ad773e92f49e3340
-// World/WdMadrigal/WdMadrigal.rgn sha256 73988b5c4a362fedd3335911fdc68b76be452f5ee0d813afd93be98675695826
+// World/WdMadrigal/WdMadrigal.dyo sha256 48cc3ad6892baf93fdb7ca4e4fd01784848d6cd672c43875441854a4e2908e40
+// World/WdMadrigal/WdMadrigal.rgn sha256 3845c0e774650d2a76ae8825c97915f5b9dfad3c49e6e25d2453edf7aea839a8
 // World/WdMadrigal/WdMadrigal.wld sha256 9eec9bd9be36b0150a049c46535ed3a871ea9db2a82ce0cf8b442348b980b950
 // character-etc.inc sha256 5c74827a45224391174412259e306902ec0d6f56f837c01f8fc57505b628d2d1
 // character-school.inc sha256 4d3c15d905544843182e2088d1a1413c8f5637c9135e4f6bffd30a609f35dad2
@@ -64,6 +65,11 @@ static const Spawn kSpawns[] = {
     {4u,6071u,{"II_SYS_SYS_QUE_UNKID",1u,7585.73047f,151.162323f,4126.05078f,"Near Flaris"}},
     {4u,6072u,{"II_SYS_SYS_QUE_OFFICEDOC",1u,8162.8418f,92.988876f,2954.34058f,"Near Saint Morning"}},
     {4u,10386u,{"II_SYS_SYS_QUE_KARMABALL",2u,1214.37366f,115.000008f,1376.57214f,"Kebaras"}},
+    {4u,10387u,{"II_SYS_SYS_QUE_BKSKILL",1u,6594.88916f,100.0f,3798.03687f,"Near Flaris"}},
+    {4u,10387u,{"II_SYS_SYS_QUE_BKSKILL",1u,6667.71436f,114.649368f,3653.21436f,"Near Flaris"}},
+    {4u,10387u,{"II_SYS_SYS_QUE_BKSKILL",1u,7235.44434f,111.89476f,4015.89819f,"Near Flaris"}},
+    {4u,10387u,{"II_SYS_SYS_QUE_BKSKILL",1u,7474.0459f,89.544434f,3965.16357f,"Near Flaris"}},
+    {4u,10387u,{"II_SYS_SYS_QUE_BKSKILL",1u,7676.56006f,161.33989f,4228.6377f,"Near Saint Morning"}},
     {4u,10415u,{"II_SYS_SYS_QUE_CILLIN",201u,1647.07959f,80.013771f,738.28363f,"Dekanes Mines"}},
     {5u,20u,{"MI_AIBATT1",1u,6240.29346f,59.726025f,6538.79688f,"Near Dokdo"}},
     {5u,20u,{"MI_AIBATT1",1u,6711.44287f,116.451866f,3191.73144f,"Near Flaris"}},
@@ -748,6 +754,9 @@ static const Spawn kSpawns[] = {
     {5u,686u,{"MI_PK_GLAPHAN",2u,1522.39343f,185.856934f,764.898315f,"Kebaras"}},
     {5u,686u,{"MI_PK_GLAPHAN",2u,1839.63928f,215.52742f,1488.45337f,"Kebaras"}},
     {5u,686u,{"MI_PK_GLAPHAN",2u,1879.4364f,122.206093f,1010.58484f,"Kebaras"}},
+    {5u,688u,{"MI_REN",1u,8779.89941f,104.133141f,2181.17285f,"Near Saint Morning"}},
+    {5u,689u,{"MI_SISIF",1u,2959.81641f,98.787521f,2753.42944f,"Near Darkon"}},
+    {5u,690u,{"MI_RUBO",1u,4544.70166f,60.915798f,3909.05298f,"Near Darkon"}},
     {5u,691u,{"MI_DU_DKKEAKOON1",201u,836.869202f,85.0f,954.611023f,"Dekanes Mines"}},
     {5u,691u,{"MI_DU_DKKEAKOON1",201u,865.971375f,85.0f,952.616882f,"Dekanes Mines"}},
     {5u,691u,{"MI_DU_DKKEAKOON1",201u,866.813843f,85.0f,914.39801f,"Dekanes Mines"}},
@@ -1920,6 +1929,8 @@ static const NpcGrant kNpcGrants[] = {
     {44u,10250u,"MaDa_Ollien"},
     {44u,10251u,"MaSa_Bulrox"},
     {44u,10252u,"MaFl_Losha"},
+    {56u,10388u,"MaFl_Tucani"},
+    {67u,10394u,"MaDa_Rankashu"},
     {70u,10401u,"DuDk_Drian"},
     {1000u,6204u,"MaFl_Zaikun"},
     {1000u,6206u,"MaFl_Macus"},

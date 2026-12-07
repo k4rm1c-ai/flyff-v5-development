@@ -151808,16 +151808,16 @@
       "target": "FinalRuntime/Client/World/WdKebaras/WdKebaras04-04.lnd"
     },
     {
-      "bytes": 23204,
+      "bytes": 25604,
       "lfs_required": false,
-      "sha256": "fd172795c3d95f753e00d6a1cead3647a05e142e885ffb22ad773e92f49e3340",
+      "sha256": "48cc3ad6892baf93fdb7ca4e4fd01784848d6cd672c43875441854a4e2908e40",
       "source": "Client/World/WdMadrigal/WdMadrigal.dyo",
       "target": "FinalRuntime/Client/World/WdMadrigal/WdMadrigal.dyo"
     },
     {
-      "bytes": 142566,
+      "bytes": 145384,
       "lfs_required": false,
-      "sha256": "1a7100d55a59d4ab430f94ae6844d8edde09b71024a73607ae0833b2f5234be4",
+      "sha256": "3845c0e774650d2a76ae8825c97915f5b9dfad3c49e6e25d2453edf7aea839a8",
       "source": "Client/World/WdMadrigal/WdMadrigal.rgn",
       "target": "FinalRuntime/Client/World/WdMadrigal/WdMadrigal.rgn"
     },
@@ -160066,6 +160066,20 @@
       "sha256": "9633737a5e1ddc314dccfc0da2e60a63e187e406dc3792014aa82dec92937fa3",
       "source": "Docs/knowledge/PROJECT-PHASES-2026-12-02.md",
       "target": "ProjectDocs/Original/knowledge/PROJECT-PHASES-2026-12-02.md"
+    },
+    {
+      "source": "Docs/knowledge/QUEST-COMPATIBLE-PLACEMENTS-V5-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-COMPATIBLE-PLACEMENTS-V5-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "b029316cdf4cc291bbb4f0209fb0eed3a3a1b843a6c78d7b6186ed57c9117327",
+      "bytes": 1857
+    },
+    {
+      "source": "Docs/knowledge/QUEST-COMPATIBLE-PLACEMENTS-V5-PROVENANCE.json",
+      "target": "ProjectDocs/Original/knowledge/QUEST-COMPATIBLE-PLACEMENTS-V5-PROVENANCE.json",
+      "lfs_required": false,
+      "sha256": "4c65fe70719469663bb7c6328f81657910cd9846b6d7ad589945458fb26d0839",
+      "bytes": 11351
     },
     {
       "source": "Docs/knowledge/QUEST-CONTENT-SOURCES-V2-2026-12-07.md",
@@ -398901,16 +398915,16 @@
       "target": "FinalRuntime/Server/Resource/World/WdKebaras/WdKebaras04-04.lnd"
     },
     {
-      "bytes": 23204,
+      "bytes": 25604,
       "lfs_required": false,
-      "sha256": "fd172795c3d95f753e00d6a1cead3647a05e142e885ffb22ad773e92f49e3340",
+      "sha256": "48cc3ad6892baf93fdb7ca4e4fd01784848d6cd672c43875441854a4e2908e40",
       "source": "Server/Resource/World/WdMadrigal/WdMadrigal.dyo",
       "target": "FinalRuntime/Server/Resource/World/WdMadrigal/WdMadrigal.dyo"
     },
     {
-      "bytes": 142566,
+      "bytes": 145384,
       "lfs_required": false,
-      "sha256": "1a7100d55a59d4ab430f94ae6844d8edde09b71024a73607ae0833b2f5234be4",
+      "sha256": "3845c0e774650d2a76ae8825c97915f5b9dfad3c49e6e25d2453edf7aea839a8",
       "source": "Server/Resource/World/WdMadrigal/WdMadrigal.rgn",
       "target": "FinalRuntime/Server/Resource/World/WdMadrigal/WdMadrigal.rgn"
     },
@@ -406855,7 +406869,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "5c5d07eb6188179fee355b1a52159579ece2656337b81cb8ba49b821b069557c",
+      "sha256": "af215734b360ec43e2723f49be65d4345e3e6c080bbd40b890c68e6fd6ef4b8e",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409949,8 +409963,8 @@
     {
       "source": "Source/Program/_Common/QuestNpcLocationDataV1.inl",
       "target": "GameSource/Program/_Common/QuestNpcLocationDataV1.inl",
-      "sha256": "cb72fbaf16ea21d3020284482ed64dd5d1717a223a71f81e0dead4c629dcff68",
-      "bytes": 12879,
+      "sha256": "d410f2f5be84a64863d8f327767b88c3aa2b54b8b514d4cabe2d2bd4256c1a4d",
+      "bytes": 13707,
       "lfs_required": false
     },
     {
@@ -409964,8 +409978,8 @@
       "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "lfs_required": false,
-      "sha256": "1f2a630c62d42f8d2b98721f2c18854639f58a8015254ed3f2eb1a7d815d4e07",
-      "bytes": 93744
+      "sha256": "6b12d18e2de9defed63d581890aa6e66f18a38ed9a832cb3e755cc08300c9077",
+      "bytes": 94645
     },
     {
       "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
@@ -443647,23 +443661,23 @@
     {
       "source": "Tests/QuestNpcNavigationV1.py",
       "target": "GameTests/QuestNpcNavigationV1.py",
-      "sha256": "b9f98ed329c5bbaee8cc8536d3378a26f6e92c63de9c0325f2eb44b9b562833c",
-      "bytes": 7678,
+      "sha256": "fa6d8316156627ad29e02561794942721a3f2d2cce4fc70eca775b18731c0ae8",
+      "bytes": 7816,
       "lfs_required": false
     },
     {
       "source": "Tests/QuestObjectiveLinksV2.py",
       "target": "GameTests/QuestObjectiveLinksV2.py",
       "lfs_required": false,
-      "sha256": "11f0765e00b8f011ec8df52111f226650ad471742d498558f62f17eb02ef4e0a",
-      "bytes": 4487
+      "sha256": "4b102af222a33c684d26140d323a338f75bff8b529bd3a519f8960058ce00cab",
+      "bytes": 4687
     },
     {
       "source": "Tests/QuestObjectiveSourcesV2.py",
       "target": "GameTests/QuestObjectiveSourcesV2.py",
       "lfs_required": false,
-      "sha256": "d44d35ae7049e598bf1ae16c3025e1ef1129bb20f36d276e2861dabef7b874c6",
-      "bytes": 14177
+      "sha256": "14fe371e7838f86c812640615a06848405a3e35b0ef55b2f60d8d4375380352c",
+      "bytes": 15124
     },
     {
       "source": "Tests/QuestV15PursuitV1.py",
@@ -499359,8 +499373,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "4b969b6b8020934c94edab3d64eaeb0dcef32abd",
-  "candidate_note": "Hero source audit: 38 verified NPC grant relationships, 14 unresolved requirements, corrected native finish binding and conditional objective audit; 18/18 gates; Voice deferred.",
+  "base_commit": "134d89c8fd29f7b1295b5020a9b47b13af29d17e",
+  "candidate_note": "Restore 12 compatible quest NPCs and eight respawns in V5 formats, preserve town guardians and terrain; 18/18 gates; Voice deferred.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

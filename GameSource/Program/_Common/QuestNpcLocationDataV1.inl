@@ -12,8 +12,8 @@
 // World/WdKebaras/WdKebaras.dyo sha256 c6b252ce2660af76736c34e593c7426bee4d4a43a162217c12292a67c1f4b236
 // World/WdKebaras/WdKebaras.rgn sha256 3be35f5610ac228bff65a6eb95f7a0d28e15cadaef2f455cfc9a6031129fccfa
 // World/WdKebaras/WdKebaras.wld sha256 1067678e5641496e6843071ea72332543006b22a631bf71949b0ac3aab505997
-// World/WdMadrigal/WdMadrigal.dyo sha256 fd172795c3d95f753e00d6a1cead3647a05e142e885ffb22ad773e92f49e3340
-// World/WdMadrigal/WdMadrigal.rgn sha256 73988b5c4a362fedd3335911fdc68b76be452f5ee0d813afd93be98675695826
+// World/WdMadrigal/WdMadrigal.dyo sha256 48cc3ad6892baf93fdb7ca4e4fd01784848d6cd672c43875441854a4e2908e40
+// World/WdMadrigal/WdMadrigal.rgn sha256 3845c0e774650d2a76ae8825c97915f5b9dfad3c49e6e25d2453edf7aea839a8
 // World/WdMadrigal/WdMadrigal.wld sha256 9eec9bd9be36b0150a049c46535ed3a871ea9db2a82ce0cf8b442348b980b950
 static const Location kLocations[] = {
     {"DuDk_Drian",201u,829.025879f,85.0022278f,966.924133f,"Dekanes Mines"},
@@ -27,7 +27,10 @@ static const Location kLocations[] = {
     {"MaDa_Achaben",1u,3879.86401f,59.0f,4458.07031f,"Darkon"},
     {"MaDa_Adin",1u,3821.77393f,59.0f,4348.88574f,"Darkon"},
     {"MaDa_Almani",1u,3846.71021f,59.0f,4443.01855f,"Darkon"},
+    {"MaDa_Andre",1u,2991.34814f,56.7306747f,4063.50488f,"Near Darkon"},
+    {"MaDa_Bernard",1u,3827.01929f,59.0f,4548.45557f,"Darkon"},
     {"MaDa_Bolpor",1u,3831.70483f,59.0f,4356.61035f,"Darkon"},
+    {"MaDa_Cell",1u,5561.09229f,75.0287094f,3909.1311f,"Near Flaris"},
     {"MaDa_Chenbing",1u,3238.18188f,11.6511202f,3421.02612f,"Near Darkon"},
     {"MaDa_Chitller",1u,3803.94824f,59.0f,4446.7832f,"Darkon"},
     {"MaDa_CloneEshylop",1u,3889.75781f,59.0000114f,3925.00073f,"Near Darkon"},
@@ -56,20 +59,26 @@ static const Location kLocations[] = {
     {"MaDa_Guardian05",1u,3352.37402f,146.966583f,2068.43018f,"Near Darkon"},
     {"MaDa_Guardian06",1u,3352.69092f,146.927429f,2058.5376f,"Near Darkon"},
     {"MaDa_Haven",1u,3908.93774f,59.0f,4376.03027f,"Darkon"},
+    {"MaDa_Hent",1u,3931.29712f,59.0072708f,4385.88086f,"Darkon"},
     {"MaDa_Jinitte",1u,3208.39062f,10.1551971f,3437.29053f,"Near Darkon"},
     {"MaDa_Kablloc",1u,3239.98267f,11.6511202f,3417.69824f,"Near Darkon"},
     {"MaDa_Kerhi",1u,5352.16113f,111.986626f,4430.59766f,"Near Darkon"},
+    {"MaDa_Liekyen",1u,3733.89062f,59.0f,4525.84912f,"Darkon"},
     {"MaDa_LodeLight",1u,5511.58447f,75.017189f,3887.56689f,"Near Flaris"},
     {"MaDa_LodeLight2",1u,3220.5437f,11.0030823f,3412.61255f,"Near Darkon"},
     {"MaDa_Lurif",1u,3841.45654f,59.0f,4422.94775f,"Darkon"},
+    {"MaDa_Nein",1u,3947.28613f,117.651192f,2748.4292f,"Near Darkon"},
     {"MaDa_Ollien",1u,3830.48999f,59.0f,4456.35254f,"Darkon"},
     {"MaDa_Phacham",1u,5580.70215f,75.0f,3901.83862f,"Near Flaris"},
     {"MaDa_PstDien",1u,2846.31299f,61.1430397f,4767.68018f,"Near Darkon"},
     {"MaDa_PstLuellui",1u,2945.47217f,75.1410141f,4751.86182f,"Near Darkon"},
     {"MaDa_PstVenken",1u,2990.83862f,48.0556145f,4779.43164f,"Near Darkon"},
+    {"MaDa_Pyre",1u,3850.11987f,59.0f,4425.9585f,"Darkon"},
+    {"MaDa_Rankashu",1u,5072.61475f,55.0f,3962.4812f,"Near Darkon"},
     {"MaDa_Remine",1u,3748.58252f,59.0f,4412.30371f,"Darkon"},
     {"MaDa_Roocky",1u,3742.70825f,59.0f,4421.12402f,"Darkon"},
     {"MaDa_Stima",1u,5572.35693f,75.0000916f,3897.20923f,"Near Flaris"},
+    {"MaDa_Tailer",1u,3931.98242f,59.0206261f,4389.93652f,"Darkon"},
     {"MaDa_Tandy",1u,3202.74365f,10.0688601f,3437.84888f,"Near Darkon"},
     {"MaFl_Benku",1u,7196.15967f,141.391266f,4223.33301f,"Near Flaris"},
     {"MaFl_Boboko",1u,6928.16895f,100.0f,3227.52002f,"Flaris"},
@@ -95,6 +104,7 @@ static const Location kLocations[] = {
     {"MaFl_Isruel",1u,6937.83496f,100.0f,3243.33936f,"Flaris"},
     {"MaFl_Jeff",1u,6954.7207f,100.0f,3274.09692f,"Flaris"},
     {"MaFl_Juria",1u,6959.10449f,100.0f,3213.52319f,"Flaris"},
+    {"MaFl_Kimel",1u,7636.03076f,168.83963f,4227.35986f,"Near Flaris"},
     {"MaFl_LodeLight",1u,7341.89062f,158.535294f,3873.56665f,"Near Flaris"},
     {"MaFl_Losha",1u,7172.41943f,100.0f,3212.38525f,"Flaris"},
     {"MaFl_Lui",1u,6975.65723f,100.0f,3266.87354f,"Flaris"},
@@ -105,11 +115,13 @@ static const Location kLocations[] = {
     {"MaFl_Mule",1u,7284.26855f,100.986313f,3501.48364f,"Near Flaris"},
     {"MaFl_Noier",1u,6703.28857f,135.964722f,3327.76367f,"Near Flaris"},
     {"MaFL_Paul",1u,6962.854f,100.102005f,3377.21558f,"Near Flaris"},
+    {"MaFl_Radyon",1u,7635.97217f,169.020004f,4229.06934f,"Near Flaris"},
     {"MaFl_Roji",1u,7602.1792f,155.947922f,4264.46777f,"Near Flaris"},
     {"MaFl_Rooney",1u,6933.04395f,100.000008f,3601.67383f,"Near Flaris"},
     {"MaFl_SgRadion",1u,7640.47559f,175.119843f,4254.25439f,"Near Flaris"},
     {"MaFl_Stin",1u,7039.7251f,108.929649f,3616.53613f,"Near Flaris"},
     {"MaFl_Tommy",1u,7144.29199f,99.9846649f,3260.28296f,"Flaris"},
+    {"MaFl_Tucani",1u,6995.00879f,125.335388f,3897.01001f,"Near Flaris"},
     {"MaFl_Valin",1u,6818.2417f,98.4629745f,3395.95239f,"Near Flaris"},
     {"MaFl_Zaikun",1u,7345.46777f,140.338928f,4275.03027f,"Near Flaris"},
     {"MaMa_Ancimys",1u,5370.74414f,75.0f,3991.25537f,"Near Darkon"},

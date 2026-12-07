@@ -114,6 +114,7 @@ def derive(client=CLIENT,server=SERVER):
   ('QUEST_SCENARIO1_3','SPRINGPIECE','MaFl_Benku','QUEST_SCENARIO1_3'),
   ('QUEST_SCENARIO2','NERBALSWORD','MaFl_Stin','QUEST_SCENARIO2'),
   ('70','DRIANCARGO','DuDk_Drian','QUEST_DUDK_VOL3'),
+  ('67','LETTERRANKASHU','MaDa_Rankashu','QUEST_DUDK_VOL1'),
  )
  npc_sources=[];grant_evidence=[]
  for q,short,key,producer in grants:
@@ -152,6 +153,17 @@ def derive(client=CLIENT,server=SERVER):
   assert key.lower() in placed,(key,dialog)
   npc_sources.append((quest,items[item],key))
   grant_evidence.append(dict(quest=quest,item=item,npc=key,dialog=dialog,base_dialog=base,producer=q,method=method,argument=count))
+ # Label of Technique is the native reward for quest 55, consumed
+ # by quest 56. Its exact grant NPC is the previous quest's finish.
+ book_quest=next(x for x in quests if x['id']==55)
+ assert book_quest['finish']==['MaFl_Tucani'] and 'mafl_tucani' in placed
+ body=next(b for k,b in blocks(raw[book_quest['file']]) if resolve(k)==55)
+ assert re.search(r'\bSetEndRewardItem\s*\(\s*-1\s*,\s*0\s*,\s*-1\s*,\s*II_SYS_SYS_QUE_NTSKILL\s*,\s*1\s*\)',body)
+ next_quest=next(x for x in quests if x['id']==56)
+ next_body=next(b for k,b in blocks(raw[next_quest['file']]) if resolve(k)==56)
+ assert re.search(r'\bSetBeginCondPreviousQuest\s*\(\s*1\s*,\s*QUEST_VOCACR_TRN2\s*\)',next_body)
+ npc_sources.append((56,items['II_SYS_SYS_QUE_NTSKILL'],'MaFl_Tucani'))
+ grant_evidence.append(dict(quest=56,item='II_SYS_SYS_QUE_NTSKILL',npc='MaFl_Tucani',producer=55,method='SetEndRewardItem',argument=1))
  # Do not use Radion's one-voucher turn-in reward as the source of six
  # required traces. Ancimys is the original repeatable source.
  assert len({(x[0],x[1]) for x in npc_sources})==len(npc_sources)
@@ -197,7 +209,7 @@ def derive(client=CLIENT,server=SERVER):
  assert [q['id'] for q in quests if q['errors']]==[500,501,502],[(q['id'],q['errors']) for q in quests if q['errors']]
  duplicates={str(id):n for id,n in collections.Counter(q['id'] for q in quests).items() if n>1}
  assert duplicates=={'1995':2},duplicates
- assert len(npc)==154
+ assert len(npc)==166
  return dict(quests=quests,spawns=spawns,drops=drops,npc_sources=npc_sources,grant_evidence=grant_evidence,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
 def render(data):
  def fl(v):

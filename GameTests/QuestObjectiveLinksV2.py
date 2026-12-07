@@ -20,7 +20,7 @@ int main(){
  CHECK(jeff.location&&jeff.kind==Npc&&QuestNpcNavigationV1::SameKey(jeff.location->key,"MaFl_Jeff"));
  CHECK(tommy.location&&tommy.kind==Npc&&QuestNpcNavigationV1::SameKey(tommy.location->key,"MaFl_Tommy"));
  CHECK(!FindItem(19,6031,1,7000,3300).location);
- CHECK(sizeof(kNpcGrants)/sizeof(kNpcGrants[0])==38);
+ CHECK(sizeof(kNpcGrants)/sizeof(kNpcGrants[0])==40);
  for(const auto& grant:kNpcGrants){
   auto loc=FindItem(grant.quest,grant.item,1,7000,3300);
   CHECK(loc.location&&loc.kind==Npc);
@@ -39,6 +39,9 @@ int main(){
   if(grant.quest==44)++signs;
  }
  CHECK(traces==6&&histories==6&&signs==3);
+ auto book=FindItem(55,10387,1,6600,3800);CHECK(book.location&&book.kind==Ground);
+ CHECK(FindKill(688,1,8779,2181).location&&FindKill(689,1,2959,2753).location&&FindKill(690,1,4544,3909).location);
+
  bool estern=false;
  for(const auto& grant:kNpcGrants)if(grant.quest==40&&QuestNpcNavigationV1::SameKey(grant.key,"MaFl_DrEstern"))estern=true;
  CHECK(estern);

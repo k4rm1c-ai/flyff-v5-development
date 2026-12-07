@@ -1,0 +1,322 @@
+{
+  "base": "134d89c8fd29f7b1295b5020a9b47b13af29d17e",
+  "donor_dyo_sha256": "394d41b43c2650d1aeaf70dd8f05067277ddcbae9ffc3199868b78b8d3d731b5",
+  "donor_rgn_sha256": "3dfb560284e7d488c068798433e81b30f10a2b7f68583edab27c0961be6e747b",
+  "native_dyo_sha256": "fd172795c3d95f753e00d6a1cead3647a05e142e885ffb22ad773e92f49e3340",
+  "native_rgn_sha256": "73988b5c4a362fedd3335911fdc68b76be452f5ee0d813afd93be98675695826",
+  "npc_records": [
+    {
+      "key": "MaDa_Rankashu",
+      "model": 201,
+      "world": 1,
+      "position": [
+        5072.61474609375,
+        55.0,
+        3962.481201171875
+      ],
+      "ground": 55.0,
+      "donor_offset": 11700,
+      "record_sha256": "af31a49334903c1989e7cdce09c5b7ad917262c933095a2e7bbb37804aaa1b07",
+      "dialog": "MaDa_Rankashu.txt",
+      "dialog_sha256": "562c0b5b726c4ce8e8ad2b992aba279a9e6afecec7a7cda9234ead2c45751425"
+    },
+    {
+      "key": "MaDa_Hent",
+      "model": 226,
+      "world": 1,
+      "position": [
+        3931.297119140625,
+        59.00727081298828,
+        4385.880859375
+      ],
+      "ground": 59.0,
+      "donor_offset": 21300,
+      "record_sha256": "716a11c05b45b2bc6aeff2f5850a68d50384fb56545aa2473d2344c27e320109",
+      "dialog": "MaDa_Hent.txt",
+      "dialog_sha256": "94b940cac0a8aa30e7e118b7aaf2015caf1eef6e2fac5b85977122019f12315e"
+    },
+    {
+      "key": "MaDa_Tailer",
+      "model": 214,
+      "world": 1,
+      "position": [
+        3931.982421875,
+        59.020626068115234,
+        4389.9365234375
+      ],
+      "ground": 59.0,
+      "donor_offset": 21500,
+      "record_sha256": "7d5ca647354dacbb1e31bea09b7ef5a404232bba804765a59b3a14e7faaa4525",
+      "dialog": "MaDa_Tailer.txt",
+      "dialog_sha256": "57e5bb58f20da8d5b30f43a220cf438e9dcff138822d2a2a3e4a4ddc53773bea"
+    },
+    {
+      "key": "MaDa_Pyre",
+      "model": 218,
+      "world": 1,
+      "position": [
+        3850.119873046875,
+        59.0,
+        4425.95849609375
+      ],
+      "ground": 59.0,
+      "donor_offset": 21700,
+      "record_sha256": "c06fb72c6d8e11613a354df36d1a841014ad60396e84eec12a4b54264101ccd7",
+      "dialog": "MaDa_Pyre.txt",
+      "dialog_sha256": "6e57f51f36f746ab7e871ae986cb561fd14de8cdc28d87986015c61ccbcd4251"
+    },
+    {
+      "key": "MaDa_Liekyen",
+      "model": 201,
+      "world": 1,
+      "position": [
+        3733.890625,
+        59.0,
+        4525.84912109375
+      ],
+      "ground": 59.0,
+      "donor_offset": 21900,
+      "record_sha256": "60b007c368657c90aeb04269e11af74d64fffe64015437ea64230955ab681bd2",
+      "dialog": "MaDa_Liekyen.txt",
+      "dialog_sha256": "e37e6bbca389a3e9ab17c6bb0190c4be3b51f133a39e11cc9dbd2642c152bbde"
+    },
+    {
+      "key": "MaDa_Bernard",
+      "model": 213,
+      "world": 1,
+      "position": [
+        3827.019287109375,
+        59.0,
+        4548.45556640625
+      ],
+      "ground": 59.0,
+      "donor_offset": 22100,
+      "record_sha256": "230253aed1d683e4f16178c8d7580f27bfa0eaf61b9eefa2c16255c09d288394",
+      "dialog": "MaDa_Bernard.txt",
+      "dialog_sha256": "b94d7d39108f0764ff3868430cea7e7e117b2fa964e4771ebd212a8b83f95f8c"
+    },
+    {
+      "key": "MaFl_Tucani",
+      "model": 201,
+      "world": 1,
+      "position": [
+        6995.0087890625,
+        125.33538818359375,
+        3897.010009765625
+      ],
+      "ground": 125.35299277149102,
+      "donor_offset": 30100,
+      "record_sha256": "537e1de7aeb241f0465c6a097e00c652c33447b903fe3c31a78522e4dda9750c",
+      "dialog": "MaFl_Tucani.txt",
+      "dialog_sha256": "2629fe3494154eceda19c4970fdc377f8d555eae67883d473fd7ca000e453083"
+    },
+    {
+      "key": "MaFl_Radyon",
+      "model": 218,
+      "world": 1,
+      "position": [
+        7635.97216796875,
+        169.02000427246094,
+        4229.0693359375
+      ],
+      "ground": 169.1009739921501,
+      "donor_offset": 33300,
+      "record_sha256": "a820872210bbee8d0435b1029956def420f2ac80d7912dbfb66ed876329ba319",
+      "dialog": "MaFl_Radyon.txt",
+      "dialog_sha256": "0e36a6fd9df6c839099a5adac8f500c5062e1ff8bdc5c328f7d1f086518dc111"
+    },
+    {
+      "key": "MaFl_Kimel",
+      "model": 218,
+      "world": 1,
+      "position": [
+        7636.03076171875,
+        168.83963012695312,
+        4227.35986328125
+      ],
+      "ground": 168.74858150536556,
+      "donor_offset": 33500,
+      "record_sha256": "3cba5c58792cb19cb593b8a6fdc34a363018499c01ba736d8db149839f6e3ab0",
+      "dialog": "MaFl_Kimel.txt",
+      "dialog_sha256": "338ddb8ec7ea5883e69c107d5f6af0a5ed737a956b8b0f32ef978c723e2b0731"
+    },
+    {
+      "key": "MaDa_Nein",
+      "model": 223,
+      "world": 1,
+      "position": [
+        3947.2861328125,
+        117.65119171142578,
+        2748.42919921875
+      ],
+      "ground": 117.6511810099787,
+      "donor_offset": 35100,
+      "record_sha256": "aa2fee62c9dd69f2a3842be9f034bb7dcba9ad2186a22ec2d744c929768075a2",
+      "dialog": "MaDa_Nein.txt",
+      "dialog_sha256": "0199f969f6f2f00800ce5fb8be73fe7d1f7bfe44d72cb915f38ba7f37eefc935"
+    },
+    {
+      "key": "MaDa_Cell",
+      "model": 215,
+      "world": 1,
+      "position": [
+        5561.09228515625,
+        75.0287094116211,
+        3909.131103515625
+      ],
+      "ground": 75.02853393554688,
+      "donor_offset": 36300,
+      "record_sha256": "737620fb325fc7b7f730ee3997bd5b4f00d9e34a29e853f793df8cff0c7f05ef",
+      "dialog": "MaDa_Cell.txt",
+      "dialog_sha256": "018f4a977db306d5b24df455c8ef19dd61d6d08ca4eaeb4ccfedd66fe15b01b9"
+    },
+    {
+      "key": "MaDa_Andre",
+      "model": 226,
+      "world": 1,
+      "position": [
+        2991.34814453125,
+        56.730674743652344,
+        4063.5048828125
+      ],
+      "ground": 56.730674743652344,
+      "donor_offset": 39500,
+      "record_sha256": "2abba059e6db3cc53a82d916d702bac4b4a16efa250f84897f247706236006af",
+      "dialog": "MaDa_Andre.txt",
+      "dialog_sha256": "cdaf9a6b72fb65445aae5b4df46de001d4be03ed0acfde418404dda959b82c00"
+    }
+  ],
+  "respawn_records": [
+    {
+      "kind": 5,
+      "id": 689,
+      "position": [
+        2959.816406,
+        98.787521,
+        2753.429443
+      ],
+      "ground": 98.78485664598664,
+      "donor": "respawn7 5 689 2959.816406 98.787521 2753.429443 1 60 0 2956 2752 2967 2757 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 5 689 2959.816406 98.787521 2753.429443 1 60 0 2956 2752 2967 2757 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 5,
+      "id": 690,
+      "position": [
+        4544.70166,
+        60.915798,
+        3909.052979
+      ],
+      "ground": 60.0,
+      "donor": "respawn7 5 690 4544.701660 60.915798 3909.052979 1 60 0 4544 3908 4551 3914 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 5 690 4544.701660 60.915798 3909.052979 1 60 0 4544 3908 4551 3914 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 4,
+      "id": 10387,
+      "position": [
+        6594.88916,
+        100.0,
+        3798.036865
+      ],
+      "ground": 100.0,
+      "donor": "respawn7 4 10387 6594.889160 100.000000 3798.036865 1 120 0 6592 3796 6598 3800 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 4 10387 6594.889160 100.000000 3798.036865 1 120 0 6592 3796 6598 3800 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 4,
+      "id": 10387,
+      "position": [
+        6667.714355,
+        114.649368,
+        3653.214355
+      ],
+      "ground": 114.64936065673827,
+      "donor": "respawn7 4 10387 6667.714355 114.649368 3653.214355 1 60 0 6664 3652 6672 3657 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 4 10387 6667.714355 114.649368 3653.214355 1 60 0 6664 3652 6672 3657 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 4,
+      "id": 10387,
+      "position": [
+        7474.045898,
+        89.544434,
+        3965.163574
+      ],
+      "ground": 89.54443092942655,
+      "donor": "respawn7 4 10387 7474.045898 89.544434 3965.163574 1 60 0 7472 3964 7477 3970 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 4 10387 7474.045898 89.544434 3965.163574 1 60 0 7472 3964 7477 3970 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 4,
+      "id": 10387,
+      "position": [
+        7235.444336,
+        111.89476,
+        4015.898193
+      ],
+      "ground": 111.8157566236147,
+      "donor": "respawn7 4 10387 7235.444336 111.894760 4015.898193 1 60 0 7232 4012 7239 4020 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 4 10387 7235.444336 111.894760 4015.898193 1 60 0 7232 4012 7239 4020 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 4,
+      "id": 10387,
+      "position": [
+        7676.560059,
+        161.33989,
+        4228.637695
+      ],
+      "ground": 161.0877713520093,
+      "donor": "respawn7 4 10387 7676.560059 161.339890 4228.637695 1 120 0 7676 4228 7681 4234 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 4 10387 7676.560059 161.339890 4228.637695 1 120 0 7676 4228 7681 4234 1 30 1 24 1 1 0 "
+    },
+    {
+      "kind": 5,
+      "id": 688,
+      "position": [
+        8779.899414,
+        104.133141,
+        2181.172852
+      ],
+      "ground": 104.13242449123585,
+      "donor": "respawn7 5 688 8779.899414 104.133141 2181.172852 1 60 0 8776 2178 8784 2184 1 30 1 24 1 1 2 0.000000 -1 0 0 ",
+      "native": "respawn3 5 688 8779.899414 104.133141 2181.172852 1 60 0 8776 2178 8784 2184 1 30 1 24 1 1 0 "
+    }
+  ],
+  "rejected_spawns": [
+    {
+      "kind": 4,
+      "id": 10387,
+      "pos": [
+        7729.316895,
+        89.40242,
+        4042.70752
+      ],
+      "ground": 87.2074571063596
+    }
+  ],
+  "deferred": {
+    "MaDa_Lorein": "player-body model 12, no equivalent native static NPC record",
+    "MaDa_Eliff": "player-body model 12, no equivalent native static NPC record",
+    "MaDa_Rupim": "player-body model 12 and terrain offset",
+    "MaDa_Heingard": "elevated platform requires static object verification",
+    "MaDa_Kailreard": "elevated platform requires static object verification",
+    "MaDa_Homeit": "ground height differs by more than one metre"
+  },
+  "terrain_sha256": {
+    "World/WdMadrigal/WdMadrigal09-07.lnd": "9d7618de1fe8ab38dfdfc363cda16a37af78d0219da9c7ec72506d81b70e34df",
+    "World/WdMadrigal/WdMadrigal07-08.lnd": "360bee36fe64386bacce7ef1aa28462ca66770216ffa11106aa08111c99df1f3",
+    "World/WdMadrigal/WdMadrigal13-07.lnd": "2df04faef7cbd0bab7619aabf9edad7ad6632dcc2cc27aa8af16c8ad98926b72",
+    "World/WdMadrigal/WdMadrigal14-08.lnd": "1a31973f251a0685e047785919de8ccefa6e84ed66d9a669b855270911bab73f",
+    "World/WdMadrigal/WdMadrigal07-05.lnd": "8bd0fdfb0dd7e9df6cdaad5a07d342b25f81a305bb4806f8d4676d0c28f538d5",
+    "World/WdMadrigal/WdMadrigal10-07.lnd": "87b260498f4c13ba45a1bfb7d6e225fab13d74ab25ca9ad84b4e3d2b73c44a07",
+    "World/WdMadrigal/WdMadrigal05-07.lnd": "07f951b8165f7ae0f9315d4f59f9ebf6bd66ba304b4f513b85b4fe5767292439",
+    "World/WdMadrigal/WdMadrigal05-05.lnd": "0ee9a27099f56e1bfdae812dfa0ef3a82633c7a84ee35c0cf65916a71933de31",
+    "World/WdMadrigal/WdMadrigal08-07.lnd": "60a2f45d6448230de6a20583fc24007b2dbe2196b97b48ee980c0e878795d9ca",
+    "World/WdMadrigal/WdMadrigal12-07.lnd": "ce57616b2ba93394e34823ce3e6daddbe3a3ae3ef3c2a9f2e82c7760a88ee95a",
+    "World/WdMadrigal/WdMadrigal14-07.lnd": "9ef257aa7cda29f90c06040f578b059b2873cfd2182cfddc63516c5c61763010",
+    "World/WdMadrigal/WdMadrigal17-04.lnd": "eafb0c4be92f4bc269d17f243de9ef158c760d79a21b64e4b8ead4276ed30abd",
+    "World/WdMadrigal/WdMadrigal15-07.lnd": "c551b75c642ec89b913bee3c2a3b74a3854f527593df359b17ef46bc0b327601"
+  }
+}

@@ -80,7 +80,7 @@ unsigned checks=0;
 #define CHECK(x) do{++checks;if(!(x)){printf("FAIL %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(){
  using namespace QuestNpcNavigationV1;
- CHECK(sizeof(kLocations)/sizeof(kLocations[0])==154);
+ CHECK(sizeof(kLocations)/sizeof(kLocations[0])==166);
  const auto lurif=Find("MaDa_Lurif");CHECK(lurif.size()==1);
  CHECK(lurif[0]->world==1&&std::string(lurif[0]->town)=="Darkon");
  CHECK(lurif[0]->x>3841&&lurif[0]->x<3842&&lurif[0]->z>4422&&lurif[0]->z<4424);
@@ -88,6 +88,8 @@ int main(){
  CHECK(Find("MaMa_Ancimys").size()==3&&Find("MaFl_IspimEve1").size()==7);
  CHECK(Find("DuDk_Drian").size()==1&&Find("DuDk_Drian")[0]->world==201);
  CHECK(Find("KePe_Heron").size()==1&&Find("KePe_Heron")[0]->world==2);
+ CHECK(Find("MaDa_Rankashu").size()==1&&Find("MaDa_Hent").size()==1);
+ CHECK(Find("MaDa_Heingard").empty()&&Find("MaDa_Lorein").empty());
  CHECK(Find("MaFl_DrEstern").size()==1&&std::string(Find("MaFl_DrEstern")[0]->town)=="Near Saint Morning");
  CHECK(Find("MaFl_Mikyel").size()==1&&std::string(Find("MaFl_Mikyel")[0]->town)=="Flaris");
  CHECK(Find("MaSa_Karin").size()==1&&std::string(Find("MaSa_Karin")[0]->town)=="Saint Morning");
