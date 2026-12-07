@@ -11,6 +11,7 @@
 #include "AppDefine.h"
 #include "DialogMsg.h"
 #include "WndField.h"
+#include "QuestNpcNavigationV1.h"
 #include "SocketCombatV1.h"
 #include "StatPortV15.h"
 #include "Environment.h"
@@ -5771,6 +5772,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 	if( g_pPlayer == NULL ) return TRUE;
 	LPDIRECT3DDEVICE9 pd3dDevice = p2DRender->m_pd3dDevice;
 	CWorld* pWorld	= g_WorldMng();
+	if(!pWorld||!pWorld->m_pCamera)return TRUE;
 	CRect rect = GetClientRect();
 
 	// 포커스 오브젝트 출력 
@@ -5804,7 +5806,7 @@ BOOL CWndNavigator::OnEraseBkgnd(C2DRender* p2DRender)
 		for( int x = 0; x < pWorld->m_nLandWidth; x++ )
 		{
 			point = CPoint ( x * nImageBlock, z * nImageBlock );
-			point.y -= ( nImageBlock * pWorld->m_nLandWidth );
+			point.y -= ( nImageBlock * pWorld->m_nLandHeight );
 			point.x += rect.Width() / 2;
 			point.y += rect.Height() / 2;
 			point.x -= xCenter;
@@ -6409,6 +6411,44 @@ void CWndNavigator::OnDraw(C2DRender* p2DRender)
 {
     const CRect rc=GetClientRect();
     if(rc.Height()<55 || rc.Width()<70)return;
+    auto& selected=QuestNpcNavigationV1::Selected();
+    if(g_pPlayer&&selected.owner&&selected.owner!=g_pPlayer->m_idPlayer)selected.Clear();
+    if(g_pPlayer&&selected.For(g_pPlayer->m_idPlayer))
+    {
+        CWorld* world=g_WorldMng();
+        const auto& target=*selected.location;
+        if(world&&world->GetID()==target.world)
+        {
+            const D3DXVECTOR3 pos=g_pPlayer->GetPos();
+            QuestNpcNavigationV1::ScreenPoint marker={};
+            if(QuestNpcNavigationV1::Project((double)target.x-pos.x,(double)target.z-pos.z,
+                (double)m_size.cx/(MAP_SIZE*MPU),(double)m_size.cy/(MAP_SIZE*MPU),
+                rc.Width()/2,rc.Height()/2,20,8,rc.right-9,rc.bottom-35,marker))
+            {
+                const CPoint pt((int)marker.x,(int)marker.y);
+                const CRect hit(pt.x-7,pt.y-7,pt.x+8,pt.y+8);
+                p2DRender->RenderFillRect(hit,0xff57431f);
+                p2DRender->RenderFillRect(CRect(pt.x-6,pt.y-6,pt.x+7,pt.y+7),0xffffd261);
+                p2DRender->TextOut(pt.x-4,pt.y-6,"Q",0xff332307);
+                CPoint mouse=GetMousePoint();
+                if(hit.PtInRect(mouse))
+                {
+                    CRect tooltipRect=hit;
+                    ClientToScreen(&mouse);ClientToScreen(&tooltipRect);
+                    CString tip;tip.Format("%s (%s)%s\nClick the same NPC in Quest Diary to clear.",
+                        selected.name.c_str(),target.town,marker.onMap?"":" - direction");
+                    g_toolTip.PutToolTip(0x51554553,tip,tooltipRect,mouse,0);
+                }
+            }
+        }
+        else
+        {
+            // A local minimap cannot show a different world's coordinates.
+            // Keep the destination selected for arrival in its world.
+            p2DRender->RenderFillRect(CRect(18,2,rc.right-2,17),0xff57431f);
+            p2DRender->TextOut(21,3,"Quest: other map",0xffffd261);
+        }
+    }
     CRect footer(18,rc.bottom-26,rc.right-2,rc.bottom-2);
     p2DRender->RenderFillRect(footer,0xffded4bd);
     CString time;time.Format("%02d:%02d",g_GameTimer.m_nHour,g_GameTimer.m_nMin);

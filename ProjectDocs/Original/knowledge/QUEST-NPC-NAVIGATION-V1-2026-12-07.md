@@ -1,0 +1,19 @@
+# Original V5 Quest Diary NPC navigation
+
+## Reference comparison
+V15 (Downloads/FlyFF V15 Game Files/FlyFF-VS19/Source) and V21 (Downloads/FlyFF V21 Game Files/Source/GameSource) use quest detail click handlers and SetQuestDestinationInformation / ProcessQuestDestinationWorldMap. Their older quest helper requests an NPC position by character key. V5 has the native Quest Diary, its existing character source/destination quest bindings, and the local Navigator. The V5 implementation keeps the original diary and quest data rather than importing later quest windows or quest progression.
+
+## Native data
+- Verified byte-for-byte client/server parity for the DYO, RGN and WLD files for Madrigal, Kebaras, Event01, Mars Mine and Dekanes Mines (15 files).
+- Generated a read-only catalog of 154 placed NPC records using native ReadObj/CObj::Read/CMover::Read layout, including both native control-record sizes, exact character keys, coordinate scaling (MPU=4 on x/z only), and native world bounds. Every record and end sentinel is validated. The data includes multiple placements for the same key. The generator/fixture is Tests/QuestNpcNavigationV1.py, and its provenance hashes are recorded in the generated include.
+- Original normal town anchors and revival regions in WdMadrigal.rgn supply Flaris, Saint Morning, Darkon and Dokdo. Town-zone labels are derived from the original town-region rectangles; non-town field positions use an explicit Near label based on the corresponding native revival region or nearest original anchor. These are area/nearest-town hints, not independently named field regions. Other maps show their world name. Lurif is verified in Darkon at approximately x=3841.5,z=4422.9.
+- Locations are generated from current static world placements. Unplaced/script-only NPCs receive a location-not-listed label when a binding exists; no coordinates are guessed. If the static world resources change, regenerate and reverify the catalog. The generator does not modify world resources.
+
+## Client behavior
+- The original Start NPC and Finish NPC details now display a separate row for each bound NPC location; multiple placements are numbered. Known rows are colored/underlined; click a blue row to select the exact original NPC placement, or click the same destination again to clear it.
+- Click hit testing uses actual parsed text, wrapped line offsets, scroll position, and the native text control's pointer position. Normal descriptions and selection gestures are not treated as map clicks.
+- Open the existing Navigator, show a separate gold Q marker, and keep it independent of NPC filters and the existing EXP Box marker. If outside the visible map, clamp the marker along its bearing to the edge. Different-world destinations retain the selection and show a local Navigator notice until the player enters that world; the local minimap cannot depict another world. No teleport or automatic walking is triggered. Marker state is client-local and keyed by character.
+- The native world terrain display uses world height for its vertical tile offset. No quest requirements, eligibility, rewards, progress, resdata.inc, or world placements changed.
+
+## Verification and limits
+Ten regression suites and 84 resource checks passed. The native location/marker fixture passed 753,024 assertions per architecture, verifying known NPCs, missing and multiple placements, town classification, click spans, marker identity and minimap coordinate math. The actual GUI hit testing, marker appearance, long/multiline NPC labels, and behavior while traveling need connected visual retesting. The original V5 quest definitions and resources are unchanged. Previous position, immediate PK drops, first-attempt pickup and repeat Iblis shutdown require consolidated gameplay testing.

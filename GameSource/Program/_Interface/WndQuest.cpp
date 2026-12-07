@@ -2,6 +2,7 @@
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndQuest.h"
+#include "QuestNpcNavigationV1.h"
 #include <set>
 #include <map>
 #include <vector>
@@ -431,6 +432,53 @@ static CString QuestGuideNpcNames(const QuestProp& quest,bool finish)
     if(text.IsEmpty())text=finish?"See quest instructions.":"Not listed in quest data.";
     return text;
 }
+struct QuestGuideLocationRow
+{
+    std::string label,name;
+    const QuestNpcNavigationV1::Location* location;
+};
+static std::vector<QuestGuideLocationRow> QuestGuideLocationRows(const QuestProp& quest,bool finish)
+{
+    std::map<std::string,std::string> bindings;
+    POSITION pos=prj.m_mapCharacter.GetStartPosition();
+    while(pos)
+    {
+        CString key;LPCHARACTER npc=NULL;
+        prj.m_mapCharacter.GetNextAssoc(pos,key,(void*&)npc);
+        if(!npc)continue;
+        CWordArray& ids=finish?npc->m_awDstQuest:npc->m_awSrcQuest;
+        for(int i=0;i<ids.GetSize();++i)
+            if(ids.GetAt(i)==quest.m_wId)
+            {
+                const std::string k=(LPCSTR)key;
+                bindings[k]=npc->m_strName.IsEmpty()?std::string("NPC key: ")+k:
+                    std::string((LPCSTR)npc->m_strName);break;
+            }
+    }
+    std::vector<QuestGuideLocationRow> rows;
+    const std::string prefix=finish?"Finish NPC: ":"Start NPC: ";
+    for(const auto& binding:bindings)
+    {
+        const auto found=QuestNpcNavigationV1::Find(binding.first.c_str());
+        if(found.empty())rows.push_back({prefix+binding.second+" (location not listed)",binding.second,nullptr});
+        else for(size_t i=0;i<found.size();++i)
+        {
+            const auto* loc=found[i];
+            std::string label=prefix+binding.second+" ("+loc->town+")";
+            if(found.size()>1)
+            {
+                label+=" ["+std::to_string(i+1)+"/"+std::to_string(found.size())+"]";
+            }
+            rows.push_back({label,binding.second,loc});
+        }
+    }
+    if(rows.empty())
+    {
+        const CString fallback=QuestGuideNpcNames(quest,finish);
+        rows.push_back({prefix+std::string((LPCSTR)fallback),std::string((LPCSTR)fallback),nullptr});
+    }
+    return rows;
+}
 static const char* QuestGuideComparison(int value,bool strict)
 {
     return value==0?"=":value==-1?(strict?"<":"<="):value==1?(strict?">":">="):"?";
@@ -556,8 +604,16 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
 }
 static CString QuestGuideNpcSummary(const QuestProp& q)
 {
-    CString text="Start NPC: ";text+=QuestGuideNpcNames(q,false);
-    text+="\nFinish NPC: ";text+=QuestGuideNpcNames(q,true);text+="\n";
+    CString text;bool hasLocation=false;
+    for(bool finish:{false,true})
+        for(const auto& row:QuestGuideLocationRows(q,finish))
+        {
+            if(row.location){text+="#cff245c9c#u";hasLocation=true;}
+            text+=row.label.c_str();
+            if(row.location)text+="#nu#nc";
+            text+="\n";
+        }
+    if(hasLocation)text+="Click a blue NPC to mark the Navigator.\n";
     return text;
 }
 #endif
@@ -1429,8 +1485,66 @@ void CWndQuest::OnLButtonDown( UINT nFlags, CPoint point )
 { 
 } 
 
+#ifdef __V050322_CACHEQUEST
+// Hit-test the actual parsed text, including its wrapped lines and scroll
+// offset. Do not intercept description prose or drag-to-select gestures.
+static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel)
+{
+    if(!diary||!panel||!g_pPlayer||!panel->IsEmptyBlock()||!panel->GetFont())return false;
+    CWndTreeCtrl* tree=(CWndTreeCtrl*)diary->GetDlgItem(WIDC_TREECTRL1);
+    LPTREEELEM selected=tree?tree->GetCurSel():NULL;
+    if(!IsQuestGuideLeaf(selected))return false;
+    QuestProp* quest=prj.m_aPropQuest.GetAt(selected->m_dwData);
+    if(!quest)return false;
+    const CPoint point=panel->GetMousePoint();
+    const int height=panel->GetFontHeight();
+    if(height<=0||!panel->GetClientRect().PtInRect(point))return false;
+    const int line=point.y/height+panel->m_wndScrollBar.GetScrollPos();
+    if(line<0||line>=(int)panel->m_string.GetLineCount())return false;
+    CString lineText=panel->m_string.GetLine(line);
+    lineText.TrimRight("\r\n");
+    if(lineText.IsEmpty()||point.x>=panel->GetFont()->GetTextExtent(lineText).cx)return false;
+    const int offset=panel->GetOffset(point);
+    if(offset<0||offset>=panel->m_string.GetLength())return false;
+    const CString parsed=panel->m_string;
+    int from=0;
+    for(bool finish:{false,true})
+        for(const auto& row:QuestGuideLocationRows(*quest,finish))
+        {
+            const int begin=parsed.Find(row.label.c_str(),from);
+            if(begin<0)return false;
+            const int length=(int)row.label.size();from=begin+length;
+            if(!row.location||!QuestNpcNavigationV1::HitSpan(offset,begin,length))continue;
+            auto& marker=QuestNpcNavigationV1::Selected();
+            if(!marker.Toggle(g_pPlayer->m_idPlayer,row.location,row.name.c_str()))
+            {
+                g_WndMng.PutString("Quest NPC marker cleared.",NULL,0xffe6d7a8);
+                return true;
+            }
+            CWndBase* nav=g_WndMng.CreateApplet(APP_NAVIGATOR);
+            if(nav)nav->SetVisible(TRUE);
+            CString notice;
+            notice.Format("Quest NPC: %s - %s (%.0f, %.0f). %s",row.name.c_str(),
+                row.location->town,row.location->x,row.location->z,
+                g_pPlayer->GetWorld()&&g_pPlayer->GetWorld()->GetID()==row.location->world?
+                    "Follow the gold Q marker.":"Travel to this map to see the marker.");
+            g_WndMng.PutString(notice,NULL,0xffe6d7a8);
+            return true;
+        }
+    return false;
+}
+#endif
+
 BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ) 
-{ 
+{
+#ifdef __V050322_CACHEQUEST
+    if(nID==WIDC_TEXT1&&message==STN_CLICKED)
+    {
+        CWndText* panel=(CWndText*)GetDlgItem(WIDC_TEXT1);
+        if(pLResult==(LRESULT*)panel)QuestGuideLocateClicked(this,panel);
+        return TRUE;
+    }
+#endif 
 #ifdef __V050322_CACHEQUEST
 	int nId = 0;
 	CWndTreeCtrl* pTreeCtrl = (CWndTreeCtrl*)GetDlgItem( WIDC_TREECTRL1 );

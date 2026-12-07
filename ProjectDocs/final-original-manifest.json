@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "646484e6a527f559252fe3d150e819a17e93b7de8e313feb67e49626b4105f41",
+      "sha256": "d0081b8972df985f8fe8117bb0cd0b33f82395c3412ab4ddbf21e11513f4d0de",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -206401,6 +206401,20 @@
       "target": "GameSource/Program/_Common/propdamage.h"
     },
     {
+      "source": "Source/Program/_Common/QuestNpcLocationDataV1.inl",
+      "target": "GameSource/Program/_Common/QuestNpcLocationDataV1.inl",
+      "sha256": "cb72fbaf16ea21d3020284482ed64dd5d1717a223a71f81e0dead4c629dcff68",
+      "bytes": 12879,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/QuestNpcNavigationV1.h",
+      "target": "GameSource/Program/_Common/QuestNpcNavigationV1.h",
+      "sha256": "b682197f9da7b1d0295f93d3f1ea4bde125884e06dc49df9385d0b12dc2a21d5",
+      "bytes": 2402,
+      "lfs_required": false
+    },
+    {
       "bytes": 10813,
       "lfs_required": false,
       "sha256": "61ba13f758ec9350a7efcb8969b4ece07ebee45308747a3d939b22d413b665e0",
@@ -208951,8 +208965,8 @@
     {
       "source": "Source/Program/_Interface/WndField.cpp",
       "target": "GameSource/Program/_Interface/WndField.cpp",
-      "sha256": "2606983721b153db7b2aa3055917ebe53efd709674803a98ba8c547706628813",
-      "bytes": 340689,
+      "sha256": "9ff2ed6cfdeb42c2918842c67fcab5d1e0a0933cfd967cb0c988017c738ea81d",
+      "bytes": 342738,
       "lfs_required": false
     },
     {
@@ -209518,8 +209532,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "c2fda8b2f7af022da6573dcc5690a761ea54169db63f1b8c9aa16884363147eb",
-      "bytes": 51338,
+      "sha256": "c1ba539fbf46326cd4f9c57bdfec812506a27c871e10022c761a963f8a3c7842",
+      "bytes": 56301,
       "lfs_required": false
     },
     {
@@ -239989,8 +240003,15 @@
     {
       "source": "Tests/QuestDetailsPkPayloadV1.py",
       "target": "GameTests/QuestDetailsPkPayloadV1.py",
-      "sha256": "6d38f17f8fbc97bd62ab9e814c4b018ba2ab8252472a240ce425d47a0d1230ee",
-      "bytes": 11251,
+      "sha256": "c43866b732551526b15b0cc1c1c5f8ae0afe6b76faa7124b539516c30df0f28d",
+      "bytes": 11386,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/QuestNpcNavigationV1.py",
+      "target": "GameTests/QuestNpcNavigationV1.py",
+      "sha256": "833984c53596f67f26b30e3064fd7ef207495351e55acae7504b9ed771491077",
+      "bytes": 7496,
       "lfs_required": false
     },
     {
@@ -295775,6 +295796,13 @@
       "sha256": "9633737a5e1ddc314dccfc0da2e60a63e187e406dc3792014aa82dec92937fa3",
       "source": "Docs/knowledge/PROJECT-PHASES-2026-12-02.md",
       "target": "ProjectDocs/Original/knowledge/PROJECT-PHASES-2026-12-02.md"
+    },
+    {
+      "source": "Docs/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
+      "sha256": "49f1f4471cf95e424749214c375a60ee22eaf22fc9f2f15878957a71101416c7",
+      "bytes": 3809,
+      "lfs_required": false
     },
     {
       "bytes": 1194,
@@ -499135,8 +499163,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "20a9fa32ab3668fdcc93ae8cd7bc2e706d75dc2d",
-  "candidate_note": "Bounded manual PK pickup intent with exact post-click committed inventory baseline and one safe retry; preserve durable claim and logout fencing. Coordinated build passed; connected acceptance pending.",
+  "base_commit": "c5a9a667568131a6fdf8f2830e1bda678847d8ea",
+  "candidate_note": "Original V5 quest NPC placement catalog, town hints, clickable diary text and independent Navigator marker. V15/V21 references only; original quest resources unchanged. Coordinated build passed; connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

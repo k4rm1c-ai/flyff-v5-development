@@ -32,6 +32,7 @@ def main():
 #include <map>
 #include <set>
 #include <cstdlib>
+#include "QuestNpcNavigationV1.h"
 #define __V050524_QUEST
 #define MAX_JOB 32
 #define MAX_QUEST 100
@@ -117,7 +118,7 @@ int main(){
  Character a,b,c;a.m_strName="Boboko";a.m_awSrcQuest.values={10,10};b.m_strName="Luda";b.m_awDstQuest.values={10};c.m_strName="Boboko";c.m_awSrcQuest.values={10};
  prj.m_mapCharacter.values={{"A",&a},{"B",&b},{"C",&c},{"unused",nullptr}};
  CHECK(QuestGuideNpcNames(q,false)=="Boboko"&&QuestGuideNpcNames(q,true)=="Luda");
- CHECK(Contains(QuestGuideNpcSummary(q),"Start NPC: Boboko\nFinish NPC: Luda"));
+ CHECK(Contains(QuestGuideNpcSummary(q),"Start NPC: Boboko (location not listed)")&&Contains(QuestGuideNpcSummary(q),"Finish NPC: Luda (location not listed)"));
  CHECK(Contains(QuestGuideRequirements(q,&player),"No additional start requirements."));
  q.m_wId=11;strcpy_s(q.m_szNpcName,"Fallback NPC");CHECK(QuestGuideNpcNames(q,false)=="Fallback NPC");
  q.m_wId=10;a.m_strName="";c.m_strName="";CHECK(Contains(QuestGuideNpcNames(q,false),"NPC key: A"));
@@ -163,7 +164,7 @@ int main(){
     def run(arch):
         with TemporaryDirectory(prefix='fv5-quest-details-pk-') as td:
             p=Path(td);(p/'fixture.cpp').write_text(fixture.encode('ascii','backslashreplace').decode('ascii'),encoding='ascii')
-            cmd=f'call "{args.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 fixture.cpp /Fe:fixture.exe && fixture.exe'
+            cmd=f'call "{args.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SRC/"_Common"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
             (p/'run.cmd').write_text('@echo off\n'+cmd+'\nexit /b %errorlevel%\n',encoding='ascii')
             x=subprocess.run(['cmd.exe','/d','/c','run.cmd'],cwd=p,capture_output=True,text=True,timeout=90)
             print(arch,x.stdout.strip(),x.stderr.strip(),flush=True)
