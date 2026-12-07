@@ -32,9 +32,12 @@ def derive(client=CLIENT,server=SERVER):
  movern={x['properties']['dwID']:x['names'][1] for x in json.loads(pair('CoreJson/propMover.txt.runtime.json'))['rows']}
  # These are the loaded IDs, not ambiguous conditional definitions.
  assert len(set(items.values()))==len(items) and len(set(movers.values()))==len(movers)
- chars={}
+ chars={};dialogs={}
  for f in ('character.inc','character-etc.inc','character-school.inc'):
-  for key,body in blocks(tx(f)):chars[key.lower()]=key
+  for key,body in blocks(tx(f)):
+   chars[key.lower()]=key
+   dialog=re.search(r'm_szDialog\s*=\s*"([^"]+)"',body)
+   if dialog:dialogs[key.lower()]=dialog.group(1)
  raw={f:tx(f) for f in QUESTS}
  def inspect(fn):
   result=[];drops=set();targets=set();kill=set()
@@ -76,19 +79,49 @@ def derive(client=CLIENT,server=SERVER):
    a=[x.strip() for x in args.split(',')]
    if len(a)>=2 and a[0] in items and items[a[0]] in targets and a[1].isdigit() and int(a[1])>0:
     drops.add((0,items[a[0]],movers[symbol]))
- # Exact scripted source of map pieces: these three NPCs are not guesses.
- # Require the actual English dialog grants and the same map quest.
- npc_sources=[]
- for item,key in [('II_SYS_SYS_QUE_MAPPIECE1','MaFl_Jeff'),('II_SYS_SYS_QUE_MAPPIECE2','MaFl_Tommy')]:
-  dialog='Dialog/English/'+key+'.txt'
+ # Explicit, reviewed quest/producer associations, including side chains.
+ # Never infer an NPC from a dialog filename; use the loaded character key.
+ # The producer may be a subordinate quest of the consuming objective.
+ grants=(
+  ('QUEST_15','MAPPIECE1','MaFl_Jeff','QUEST_15'),
+  ('QUEST_15','MAPPIECE2','MaFl_Tommy','QUEST_15'),
+  ('QUEST_CHANGEJOB1','BLADEBRAVERY','MaFl_Boboko','QUEST_CHANGEJOB1'),
+  ('QUEST_CHANGEJOB4','WANDBOOK','MaFl_Marche','QUEST_CHANGEJOB4'),
+  ('QUEST_9','CREASTBULROX','MaSa_Bill','QUEST_9'),
+  ('QUEST_11','LETTERTINA','MaSa_Tina','QUEST_11'),
+  ('QUEST_20','MARCHEID','MaFl_Marche','QUEST_20'),
+  ('QUEST_22','MAGBROOM','MaFl_Dior','QUEST_22'),
+  ('QUEST_25','ROLIPANG','MaSa_Maki','QUEST_25'),
+  ('QUEST_26','HERTHCARGO','MaFl_Ismeralda','QUEST_26'),
+  ('QUEST_28','SAINTHOLY','MaSa_Herth','QUEST_28'),
+  ('QUEST_30','BONEBOWL','MaSa_Kimberley','QUEST_30'),
+  ('QUEST_31','LIVETEA','MaFl_Marche','QUEST_31'),
+  ('QUEST_WARMON_LV1ID','MONBOOK1','MaDa_DrEst','QUEST_WARMON_LV1ID'),
+  ('QUEST_WARMON_LV1ID','MONBOOK2','MaFl_DrEstern','QUEST_WARMON_LV1ID'),
+  ('QUEST_WARMON_LV1ID','MONBOOK3','MaFl_DrEstly','QUEST_WARMON_LV1ID'),
+  ('QUEST_SCENARIO1','TESTIMONY','MaFl_Macus','QUEST_SCENARIO1_3'),
+  ('QUEST_SCENARIO1','MOONPAPER','MaFl_Noier','QUEST_SCENARIO1_1'),
+  ('QUEST_SCENARIO1','SNAKEBONE','MaFl_Zaikun','QUEST_SCENARIO1_2'),
+  ('QUEST_SCENARIO1_1','ASTROPAPER','MaFl_Valin','QUEST_SCENARIO1_1'),
+  ('QUEST_SCENARIO1_3','SPRINGPIECE','MaFl_Benku','QUEST_SCENARIO1_3'),
+  ('QUEST_SCENARIO2','NERBALSWORD','MaFl_Stin','QUEST_SCENARIO2'),
+  ('70','DRIANCARGO','DuDk_Drian','QUEST_DUDK_VOL3'),
+ )
+ npc_sources=[];grant_evidence=[]
+ for q,short,key,producer in grants:
+  item='II_SYS_SYS_QUE_'+short;quest=resolve(q)
+  dialog='Dialog/English/'+dialogs[key.lower()]
   b=(server/dialog).read_bytes();provenance[dialog]=hashlib.sha256(b).hexdigest()
-  s=mask(nav.native_text(b))
-  assert 'QUEST_15' in s and re.search(r'\bCreateItem\s*\(\s*'+item+r'\s*,\s*1\s*\)',s),dialog
-  assert key.lower() in placed
-  npc_sources.append((resolve('QUEST_15'),items[item],key))
- masa='Dialog/English/MaFl_Masa.txt'
+  script=mask(nav.native_text(b))
+  matches=list(re.finditer(r'\bCreateItem\s*\(\s*'+item+r'\s*,\s*1\s*\)',script));assert matches,dialog
+  assert re.search(r'\b'+producer+r'\b',script),dialog
+  assert any(x['id']==quest and items[item] in x['required'] for x in quests),(q,item)
+  assert key.lower() in placed,(key,dialog)
+  npc_sources.append((quest,items[item],key))
+  grant_evidence.append(dict(quest=quest,item=item,npc=key,dialog=dialog,producer=producer))
+ masa='Dialog/English/'+dialogs['mafl_masa']
  b=(server/masa).read_bytes();provenance[masa]=hashlib.sha256(b).hexdigest()
- s=mask(nav.native_text(b));assert 'QUEST_15' in s and 'CreateItem( II_SYS_SYS_MAP_FLARIS, 1)' in s
+ script=mask(nav.native_text(b));assert 'QUEST_15' in script and 'CreateItem( II_SYS_SYS_MAP_FLARIS, 1)' in script
  wanted_movers=kills|{x[2] for x in drops}
  mover_symbols={v:k for k,v in movers.items()};item_symbols={v:k for k,v in items.items()}
  spawns=set()
@@ -129,7 +162,7 @@ def derive(client=CLIENT,server=SERVER):
  duplicates={str(id):n for id,n in collections.Counter(q['id'] for q in quests).items() if n>1}
  assert duplicates=={'1995':2},duplicates
  assert len(npc)==154
- return dict(quests=quests,spawns=spawns,drops=drops,npc_sources=npc_sources,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
+ return dict(quests=quests,spawns=spawns,drops=drops,npc_sources=npc_sources,grant_evidence=grant_evidence,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
 def render(data):
  def fl(v):
   s=format(v,'.9g');return s+('' if '.' in s or 'e' in s else '.0')+'f'

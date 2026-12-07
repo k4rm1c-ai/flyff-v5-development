@@ -160089,6 +160089,13 @@
       "lfs_required": false
     },
     {
+      "source": "Docs/knowledge/QUEST-SCRIPTED-SOURCES-V3-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-SCRIPTED-SOURCES-V3-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "bfe5b01dd5a4c65856106052a5d43c13f63cce2c2ae13f04e316bbec72af0fe9",
+      "bytes": 1225
+    },
+    {
       "bytes": 1194,
       "lfs_required": false,
       "sha256": "c29be89b868b5d9d5d53566c6e694bbd995cf960545946ee518924851e235540",
@@ -406834,7 +406841,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "ba045f9845bbcf5b51b174797a952435f46428747a01bf8bc74e7a36fadc387e",
+      "sha256": "a18623452e3f6273a8a87d274edb9d5ce07d70eef5e42ad838af9779cf09db5f",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409936,8 +409943,8 @@
       "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "lfs_required": false,
-      "sha256": "eeb5f1c29adb433cb5148fbf603c3000baa1a58a77b3c3c5445f24187f760e75",
-      "bytes": 89486
+      "sha256": "4b3046ed1fa00e738fb4da2e6480ed8ef02a458bcfa25c3f55c139225cc23361",
+      "bytes": 92146
     },
     {
       "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
@@ -413078,8 +413085,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "7b90b4b0a41a41382942a13bb41d9f529f1ce50c73a0fcbc947fb3f27314e97e",
-      "bytes": 69866,
+      "sha256": "f29b5e9c6645abf0e2c7ad6cd230aac6eab101186b92f8dc9667cd7b99be9fa6",
+      "bytes": 69699,
       "lfs_required": false
     },
     {
@@ -443620,15 +443627,15 @@
       "source": "Tests/QuestObjectiveLinksV2.py",
       "target": "GameTests/QuestObjectiveLinksV2.py",
       "lfs_required": false,
-      "sha256": "64f785a0eed8f9e6cb4d57949b918bc77dfe5c092e0d59855db794212e01d32e",
-      "bytes": 3378
+      "sha256": "3f04d10e0633dcad770e2e0bfca42b7fea6f237d0cf5dfe71a5620dea8bf0974",
+      "bytes": 3795
     },
     {
       "source": "Tests/QuestObjectiveSourcesV2.py",
       "target": "GameTests/QuestObjectiveSourcesV2.py",
       "lfs_required": false,
-      "sha256": "73acd4fe9c6cd872c3a06428d87e25111f53b9ff5686011723b974b01d67b8a6",
-      "bytes": 9740
+      "sha256": "8617b0ef3c5070045fba75161f900d96923d108407f384f5399d01830ac50d03",
+      "bytes": 11665
     },
     {
       "source": "Tests/QuestV15PursuitV1.py",
@@ -499324,8 +499331,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "56e91091a0fb13dce22f1c14fc6f9bb2e179e659",
-  "candidate_note": "Quest content audit, three developer fixtures excluded, exact multi-NPC bindings, repeatable labels, verified native objective source navigation; all 17 gates passed; 56 item requirements still need source tracing.",
+  "base_commit": "a236aa63d55b0c04fb141f73272c623b74afc6cd",
+  "candidate_note": "Quest scripted source audit: 23 verified NPC grants, 35 unresolved item requirements, stable objective links; native UI/collision and beta balance retained; 17 gates passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

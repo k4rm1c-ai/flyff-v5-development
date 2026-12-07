@@ -20,6 +20,15 @@ int main(){
  CHECK(jeff.location&&jeff.kind==Npc&&QuestNpcNavigationV1::SameKey(jeff.location->key,"MaFl_Jeff"));
  CHECK(tommy.location&&tommy.kind==Npc&&QuestNpcNavigationV1::SameKey(tommy.location->key,"MaFl_Tommy"));
  CHECK(!FindItem(19,6031,1,7000,3300).location);
+ CHECK(sizeof(kNpcGrants)/sizeof(kNpcGrants[0])==23);
+ for(const auto& grant:kNpcGrants){
+  auto loc=FindItem(grant.quest,grant.item,1,7000,3300);
+  CHECK(loc.location&&loc.kind==Npc);
+  CHECK(QuestNpcNavigationV1::SameKey(loc.location->key,grant.key));
+ }
+ bool estern=false;
+ for(const auto& grant:kNpcGrants)if(grant.quest==40&&QuestNpcNavigationV1::SameKey(grant.key,"MaFl_DrEstern"))estern=true;
+ CHECK(estern);
  auto rnamond=FindItem(2000,3008,1,4000,4400);CHECK(rnamond.location&&rnamond.kind==Monster);
  for(const auto& s:kSpawns){
   CHECK(s.location.world>0&&std::isfinite(s.location.x)&&std::isfinite(s.location.z));

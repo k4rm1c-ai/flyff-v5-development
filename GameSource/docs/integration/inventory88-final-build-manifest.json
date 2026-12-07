@@ -3,8 +3,8 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-07T13:50:01.5119583Z",
-    "sourceFingerprint":  "DAE01D98B69992FC3AEEF8524137DB93675F358B78A69257A864B91F61FD5F6C",
+    "builtUtc":  "2026-12-07T14:08:58.8028528Z",
+    "sourceFingerprint":  "DFC9916230A7073DB69028E609A6D7A4E3B3F62D1F9771F10AAC132E4DE00485",
     "binaries":  [
                      {
                          "name":  "AccountServer",
@@ -59,21 +59,21 @@
                          "name":  "Neuz",
                          "path":  "Client\\Neuz.exe",
                          "runPath":  "Run\\Client\\Neuz.exe",
-                         "sha256":  "8650C05CDC79067489AAAD8D5B600FC6ED9ED37A369B384D092CDAD071C644C6",
+                         "sha256":  "51374FD22D940693C18B139FCF8450DAFFD27A32857D3546AF8E0088885FB7BA",
                          "bytes":  10493952
                      },
                      {
                          "name":  "VoiceRelayServer",
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
                          "runPath":  "Run\\VoiceRelayServer.exe",
-                         "sha256":  "066D6CB6DAEC6FE30CDDB43715DDB4B8A5D68BC41F0E55DFF606DBEE59C9ACF7",
+                         "sha256":  "268055F5E65CE646757AA96620F08B71A63BDFBE957A6A6F8B5F665CECDA4E71",
                          "bytes":  662528
                      },
                      {
                          "name":  "VoiceKeyTool",
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
                          "runPath":  "Run\\VoiceKeyTool.exe",
-                         "sha256":  "1E031DEA7BD37D9BB97E9F444C935B773C14838731BBC12AAF8CAF202727E7CF",
+                         "sha256":  "CF1046E313678F77DD5FCDCF2C3FFAA521EDCEC5F6AACD47178FB89FA3CC3D28",
                          "bytes":  96768
                      }
                  ],

@@ -1587,7 +1587,6 @@ static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestPro
     if(!player||!player->GetWorld())return rows;
     const DWORD world=player->GetWorld()->GetID();
     const D3DXVECTOR3 pos=player->GetPos();
-    const LPQUEST progress=player->GetQuest(quest.m_wId);
     std::set<int> items,mobs;
     auto add=[&](const char* objective,const QuestObjectiveSourcesV2::Choice& choice)
     {
@@ -1612,7 +1611,7 @@ static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestPro
     for(int i=0;i<2;++i)
     {
         const int id=quest.m_nEndCondKillNPCIdx[i],required=quest.m_nEndCondKillNPCNum[i];
-        if(id<=0||required<=0||(progress&&progress->m_nKillNPCNum[i]>=required)||!mobs.insert(id).second)continue;
+        if(id<=0||required<=0||!mobs.insert(id).second)continue;
         MoverProp* mob=prj.GetMoverProp(id);
         if(mob)add(mob->szName,QuestObjectiveSourcesV2::FindKill(id,world,pos.x,pos.z));
     }
@@ -1624,7 +1623,7 @@ static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestPro
         if(item.m_nItemIdx<=0||item.m_nItemNum<=0||(item.m_nSex!=-1&&item.m_nSex!=player->GetSex()))continue;
         if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
         if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
-        if(player->GetItemNum(item.m_nItemIdx)>=item.m_nItemNum||!items.insert(item.m_nItemIdx).second)continue;
+        if(!items.insert(item.m_nItemIdx).second)continue;
         ItemProp* prop=prj.GetItemProp(item.m_nItemIdx);
         if(prop)add(prop->szName,QuestObjectiveSourcesV2::FindItem(quest.m_wId,item.m_nItemIdx,world,pos.x,pos.z));
     }
@@ -1674,7 +1673,7 @@ static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel,bool object
     for(const auto& row:rows)
         {
             const int begin=parsed.Find(row.label.c_str(),from);
-            if(begin<0)return false;
+            if(begin<0)continue;
             const int length=(int)row.label.size();from=begin+length;
             if(!row.location||!QuestNpcNavigationV1::HitSpan(offset,begin,length))continue;
             auto& marker=QuestNpcNavigationV1::Selected();
