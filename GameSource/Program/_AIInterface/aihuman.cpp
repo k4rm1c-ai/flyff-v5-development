@@ -237,7 +237,8 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 				// Leave the object untouched until its committed claim result arrives.
 				if( pItem->IsPkLedgerGround() )
                 {
-                    g_dpDBClient.BeginPkGroundClaim180((CUser*)pMover,pItem);
+                    if(pLootPet)g_dpDBClient.BeginPkGroundClaim180((CUser*)pMover,pItem);
+                    else g_dpDBClient.QueuePkGroundPickup181((CUser*)pMover,pItem);
                     pItem->Unlock(theLineFile);
                     return TRUE;
                 }

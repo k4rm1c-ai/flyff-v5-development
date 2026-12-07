@@ -343,8 +343,109 @@ void CDPDatabaseClient::OnPkGroundDropResult179(CAr& ar,DPID dpidCache,DPID dpid
     // delayed ID before it can begin any durable claim.
 }
 
-BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
+// Reuse the native ownership policy; do not create a remote auto-loot path.
+extern BOOL CanOwnerTakeGroundItem(CMover* pOwner,CItem* pItem);
+static BOOL ManualPkPickupEligible181(CUser* owner,CItem* ground)
 {
+    if(!IsValidObj(owner)||!IsValidObj(ground)||!owner->GetWorld()||
+       owner->GetWorld()!=ground->GetWorld()||owner->IsDie()||
+       !owner->m_expStateReady||owner->m_expStaleDiscard||owner->m_expLogoutPending||
+       owner->m_dpidCache==DPID_UNKNOWN||!owner->m_expSaveNonce||
+       !ground->IsPkLedgerGroundActive()||!ground->m_pItemBase||
+       !ground->GetProp()||!ground->GetId()||!owner->m_pModel||!ground->m_pModel||
+       (ground->m_idHolder&&ground->m_idHolder!=owner->m_idPlayer)||
+       !owner->GetWorld()->VecInWorld(owner->GetPos())||
+       !ground->GetWorld()->VecInWorld(ground->GetPos()))return FALSE;
+#ifdef __SCHOOL0701
+    if(owner->IsMode(ITEM_MODE))return FALSE;
+#endif
+    if(ground->GetPosAttr()<0||!CanOwnerTakeGroundItem(owner,ground))return FALSE;
+    return ground->IsRangeObj(owner,owner->IsFly()?20.0f:0.0f);
+}
+
+BOOL CDPDatabaseClient::QueuePkGroundPickup181(CUser* owner,CItem* ground)
+{
+    // Native arrival already holds the ground lock. Take the user lock
+    // after it, and keep only IDs (never an asynchronous object pointer).
+    if(!owner||!ground||!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready())return FALSE;
+    CMclAutoLock userLock(owner->m_AccessLock);
+    if(!ManualPkPickupEligible181(owner,ground))return FALSE;
+    const DWORD now=GetTickCount();
+    const BOOL queued=owner->m_pkPickupIntent.Queue(ground->GetId(),
+        owner->GetWorld()->GetID(),owner->m_expSaveNonce,ground->m_pkGroundEventId,
+        owner->IsFly()!=FALSE,now)?TRUE:FALSE;
+    if(queued&&owner->m_pkPickupIntent.phase==PkPickupIntentV1::NeedBaseline)
+    {
+        owner->m_dwTimeout4Save=1;
+        WriteLog("PK_PICKUP_INTENT_V1 owner=%u object=%u",owner->m_idPlayer,ground->GetId());
+    }
+    return queued;
+}
+
+void CDPDatabaseClient::TickPkGroundPickup181(CUser* owner,DWORD now)
+{
+    if(!owner)return;
+    // Notify runs under the native serialized project/user-manager locks.
+    // The same lock order as pickup arrival is used for object revalidation.
+    PkPickupIntentV1::Intent wanted;
+    {
+        CMclAutoLock userLock(owner->m_AccessLock);
+        auto& intent=owner->m_pkPickupIntent;
+        if(!intent.Active())return;
+        if(intent.Expired(now)||!owner->GetWorld()||owner->IsDie()||
+           owner->m_expLogoutPending||owner->m_expStaleDiscard||
+           !owner->m_expStateReady||owner->m_expSaveNonce!=intent.session||
+           owner->GetWorld()->GetID()!=intent.world||
+           (owner->IsFly()!=FALSE)!=intent.flying)
+        {intent.Clear();return;}
+        if(intent.phase==PkPickupIntentV1::Claiming)return;
+        wanted=intent;
+    }
+    CItem* ground=prj.GetItem(wanted.object);
+    if(!IsValidObj(ground))
+    {
+        CMclAutoLock userLock(owner->m_AccessLock);
+        if(owner->m_pkPickupIntent.Matches(wanted.object,wanted.world,wanted.session,wanted.eventId))
+            owner->m_pkPickupIntent.Clear();
+        return;
+    }
+    CMclAutoLock groundLock(ground->m_AccessLock);
+    CMclAutoLock userLock(owner->m_AccessLock);
+    auto& intent=owner->m_pkPickupIntent;
+    if(!intent.Matches(wanted.object,wanted.world,wanted.session,wanted.eventId))return;
+    if(intent.Expired(now)||!ManualPkPickupEligible181(owner,ground)||
+       memcmp(ground->m_pkGroundEventId,intent.eventId,16))
+    {intent.Clear();return;}
+    if(intent.phase==PkPickupIntentV1::Saving||intent.phase==PkPickupIntentV1::Claiming||
+       owner->m_expAwaitingReceipt||owner->m_expAwaitingCommit||
+       owner->m_expPendingClaim.active||owner->m_expFinalAckPending||
+       owner->m_expDeath.awaitingLoss||owner->m_expDeath.resolved||
+       HasPkReservation179(owner->m_idPlayer)||HasPkClaim180(owner->m_idPlayer))return;
+    if(intent.phase==PkPickupIntentV1::Ready&&
+       (intent.revision!=owner->m_expRevision||owner->m_nExp1<0||
+        owner->m_expBaseline!=(ULONGLONG)owner->m_nExp1))
+        intent.Refresh(now);
+    if(intent.phase==PkPickupIntentV1::NeedBaseline)
+    {
+        owner->m_dwTimeout4Save=1;return;
+    }
+    if(intent.phase!=PkPickupIntentV1::Ready)return;
+    if(!BeginPkGroundClaim180(owner,ground,TRUE))
+        intent.Clear(); // no packet was admitted; never keep a stale request
+}
+
+BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground,BOOL preparedManual)
+{
+    if(!owner||!ground)return FALSE;
+    CMclAutoLock userLock(owner->m_AccessLock);
+    if(preparedManual)
+    {
+        if(owner->m_pkPickupIntent.phase!=PkPickupIntentV1::Ready||
+           owner->m_pkPickupIntent.revision!=owner->m_expRevision||
+           !ManualPkPickupEligible181(owner,ground))return FALSE;
+    }
+    else if(owner->m_pkPickupIntent.Active())return FALSE; // pet path stays native
+
     if(!g_eLocal.GetState(EVE_PK)||!PKDeathDropLedger156Ready()||!owner||!ground||!ground->IsPkLedgerGroundActive()||
        !owner->GetWorld()||owner->GetWorld()!=ground->GetWorld()||
        (ground->m_idHolder && ground->m_idHolder!=owner->m_idPlayer)||!ground->GetId()||
@@ -404,6 +505,12 @@ BOOL CDPDatabaseClient::BeginPkGroundClaim180(CUser* owner,CItem* ground)
         m_pkGroundLock.Enter();m_pkGround.RejectClaim(claim.eventId,claimId);
         m_pkGroundLock.Leave();return FALSE;
     }
+    if(preparedManual&&!owner->m_pkPickupIntent.StartClaim(claim.expectedRevision,claimId,GetTickCount()))
+    {
+        // No packet has been sent: this local reservation may be released.
+        CMclAutoLock groundBookLock(m_pkGroundLock);
+        m_pkGround.RejectClaim(claim.eventId,claimId);return FALSE;
+    }
     WriteLog("PK_CLAIM_DISPATCH_V1 owner=%u item=%u slot=%u revision=%I64u",
         owner->m_idPlayer,source->m_dwItemId,slot,claim.expectedRevision);
     Send(bytes,nBufSize,DPID_SERVERPLAYER);
@@ -437,6 +544,7 @@ void CDPDatabaseClient::ForcePkRejoin180(CUser* owner)
     owner->Lock(theLineFile);
     owner->m_expStateReady=FALSE;
     owner->m_expStaleDiscard=TRUE; // never save a divergent live projection.
+    owner->m_pkPickupIntent.Clear();
     const DPID cache=owner->m_dpidCache,user=owner->m_dpidUser;
     const DWORD auth=owner->m_dwAuthKey;
     const __int64 generation=owner->m_commandSession;const DWORD attachment=owner->m_commandRevision;
@@ -481,7 +589,15 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
                 entry.claimantId,revision,(unsigned)owner->m_expLogoutPending);
             // An active claimant may have inventory changes newer than the
             // DB cache. Refresh the ordinary save before a new attempt.
-            owner->m_dwTimeout4Save=1;
+            {
+                CMclAutoLock userLock(owner->m_AccessLock);
+                if(!owner->m_expLogoutPending&&
+                   owner->m_pkPickupIntent.RetryRejected(eventId,claimId,revision,GetTickCount()))
+                    WriteLog("PK_PICKUP_AUTO_RETRY_V1 owner=%u revision=%I64u",entry.claimantId,revision);
+                else if(owner->m_pkPickupIntent.ClaimMatches(eventId,claimId))
+                    owner->m_pkPickupIntent.Clear();
+                owner->m_dwTimeout4Save=1;
+            }
             FlushDeferredPkSave180(owner);
         }
         return;
@@ -548,6 +664,8 @@ void CDPDatabaseClient::OnPkGroundClaimResult180(CAr& ar,DPID dpidCache,DPID dpi
     owner->m_expRevision=revision;
     owner->m_expCommittedRevision=revision;
     owner->m_expBaseline=(ULONGLONG)owner->m_nExp1;
+    if(owner->m_pkPickupIntent.ClaimMatches(eventId,claimId))
+        owner->m_pkPickupIntent.Clear();
     owner->Unlock(theLineFile);
     ground->GetWorld()->DeleteObj(ground);
     m_pkGroundLock.Enter();m_pkGround.Retire(eventId,entry.objectId);m_pkGroundLock.Leave();

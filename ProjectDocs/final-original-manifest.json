@@ -203337,7 +203337,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "05eec85b4c9ea970ee26eedb9a89779d6871015ec92d7d40544f7874b5c21d96",
+      "sha256": "646484e6a527f559252fe3d150e819a17e93b7de8e313feb67e49626b4105f41",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205157,8 +205157,8 @@
     {
       "source": "Source/Program/_AIInterface/aihuman.cpp",
       "target": "GameSource/Program/_AIInterface/aihuman.cpp",
-      "sha256": "3b00b119d465eed6d0ebd62deb6b5cb04dae7b08274fa9cceceb4a2bd6c8389b",
-      "bytes": 38394,
+      "sha256": "34e178d0fc1de31f27e7e1a9444f430030011ce3493046e529ec022803295e53",
+      "bytes": 38491,
       "lfs_required": false
     },
     {
@@ -206342,6 +206342,13 @@
       "target": "GameSource/Program/_Common/PkJournalTimeV1.h",
       "sha256": "55e11777592d299688070647538fd1a9098cd8ce8b199a943d19bb6dcf6aa98f",
       "bytes": 1599,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/PkPickupIntentV1.h",
+      "target": "GameSource/Program/_Common/PkPickupIntentV1.h",
+      "sha256": "1f83567d0b0979ed4d37d3d4d9afc58beb1ba1b5d5ad8f32734711779131debf",
+      "bytes": 3074,
       "lfs_required": false
     },
     {
@@ -212108,8 +212115,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldStage179.inl",
       "target": "GameSource/Program/_PendingPk/World/PkWorldStage179.inl",
-      "sha256": "cbcfbe1a64ee3ee3aa60a16926f34db493d864a551a843e58a9c67698db3f3e7",
-      "bytes": 32069,
+      "sha256": "43a6028f2bc6ee227ce99d582aa98fddc6837e484548e935b1265bf11b5b9fce",
+      "bytes": 37940,
       "lfs_required": false
     },
     {
@@ -215818,22 +215825,22 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "16966c55290103bee6a595373e9b3dc8112eea313d6144886ac32b4bc0d9d2e5",
-      "bytes": 70316,
+      "sha256": "4fcb24c60124affb8e5401f2f70b37fb36968e5414e4ad4eb3086430951952f3",
+      "bytes": 70912,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.h",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.h",
-      "sha256": "7d6432c9c0d17b4cbafda82aaded7e5c359ff9c4b392786e42a1124d593a1645",
-      "bytes": 6560,
+      "sha256": "ba15657404cbc7c17aa64acc8b17a6bbd1c42119e473b5d4654247047e2eb39d",
+      "bytes": 6705,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "765d4886aafe15a5fe7bf8131c0ab5bf72f3af3a3184c4f52ad1315c954788a9",
-      "bytes": 371492,
+      "sha256": "948c2b7ca8dd49eceff08dcff7de0590654e56862a5ae2120919972d0eecc837",
+      "bytes": 371806,
       "lfs_required": false
     },
     {
@@ -216014,15 +216021,15 @@
     {
       "source": "Source/Program/WorldServer/User.cpp",
       "target": "GameSource/Program/WorldServer/User.cpp",
-      "sha256": "dacdfa0ec6a5db0a17be9be3072d48589f93cf9e8420f4aff4655d6fc8c4d181",
-      "bytes": 158609,
+      "sha256": "2a6c6251ed475c2776dfc6fc9f126c051e236a81b50ea32013adfe120db37ab0",
+      "bytes": 158660,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/User.h",
       "target": "GameSource/Program/WorldServer/User.h",
-      "sha256": "8bfa5eded94ad24b9d8be5d8179a445ae099364fdddc01f5bd15adb4bcd49f23",
-      "bytes": 33249,
+      "sha256": "937ecc2f9e111738539f50ce824d480e241dd32c9aa6ec7a59c2cc65fca8bfa6",
+      "bytes": 33372,
       "lfs_required": false
     },
     {
@@ -239928,6 +239935,13 @@
       "target": "GameTests/PkDeathDispatchV1.py",
       "sha256": "ea85014ddfa73fd65efcc217a6ab369c1858b9c09798e55cf4a8397c1e7b5e27",
       "bytes": 4702,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/PkFirstPickupV1.py",
+      "target": "GameTests/PkFirstPickupV1.py",
+      "sha256": "0e1bbf4264b3dcf1fa5e784c7d75da671535382816c53cdfe5f18b5d5dfadd83",
+      "bytes": 4310,
       "lfs_required": false
     },
     {
@@ -295746,6 +295760,13 @@
       "target": "ProjectDocs/Original/knowledge/PK-DEATH-TIMING-V1-2026-12-07.md",
       "sha256": "f22239a9faded86d6be446347aa4fdf1c4a16d335c4e253f684363d9585b97d3",
       "bytes": 2839,
+      "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/PK-FIRST-PICKUP-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/PK-FIRST-PICKUP-V1-2026-12-07.md",
+      "sha256": "62e3a9b0007d4b6d334dab2bc5c486739a241725908822f5dca2e00ef97d5303",
+      "bytes": 4054,
       "lfs_required": false
     },
     {
@@ -499114,8 +499135,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "104e134ba233cb9cc1b2394777840b4dac30da62",
-  "candidate_note": "PK death-time inventory baseline and serialized durable item dispatch independent of revival; preserve original EXP-loss and ground-location rules. Coordinated build passed; connected acceptance pending.",
+  "base_commit": "20a9fa32ab3668fdcc93ae8cd7bc2e706d75dc2d",
+  "candidate_note": "Bounded manual PK pickup intent with exact post-click committed inventory baseline and one safe retry; preserve durable claim and logout fencing. Coordinated build passed; connected acceptance pending.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

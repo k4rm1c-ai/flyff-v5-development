@@ -4249,6 +4249,12 @@ void CDPSrvr::OnPlayerSetDestObj( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYT
                 // Do not accept a client-selected remote collection radius.
                 fRange=0.0f;
 			}
+            if(pCtrl->GetType()==OT_ITEM&&((CItem*)pCtrl)->IsPkLedgerGround())
+            {
+                // Same authoritative reach as V5 CMD_SetUseItem: on foot
+                // use native object contact; flight uses its 20-unit reach.
+                fRange=pUser->IsFly()?20.0f:0.0f;
+            }
 
 #ifdef __BUGFIX_BOT0415
 			D3DXVECTOR3 vOut	= pUser->GetPos() - pCtrl->GetPos();

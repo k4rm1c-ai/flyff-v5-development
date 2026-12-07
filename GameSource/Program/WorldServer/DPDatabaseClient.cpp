@@ -195,6 +195,7 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     if(pUser->m_expFinalAckPending && !pUser->m_expDirty)
     {pUser->Unlock(theLineFile);return;}
     if((pUser->m_expDirty && pUser->m_expDirtyLogout)||pUser->m_expLogoutPending)bLogout=TRUE;
+    if(bLogout)pUser->m_pkPickupIntent.Clear(); // no soft pickup may delay logout
     if(!explicitTag)
     {
         pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=dwWorldId;
@@ -377,6 +378,10 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     if(pkDeathBaseline&&!pExpBoxTag)
         WriteLog("PK_DEATH_BASELINE_SENT_V1 owner=%u generation=%I64u revision=%I64u",
             envelope.owner,pUser->m_expDeath.generation,envelope.revision);
+    if(!bLogout&&!pExpBoxTag&&!stageBeforeDeath&&!pkDeathBaseline&&
+       !pUser->m_expDeath.awaitingLoss&&!pUser->m_expDeath.resolved&&
+       pUser->m_pkPickupIntent.Arm(pUser->m_expSaveNonce,envelope.revision,GetTickCount()))
+        WriteLog("PK_PICKUP_BASELINE_SENT_V1 owner=%u revision=%I64u",envelope.owner,envelope.revision);
     pUser->m_expPendingPacket.assign(raw,raw+nBufSize);
     pUser->m_expFinalAckPending=FALSE;
     pUser->m_expPendingIsLogout=bLogout;
@@ -595,6 +600,8 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
        commitId==user->m_expCommitIds.end()||memcmp(commitId->second.bytes,saveId,16)||(outcome!=3&&!success))
     {user->Unlock(theLineFile);return;}
     const bool pkBaselineExact=user->m_pkDeathBaseline.Take(user->m_expDeath.generation,revision);
+    if(user->m_pkPickupIntent.Finish(sessionId,revision,success,GetTickCount()))
+        WriteLog("PK_PICKUP_BASELINE_READY_V1 owner=%u revision=%I64u",owner,revision+1);
     if(success)
     {
         user->m_expAwaitingReceipt=user->m_expAwaitingCommit=FALSE;

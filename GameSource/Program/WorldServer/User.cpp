@@ -327,6 +327,7 @@ void CUser::Notify( void )
 	const DWORD now = GetTickCount();
     TickExpBoxSync(now);
     TickExpBoxCollection(now);
+    g_dpDBClient.TickPkGroundPickup181(this,now);
     TickLooterPetResume129(this,now);
     PublishLooterPetStatus();
     PublishCollectionStatus();
