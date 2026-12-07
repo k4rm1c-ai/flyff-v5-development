@@ -287,6 +287,7 @@ void CDPDatabaseClient::OnGlobalData( CAr & ar )
 {
 #ifdef __NEWGUILD
 	g_GuildMng.Serialize( ar, FALSE );
+    if(ar.IsOverrun())return;
 	CGuildTable::GetInstance().Serialize( ar );
 #ifdef __GUILDWAR
 	g_GuildWarMng.Serialize( ar );

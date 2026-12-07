@@ -9740,17 +9740,8 @@ void CDPClient::OnGuild( CAr & ar )
 {
 	u_long idGuild;
 	ar >> idGuild;
-	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );
-	if( !pGuild )
-	{
-		pGuild	= new CGuild;
-		pGuild->Serialize( ar, FALSE );
-		g_GuildMng.AddGuild( pGuild );
-	}
-	else
-	{
-		pGuild->Serialize( ar, FALSE );
-	}
+    CGuild* pGuild=g_GuildMng.ReadGuild(ar,idGuild);
+    if(!pGuild||ar.IsOverrun())return;
 
 	CGuildMember* pGuildMember;
 	int i = 0;
@@ -9983,6 +9974,7 @@ void CDPClient::OnGuildClass( CAr & ar )
 	u_long idPlayer;
 	int nClass;
 	ar >> idPlayer >> nClass;
+    if(ar.IsOverrun()||!g_pPlayer||!idPlayer||nClass<0||nClass>2)return;
 	CGuild* pGuild	= g_pPlayer->GetGuild();
 	if( pGuild && pGuild->IsMember( idPlayer ) )
 	{
@@ -10017,7 +10009,8 @@ void CDPClient::OnGuildNickName( CAr & ar )
 	u_long idPlayer;
 	char strNickName[MAX_G_NAME] = {0, };
 	ar >> idPlayer;
-	ar.ReadString( strNickName );
+	ar.ReadString(strNickName,sizeof(strNickName));
+    if(ar.IsOverrun()||!g_pPlayer||!idPlayer)return;
 	CGuild* pGuild	= g_pPlayer->GetGuild();
 	if( pGuild && pGuild->IsMember( idPlayer ) )
 	{
@@ -10054,6 +10047,7 @@ void CDPClient::OnGuildMemberLogin( CAr & ar )
 	BYTE nLogin;
 	u_long uPlayerId, uMultiNo;
 	ar >> nLogin >> uPlayerId >> uMultiNo;
+    if(ar.IsOverrun()||nLogin>1||!uPlayerId)return;
 
 	if( g_pPlayer )
 	{
@@ -10537,7 +10531,7 @@ void CDPClient::OnGuildSetName( CAr & ar )
 
 		str.Format( prj.GetText(TID_GAME_GUILDNAMECHG), pGuild->m_szGuild, szName );
 
-		g_GuildMng.SetName( pGuild, szName );
+		if(!g_GuildMng.SetName(pGuild,szName))return;
 
 		g_WndMng.PutString( str );
 		

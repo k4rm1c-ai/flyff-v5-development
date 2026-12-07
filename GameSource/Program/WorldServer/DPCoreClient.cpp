@@ -869,6 +869,7 @@ void CDPCoreClient::OnLoadWorld( CAr & ar, DPID, DPID, OBJID )
 	g_PartyMng.Serialize( ar );
 #ifdef __NEWGUILD
 	g_GuildMng.Serialize( ar, FALSE );
+    if(ar.IsOverrun())return;
 #ifdef __GUILDWAR
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
 	g_GuildWarMng.Serialize( ar );
@@ -3253,6 +3254,7 @@ void CDPCoreClient::OnGuildClass( CAr & ar, DPID, DPID, OBJID )
 	u_long idPlayer, idGuild;
 	int nClass;
 	ar >> idPlayer >> nClass >> idGuild;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idPlayer||!idGuild||nClass<0||nClass>2)return;
 	prj.m_AddRemoveLock.Enter( theLineFile );
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
 	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );
@@ -3271,7 +3273,8 @@ void CDPCoreClient::OnGuildNickName( CAr & ar, DPID, DPID, OBJID )
 	u_long idPlayer, idGuild;
 	char strNickName[MAX_GM_ALIAS] = {0,};
 	ar >> idPlayer >> idGuild;
-	ar.ReadString( strNickName );
+	ar.ReadString(strNickName,sizeof(strNickName));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idPlayer||!idGuild)return;
 	prj.m_AddRemoveLock.Enter( theLineFile );
 	g_GuildMng.m_AddRemoveLock.Enter( theLineFile );
 	CGuild* pGuild	= g_GuildMng.GetGuild( idGuild );

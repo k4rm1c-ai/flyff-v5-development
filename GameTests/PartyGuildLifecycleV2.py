@@ -33,6 +33,7 @@ PRELUDE=r"""
 #define __GUILDWAR 1
 #define __GUILDQUEST0826 1
 #define __ADDNEWGUILD 1
+#define __H0621_GUILDRANK__ 1
 #define TRACE(...) ((void)0)
 #define ASSERT(...) ((void)0)
 #define ZeroMemory(p,n) memset(p,0,n)
@@ -45,11 +46,13 @@ struct CTime{int64_t t=0;static int64_t clock;static CTime GetCurrentTime(){retu
 int64_t CTime::clock=1000;
 DWORD testTick=100;DWORD GetTickCount(){return testTick;}
 struct D3DXVECTOR3{float x,y,z;D3DXVECTOR3(float a=0,float b=0,float c=0):x(a),y(b),z(c){}};
+int lstrlen(const char* s){return (int)strlen(s);}
+void lstrcpy(char* a,const char* b){strcpy(a,b);}
 void lstrcpyn(char* a,const char* b,size_t n){if(n){strncpy(a,b,n-1);a[n-1]=0;}}
 struct CAr{
  bool store=true,bad=false;size_t at=0;vector<unsigned char> bytes;
  CAr()=default;CAr(const vector<unsigned char>& b):store(false),bytes(b){}
- bool IsStoring(){return store;}bool IsOverrun(){return bad;}
+ bool IsStoring(){return store;}bool IsOverrun(){return bad;}size_t GetRemaining(){return bytes.size()-at;}
  void OnOverrun(void*,unsigned){bad=true;}
  void Write(const void* p,size_t n){const auto* q=(const unsigned char*)p;bytes.insert(bytes.end(),q,q+n);}
  void Read(void* p,size_t n){if(bad||n>bytes.size()-at){bad=true;memset(p,0,n);return;}memcpy(p,bytes.data()+at,n);at+=n;}
@@ -86,10 +89,27 @@ struct CGuild {
  u_long m_idGuild=0,m_idMaster=0;int m_nLevel=1;char m_szGuild[48]={},m_szNotice[128]={};DWORD m_dwLogo=0,m_nGoldGuild=0;
  int m_nWin=0,m_nLose=0,m_nSurrender=0;DWORD m_adwPower[5]={},m_adwPenya[5]={},m_dwContributionPxp=0;
  u_long m_idEnemyGuild=0;map<u_long,CGuildMember*> m_mapPMember;list<CGuildVote*> m_votes;BYTE m_nQuestSize=0;GUILDQUEST m_aQuest[256]={};GUILDQUEST* m_pQuest=nullptr;
+ int bankSentinel=0;
  ~CGuild(){for(auto& x:m_mapPMember)delete x.second;for(auto* x:m_votes)delete x;}
  int GetSize(){return (int)m_mapPMember.size();}CGuildMember* GetMember(u_long id){auto i=m_mapPMember.find(id);return i==m_mapPMember.end()?nullptr:i->second;}
  CGuildVote* FindVote(u_long id){for(auto* v:m_votes)if(v->GetID()==id)return v;return nullptr;}
- BOOL AddMember(CGuildMember*);void Serialize(CAr&,BOOL);CONTRIBUTION_RESULT CanContribute(DWORD,DWORD,u_long);
+ BOOL AddMember(CGuildMember*);void Serialize(CAr&,BOOL);void ApplySnapshot(CGuild&,BOOL);CONTRIBUTION_RESULT CanContribute(DWORD,DWORD,u_long);
+};
+struct CGuildMng{
+ u_long m_id=0;map<u_long,CGuild*> m_mapPGuild;map<string,CGuild*> m_mapPGuild2;
+ ~CGuildMng(){for(auto& e:m_mapPGuild)delete e.second;}
+ int GetSize(){return (int)m_mapPGuild.size();}
+ CGuild* GetGuild(u_long);CGuild* GetGuild(const char*);
+ BOOL SetName(CGuild*,const char*);u_long AddGuild(CGuild*);BOOL RemoveGuild(u_long);void Serialize(CAr&,BOOL);CGuild* ReadGuild(CAr&,u_long);
+};
+const int MAX_RANK_LIST=20,theLineFile=0;
+struct RankLock{void Enter(int){}void Leave(int){}};
+struct CGuildRank{
+ enum {R1=0,RANK_END=8};
+ struct GUILD_RANKING{int logo;char m_szGuild[17];char m_szName[33];int win,lose,surrender;float level;int point;};
+ DWORD m_Version=0;int m_Total[RANK_END]={};GUILD_RANKING m_Ranking[RANK_END][MAX_RANK_LIST]={};RankLock m_Lock;
+ static CGuildRank* Instance(){static CGuildRank rank;return &rank;}
+ RANK_SERIALIZE
 };
 """
 MAIN=r"""
@@ -152,6 +172,33 @@ int main(){
  CHECK(!gr.bad&&target.m_idGuild==10&&target.GetSize()==1&&target.FindVote(42)&&target.m_aQuest[0].nId==7&&target.m_adwPenya[2]==1000);
  for(size_t len=0;len<ga.bytes.size();++len){CAr broken(vector<unsigned char>(ga.bytes.begin(),ga.bytes.begin()+len));target.Serialize(broken,FALSE);CHECK(broken.bad&&target.m_idGuild==10&&target.GetSize()==1&&target.FindVote(42)&&target.m_nGoldGuild==500);}
  member->m_nMemberLv=8;CAr invalidGa;guild.Serialize(invalidGa,FALSE);CAr invalidGr(invalidGa.bytes);target.Serialize(invalidGr,FALSE);CHECK(invalidGr.bad&&target.GetMember(1)->m_nMemberLv==0);member->m_nMemberLv=0;
+ // Manager preserves both indexes on malformed full snapshots and
+ // preserves the existing bank object when receiving a detail update.
+ CGuildMng manager;auto* g1=new CGuild;g1->m_idGuild=30;strcpy(g1->m_szGuild,"Alpha");
+ g1->m_idMaster=1;CHECK(manager.AddGuild(g1)==30);g1->bankSentinel=77;
+ auto* g2=new CGuild;g2->m_idGuild=10;strcpy(g2->m_szGuild,"Beta");g2->m_idMaster=2;
+ CHECK(manager.AddGuild(g2)==10&&manager.m_id==30);
+ auto* badName=new CGuild;strcpy(badName->m_szGuild,"Alpha");CHECK(!manager.AddGuild(badName)&&manager.m_id==30);delete badName;
+ auto* g3=new CGuild;g3->m_idMaster=3;CHECK(manager.AddGuild(g3)==31);
+ CHECK(manager.SetName(g3,"Gamma")&&!manager.SetName(g3,"Alpha"));
+ CHECK(manager.GetGuild("Gamma")==g3&&manager.GetGuild("Alpha")==g1);
+ CAr all;manager.Serialize(all,TRUE);
+ CGuildMng receiver;auto* keep=new CGuild;keep->m_idGuild=99;strcpy(keep->m_szGuild,"Keep");CHECK(receiver.AddGuild(keep)==99);
+ for(size_t n=0;n<all.bytes.size();++n){CAr shortAll(vector<unsigned char>(all.bytes.begin(),all.bytes.begin()+n));receiver.Serialize(shortAll,TRUE);CHECK(shortAll.bad&&receiver.GetGuild("Keep")==keep&&receiver.GetSize()==1);}
+ CAr full(all.bytes);receiver.Serialize(full,TRUE);CHECK(!full.bad&&receiver.GetSize()==3&&receiver.GetGuild("Alpha")->m_idGuild==30&&receiver.m_id==31);
+ CAr duplicateGuilds;duplicateGuilds<<u_long(31)<<int(2);g1->Serialize(duplicateGuilds,TRUE);g1->Serialize(duplicateGuilds,TRUE);CGuildRank::Instance()->Serialize(duplicateGuilds);
+ CAr duplicates(duplicateGuilds.bytes);receiver.Serialize(duplicates,TRUE);CHECK(duplicates.bad&&receiver.GetSize()==3);
+ CGuild detail;detail.m_idGuild=30;detail.m_idMaster=1;strcpy(detail.m_szGuild,"NewAlpha");
+ CAr de;detail.Serialize(de,FALSE);CAr badId(de.bytes);CHECK(!manager.ReadGuild(badId,10)&&badId.bad&&manager.GetGuild("Alpha")==g1);
+ CAr goodDetail(de.bytes);CHECK(manager.ReadGuild(goodDetail,30)==g1&&!goodDetail.bad&&g1->bankSentinel==77&&manager.GetGuild("NewAlpha")==g1&&!manager.GetGuild("Alpha"));
+ strcpy(detail.m_szGuild,"Beta");CAr colliding;detail.Serialize(colliding,FALSE);CAr colRead(colliding.bytes);
+ CHECK(!manager.ReadGuild(colRead,30)&&colRead.bad&&manager.GetGuild("NewAlpha")==g1&&manager.GetGuild("Beta")==g2);
+ auto* ranks=CGuildRank::Instance();ranks->m_Version=7;ranks->m_Total[0]=1;
+ strcpy(ranks->m_Ranking[0][0].m_szGuild,"NewAlpha");strcpy(ranks->m_Ranking[0][0].m_szName,"Master");
+ CAr rankPacket;ranks->Serialize(rankPacket);CAr rankRead(rankPacket.bytes);ranks->Serialize(rankRead);CHECK(!rankRead.bad&&ranks->m_Version==7&&ranks->m_Total[0]==1);
+ CAr malformedRank;int invalidTotals[8]={21};malformedRank<<DWORD(8);malformedRank.Write(invalidTotals,sizeof(invalidTotals));
+ CAr mr(malformedRank.bytes);ranks->Serialize(mr);CHECK(mr.bad&&ranks->m_Version==7&&ranks->m_Total[0]==1);
+ CHECK(manager.RemoveGuild(31)&&manager.m_id==31&&!manager.GetGuild("Gamma"));
  for(int rank=-1;rank<8;++rank)for(unsigned amount: {0u,999999u,1000000u,UINT32_MAX})CHECK(GuildSalary(rank,amount)==(rank>=0&&rank<5&&amount<1000000));
  using namespace MonsterCollectionV1;
  for(unsigned stage=0;stage<=100;++stage){unsigned first=PageFirst(stage);CHECK(first==1||first==25||first==49||first==73);CHECK(PageStep(stage,-1)>=1&&PageStep(stage,1)<=TotalStages);}
@@ -184,7 +231,9 @@ def main():
  p=rd('_Common/party.cpp');g=rd('_Common/guild.cpp')
  signatures=['void CParty::InitParty()','int CParty::FindMember(','BOOL CParty::NewMember(','BOOL CParty::DeleteMember(','void CParty::ChangeLeader(','void CParty::RecountDisconnected()','bool CParty::SetMemberConnection(','void CParty::Serialize(','void CParty::SwapPartyMember(','void CParty::SetPartyMode(','bool CPartyMng::ExpireDisconnected(']
  guilds=['void CGuildMember::Serialize(','void CGuildVote::Serialize(','void CGuildVote::Cast(','BOOL CGuild::AddMember(','void CGuild::Serialize(','CONTRIBUTION_RESULT CGuild::CanContribute(']
- fixture=PRELUDE+'\n'.join(extract(p,s) for s in signatures)+'\n'.join(extract(g,s) for s in guilds)+MAIN
+ guilds+=['void CGuild::ApplySnapshot(','BOOL CGuildMng::SetName(','u_long CGuildMng::AddGuild(','BOOL CGuildMng::RemoveGuild(','CGuild* CGuildMng::GetGuild( u_long','CGuild* CGuildMng::GetGuild( const char*','void CGuildMng::Serialize(','CGuild* CGuildMng::ReadGuild(']
+ h=rd('_Common/guild.h');rank=extract(h[h.index('class CGuildRank'):],'void Serialize( CAr & ar )')
+ fixture=PRELUDE.replace('RANK_SERIALIZE',rank)+'\n'.join(extract(p,s) for s in signatures)+'\n'.join(extract(g,s) for s in guilds)+MAIN
  assert 'if(!ExpireDisconnected(pParty,timeCurr))continue;' in p
  assert p.index('CloseWorkers();',p.index('void CPartyMng::Clear('))<p.index('m_AddRemoveLock.Enter',p.index('void CPartyMng::Clear('))
  core=rd('CoreServer/DPCacheSrvr.cpp')
@@ -194,6 +243,10 @@ def main():
  convert=extract(core,'void CDPCacheSrvr::OnPartyChangeTroup(')
  assert 'AdvancedAllowed(' in convert and 'g_Party.m_sParty' not in convert
  assert 'ClearLeaderModes()' in extract(core,'void CDPCacheSrvr::OnPartyChangeLeader(')
+ nick=extract(core,'void CDPCacheSrvr::OnGuildNickName(')
+ assert 'g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster' in nick and 'if(!pMember2)return;' in nick
+ assert 'pMember1->m_nMemberLv>=pMember2->m_nMemberLv' in extract(core,'void CDPCacheSrvr::OnGuildClass(')
+ assert 'g_GuildMng.ReadGuild(ar,idGuild)' in rd('Neuz/DPClient.cpp')
  assert 'PartyGuildLifecycleV1::GuildSalary(dwType,dwPenya)' in extract(core,'void CDPCacheSrvr::OnGuildPenya(')
  mode=extract(rd('CoreServer/DPCoreSrvr.cpp'),'void CDPCoreSrvr::OnPartySkillUse(')
  assert 'MessengerActor(uidPlayer,auth,session,handoff,source)' in mode and 'actor->m_uPartyId!=partyId' in mode

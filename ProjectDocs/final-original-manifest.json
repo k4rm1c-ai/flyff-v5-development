@@ -159977,6 +159977,13 @@
       "bytes": 1094
     },
     {
+      "source": "Docs/knowledge/BASIC-GUILD-INDEX-V3-2026-12-08.md",
+      "target": "ProjectDocs/Original/knowledge/BASIC-GUILD-INDEX-V3-2026-12-08.md",
+      "lfs_required": false,
+      "sha256": "088c3ef16b3ce3a7e6cb55f563fa50e428120217d83ac869bb7487f8ec9c7d7a",
+      "bytes": 1276
+    },
+    {
       "source": "Docs/knowledge/BETA-BALANCE-CHAT-QUEST-V1-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/BETA-BALANCE-CHAT-QUEST-V1-2026-12-07.md",
       "lfs_required": false,
@@ -406883,7 +406890,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "aed5855debc80c3fe5ba1eb9461f742cb71b0dc279a513b3cd65b386f58f8811",
+      "sha256": "1fbfeaa2ea9c665f7b19c02efff604a2e840b786bd67bf5f68d2b174e40e34a6",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409326,15 +409333,15 @@
     {
       "source": "Source/Program/_Common/guild.cpp",
       "target": "GameSource/Program/_Common/guild.cpp",
-      "sha256": "2af8045945de4b5b63572c5526d64165b3870f52a8eb950e58dfb6156a0716a3",
-      "bytes": 35710,
+      "sha256": "127ab6b550ff9a7542a522239ed6d7e983560141856e57fa6aaf1925f85b0e0a",
+      "bytes": 38148,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/guild.h",
       "target": "GameSource/Program/_Common/guild.h",
-      "sha256": "39d2c9a0adbda462eb71afc86544a46619416d5be186c16d6bf07778d5486651",
-      "bytes": 18282,
+      "sha256": "f8e3db2a9ba74e154916180ad769860c711587d554217cb4e495c01f04ecacc7",
+      "bytes": 19456,
       "lfs_required": false
     },
     {
@@ -417215,8 +417222,8 @@
     {
       "source": "Source/Program/CoreServer/DPCacheSrvr.cpp",
       "target": "GameSource/Program/CoreServer/DPCacheSrvr.cpp",
-      "sha256": "4466c7162bd2553fe20d6c329947da533797b8b1b6114582d7b0dcf6637bed2d",
-      "bytes": 81398,
+      "sha256": "c42e5d6e6795e769ed1d7f9f19d82c0319fc81adede5dabe08ae83a62715d33d",
+      "bytes": 81675,
       "lfs_required": false
     },
     {
@@ -417241,9 +417248,9 @@
       "lfs_required": false
     },
     {
-      "bytes": 15486,
+      "bytes": 15517,
       "lfs_required": false,
-      "sha256": "c19e62f78afd0b906e833a114ec681b7bc0b4437a14173da078f3d8ebc1a651f",
+      "sha256": "5cab15b564e28fbcb5bd334138771ef1f87ad2089f246947d21ebf1f2d291237",
       "source": "Source/Program/CoreServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/CoreServer/DPDatabaseClient.cpp"
     },
@@ -418265,8 +418272,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "28ad000f7cf872f7b234a01b1d7a550a48b9fd3352c524d7c811b7c97f2bc4fd",
-      "bytes": 371263,
+      "sha256": "d480680a4f129487062786f35583f8c2dea74664ff82ee1943521d85fb1e1d9e",
+      "bytes": 371346,
       "lfs_required": false
     },
     {
@@ -419427,8 +419434,8 @@
     {
       "source": "Source/Program/WorldServer/DPCoreClient.cpp",
       "target": "GameSource/Program/WorldServer/DPCoreClient.cpp",
-      "sha256": "d5848afa2b71ff3b12211d2456fa17210cbd70df089a8f0dc8afb66860061433",
-      "bytes": 138330,
+      "sha256": "8c079b96a00a74b68906ce09c643f98549906dd63c5043a21be260659f611efb",
+      "bytes": 138547,
       "lfs_required": false
     },
     {
@@ -443557,8 +443564,8 @@
       "source": "Tests/PartyGuildLifecycleV2.py",
       "target": "GameTests/PartyGuildLifecycleV2.py",
       "lfs_required": false,
-      "sha256": "d95eb5b88fc89ce3dce8e361e7feeb9e206d4fee177b2f5018da5186ad589cd7",
-      "bytes": 16873
+      "sha256": "133aa0489810f864ee03cd858aaab4e90610c94bb0ff104b568977d232d6eebb",
+      "bytes": 21666
     },
     {
       "source": "Tests/PiercingResultCountV1.cpp",
@@ -499387,8 +499394,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "4176cfb03fa86bc6e65784c2237900eeac4fb392",
-  "candidate_note": "V15 fifth Party range mode with bounded session-validated lease; existing scroll and amplification balance retained; 18/18 gates; Voice deferred.",
+  "base_commit": "fd6faec6afcfac2c88efb0d7e1dad944dac6f520",
+  "candidate_note": "Basic guild roster/index validation and native membership permission fixes; houses/rest points excluded; Voice deferred; 18/18 gates.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

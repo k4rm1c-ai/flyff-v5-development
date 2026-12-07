@@ -306,6 +306,7 @@ public:
 	BOOL	IsMember( u_long idPlayer )		{	return( GetMember( idPlayer ) != NULL );	}
 	BOOL	IsMaster( u_long idPlayer )	{	return( m_idMaster == idPlayer );	}
 	void	Serialize( CAr & ar, BOOL bDesc );
+    void ApplySnapshot(CGuild& staged,BOOL bDesc);
 	BOOL	SetLogo( DWORD dwLogo );
 	void	SetNotice( const char* szNotice );
 
@@ -392,6 +393,7 @@ public:
 	CGuild*		GetGuild( const char* szGuild );
 	void	Serialize( CAr & ar, BOOL bDesc );
 	BOOL	SetName( CGuild* pGuild, const char* szName );
+    CGuild* ReadGuild(CAr& ar,u_long expectedId);
 public:
 #ifdef __WORLDSERVER
 	BOOL	m_bSendPay;
@@ -476,7 +478,7 @@ public:
 	GUILD_RANKING*	operator[](int i)		{	return m_Ranking[i]; }
 
 public:
-	CGuildRank()									{	m_Version = 0; m_UpdateTime = CTime::GetCurrentTime();}
+	CGuildRank()									{ m_Version = 0; m_UpdateTime = CTime::GetCurrentTime(); ZeroMemory(m_Ranking,sizeof(m_Ranking)); ZeroMemory(m_Total,sizeof(m_Total));}
 //	CGuildRank(CQuery* pQuery, LPCTSTR p_strQuery)	{	GetRanking(pQuery, p_strQuery); }
 	~CGuildRank()									{	;}
 
@@ -520,7 +522,7 @@ public:
 			}
 
 			int& j = m_Total[i];
-			for ( ; pQuery->Fetch() == TRUE ; ++j )
+			for ( ; j<MAX_RANK_LIST && pQuery->Fetch() == TRUE ; ++j )
 			{
 				m_Ranking[i][j].m_dwLogo		= pQuery->GetInt("m_dwLogo");
 				
@@ -576,36 +578,42 @@ public:
 	 *	Packet Serialize
 	 */
 	void Serialize( CAr & ar )
-	{
-		m_Lock.Enter( theLineFile );
-
-		if( ar.IsStoring() )
-		{
-			ar << m_Version;
-			ar.Write( m_Total, sizeof(int)*RANK_END );
-			for ( int i=R1; i<RANK_END; i++ )
-			{
-				if ( m_Total[i] )
-				{
-					ar.Write( m_Ranking[i], sizeof(GUILD_RANKING)*m_Total[i] );
-				}
-			}
-		}
-		else
-		{
-			ar >> m_Version;
-			ar.Read( m_Total, sizeof(int)*RANK_END );
-			for ( int i=R1; i<RANK_END; i++ )
-			{
-				if ( m_Total[i] )
-				{
-					ar.Read( m_Ranking[i], sizeof(GUILD_RANKING)*m_Total[i] );
-				}
-			}
-		}
-
-		m_Lock.Leave( theLineFile );
-	}
+    {
+        m_Lock.Enter(theLineFile);
+        if(ar.IsStoring())
+        {
+            for(int i=R1;i<RANK_END;++i)if(m_Total[i]<0||m_Total[i]>MAX_RANK_LIST)
+            {ar.OnOverrun(NULL,0);m_Lock.Leave(theLineFile);return;}
+            ar<<m_Version;
+            ar.Write(m_Total,sizeof(m_Total));
+            for(int i=R1;i<RANK_END;++i)if(m_Total[i])
+                ar.Write(m_Ranking[i],sizeof(GUILD_RANKING)*m_Total[i]);
+        }
+        else
+        {
+            DWORD version=0;int total[RANK_END]={};
+            GUILD_RANKING ranking[RANK_END][MAX_RANK_LIST]={};
+            ar>>version;ar.Read(total,sizeof(total));
+            for(int i=R1;i<RANK_END;++i)
+            {
+                if(ar.IsOverrun()||total[i]<0||total[i]>MAX_RANK_LIST)
+                {ar.OnOverrun(NULL,0);m_Lock.Leave(theLineFile);return;}
+                if(total[i])ar.Read(ranking[i],sizeof(GUILD_RANKING)*total[i]);
+                for(int j=0;j<total[i];++j)
+                {
+                    if(!memchr(ranking[i][j].m_szGuild,0,sizeof(ranking[i][j].m_szGuild))||
+                       !memchr(ranking[i][j].m_szName,0,sizeof(ranking[i][j].m_szName)))
+                    {ar.OnOverrun(NULL,0);m_Lock.Leave(theLineFile);return;}
+                }
+            }
+            if(!ar.IsOverrun())
+            {
+                m_Version=version;
+                memcpy(m_Total,total,sizeof(total));memcpy(m_Ranking,ranking,sizeof(ranking));
+            }
+        }
+        m_Lock.Leave(theLineFile);
+    }
 };
 #endif //__NEWGUILD
 

@@ -1528,7 +1528,7 @@ void CDPCacheSrvr::OnGuildSetName( CAr & ar, DPID dpidCache, DPID dpidUser, u_lo
 	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );	
 	
 	CPlayer* pPlayer = g_PlayerMng.GetPlayer( uidPlayer );
-	if(!pPlayer||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
+	if(!pPlayer||pPlayer->m_idGuild!=uGuildId||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pPlayer)
 		return;
 
 	CGuild* pGuild = g_GuildMng.GetGuild( uGuildId );
@@ -1625,7 +1625,7 @@ void CDPCacheSrvr::OnGuildClass( CAr & ar, DPID dpidCache, DPID dpidUser, u_long
 	BYTE nFlag;
 	u_long idMaster, idPlayer;
 	ar >> nFlag >> idMaster >> idPlayer;
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer)return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer||idMaster==idPlayer||nFlag>1)return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	
@@ -1672,7 +1672,7 @@ void CDPCacheSrvr::OnGuildClass( CAr & ar, DPID dpidCache, DPID dpidUser, u_long
 	CGuildMember* pMember1	= pGuild->GetMember( idMaster );
 	CGuildMember* pMember2	= pGuild->GetMember( idPlayer );
 
-	if( !pGuild->IsCmdCap( pMember1->m_nMemberLv, PF_MEMBERLEVEL ) )	
+	if(!pMember1||!pMember2||pMember1->m_nMemberLv>=pMember2->m_nMemberLv||!pGuild->IsCmdCap(pMember1->m_nMemberLv,PF_MEMBERLEVEL))	
 	{
 		SendDefinedText( TID_GAME_GUILDAPPNOTWARRANT, pMaster->dpidCache, pMaster->dpidUser, "" );
 		return;
@@ -1715,13 +1715,14 @@ void CDPCacheSrvr::OnGuildNickName( CAr & ar, DPID dpidCache, DPID dpidUser, u_l
 	char strNickName[MAX_GM_ALIAS] = {0,};
 	ar >> idMaster >> idPlayer;
 	ar.ReadString( strNickName, sizeof( strNickName ) );
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idMaster||!idPlayer)return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	
 	CPlayer* pMaster	= g_PlayerMng.GetPlayer( idMaster );
 	CPlayer* pPlayer	= g_PlayerMng.GetPlayer( idPlayer );
 	
-	if( !pMaster )
+	if(!pMaster||g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster)
 	{
 		// player not found
 		return;
@@ -1763,6 +1764,7 @@ void CDPCacheSrvr::OnGuildNickName( CAr & ar, DPID dpidCache, DPID dpidUser, u_l
 		}
 		
 		CGuildMember* pMember2	= pGuild->GetMember( idPlayer );
+        if(!pMember2)return;
 		
 		strcpy( pMember2->m_szAlias, strNickName );
 		

@@ -305,7 +305,7 @@ void CGuildMember::Serialize( CAr & ar )
 #ifdef __ADDNEWGUILD
 		ar >> m_nClass;
 #endif // __ADDNEWGUILD
-		ar.ReadString( m_szAlias );
+		ar.ReadString( m_szAlias, sizeof(m_szAlias) );
 	}
 }
 
@@ -406,7 +406,7 @@ void CGuild::Clear( void )
 
 BOOL CGuild::AddMember( CGuildMember* pMember )
 {
-	if(!pMember||!PartyGuildLifecycleV1::MemberId(pMember->m_idPlayer)||!PartyGuildLifecycleV1::GuildRank(pMember->m_nMemberLv)||GetMember(pMember->m_idPlayer))
+	if(!pMember||!PartyGuildLifecycleV1::MemberId(pMember->m_idPlayer)||!PartyGuildLifecycleV1::GuildRank(pMember->m_nMemberLv)||GetSize()>=MAX_GM_SIZE||GetMember(pMember->m_idPlayer))
 		return FALSE;	// already exists
 	m_mapPMember.insert( map<u_long, CGuildMember*>::value_type( pMember->m_idPlayer, pMember ) );
 	return TRUE;	//
@@ -467,7 +467,8 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
 #ifdef __GUILDWAR
         ar>>staged.m_nWin>>staged.m_nLose>>staged.m_nSurrender;
 #endif
-        if(ar.IsOverrun()||!staged.m_idGuild||!PartyGuildLifecycleV1::GuildLevel(staged.m_nLevel,MAX_GUILD_LEVEL))
+        if(ar.IsOverrun()||!PartyGuildLifecycleV1::MemberId(staged.m_idGuild)||
+           (m_idGuild&&m_idGuild!=staged.m_idGuild)||!PartyGuildLifecycleV1::GuildLevel(staged.m_nLevel,MAX_GUILD_LEVEL))
         {ar.OnOverrun(NULL,0);return;}
         if(!bDesc)
         {
@@ -502,11 +503,17 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
             }
 #ifdef __GUILDQUEST0826
             ar>>staged.m_nQuestSize;
+            if(ar.IsOverrun()||staged.m_nQuestSize>_countof(staged.m_aQuest)){ar.OnOverrun(NULL,0);return;}
             ar.Read(staged.m_aQuest,sizeof(GUILDQUEST)*staged.m_nQuestSize);
 #endif
             if(ar.IsOverrun())return;
         }
-        // Publish only after the complete archive has been validated.
+        ApplySnapshot(staged,bDesc);
+    }
+}
+
+void CGuild::ApplySnapshot(CGuild& staged,BOOL bDesc)
+{
         m_idGuild=staged.m_idGuild;m_idMaster=staged.m_idMaster;m_nLevel=staged.m_nLevel;
         memcpy(m_szGuild,staged.m_szGuild,sizeof(m_szGuild));
         m_dwLogo=staged.m_dwLogo;m_nGoldGuild=staged.m_nGoldGuild;
@@ -529,8 +536,8 @@ void CGuild::Serialize( CAr & ar, BOOL bDesc )
             memcpy(m_aQuest,staged.m_aQuest,sizeof(m_aQuest));m_pQuest=NULL;
 #endif
         }
-    }
 }
+
 
 CGuildMember* CGuild::GetMember( u_long idPlayer )
 {
@@ -805,28 +812,28 @@ void CGuildMng::Clear( void )
 
 BOOL CGuildMng::SetName( CGuild* pGuild, const char* szName )
 {
-    if(!pGuild||!szName||!szName[0]||strlen(szName)>=sizeof(pGuild->m_szGuild))return FALSE;
-	CGuild* ptmp	= GetGuild( szName );
-	if(ptmp)return ptmp==pGuild?TRUE:FALSE;
-	if( lstrlen( pGuild->m_szGuild ) > 0 )
-		m_mapPGuild2.erase( pGuild->m_szGuild );	// erase
-	lstrcpy( pGuild->m_szGuild, szName );	// set
-	if( lstrlen( pGuild->m_szGuild ) > 0 )
-		m_mapPGuild2.insert( map<string, CGuild*>::value_type( pGuild->m_szGuild, pGuild ) );	// insert
-	return TRUE;
+    if(!pGuild||GetGuild(pGuild->m_idGuild)!=pGuild||!szName||!szName[0]||strlen(szName)>=sizeof(pGuild->m_szGuild))return FALSE;
+    CGuild* same=GetGuild(szName);
+    if(same)return same==pGuild?TRUE:FALSE;
+    const string next(szName);
+    const auto old=m_mapPGuild2.find(pGuild->m_szGuild);
+    m_mapPGuild2.insert(map<string,CGuild*>::value_type(next,pGuild));
+    if(old!=m_mapPGuild2.end()&&old->second==pGuild)m_mapPGuild2.erase(old);
+    lstrcpy(pGuild->m_szGuild,next.c_str());
+    return TRUE;
 }
 
 u_long CGuildMng::AddGuild( CGuild* pGuild )
 {
-//	locked
-	m_id	= ( pGuild->m_idGuild != 0? pGuild->m_idGuild: m_id + 1 );
-	if( GetGuild( m_id ) )
-		return 0;
-	pGuild->m_idGuild	= m_id;
-	m_mapPGuild.insert( map<u_long, CGuild*>::value_type( m_id, pGuild ) );
-	if( lstrlen( pGuild->m_szGuild ) > 0 )
-		m_mapPGuild2.insert( map<string, CGuild*>::value_type( pGuild->m_szGuild, pGuild ) );
-	return m_id;
+    if(!pGuild)return 0;
+    const u_long id=pGuild->m_idGuild?pGuild->m_idGuild:(m_id<0xfffffffeu?m_id+1:0);
+    if(!PartyGuildLifecycleV1::MemberId(id)||GetGuild(id)||
+       (pGuild->m_szGuild[0]&&GetGuild(pGuild->m_szGuild)))return 0;
+    pGuild->m_idGuild=id;
+    m_mapPGuild.insert(map<u_long,CGuild*>::value_type(id,pGuild));
+    if(pGuild->m_szGuild[0])m_mapPGuild2.insert(map<string,CGuild*>::value_type(pGuild->m_szGuild,pGuild));
+    if(id>m_id)m_id=id;
+    return id;
 }
 
 BOOL CGuildMng::RemoveGuild( u_long idGuild )
@@ -836,8 +843,8 @@ BOOL CGuildMng::RemoveGuild( u_long idGuild )
 	if( pGuild )
 	{
 		m_mapPGuild.erase( pGuild->m_idGuild );
-		if( lstrlen( pGuild->m_szGuild ) > 0 )
-			m_mapPGuild2.erase( pGuild->m_szGuild );
+        const auto name=m_mapPGuild2.find(pGuild->m_szGuild);
+        if(name!=m_mapPGuild2.end()&&name->second==pGuild)m_mapPGuild2.erase(name);
 		delete pGuild;
 		return TRUE;
 	}
@@ -854,6 +861,7 @@ CGuild* CGuildMng::GetGuild( u_long idGuild )
 
 CGuild* CGuildMng::GetGuild( const char* szGuild )
 {
+    if(!szGuild||!szGuild[0])return NULL;
 	map<string, CGuild*>::iterator i	= m_mapPGuild2.find( szGuild );
 	if( i != m_mapPGuild2.end() )
 		return i->second;
@@ -862,41 +870,71 @@ CGuild* CGuildMng::GetGuild( const char* szGuild )
 
 void CGuildMng::Serialize( CAr & ar, BOOL bDesc )
 {
-	if( ar.IsStoring() )
-	{
-		ar << m_id;
-		ar << GetSize();
-		for( map<u_long, CGuild*>::iterator i = m_mapPGuild.begin(); i != m_mapPGuild.end(); ++i )
-			( i->second )->Serialize( ar, bDesc );
-		
+    if(ar.IsStoring())
+    {
+        ar<<m_id<<GetSize();
+        for(auto& entry:m_mapPGuild)entry.second->Serialize(ar,bDesc);
 #ifdef __H0621_GUILDRANK__
-		// 길드랭크 정보 로드
-		CGuildRank::Instance()->Serialize( ar );
+        CGuildRank::Instance()->Serialize(ar);
 #endif
-	}
-	else
-	{
-#ifdef __CLIENT
-		Clear();
-#endif	// __CLIENT
-		ar >> m_id;
-		int nSize;
-		ar >> nSize;
-		int i = 0;
-for( i = 0; i < nSize; i++ )
-		{
-			CGuild* pGuild	= new CGuild;
-			pGuild->Serialize( ar, bDesc );
-			m_mapPGuild.insert( map<u_long, CGuild*>::value_type( pGuild->m_idGuild, pGuild ) );
-			if( lstrlen( pGuild->m_szGuild ) > 0 )
-				m_mapPGuild2.insert( map<string, CGuild*>::value_type( pGuild->m_szGuild, pGuild ) );
-		}
+        return;
+    }
+    u_long next=0;int count=0;
+    ar>>next>>count;
+    // A descriptor has at least seven fixed DWORD fields. Bound allocation
+    // by remaining archive bytes before constructing any guild.
+    if(ar.IsOverrun()||count<0||next==0xffffffffu||(unsigned)count>ar.GetRemaining()/24u)
+    {ar.OnOverrun(NULL,0);return;}
+    map<u_long,CGuild*> ids;
+    map<string,CGuild*> names;
+    vector<std::unique_ptr<CGuild> > owners;
+    for(int i=0;i<count;++i)
+    {
+        std::unique_ptr<CGuild> guild(new CGuild);
+        guild->Serialize(ar,bDesc);
+        if(ar.IsOverrun()||!PartyGuildLifecycleV1::MemberId(guild->m_idGuild)||
+           !ids.insert(map<u_long,CGuild*>::value_type(guild->m_idGuild,guild.get())).second||
+           (guild->m_szGuild[0]&&!names.insert(map<string,CGuild*>::value_type(guild->m_szGuild,guild.get())).second))
+        {ar.OnOverrun(NULL,0);return;}
+        if(guild->m_idGuild>next)next=guild->m_idGuild;
+        owners.push_back(std::move(guild));
+    }
+#ifdef __H0621_GUILDRANK__
+    CGuildRank::Instance()->Serialize(ar);
+    if(ar.IsOverrun())return;
+#endif
+    // No replacement or index mutation until the complete snapshot parses.
+    m_mapPGuild.swap(ids);m_mapPGuild2.swap(names);m_id=next;
+    for(auto& owner:owners)owner.release();
+    for(auto& old:ids)delete old.second;
+}
 
-#ifdef __H0621_GUILDRANK__
-		// 길드랭크 정보  쓰기
-		CGuildRank::Instance()->Serialize( ar );
-#endif
-	}
+CGuild* CGuildMng::ReadGuild(CAr& ar,u_long expectedId)
+{
+    if(ar.IsOverrun()||!PartyGuildLifecycleV1::MemberId(expectedId)){ar.OnOverrun(NULL,0);return NULL;}
+    std::unique_ptr<CGuild> staged(new CGuild);
+    staged->m_idGuild=expectedId;
+    staged->Serialize(ar,FALSE);
+    if(ar.IsOverrun())return NULL;
+    CGuild* existing=GetGuild(expectedId);
+    CGuild* named=GetGuild(staged->m_szGuild);
+    if(named&&named!=existing){ar.OnOverrun(NULL,0);return NULL;}
+    if(!existing)
+    {
+        if(!AddGuild(staged.get())){ar.OnOverrun(NULL,0);return NULL;}
+        return staged.release();
+    }
+    // Keep the existing object's bank and identity. Synchronize its name
+    // index before publishing the already validated detailed roster.
+    if(strcmp(existing->m_szGuild,staged->m_szGuild))
+    {
+        const auto old=m_mapPGuild2.find(existing->m_szGuild);
+        if(staged->m_szGuild[0])
+            m_mapPGuild2.insert(map<string,CGuild*>::value_type(staged->m_szGuild,existing));
+        if(old!=m_mapPGuild2.end()&&old->second==existing)m_mapPGuild2.erase(old);
+    }
+    existing->ApplySnapshot(*staged,FALSE);
+    return existing;
 }
 
 #ifdef __CORESERVER
