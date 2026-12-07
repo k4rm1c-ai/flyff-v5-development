@@ -9,12 +9,26 @@ if not SRC.is_dir():SRC=ROOT/'GameSource/Program'
 FIXTURE=r"""
 #include <cstdio>
 #include "QuestV15CompatV1.h"
+#include "MonsterHomeLeashV1.h"
+#include <limits>
 using namespace QuestV15CompatV1;
 unsigned checks=0;
 #define CHECK(x) do{++checks;if(!(x)){printf("FAIL %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(){
- for(int g=0;g<3;++g)for(int a=0;a<2;++a)for(int c=0;c<2;++c)
-  CHECK(Include(g,a!=0,c!=0)==((a&&g!=2)||(c&&g!=1)));
+ for(int g=0;g<4;++g)for(int a=0;a<2;++a)for(int c=0;c<2;++c)for(int v=0;v<2;++v)
+  CHECK(Include(g,a!=0,c!=0,v!=0)==(g==0?(a||c||v):g==1?a:g==2?c:v&&!a&&!c));
+ CHECK(Number(580601840)=="580,601,840"&&Number(0)=="0");
+ CHECK(Reward("Penya",297000,297000)=="Penya: 297,000\n");
+ CHECK(Reward("Penya",100,200)=="Penya: 100 - 200\n");
+ CHECK(UsableExp(500,40,100)==440&&UsableExp(60,40,100)==0);
+ CHECK(ExpReward(500,500,20,1000,40,100,false).find("+44.00%")!=std::string::npos);
+ CHECK(ExpReward(500,1000,21,2000,100,100,false).find("+25.00% to +50.00%")!=std::string::npos);
+ CHECK(ExpReward(500,500,15,1000,0,0,true).find("capped")!=std::string::npos);
+ CHECK(Percent(1,1000000)=="<0.01%"&&Percent(1500,1000)=="150.00%");
+ for(int x=-100;x<=100;++x)for(int z=-100;z<=100;++z)
+  CHECK(MonsterHomeLeashV1::Within(x,z,0,0,60)==(x*x+z*z<=3600));
+ CHECK(!MonsterHomeLeashV1::Within(std::numeric_limits<double>::quiet_NaN(),0,0,0,60));
+ CHECK(!MonsterHomeLeashV1::Within(0,0,0,0,-1));
  for(unsigned id=1;id<65535;++id){
   CHECK(CategoryFor(id,995)==Scenario);
   CHECK(CategoryFor(id,1999)==Request||CategoryFor(id,1999)==Scenario);
@@ -48,7 +62,9 @@ def main():
  death=rage[rage.index('OnMessage( AIMSG_DSTDIE )'):rage.index('OnMessage( AIMSG_NOMOVE )')]
  assert death.index('{')<death.index('m_dwIdTarget = NULL_ID')<death.index('STATE_IDLE')<death.index('}')
  q=rd('_Interface/WndQuest.cpp')
- assert 'V15 lists actual accepted/completed quests' in q and 'Append the rest of the real quest catalog' not in q
+ assert 'QuestAvailableIds(g_pPlayer)' in q and 'filter->AddString("Available quests")' in q
+ assert 'InsideMonsterHome(pTarget->GetPos(),m_vPosBegin)' in process and 'DoReturnToBegin();' in process
+ assert 'QuestGuideExpReward(*pQuestProp,g_pPlayer)' in q
  assert 'track.Prune(' in q and 'Track selected quest' not in q
  assert 'g_pPlayer->IsCompleteQuest(nId)' in q
  for path,digest in {

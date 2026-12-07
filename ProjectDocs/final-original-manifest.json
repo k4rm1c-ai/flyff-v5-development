@@ -121913,8 +121913,8 @@
     {
       "source": "Client/resdata.inc",
       "target": "FinalRuntime/Client/resdata.inc",
-      "sha256": "07951a5fb7570125739e22c4a3f1f8978038f8ea8366a3153721253c99600554",
-      "bytes": 1240162,
+      "sha256": "0d8249cb39b0ba46f1f44a35a166e53594e205b38dff3752a30a171a61ae61c5",
+      "bytes": 1240144,
       "lfs_required": false
     },
     {
@@ -160052,6 +160052,13 @@
       "sha256": "a9ca60cad7f714d8bb44c60ea19247fe1b17df905fdc0a7849d67b098e7e32ad",
       "bytes": 2551,
       "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/QUEST-LEASH-RECOVERY-UI-V1-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-LEASH-RECOVERY-UI-V1-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "dcc035c451bc3b173898255e48047c58106c8b8cf9284a789937ffdab93a1c5a",
+      "bytes": 3000
     },
     {
       "source": "Docs/knowledge/QUEST-NPC-NAVIGATION-V1-2026-12-07.md",
@@ -394743,9 +394750,9 @@
       "target": "FinalRuntime/Server/Resource/ResData.h"
     },
     {
-      "bytes": 1187408,
+      "bytes": 1187390,
       "lfs_required": false,
-      "sha256": "56cb39a09a95835ab7893d85617585757a3f82b9e8db2189079b18bff9418f43",
+      "sha256": "b683e7c716a1035a975bbed000545f9d6d056c8b1c721c9cbd659fd9f1abe308",
       "source": "Server/Resource/resdata.inc",
       "target": "FinalRuntime/Server/Resource/resdata.inc"
     },
@@ -406799,7 +406806,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "7725c070fe52fb167b3da7434d4b308304936c858f6731895aee95957c677041",
+      "sha256": "b4996ff2e65f7e9e998a352e30a133d4cf8b4cc848ba9995544b49ef739dcf8e",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -408645,9 +408652,9 @@
       "target": "GameSource/Program/_AIInterface/AIInterface.h"
     },
     {
-      "bytes": 68068,
+      "bytes": 69395,
       "lfs_required": false,
-      "sha256": "8fab6b6b3689372e3e58ec01927370a75309783b150fa326dbe20bbe9113b2f2",
+      "sha256": "2dac450638a226f38e386b0a9c5c160db6af165eb9d56e834bb794b87b78f8c1",
       "source": "Source/Program/_AIInterface/aimonster.cpp",
       "target": "GameSource/Program/_AIInterface/aimonster.cpp"
     },
@@ -409527,6 +409534,13 @@
       "lfs_required": false
     },
     {
+      "source": "Source/Program/_Common/MonsterHomeLeashV1.h",
+      "target": "GameSource/Program/_Common/MonsterHomeLeashV1.h",
+      "lfs_required": false,
+      "sha256": "e8899a8b5a51a78d14e18939e281567eaeb398d6c6f65e809b81579d74d93a59",
+      "bytes": 435
+    },
+    {
       "source": "Source/Program/_Common/MoonGameplayV1.h",
       "target": "GameSource/Program/_Common/MoonGameplayV1.h",
       "sha256": "9f2cbac80b0ac0a7164a1fb329478dc28760bab383b1abe568d51f4db79aa357",
@@ -409887,8 +409901,8 @@
       "source": "Source/Program/_Common/QuestV15CompatV1.h",
       "target": "GameSource/Program/_Common/QuestV15CompatV1.h",
       "lfs_required": false,
-      "sha256": "0f08788d62de42f7be4ee9f4c96511a093a37158d2d18d6787b2211139320cf9",
-      "bytes": 1426
+      "sha256": "98b632d06a99a81fc91c5a545dca3b1b2c38583f56f6cdb9c9c195b661528a1c",
+      "bytes": 3236
     },
     {
       "bytes": 10813,
@@ -412341,9 +412355,9 @@
       "target": "GameSource/Program/_Interface/WndCompanyName.h"
     },
     {
-      "bytes": 148594,
+      "bytes": 153235,
       "lfs_required": false,
-      "sha256": "dd6e9fa9065c899f0b04d632de78f7c0f87109aa4cecd894d72736b36b9ede33",
+      "sha256": "3993c5352d573a2e073e9441f3861a520e516cd5fd5fefaca4bdb31c88774f76",
       "source": "Source/Program/_Interface/WndControl.cpp",
       "target": "GameSource/Program/_Interface/WndControl.cpp"
     },
@@ -413015,14 +413029,14 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "c380838b1bc5b40cbac1cf0cde3d9732a4460d26f84dfc56995d44d69d39d3c6",
-      "bytes": 62428,
+      "sha256": "7219bd46bc9369218dc88df91d49f2cc57fb7b71da1558739190fb23a8c92122",
+      "bytes": 65439,
       "lfs_required": false
     },
     {
-      "bytes": 2219,
+      "bytes": 2346,
       "lfs_required": false,
-      "sha256": "37c24085544e792b89f5fac56b711af1e22cabfbca22c86e58306d9dc1065da3",
+      "sha256": "f334661f02c91476af4bf3f391f5d5c024d62c784a272ea035095cb5f7df857e",
       "source": "Source/Program/_Interface/WndQuest.h",
       "target": "GameSource/Program/_Interface/WndQuest.h"
     },
@@ -419322,8 +419336,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "974633ba17e029a245a124317f7b53af242e2fbbd16a5250125b240caac7f1fd",
-      "bytes": 71034,
+      "sha256": "8181e20ce747165ad2d56ad0a925e07079ab70b6906472494c84174fe1ded2c2",
+      "bytes": 71532,
       "lfs_required": false
     },
     {
@@ -420071,8 +420085,8 @@
     {
       "source": "Source/resource/resdata.inc",
       "target": "GameSource/resource/resdata.inc",
-      "sha256": "07951a5fb7570125739e22c4a3f1f8978038f8ea8366a3153721253c99600554",
-      "bytes": 1240162,
+      "sha256": "0d8249cb39b0ba46f1f44a35a166e53594e205b38dff3752a30a171a61ae61c5",
+      "bytes": 1240144,
       "lfs_required": false
     },
     {
@@ -443507,22 +443521,22 @@
     {
       "source": "Tests/QuestCatalogV1.py",
       "target": "GameTests/QuestCatalogV1.py",
-      "sha256": "e50f5b04b78e155c0e1794ebb7e914266460a17a91ed5465cc771de934e0ba6d",
-      "bytes": 16407,
+      "sha256": "1a642edeb116a7c1db2e9f5d7b42666a8b8c642e0b2d44732783e71ad315a00a",
+      "bytes": 16875,
       "lfs_required": false
     },
     {
       "source": "Tests/QuestDetailsPkPayloadV1.py",
       "target": "GameTests/QuestDetailsPkPayloadV1.py",
-      "sha256": "aee742094da1f85249de99ec0d0ed46a264d362a1ba90d15d96031414131be9f",
-      "bytes": 11386,
+      "sha256": "0b5b6c2cc1e4f0d6140a8fa0249f3415e422319a98575f62a7d8b1eeed0a9e4d",
+      "bytes": 12111,
       "lfs_required": false
     },
     {
       "source": "Tests/QuestDiaryPresentationV1.py",
       "target": "GameTests/QuestDiaryPresentationV1.py",
-      "sha256": "95e0d7a6c23f3d570ace190c468eb001f5ddff8ed04258e29e262d9fdbbfa9ca",
-      "bytes": 6198,
+      "sha256": "71084e40f54264a7313de3a7d4380d9b7e8941bf749317ce75ec37d82647c7e6",
+      "bytes": 6858,
       "lfs_required": false
     },
     {
@@ -443536,8 +443550,8 @@
       "source": "Tests/QuestV15PursuitV1.py",
       "target": "GameTests/QuestV15PursuitV1.py",
       "lfs_required": false,
-      "sha256": "419f438d6c3d46f366001efaf14b32510bdc96e03f4bd539ca871b7df0173b8e",
-      "bytes": 4107
+      "sha256": "6888fa73e4577fa687f9e50714e934ab4018c75492a95c5a5edf0156c6a8f764",
+      "bytes": 5161
     },
     {
       "source": "Tests/SaveDeliveryRecoveryV1.cpp",
@@ -499226,8 +499240,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "310e8c34974d1a50e418d6d522c834f3409200b2",
-  "candidate_note": "V15 quest interface adapted to V5 data, original blue EXP Box dot, monster target pursuit; 12 native suites and 84 resource checks passed.",
+  "base_commit": "185cb8c300b39a6710b9028647c1d9075062d507",
+  "candidate_note": "Available quests, live level/PXP-aware EXP reward, exact rewards and EXP Box recovery notice, spawn-centered pursuit leash, shared UI alignment; all 12 native suites and 84 resource checks passed.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

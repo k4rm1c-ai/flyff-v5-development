@@ -1,5 +1,6 @@
 #ifndef __WNDQUEST__H
 #define __WNDQUEST__H
+#include <set>
 
 
 class CWndRemoveQuest : public CWndMessageBox
@@ -24,6 +25,9 @@ public:
 	CWordArray m_aOpenTree;
     DWORD m_dwGuideRefresh=0;
     int m_v15Group=0;
+    std::set<int> m_availableQuestIds;
+    int m_rewardPreviewLevel=-1;
+    LONGLONG m_rewardPreviewPxp=-1;
     CWndTreeCtrl m_v15Trees[4];
     CWndTreeCtrl* QuestTree();
     CWndTreeCtrl* TreeForCategory(int n);

@@ -84,13 +84,21 @@ def main():
  assert 'tabs->InsertItem(n,&item)' in q and 'filter->AddString("Completed quests")' in q
  assert 'D3DCOLOR_ARGB(255,105,210,255)' in field[start:]
  assert 'TextOut(pt.x-4,pt.y-6,"E"' not in field[start:]
+ ctrl=rd('_Interface/WndControl.cpp')
+ assert 'pane->GetWndType()!=WTYPE_TEXT' in ctrl and ctrl.count('ReflowDisplayText(this);')>=3
+ assert 'FitUiLabel(' in ctrl and 'm_rectClient.DeflateRect(4,pad,22,pad)' in ctrl
+ db=rd('WorldServer/DPDatabaseClient.cpp');start=db.index('void CDPDatabaseClient::OnExpBoxClaimResultV1(')
+ end=db.index('void CDPDatabaseClient::OnSaveCommitV3(',start);claim=db[start:end]
+ assert claim.index('if(applied && user->m_expStateReady')<claim.index('user->AddText(notice)')<claim.index('else if(matching')
+ assert claim.count('EXP_BOX_RECOVERY_NOTIFY_V1')==1
+ assert 'user->m_expClaimAfter-user->m_expClaimBefore' in claim
  if (ROOT/'Client/resdata.inc').is_file():
   for name in ('Client/resdata.inc','Server/Resource/resdata.inc','Source/resource/resdata.inc'):
    s=(ROOT/name).read_text(encoding='utf-16')
-   for app,width,height in [('APP_QUEST',336,416),('APP_QUEST_EX_DETAIL',272,416),('APP_QUEST_QUICK_INFO',224,144)]:
+   for app,width,height in [('APP_QUEST',336,416),('APP_QUEST_EX_DETAIL',320,448),('APP_QUEST_QUICK_INFO',224,144)]:
     assert re.search(r'(?m)^'+app+r' "WndTile00.tga" 1 '+str(width)+' '+str(height)+r' .*$',s),(name,app)
-   assert 'WTYPE_TABCTRL WIDC_TABCTRL1 "" 1 16 28 320 328' in s
-   assert 'WTYPE_TEXT WIDC_TEXT1 "WndEditTile00.tga" 1 12 28 252 156' in s
+   assert 'WTYPE_TABCTRL WIDC_TABCTRL1 "" 1 12 31 310 302' in s
+   assert 'WTYPE_TEXT WIDC_TEXT1 "WndEditTile00.tga" 1 10 29 296 166' in s
  def run(arch):
   with TemporaryDirectory(prefix='fv5-diary-presentation-') as td:
    w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')

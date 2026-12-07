@@ -549,7 +549,16 @@ void CDPDatabaseClient::OnExpBoxClaimResultV1(CAr& ar,DPID dpidCache,DPID dpidUs
        (uint64_t)user->m_nExp1==user->m_expClaimBefore &&
        user->m_expClaimAfter>=user->m_expClaimBefore)
     {
-        user->m_nExp1=(EXPINTEGER)user->m_expClaimAfter;        user->AddSetExperience(user->GetExp1(),user->GetExp2(),(WORD)user->m_nLevel);
+        const uint64_t recovered=user->m_expClaimAfter-user->m_expClaimBefore;
+        user->m_nExp1=(EXPINTEGER)user->m_expClaimAfter;
+        user->AddSetExperience(user->GetExp1(),user->GetExp2(),(WORD)user->m_nLevel);
+        if(!user->m_expLogoutPending&&user->m_dpidCache!=DPID_UNKNOWN)
+        {
+            CString notice;notice.Format("EXP Box recovered successfully! Restored %I64u EXP.",(ULONGLONG)recovered);
+            user->AddText(notice);
+            WriteLog("EXP_BOX_RECOVERY_NOTIFY_V1 owner=%u amount=%I64u revision=%I64u",
+                result.owner,(ULONGLONG)recovered,result.committedRevision);
+        }
         user->m_expCommittedRevision=result.committedRevision;
         user->m_expBoxDeadlineMs=0;
         user->m_expBoxChannelKey=0;

@@ -4,6 +4,7 @@
 #include "stdafx.h"
 
 #include "AIMonster.h"
+#include "MonsterHomeLeashV1.h"
 #include "lang.h"
 #include "defineObj.h"
 #include "dialogMsg.h"
@@ -34,6 +35,9 @@ static char THIS_FILE[] = __FILE__;
 #define RANGE_CANCEL 60.0f
 #define RANGE_MOVE   15.0f
 #define RANGE_ATTACK 25.0f
+
+static bool InsideMonsterHome(const D3DXVECTOR3& pos,const D3DXVECTOR3& home)
+{return MonsterHomeLeashV1::Within(pos.x,pos.z,home.x,home.z,RANGE_CANCEL);}
 
 enum
 {
@@ -496,7 +500,7 @@ BOOL CAIMonster::MoveProcessIdle()
 		if( pTarget )
 		{
 			ADDERRORSEQ( _i, 1000227 );
-			if( IsValidObj( (CObj*)pTarget ) )
+			if(IsValidObj((CObj*)pTarget)&&pTarget->GetWorld()==pWorld&&InsideMonsterHome(pTarget->GetPos(),m_vPosBegin))
 			{
 				ADDERRORSEQ( _i, 1000228 );
 				
@@ -545,7 +549,7 @@ BOOL CAIMonster::MoveProcessIdle()
 			CMover* pTarget = ScanTarget( pMover, nAttackFirstRange );
 #endif
 			ADDERRORSEQ( _i, 1000227 );
-			if( IsValidObj( (CObj*)pTarget ) )
+			if(IsValidObj((CObj*)pTarget)&&pTarget->GetWorld()==pWorld&&InsideMonsterHome(pTarget->GetPos(),m_vPosBegin))
 			{
 				ADDERRORSEQ( _i, 1000228 );
 				// this가 비행형 몬스터거나 || 타겟이 비행중이 아닐때만 공격.
@@ -622,13 +626,18 @@ BOOL CAIMonster::StateIdle()
 	OnMessage( AIMSG_DAMAGE ) 
 		//DLGMESSAGE_DBG( GetMover(), _T( "분노 모드로 변경!" ), 0xffffffff );
 		ADDERRORSEQ( _i, 10003 );
-		if( m_bReturnToBegin == FALSE || (m_bReturnToBegin && (int)(g_tmCurrent - m_tmReturnToBegin) > SEC(5)) )
+		if(!m_bReturnToBegin)
 		{
 	#ifdef __POSTAIMSG1008
 		m_dwIdTarget = msg.dwParam1;
 	#else	// __POSTAIMSG1008
 			m_dwIdTarget = m_AIMsg.dwParam1;
 	#endif	// __POSTAIMSG1008
+            CMover* attacker=prj.GetMover(m_dwIdTarget);
+            if(!IsValidObj(attacker)||attacker->GetWorld()!=pWorld||
+               !InsideMonsterHome(attacker->GetPos(),m_vPosBegin)||
+               !InsideMonsterHome(pMover->GetPos(),m_vPosBegin))
+            {m_dwIdTarget=NULL_ID;return TRUE;}
 			MoveToDst( m_dwIdTarget );
 			SendAIMsg( AIMSG_SETSTATE, STATE_RAGE, NULL_ID );
 			m_timerAttack.Set( s_tmAttack );	// 대기중일때 공격받으면 10초 타이머 시작
@@ -655,7 +664,8 @@ BOOL CAIMonster::StateIdle()
 	OnMessage( AIMSG_COLLISION )
 		ADDERRORSEQ( _i, 10005 );
 		//DLGMESSAGE_DBG( GetMover(), _T( "놀다가 충돌했음!" ), 0xffffffff );
-		MoveToRandom( STATE_IDLE );
+		if(m_bReturnToBegin)MoveToDst(m_vPosBegin);
+        else MoveToRandom( STATE_IDLE );
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////
 	OnMessage( AIMSG_ARRIVAL )
@@ -1649,6 +1659,16 @@ BOOL CAIMonster::MoveProcessRage()
         }
 #endif
 
+        if(!InsideMonsterHome(pMover->GetPos(),m_vPosBegin)||
+           !InsideMonsterHome(pTarget->GetPos(),m_vPosBegin))
+        {
+            m_dwIdTarget=NULL_ID;m_bGoTarget=FALSE;
+            pMover->ClearDest();
+            SendAIMsg(AIMSG_SETSTATE,STATE_IDLE);
+            if(!MonsterHomeLeashV1::Within(pMover->GetPos().x,pMover->GetPos().z,m_vPosBegin.x,m_vPosBegin.z,5.0))
+                DoReturnToBegin();
+            return TRUE;
+        }
 		ADDERRORSEQ( _i, 176 );
 		D3DXVECTOR3	vTargetTo = pTarget->GetPos() - pMover->GetPos();	
 		// 만약 상대가 공격할 수 없는 곳에 있다면 공격 포기하고 돌아가자.
@@ -1901,7 +1921,8 @@ BOOL CAIMonster::StateRage()
         {
             CMover* attacker=prj.GetMover(m_dwIdTarget);
             if(IsValidObj(attacker)&&!attacker->IsDie()&&attacker->GetWorld()==pWorld&&
-               pWorld&&pWorld->VecInWorld(attacker->GetPos()))
+               pWorld&&pWorld->VecInWorld(attacker->GetPos())&&
+               InsideMonsterHome(pMover->GetPos(),m_vPosBegin)&&InsideMonsterHome(attacker->GetPos(),m_vPosBegin))
             {
                 MoveToDst(m_dwIdTarget);
                 m_bGoTarget=TRUE;
@@ -1943,7 +1964,8 @@ BOOL CAIMonster::StateRage()
         {
             CMover* attacker=prj.GetMover(m_dwIdTarget);
             if(IsValidObj(attacker)&&!attacker->IsDie()&&attacker->GetWorld()==pWorld&&
-               pWorld&&pWorld->VecInWorld(attacker->GetPos()))
+               pWorld&&pWorld->VecInWorld(attacker->GetPos())&&
+               InsideMonsterHome(pMover->GetPos(),m_vPosBegin)&&InsideMonsterHome(attacker->GetPos(),m_vPosBegin))
             {
                 MoveToDst(m_dwIdTarget);
                 m_bGoTarget=TRUE;

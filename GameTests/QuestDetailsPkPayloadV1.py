@@ -15,7 +15,7 @@ def main():
     q=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
     details=q[q.index('static CString QuestGuideNpcNames('):q.index('\n#endif\n\nvoid CWndQuest::UpdateText()')]
     assert 'QuestGuideNpcSummary(*pQuestProp)' in q
-    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==2
+    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==3
     assert 'QuestGuideObjectives(*pQuestProp,g_pPlayer)' in q
     w=(SRC/'_PendingPk/World/PkWorldProjection179.h').read_text(encoding='latin1')
     payload=w[w.index('inline BOOL ReadCommittedGround('):w.index('inline BOOL GroundPayload(')]
@@ -33,6 +33,10 @@ def main():
 #include <set>
 #include <cstdlib>
 #include "QuestNpcNavigationV1.h"
+#include "QuestV15CompatV1.h"
+#define MAX_EXPCHARACTER 256
+#define MAX_JOB_LEVEL 15
+using EXPINTEGER=int64_t;
 #define __V050524_QUEST
 #define MAX_JOB 32
 #define MAX_QUEST 100
@@ -63,12 +67,15 @@ struct QuestProp{
  int m_nBeginCondSkillIdx=0,m_nBeginCondSkillLvl=0,m_nBeginCondKarmaPoint=0,m_nBeginCondKarmaComp=0,m_nBeginCondChaotic=0,m_nBeginCondDisguiseMoverIndex=0;
  int m_nBeginCondItemNum=0,m_nEndCondItemNum=0,m_nEndCondKillNPCIdx[2]={},m_nEndCondKillNPCNum[2]={};DWORD m_dwEndCondPatrolWorld=0;
  QuestPropItem* m_paBeginCondItem=nullptr;QuestPropItem* m_paEndCondItem=nullptr;
+ int m_nEndRewardExpMin=0,m_nEndRewardExpMax=0;
 };
 struct ItemProp{char szName[64]={};};
 using MoverProp=ItemProp;
 struct SKILL{DWORD dwLevel=0;};using LPSKILL=SKILL*;
 struct CMover{
  int level=20,job=1,sex=0,karma=-50;
+ EXPINTEGER maxExp=1000,pxp=40,maxPxp=100;
+ EXPINTEGER GetMaxExp1(){return maxExp;}EXPINTEGER GetExp2(){return pxp;}EXPINTEGER GetMaxExp2(){return maxPxp;}bool IsBaseJob(){return job==0;}
  DWORD m_nQuestSize=0,m_nCompleteQuestSize=0;
  std::map<int,int> items;SKILL skill{2};
  int GetLevel(){return level;}int GetJob(){return job;}int GetSex(){return sex;}int GetKarma(){return karma;}
@@ -120,6 +127,11 @@ int main(){
  CHECK(QuestGuideNpcNames(q,false)=="Boboko"&&QuestGuideNpcNames(q,true)=="Luda");
  CHECK(Contains(QuestGuideNpcSummary(q),"Start NPC: Boboko (location not listed)")&&Contains(QuestGuideNpcSummary(q),"Finish NPC: Luda (location not listed)"));
  CHECK(Contains(QuestGuideRequirements(q,&player),"No additional start requirements."));
+ q.m_nEndRewardExpMin=q.m_nEndRewardExpMax=260;
+ CHECK(Contains(QuestGuideExpReward(q,&player),"Lv. 20 equivalent: +20.00%"));
+ player.level=21;player.maxExp=2000;CHECK(Contains(QuestGuideExpReward(q,&player),"Lv. 21 equivalent: +10.00%"));
+ player.pxp=100;CHECK(Contains(QuestGuideExpReward(q,&player),"+13.00%"));
+ player.level=20;player.maxExp=1000;player.pxp=40;
  q.m_wId=11;strcpy_s(q.m_szNpcName,"Fallback NPC");CHECK(QuestGuideNpcNames(q,false)=="Fallback NPC");
  q.m_wId=10;a.m_strName="";c.m_strName="";CHECK(Contains(QuestGuideNpcNames(q,false),"NPC key: A"));
  q.m_nBeginCondLevelMin=15;q.m_nBeginCondLevelMax=30;q.m_nBeginCondJobNum=1;q.m_nBeginCondJob[0]=1;strcpy_s(prj.m_aJob[1].szName,"Mercenary");

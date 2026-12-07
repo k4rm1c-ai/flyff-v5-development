@@ -96,6 +96,30 @@ static DWORD QuestGuideColor(CMover* player,int id,DWORD normal)
 {
     return player&&player->IsCompleteQuest(id)?0xffc0c0c0:normal;
 }
+static std::set<int> QuestAvailableIds(CMover* player)
+{
+    std::set<int> ids;
+    if(!player)return ids;
+    // Only real loaded NPC start bindings, with the same native eligibility
+    // checks used at quest acceptance. This is a read-only discovery list.
+    POSITION pos=prj.m_mapCharacter.GetStartPosition();
+    while(pos)
+    {
+        CString key;LPCHARACTER npc=NULL;
+        prj.m_mapCharacter.GetNextAssoc(pos,key,(void*&)npc);
+        if(!npc)continue;
+        for(int i=0;i<npc->m_awSrcQuest.GetSize();++i)
+        {
+            const int id=npc->m_awSrcQuest.GetAt(i);
+            if(id<=0||id>=0xffff||ids.count(id))continue;
+            QuestProp* prop=prj.m_aPropQuest.GetAt(id);
+            if(prop&&prop->m_wId==id&&prop->m_szTitle[0]&&prop->m_questState[0]&&
+               !player->GetQuest(id)&&!player->IsCompleteQuest(id)&&
+               __IsBeginQuestCondition(player,id))ids.insert(id);
+        }
+    }
+    return ids;
+}
 static CWndQuestDetailV15* FindQuestDetailV15()
 {
     return (CWndQuestDetailV15*)g_WndMng.GetWndBase(APP_QUEST_EX_DETAIL);
@@ -131,7 +155,7 @@ void CWndQuest::OpenQuestDetail()
     CWndTreeCtrl* tree=QuestTree();
     LPTREEELEM selected=tree?tree->GetCurSel():NULL;
     if(!IsQuestGuideLeaf(selected)||!g_pPlayer||
-       (!g_pPlayer->GetQuest(selected->m_dwData)&&!g_pPlayer->IsCompleteQuest(selected->m_dwData)))return;
+       (!g_pPlayer->GetQuest(selected->m_dwData)&&!g_pPlayer->IsCompleteQuest(selected->m_dwData)&&!m_availableQuestIds.count(selected->m_dwData)))return;
     CWndQuestDetailV15* detail=FindQuestDetailV15();
     if(!detail)
     {
@@ -173,8 +197,20 @@ void CWndQuest::RefreshGuideAvailability()
     auto& track=QuestV15CompatV1::Tracked();
     track.SetOwner(g_pPlayer->m_idPlayer);
     track.Prune([](unsigned id){return g_pPlayer->GetQuest(id)!=NULL&&!g_pPlayer->IsCompleteQuest(id);});
-    // Native client quest and inventory updates refresh the open details.
-    // Do not reset a user's scroll position every half second.
+    // Rebuild only if actual eligibility changes. Keep selection/scrolling
+    // untouched on ordinary frames and when the catalog remains unchanged.
+    if(QuestAvailableIds(g_pPlayer)!=m_availableQuestIds)Update();
+    else if(FindQuestDetailV15()&&(m_rewardPreviewLevel!=g_pPlayer->GetLevel()||
+            m_rewardPreviewPxp!=g_pPlayer->GetExp2()))
+    {
+        CWndQuestDetailV15* detail=FindQuestDetailV15();
+        int scroll[3]={};const UINT ids[3]={WIDC_TEXT1,WIDC_TEXT2,WIDC_TEXT3};
+        for(int i=0;i<3;++i)if(CWndText* t=(CWndText*)detail->GetDlgItem(ids[i]))
+            scroll[i]=t->m_wndScrollBar.GetScrollPos();
+        UpdateText();
+        for(int i=0;i<3;++i)if(CWndText* t=(CWndText*)detail->GetDlgItem(ids[i]))
+            t->m_wndScrollBar.SetScrollPos(max(0,min(scroll[i],(int)t->m_string.GetLineCount()-t->m_wndScrollBar.GetScrollPage())));
+    }
 }
 
 void CWndQuest::SerializeRegInfo( CAr& ar, DWORD& dwVersion )
@@ -236,9 +272,10 @@ void CWndQuest::Update( int nNewQuestId )
     std::map<int,LPTREEELEM> groups[4];
     int selectedCategory=-1;
     const int desired=nNewQuestId!=-1?nNewQuestId:m_idSelQuest;
-    auto append=[&](int id,bool active,bool completed)
+    m_availableQuestIds=QuestAvailableIds(g_pPlayer);
+    auto append=[&](int id,bool active,bool completed,bool available=false)
     {
-        if(id<=0||id>=0xffff||!Include(m_v15Group,active,completed)||!seen.insert(id).second)return;
+        if(id<=0||id>=0xffff||!Include(m_v15Group,active,completed,available)||!seen.insert(id).second)return;
         QuestProp* prop=prj.m_aPropQuest.GetAt(id);
         if(!prop||prop->m_wId!=id||!prop->m_szTitle[0])return;
         const int head=prop->m_nHeadQuest;
@@ -262,15 +299,17 @@ void CWndQuest::Update( int nNewQuestId )
             CString prefix=track.Has(id)?"[x] ":"[ ] ";
             label=prefix+label;
         }
+        if(available)label=CString("+ ")+label;
         LPTREEELEM entry=tree->InsertItem(parent,label,id);
-        entry->m_dwColor=QuestGuideColor(g_pPlayer,id,tree->m_nFontColor);
+        entry->m_dwColor=available?0xff167044:QuestGuideColor(g_pPlayer,id,tree->m_nFontColor);
         if(id==desired){selectedCategory=category;if(parent)parent->m_bOpen=TRUE;}
     };
-    // V15 lists actual accepted/completed quests, not catalog-only NPC offers.
+    // V15 categories, plus eligible NPC offers requested by the owner.
     for(int i=0;g_pPlayer->m_aQuest&&i<g_pPlayer->m_nQuestSize;++i)
         append(g_pPlayer->m_aQuest[i].m_wId,true,false);
     for(int i=0;g_pPlayer->m_aCompleteQuest&&i<g_pPlayer->m_nCompleteQuestSize;++i)
         append(g_pPlayer->m_aCompleteQuest[i],false,true);
+    for(int id:m_availableQuestIds)append(id,false,false,true);
     m_idSelQuest=selectedCategory>=0?desired:-1;
     if(nNewQuestId!=-1&&selectedCategory>=0)SelectCategory(selectedCategory);
     TreeOpen();
@@ -621,6 +660,21 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
     {text+="Visit: ";text+=q.m_szPatrolZoneName;text+="\n";}
     return text;
 }
+static CString QuestGuideExpReward(const QuestProp& q,CMover* player)
+{
+    if(!player)return "";
+    const int level=player->GetLevel();
+    if(level<=0||level>=MAX_EXPCHARACTER-1)
+        return QuestV15CompatV1::Reward("EXP",q.m_nEndRewardExpMin,q.m_nEndRewardExpMax).c_str();
+    bool capped=player->IsBaseJob()&&level>=MAX_JOB_LEVEL;
+#ifdef __11_MONTH_JOB_PRO
+    capped=capped||(player->IsExpert()&&level>=MAX_JOB_LEVEL+MAX_EXP_LEVEL)||
+        (player->IsPro()&&level>=MAX_LEVEL);
+#endif
+    const EXPINTEGER need=player->GetMaxExp1(),pxp=player->GetExp2(),pxpMax=player->GetMaxExp2();
+    return QuestV15CompatV1::ExpReward(q.m_nEndRewardExpMin,q.m_nEndRewardExpMax,level,
+        need>0?(uint64_t)need:0,pxp>0?(uint64_t)pxp:0,pxpMax>0?(uint64_t)pxpMax:0,capped).c_str();
+}
 static CString QuestGuideNpcSummary(const QuestProp& q)
 {
     CString text;bool hasLocation=false;
@@ -632,7 +686,7 @@ static CString QuestGuideNpcSummary(const QuestProp& q)
             if(row.location)text+="#nu#nc";
             text+="\n";
         }
-    if(hasLocation)text+="\nClick a blue NPC to mark the Navigator.\n";
+    if(hasLocation)text+="\nClick a blue NPC to mark the map.\n";
     return text;
 }
 #endif
@@ -659,6 +713,7 @@ void CWndQuest::UpdateText()
 	CWndText* pTextCond=(CWndText*)detail->GetDlgItem(WIDC_TEXT2);
 	CWndText* pTextReward=(CWndText*)detail->GetDlgItem(WIDC_TEXT3);
     if(!pTextDesc||!pTextCond||!pTextReward)return;
+    m_rewardPreviewLevel=g_pPlayer->GetLevel();m_rewardPreviewPxp=g_pPlayer->GetExp2();
 	LPQUEST lpQuest = NULL;
 	LPTREEELEM lpTreeElem = pTreeCtrl->GetCurSel();
 	int nQuest = -1;
@@ -1148,7 +1203,6 @@ for( i = 0; i < 10; i++ )
 			}
             if(strCond.IsEmpty())strCond=QuestGuideObjectives(*pQuestProp,g_pPlayer);
 			if(!strCond.IsEmpty())strCond+="\n";
-            if(!strCond.IsEmpty())strCond="Objectives:\n"+strCond;
             strCond+="Start requirements:\n";strCond+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
             pTextCond->SetString(strCond,0xff404040);
 		}
@@ -1235,35 +1289,8 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
 				}
 			}
 		}
-		if( pQuestProp->m_nEndRewardGoldMin )
-		{
-			if( pQuestProp->m_bEndRewardHide == FALSE || bComplete == TRUE )
-			{
-				if( ( pQuestProp->m_nEndRewardGoldMax - pQuestProp->m_nEndRewardGoldMin ) == 0 )
-					strTemp.Format( GETTEXT( TID_QUEST_GOLD1 ), pQuestProp->m_nEndRewardGoldMin );
-				else
-					strTemp.Format( GETTEXT( TID_QUEST_GOLD2 ), pQuestProp->m_nEndRewardGoldMin, pQuestProp->m_nEndRewardGoldMax );
-			}
-			else
-				strTemp.Format( GETTEXT( TID_QUEST_GOLD3 ) );
-			strReward += strTemp + "\n";
-		}
-		if( pQuestProp->m_nEndRewardExpMin )
-		{
-			strTemp.Format( GETTEXT( TID_QUEST_EXP1 ) );
-			/*
-			if( pQuestProp->m_bEndRewardHide == FALSE || bComplete == TRUE )
-			{
-				if( ( pQuestProp->m_nEndRewardExpMax - pQuestProp->m_nEndRewardExpMin ) == 0 )
-					strTemp.Format( GETTEXT( TID_QUEST_EXP1 ), pQuestProp->m_nEndRewardExpMin );
-				else
-					strTemp.Format( GETTEXT( TID_QUEST_EXP2 ), pQuestProp->m_nEndRewardExpMin, pQuestProp->m_nEndRewardExpMax );
-			}
-			else
-				strTemp.Format( GETTEXT( TID_QUEST_EXP3 ) );
-				*/
-			strReward += strTemp + "\n";
-		}
+        strReward+=QuestV15CompatV1::Reward("Penya",pQuestProp->m_nEndRewardGoldMin,pQuestProp->m_nEndRewardGoldMax).c_str();
+        strReward+=QuestGuideExpReward(*pQuestProp,g_pPlayer);
 		if( pQuestProp->m_nEndRewardKarmaStyle )
 		{
 			if( pQuestProp->m_bEndRewardHide == FALSE || bComplete == TRUE )
@@ -1283,6 +1310,23 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
 			strReward += strTemp + "\n";
 		}
         pTextReward->SetString( strReward );
+    }
+    else if(nQuest!=-1&&m_availableQuestIds.count(nQuest)&&
+            (pQuestProp=prj.m_aPropQuest.GetAt(nQuest))!=NULL&&
+            __IsBeginQuestCondition(g_pPlayer,nQuest))
+    {
+        detail->SetTitle(pQuestProp->m_szTitle);
+        CString desc="Available.\n";desc+=QuestGuideNpcSummary(*pQuestProp);
+        if(pQuestProp->m_questState[0]){desc+="\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
+        pTextDesc->SetString(desc,0xff000000);
+        CString conditions="Start requirements:\n";conditions+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+        CString objectives=QuestGuideObjectives(*pQuestProp,g_pPlayer);
+        if(!objectives.IsEmpty()){conditions+="\nObjectives:\n";conditions+=objectives;}
+        pTextCond->SetString(conditions,0xff404040);
+        CString rewards=QuestV15CompatV1::Reward("Penya",pQuestProp->m_nEndRewardGoldMin,pQuestProp->m_nEndRewardGoldMax).c_str();
+        rewards+=QuestGuideExpReward(*pQuestProp,g_pPlayer);
+        pTextReward->SetString(rewards,0xff000000);
+        pWndRemove->EnableWindow(FALSE);
     }
     else
     {
@@ -1407,7 +1451,7 @@ void CWndQuest::OnInitialUpdate()
     if(CWndComboBox* filter=(CWndComboBox*)GetDlgItem(WIDC_COMBOBOX1))
     {
         filter->AddWndStyle(EBS_READONLY);
-        filter->AddString("All quests");filter->AddString("Current quests");filter->AddString("Completed quests");
+        filter->AddString("All quests");filter->AddString("Current quests");filter->AddString("Completed quests");filter->AddString("Available quests");
         filter->SetCurSel(m_v15Group);
     }
     if(CWndButton* track=(CWndButton*)GetDlgItem(WIDC_CHECK))track->EnableWindow(FALSE);
@@ -1592,7 +1636,7 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
         if(nID==WIDC_COMBOBOX1)
         {
             CWndComboBox* filter=(CWndComboBox*)GetDlgItem(WIDC_COMBOBOX1);
-            if(filter){int group=filter->GetCurSel();if(group>=0&&group<=2)m_v15Group=group;}
+            if(filter){int group=filter->GetCurSel();if(group>=0&&group<=3)m_v15Group=group;}
             m_idSelQuest=-1;CloseQuestDetail();Update();
         }
         else

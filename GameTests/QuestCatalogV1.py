@@ -15,7 +15,7 @@ def main():
     w=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
     helper=w[w.index('static bool IsQuestGuideLeaf('):w.index('static CWndQuestDetailV15* FindQuestDetailV15()')]
     update=w[w.index('void CWndQuest::Update( int nNewQuestId )'):w.index('\n#else\n//{{AFX\nvoid CWndQuest::Update()')]
-    assert 'APP_QUEST' in w and 'CategoryFor(id,head)' in update and 'Include(m_v15Group,active,completed)' in update
+    assert 'APP_QUEST' in w and 'CategoryFor(id,head)' in update and 'Include(m_v15Group,active,completed,available)' in update
     assert 'Send' not in update and 'SetQuest(' not in update
     fixture=r"""
 #include <cstdio>
@@ -151,6 +151,7 @@ struct CWndTreeCtrl{
  LPTREEELEM Find(DWORD id){for(auto& e:store)if(e->m_dwData==id)return e.get();return nullptr;}
 };
 struct CWndQuest{
+ std::set<int> m_availableQuestIds;
  CWndTreeCtrl trees[4];int selected=1,m_v15Group=0,m_idSelQuest=-1;Array m_aOpenTree;DWORD m_dwGuideRefresh=0;unsigned updates=0;
  CWndTreeCtrl* QuestTree(){return &trees[selected];}
  CWndTreeCtrl* TreeForCategory(int n){return &trees[n];}
@@ -209,14 +210,18 @@ int main(){
  player.questStorage[0]={12,0};player.m_nQuestSize=1;player.completeStorage[0]=13;player.m_nCompleteQuestSize=1;
  CWndQuest wnd;wnd.Update(12);
  auto& tree=wnd.trees[1];
- CHECK(tree.store.size()==3&&tree.Find(100)->m_ptrArray.GetSize()==2);
- CHECK(!tree.Find(10)&&!tree.Find(11)&&!tree.Find(16)&&!tree.Find(17));
+ CHECK(tree.store.size()==5&&tree.Find(100)->m_ptrArray.GetSize()==3);
+ CHECK(tree.Find(10)&&tree.Find(16)&&!tree.Find(11)&&!tree.Find(17));
+ CHECK(wnd.m_availableQuestIds==std::set<int>({10,16}));
+ CHECK(tree.Find(10)->m_dwColor==0xff167044&&tree.Find(16)->m_strKeyword.find("+ ")==0);
  CHECK(tree.Find(12)->m_dwColor==tree.m_nFontColor);
  CHECK(tree.Find(13)->m_dwColor==0xffc0c0c0);
  CHECK(tree.GetCurSel()==tree.Find(12)&&tree.Find(100)->m_bOpen);
  CHECK(!IsQuestGuideLeaf(tree.Find(100))&&IsQuestGuideLeaf(tree.Find(12)));
- wnd.m_v15Group=1;wnd.Update(12);CHECK(tree.Find(12)&&!tree.Find(13));
- wnd.m_v15Group=2;wnd.Update(13);CHECK(!tree.Find(12)&&tree.Find(13));
+ wnd.m_v15Group=1;wnd.Update(12);CHECK(tree.Find(12)&&!tree.Find(13)&&!tree.Find(10)&&!tree.Find(16));
+ wnd.m_v15Group=2;wnd.Update(13);CHECK(!tree.Find(12)&&tree.Find(13)&&!tree.Find(10)&&!tree.Find(16));
+ wnd.m_v15Group=3;wnd.Update(10);CHECK(tree.Find(10)&&tree.Find(16)&&!tree.Find(12)&&!tree.Find(13));
+ player.level=45;wnd.Update(11);CHECK(tree.Find(11));player.level=20;wnd.Update(10);CHECK(!tree.Find(11));
  wnd.m_v15Group=0;wnd.Update(12);
  using namespace QuestV15CompatV1;
  CHECK(CategoryFor(2000,1999)==Request&&CategoryFor(500,505)==Request);
