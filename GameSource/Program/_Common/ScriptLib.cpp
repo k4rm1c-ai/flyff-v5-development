@@ -4,6 +4,7 @@
  ***************************************/
 
 #include "stdafx.h"
+#include "QuestContentPolicyV2.h"
 #include "defineText.h"
 #include "defineObj.h"
 #ifdef __CLIENT
@@ -1366,7 +1367,7 @@ int IsEndQuestCondition( CScript* pScript )
 int __IsBeginQuestCondition( CMover* pMover, int nQuestId )
 {
 #ifdef __NPP_050308
-    if(!pMover||nQuestId<=0||nQuestId>=0xffff||
+    if(!pMover||nQuestId<=0||nQuestId>=0xffff||QuestContentPolicyV2::Disabled(nQuestId)||
        !pMover->m_aQuest||!pMover->m_aCompleteQuest||
        pMover->m_nQuestSize>=MAX_QUEST||
        pMover->m_nCompleteQuestSize>=MAX_COMPLETE_QUEST||

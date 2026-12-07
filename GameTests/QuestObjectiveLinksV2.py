@@ -1,0 +1,55 @@
+"""Native source selection and quest content quarantine tests."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from concurrent.futures import ThreadPoolExecutor
+import argparse,subprocess
+ROOT=Path(__file__).resolve().parent.parent
+SRC=ROOT/'Source/Program'
+if not SRC.is_dir():SRC=ROOT/'GameSource/Program'
+FIXTURE=r"""
+#include <cstdio>
+#include <cmath>
+#include "QuestContentPolicyV2.h"
+#include "QuestObjectiveSourcesV2.h"
+using namespace QuestObjectiveSourcesV2;
+unsigned checks=0;
+#define CHECK(x) do{++checks;if(!(x)){printf("FAIL %d: %s\n",__LINE__,#x);return 1;}}while(0)
+int main(){
+ for(unsigned id=0;id<65536;++id)CHECK(QuestContentPolicyV2::Disabled(id)==(id>=500&&id<=502));
+ auto jeff=FindItem(22,6031,1,7000,3300);auto tommy=FindItem(22,6032,1,7000,3300);
+ CHECK(jeff.location&&jeff.kind==Npc&&QuestNpcNavigationV1::SameKey(jeff.location->key,"MaFl_Jeff"));
+ CHECK(tommy.location&&tommy.kind==Npc&&QuestNpcNavigationV1::SameKey(tommy.location->key,"MaFl_Tommy"));
+ CHECK(!FindItem(19,6031,1,7000,3300).location);
+ auto rnamond=FindItem(2000,3008,1,4000,4400);CHECK(rnamond.location&&rnamond.kind==Monster);
+ for(const auto& s:kSpawns){
+  CHECK(s.location.world>0&&std::isfinite(s.location.x)&&std::isfinite(s.location.z));
+  if(s.kind==Monster){auto m=FindKill(s.id,s.location.world,s.location.x,s.location.z);CHECK(m.location&&m.kind==Monster&&m.id==s.id&&m.location->world==s.location.world);CHECK(Distance(*m.location,s.location.x,s.location.z)==0);}
+ }
+ CHECK(!FindKill(0,1,0,0).location&&!FindItem(22,0,1,0,0).location);
+ printf("PASS %u checks: actual NPC grants, native spawn selection, developer quest exclusion\n",checks);return 0;
+}
+"""
+def main():
+ ap=argparse.ArgumentParser(description=__doc__)
+ ap.add_argument('--vcvars',type=Path,default=Path(r'C:\Program Files\Microsoft Visual Studio\2026\BuildTools\VC\Auxiliary\Build\vcvarsall.bat'))
+ a=ap.parse_args()
+ def rd(n):return (SRC/n).read_text(encoding='latin1')
+ q=rd('_Interface/WndQuest.cpp');p=rd('_Common/Project.cpp')
+ assert 'QuestContentPolicyV2::Disabled(nQuestId)' in rd('_Common/ScriptLib.cpp')
+ assert 'QuestContentPolicyV2::Disabled(questId)' in rd('_Common/MoverParam.cpp')
+ assert 'QuestNpcNavigationV1::Find((LPCSTR)key).empty()' in q
+ assert 'if(prop->m_bRepeat)label+=" (Repeatable)";' in q
+ assert 'QuestGuideLocateClicked(this,panel,true)' in q and 'id==WIDC_TEXT1||id==WIDC_TEXT2' in q
+ assert 'QuestGuideAppendObjectiveLinks(strCond,*pQuestProp,g_pPlayer)' in q
+ assert 'QuestGuideAppendObjectiveLinks(objectives,*pQuestProp,g_pPlayer)' in q
+ assert 'szLinkChar[ i ] );' in p and 'm_anDstQuestItem.Add(startBindingItems[i])' in p
+ def run(arch):
+  with TemporaryDirectory(prefix='fv5-quest-source-') as td:
+   w=Path(td);(w/'fixture.cpp').write_text(FIXTURE,encoding='ascii')
+   cmd=f'call "{a.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SRC/"_Common"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
+   (w/'run.cmd').write_text('@echo off\n'+cmd+'\nexit /b %errorlevel%\n',encoding='ascii')
+   x=subprocess.run(['cmd.exe','/d','/c','run.cmd'],cwd=w,capture_output=True,text=True,timeout=120)
+   print(arch,x.stdout.strip(),x.stderr.strip(),flush=True)
+   if x.returncode:raise RuntimeError('Quest objective source test failed')
+ with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(run,('x86','x64')))
+if __name__=='__main__':main()

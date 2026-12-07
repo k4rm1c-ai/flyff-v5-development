@@ -3,6 +3,8 @@
 #include "AppDefine.h"
 #include "WndQuest.h"
 #include "QuestNpcNavigationV1.h"
+#include "QuestObjectiveSourcesV2.h"
+#include "QuestContentPolicyV2.h"
 #include "QuestV15CompatV1.h"
 #include <set>
 #include <map>
@@ -107,11 +109,11 @@ static std::set<int> QuestAvailableIds(CMover* player)
     {
         CString key;LPCHARACTER npc=NULL;
         prj.m_mapCharacter.GetNextAssoc(pos,key,(void*&)npc);
-        if(!npc)continue;
+        if(!npc||QuestNpcNavigationV1::Find((LPCSTR)key).empty())continue;
         for(int i=0;i<npc->m_awSrcQuest.GetSize();++i)
         {
             const int id=npc->m_awSrcQuest.GetAt(i);
-            if(id<=0||id>=0xffff||ids.count(id))continue;
+            if(id<=0||id>=0xffff||QuestContentPolicyV2::Disabled(id)||ids.count(id))continue;
             QuestProp* prop=prj.m_aPropQuest.GetAt(id);
             if(prop&&prop->m_wId==id&&prop->m_szTitle[0]&&prop->m_questState[0]&&
                !player->GetQuest(id)&&!player->IsCompleteQuest(id)&&
@@ -275,7 +277,7 @@ void CWndQuest::Update( int nNewQuestId )
     m_availableQuestIds=QuestAvailableIds(g_pPlayer);
     auto append=[&](int id,bool active,bool completed,bool available=false)
     {
-        if(id<=0||id>=0xffff||!Include(m_v15Group,active,completed,available)||!seen.insert(id).second)return;
+        if(id<=0||id>=0xffff||QuestContentPolicyV2::Disabled(id)||!Include(m_v15Group,active,completed,available)||!seen.insert(id).second)return;
         QuestProp* prop=prj.m_aPropQuest.GetAt(id);
         if(!prop||prop->m_wId!=id||!prop->m_szTitle[0])return;
         const int head=prop->m_nHeadQuest;
@@ -294,6 +296,7 @@ void CWndQuest::Update( int nNewQuestId )
             }else parent=found->second;
         }
         CString label=prop->m_szTitle;
+        if(prop->m_bRepeat)label+=" (Repeatable)";
         if(active&&!completed)
         {
             CString prefix=track.Has(id)?"[x] ":"[ ] ";
@@ -635,14 +638,16 @@ static CString QuestGuideRequirements(const QuestProp& q,CMover* player)
     if(text.IsEmpty())text="No additional start requirements.\n";
     return text;
 }
-static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
+static CString QuestGuideObjectives(const QuestProp& q,CMover* player,const QUEST* progress=NULL)
 {
     CString text,line;
     for(int i=0;i<2;++i)
     {
         if(!q.m_nEndCondKillNPCIdx[i])continue;
         MoverProp* p=prj.GetMoverProp(q.m_nEndCondKillNPCIdx[i]);
-        line.Format("%s (0/%d)\n",p?p->szName:"Required monsters",q.m_nEndCondKillNPCNum[i]);text+=line;
+        const int required=q.m_nEndCondKillNPCNum[i];
+        const int count=progress?max(0,min((int)progress->m_nKillNPCNum[i],required)):0;
+        line.Format("%s (%d/%d)\n",p?p->szName:"Required monsters",count,required);text+=line;
     }
 #ifdef __V050524_QUEST
     if(q.m_paEndCondItem&&q.m_nEndCondItemNum>0&&q.m_nEndCondItemNum<=MAX_QUESTCONDITEM)
@@ -658,6 +663,9 @@ static CString QuestGuideObjectives(const QuestProp& q,CMover* player)
 #endif
     if(q.m_dwEndCondPatrolWorld&&q.m_szPatrolZoneName[0])
     {text+="Visit: ";text+=q.m_szPatrolZoneName;text+="\n";}
+    const auto finish=QuestGuideLocationRows(q,true);
+    for(const auto& row:finish)if(row.location)
+    {text+="Meet ";text+=row.name.c_str();text+="\n";break;}
     return text;
 }
 static CString QuestGuideExpReward(const QuestProp& q,CMover* player)
@@ -689,6 +697,7 @@ static CString QuestGuideNpcSummary(const QuestProp& q)
     if(hasLocation)text+="\nClick a blue NPC to mark the map.\n";
     return text;
 }
+static void QuestGuideAppendObjectiveLinks(CString& text,const QuestProp& quest,CMover* player);
 #endif
 
 void CWndQuest::UpdateText() 
@@ -1201,9 +1210,9 @@ for( i = 0; i < 10; i++ )
 					}
 				}
 			}
-            if(strCond.IsEmpty())strCond=QuestGuideObjectives(*pQuestProp,g_pPlayer);
+            if(strCond.IsEmpty())strCond=QuestGuideObjectives(*pQuestProp,g_pPlayer,lpQuest);
 			if(!strCond.IsEmpty())strCond+="\n";
-            strCond+="Start requirements:\n";strCond+=QuestGuideRequirements(*pQuestProp,g_pPlayer);
+            QuestGuideAppendObjectiveLinks(strCond,*pQuestProp,g_pPlayer);
             pTextCond->SetString(strCond,0xff404040);
 		}
 
@@ -1316,10 +1325,11 @@ for( i = 0; i < pQuestProp->m_nEndRewardItemNum; i++ )
             __IsBeginQuestCondition(g_pPlayer,nQuest))
     {
         detail->SetTitle(pQuestProp->m_szTitle);
-        CString desc="Available.\n";desc+=QuestGuideNpcSummary(*pQuestProp);
+        CString desc=pQuestProp->m_bRepeat?"Available (repeatable).\n":"Available.\n";desc+=QuestGuideNpcSummary(*pQuestProp);
         if(pQuestProp->m_questState[0]){desc+="\n";desc+=pQuestProp->m_questState[0]->m_szDesc;}
         pTextDesc->SetString(desc,0xff000000);
         CString objectives=QuestGuideObjectives(*pQuestProp,g_pPlayer);
+        QuestGuideAppendObjectiveLinks(objectives,*pQuestProp,g_pPlayer);
         pTextCond->SetString(objectives,0xff404040);
         CString rewards=QuestV15CompatV1::Reward("Penya",pQuestProp->m_nEndRewardGoldMin,pQuestProp->m_nEndRewardGoldMax).c_str();
         rewards+=QuestGuideExpReward(*pQuestProp,g_pPlayer);
@@ -1567,9 +1577,74 @@ void CWndQuest::OnLButtonDown( UINT nFlags, CPoint point )
 } 
 
 #ifdef __V050322_CACHEQUEST
+// Read-only links to verified native item/monster sources. Use the
+// nearest spawn in the current map where possible. Never synthesize a
+// destination for an unverified item or teleport a player.
+struct QuestObjectiveLinkV2 {QuestGuideLocationRow row;std::string source;};
+static std::vector<QuestObjectiveLinkV2> QuestGuideObjectiveLinks(const QuestProp& quest,CMover* player)
+{
+    std::vector<QuestObjectiveLinkV2> rows;
+    if(!player||!player->GetWorld())return rows;
+    const DWORD world=player->GetWorld()->GetID();
+    const D3DXVECTOR3 pos=player->GetPos();
+    const LPQUEST progress=player->GetQuest(quest.m_wId);
+    std::set<int> items,mobs;
+    auto add=[&](const char* objective,const QuestObjectiveSourcesV2::Choice& choice)
+    {
+        if(!objective||!*objective||!choice.location)return;
+        std::string label=std::string("Find: ")+objective;
+        std::string source;
+        if(choice.kind==QuestObjectiveSourcesV2::Npc)
+        {
+            LPCHARACTER npc=prj.GetCharacter(choice.location->key);
+            source=npc&&!npc->m_strName.IsEmpty()?(LPCSTR)npc->m_strName:choice.location->key;
+        }
+        else if(choice.kind==QuestObjectiveSourcesV2::Monster)
+        {
+            MoverProp* mob=prj.GetMoverProp(choice.id);
+            if(!mob)return;
+            source=mob->szName;
+        }
+        else source="Ground pickup";
+        std::string line=source+" ("+choice.location->town+")";
+        rows.push_back({{label,source,choice.location},line});
+    };
+    for(int i=0;i<2;++i)
+    {
+        const int id=quest.m_nEndCondKillNPCIdx[i],required=quest.m_nEndCondKillNPCNum[i];
+        if(id<=0||required<=0||(progress&&progress->m_nKillNPCNum[i]>=required)||!mobs.insert(id).second)continue;
+        MoverProp* mob=prj.GetMoverProp(id);
+        if(mob)add(mob->szName,QuestObjectiveSourcesV2::FindKill(id,world,pos.x,pos.z));
+    }
+#ifdef __V050524_QUEST
+    if(quest.m_paEndCondItem&&quest.m_nEndCondItemNum>0&&quest.m_nEndCondItemNum<=MAX_QUESTCONDITEM)
+    for(int i=0;i<quest.m_nEndCondItemNum;++i)
+    {
+        const QuestPropItem& item=quest.m_paEndCondItem[i];
+        if(item.m_nItemIdx<=0||item.m_nItemNum<=0||(item.m_nSex!=-1&&item.m_nSex!=player->GetSex()))continue;
+        if(item.m_nType==0&&item.m_nJobOrItem!=-1&&item.m_nJobOrItem!=player->GetJob())continue;
+        if(item.m_nType==1&&item.m_nJobOrItem!=-1&&!player->GetItemNum(item.m_nJobOrItem))continue;
+        if(player->GetItemNum(item.m_nItemIdx)>=item.m_nItemNum||!items.insert(item.m_nItemIdx).second)continue;
+        ItemProp* prop=prj.GetItemProp(item.m_nItemIdx);
+        if(prop)add(prop->szName,QuestObjectiveSourcesV2::FindItem(quest.m_wId,item.m_nItemIdx,world,pos.x,pos.z));
+    }
+#endif
+    return rows;
+}
+static void QuestGuideAppendObjectiveLinks(CString& text,const QuestProp& quest,CMover* player)
+{
+    const auto links=QuestGuideObjectiveLinks(quest,player);
+    if(links.empty())return;
+    text+="\nItem / monster locations:\n";
+    for(const auto& link:links)
+    {
+        text+="#cff245c9c#u";text+=link.row.label.c_str();text+="#nu#nc\n";
+        text+=link.source.c_str();text+="\n";
+    }
+}
 // Hit-test the actual parsed text, including its wrapped lines and scroll
 // offset. Do not intercept description prose or drag-to-select gestures.
-static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel)
+static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel,bool objective=false)
 {
     if(!diary||!panel||!g_pPlayer||!panel->IsEmptyBlock()||!panel->GetFont())return false;
     CWndTreeCtrl* tree=diary->QuestTree();
@@ -1589,8 +1664,14 @@ static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel)
     if(offset<0||offset>=panel->m_string.GetLength())return false;
     const CString parsed=panel->m_string;
     int from=0;
-    for(bool finish:{false,true})
-        for(const auto& row:QuestGuideLocationRows(*quest,finish))
+    std::vector<QuestGuideLocationRow> rows;
+    if(objective)
+    {
+        for(const auto& link:QuestGuideObjectiveLinks(*quest,g_pPlayer))rows.push_back(link.row);
+    }
+    else for(bool finish:{false,true})
+        for(const auto& row:QuestGuideLocationRows(*quest,finish))rows.push_back(row);
+    for(const auto& row:rows)
         {
             const int begin=parsed.Find(row.label.c_str(),from);
             if(begin<0)return false;
@@ -1599,13 +1680,13 @@ static bool QuestGuideLocateClicked(CWndQuest* diary,CWndText* panel)
             auto& marker=QuestNpcNavigationV1::Selected();
             if(!marker.Toggle(g_pPlayer->m_idPlayer,row.location,row.name.c_str()))
             {
-                g_WndMng.PutString("Quest NPC marker cleared.",NULL,0xffe6d7a8);
+                g_WndMng.PutString("Quest marker cleared.",NULL,0xffe6d7a8);
                 return true;
             }
             CWndBase* nav=g_WndMng.CreateApplet(APP_NAVIGATOR);
             if(nav)nav->SetVisible(TRUE);
             CString notice;
-            notice.Format("Quest NPC: %s - %s (%.0f, %.0f). %s",row.name.c_str(),
+            notice.Format("Quest location: %s - %s (%.0f, %.0f). %s",row.name.c_str(),
                 row.location->town,row.location->x,row.location->z,
                 g_pPlayer->GetWorld()&&g_pPlayer->GetWorld()->GetID()==row.location->world?
                     "Follow the gold Q marker.":"Travel to this map to see the marker.");
@@ -1627,6 +1708,13 @@ BOOL CWndQuest::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
         CWndQuestDetailV15* detail=FindQuestDetailV15();
         CWndText* panel=detail?(CWndText*)detail->GetDlgItem(WIDC_TEXT1):NULL;
         if(panel&&pLResult==(LRESULT*)panel)QuestGuideLocateClicked(this,panel);
+        return TRUE;
+    }
+    if(nID==WIDC_TEXT2&&message==STN_CLICKED)
+    {
+        CWndQuestDetailV15* detail=FindQuestDetailV15();
+        CWndText* panel=detail?(CWndText*)detail->GetDlgItem(WIDC_TEXT2):NULL;
+        if(panel&&pLResult==(LRESULT*)panel)QuestGuideLocateClicked(this,panel,true);
         return TRUE;
     }
     if(message==WNM_SELCHANGE&&(nID==WIDC_COMBOBOX1||nID==WIDC_TABCTRL1))
@@ -1727,7 +1815,7 @@ BOOL CWndQuestDetailV15::Initialize(CWndBase* parent,DWORD id)
 }
 BOOL CWndQuestDetailV15::OnChildNotify(UINT message,UINT id,LRESULT* result)
 {
-    if(id==WIDC_TEXT1&&message==STN_CLICKED)
+    if((id==WIDC_TEXT1||id==WIDC_TEXT2)&&message==STN_CLICKED)
     {
         CWndQuest* list=(CWndQuest*)g_WndMng.GetWndBase(APP_QUEST);
         return list?list->OnChildNotify(message,id,result):TRUE;

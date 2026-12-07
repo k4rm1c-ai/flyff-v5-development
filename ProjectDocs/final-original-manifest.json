@@ -160061,6 +160061,13 @@
       "target": "ProjectDocs/Original/knowledge/PROJECT-PHASES-2026-12-02.md"
     },
     {
+      "source": "Docs/knowledge/QUEST-CONTENT-SOURCES-V2-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/QUEST-CONTENT-SOURCES-V2-2026-12-07.md",
+      "lfs_required": false,
+      "sha256": "8c00fa5893c54a40b4e5de60b702336e0dc3f70b66a2f4e67795d946aa24e25c",
+      "bytes": 3467
+    },
+    {
       "source": "Docs/knowledge/QUEST-DIARY-EXPBOX-LOOT-V1-2026-12-07.md",
       "target": "ProjectDocs/Original/knowledge/QUEST-DIARY-EXPBOX-LOOT-V1-2026-12-07.md",
       "sha256": "a9ca60cad7f714d8bb44c60ea19247fe1b17df905fdc0a7849d67b098e7e32ad",
@@ -406827,7 +406834,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "550b1212146e16644de72563fab10b4399e291c7cf73c1cae3a7c678ee259d94",
+      "sha256": "ba045f9845bbcf5b51b174797a952435f46428747a01bf8bc74e7a36fadc387e",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -409634,8 +409641,8 @@
     {
       "source": "Source/Program/_Common/MoverParam.cpp",
       "target": "GameSource/Program/_Common/MoverParam.cpp",
-      "sha256": "1c703f2876599225d4fc0cc7f9f3b798111d4fa59f95297429a57ac0885d7e65",
-      "bytes": 117302,
+      "sha256": "280a5cc6fe1881113d68d301d2424cd030fe0990cb5ad44f33addb72606b66a8",
+      "bytes": 117399,
       "lfs_required": false
     },
     {
@@ -409851,8 +409858,8 @@
     {
       "source": "Source/Program/_Common/Project.cpp",
       "target": "GameSource/Program/_Common/Project.cpp",
-      "sha256": "94e285ee8fe22ff757bea5082eb40685df372c83a8abaae0d5a696f0d2229e20",
-      "bytes": 151600,
+      "sha256": "2d3176b9826e1665c0e3c130c712ac71975dff0edd6ef14f9eba8400b1f04d59",
+      "bytes": 151936,
       "lfs_required": false
     },
     {
@@ -409898,6 +409905,13 @@
       "target": "GameSource/Program/_Common/propdamage.h"
     },
     {
+      "source": "Source/Program/_Common/QuestContentPolicyV2.h",
+      "target": "GameSource/Program/_Common/QuestContentPolicyV2.h",
+      "lfs_required": false,
+      "sha256": "0bdf222b9c436f5644b61f84e35859721b6f84819a53ab572bcd17e2180f74fb",
+      "bytes": 328
+    },
+    {
       "source": "Source/Program/_Common/QuestDiaryPresentationV1.h",
       "target": "GameSource/Program/_Common/QuestDiaryPresentationV1.h",
       "sha256": "a32969f0db16760faecb841c332b4d57e77c4640e89dd7ec7969c4b5a4c3ba4d",
@@ -409917,6 +409931,20 @@
       "sha256": "2913fcbb77ba247c7889dfec10534cfebef052af7f2cf6bfb088609de6ad01bd",
       "bytes": 2532,
       "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
+      "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
+      "lfs_required": false,
+      "sha256": "eeb5f1c29adb433cb5148fbf603c3000baa1a58a77b3c3c5445f24187f760e75",
+      "bytes": 89486
+    },
+    {
+      "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
+      "target": "GameSource/Program/_Common/QuestObjectiveSourcesV2.h",
+      "lfs_required": false,
+      "sha256": "02705eaf530ca3e7d1c15f2f42d87b25ae179b98b0d128d0f6f1982c6d442100",
+      "bytes": 2146
     },
     {
       "source": "Source/Program/_Common/QuestV15CompatV1.h",
@@ -410019,8 +410047,8 @@
     {
       "source": "Source/Program/_Common/ScriptLib.cpp",
       "target": "GameSource/Program/_Common/ScriptLib.cpp",
-      "sha256": "5a2e36714e32a82f0958566bfd95088faf418aa1b468bb7b27ba4ac45282c32b",
-      "bytes": 181709,
+      "sha256": "83938378a1cf03d19f1fc5d9f6db8003dcb85c76d4f240cc844bffe4e7149a29",
+      "bytes": 181786,
       "lfs_required": false
     },
     {
@@ -413050,8 +413078,8 @@
     {
       "source": "Source/Program/_Interface/WndQuest.cpp",
       "target": "GameSource/Program/_Interface/WndQuest.cpp",
-      "sha256": "9ae8f523e70fb9db2182b7d72a2c8368195d365eb394bd552ff3470ea688a9e6",
-      "bytes": 65296,
+      "sha256": "7b90b4b0a41a41382942a13bb41d9f529f1ce50c73a0fcbc947fb3f27314e97e",
+      "bytes": 69866,
       "lfs_required": false
     },
     {
@@ -443563,15 +443591,15 @@
     {
       "source": "Tests/QuestCatalogV1.py",
       "target": "GameTests/QuestCatalogV1.py",
-      "sha256": "1a642edeb116a7c1db2e9f5d7b42666a8b8c642e0b2d44732783e71ad315a00a",
-      "bytes": 16875,
+      "sha256": "e817dc86dfeccc555b581d18149c5901fb546a99e4dd0f910ee1c60b4b4b97bd",
+      "bytes": 17032,
       "lfs_required": false
     },
     {
       "source": "Tests/QuestDetailsPkPayloadV1.py",
       "target": "GameTests/QuestDetailsPkPayloadV1.py",
-      "sha256": "f213dba1a5233e498569a89686a4e027f510baa84d1eb118cab9cecd1771ec6a",
-      "bytes": 12158,
+      "sha256": "fa33c998a0848ae198995ae3d79b48e3e126d901c6b474dd517cd1de8046a8db",
+      "bytes": 12308,
       "lfs_required": false
     },
     {
@@ -443587,6 +443615,20 @@
       "sha256": "b9f98ed329c5bbaee8cc8536d3378a26f6e92c63de9c0325f2eb44b9b562833c",
       "bytes": 7678,
       "lfs_required": false
+    },
+    {
+      "source": "Tests/QuestObjectiveLinksV2.py",
+      "target": "GameTests/QuestObjectiveLinksV2.py",
+      "lfs_required": false,
+      "sha256": "64f785a0eed8f9e6cb4d57949b918bc77dfe5c092e0d59855db794212e01d32e",
+      "bytes": 3378
+    },
+    {
+      "source": "Tests/QuestObjectiveSourcesV2.py",
+      "target": "GameTests/QuestObjectiveSourcesV2.py",
+      "lfs_required": false,
+      "sha256": "73acd4fe9c6cd872c3a06428d87e25111f53b9ff5686011723b974b01d67b8a6",
+      "bytes": 9740
     },
     {
       "source": "Tests/QuestV15PursuitV1.py",
@@ -499282,8 +499324,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "4cc2840d2cc3d4587c7521cfcba6473c4a3d3a7f",
-  "candidate_note": "Beta balance and chat/quest corrections: cap 110, high-level drops, English rates, Tritium Wand, 50% EXP Box/15m, percentage recovery; 15/15 gates, 11 SQL synthetic checks and restored DB rehearsal.",
+  "base_commit": "56e91091a0fb13dce22f1c14fc6f9bb2e179e659",
+  "candidate_note": "Quest content audit, three developer fixtures excluded, exact multi-NPC bindings, repeatable labels, verified native objective source navigation; all 17 gates passed; 56 item requirements still need source tracing.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

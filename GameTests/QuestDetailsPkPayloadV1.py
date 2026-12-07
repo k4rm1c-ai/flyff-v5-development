@@ -15,7 +15,7 @@ def main():
     q=(SRC/'_Interface/WndQuest.cpp').read_text(encoding='latin1')
     details=q[q.index('static CString QuestGuideNpcNames('):q.index('\n#endif\n\nvoid CWndQuest::UpdateText()')]
     assert 'QuestGuideNpcSummary(*pQuestProp)' in q
-    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==2
+    assert q.count('QuestGuideRequirements(*pQuestProp,g_pPlayer)')==1
     assert 'QuestGuideObjectives(*pQuestProp,g_pPlayer)' in q
     w=(SRC/'_PendingPk/World/PkWorldProjection179.h').read_text(encoding='latin1')
     payload=w[w.index('inline BOOL ReadCommittedGround('):w.index('inline BOOL GroundPayload(')]
@@ -59,6 +59,7 @@ struct CString:std::string {
  void Format(const char* fmt,...){char b[512];va_list a;va_start(a,fmt);vsnprintf(b,sizeof(b),fmt,a);va_end(a);assign(b);}
 };
 struct CWordArray{std::vector<WORD> values;int GetSize(){return (int)values.size();}WORD GetAt(int i){return values.at(i);}};
+struct QUEST{int m_nKillNPCNum[2]={};};
 struct QuestPropItem{int m_nSex=-1,m_nType=0,m_nJobOrItem=-1,m_nItemIdx=0,m_nItemNum=0;};
 struct QuestProp{
  WORD m_wId=0;char m_szTitle[64]={},m_szNpcName[32]={},m_szPatrolZoneName[64]={};
@@ -155,6 +156,7 @@ int main(){
  q.m_dwEndCondPatrolWorld=1;strcpy_s(q.m_szPatrolZoneName,"Flaris");
  CString obj=QuestGuideObjectives(q,&player);
  CHECK(Contains(obj,"Aibatt (0/10)")&&Contains(obj,"Krasec (2/5)")&&Contains(obj,"Visit: Flaris"));
+ QUEST live;live.m_nKillNPCNum[0]=7;CHECK(Contains(QuestGuideObjectives(q,&player,&live),"Aibatt (7/10)"));
  // Actual committed-item helper with an archive actor preserving native
  // serialized object identity and the old assignment omission.
  for(DWORD slot=0;slot<119;++slot){

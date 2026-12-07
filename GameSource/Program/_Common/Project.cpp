@@ -1670,6 +1670,7 @@ BOOL CProject::LoadPropQuest( LPCTSTR lpszFileName, BOOL bOptimize )
 	QuestProp propQuest;
 	TCHAR szLinkChar[ 10 ][ 64 ];
 	int szLinkCharNum;
+    int startBindingItems[10]={};
 	int szEndCondCharNum;
 	int nQuest = script.GetNumber();  // id
 	while( script.tok != FINISHED )
@@ -1695,6 +1696,7 @@ BOOL CProject::LoadPropQuest( LPCTSTR lpszFileName, BOOL bOptimize )
 		ZeroMemory( szLinkChar, sizeof( szLinkChar ) );
 		szLinkCharNum = 0;
 		szEndCondCharNum = 0;
+        ZeroMemory(startBindingItems,sizeof(startBindingItems));
 
 #if defined( __SINGLE ) || defined( __WORLDSERVER ) 
 		ZeroMemory( propQuest.m_apQuestDialog, sizeof( propQuest.m_apQuestDialog ) );
@@ -1771,6 +1773,7 @@ BOOL CProject::LoadPropQuest( LPCTSTR lpszFileName, BOOL bOptimize )
 					strcpy( szLinkChar[ szLinkCharNum ], script.token ); 
 					script.GetToken(); // ,
 					int nItem = script.GetNumber();
+                    startBindingItems[szLinkCharNum]=nItem;
 					LPCHARACTER lpCharacter = GetCharacter( szLinkChar[ szLinkCharNum ] );
 					if( lpCharacter ) 
 					{
@@ -2328,7 +2331,8 @@ BOOL CProject::LoadPropQuest( LPCTSTR lpszFileName, BOOL bOptimize )
 				qi.dwNumber	= script.GetNumber();	//
 				script.GetToken();	// )
 				MoverProp* pMoverProp = GetMoverProp( dwMoverIdx );
-				pMoverProp->m_QuestItemGenerator.AddTail( qi );	// copy
+				if(pMoverProp)pMoverProp->m_QuestItemGenerator.AddTail( qi );	// copy
+                else Error("Quest %d has an invalid QuestItem monster %u",nQuest,dwMoverIdx);
 			}
 			else
 #else // __V050322_CACHEQUEST
@@ -2662,7 +2666,8 @@ for( i = 0; i < m_aStateQuest.GetSize(); i++ )
 						qi.dwNumber	= script.GetNumber();	//
 						script.GetToken();	// )
 						MoverProp* pMoverProp = GetMoverProp( dwMoverIdx );
-						pMoverProp->m_QuestItemGenerator.AddTail( qi );	// copy
+						if(pMoverProp)pMoverProp->m_QuestItemGenerator.AddTail( qi );	// copy
+                else Error("Quest %d has an invalid QuestItem monster %u",nQuest,dwMoverIdx);
 					}
 					else
 					if( script.Token == "SetDesc" )
@@ -2714,7 +2719,7 @@ for( i = 0; i < m_aStateQuest.GetSize(); i++ )
 				if( lpCharacter ) 
 				{
 					lpCharacter->m_awDstQuest.Add( nQuest );
-					lpCharacter->m_anDstQuestItem.Add( lpCharacter->m_anSrcQuestItem.GetAt( 0 ) );
+					lpCharacter->m_anDstQuestItem.Add(startBindingItems[0]);
 				}
 				strcpy( propQuest.m_szEndCondCharacter, szLinkChar[ 0 ] );
 			}
@@ -2726,12 +2731,12 @@ for( i = 0; i < m_aStateQuest.GetSize(); i++ )
 				int i = 0;
 for( i = 0; i < szLinkCharNum; i++ )
 				{
-					strcpy( &propQuest.m_lpszEndCondMultiCharacter[ i * 64 ], szLinkChar[ 0 ] );
+					strcpy( &propQuest.m_lpszEndCondMultiCharacter[ i * 64 ], szLinkChar[ i ] );
 					LPCHARACTER lpCharacter = GetCharacter( szLinkChar[ i ] );
 					if( lpCharacter )
 					{
 						lpCharacter->m_awDstQuest.Add( nQuest );
-						lpCharacter->m_anDstQuestItem.Add( lpCharacter->m_anSrcQuestItem.GetAt( i ) );
+						lpCharacter->m_anDstQuestItem.Add(startBindingItems[i]);
 					}
 				}
 			}

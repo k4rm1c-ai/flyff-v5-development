@@ -29,6 +29,8 @@ def main():
 #include <algorithm>
 #include <memory>
 #include "QuestV15CompatV1.h"
+#include "QuestContentPolicyV2.h"
+#include "QuestNpcNavigationV1.h"
 #define __NPP_050308
 #define __NEWGUILD
 #define __V050524_QUEST
@@ -43,6 +45,7 @@ def main():
 #define QSAY_BEGIN_YES 1
 #define theLineFile 0
 using BOOL=int;using DWORD=uint32_t;using WORD=uint16_t;using POSITION=size_t;
+using LPCSTR=const char*;
 struct CString:std::string{
  using std::string::string;using std::string::operator=;
  CString()=default;
@@ -60,7 +63,7 @@ struct CMclAutoLock{Lock& l;CMclAutoLock(Lock& a):l(a){l.Enter(0);}~CMclAutoLock
 struct QuestState{char m_szDesc[64]="Quest details";};
 struct QuestPropItem{int m_nSex=-1,m_nType=0,m_nJobOrItem=-1,m_nItemIdx=0,m_nItemNum=0;};
 struct QuestProp{
- WORD m_wId=0,m_nHeadQuest=0;
+ WORD m_wId=0,m_nHeadQuest=0;bool m_bRepeat=false;
  char m_szTitle[64]="Quest";
  QuestState* m_questState[16]{};
  int m_nBeginCondJobNum=0,m_nBeginCondItemNum=0,m_nBeginCondPreviousQuestType=0;
@@ -125,7 +128,7 @@ struct Props{std::map<int,QuestProp> rows;QuestProp* GetAt(DWORD id){auto it=row
 struct CharacterMap{
  std::vector<Character*> values;
  POSITION GetStartPosition(){return values.empty()?0:1;}
- void GetNextAssoc(POSITION& pos,CString&,void*& v){v=values.at(pos-1);pos=pos==values.size()?0:pos+1;}
+ void GetNextAssoc(POSITION& pos,CString& key,void*& v){key=pos==1?"MaFl_Jeff":"MaFl_Tommy";v=values.at(pos-1);pos=pos==values.size()?0:pos+1;}
 };
 struct Project{
  Props& m_aPropQuest=props;CharacterMap m_mapCharacter;

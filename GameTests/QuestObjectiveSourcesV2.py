@@ -1,0 +1,154 @@
+"""Reproducible, read-only audit of native quest content and item-source locations."""
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import argparse,collections,hashlib,json,math,re,shlex
+import QuestNpcNavigationV1 as nav
+ROOT=Path(__file__).resolve().parent.parent
+SRC=ROOT/'Source/Program'
+CLIENT=ROOT/'Client'
+SERVER=ROOT/'Server/Resource'
+if not SRC.is_dir():SRC=ROOT/'GameSource/Program';CLIENT=ROOT/'FinalRuntime/Client';SERVER=ROOT/'FinalRuntime/Server/Resource'
+QUESTS=('propQuest.inc','propQuest-RequestBox.inc','propQuest-Scenario.inc','propQuest-RequestBox2.inc','PropQuest-DungeonandPK.inc')
+def mask(s):
+ return re.sub(r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*.*?\*/',lambda m:m.group() if m.group().startswith('"') else re.sub(r'[^\r\n]',' ',m.group()),s,flags=re.S)
+def blocks(s):
+ s=mask(s)
+ hits=list(re.finditer(r'(?m)^([A-Za-z_]\w*|\d+)\s*\n\s*\{',s))
+ return [(m.group(1),s[m.end():hits[i+1].start() if i+1<len(hits) else len(s)]) for i,m in enumerate(hits)]
+def english(s,fn):
+ m=re.search(r'\b'+fn+r'\s*\(.*?\bLANG_ENG\s*,\s*"((?:\\.|[^"\\])*)"',s,re.S)
+ return m.group(1).strip() if m else ''
+def derive(client=CLIENT,server=SERVER):
+ npc,provenance=nav.catalog(client,server);placed={x[0].lower() for x in npc}
+ def pair(n):
+  a=(client/n).read_bytes();assert a==(server/n).read_bytes(),n
+  provenance[n]=hashlib.sha256(a).hexdigest();return a
+ def tx(n):return nav.native_text(pair(n))
+ definitions={k:int(v) for k,v in re.findall(r'(?m)^\s*#define\s+(\w+)\s+(\d+)\b',mask(tx('defineQuest.h')))}
+ def resolve(k):return int(k) if k.isdigit() else definitions[k]
+ items={x['symbol']:x['properties']['dwID'] for x in json.loads(pair('CoreJson/propItem.txt.runtime.json'))['rows']}
+ movers={x['symbol']:x['properties']['dwID'] for x in json.loads(pair('CoreJson/propMover.txt.runtime.json'))['rows']}
+ itemnames={x['properties']['dwID']:x['names'][1] for x in json.loads(pair('CoreJson/propItem.txt.runtime.json'))['rows']}
+ movern={x['properties']['dwID']:x['names'][1] for x in json.loads(pair('CoreJson/propMover.txt.runtime.json'))['rows']}
+ # These are the loaded IDs, not ambiguous conditional definitions.
+ assert len(set(items.values()))==len(items) and len(set(movers.values()))==len(movers)
+ chars={}
+ for f in ('character.inc','character-etc.inc','character-school.inc'):
+  for key,body in blocks(tx(f)):chars[key.lower()]=key
+ raw={f:tx(f) for f in QUESTS}
+ def inspect(fn):
+  result=[];drops=set();targets=set();kill=set()
+  for symbol,body in blocks(raw[fn]):
+   q=resolve(symbol);title=english(body,'SetTitle');state0=bool(re.search(r'\bstate\s+0\b',body))
+   start=[];finish=[]
+   for fun,args in re.findall(r'\b(SetCharacter|SetMultiCharacter|SetEndCondCharacter|SetEndCondMultiCharacter)\s*\(([^)]*)\)',body):
+    (finish if 'End' in fun else start).extend(re.findall(r'"([^"]*)"',args))
+   if not finish or finish==['']:finish=start
+   errors=[];warnings=[];required=[];kills=[]
+   repeat=bool(re.search(r'\bSetRepeat\s*\(\s*1\s*\)',body))
+   if state0:
+    if not title:errors.append('missing English title')
+    for label,keys in [('start',start),('finish',finish)]:
+     if not keys:warnings.append('no explicit '+label+' NPC')
+     for key in keys:
+      if key.lower() not in chars:errors.append(label+' NPC undefined: '+key)
+      elif key.lower() not in placed:warnings.append(label+' NPC not statically placed: '+key)
+    for fun,args in re.findall(r'\b(SetEndCondItem|SetEndRewardItem|SetBeginCondItem|QuestItem|SetEndCondKillNPC)\s*\(([^)]*)\)',body):
+     syms=re.findall(r'\b(?:II_|MI_)\w+',args)
+     for sym in syms:
+      if sym.startswith('II_') and sym not in items:errors.append(fun+' undefined item '+sym)
+      if sym.startswith('MI_') and sym not in movers:errors.append(fun+' undefined monster '+sym)
+     if fun=='SetEndCondItem':
+      for sym in syms:
+       if sym in items:required.append(items[sym]);targets.add(items[sym])
+     elif fun=='SetEndCondKillNPC':
+      for sym in syms:
+       if sym in movers:kills.append(movers[sym]);kill.add(movers[sym])
+     elif fun=='QuestItem' and len(syms)==2 and syms[0] in movers and syms[1] in items:
+      drops.add((q,items[syms[1]],movers[syms[0]]))
+   result.append(dict(id=q,symbol=symbol,file=fn,title=title,has_state0=state0,start=start,finish=finish,repeat=repeat,errors=sorted(set(errors)),warnings=sorted(set(warnings)),required=sorted(set(required)),kills=sorted(set(kills))))
+  return result,drops,targets,kill
+ with ThreadPoolExecutor(max_workers=16) as pool:parts=list(pool.map(inspect,QUESTS))
+ quests=sum([x[0] for x in parts],[]);drops=set().union(*(x[1] for x in parts));targets=set().union(*(x[2] for x in parts));kills=set().union(*(x[3] for x in parts))
+ for symbol,body in blocks(tx('propMoverEx.inc')):
+  if symbol not in movers:continue
+  for args in re.findall(r'\bDropItem\s*\(([^)]*)\)',body):
+   a=[x.strip() for x in args.split(',')]
+   if len(a)>=2 and a[0] in items and items[a[0]] in targets and a[1].isdigit() and int(a[1])>0:
+    drops.add((0,items[a[0]],movers[symbol]))
+ # Exact scripted source of map pieces: these three NPCs are not guesses.
+ # Require the actual English dialog grants and the same map quest.
+ npc_sources=[]
+ for item,key in [('II_SYS_SYS_QUE_MAPPIECE1','MaFl_Jeff'),('II_SYS_SYS_QUE_MAPPIECE2','MaFl_Tommy')]:
+  dialog='Dialog/English/'+key+'.txt'
+  b=(server/dialog).read_bytes();provenance[dialog]=hashlib.sha256(b).hexdigest()
+  s=mask(nav.native_text(b))
+  assert 'QUEST_15' in s and re.search(r'\bCreateItem\s*\(\s*'+item+r'\s*,\s*1\s*\)',s),dialog
+  assert key.lower() in placed
+  npc_sources.append((resolve('QUEST_15'),items[item],key))
+ masa='Dialog/English/MaFl_Masa.txt'
+ b=(server/masa).read_bytes();provenance[masa]=hashlib.sha256(b).hexdigest()
+ s=mask(nav.native_text(b));assert 'QUEST_15' in s and 'CreateItem( II_SYS_SYS_MAP_FLARIS, 1)' in s
+ wanted_movers=kills|{x[2] for x in drops}
+ mover_symbols={v:k for k,v in movers.items()};item_symbols={v:k for k,v in items.items()}
+ spawns=set()
+ for world,folder,name in nav.WORLDS:
+  text=tx('World/'+folder+'/'+folder+'.rgn')
+  wld=tx('World/'+folder+'/'+folder+'.wld')
+  size=re.search(r'(?m)^size\s+(\d+)\s*,\s*(\d+)',wld);assert size
+  width,height=(int(x)*128*4 for x in size.groups())
+  anchors={}
+  for l in text.splitlines():
+   if l.startswith(('region ','region2 ','region3 ')):
+    t=shlex.split(l)
+    if t[2]=='13' and t[19] in nav.TOWNS and t[20]=='0':anchors[t[19]]=(float(t[3]),float(t[5]))
+  for l in text.splitlines():
+   if not l.startswith(('respawn ','respawn2 ','respawn3 ')):continue
+   t=l.split();kind,id=int(t[1]),int(t[2]);x,y,z=map(float,t[3:6])
+   if kind==5 and id in wanted_movers:key=mover_symbols[id]
+   elif kind==4 and id in targets:key=item_symbols[id]
+   else:continue
+   if int(t[6])<=0:continue
+   assert all(math.isfinite(v) for v in (x,y,z)) and 0<=x<width and 0<=z<height,(folder,key,x,z)
+   label=name
+   if world==1 and anchors:
+    nearest=min(anchors,key=lambda k:(x-anchors[k][0])**2+(z-anchors[k][1])**2)
+    label='Near '+nav.TOWNS[nearest]
+   spawns.add((kind,id,key,world,x,y,z,label))
+ spawns=sorted(spawns);drops=sorted(drops);npc_sources=sorted(npc_sources)
+ live_mobs={s[1] for s in spawns if s[0]==5};live_items={s[1] for s in spawns if s[0]==4}
+ gaps=[]
+ for q in quests:
+  if not q['has_state0']:continue
+  for item in q['required']:
+   special=[m for qi,i,m in drops if qi==q['id'] and i==item]
+   ordinary=[m for qi,i,m in drops if qi==0 and i==item]
+   has=any(qi==q['id'] and i==item for qi,i,k in npc_sources) or item in live_items or bool(set(special or ordinary)&live_mobs)
+   if not has:gaps.append({'quest':q['id'],'title':q['title'],'item':itemnames.get(item,str(item)),'reason':'no verified static direct-drop, ground spawn or audited scripted NPC source'})
+ assert [q['id'] for q in quests if q['errors']]==[500,501,502],[(q['id'],q['errors']) for q in quests if q['errors']]
+ duplicates={str(id):n for id,n in collections.Counter(q['id'] for q in quests).items() if n>1}
+ assert duplicates=={'1995':2},duplicates
+ assert len(npc)==154
+ return dict(quests=quests,spawns=spawns,drops=drops,npc_sources=npc_sources,unverified_sources=gaps,duplicates=duplicates,provenance=provenance,npc_placements=len(npc))
+def render(data):
+ def fl(v):
+  s=format(v,'.9g');return s+('' if '.' in s or 'e' in s else '.0')+'f'
+ out=['// Generated by Tests/QuestObjectiveSourcesV2.py from verified paired native resources.']
+ out.extend('// '+name+' sha256 '+h for name,h in sorted(data['provenance'].items()))
+ out.append('static const Spawn kSpawns[] = {')
+ for kind,id,key,world,x,y,z,town in data['spawns']:
+  out.append('    {%du,%du,{"%s",%du,%s,%s,%s,"%s"}},'%(kind,id,key,world,fl(x),fl(y),fl(z),town))
+ out.extend(['};','static const Drop kDrops[] = {'])
+ out.extend('    {%du,%du,%du},'%tuple(x) for x in data['drops'])
+ out.extend(['};','static const NpcGrant kNpcGrants[] = {'])
+ out.extend('    {%du,%du,"%s"},'%tuple(x) for x in data['npc_sources'])
+ out.extend(['};',''])
+ return '\n'.join(out)
+def main():
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--report',type=Path);a=ap.parse_args()
+ data=derive()
+ assert (SRC/'_Common/QuestObjectiveSourceDataV2.inl').read_text(encoding='ascii')==render(data)
+ if a.report:a.report.write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding='utf-8')
+ q=data['quests'];print('PASS native quest objective sources:',sum(x['has_state0'] for x in q),'quests;',len(data['spawns']),'spawn rows;',len(data['drops']),'drop relationships;',len(data['npc_sources']),'verified NPC grants;',len(data['unverified_sources']),'unverified item requirements.')
+ print('Confirmed developer test quests:',[x['id'] for x in q if x['errors']])
+if __name__=='__main__':main()

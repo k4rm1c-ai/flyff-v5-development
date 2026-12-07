@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
 #include "StatPortV15.h"
+#include "QuestContentPolicyV2.h"
 #include "MoonGameplayV1.h"
 #include "SocketEquippedRatesV1.h"
 #ifdef __WORLDSERVER
@@ -3465,6 +3466,7 @@ BOOL CMover::__SetQuest( LPQUEST lpQuest, LPQUEST lpNewQuest )
 {
 	if(!lpNewQuest||!m_aQuest||!m_aCompleteQuest||m_nQuestSize>MAX_QUEST) return FALSE;
 	const WORD questId=lpNewQuest->m_wId;
+    if(QuestContentPolicyV2::Disabled(questId))return FALSE;
 	const bool finishing=lpNewQuest->m_nState==QS_END;
 	// 퀘스트를 발견 못했으면 새로 추가한다.
 	if( lpQuest == NULL )
