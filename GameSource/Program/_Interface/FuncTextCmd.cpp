@@ -4067,7 +4067,109 @@ BOOL TextCmd_ShowLooterPet(CScanner&)
     return TRUE;
 }
 
+
+// Explicit staff-only commands; target-first syntax follows /level.
+#include "GMKarmaV1.h"
+static BOOL GMKarmaCommand(CScanner& scanner,GMKarmaV1::Mode mode)
+{
+#if defined(__WORLDSERVER)&&defined(__NPP_050308)
+    CUser* actor=(CUser*)scanner.dwValue;
+    if(!IsValidObj(actor)||!actor->IsPlayer()||actor->m_dwAuthorization<AUTH_GAMEMASTER)return TRUE;
+    using namespace GMKarmaV1;
+    CString args[4];unsigned count=0;bool end=false;
+    while(count<4)
+    {
+        scanner.GetToken();
+        if(scanner.HasTokenError())break;
+        if(scanner.tok==FINISHED){end=true;break;}
+        if(scanner.Token.IsEmpty())break;
+        args[count++]=scanner.Token;
+    }
+    const char* usage=mode==Show?"Usage: /showkarma [player]":
+        mode==Add?"Usage: /addkarma [player] <positive amount>":
+        mode==Decrease?"Usage: /deckarma [player] <positive amount>":
+        "Usage: /setkarma [player] <signed value>";
+    if(!end){actor->AddText(usage);return TRUE;}
+    CString name,value;
+    if(mode==Show)
+    {
+        if(count>1){actor->AddText(usage);return TRUE;}
+        if(count)name=args[0];
+    }
+    else
+    {
+        if(count==1)value=args[0];
+        else if(count==2)
+        {
+            // Native scanner splits a leading + or - into its own token.
+            if(args[0]=="-"||args[0]=="+"){value=args[0];value+=args[1];}
+            else {name=args[0];value=args[1];}
+        }
+        else if(count==3&&(args[1]=="-"||args[1]=="+"))
+        {name=args[0];value=args[1];value+=args[2];}
+        else {actor->AddText(usage);return TRUE;}
+    }
+    int amount=0;
+    if(mode!=Show&&(!Parse(value,amount)||(mode!=Set&&amount<=0)))
+    {actor->AddText("Karma: use whole numbers within -50000..50000; add/decrease require a positive amount.");return TRUE;}
+    CMclAutoLock projectLock(prj.m_AddRemoveLock);
+    CUser* target=actor;
+    if(!name.IsEmpty()&&_stricmp(name,"self")!=0)
+    {
+        const DWORD id=prj.GetPlayerID(name);
+        target=id?(CUser*)prj.GetUserByID(id):NULL;
+    }
+    if(!IsValidObj(target)||!target->IsPlayer()||!target->GetWorld()||
+       target->m_dpidCache==DPID_UNKNOWN)
+    {actor->AddText("Karma: target must be online on this channel.");return TRUE;}
+    if(target!=actor&&target->m_dwAuthorization>actor->m_dwAuthorization)
+    {actor->AddText("Karma: cannot target a higher-authority character.");return TRUE;}
+    target->Lock(theLineFile);
+    const int before=target->GetKarma();
+    char message[192]={};
+    if(mode==Show)
+    {
+        sprintf_s(message,sizeof(message),"%s: karma %d.",target->GetName(),before);
+        target->Unlock(theLineFile);actor->AddText(message);return TRUE;
+    }
+    if(!target->m_expStateReady||target->m_expStaleDiscard||target->m_expLogoutPending||
+       target->m_expAwaitingReceipt||target->m_expAwaitingCommit||
+       target->m_expRevision!=target->m_expCommittedRevision||
+       target->m_expDeath.awaitingLoss||target->m_expDeath.resolved||target->m_expPendingClaim.active||
+       target->IsDie()||g_dpDBClient.HasPkReservation179(target->m_idPlayer)||
+       g_dpDBClient.HasPkClaim180(target->m_idPlayer))
+    {
+        target->Unlock(theLineFile);
+        actor->AddText("Karma: wait for revival and pending save/PK/EXP operations to finish.");return TRUE;
+    }
+    int after=0;
+    if(!Adjust(mode,before,amount,after))
+    {target->Unlock(theLineFile);actor->AddText("Karma: resulting value must be within -50000..50000.");return TRUE;}
+    if(after!=before)
+    {
+        target->ChangeSlaughter(CHANGE_SLAUGHTER_SET,NULL,after);
+        target->m_dwTimeout4Save=1;
+    }
+    WriteLog("GM_KARMA_V1 actor=%u target=%u operation=%u before=%d after=%d",
+        actor->m_idPlayer,target->m_idPlayer,(unsigned)mode,before,after);
+    sprintf_s(message,sizeof(message),"%s: karma %d -> %d.",target->GetName(),before,after);
+    target->Unlock(theLineFile);actor->AddText(message);
+    if(target!=actor)target->AddText(message);
+#endif
+    return TRUE;
+}
+BOOL TextCmd_AddKarma(CScanner& scanner){return GMKarmaCommand(scanner,GMKarmaV1::Add);}
+BOOL TextCmd_DecKarma(CScanner& scanner){return GMKarmaCommand(scanner,GMKarmaV1::Decrease);}
+BOOL TextCmd_SetKarma(CScanner& scanner){return GMKarmaCommand(scanner,GMKarmaV1::Set);}
+BOOL TextCmd_ShowKarma(CScanner& scanner){return GMKarmaCommand(scanner,GMKarmaV1::Show);}
+
 BEGINE_TEXTCMDFUNC_MAP
+#ifdef __NPP_050308
+ON_TEXTCMDFUNC(TextCmd_AddKarma,_T("addkarma"),_T("addkarma"),_T("addkarma"),_T("addkarma"),TCM_SERVER,AUTH_GAMEMASTER,"Increase own or online player karma")
+ON_TEXTCMDFUNC(TextCmd_DecKarma,_T("deckarma"),_T("deckarma"),_T("deckarma"),_T("deckarma"),TCM_SERVER,AUTH_GAMEMASTER,"Decrease own or online player karma")
+ON_TEXTCMDFUNC(TextCmd_SetKarma,_T("setkarma"),_T("setkarma"),_T("setkarma"),_T("setkarma"),TCM_SERVER,AUTH_GAMEMASTER,"Set own or online player karma")
+ON_TEXTCMDFUNC(TextCmd_ShowKarma,_T("showkarma"),_T("showkarma"),_T("showkarma"),_T("showkarma"),TCM_SERVER,AUTH_GAMEMASTER,"Show own or online player karma")
+#endif
 
 ON_TEXTCMDFUNC(TextCmd_LooterPetSettings,_T("petsettings"),_T("petsettings"),_T("petsettings"),_T("petsettings"),TCM_CLIENT,AUTH_GENERAL,"Open own looter pet settings")
 ON_TEXTCMDFUNC(TextCmd_HideLooterPet,_T("hidepet"),_T("hidepet"),_T("hidepet"),_T("hidepet"),TCM_CLIENT,AUTH_GENERAL,"Hide own looter pet locally")

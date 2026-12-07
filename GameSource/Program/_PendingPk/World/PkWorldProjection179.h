@@ -2,6 +2,7 @@
 #define V5_PK_WORLD_PROJECTION_179_H
 
 #include "PkGroundWire160.h"
+#include "../Database/PkInventoryCloneV1.h"
 #include <vector>
 
 // A projected save is serialized from a separate mover. The live owner keeps
@@ -29,22 +30,9 @@ inline BOOL OwnerWithoutItem(CUser* owner,DWORD slot,DWORD itemId,DWORD serial,
        projected.m_idPlayer!=owner->m_idPlayer) {
         owner->Unlock(theLineFile);return FALSE;
     }
-    CItemElem* planned=projected.m_Inventory.GetAtId(slot);
-    if(!planned || planned->m_dwItemId!=itemId ||
-       planned->m_dwSerialNumber!=serial) {
-        owner->Unlock(theLineFile);return FALSE;
-    }
-    int removedPart=-1;
-    for(int part=0;part<MAX_HUMAN_PARTS;++part)
-        if(projected.m_Inventory.GetEquip(part)==planned){removedPart=part;break;}
-    const bool shiftLeft=removedPart==PARTS_RWEAPON &&
-        projected.m_Inventory.GetEquip(PARTS_LWEAPON)!=NULL;
-    projected.m_Inventory.RemoveAtId(slot);
-#ifdef __XDUALEQUIP
-    if(shiftLeft)projected.m_Inventory.Swap(
-        projected.m_Inventory.GetSize()+PARTS_LWEAPON,
-        projected.m_Inventory.GetSize()+PARTS_RWEAPON);
-#endif
+    if(!PkInventoryCloneV1::RemoveExact(projected.m_Inventory,slot,itemId,serial,
+                                      MAX_HUMAN_PARTS,PARTS_RWEAPON,PARTS_LWEAPON))
+    {owner->Unlock(theLineFile);return FALSE;}
     CAr out;
     CObj::LockMethod(METHOD_NONE,__LINE__,__FILE__);
     projected.Serialize(out);

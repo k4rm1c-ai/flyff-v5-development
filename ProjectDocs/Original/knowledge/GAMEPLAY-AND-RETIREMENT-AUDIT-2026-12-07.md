@@ -1,0 +1,45 @@
+# V5 gameplay and source retirement review ? 2026-12-07
+
+## Scope
+Canonical FlyffOriginalV5 tree metadata walk: 129,987 files, 13,677,465,267 bytes; eight reparse-directory links not followed. Scanned 1,324 native source/project text files; 498 C/C++ translation units, 316 directly listed in eight normal game projects, 182 not directly listed. Unlisted is not safe to delete: voice tools, tests, alternate configurations, network variants, third-party dependencies and textual inclusion still matter.
+
+## Quest guide recommendation (not implemented)
+CWndQuest::Update in _Interface/WndQuest.cpp builds its tree from active and completed arrays. QuestProp stores requirements; native __IsBeginQuestCondition in _Common/ScriptLib.cpp is used by NPC quest selection. Project.cpp links SetCharacter/SetMultiCharacter entries to NPC m_awSrcQuest. All five ordinary quest files are explicitly referenced by the three Masquerade.prj copies.
+
+| Resource | Top-level blocks | NPC-bound blocks | Header-only |
+| --- | ---: | ---: | ---: |
+| PropQuest-DungeonandPK.inc | 52 | 50 | 2 |
+| propQuest-RequestBox.inc | 54 | 53 | 1 |
+| PropQuest-RequestBox2.inc | 4 | 3 | 1 |
+| propQuest-Scenario.inc | 22 | 17 | 5 |
+| propQuest.inc | 65 | 61 | 4 |
+
+197 lexical blocks; 184 NPC-bound candidates; 13 heading-only blocks. RequestBox2 has four blank-English/title-test candidates. Not a validated playable quest count. Catalog only genuinely playable, public NPC-bound entries; omit placeholders, internal headings and hidden/event quests until appropriate.
+
+Confirmed prerequisite defects: ScriptLib.cpp around 1441-1463 initializes party leader false without setting it; around 1493-1510 guild membership/leader/count logic is commented out. Do not uncomment the incorrect party-manager fragment as guild logic. Repair shared evaluator first. NPC begin selection around 2218-2231 uses a fixed 32-entry list without an evident bound on writes; fix before extending catalog.
+
+Recommended UI: default Available and In progress; All quests toggle; separate Completed view. Available normal text/status; locked gray but selectable for required level/job/prerequisite/NPC details, never remotely accepted. Sort by level/category, search name, quest giver/region and validated map marker. Refresh on level/job/quest/party/guild/items/karma. Server remains authoritative; preserve normal NPC dialogue, reward, capacity and save rules. Test begin/end conditions, missing properties, repeatability, abandon, reconnect and duplicate reward protection.
+
+## Other native gameplay opportunities
+- WndField.cpp includes CWndInventory, CWndNavigator, CWndSkill, CWndCharacter. Add local inventory search/category filter and equipment comparison before physical sorting. Physical sort/stack requires a server-owned atomic mapping transaction and reservation protection.
+- WndBank.cpp explicit tab validation: improve names, unavailable/empty state, quantity dialogs and transfer feedback; connected retest required.
+- WndShop.cpp category item controls: local search/filter, owned quantities, purchase/repair confirmation; price/stock authority unchanged.
+- Existing navigator: optional quest giver/objective markers with visibility restrictions.
+- Pet filters/visibility passed Alpha; durable preferences, cross-login resume, names, preview, route finding and death/flight restoration remain open.
+- Skill/stat UI: distinguish current, available, locked skills with actual prerequisites; preview stat changes while preserving native allocation.
+- Normal trade/bank passed earlier Alpha; atomic paired trade and PK/EXP recovery remain unfinished. Reliability takes priority over cosmetic expansion.
+- See GM-COMMAND-AUDIT-2026-12-07.md for all privileged commands.
+
+## Candidate deployment boundary
+PK source repair aligns both native container profiles, exact metadata/physical removal, death generations. Confirmed SQL error 1934; migration source and candidate repair prepared but live DDL and blocked clone regression not executed. Original pending FVS2 journal remains exact. Four new karma commands compiled and passed focused tests. All ten candidate outputs built; installed runtime still aab6b8c4, servers offline. Connected PK/EXP acceptance not achieved.
+
+## Retirement policy
+Only explicitly verified redundant copies/reproducible caches inside canonical tree may be deleted. Preserve nonidentical assets, source, scripts, symbols, rollback sets, pending save files, DB backups and unique recovery evidence. Retired QA profiles require dependency/restore proof before removal. No unrelated user directories or Git working-copy cleanup.
+
+## Verified cleanup outcome
+- 3,546 byte-identical assets (201673082 bytes) in three wholly duplicate retired QA asset directories were recycled, together with 26 disposable Python cache files (310525 bytes).
+- 44,432 individual assets (2590577446 bytes) from mixed retired QA copies were permanently pruned only after exact SHA-256 comparison with canonical disk files and committed Git manifest; nonmatching and untracked files retained.
+- Total removed: 48004 files, 2792561053 bytes. Recycled bytes may still occupy disk until the bin is emptied.
+- Local exact-path reconstruction manifests: Build/Checks/consolidated-qa-01-71-repair-20261206/retired-duplicate-cleanup-20261207.json and retired-mixed-asset-prune-20261207.json. The latter also has an append-only completed-file audit. These are local evidence, not new release trees.
+- After cleanup, 84/84 native resource checks, 10/10 installed binaries, 10/10 matched candidate outputs, four database backup hashes and the original pending journal hash were reverified. No live database changes. No source/project deletion.
+- Latest candidate build fingerprint: 64847F17E2EA42B5B40FBAD160CFFFA6EBA8FDA7A1FC010238503EE2ADCF2FAC. Build timestamp: 2026-12-07T02:41:27.2055157Z. Installed binaries remain the previous commit because SQL procedure correction and journal recovery acceptance are outstanding.

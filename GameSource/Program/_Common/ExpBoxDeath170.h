@@ -31,6 +31,12 @@ inline bool Resolve(Pending& p,uint64_t generation,uint64_t before,uint64_t afte
  p.amount=(lost/10)*3+((lost%10)*3)/10;
  p.resolved=true;p.awaitingLoss=false;return true;
 }
+// A completed death must not recycle its generation while PK reservations
+// created by that death can still be in flight.
+inline void Retire(Pending& p){
+ const uint64_t generation=p.generation;
+ p=Pending();p.generation=generation;
+}
 inline bool ReadyForSave(const Pending& p,uint64_t expectedRevision,uint64_t& eventId){
  if(!p.resolved || !p.owner || !Finite(p.site) || expectedRevision>=INT64_MAX)return false;
  eventId=expectedRevision+1;return eventId!=0;

@@ -203022,8 +203022,8 @@
     {
       "source": "Database/PendingMigrations/ITEM_SOCKET_V3_ORIGINAL.sql",
       "target": "GameDatabase/Original/PendingMigrations/ITEM_SOCKET_V3_ORIGINAL.sql",
-      "sha256": "a67c43fc7f864730610b24cfc16868a3cd8a6d1f92202ffaefd78db89841c789",
-      "bytes": 6241,
+      "sha256": "133df73c27b9709fd818c32058323580878512b09fa43b56fcc934627810f0dd",
+      "bytes": 6488,
       "lfs_required": false
     },
     {
@@ -203073,6 +203073,13 @@
       "target": "GameDatabase/Original/PendingMigrations/PK_FVS2_BRIDGE_V1_ORIGINAL.sql",
       "sha256": "edb2a6abef57c9619b6aa44826d71b744b90c18a90af61208d1184d55e4967cd",
       "bytes": 6947,
+      "lfs_required": false
+    },
+    {
+      "source": "Database/PendingMigrations/PK_FVS2_SET_OPTIONS_REPAIR_V1_ORIGINAL.sql",
+      "target": "GameDatabase/Original/PendingMigrations/PK_FVS2_SET_OPTIONS_REPAIR_V1_ORIGINAL.sql",
+      "sha256": "e059fb6983a7a971e45942fb7df3d84900d2f9f0598d07765453de6a3b26f8a8",
+      "bytes": 4260,
       "lfs_required": false
     },
     {
@@ -203323,7 +203330,7 @@
     {
       "bytes": 5186,
       "lfs_required": false,
-      "sha256": "23673d41fd79e9e85ee4bd9bc257ca338dd6fab907dd1d230870b09635e0f9fd",
+      "sha256": "b27722af77d1d9dfe7970803ec99e4d648846ca08c03214f8f01b88a34aba4e0",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
     },
@@ -205654,8 +205661,8 @@
     {
       "source": "Source/Program/_Common/ExpBoxDeath170.h",
       "target": "GameSource/Program/_Common/ExpBoxDeath170.h",
-      "sha256": "3255a70a20b3272d9550c54da8a1944fd4ccc47e93e06d4b9dffa8205d03f11d",
-      "bytes": 1967,
+      "sha256": "b51be73606063b88ff4f9fd5ad3c1536e3dace33746630ec8e0190afe9867af6",
+      "bytes": 2248,
       "lfs_required": false
     },
     {
@@ -205727,6 +205734,13 @@
       "sha256": "c0ad19234b406bcfbaf79fb99a045dbc97858384706eb8e5bb9947b839dcbd01",
       "source": "Source/Program/_Common/GMCommand.h",
       "target": "GameSource/Program/_Common/GMCommand.h"
+    },
+    {
+      "source": "Source/Program/_Common/GMKarmaV1.h",
+      "target": "GameSource/Program/_Common/GMKarmaV1.h",
+      "sha256": "e187bdd60971984fc731b0a51a9e1851d30e314f66ed1cd8267a6468569bb26b",
+      "bytes": 904,
+      "lfs_required": false
     },
     {
       "bytes": 0,
@@ -205857,8 +205871,8 @@
     {
       "source": "Source/Program/_Common/item.h",
       "target": "GameSource/Program/_Common/Item.h",
-      "sha256": "49025ad0c733d991ca339c273a228fa0f6321a8e14c562cc821b78e9f07a3665",
-      "bytes": 33456,
+      "sha256": "4a709efbf70903185ff49b2888a451926a5f6fa756cc8d4c4e810aaa89eb1c13",
+      "bytes": 33807,
       "lfs_required": false
     },
     {
@@ -206921,8 +206935,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "7d2418bfb5f763b9964c4d84c197dcae301ecbfbc0db8f0b0c916e40d2c44e4f",
-      "bytes": 253683,
+      "sha256": "00cd7246085906191f5966830371ef0aa7a5ed4fddc5a5e7840ec78d00d4c9e4",
+      "bytes": 254295,
       "lfs_required": false
     },
     {
@@ -208454,8 +208468,8 @@
     {
       "source": "Source/Program/_Interface/FuncTextCmd.cpp",
       "target": "GameSource/Program/_Interface/FuncTextCmd.cpp",
-      "sha256": "e5c5f140d1e792801659bd25592fa6f63f1201de86f05987f1e561d117e24af0",
-      "bytes": 149109,
+      "sha256": "5e718c3888c6f770e416669b73107927f6287a7c195133c09c6b3a11850a224b",
+      "bytes": 154192,
       "lfs_required": false
     },
     {
@@ -211142,8 +211156,8 @@
     {
       "source": "Source/Program/_Network/Objects/Obj.h",
       "target": "GameSource/Program/_Network/Objects/Obj.h",
-      "sha256": "ba36e45cabd4637d8b889eeb6f89b5aa4b1bcc6e8b09a2e35abf892192aea7b8",
-      "bytes": 33290,
+      "sha256": "84cf56b0b3239da08bb44e862be351f3b1c12f65979f4f1568021914263b87b1",
+      "bytes": 35551,
       "lfs_required": false
     },
     {
@@ -211905,8 +211919,8 @@
     {
       "source": "Source/Program/_PendingPk/Database/PkDropAdmission179.inl",
       "target": "GameSource/Program/_PendingPk/Database/PkDropAdmission179.inl",
-      "sha256": "af09ce3bea807ac56f6603c28fe19e86e5bf58cfbf3429a7993e667c2b7e6831",
-      "bytes": 20578,
+      "sha256": "d383299bc4abe09992787b823d21d62228305ea30d09024b0a29f4e90ab7436a",
+      "bytes": 20620,
       "lfs_required": false
     },
     {
@@ -211954,8 +211968,8 @@
     {
       "source": "Source/Program/_PendingPk/Database/PkInventoryCloneV1.h",
       "target": "GameSource/Program/_PendingPk/Database/PkInventoryCloneV1.h",
-      "sha256": "1f39bac62951014225439c2ac2064202adf04c2e178b1f45e4629fbdc2dc849f",
-      "bytes": 1792,
+      "sha256": "206f2932dd32a88f447e4f56af8e0a5dc2e4923c21ce937c05089622b7846d03",
+      "bytes": 3887,
       "lfs_required": false
     },
     {
@@ -212052,8 +212066,8 @@
     {
       "source": "Source/Program/_PendingPk/World/PkWorldProjection179.h",
       "target": "GameSource/Program/_PendingPk/World/PkWorldProjection179.h",
-      "sha256": "5495367ff8e0b919764bc89d6940c3bce9b25c986ec35b5418f0e84b2028f8f9",
-      "bytes": 3519,
+      "sha256": "331e2277a7fe2daf8a80da63d2dd8273a2883381ad228bc616b956ccfc37cd57",
+      "bytes": 3069,
       "lfs_required": false
     },
     {
@@ -215769,8 +215783,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "a924500e2035132448c30db43c30e62866f726eed75919cb5c1c0e1f66810adb",
-      "bytes": 68353,
+      "sha256": "a3e5c023f5e9632b81f34e9303227c81daa7b7c28dc5e5736a8e92af86307893",
+      "bytes": 68351,
       "lfs_required": false
     },
     {
@@ -239784,6 +239798,13 @@
       "lfs_required": false
     },
     {
+      "source": "Tests/GMKarmaV1.py",
+      "target": "GameTests/GMKarmaV1.py",
+      "sha256": "e18b907cece9d3e47b834cf439584c8f2cc00b2d53d7f51f3c23e2fd8bae6f65",
+      "bytes": 6281,
+      "lfs_required": false
+    },
+    {
       "source": "Tests/InventorySecurityV1.cpp.in",
       "target": "GameTests/InventorySecurityV1.cpp.in",
       "sha256": "8ba320cd0f47153d1f54e90ec614f8b6e7de07de438ab7b9f8987d97094a21e2",
@@ -239879,6 +239900,13 @@
       "target": "GameTests/PkGuardBountyV1.py",
       "sha256": "83aa5cc24de522e27628ddc8591b8a425c1295f01dbaf261ab3faf3bfb7c6397",
       "bytes": 1101,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/PkProjectionParityV1.py",
+      "target": "GameTests/PkProjectionParityV1.py",
+      "sha256": "a0e0bf8d89e3cd4248973033737b6c1b1cf0afe5b19247b316054eb1f61f185e",
+      "bytes": 8101,
       "lfs_required": false
     },
     {
@@ -295578,6 +295606,20 @@
       "target": "ProjectDocs/Original/knowledge/ALPHA-ACCEPTANCE-74435883-2026-12-07.md",
       "sha256": "d9792b0307d563f1f67d4637fea45a41fd23b43f1a55a74d1fbff9bb9ac03e3c",
       "bytes": 6125,
+      "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/GAMEPLAY-AND-RETIREMENT-AUDIT-2026-12-07.md",
+      "sha256": "4ee0ab9edfb3718410958c42588ba7a133d07d687428586fec4bd4c7b2484525",
+      "bytes": 6021,
+      "lfs_required": false
+    },
+    {
+      "source": "Docs/knowledge/GM-COMMAND-AUDIT-2026-12-07.md",
+      "target": "ProjectDocs/Original/knowledge/GM-COMMAND-AUDIT-2026-12-07.md",
+      "sha256": "46a979aaec0042e7bdf9d5feb0488397951496e18daf01457d686ae1face7634",
+      "bytes": 23259,
       "lfs_required": false
     },
     {
@@ -498967,8 +499009,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "124291cb6618a1386b68d979c6d23af6a313c8f6",
-  "candidate_note": "Installed matched bank/PK/EXP/pet repair candidate after controlled Alpha shutdown and verified database backups. Prior volatile state not guaranteed. Connected gameplay acceptance remains pending.",
+  "base_commit": "aab6b8c4c3992400e17cf3c835e05d0cb6176264",
+  "candidate_note": "PK projection and SQL SET-option repair source, four exact GM karma commands, command/gameplay audit and verified retired duplicate cleanup. All ten candidate outputs compiled. Installed FinalRuntime unchanged; SQL metadata/recovery acceptance pending, all game servers offline.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

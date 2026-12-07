@@ -3608,6 +3608,15 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 {
     CQueryTransaction transaction(query);
     if(!transaction.IsActive() || !SocketPersistence129::AcquireLock(query,"Transaction"))return SAVE_RETRY;
+    // SQL Server filtered-index DML requires these connection options.
+    // The PK drop procedure also requires QUOTED_IDENTIFIER ON at creation;
+    // repair its metadata separately before deploying this build.
+    if(job.fvs2Kind==UnifiedJournal176::PK_DROP || job.fvs2Kind==UnifiedJournal176::PK_CLAIM)
+    {
+        if(!query.Exec("SET ANSI_NULLS ON;SET QUOTED_IDENTIFIER ON;SET ANSI_WARNINGS ON;"
+                       "SET ANSI_PADDING ON;SET ARITHABORT ON;SET CONCAT_NULL_YIELDS_NULL ON;"
+                       "SET NUMERIC_ROUNDABORT OFF;")||!query.DrainResults())return SAVE_RETRY;
+    }
     const SAVE_RESULT outcome=ExecutePlayerSaveBody(query,job);
 #ifdef __FV5_SAVE_PAIR179
     // A recovered offline journal may retire an exact historical receipt.

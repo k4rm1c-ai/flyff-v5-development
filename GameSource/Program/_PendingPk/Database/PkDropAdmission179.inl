@@ -35,10 +35,11 @@ static CMover* FindPkOwner179(DWORD player)
 }
 
 static BOOL SamePkInventory179(CMover& cached,CMover& pending,
-    const PkGroundWire161::Drop& request)
+    const PkGroundWire161::Drop& request,const char*& rejection)
 {
-    if(!PkInventoryCloneV1::ValidShape(cached.m_Inventory) ||
-       !PkInventoryCloneV1::ValidShape(pending.m_Inventory) ||
+    rejection="drop_inventory_shape";
+    if(!PkInventoryCloneV1::ValidMapping(cached.m_Inventory) ||
+       !PkInventoryCloneV1::ValidMapping(pending.m_Inventory) ||
        request.slot>=cached.m_Inventory.m_dwItemMax ||
        pending.m_Inventory.m_dwItemMax!=cached.m_Inventory.m_dwItemMax ||
        pending.m_nExp1<cached.m_nExp1 || pending.m_nExp1<0 ||
@@ -52,16 +53,20 @@ static BOOL SamePkInventory179(CMover& cached,CMover& pending,
         pending.m_Inventory.Serialize(proposed);
         int nCurrent=0,nProposed=0;
         LPBYTE a=current.GetBuffer(&nCurrent),b=proposed.GetBuffer(&nProposed);
-        return a && b && nCurrent==nProposed && !memcmp(a,b,nCurrent);
+        rejection="drop_retry_inventory_diff";
+        return !current.IsOverrun()&&!proposed.IsOverrun()&&a&&b&&nCurrent==nProposed&&!memcmp(a,b,nCurrent);
     }
+    rejection="drop_slot_identity";
     if(source->m_dwItemId!=request.itemId ||
        source->m_dwSerialNumber!=request.itemSerial ||
        pending.m_Inventory.GetAtId(request.slot)!=NULL)return FALSE;
+    rejection="drop_item_payload";
     CItemElem ground=*source;ground.m_bEquip=FALSE;
     CAr itemOut;ground.Serialize(itemOut);
     int itemSize=0;LPBYTE itemBytes=itemOut.GetBuffer(&itemSize);
-    if(!itemBytes || itemSize!=(int)request.item.size() ||
+    if(itemOut.IsOverrun() || !itemBytes || itemSize!=(int)request.item.size() ||
        memcmp(itemBytes,&request.item[0],itemSize))return FALSE;
+    rejection="drop_socket_payload";
 #ifdef __PIERCING_SM_TIME
     if(ground.m_piercingInfo.nPiercedSize!=request.socketCount)return FALSE;
     for(int i=0;i<request.socketCount;++i)
@@ -72,32 +77,21 @@ static BOOL SamePkInventory179(CMover& cached,CMover& pending,
     // Native Copy requires preallocated matching storage; a default
     // container has no slots. Preserve reverse metadata for empty slots
     // too, as the V15 Copy implementation does.
+    rejection="drop_inventory_clone";
     CItemContainer<CItemElem> expected;
     expected.SetItemContainer(cached.m_Inventory.m_dwItemType,
         cached.m_Inventory.m_dwIndexNum,
         cached.m_Inventory.m_dwItemMax-cached.m_Inventory.m_dwIndexNum);
     if(!PkInventoryCloneV1::CopyExact(cached.m_Inventory,expected))return FALSE;
-    CItemElem* planned=expected.GetAtId(request.slot);
-    if(!planned)return FALSE;
-    int removedPart=-1;
-    for(int part=0;part<MAX_HUMAN_PARTS;++part)
-        if(expected.GetEquip(part)==planned){removedPart=part;break;}
-    const bool shiftLeft=removedPart==PARTS_RWEAPON &&
-        expected.GetEquip(PARTS_LWEAPON)!=NULL;
-    const DWORD index=planned->m_dwObjIndex;
-    if(index>=expected.m_dwItemMax || expected.m_apIndex[index]!=request.slot)return FALSE;
-    // Match the World projection and native physical-object removal.
-    expected.RemoveAt(index);
-    if(expected.GetAtId(request.slot)!=NULL)return FALSE;
-#ifdef __XDUALEQUIP
-    if(shiftLeft)expected.Swap(expected.GetSize()+PARTS_LWEAPON,
-                               expected.GetSize()+PARTS_RWEAPON);
-#endif
-    if(!PkInventoryCloneV1::ValidMapping(expected))return FALSE;
+    rejection="drop_inventory_remove";
+    if(!PkInventoryCloneV1::RemoveExact(expected,request.slot,request.itemId,request.itemSerial,
+                                      MAX_HUMAN_PARTS,PARTS_RWEAPON,PARTS_LWEAPON))return FALSE;
+    rejection="drop_inventory_wire";
     CAr left,right;expected.Serialize(left);pending.m_Inventory.Serialize(right);
     if(left.IsOverrun()||right.IsOverrun())return FALSE;
     int leftSize=0,rightSize=0;
     LPBYTE leftBytes=left.GetBuffer(&leftSize),rightBytes=right.GetBuffer(&rightSize);
+    rejection="drop_inventory_diff";
     return leftBytes && rightBytes && leftSize==rightSize &&
            !memcmp(leftBytes,rightBytes,leftSize);
 }
@@ -164,15 +158,19 @@ void CDPDatabaseSrvr::OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,
         CMover projected;
         CAr snapshot(&request.ownerSnapshot[0],(u_int)request.ownerSnapshot.size());
         const BOOL cacheProjected=cached->m_Inventory.GetAtId(request.slot)==NULL;
-            rejection="snapshot_projection";
-        if(ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
+        rejection="drop_snapshot_decode";
+        const BOOL decoded=ReadSaveSnapshot(snapshot,projected,cached->m_idPlayer,cached->m_szName
 #ifdef __SSVRBANK
             ,cached->m_nSlot
 #endif
-            ) && SamePkInventory179(*cached,projected,request) &&
-           (cacheProjected ? request.expAfter==(ULONGLONG)cached->m_nExp1 :
-             request.expBefore==(ULONGLONG)cached->m_nExp1) &&
-           !g_DbManager.m_pendingExpBoxTags.count(request.ownerId)) {
+            );
+        const BOOL inventoryExact=decoded&&SamePkInventory179(*cached,projected,request,rejection);
+        const BOOL expExact=inventoryExact&&(cacheProjected?request.expAfter==(ULONGLONG)cached->m_nExp1:
+            request.expBefore==(ULONGLONG)cached->m_nExp1);
+        if(inventoryExact&&!expExact)rejection="drop_exp_baseline";
+        const BOOL ready=expExact&&!g_DbManager.m_pendingExpBoxTags.count(request.ownerId);
+        if(expExact&&!ready)rejection="drop_pending_death_tag";
+        if(ready) {
             if(cacheProjected) {
                 rejection="committed_receipt_pending";
                 duplicateCommitted=ExactCommittedPk179(request);

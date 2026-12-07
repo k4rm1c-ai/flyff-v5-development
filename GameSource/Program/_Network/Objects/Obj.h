@@ -863,60 +863,87 @@ template <class T> void CItemContainer<T>::Copy( CItemContainer<T> & rItemContai
 
 template <class T> void CItemContainer<T>::Serialize( CAr & ar )
 {
-//	int i = 0;
-//for( i = 0; i < m_dwItemMax; i++ )	// 462
-//		m_apItem[i].Serialize( ar );
-	DWORD	adwObjIndex[128];
-
-	unsigned char chSize	= 0;
-	
-	if( ar.IsStoring() )
-	{
-		
-		ar.Write( m_apIndex, sizeof(DWORD) * m_dwItemMax );
-		u_long uOffset	= ar.GetOffset();
-		ar << chSize;
-
-		for( u_char ch = 0; ch < m_dwItemMax; ch++ )	// 0-504
-		{	
-			if( m_apItem[ch].IsEmpty() == FALSE )
-			{
-				ar << ch;
-				m_apItem[ch].Serialize( ar );
-				chSize++;
-			}
-			adwObjIndex[ch]		= m_apItem[ch].m_dwObjIndex;
-		}
-
-		ar.Write( adwObjIndex, sizeof(DWORD) * m_dwItemMax );
-
-		int nBufSize;
-		LPBYTE lpBuf	= ar.GetBuffer( &nBufSize );
-		*( lpBuf + uOffset )	= chSize;
-	}
-	else
-	{
-		ar.Read( m_apIndex, sizeof(DWORD) * m_dwItemMax );
-		// Clear
-		for(u_int i = 0; i < m_dwItemMax; i++ )
-			m_apItem[i].Empty();
-
-		ar >> chSize;
-
-		unsigned char ch;
-		u_char i;
-		for( i = 0; i < chSize; i++ )
-		{
-			ar >> ch;
-			m_apItem[ch].Serialize( ar );
-		}
-
-		ar.Read( adwObjIndex, sizeof(DWORD) * m_dwItemMax );
-		for( i = 0; i < m_dwItemMax; i++ )
-		{
-			m_apItem[i].m_dwObjIndex	= adwObjIndex[i];
-		}
-	}
+    // Both count and indices are bytes on the existing wire format.
+    if( m_dwItemMax > 255 || m_dwIndexNum > m_dwItemMax )
+    { ar.OnOverrun( NULL, 0 ); return; }
+    DWORD adwObjIndex[255] = { 0 };
+    BYTE chSize = 0;
+    if( ar.IsStoring() )
+    {
+        ar.Write( m_apIndex, sizeof(DWORD) * m_dwItemMax );
+        u_long offset = ar.GetOffset();
+        ar << chSize;
+        for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
+            if( !m_apItem[i].IsEmpty() )
+            {
+                ar << (BYTE)i;
+                m_apItem[i].Serialize(ar);
+                ++chSize;
+            }
+            adwObjIndex[i] = m_apItem[i].m_dwObjIndex;
+        }
+        ar.Write( adwObjIndex, sizeof(DWORD) * m_dwItemMax );
+        int size = 0;
+        LPBYTE buffer = ar.GetBuffer(&size);
+        buffer[offset] = chSize;
+    }
+    else
+    {
+        CItemContainer<T> pending;
+        pending.SetItemContainer(m_dwItemType,m_dwIndexNum,m_dwItemMax-m_dwIndexNum);
+        ar.Read( pending.m_apIndex, sizeof(DWORD) * m_dwItemMax );
+        ar >> chSize;
+        if( ar.IsOverrun() || chSize > m_dwItemMax )
+        { ar.OnOverrun( NULL, 0 ); return; }
+        if( m_dwItemMax == 0 ) return; // The legacy empty-container wire form is one zero count.
+        BOOL seen[255] = { FALSE };
+        for( DWORD i = 0; i < chSize; ++i )
+        {
+            BYTE index = 0;
+            ar >> index;
+            if( ar.IsOverrun() || index >= m_dwItemMax || seen[index] )
+            { ar.OnOverrun( NULL, 0 ); return; }
+            seen[index] = TRUE;
+            pending.m_apItem[index].Serialize(ar);
+            if( ar.IsOverrun() ) return;
+        }
+        ar.Read( adwObjIndex, sizeof(DWORD) * m_dwItemMax );
+        if( ar.IsOverrun() ) return;
+        for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
+            if( (pending.m_apIndex[i] != NULL_ID && pending.m_apIndex[i] >= m_dwItemMax)
+                || (adwObjIndex[i] != NULL_ID && adwObjIndex[i] >= m_dwItemMax) )
+            { ar.OnOverrun( NULL, 0 ); return; }
+            pending.m_apItem[i].m_dwObjIndex = adwObjIndex[i];
+        }
+        BOOL mapped[255] = { FALSE };
+        for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
+            DWORD id = pending.m_apIndex[i];
+            if( id == NULL_ID ) continue;
+            if( mapped[id] || adwObjIndex[id] != i )
+            { ar.OnOverrun( NULL, 0 ); return; }
+            mapped[id] = TRUE;
+        }
+        for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
+            if( !pending.m_apItem[i].IsEmpty() && !mapped[i] )
+            { ar.OnOverrun( NULL, 0 ); return; }
+        }
+        Copy(pending);
+        // Copy() deliberately only empties empty entries; restore their index
+        // metadata too, otherwise a successful staged load leaves stale slots.
+        for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
+            m_apItem[i].m_dwObjIndex = adwObjIndex[i];
+            m_apItem[i].m_dwObjId = pending.m_apItem[i].m_dwObjId;
+            // Copy() is also used for item moves and deliberately omits
+            // trade reservation state. A wire load must instead replace the
+            // serialized field, including clearing an old stale reservation.
+            m_apItem[i].m_nTrade = pending.m_apItem[i].IsEmpty()?0:pending.m_apItem[i].m_nTrade;
+        }
+    }
 }
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/

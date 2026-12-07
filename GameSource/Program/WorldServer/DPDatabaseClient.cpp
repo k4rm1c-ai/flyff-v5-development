@@ -634,7 +634,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
             user->m_expBoxSyncPending=TRUE;
         }
         dispatchPkAfterDeath=TRUE;
-        user->m_expDeath=ExpBoxDeath170::Pending();
+        ExpBoxDeath170::Retire(user->m_expDeath);
         user->m_expDeathTaggedGeneration=0; user->m_expDeathTaggedRevision=0;
     }
     else if(outcome==3)

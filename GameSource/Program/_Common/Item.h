@@ -1111,7 +1111,13 @@ template <class T> void CItemContainer<T>::Serialize( CAr & ar )
         // Copy() deliberately only empties empty entries; restore their index
         // metadata too, otherwise a successful staged load leaves stale slots.
         for( DWORD i = 0; i < m_dwItemMax; ++i )
+        {
             m_apItem[i].m_dwObjIndex = adwObjIndex[i];
+            // Copy() is also used for item moves and deliberately omits
+            // trade reservation state. A wire load must instead replace the
+            // serialized field, including clearing an old stale reservation.
+            m_apItem[i].m_nTrade = pending.m_apItem[i].IsEmpty()?0:pending.m_apItem[i].m_nTrade;
+        }
     }
 }
 

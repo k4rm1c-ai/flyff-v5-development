@@ -37,7 +37,48 @@ bool CopyExact(Container& source,Container& destination) {
     for(unsigned long slot=0;slot<source.m_dwItemMax;++slot) {
         destination.m_apItem[slot].m_dwObjId=source.m_apItem[slot].m_dwObjId;
         destination.m_apItem[slot].m_dwObjIndex=source.m_apItem[slot].m_dwObjIndex;
+        // Legacy assignment intentionally omits the transient trade field.
+        // The PK wire comparison must retain every serialized field.
+        destination.m_apItem[slot].m_nTrade=source.m_apItem[slot].IsEmpty()?0:source.m_apItem[slot].m_nTrade;
     }
     return ValidMapping(destination);
+}
+// One exact physical removal rule for World projection and DB verification.
+// A projected bag is detached; callers must never pass the live bag here.
+template<class Container>
+bool RemoveExact(Container& projected,unsigned long slot,unsigned long itemId,
+                 unsigned long serial,unsigned parts,unsigned right,unsigned left)
+{
+    if(!ValidMapping(projected)||slot>=projected.m_dwItemMax)return false;
+    auto* item=projected.GetAtId(slot);
+    if(!item||item->m_dwItemId!=itemId||item->m_dwSerialNumber!=serial||
+       item->m_dwObjId!=slot||item->m_dwObjIndex>=projected.m_dwItemMax||
+       projected.m_apIndex[item->m_dwObjIndex]!=slot)return false;
+    // The DatabaseServer network container exposes RemoveAt(index),
+    // whereas the World container exposes RemoveAtId(slot). Their
+    // dual-weapon compile flags also differ. Perform the same validated
+    // physical mapping transformation in both profiles, without merging.
+    const unsigned long index=item->m_dwObjIndex;
+    const unsigned long bagSize=projected.m_dwIndexNum;
+    if(parts>projected.m_dwItemMax-bagSize||right>=parts||left>=parts||right==left)return false;
+    const unsigned long rightIndex=bagSize+right,leftIndex=bagSize+left;
+    const auto leftSlot=projected.m_apIndex[leftIndex];
+    const bool shift=index==rightIndex&&leftSlot!=NULL_ID&&
+        !projected.m_apItem[leftSlot].IsEmpty();
+    item->Empty();
+    if(index>=bagSize)
+    {
+        projected.m_apIndex[index]=NULL_ID;
+        item->m_dwObjIndex=NULL_ID;
+    }
+    else item->m_dwObjIndex=index;
+    if(shift)
+    {
+        projected.m_apIndex[rightIndex]=leftSlot;
+        projected.m_apIndex[leftIndex]=NULL_ID;
+        projected.m_apItem[leftSlot].m_dwObjIndex=rightIndex;
+    }
+    if(projected.GetAtId(slot)!=NULL)return false;
+    return ValidMapping(projected);
 }
 }
