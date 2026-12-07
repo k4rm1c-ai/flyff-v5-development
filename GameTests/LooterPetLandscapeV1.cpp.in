@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include "LooterPetBehaviorV1.h"
+#include "LooterPetSettingsV1.h"
 using DWORD=uint32_t;using OBJID=uint32_t;using BOOL=int;using BYTE=uint8_t;
 #define TRUE 1
 #define FALSE 0
@@ -18,6 +19,14 @@ using DWORD=uint32_t;using OBJID=uint32_t;using BOOL=int;using BYTE=uint8_t;
 #define OBJSTA_DMG_FLY_ALL 4
 #define OBJMSG_STOP 99
 #define AIMSG_PROCESS 1
+#define __WORLDSERVER
+#define MAX_INVENTORY 8
+#define MAX_PTMEMBER_SIZE 8
+#define ITYPE_ITEM 1
+#define ASSERT(x) ((void)0)
+#define theLineFile 0
+static void Error(const char*){}
+static int random(int n){return n-1;}
 struct AIMSG{DWORD dwMessage;};
 struct D3DXVECTOR3 {
  float x,y,z;
@@ -47,42 +56,78 @@ struct CWorld{
 };
 static bool IsValidObj(const CObj* obj){return obj&&!obj->deleted;}
 struct Act {float m_fSpeed=1;DWORD state=0;DWORD GetState()const{return state;}};
+struct ItemProp {DWORD dwItemKind1=IK1_GENERAL,dwItemKind2=IK2_MATERIAL,dwItemKind3=IK3_GEM,dwPackMax=99;};
+struct CItemBase{
+ DWORD m_dwItemId=0,m_dwSerialNumber=77,m_dwItemType=ITYPE_ITEM;
+ ItemProp prop;
+ ItemProp* GetProp(){return &prop;}
+};
+struct CItemElem:CItemBase{
+ int m_nItemNum=1,m_nTrade=0,m_nVend=0,amount=0;
+ DWORD m_dwObjId=0,m_dwObjIndex=0;
+ bool IsEmpty()const{return !m_dwItemId;}
+ int GetGold()const{return amount;}
+};
+struct Bag {
+ CItemElem slots[MAX_INVENTORY];DWORD indices[MAX_INVENTORY];
+ CItemElem* m_apItem=slots;DWORD* m_apIndex=indices;
+ Bag(){for(unsigned i=0;i<MAX_INVENTORY;++i){indices[i]=i;slots[i].m_dwObjId=slots[i].m_dwObjIndex=i;}
+  slots[2].m_dwItemId=33;
+ }
+ int GetSize()const{return MAX_INVENTORY;}
+ int GetMax()const{return MAX_INVENTORY;}
+ CItemElem* GetAtId(OBJID id){return id<MAX_INVENTORY?&slots[id]:nullptr;}
+ CItemElem* GetAt(DWORD i){return i<MAX_INVENTORY&&indices[i]<MAX_INVENTORY?&slots[indices[i]]:nullptr;}
+};
 struct CMover: CObj{
- DWORD index=5,m_idPlayer=1;bool player=false,dead=false,fly=false;
- Act act;Act* m_pActMover=&act;
- D3DXVECTOR3 dest;int m_nCorr=0;unsigned stops=0;
+ DWORD index=5,m_idPlayer=1,m_idparty=0;bool player=false,dead=false,fly=false;
+ Act act;Act* m_pActMover=&act;Bag m_Inventory;
+ D3DXVECTOR3 dest;int m_nCorr=0,wallet=0;unsigned stops=0;
  bool IsPlayer()const{return player;}
  bool IsDie()const{return dead;}
  bool IsFly()const{return fly;}
  DWORD GetIndex()const{return index;}
+ int GetGold()const{return wallet;}
+ void PickupGoldCore(int n){wallet+=n;}
+ BOOL PickupGold(int n,BOOL mob,BOOL strict=FALSE);
  void SetDestPos(D3DXVECTOR3 p){dest=p;}
  void ClearDest(){dest={};}
  bool IsEmptyDest()const{return dest.x==0&&dest.z==0;}
  D3DXVECTOR3 GetDestPos()const{return dest;}
  void SendActMsg(int m){if(m==OBJMSG_STOP)++stops;}
-};
-struct CItemElem{
- DWORD m_dwItemId=33,m_dwSerialNumber=77;
- int m_nItemNum=1;
- void* GetProp(){return this;}
+ void Delete(){deleted=true;}
 };
 struct CItem:CObj{
- CItemElem base;CItemElem* m_pItemBase=&base;
- DWORD m_idHolder=0;bool allowed=true;int attr=0;
- CItem(){type=OT_ITEM;}
+ CItemElem base;CItemBase* m_pItemBase=&base;
+ DWORD m_idHolder=0;bool allowed=true,m_bDropMob=false;int attr=0;
+ CItem(){type=OT_ITEM;base.m_dwItemId=44;}
  int GetPosAttr()const{return attr;}
+ ItemProp* GetProp(){return m_pItemBase?m_pItemBase->GetProp():nullptr;}
 };
 struct CUser:CMover{
- struct Inv{CItemElem cage;CItemElem* GetAtId(OBJID){return &cage;}} m_Inventory;
  OBJID m_idLooterPet=0;
  bool m_expStateReady=true,m_expStaleDiscard=false,m_expLogoutPending=false;
- DWORD m_dpidCache=1;
+ DWORD m_dpidCache=1,m_looterResumeTick=0;
+ LooterPetSettingsV1::Settings m_looterSettings;
+ LooterPetSettingsV1::Resume m_looterResume;
+ LooterPetSettingsV1::Stats m_looterStats;
+ bool m_collectionCommitted=false;
  CUser(){player=true;}
 };
+struct Lock{int depth=0;void Enter(int){++depth;}void Leave(int){--depth;}};
+struct CMclAutoLock{Lock& lock;CMclAutoLock(Lock& x):lock(x){lock.Enter(0);}~CMclAutoLock(){lock.Leave(0);}};
+struct CParty{
+ struct Member{DWORD m_uPlayerId=0;};
+ Member m_aMember[MAX_PTMEMBER_SIZE];
+ int m_nSizeofMember=0,m_nTroupeShareItem=0;DWORD m_nGetItemPlayerId=0;
+ bool IsMember(DWORD id){for(int i=0;i<m_nSizeofMember&&i<MAX_PTMEMBER_SIZE;++i)if(m_aMember[i].m_uPlayerId==id)return true;return false;}
+ bool IsLeader(DWORD id){return m_nSizeofMember>0&&m_aMember[0].m_uPlayerId==id;}
+};
+struct PartyManager{Lock m_AddRemoveLock;CParty* party=nullptr;CParty* GetParty(DWORD id){return id?party:nullptr;}}g_PartyMng;
 struct Project{
- CMover* owner=nullptr;
+ CMover* owner=nullptr;CMover* activePet=nullptr;
  CWorld* world=nullptr;
- CMover* GetMover(OBJID id){return owner&&owner->id==id?owner:nullptr;}
+ CMover* GetMover(OBJID id){return owner&&owner->id==id?owner:activePet&&activePet->id==id?activePet:nullptr;}
  CItem* GetItem(OBJID id){
   for(auto p:world->drops)if(p&&p->id==id&&p->type==OT_ITEM)return static_cast<CItem*>(p);
   return nullptr;
@@ -90,6 +135,8 @@ struct Project{
 }prj;
 struct UserManager {
  unsigned moves=0,motions=0;CMover* actor=nullptr;
+ std::vector<CUser*> users;
+ CUser* GetUserByPlayerID(DWORD id){for(auto* user:users)if(user->m_idPlayer==id)return user;return nullptr;}
  void AddSetDestPos(CMover* p,D3DXVECTOR3,BYTE){++moves;actor=p;}
  void AddMotion(CMover* p,DWORD){++motions;actor=p;}
 }g_UserMng;
@@ -98,22 +145,37 @@ static DWORD GetTickCount(){return tick;}
 static unsigned credits=0;
 static CMover* creditedOwner=nullptr;static CMover* creditedActor=nullptr;
 static BOOL CanOwnerTakeGroundItem(CMover*,CItem* i){return i->allowed;}
-static BOOL ProcessGroundItemPickup121(CMover* owner,CItem* item,int&,CMover* actor){
- ++credits;creditedOwner=owner;creditedActor=actor;item->deleted=true;return TRUE;
+// @CAPACITY_FUNCTIONS@
+// @GOLD_FUNCTION@
+static BOOL ProcessGroundItemPickup121(CMover* owner,CItem* item,int&,CMover* actor,bool* credited){
+ *credited=false;
+ if(!CanLooterPetTake129(owner,item))return TRUE;
+ ++credits;creditedOwner=owner;creditedActor=actor;item->deleted=true;*credited=true;return TRUE;
 }
 static unsigned GetActiveCollectionBonus129(CMover*){return 1;}
-static void RetireOwnedPet129(CMover* p,CMover*){if(p)p->deleted=true;}
+static void RetireOwnedPet129(CMover* p,CMover* owner){if(p)p->deleted=true;if(owner)static_cast<CUser*>(owner)->m_idLooterPet=NULL_ID;}
 #define FOR_LINKMAP(w,pos,obj,range,type) for(CObj* candidate:(w)->drops){obj=candidate;
 #define END_LINKMAP }
 struct CAIPet122{
  CMover* pet=nullptr;
  OBJID m_idOwner=1,m_idCage=2,m_idLootItem=NULL_ID;
  DWORD m_dwPetMoverId=5,m_dwCageSerial=77,m_dwCageItemId=33,m_dwNextLootTick=0,m_dwLootStarted=0;
+ unsigned m_scanMisses=0;LooterPetBehaviorV1::RetryBlock m_blockedDrops;
  CMover* GetMover(){return pet;}
  bool IsCollection(){return false;}
  BOOL StateIdle(const AIMSG&);
 };
 // @PET_STATE@
+static unsigned summons=0,collectionSummons=0;
+static BOOL IsOwnedOriginalLooterPet129(CMover* pet,OBJID owner){
+ return IsValidObj(pet)&&prj.owner&&prj.owner->id==owner&&pet==prj.activePet;
+}
+static BOOL ToggleOriginalLooterPet129(CMover* owner,CItemElem* cage){
+ ++summons;static_cast<CUser*>(owner)->m_looterResume={cage->m_dwItemId,cage->m_dwSerialNumber,false};return TRUE;
+}
+static BOOL SetCollectionPetActive129(CMover*,BOOL active){if(active)++collectionSummons;return TRUE;}
+namespace MonsterCollectionV1 {inline const bool* CommittedPet(const bool& committed,DWORD){return committed?&committed:nullptr;}}
+ // @RESUME_FUNCTIONS@
 
 #define MAX_OBJARRAY 2
 #define MAX_LINKLEVEL 2
@@ -146,24 +208,95 @@ int main(){
  held.id=15;held.pos={101,0,100};held.world=&world;held.m_idHolder=99;
  world.drops={&far,&protectedItem,&wrongWorld,&held,&close};prj.owner=&owner;prj.world=&world;
  CAIPet122 ai;ai.pet=&pet;AIMSG process={AIMSG_PROCESS};
- tick=500;CHECK(ai.StateIdle(process));
- CHECK(ai.m_idLootItem==close.id&&g_UserMng.moves==1&&g_UserMng.actor==&pet&&credits==0);
- CHECK(pet.dest.x==108&&owner.IsEmptyDest()&&owner.stops==0);
- tick=550;pet.pos={104,0,100};CHECK(ai.StateIdle(process)&&credits==0&&g_UserMng.moves==1);
+ using namespace LooterPetSettingsV1;
+ CHECK(ValidAction(ToggleCategory,Count-1)&&!ValidAction(ToggleCategory,Count));
+ CHECK(!ValidAction(SetPriority,4)&&!ValidAction(ToggleFollow,1)&&!ValidAction(99,0));
+ CHECK(Classify(IK1_GENERAL,IK2_MATERIAL,IK3_QUEST)==Quest);
+ CHECK(Classify(IK1_ARMOR,IK2_ARMOR,IK3_SHIELD)==Shield);
+ CHECK(Classify(IK1_GENERAL,IK2_MATERIAL,IK3_DICE)==CardDice);
+ CHECK(Classify(IK1_GENERAL,IK2_JEWELRY,IK3_RING)==Jewelry);
+ CHECK(Classify(IK1_GENERAL,IK2_POTION,IK3_POTION)==FoodPotion);
+ CHECK(Classify(IK1_GENERAL,IK2_SYSTEM,IK3_SCROLL)==Scroll);
+ Settings settings;Stats stats;
+ for(unsigned c=0;c<Count;++c){
+  CHECK(Allowed(settings,(Category)c));CHECK(Apply(settings,ToggleCategory,c));CHECK(!Allowed(settings,(Category)c));
+ }
+ CHECK(!settings.mask&&Apply(settings,Reset,0)&&settings.mask==All);
+ CHECK(Apply(settings,ToggleFollow,0)&&!Allowed(settings,Penya));
+ CHECK(Apply(settings,ToggleFollow,0)&&Allowed(settings,Penya));
+ CHECK(Apply(settings,ToggleResume,0)&&!settings.autoResume);
+ CHECK(Apply(settings,ToggleFeedback,0)&&settings.feedback);
+ stats.Record(false,5);stats.Record(true,100);CHECK(stats.items==5&&stats.penya==100);
+ stats.penya=UINT64_MAX-1;stats.Record(true,5);CHECK(stats.penya==UINT64_MAX);
+ auto status=MakeStatus(1,2,settings,stats);CHECK(ValidStatus(status,1)&&!ValidStatus(status,2));
+ status.mask|=1u<<Count;CHECK(!ValidStatus(status,1));status=MakeStatus(1,2,settings,stats);
+ status.reserved=1;CHECK(!ValidStatus(status,1));
+ // Real native capacity helper, including full bag with a compatible stack.
+ CItemElem& matching=owner.m_Inventory.slots[0];matching.m_dwItemId=44;matching.m_nItemNum=98;
+ for(int i=1;i<MAX_INVENTORY;++i){owner.m_Inventory.slots[i].m_dwItemId=100+i;}
+ CHECK(CanLooterPetReceive129(&owner,&close.base));
+ close.base.m_nItemNum=2;CHECK(!CanLooterPetReceive129(&owner,&close.base));
+ matching.m_nItemNum=90;CHECK(CanLooterPetReceive129(&owner,&close.base));
+ matching.m_nTrade=1;CHECK(!CanLooterPetReceive129(&owner,&close.base));matching.m_nTrade=0;
+ matching.m_nVend=1;CHECK(!CanLooterPetReceive129(&owner,&close.base));matching.m_nVend=0;
+ owner.m_Inventory.indices[1]=0;CHECK(!CanLooterPetReceive129(&owner,&close.base));owner.m_Inventory.indices[1]=1;
+ matching.m_nItemNum=100;CHECK(!CanLooterPetReceive129(&owner,&close.base));matching.m_nItemNum=90;
+ close.base.m_nItemNum=0;CHECK(!CanLooterPetReceive129(&owner,&close.base));close.base.m_nItemNum=1;
+ for(int i=0;i<MAX_INVENTORY;++i)owner.m_Inventory.slots[i].m_dwItemId=0;
+ owner.m_Inventory.slots[2].m_dwItemId=33;
+ // Real native strict Penya credit, including party share and world guard.
+ owner.wallet=INT_MAX-3;CHECK(!owner.PickupGold(4,FALSE,TRUE)&&owner.wallet==INT_MAX-3);
+ CHECK(owner.PickupGold(3,FALSE,TRUE)&&owner.wallet==INT_MAX);
+ owner.wallet=100;CUser member;member.m_idPlayer=2;member.world=&world;member.pos=owner.pos;member.wallet=INT_MAX-4;
+ CUser remote;remote.m_idPlayer=3;remote.world=&other;remote.pos=owner.pos;remote.wallet=0;
+ CParty party;party.m_nSizeofMember=3;party.m_aMember[0].m_uPlayerId=1;party.m_aMember[1].m_uPlayerId=2;party.m_aMember[2].m_uPlayerId=3;
+ owner.m_idparty=7;g_PartyMng.party=&party;g_UserMng.users={&owner,&member,&remote};
+ CItem gold;gold.id=16;gold.world=&world;gold.pos={114,0,100};gold.m_bDropMob=true;
+ gold.base.prop.dwItemKind1=IK1_GOLD;gold.base.amount=9;
+ CHECK(!CanLooterPetTake129(&owner,&gold));
+ CHECK(!owner.PickupGold(9,TRUE,TRUE)&&owner.wallet==100&&member.wallet==INT_MAX-4&&remote.wallet==0);
+ member.wallet=100;CHECK(CanLooterPetTake129(&owner,&gold));
+ CHECK(owner.PickupGold(9,TRUE,TRUE)&&owner.wallet==104&&member.wallet==105&&remote.wallet==0&&g_PartyMng.m_AddRemoveLock.depth==0);
+ owner.m_idparty=0;g_PartyMng.party=nullptr;gold.m_bDropMob=false;
+ world.drops.push_back(&gold);
+ // Penya priority beats nearer eligible item, while Follow Only sends no pickup.
+ owner.m_looterSettings.followOnly=true;tick=500;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==0);
+ owner.m_looterSettings.followOnly=false;owner.m_looterSettings.priority=PenyaFirst;
+ tick=501;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==gold.id&&credits==0);
+ CHECK(pet.dest.x==114&&owner.IsEmptyDest()&&owner.stops==0&&g_UserMng.actor==&pet);
+ // Change filter mid-pursuit: cancel before credit; nearest ordinary drop next.
+ owner.m_looterSettings.mask&=~(1u<<Penya);tick=502;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id&&credits==0);
+ CHECK(pet.dest.x==108);tick=550;pet.pos={104,0,100};CHECK(ai.StateIdle(process)&&credits==0);
  owner.pos={99,0,100};tick=600;CHECK(ai.StateIdle(process)&&pet.dest.x==108&&credits==0);
  pet.pos={107,0,100};tick=650;CHECK(ai.StateIdle(process)&&credits==1);
  CHECK(creditedOwner==&owner&&creditedActor==&pet&&close.deleted&&owner.stops==0&&ai.m_idLootItem==NULL_ID);
- CHECK(ai.StateIdle(process)&&credits==1);
- tick=1150;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==far.id&&credits==1);
- far.deleted=true;tick=1200;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==1);
- CHECK(pet.dest.x==99); // return to owner; do not select protected/foreign/held drop
+ // Continuous pursuit without waiting another 500 ms or returning to owner.
+ CHECK(ai.StateIdle(process)&&ai.m_idLootItem==far.id&&credits==1);
+ far.deleted=true;tick=700;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==1);
+ CHECK(pet.dest.x==99);
  close.deleted=false;tick=1700;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id);
  close.allowed=false;tick=1750;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID&&credits==1);
- close.allowed=true;tick=2250;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id);
- owner.m_expLogoutPending=true;tick=2300;CHECK(ai.StateIdle(process)&&pet.deleted&&credits==1);
+ close.allowed=true;tick=2750;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==NULL_ID); // blocked
+ tick=13750;CHECK(ai.StateIdle(process)&&ai.m_idLootItem==close.id); // cooldown elapsed
+ owner.m_expLogoutPending=true;tick=13800;CHECK(ai.StateIdle(process)&&pet.deleted&&credits==1);
+ owner.m_expLogoutPending=false;owner.m_looterResume={33,77,false};
+ owner.m_idLooterPet=NULL_ID;prj.activePet=&pet;
+ TickLooterPetResume129(&owner,15000);CHECK(summons==1);
+ TickLooterPetResume129(&owner,15001);CHECK(summons==1);
+ owner.m_Inventory.slots[2].m_nTrade=1;TickLooterPetResume129(&owner,17000);CHECK(summons==1&&!owner.m_looterResume.Wanted());
+ owner.m_Inventory.slots[2].m_nTrade=0;owner.m_looterResume={0,0,true};
+ TickLooterPetResume129(&owner,19000);CHECK(!owner.m_looterResume.Wanted()&&collectionSummons==0);
+ owner.m_looterResume={0,0,true};owner.m_collectionCommitted=true;TickLooterPetResume129(&owner,21000);CHECK(collectionSummons==1);
+ owner.m_looterSettings.autoResume=false;TickLooterPetResume129(&owner,23000);CHECK(collectionSummons==1);
+ owner.m_looterSettings.autoResume=true;pet.deleted=false;owner.m_idLooterPet=pet.id;
+ CHECK(DismissOwnedLooterPet129(&owner)&&pet.deleted&&!owner.m_looterResume.Wanted());
+ CHECK(LooterPetBehaviorV1::ScanDelay(0)==500&&LooterPetBehaviorV1::ScanDelay(1)==1000&&LooterPetBehaviorV1::ScanDelay(2)==2000);
+ CHECK(LooterPetBehaviorV1::FollowSpeed(10,200,false)==12&&LooterPetBehaviorV1::FollowSpeed(10,200,true)==10);
+ LooterPetBehaviorV1::RetryBlock block;block.Add(77,0xfffffff0u);
  for(uint32_t elapsed=0;elapsed<20000;++elapsed){
   CHECK(LooterPetBehaviorV1::ScanReady(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed>=500));
   CHECK(LooterPetBehaviorV1::Expired(0xfffffff0u,0xfffffff0u+elapsed)==(elapsed>=8000));
+  CHECK(block.Contains(77,0xfffffff0u+elapsed)==(elapsed<10000));
  }
  CHECK(!LooterPetBehaviorV1::Arrived(std::numeric_limits<float>::quiet_NaN()));
  CHECK(!LooterPetBehaviorV1::WithinLeash(std::numeric_limits<float>::infinity()));
@@ -184,6 +317,6 @@ int main(){
   if(k%2)CHECK(!w.m_pObjFocus);
   CHECK(destroyed==4u*(k+1)&&freedTerrain==(unsigned)(k+1)&&destroyedLayers==(unsigned)(k+1));
  }
- std::printf("PASS %u checks; actual pet state and landscape destructor; isolated simulated actors\n",checks);
+ std::printf("PASS %u checks; actual pet state, capacity, Penya and landscape routines; isolated simulated actors\n",checks);
  return 0;
 }

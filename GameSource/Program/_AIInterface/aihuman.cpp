@@ -44,6 +44,7 @@ extern	CDPCoreClient	g_DPCoreClient;
 #ifdef __WORLDSERVER
 #include "PetAibatt122.h"
 #include "LooterPetBehaviorV1.h"
+#include "LooterPetSettingsV1.h"
 #endif
 extern	CPartyMng	g_PartyMng;
 
@@ -83,8 +84,87 @@ BOOL CanOwnerTakeGroundItem( CMover* pOwner, CItem* pItem )
 }
 
 // B121: the same locked pickup commit for player arrival and future pet-owner use.
-BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CMover* pLootPet )
+#ifdef __WORLDSERVER
+// Capacity preflight mirrors native Add's physical mapping and refuses a
+// reserved matching stack that the legacy Add might otherwise modify.
+bool CanLooterPetReceive129(CMover* owner,CItemBase* base)
 {
+    if(!IsValidObj(owner)||!owner->IsPlayer()||!base||base->m_dwItemType!=ITYPE_ITEM)return false;
+    auto* item=static_cast<CItemElem*>(base);
+    ItemProp* prop=item->GetProp();
+    if(!prop||item->m_nItemNum<=0||prop->dwPackMax<1||prop->dwPackMax>32767)return false;
+    auto& bag=owner->m_Inventory;
+    if(!bag.m_apItem||!bag.m_apIndex||bag.GetSize()<=0||bag.GetSize()>MAX_INVENTORY||
+       bag.GetMax()<bag.GetSize()||bag.GetMax()>256)return false;
+    bool seen[256]={};int capacity=0;
+    for(int i=0;i<bag.GetSize();++i)
+    {
+        const DWORD id=bag.m_apIndex[i];
+        if(id>=(DWORD)bag.GetMax()||seen[id])return false;
+        seen[id]=true;
+        CItemElem& slot=bag.m_apItem[id];
+        if(slot.m_dwObjId!=id||slot.m_dwObjIndex!=(DWORD)i)return false;
+        if(slot.IsEmpty()){capacity+=(int)prop->dwPackMax;continue;}
+        if(slot.m_dwItemId!=item->m_dwItemId)continue;
+        if(slot.m_nItemNum<=0||slot.m_nItemNum>(int)prop->dwPackMax)return false;
+        if(slot.m_nItemNum<(int)prop->dwPackMax){
+            if(slot.m_nTrade||slot.m_nVend)return false;
+            capacity+=(int)prop->dwPackMax-slot.m_nItemNum;
+        }
+    }
+    return capacity>=item->m_nItemNum;
+}
+bool CanLooterPetTake129(CMover* owner,CItem* ground)
+{
+    if(!IsValidObj(owner)||!owner->IsPlayer()||!IsValidObj(ground)||!ground->m_pItemBase||
+       !ground->GetProp()||ground->m_pItemBase->m_dwItemType!=ITYPE_ITEM)return false;
+    ItemProp* prop=ground->GetProp();
+    auto* base=ground->m_pItemBase;
+    const bool gold=prop->dwItemKind1==IK1_GOLD;
+    const int amount=gold?static_cast<CItemElem*>(base)->GetGold():0;
+    if(!ground->m_bDropMob||!owner->m_idparty)
+        return gold?LooterPetSettingsV1::CanCreditGold(owner->GetGold(),amount):CanLooterPetReceive129(owner,base);
+    CMclAutoLock partyLock(g_PartyMng.m_AddRemoveLock);
+    CParty* party=g_PartyMng.GetParty(owner->m_idparty);
+    if(!party||!party->IsMember(owner->m_idPlayer))
+        return gold?LooterPetSettingsV1::CanCreditGold(owner->GetGold(),amount):CanLooterPetReceive129(owner,base);
+    if(party->m_nSizeofMember<1||party->m_nSizeofMember>MAX_PTMEMBER_SIZE)return false;
+    CUser* members[MAX_PTMEMBER_SIZE]={};int count=0;
+    for(int i=0;i<party->m_nSizeofMember;++i)
+    {
+        CUser* member=g_UserMng.GetUserByPlayerID(party->m_aMember[i].m_uPlayerId);
+        if(!IsValidObj(member)||member->GetWorld()!=owner->GetWorld())continue;
+        const D3DXVECTOR3 delta=member->GetPos()-owner->GetPos();
+        if(D3DXVec3LengthSq(&delta)<32.0f*32.0f)members[count++]=member;
+    }
+    if(gold){
+        if(amount<=0||!count)return false;
+        const int maxShare=amount/count+(amount%count);
+        for(int i=0;i<count;++i)
+            if(maxShare&&!LooterPetSettingsV1::CanCreditGold(members[i]->GetGold(),maxShare))return false;
+        return true;
+    }
+    if(!count||party->m_nTroupeShareItem==0)return CanLooterPetReceive129(owner,base);
+    if(party->m_nTroupeShareItem==2)
+        return CanLooterPetReceive129(party->IsLeader(members[0]->m_idPlayer)?members[0]:owner,base);
+    if(party->m_nTroupeShareItem==1){
+        for(int i=0;i<count;++i)if(party->m_nGetItemPlayerId==members[i]->m_idPlayer)
+            return CanLooterPetReceive129(members[(i+1)%count],base);
+        return CanLooterPetReceive129(members[0],base);
+    }
+    // Random distribution remains fair: do not change recipient odds to
+    // bypass a full inventory. All possible random recipients must fit.
+    if(party->m_nTroupeShareItem==3){
+        for(int i=0;i<count;++i)if(!CanLooterPetReceive129(members[i],base))return false;
+        return true;
+    }
+    return CanLooterPetReceive129(owner,base);
+}
+#endif
+
+BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CMover* pLootPet, bool* credited )
+{
+    if(credited)*credited=false;
 
 #ifdef __SCHOOL0701
 				if( pMover->IsMode( ITEM_MODE ) )
@@ -116,6 +196,11 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
                        ((CUser*)pMover)->m_idLooterPet!=pLootPet->GetId() ||
                        !((CUser*)pMover)->m_expStateReady || ((CUser*)pMover)->m_expStaleDiscard ||
                        ((CUser*)pMover)->m_expLogoutPending || ((CUser*)pMover)->m_dpidCache==DPID_UNKNOWN)
+                    {pItem->Unlock(theLineFile);return TRUE;}
+                    ItemProp* lootProp=pItem->GetProp();
+                    if(!lootProp||!LooterPetSettingsV1::Allowed(((CUser*)pMover)->m_looterSettings,
+                       LooterPetSettingsV1::Classify(lootProp->dwItemKind1,lootProp->dwItemKind2,lootProp->dwItemKind3))||
+                       !CanLooterPetTake129(pMover,pItem))
                     {pItem->Unlock(theLineFile);return TRUE;}
                     const D3DXVECTOR3 petDistance=pItem->GetPos()-pLootPet->GetPos();
                     const D3DXVECTOR3 ownerDistance=pItem->GetPos()-pMover->GetPos();
@@ -174,7 +259,7 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 				ItemProp *pItemProp = pItem->GetProp();
 				if( pItemProp->dwItemKind1 == IK1_GOLD ) 
 				{
-					pMover->PickupGold( ((CItemElem*)pItemBase)->GetGold(), pItem->m_bDropMob );
+					bSuccess=pMover->PickupGold( ((CItemElem*)pItemBase)->GetGold(), pItem->m_bDropMob, pLootPet!=NULL );
 					ADDERRORSEQ( _i, 1007 );
 				}
 				else 
@@ -279,9 +364,10 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 								}	// switch
 							}	
 							ADDERRORSEQ( _i, 1018 );
-							pParty->m_nGetItemPlayerId = pGetUser->m_idPlayer;
+							if(!pLootPet)pParty->m_nGetItemPlayerId = pGetUser->m_idPlayer;
 
-							bSuccess	= pGetUser->CreateItem( pItemBase );
+							bSuccess=(!pLootPet||CanLooterPetReceive129(pGetUser,pItemBase))&&pGetUser->CreateItem(pItemBase);
+                            if(pLootPet&&bSuccess)pParty->m_nGetItemPlayerId=pGetUser->m_idPlayer;
 
 							for( i = 0; i < nMaxListMember; i++ )
 							{
@@ -383,7 +469,7 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 						else // 파티가 없을때~
 						{
 							ADDERRORSEQ( _i, 1021 );
-							bSuccess	= pMover->CreateItem( pItemBase );
+							bSuccess=(!pLootPet||CanLooterPetReceive129(pMover,pItemBase))&&pMover->CreateItem(pItemBase);
 
 							if( TRUE == pMover->IsPlayer() && pItemBase->GetProp() != NULL )
 							{
@@ -463,7 +549,7 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 					else	// 어떤유저가 떨어뜨린것은 줏은넘이 임자~
 					{
 						ADDERRORSEQ( _i, 1024 );
-						bSuccess	= pMover->CreateItem( pItemBase );
+						bSuccess=(!pLootPet||CanLooterPetReceive129(pMover,pItemBase))&&pMover->CreateItem(pItemBase);
 						if( TRUE == pMover->IsPlayer() && pItemBase->GetProp() != NULL )
 						{
 							if( bSuccess )
@@ -544,6 +630,16 @@ BOOL ProcessGroundItemPickup121( CMover* pMover, CItem* pGroundItem, int& _i, CM
 				if( TRUE == bSuccess )
 				{
 					ADDERRORSEQ( _i, 1029 );
+                    if(credited)*credited=true;
+#ifdef __WORLDSERVER
+                    if(pLootPet)
+                    {
+                        const bool gold=pItemProp->dwItemKind1==IK1_GOLD;
+                        const int count=gold?static_cast<CItemElem*>(pItemBase)->GetGold():
+                            static_cast<CItemElem*>(pItemBase)->m_nItemNum;
+                        if(count>0)((CUser*)pMover)->m_looterStats.Record(gold,(uint32_t)count);
+                    }
+#endif
 					pItem->Delete();
 					ADDERRORSEQ( _i, 1030 );
 #ifdef __WORLDSERVER

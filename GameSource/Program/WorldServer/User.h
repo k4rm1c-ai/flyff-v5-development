@@ -19,6 +19,7 @@ struct SaveCommitId179 { BYTE bytes[16]; };
 #include "ExpBoxDeath170.h"
 #include "ExpBoxCollectionV1.h"
 #include "MonsterCollectionSummonV1.h"
+#include "LooterPetSettingsV1.h"
 class CCommonCtrl;
 #ifdef __NEWGUILD
 #include "guild.h"
@@ -74,6 +75,12 @@ public:
     void NotifyGMCommandResult(BYTE kind,BYTE status,u_long subjectId);
     // Server-owned, short-lived authorizations; never serialized from the client.
     OBJID m_idLooterPet;
+    LooterPetSettingsV1::Settings m_looterSettings;
+    LooterPetSettingsV1::Resume m_looterResume;
+    LooterPetSettingsV1::Stats m_looterStats;
+    DWORD m_looterResumeTick,m_looterControlTick;
+    LooterPetSettingsV1::Status m_looterPublished;
+    void PublishLooterPetStatus();
     MonsterCollectionV1::State m_collectionProgress,m_collectionCommitted;
     std::map<ULONGLONG,MonsterCollectionV1::State> m_collectionCommitStates;
     void RecordCollectionKill(CMover* victim);

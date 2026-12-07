@@ -21,12 +21,23 @@ def main():
     assert 'IsOwnedOriginalLooterPet129(pLootPet,pMover->GetId())' in human
     assert 'ProcessGroundItemPickup121( pMover, (CItem*)pObj, _i );' in human
     harness=Path(__file__).with_suffix('.cpp.in').read_text(encoding='utf-8')
+    cap_start=human.index('bool CanLooterPetReceive129(')
+    cap_end=human.index('#endif',cap_start)
+    gold=(SOURCE/'_Common/MoverEquip.cpp').read_text(encoding='latin1')
+    gold_start=gold.index('BOOL CMover::PickupGold(')
+    gold_end=gold.index('void CMover::PickupGoldCore(',gold_start)
+    resume=pet[pet.index('BOOL DismissOwnedLooterPet129('):]
     harness=harness.replace('// @PET_STATE@',pet[start:end]).replace('// @LANDSCAPE_DESTRUCTOR@',lod[start2:end2])
+    harness=harness.replace('// @CAPACITY_FUNCTIONS@',human[cap_start:cap_end])
+    harness=harness.replace('// @GOLD_FUNCTION@',gold[gold_start:gold_end]).replace('// @RESUME_FUNCTIONS@',resume)
+    assert 'if(credited)*credited=true;' in human
+    assert 'if(!pLootPet)g_UserMng.AddMotion( pMover, OBJMSG_PICKUP );' in human
+    assert 'LooterPetSettingsV1::Allowed' in human
     harness=harness.encode('ascii','backslashreplace').decode('ascii')
     def run(arch):
         with TemporaryDirectory(prefix='fv5-looter-landscape-') as tmp:
             work=Path(tmp);(work/'fixture.cpp').write_text(harness,encoding='ascii')
-            cmd=f'call "{args.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SOURCE/"_AIInterface"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
+            cmd=f'call "{args.vcvars}" {arch} >nul && cl /nologo /EHsc /std:c++17 /O2 /I"{SOURCE/"_AIInterface"}" /I"{SOURCE/"_Common"}" /I"{SOURCE.parent/"resource"}" fixture.cpp /Fe:fixture.exe && fixture.exe'
             (work/'run.cmd').write_text('@echo off\n'+cmd+'\nexit /b %errorlevel%\n',encoding='ascii')
             result=subprocess.run(['cmd.exe','/d','/c','run.cmd'],cwd=work,capture_output=True,text=True,timeout=90)
             print(arch,result.stdout.strip(),result.stderr.strip(),flush=True)

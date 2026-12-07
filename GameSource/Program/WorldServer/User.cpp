@@ -98,6 +98,11 @@ void CUser::Init( DPID dpidCache, DPID dpidUser )
     m_hasLastGMCommand=FALSE;
     m_lastGMCommand.Clear();
     m_idLooterPet = NULL_ID;
+    m_looterSettings=LooterPetSettingsV1::Settings{};
+    m_looterResume=LooterPetSettingsV1::Resume{};
+    m_looterStats=LooterPetSettingsV1::Stats{};
+    m_looterResumeTick=m_looterControlTick=0;
+    m_looterPublished=LooterPetSettingsV1::Status{};
     m_collectionProgress=MonsterCollectionV1::Empty(0);
     m_collectionCommitted=MonsterCollectionV1::Empty(0);
     m_collectionCommitStates.clear();
@@ -320,6 +325,8 @@ void CUser::Notify( void )
 
 	const DWORD now = GetTickCount();
     TickExpBoxCollection(now);
+    TickLooterPetResume129(this,now);
+    PublishLooterPetStatus();
     PublishCollectionStatus();
 	if( m_idPlayer && m_dpidCache != DPID_UNKNOWN && now - m_dwMessengerPositionTick >= 1000 )
 	{
@@ -430,6 +437,23 @@ void CUser::RecordCollectionKill(CMover* victim)
 // A private absolute snapshot, not a reusable stat-delta buff. New
 // clients receive it after their own AddObj, and repeated messages cannot
 // stack the bonus. The server getter independently derives eligibility.
+void CUser::PublishLooterPetStatus()
+{
+    if(IsDelete()||!GetWorld()||!m_idPlayer||m_dpidCache==DPID_UNKNOWN||
+       !m_expStateReady||m_expStaleDiscard||m_expLogoutPending)return;
+    Lock(theLineFile);
+    CMover* pet=prj.GetMover(m_idLooterPet);
+    const DWORD active=IsOwnedOriginalLooterPet129(pet,GetId())&&pet->GetWorld()==GetWorld()?pet->GetId():0;
+    const auto status=LooterPetSettingsV1::MakeStatus(m_idPlayer,active,m_looterSettings,m_looterStats);
+    if(!memcmp(&status,&m_looterPublished,sizeof(status))){Unlock(theLineFile);return;}
+    m_looterPublished=status;
+    m_Snapshot.Lock(theLineFile);
+    ++m_Snapshot.cb;
+    m_Snapshot.ar<<GetId()<<SNAPSHOTTYPE_LOOTER_PET_STATUS_V1;
+    m_Snapshot.ar.Write(&status,sizeof(status));
+    m_Snapshot.Unlock(theLineFile);
+    Unlock(theLineFile);
+}
 void CUser::PublishCollectionStatus(BOOL force)
 {
     if(IsDelete() || !GetWorld() || m_dpidCache==DPID_UNKNOWN)return;

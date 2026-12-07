@@ -29,6 +29,7 @@ void StopVoiceWorldControl() { g_voiceWorldControlWorker.Stop(); }
 #include "defineText.h"
 #include "defineItem.h"
 #include "UpgradeInventoryV1.h"
+#include "PetAibatt122.h"
 #include "GuildRenameTransactionV1.h"
 #include "ElementChangeV1.h"
 #include "defineWorld.h"
@@ -202,6 +203,7 @@ CDPSrvr::CDPSrvr()
 	ON_MSG( PACKETTYPE_DOUSEITEM, &CDPSrvr::OnDoUseItem );
     ON_MSG(PACKETTYPE_ELEMENT_CHANGE_V1,&CDPSrvr::OnElementChangeV1);
     ON_MSG(PACKETTYPE_PARTY_SUMMON_REPLY_V1,&CDPSrvr::OnPartySummonReplyV1);
+    ON_MSG(PACKETTYPE_LOOTER_PET_CONTROL_V1,&CDPSrvr::OnLooterPetControlV1);
 	ON_MSG( PACKETTYPE_TRADECONFIRM, &CDPSrvr::OnTradelastConfrim );
 	ON_MSG( PACKETTYPE_MOVERFOCOUS, &CDPSrvr::OnMoverFocus );
 
@@ -4344,6 +4346,46 @@ void BeginPartySummon(DPID cache,DPID userId,WORD slot)
     leader->AddText("Party summon invitation sent. Members have 60 seconds to accept.");
 }
 }
+void CDPSrvr::OnLooterPetControlV1(CAr& ar,DPID cache,DPID userId,LPBYTE,u_long)
+{
+    DWORD petId=0;BYTE action=0,value=0;
+    ar>>petId>>action>>value;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!LooterPetSettingsV1::ValidAction(action,value))return;
+    CMclAutoLock projectLock(prj.m_AddRemoveLock);
+    CUser* user=g_UserMng.GetUser(cache,userId);
+    if(!IsValidObj(user)||!user->IsPlayer()||!user->GetWorld())return;
+    CMclAutoLock userLock(user->m_AccessLock);
+    if(!user->m_expStateReady||user->m_expStaleDiscard||user->m_expLogoutPending||
+       user->m_dpidCache==DPID_UNKNOWN||user->m_idLooterPet!=petId)return;
+    CMover* pet=prj.GetMover(petId);
+    if(!IsOwnedOriginalLooterPet129(pet,user->GetId())||pet->GetWorld()!=user->GetWorld())return;
+    const DWORD now=GetTickCount();
+    if(user->m_looterControlTick&&uint32_t(now-user->m_looterControlTick)<150)return;
+    user->m_looterControlTick=now?now:1;
+    using namespace LooterPetSettingsV1;
+    if(action==Dismiss){DismissOwnedLooterPet129(user);return;}
+    char text[192]={};
+    if(action==ShowStats)
+    {
+        sprintf_s(text,sizeof(text),"Pet session loot (before party sharing): %I64u items, %I64u Penya.",
+            (unsigned long long)user->m_looterStats.items,(unsigned long long)user->m_looterStats.penya);
+        user->AddText(text);return;
+    }
+    if(!Apply(user->m_looterSettings,action,value))return;
+    const auto& settings=user->m_looterSettings;
+    switch(action)
+    {
+    case ToggleCategory:sprintf_s(text,sizeof(text),"Pet %s: %s.",CategoryName(value),
+        (settings.mask&(1u<<value))?"enabled":"disabled");break;
+    case SetPriority:sprintf_s(text,sizeof(text),"Pet loot priority: %s.",PriorityName(settings.priority));break;
+    case ToggleFollow:sprintf_s(text,sizeof(text),"Pet mode: %s.",settings.followOnly?"Follow only":"Looting");break;
+    case ToggleResume:sprintf_s(text,sizeof(text),"Pet automatic resummon: %s.",settings.autoResume?"enabled":"disabled");break;
+    case ToggleFeedback:sprintf_s(text,sizeof(text),"Pet pickup sound: %s.",settings.feedback?"enabled":"disabled");break;
+    case Reset:strcpy_s(text,"Pet settings reset to defaults.");break;
+    }
+    user->AddText(text);
+}
+
 void CDPSrvr::OnPartySummonReplyV1(CAr& ar,DPID cache,DPID userId,LPBYTE,u_long)
 {
     ULONGLONG token=0;BYTE accepted=0;

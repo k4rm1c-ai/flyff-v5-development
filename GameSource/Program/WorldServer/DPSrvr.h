@@ -66,6 +66,7 @@ public:
     void OnPiercingRemoveV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
     void OnElementChangeV1(CAr&,DPID,DPID,LPBYTE,u_long);
     void OnPartySummonReplyV1(CAr&,DPID,DPID,LPBYTE,u_long);
+    void OnLooterPetControlV1(CAr&,DPID,DPID,LPBYTE,u_long);
 	void	OnPiercingSize( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize);
 #ifdef __UPGRADEBASE
 	void	OnUpgradeBase( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );

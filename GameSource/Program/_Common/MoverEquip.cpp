@@ -2618,13 +2618,13 @@ void CMover::DoSMItemUnEquip( CItemElem* pItemElem, DWORD dwParts )
 
 
 // µ·È¹µæ 	
-void CMover::PickupGold( int nGold, BOOL bDropMob )
+BOOL CMover::PickupGold( int nGold, BOOL bDropMob, BOOL requireFullCredit )
 {
 	ASSERT( nGold > 0 );
 	if( nGold <= 0 )
 	{
 		Error( "PickupGold" );
-		return;
+		return FALSE;
 	}
 
 #ifdef __WORLDSERVER
@@ -2646,10 +2646,10 @@ void CMover::PickupGold( int nGold, BOOL bDropMob )
 
 		// µ·ÁÝ´Â»ç¶÷ ¹Ý°æ¾È¿¡ µå´Â ¸â¹öµé¸¸ Ãß·Á³½´Ù.
 		memset( pListMember, 0, sizeof(pListMember) );
-		for( i = 0; i < pParty->m_nSizeofMember; i++ )
+		for( i = 0; i < pParty->m_nSizeofMember && i < MAX_PTMEMBER_SIZE; i++ )
 		{
 			pMember	= g_UserMng.GetUserByPlayerID( pParty->m_aMember[i].m_uPlayerId );
-			if( IsValidObj( pMember ) )
+			if( IsValidObj( pMember ) && pMember->GetWorld()==GetWorld() )
 			{
 				vDist = pMember->GetPos() - GetPos();
 				fDist = D3DXVec3LengthSq( &vDist );		// µ· ÁÝ´Â»ç¶÷°ú ¸â¹ö°£ÀÇ °Å¸®.
@@ -2660,6 +2660,17 @@ void CMover::PickupGold( int nGold, BOOL bDropMob )
 			}
 		}
 
+        if(requireFullCredit)
+        {
+            bool safe=nMaxListMember>0&&pParty->m_nSizeofMember<=MAX_PTMEMBER_SIZE;
+            if(safe)
+            {
+                const int maxShare=nGold/nMaxListMember+nGold%nMaxListMember;
+                for(i=0;i<nMaxListMember;++i)
+                    if(maxShare>0&&(pListMember[i]->GetGold()<0||maxShare>INT_MAX-pListMember[i]->GetGold()))safe=false;
+            }
+            if(!safe){g_PartyMng.m_AddRemoveLock.Leave(theLineFile);return FALSE;}
+        }
 		if( nMaxListMember > 0 )
 		{
 			int nShare = nGold / nMaxListMember;		// ¸â¹ö °¢°¢ÀÇ ¸ò
@@ -2699,12 +2710,20 @@ void CMover::PickupGold( int nGold, BOOL bDropMob )
 #endif // WORLDSERVER	
 	{
 		// ÆÄÆ¼ ¾øÀ»¶§
+        if(requireFullCredit&&(GetGold()<0||nGold>INT_MAX-GetGold()))
+        {
+#ifdef __WORLDSERVER
+            g_PartyMng.m_AddRemoveLock.Leave(theLineFile);
+#endif
+            return FALSE;
+        }
 		PickupGoldCore( nGold );
 	}
 
 #ifdef __WORLDSERVER
 	g_PartyMng.m_AddRemoveLock.Leave( theLineFile );	// unlock2
 #endif	// __WORLDSERVER
+    return TRUE;
 }
 
 

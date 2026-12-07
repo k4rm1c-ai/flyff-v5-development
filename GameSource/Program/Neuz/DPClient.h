@@ -7,6 +7,7 @@
 #include "Obj.h"
 #include "ExpBoxCollectionV1.h"
 #include "MonsterCollectionSummonV1.h"
+#include "LooterPetSettingsV1.h"
 #ifdef __VOICE_CONTROL_V1
 #include "..\VoiceRelay\VoiceNeuzRelayWorker.h"
 #endif
@@ -96,6 +97,10 @@ public:
 	D3DXVECTOR3 m_expBoxMarkerPos;
     ExpBoxCollectionV1::State m_expBoxCollection;
     MonsterCollectionV1::PetStatusV1 m_collectionStatus;
+    LooterPetSettingsV1::Status m_looterStatus;
+    bool m_looterHidden=false;
+    bool IsHiddenLooterPet(const CMover* pet) const;
+    void SetLooterPetHidden(bool hidden);
     void SendExpBoxCollectionCancel();
 #ifdef __VOICE_CONTROL_V1
     BYTE m_voiceBindToken[16];
@@ -370,6 +375,7 @@ public:
 	void	SendPiercingSize( OBJID objid1, OBJID objid2, OBJID objid3, DWORD request=0 );
 	void	SendPiercing( OBJID objid1, OBJID objid2, DWORD request=0 );
     void SendPartySummonReplyV1(ULONGLONG token,bool accepted);
+    void SendLooterPetControlV1(OBJID pet,BYTE action,BYTE value=0);
     void SendElementChangeV1(DWORD scroll,DWORD scrollSerial,DWORD target,DWORD targetItem,DWORD targetSerial,int part,int oldElement,int oldLevel,int desired);
     void SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int slot,DWORD card,DWORD request);
 	void SendUpgradeNpcOpen(OBJID npcId,BYTE mode);

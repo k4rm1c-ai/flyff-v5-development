@@ -2,6 +2,8 @@
 #ifdef __CLIENT
 #include "Environment.h"
 #include "WeatherAtmosphereV1.h"
+#include "DPClient.h"
+extern CDPClient g_DPlay;
 extern CEnvironment g_Environment;
 extern int g_nMoonVisualKind;
 extern float GetMoonVisualBlend();
@@ -541,6 +543,9 @@ void CWorld::RenderObject( CD3DFont* pFont )
 		{
 			FOR_OBJARRAY( pLand, pObj )
 			{
+#ifdef __CLIENT
+                if(pObj&&pObj->GetType()==OT_MOVER&&g_DPlay.IsHiddenLooterPet(static_cast<CMover*>(pObj)))continue;
+#endif
 #ifdef __BEAST
 				if( m_bViewObj == FALSE && pObj->GetType() == OT_OBJ ) continue;
 				if( m_bViewMover == FALSE && pObj->GetType() == OT_MOVER ) continue;

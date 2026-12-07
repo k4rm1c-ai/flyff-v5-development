@@ -27,27 +27,12 @@ extern	CDPClient	g_DPlay;
 
 // The pet cage already toggles its summoned pet on the server.
 #include "OriginalLooterPetCatalog129.h"
+#include "LooterPetSettingsV1.h"
 
 static const UINT MMI_HIDE_LOOTER_PET = 10000;
-
-static CItemElem* FindLooterCageForMover(CMover* pMover)
-{
-    if (!pMover || !g_pPlayer || pMover->m_dwAIInterface != AII_PET)
-        return NULL;
-    for (int i = 0; i < g_pPlayer->m_Inventory.GetMax(); ++i)
-    {
-        CItemElem* pItem = g_pPlayer->m_Inventory.GetAt(i);
-        if (!pItem || pItem->IsEmpty())
-            continue;
-        ItemProp* pProp = pItem->GetProp();
-        DWORD petMoverId = 0;
-        if (pProp && pProp->dwItemKind3 == IK3_PET &&
-            GetOriginalPetMover129(pItem->m_dwItemId, &petMoverId) &&
-            petMoverId == pMover->GetIndex())
-            return pItem;
-    }
-    return NULL;
-}
+static const UINT MMI_LOOT_CATEGORY=10001,MMI_LOOT_PRIORITY=10012,
+    MMI_LOOT_FOLLOW=10016,MMI_LOOT_RESUME=10017,MMI_LOOT_STATS=10018,MMI_LOOT_RESET=10019,
+    MMI_LOOT_FEEDBACK=10020,MMI_LOOT_HIDE=10021;
 
 #include "party.h"
 extern	CParty		g_Party;
@@ -2294,18 +2279,31 @@ BOOL CWndWorld::OnCommand( UINT nID, DWORD dwMessage, CWndBase* pWndBase )
 {
 	CCtrl* pFocusObj = (CCtrl*)g_WorldMng()->GetObjFocus();
 	CMover* pFocusMover = (CMover*)pFocusObj;
+    if(pWndBase==&m_wndMenuMover&&pFocusObj&&pFocusObj->GetType()==OT_MOVER&&
+       nID>=MMI_HIDE_LOOTER_PET&&nID<=MMI_LOOT_HIDE)
+    {
+        if(!g_pPlayer||g_DPlay.m_looterStatus.owner!=g_pPlayer->m_idPlayer||
+           pFocusMover->m_dwAIInterface!=AII_PET||pFocusMover->GetId()!=g_DPlay.m_looterStatus.pet)return TRUE;
+        if(nID==MMI_LOOT_HIDE){g_DPlay.SetLooterPetHidden(true);return TRUE;}
+        using namespace LooterPetSettingsV1;
+        BYTE action=0,value=0;
+        if(nID==MMI_HIDE_LOOTER_PET)action=Dismiss;
+        else if(nID>=MMI_LOOT_CATEGORY&&nID<MMI_LOOT_CATEGORY+Count)
+        {action=ToggleCategory;value=(BYTE)(nID-MMI_LOOT_CATEGORY);}
+        else if(nID>=MMI_LOOT_PRIORITY&&nID<MMI_LOOT_PRIORITY+4)
+        {action=SetPriority;value=(BYTE)(nID-MMI_LOOT_PRIORITY);}
+        else if(nID==MMI_LOOT_FOLLOW)action=ToggleFollow;
+        else if(nID==MMI_LOOT_RESUME)action=ToggleResume;
+        else if(nID==MMI_LOOT_STATS)action=ShowStats;
+        else if(nID==MMI_LOOT_RESET)action=Reset;
+        else if(nID==MMI_LOOT_FEEDBACK)action=ToggleFeedback;
+        if(action)g_DPlay.SendLooterPetControlV1(pFocusMover->GetId(),action,value);
+        return TRUE;
+    }
 	if( pWndBase == &m_wndMenuMover && pFocusObj )
 	{
 		switch( nID )
         {
-        case MMI_HIDE_LOOTER_PET:
-            if (pFocusObj->GetType() == OT_MOVER)
-            {
-                CItemElem* pCage = FindLooterCageForMover(pFocusMover);
-                if (pCage)
-                    g_DPlay.SendDoUseItem(MAKELONG(ITYPE_ITEM, pCage->m_dwObjId), NULL_ID);
-            }
-            break;
 		case MMI_QUERYEQUIP:
 			if( pFocusObj->GetType() == OT_MOVER && pFocusMover->IsPlayer() )
 				g_DPlay.SendQueryEquip( pFocusMover->GetId() );
@@ -3531,9 +3529,29 @@ void CWndWorld::ShowMoverMenu( CMover* pTarget )
 		}
         else if (pTarget->m_dwAIInterface == AII_PET)
         {
-            if (FindLooterCageForMover(pTarget))
-                m_wndMenuMover.AppendMenu(0, MMI_HIDE_LOOTER_PET,
-                    prj.GetText(TID_MMI_HIDE_LOOTER_PET));
+            if(g_pPlayer&&g_DPlay.m_looterStatus.owner==g_pPlayer->m_idPlayer&&
+               g_DPlay.m_looterStatus.pet==pTarget->GetId())
+            {
+                using namespace LooterPetSettingsV1;
+                const auto& status=g_DPlay.m_looterStatus;
+                m_wndMenuMover.AppendMenu(0,MMI_HIDE_LOOTER_PET,"Dismiss pet");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_HIDE,"Hide pet (visual only)");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_FOLLOW,status.flags&1?"Resume looting":"Follow only");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESUME,status.flags&2?"Auto-resummon: on":"Auto-resummon: off");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_FEEDBACK,status.flags&4?"Pickup sound: on":"Pickup sound: off");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_STATS,"Loot statistics");
+                m_wndMenuMover.AppendMenu(0,MMI_LOOT_RESET,"Reset loot settings");
+                for(unsigned i=0;i<4;++i)
+                {
+                    char label[64];sprintf_s(label,sizeof(label),"%s %s",status.priority==i?"*":" ",PriorityName(i));
+                    m_wndMenuMover.AppendMenu(0,MMI_LOOT_PRIORITY+i,label);
+                }
+                for(unsigned i=0;i<Count;++i)
+                {
+                    char label[64];sprintf_s(label,sizeof(label),"[%s] %s",status.mask&(1u<<i)?"On":"Off",CategoryName(i));
+                    m_wndMenuMover.AppendMenu(0,MMI_LOOT_CATEGORY+i,label);
+                }
+            }
         }
 		else
 		{

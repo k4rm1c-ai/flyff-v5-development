@@ -968,7 +968,7 @@ public:
 
 
 	void			PickupGoldCore( int nGold );
-	void			PickupGold( int nGold, BOOL bDropMob );
+	BOOL			PickupGold( int nGold, BOOL bDropMob, BOOL requireFullCredit=FALSE );
  	BOOL			IsDropableState( BOOL bPK );
 	CItem*			DropGold( DWORD dwGold, const D3DXVECTOR3& vPos, BOOL bPK = FALSE );
 	void			UpdateItem( CHAR cType, BYTE nId, CHAR cParam, DWORD dwValue );

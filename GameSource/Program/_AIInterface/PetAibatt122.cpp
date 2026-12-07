@@ -26,7 +26,7 @@ CAIPet122::CAIPet122(CObj* pObj) : CAIInterface(pObj,AII_PET),
     m_idOwner(NULL_ID),m_idCage(NULL_ID),m_dwCageSerial(0),m_dwNextLootTick(0),m_idLootItem(NULL_ID),m_dwLootStarted(0),
     m_dwCageItemId(0),m_dwPetMoverId(0),m_collectionPlayer(0) {}
 void CAIPet122::Bind(OBJID owner,OBJID cage,DWORD serial,DWORD cageItemId,DWORD petMoverId)
-{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; m_collectionPlayer=0; m_idLootItem=NULL_ID; m_dwLootStarted=0; m_dwNextLootTick=0; }
+{ m_idOwner=owner; m_idCage=cage; m_dwCageSerial=serial; m_dwCageItemId=cageItemId; m_dwPetMoverId=petMoverId; m_collectionPlayer=0; m_idLootItem=NULL_ID; m_dwLootStarted=0; m_dwNextLootTick=0; m_scanMisses=0; m_blockedDrops.Clear(); }
 void CAIPet122::BindCollection(OBJID owner,DWORD player,DWORD cageItemId,DWORD petMoverId)
 {
     Bind(owner,NULL_ID,0,cageItemId,petMoverId);
@@ -112,16 +112,16 @@ BOOL CAIPet122::StateIdle()
     { RetireOwnedPet129(pet,owner);return TRUE; }
     if(pet->IsDie() || !pet->m_pActMover ||
        (pet->m_pActMover->GetState()&OBJSTA_DMG_FLY_ALL))return TRUE;
-    // Retain the existing owner-speed follow behavior, but don't replace
-    // an in-progress loot destination with the owner's position every tick.
-    if(owner->m_pActMover && owner->m_pActMover->m_fSpeed>0.0f)
-        pet->m_pActMover->m_fSpeed=owner->m_pActMover->m_fSpeed;
+    // Movement speed is derived below from the current owner and pursuit state.
     const D3DXVECTOR3 ownerPos=owner->GetPos(),pos=pet->GetPos();
     const D3DXVECTOR3 delta=ownerPos-pos;
     const float dist2=D3DXVec3LengthSq(&delta);
     if(!LooterPetBehaviorV1::WithinLeash(dist2))
     { RetireOwnedPet129(pet,owner);return TRUE; }
     const DWORD now=GetTickCount();
+    if(owner->m_pActMover && owner->m_pActMover->m_fSpeed>0.0f)
+        pet->m_pActMover->m_fSpeed=LooterPetBehaviorV1::FollowSpeed(
+            owner->m_pActMover->m_fSpeed,dist2,m_idLootItem!=NULL_ID);
 
     // V15's pet searches nearby drops, retains the target and moves to it.
     // Keep owner credit and all existing pickup/party/PK ownership checks.
@@ -130,6 +130,10 @@ BOOL CAIPet122::StateIdle()
            !item->m_pItemBase||!item->m_pItemBase->GetProp()||item->GetPosAttr()<0||
            (item->m_idHolder!=0 && item->m_idHolder!=owner->m_idPlayer)||
            !CanOwnerTakeGroundItem(owner,item))return false;
+        const ItemProp* prop=item->GetProp();
+        if(!LooterPetSettingsV1::Allowed(user->m_looterSettings,
+            LooterPetSettingsV1::Classify(prop->dwItemKind1,prop->dwItemKind2,prop->dwItemKind3))||
+           m_blockedDrops.Contains(item->GetId(),now))return false;
         const D3DXVECTOR3 ownerDistance=item->GetPos()-ownerPos;
         return LooterPetBehaviorV1::WithinLeash(D3DXVec3LengthSq(&ownerDistance));
     };
@@ -149,24 +153,30 @@ BOOL CAIPet122::StateIdle()
             const D3DXVECTOR3 itemPos=item->GetPos(),toItem=itemPos-pos;
             if(LooterPetBehaviorV1::Arrived(D3DXVec3LengthSq(&toItem)))
             {
-                m_idLootItem=NULL_ID;m_dwNextLootTick=now;
+                const OBJID finished=m_idLootItem;
+                m_idLootItem=NULL_ID;
                 stop();
-                int seq=0;
-                ProcessGroundItemPickup121(owner,item,seq,pet);
+                int seq=0;bool credited=false;
+                ProcessGroundItemPickup121(owner,item,seq,pet,&credited);
+                if(!credited)m_blockedDrops.Add(finished,now);
+                m_scanMisses=0;
+                m_dwNextLootTick=now-LooterPetBehaviorV1::ScanInterval;
                 return TRUE;
             }
             if(pet->IsEmptyDest())move(itemPos);
             return TRUE;
         }
         // Vanished, protected, out-of-leash or unreachable target.
-        m_idLootItem=NULL_ID;m_dwNextLootTick=now;stop();
+        m_blockedDrops.Add(m_idLootItem,now);
+        m_idLootItem=NULL_ID;m_scanMisses=0;
+        m_dwNextLootTick=now-LooterPetBehaviorV1::ScanInterval;stop();
     }
-    if(LooterPetBehaviorV1::ScanReady(m_dwNextLootTick,now))
+    if(!user->m_looterSettings.followOnly&&uint32_t(now-m_dwNextLootTick)>=LooterPetBehaviorV1::ScanDelay(m_scanMisses))
     {
         m_dwNextLootTick=now;
         CObj* pObj=NULL;
         OBJID nearest=NULL_ID;
-        float best=LooterPetBehaviorV1::SearchRadiusSq;
+        float best=LooterPetBehaviorV1::SearchRadiusSq;unsigned bestRank=0;
         int range=(int)(LooterPetBehaviorV1::SearchRadius/MPU)+1;
         FOR_LINKMAP(pet->GetWorld(),pos,pObj,range,CObj::linkDynamic)
         {
@@ -177,8 +187,12 @@ BOOL CAIPet122::StateIdle()
                 {
                     const D3DXVECTOR3 toItem=item->GetPos()-pos;
                     const float distance=D3DXVec3LengthSq(&toItem);
-                    if(LooterPetBehaviorV1::BetterTarget(distance,best,nearest!=NULL_ID))
-                    {best=distance;nearest=item->GetId();}
+                    const ItemProp* prop=item->GetProp();
+                    const unsigned rank=LooterPetSettingsV1::Rank(user->m_looterSettings,
+                        LooterPetSettingsV1::Classify(prop->dwItemKind1,prop->dwItemKind2,prop->dwItemKind3));
+                    if(LooterPetBehaviorV1::BetterRanked(distance,best,rank,bestRank,nearest!=NULL_ID)&&
+                       CanLooterPetTake129(owner,item))
+                    {best=distance;bestRank=rank;nearest=item->GetId();}
                 }
             }
         }
@@ -188,11 +202,12 @@ BOOL CAIPet122::StateIdle()
             CItem* item=prj.GetItem(nearest);
             if(eligible(item))
             {
-                m_idLootItem=nearest;m_dwLootStarted=now;
+                m_idLootItem=nearest;m_dwLootStarted=now;m_scanMisses=0;
                 move(item->GetPos());
                 return TRUE; // credit only after a later physical arrival check
             }
         }
+        if(m_scanMisses<2)++m_scanMisses;
     }
     if(dist2>1.5f*1.5f)
     {
@@ -211,17 +226,15 @@ BOOL ToggleOriginalLooterPet129(CMover* owner,CItemElem* cage)
        !GetOriginalPetMover129(cage->m_dwItemId,&petMoverId) ||
        cage->m_nItemNum<1) return FALSE;
     CUser* user=(CUser*)owner;
-    if(user->m_idLooterPet!=NULL_ID)
+    const OBJID prior=user->m_idLooterPet;
+    CMover* old=prj.GetMover(prior);
+    const bool owned=IsOwnedOriginalLooterPet129(old,owner->GetId())!=FALSE;
+    if(owned)
     {
-        CMover* old=prj.GetMover(user->m_idLooterPet);
-        user->m_idLooterPet=NULL_ID;
-        if(IsOwnedOriginalLooterPet129(old,owner->GetId()))
-        {
-            CAIPet122* oldAI=(CAIPet122*)old->m_pAIInterface;
-            BOOL sameCage=!oldAI->IsCollection() && oldAI->CageItemId()==cage->m_dwItemId;
-            old->Delete();
-            if(sameCage) return TRUE;
-        }
+        CAIPet122* oldAI=static_cast<CAIPet122*>(old->m_pAIInterface);
+        if(!oldAI->IsCollection()&&oldAI->CageItemId()==cage->m_dwItemId&&
+           oldAI->CageSerial()==cage->m_dwSerialNumber)
+        {user->m_idLooterPet=NULL_ID;user->m_looterResume.Clear();old->Delete();return TRUE;}
     }
     // Follow V15's CreateMover sequence: load the mover, verify its AI,
     // initialize the known stand motion, then admit it to the world.
@@ -242,7 +255,9 @@ BOOL ToggleOriginalLooterPet129(CMover* owner,CItemElem* cage)
     owner->GetWorld()->AddObj(obj,FALSE);
     WriteLog("B226 pet AddObj returned cage=%u mover=%u world=%p", cage->m_dwItemId, petMoverId, obj->GetWorld());
     if(obj->GetWorld()!=owner->GetWorld())
-    { user->m_idLooterPet=NULL_ID; SAFE_DELETE(obj); return FALSE; }
+    { user->m_idLooterPet=owned?prior:NULL_ID; SAFE_DELETE(obj); return FALSE; }
+    if(owned)old->Delete();
+    user->m_looterResume={cage->m_dwItemId,cage->m_dwSerialNumber,false};
     return TRUE;
 }
 
@@ -265,6 +280,7 @@ BOOL SetCollectionPetActive129(CMover* owner,BOOL active)
     {
         if(owned && ((CAIPet122*)old->m_pAIInterface)->IsCollection())
         {user->m_idLooterPet=NULL_ID;old->Delete();}
+        if(user->m_looterResume.collection)user->m_looterResume.Clear();
         return TRUE;
     }
     if(!owner->GetWorld() || owner->IsDie() || owner->IsFly() ||
@@ -297,7 +313,48 @@ BOOL SetCollectionPetActive129(CMover* owner,BOOL active)
     if(obj->GetWorld()!=world)
     {user->m_idLooterPet=prior;SAFE_DELETE(obj);return FALSE;}
     if(owned)old->Delete();
+    user->m_looterResume={0,0,true};
     WriteLog("MONSTER_COLLECTION_SUMMON owner=%u stage=%u pet=%u",user->m_idPlayer,
         (unsigned)family->stage,candidate);
     return TRUE;
+}
+
+// The desired pet is session-owned and revalidated on every automatic
+// restoration. Explicit dismissal clears the intent; no client-supplied
+// item ID or entitlement can create a pet.
+BOOL DismissOwnedLooterPet129(CMover* owner)
+{
+    if(!IsValidObj(owner)||!owner->IsPlayer())return FALSE;
+    CUser* user=static_cast<CUser*>(owner);
+    CMover* pet=prj.GetMover(user->m_idLooterPet);
+    if(!IsOwnedOriginalLooterPet129(pet,owner->GetId()))return FALSE;
+    user->m_looterResume.Clear();user->m_idLooterPet=NULL_ID;pet->Delete();
+    return TRUE;
+}
+void TickLooterPetResume129(CMover* owner,DWORD now)
+{
+    if(!IsValidObj(owner)||!owner->IsPlayer())return;
+    CUser* user=static_cast<CUser*>(owner);
+    if(!user->m_looterSettings.autoResume||!user->m_looterResume.Wanted()||
+       !owner->GetWorld()||owner->IsDie()||owner->IsFly()||
+       !user->m_expStateReady||user->m_expStaleDiscard||user->m_expLogoutPending||
+       user->m_dpidCache==DPID_UNKNOWN||uint32_t(now-user->m_looterResumeTick)<2000)return;
+    if(IsOwnedOriginalLooterPet129(prj.GetMover(user->m_idLooterPet),owner->GetId()))return;
+    user->m_looterResumeTick=now;
+    if(user->m_looterResume.collection)
+    {
+        if(!MonsterCollectionV1::CommittedPet(user->m_collectionCommitted,user->m_idPlayer))
+            user->m_looterResume.Clear();
+        else SetCollectionPetActive129(owner,TRUE);
+        return;
+    }
+    for(int i=0;i<user->m_Inventory.GetSize();++i)
+    {
+        CItemElem* cage=user->m_Inventory.GetAt(i);
+        if(cage&&!cage->IsEmpty()&&cage->m_dwItemId==user->m_looterResume.cage&&
+           cage->m_dwSerialNumber==user->m_looterResume.serial&&cage->m_nItemNum>0&&
+           !cage->m_nTrade&&!cage->m_nVend)
+        {ToggleOriginalLooterPet129(owner,cage);return;}
+    }
+    user->m_looterResume.Clear();
 }

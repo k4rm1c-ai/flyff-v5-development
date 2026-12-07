@@ -88,6 +88,7 @@ BOOL fJoin	= FALSE;
 CDPClient::CDPClient()
 {
     m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    m_looterStatus=LooterPetSettingsV1::Status{};m_looterHidden=false;
 	m_expBoxMarkerActive=FALSE; m_expBoxMarkerWorld=0; m_expBoxMarkerOwner=0; m_expBoxMarkerPos=D3DXVECTOR3(0,0,0);
 #ifdef __VOICE_CONTROL_V1
     ZeroMemory(m_voiceBindToken,sizeof(m_voiceBindToken));
@@ -228,6 +229,7 @@ void CDPClient::SysMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID 
                 ResetMoonVisual();
     g_Environment.ResetVisual();
                 m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    m_looterStatus=LooterPetSettingsV1::Status{};m_looterHidden=false;
                 if(g_pPlayer){g_pPlayer->m_collectionPetObject=NULL_ID;g_pPlayer->m_collectionClientBonus=0;}
 				if( s_f )
 					g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0017) ) );
@@ -299,6 +301,7 @@ BOOL CDPClient::Connect( LPSTR lpszAddr, USHORT uPort )
     ResetMoonVisual();
     g_Environment.ResetVisual();
     m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    m_looterStatus=LooterPetSettingsV1::Status{};m_looterHidden=false;
 	if( g_dpLoginClient.IsConnected() && CreateDPObject( TRUE /*Single threaded*/ ) == TRUE )
 	{
 		InitConnection( (LPVOID)lpszAddr, uPort );
@@ -588,6 +591,21 @@ void CDPClient::OnSnapshot( CAr & ar )
 			case SNAPSHOTTYPE_SETPOINTPARAM:	OnSetPointParam( objid, ar );	break;
 			case SNAPSHOTTYPE_SETSCALE:		OnSetScale( objid, ar );	break;
 			case SNAPSHOTTYPE_TEXT:        OnText( ar ); break;
+            case SNAPSHOTTYPE_LOOTER_PET_STATUS_V1:
+            {
+                LooterPetSettingsV1::Status status{};
+                ar.Read(&status,sizeof(status));
+                if(ar.IsOverrun())return;
+                if(g_pPlayer&&objid==g_pPlayer->GetId()&&
+                   LooterPetSettingsV1::ValidStatus(status,g_pPlayer->m_idPlayer))
+                {
+                    const bool sound=(status.flags&4)&&m_looterStatus.owner==status.owner&&
+                        (status.items>m_looterStatus.items||status.penya>m_looterStatus.penya);
+                    m_looterStatus=status;
+                    if(sound)PLAYSND(SND_INF_GROUNDPICKUP);
+                }
+                break;
+            }
             case SNAPSHOTTYPE_MONSTER_COLLECTION_V1:
             {
                 MonsterCollectionV1::PetStatusV1 status={};
@@ -758,6 +776,7 @@ void CDPClient::OnWorldMsg( OBJID objid, CAr & ar )
 void CDPClient::OnJoin( CAr & ar )
 {
     m_collectionStatus=MonsterCollectionV1::MakeStatus(MonsterCollectionV1::Empty(0),0,0);
+    m_looterStatus=LooterPetSettingsV1::Status{};m_looterHidden=false;
     if(g_pPlayer)
     {g_pPlayer->m_collectionPetObject=NULL_ID;g_pPlayer->m_collectionClientBonus=0;}
 #ifdef __VOICE_CONTROL_V1
@@ -11772,6 +11791,32 @@ void CDPClient::SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int sl
 {
     BEFORESENDSOLE(ar,PACKETTYPE_PIERCINGREMOVE_V1,DPID_UNKNOWN);
     ar << item << itemId << serial << slot << card << request;
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+
+bool CDPClient::IsHiddenLooterPet(const CMover* pet) const
+{
+    return m_looterHidden&&g_pPlayer&&pet&&m_looterStatus.owner==g_pPlayer->m_idPlayer&&
+        m_looterStatus.pet&&pet->m_dwAIInterface==AII_PET&&
+        const_cast<CMover*>(pet)->GetId()==m_looterStatus.pet;
+}
+void CDPClient::SetLooterPetHidden(bool hidden)
+{
+    m_looterHidden=hidden;
+    if(hidden&&g_pPlayer&&g_pPlayer->GetWorld())
+    {
+        CObj* focus=g_pPlayer->GetWorld()->GetObjFocus();
+        if(focus&&focus->GetType()==OT_MOVER&&IsHiddenLooterPet(static_cast<CMover*>(focus)))
+            g_pPlayer->GetWorld()->SetObjFocus(NULL);
+    }
+    g_WndMng.PutString(hidden?"Your looter pet is hidden (still looting). Use /showpet to show it.":
+                               "Your looter pet is visible.",NULL,0xffeeeeee);
+}
+void CDPClient::SendLooterPetControlV1(OBJID pet,BYTE action,BYTE value)
+{
+    if(!g_pPlayer||!pet||pet==NULL_ID)return;
+    BEFORESENDSOLE(ar,PACKETTYPE_LOOTER_PET_CONTROL_V1,DPID_UNKNOWN);
+    ar<<pet<<action<<value;
     SEND(ar,this,DPID_SERVERPLAYER);
 }
 
