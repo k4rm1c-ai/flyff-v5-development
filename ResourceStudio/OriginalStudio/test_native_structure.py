@@ -75,4 +75,43 @@ class NativeStructure(unittest.TestCase):
                 self.assertTrue(all((root/p).read_bytes()!=raw for p in paths))
                 z=pm.undo_transaction({'id':a['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
                 self.assertEqual(z['state'],'undone');self.assertTrue(all((root/p).read_bytes()==raw for p in paths))
+    def test_complete_native_particle_fields_all_versions(self):
+        samples={}
+        for f in sorted((ROOT/'Client/SFX').glob('*.sfx')):
+            raw=f.read_bytes();d=fx.sfx(raw)
+            p=next((p for p in d['parts'] if 'particle' in p),None)
+            if p:samples.setdefault(d['format'],(raw,p))
+            if len(samples)==4:break
+        self.assertEqual(set(samples),{'legacy','SFX0.1','SFX0.2','SFX0.3'})
+        for version,(raw,p) in samples.items():
+            self.assertEqual(len(p['particle']),{'legacy':20,'SFX0.1':20,'SFX0.2':42,'SFX0.3':43}[version])
+            val=0.125 if p['particle']['acceleration_x']!=0.125 else 0.25
+            ops=[{'part':p['index'],'particle':{'acceleration_x':val}},{'part':p['index'],'properties':{'alpha_type':3-p['alpha_type']}}]
+            out,_=fx.sfx_patch(raw,ops);at=p['particle_spans']['acceleration_x'][0];bt=p['property_spans']['alpha_type'][0]
+            restored=bytearray(out)
+            for i in (at,bt):restored[i:i+4]=raw[i:i+4]
+            self.assertEqual(bytes(restored),raw)
+            q=fx.sfx(out)['parts'][p['index']]
+            self.assertEqual(q['particle']['acceleration_x'],val)
+            self.assertEqual(q['properties']['alpha_type'],3-p['alpha_type'])
+    def test_new_part_and_effect_preview_replay(self):
+        raw=(ROOT/EFFECT).read_bytes();d=fx.sfx(raw);p=next(p for p in d['parts'] if 'particle' in p)
+        changes=[{'part':p['index'],'particle':{'acceleration_x':0.625 if p['particle']['acceleration_x']!=0.625 else 0.875}},{'part':p['index'],'properties':{'alpha_type':3-p['alpha_type']}},{'operation':'create_part','part':p['index'],'duration':45}]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);cat,paths=fixture(root,EFFECT,raw);drafts=root/'drafts'
+            request={'id':EFFECT,'sha256':sha(raw),'changes':changes}
+            prev=fx.effect_preview(cat,request)
+            self.assertEqual(prev['part_count'],d['part_count']+1)
+            new=prev['parts'][-1]
+            self.assertEqual([k['frame'] for k in new['keys']],[0,45]);self.assertEqual([k['alpha'] for k in new['keys']],[255,0])
+            self.assertEqual(new['texture'],p['texture'])
+            self.assertEqual(new['particle']['acceleration_x'],changes[0]['particle']['acceleration_x'])
+            with self.assertRaises(ValueError):fx.effect_preview(cat,{**request,'sha256':'0'*64})
+            m=fx.draft(cat,request,drafts=drafts)
+            q=pm.preview({'id':m['id']},root,drafts)
+            self.assertEqual(q['change_count'],3)
+            tx=pm.apply_transaction({'id':m['id'],'confirm':'APPLY RESOURCE','review_sha256':q['review_sha256']},root,drafts,lambda:True)
+            self.assertEqual(sha((root/EFFECT).read_bytes()),prev['preview_sha256'])
+            pm.undo_transaction({'id':tx['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
+            self.assertTrue(all((root/r).read_bytes()==raw for r in paths))
 if __name__=='__main__':unittest.main(verbosity=2)

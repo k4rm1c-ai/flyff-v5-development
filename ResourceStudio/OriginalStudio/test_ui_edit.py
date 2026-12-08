@@ -91,4 +91,39 @@ class StructuralUI(unittest.TestCase):
         with patch.object(w,'DRAFTS',self.drafts):d=w.text_draft(cat,{'id':pm.FILES[0],'sha256':n.sha(RAW),'text':text})
         self.assertEqual(d['kind'],'Native UI full-text review');self.assertEqual(len(d['files']),2)
         self.assertEqual(f.read_bytes(),RAW)
+    def test_control_order_and_mixed_fields(self):
+        key='APP_OPTION_SOUND:185';a=DOC.bykey[key];order=[c['key'] for c in a['controls']]
+        order.remove(KEY);order.append(KEY)
+        spec_={'key':key,'fields':{},'controls':[{'key':KEY,'fields':{'labels':{'LANG_ENG':'Layer fixture'}}}],'order':order}
+        raw,meta=self.apply([spec_]);self.assertTrue(meta['deployment_supported']);self.assertGreater(meta['reordered_controls'],0)
+        d=n.Layout(raw);self.assertEqual(d.bykey[key]['controls'][-1]['title'],'Layer fixture')
+        self.assertEqual(u.replay(RAW,raw,meta['ui_edit_v2'],self.root)['reordered_controls'],meta['reordered_controls'])
+        q=u.preview(DOC,{'sha256':n.sha(RAW),'applet':spec_},ROOT)
+        self.assertEqual([c['key'] for c in q['appearance']['controls']],order)
+        for bad in (order[:-1],order[:-1]+[order[0]]):
+            with self.assertRaises(ValueError):self.apply([{**spec_,'order':bad}])
+    def test_protected_order_requires_review(self):
+        a=DOC.apps[0];keys=[c['key'] for c in a['controls']]
+        raw,m=self.apply([{'key':a['key'],'fields':{},'controls':[],'order':list(reversed(keys))}])
+        self.assertFalse(m['deployment_supported'])
+        with self.assertRaises(ValueError):u.replay(RAW,raw,m['ui_edit_v2'],self.root)
+    def test_window_lifecycle_and_header_proposal(self):
+        key='APP_STATE_CONFIRM:0';ed=u.inspect(DOC,key)
+        v={**ed['applet'],'id':'APP_STUDIO_TEST_WINDOW','controls':[ed['controls'][key+':1']]}
+        create={'key':'draft:1','create':v}
+        raw,m=self.apply([create])
+        self.assertFalse(m['deployment_supported']);self.assertEqual(m['added_windows'],1)
+        self.assertEqual(n.Layout(raw).apps[-1]['id'],v['id'])
+        self.assertTrue(raw.startswith(RAW));self.assertIn(v['id'],m['missing_ids'])
+        d=self.draft([create]);self.assertEqual(d['kind'],'Native UI structural review');self.assertEqual(len(d['files']),4)
+        h=(self.drafts/d['id']/'files/Client/resdata.h').read_bytes()
+        self.assertIn(b'#define APP_STUDIO_TEST_WINDOW ',h)
+        with self.assertRaises(ValueError):pm.preview({'id':d['id']},self.root,self.drafts)
+        raw,m=self.apply([create,{'key':key,'delete_window':True}])
+        self.assertEqual(len(n.Layout(raw).apps),206);self.assertEqual(m['removed_windows'],1)
+        self.assertNotIn(key,[a['key'] for a in n.Layout(raw).apps])
+        self.assertFalse(m['deployment_supported'])
+        with self.assertRaises(ValueError):self.apply([{'key':'draft:1','create':{**v,'id':'APP_STATE_CONFIRM'}}])
+        with self.assertRaises(ValueError):self.apply([{'key':'APP_INVENTORY:113','delete_window':True}])
+        with self.assertRaises(ValueError):self.apply([create,{'key':'draft:2','create':v}])
 if __name__=='__main__':unittest.main(verbosity=2)

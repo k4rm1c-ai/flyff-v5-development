@@ -18,7 +18,9 @@ def summarize(v):
                 for k in spec['fields']:add(key,k,am['values'][k],an['values'][k])
                 removed={e['key'] for e in spec['controls'] if e.get('delete') is True}
                 order=[c['key'] for c in old['controls'] if c['key'] not in removed]+[e['key'] for e in spec['controls'] if 'add' in e]
-                mapped=dict(zip(order,(c['values'] for c in cn.values())))
+                desired_order=spec.get('order',order)
+                if desired_order!=order:add(key,'Control stacking order',order,desired_order)
+                mapped=dict(zip(desired_order,(c['values'] for c in cn.values())))
                 for e in spec['controls']:
                     k=e['key']
                     if e.get('delete') is True:add(k,'Control removed',cm[k]['values'],None)
@@ -77,12 +79,15 @@ def summarize(v):
                 op=e['operation']
                 if op=='delete_part':add(label,'Part removed',c['kind'],None)
                 elif op=='duplicate_part':add(label,'Part duplicated',None,c['kind'])
+                elif op=='create_part':add(label,'New part created',None,{'kind':c['kind'],'texture':c['texture'],'duration':e['duration']})
                 elif op=='delete_key':add(label,'Keyframe removed',c['keys'][e['key']]['frame'],None)
                 elif op=='duplicate_key':add(label,'Keyframe duplicated',c['keys'][e['key']]['frame'],e['frame'])
             for e in fields:
                 c,d=x['parts'][e['part']],y['parts'][e['part']];label='Part '+str(c['index'])+' / '+c['name']
                 if 'particle' in e:
                     for k in e['particle']:add(label,k,c['particle'][k],d['particle'][k])
+                elif 'properties' in e:
+                    for k in e['properties']:add(label,k,c['properties'][k],d['properties'][k])
                 else:
                     old,new=c['keys'][e['key']],d['keys'][e['key']]
                     for k in e['fields']:add(label+' / frame '+str(old['frame']),k,old[k],new[k])

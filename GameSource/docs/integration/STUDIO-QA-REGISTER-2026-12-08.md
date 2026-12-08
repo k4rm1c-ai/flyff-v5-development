@@ -76,10 +76,10 @@ Independent from Alpha gameplay QA. Retain verified evidence; reopen only affect
 | STQA-045 | Full-text paired UI drafts and native text editor shortcut | Verified | Paired text draft fixture; ordinary text inspection and hash-pinned open action |
 | STQA-046 | Static scenery clone/remove and native paired replay | Verified | Exact native record reversal and isolated apply/undo; special AI/reserved records protected |
 | STQA-047 | SFX part and keyframe clone/remove and native paired replay | Verified | Four native SFX formats; exact reversal, conflict rejection and isolated apply/undo |
-| STQA-048 | New window, applet registration, control z-order and multi-object drag | Pending | Creation of controls supported; whole applet lifecycle and z-order still incomplete |
+| STQA-048 | New window, applet registration, control z-order and multi-object drag | Pending | Whole-window create/duplicate/remove, proposed ID headers, stacking and group drag/nudge verified (13 backend and 49 browser checks); actual C++ registration/build and native acceptance pending |
 | STQA-049 | Terrain texture/color/water painting and new-world creation | Pending | Existing connected height editing verified; additional native writers required |
 | STQA-050 | Model import/export, collision, LOD and native mesh authoring workflow | Pending | Existing model/material/animation/attachment editors; broader native format coverage and external authoring integration needed |
-| STQA-051 | Complete SFX part creation, merge and rendered playback | Pending | Structural clone/remove supported; live renderer and complete particle authoring not verified |
+| STQA-051 | Complete SFX part creation, merge and rendered playback | Pending | Fresh parts from existing asset references; all 20/42/43 versioned emitter scalar fields and native numeric part properties editable; 534/534 SFX parsed; preview and paired replay verified; independent asset selection/merge and native playback pending |
 | STQA-052 | World placement catalog, multi-object selection and cross-tile moves | Pending | Static transform/clone/delete within tile; dedicated NPC/spawn editors remain separate |
 | STQA-053 | Dynamic C++ UI visual editing and true native text alignment | Pending | Source-aware links and full-text drafts, not a visual runtime C++ designer |
 | STQA-054 | Owner acceptance of expanded UI/world/SFX workflows | Pending | Automated evidence is not an owner acceptance pass |

@@ -192,6 +192,7 @@ class Handler(legacy.Handler):
             if p=='/v2/world/draft':return self.respond(native_world.world_draft(CATALOG,data))
             if p=='/v2/multitile/draft':return self.respond(native_multitile.draft(data))
             if p=='/v2/terrain/draft':return self.respond(native_world.terrain_draft(CATALOG,data))
+            if p=='/v2/motion-fx/preview':return self.respond(native_motion_fx.effect_preview(CATALOG,data))
             if p=='/v2/motion-fx/draft':return self.respond(native_motion_fx.draft(CATALOG,data))
             if p=='/v2/attachments/draft':return self.respond(native_attachment.draft(CATALOG,data))
             if p=='/v2/character/preview':return self.respond(native_character.bake(CATALOG,data))

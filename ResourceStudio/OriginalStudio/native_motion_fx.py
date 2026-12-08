@@ -108,6 +108,19 @@ def motion_patch(raw,changes):
     for field in ('bone_count','frames','events','event_points','native_id','path','bones'):
         if after[field]!=d[field]:raise ValueError('Motion structure changed')
     return bytes(out),{'format':'ANI v10','edited_keys':len(keys),'motion_events_preserved':True,'native_engine_verified':False}
+# Explicit native scalar layouts derived from Original's CSfxPartParticle
+# Load/Load2/LoadVersioned and SaveVersioned. No ATools data or code used.
+PARTICLE_SHORTS=('create_interval','create_count','appear_frames','keep_frames','disappear_frames')
+PARTICLE_BASE_FLOATS=('position_variance','position_variance_y','velocity_y_low','velocity_y_high','velocity_xz_low','velocity_xz_high','acceleration_x','acceleration_y','acceleration_z','scale_x','scale_y','scale_z','scale_speed_x','scale_speed_y','scale_speed_z')
+PARTICLE_ROTATION=('rotation_x','rotation_y','rotation_z','rotation_low_x','rotation_low_y','rotation_low_z','rotation_high_x','rotation_high_y','rotation_high_z')
+PARTICLE_EXTENDED=('scale_speed_x_low','scale_speed_x_high','scale_speed_y_low','scale_speed_y_high','scale_speed_z_low','scale_speed_z_high','scale_speed2_x','scale_speed2_y','scale_speed2_z','scale_end_x','scale_end_y','scale_end_z')
+def sfx_scalar(r,values,spans,name,fmt):
+    spans[name]=[r.i,fmt];values[name]=r.get(fmt)[0]
+def sfx_float_group(r,values,spans,names):
+    for name in names:
+        sfx_scalar(r,values,spans,name,'f')
+        if not math.isfinite(values[name]):raise ValueError('Nonfinite native particle field')
+
 def sfx(raw):
     r=Reader(raw);ver='legacy'
     if raw[:3]==b'SFX':
@@ -122,23 +135,30 @@ def sfx(raw):
         kind=r.integer()
         if kind not in (1,2,3,4):raise ValueError('Unknown native SFX part kind')
         name=r.text();texture=r.text() if ver in ('SFX0.2','SFX0.3') else name
-        frames,loop=(1,1) if ver=='legacy' else r.get('HH')
-        using=r.integer() if ver in ('SFX0.2','SFX0.3') else 1
-        bill,alpha=r.get('ii')
+        prop={};prop_spans={}
+        if ver!='legacy':
+            sfx_scalar(r,prop,prop_spans,'texture_frames','H');sfx_scalar(r,prop,prop_spans,'texture_loop','H')
+        if ver in ('SFX0.2','SFX0.3'):sfx_scalar(r,prop,prop_spans,'enabled','i')
+        sfx_scalar(r,prop,prop_spans,'bill_type','i');sfx_scalar(r,prop,prop_spans,'alpha_type','i')
+        frames,loop=prop.get('texture_frames',1),prop.get('texture_loop',1)
+        using=prop.get('enabled',1);bill=prop['bill_type'];alpha=prop['alpha_type']
         if using not in (0,1) or not 1<=bill<=4 or not 1<=alpha<=2:raise ValueError('Unsupported SFX part flags')
-        p={'index':i,'kind':('','Billboard','Particle','Mesh','Custom mesh')[kind],'name':name,'texture':texture,'texture_frames':frames,'texture_loop':loop,'enabled':bool(using),'bill_type':bill,'alpha_type':alpha,'keys':[],'part_offset':part_start}
+        p={'index':i,'kind':('','Billboard','Particle','Mesh','Custom mesh')[kind],'name':name,'texture':texture,'texture_frames':frames,'texture_loop':loop,'enabled':bool(using),'bill_type':bill,'alpha_type':alpha,'keys':[],'part_offset':part_start,'properties':prop,'property_spans':prop_spans}
         if kind==2:
             p['particle_offset']=r.i
-            creation=r.get('5H')
-            p['particle']={k:v for k,v in zip(('create_interval','create_count','appear_frames','keep_frames','disappear_frames'),creation)}
-            r.floats(15)
+            fields={};spans={}
+            for key in PARTICLE_SHORTS:sfx_scalar(r,fields,spans,key,'H')
+            sfx_float_group(r,fields,spans,PARTICLE_BASE_FLOATS)
             if ver in ('SFX0.2','SFX0.3'):
-                r.floats(9);r.take(4)
+                sfx_float_group(r,fields,spans,PARTICLE_ROTATION)
+                sfx_scalar(r,fields,spans,'repeat_scale','i')
+                if fields['repeat_scale'] not in (0,1):raise ValueError('Invalid repeat scale field')
                 if ver=='SFX0.3':
-                    repeat=r.integer()
-                    if repeat not in (0,1):raise ValueError('Invalid repeat field')
-                    p['repeat']=bool(repeat)
-                r.floats(12)
+                    sfx_scalar(r,fields,spans,'repeat','i')
+                    if fields['repeat'] not in (0,1):raise ValueError('Invalid repeat field')
+                    p['repeat']=bool(fields['repeat'])
+                sfx_float_group(r,fields,spans,PARTICLE_EXTENDED)
+            p['particle']=fields;p['particle_spans']=spans
         p['key_count_offset']=r.i
         n=r.integer()
         if not 0<=n<=255:raise ValueError('Invalid keyframe count')
@@ -146,7 +166,7 @@ def sfx(raw):
             at=r.i;frame=r.get('H')[0];v=r.floats(12);a=r.integer()
             p['keys'].append({'index':k,'offset':at,'frame':frame,'position':v[0:3],'position_rotation':v[3:6],'scale':v[6:9],'rotation':v[9:12],'alpha':a})
         p['key_end']=r.i
-        if kind==4:p['points']=r.integer()
+        if kind==4:sfx_scalar(r,prop,prop_spans,'points','i');p['points']=prop['points']
         p['part_end']=r.i
         parts.append(p)
     r.done();return {'format':ver,'parts':parts,'part_count':count,'key_count':sum(len(x['keys']) for x in parts)}
@@ -155,15 +175,26 @@ def sfx_field_patch(raw,changes):
     if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose 1 to 200 effect key/particle edits')
     seen=set()
     for c in changes:
-        if not isinstance(c,dict) or set(c) not in ({'part','key','fields'},{'part','particle'}):raise ValueError('Invalid effect edit')
+        if not isinstance(c,dict) or set(c) not in ({'part','key','fields'},{'part','particle'},{'part','properties'}):raise ValueError('Invalid effect edit')
         p=d['parts'][int_bound(c['part'],0,d['part_count']-1)]
         if 'particle' in c:
             f=c['particle'];id=(c['part'],-1)
             if 'particle' not in p or not isinstance(f,dict) or not f or set(f)-p['particle'].keys():raise ValueError('Unsupported particle field')
             for k,v in f.items():
-                j=list(p['particle']).index(k)
-                # Deliberately conservative UI-draft bounds; engine QA is separate.
-                struct.pack_into('<H',out,p['particle_offset']+j*2,int_bound(v,0,1000 if k=='create_count' else 32767))
+                at,fmt=p['particle_spans'][k]
+                if fmt=='f':v=number(v)
+                elif fmt=='i':v=int_bound(v,0,1)
+                else:v=int_bound(v,0,1000 if k=='create_count' else 65535)
+                struct.pack_into('<'+fmt,out,at,v)
+        elif 'properties' in c:
+            f=c['properties'];id=(c['part'],-2)
+            if not isinstance(f,dict) or not f or set(f)-p['properties'].keys():raise ValueError('Unsupported native part property')
+            for k,v in f.items():
+                at,fmt=p['property_spans'][k]
+                bounds={'texture_frames':(1,max(1,p['texture_frames'])),'texture_loop':(1,65535),'enabled':(0,1),'bill_type':(1,4),'alpha_type':(1,2),'points':(1,64)}
+                # Changing the animation-frame count beyond the existing asset
+                # sequence requires separate texture dependency review.
+                struct.pack_into('<'+fmt,out,at,int_bound(v,*bounds[k]))
         else:
             key=p['keys'][int_bound(c['key'],0,len(p['keys'])-1)];f=c['fields'];id=(c['part'],c['key'])
             vecs={'position':2,'position_rotation':14,'scale':26,'rotation':38}
@@ -186,7 +217,7 @@ def sfx_patch(raw,changes):
     if not structural:return sfx_field_patch(raw,changes)
     fields=[c for c in changes if not isinstance(c,dict) or 'operation' not in c]
     current=sfx_field_patch(raw,fields)[0] if fields else raw
-    d=sfx(current);parts=d['parts'];removed=set();duplicated=[];key_ops={}
+    d=sfx(current);parts=d['parts'];removed=set();duplicated=[];key_ops={};created=[]
     seen=set()
     for c in structural:
         op=c.get('operation');part=int_bound(c.get('part'),0,len(parts)-1)
@@ -195,6 +226,13 @@ def sfx_patch(raw,changes):
             seen.add((part,op))
             if op=='delete_part':removed.add(part)
             else:duplicated.append(part)
+        elif op=='create_part':
+            if set(c)!={'operation','part','duration'} or (part,op) in seen:raise ValueError('Invalid or duplicate new part operation')
+            seen.add((part,op));duration=int_bound(c['duration'],1,65535)
+            # Reuse the existing native resource reference and emitter header,
+            # not its authored keys. Fresh, independently constructed keys
+            # start at identity transform and fade out over the chosen span.
+            created.append((part,duration))
         elif op in ('delete_key','duplicate_key'):
             required={'operation','part','key'}|({'frame'} if op=='duplicate_key' else set())
             if set(c)!=required:raise ValueError('Invalid key operation')
@@ -204,7 +242,7 @@ def sfx_patch(raw,changes):
             if op=='duplicate_key':int_bound(c['frame'],0,65535)
             key_ops.setdefault(part,[]).append(c)
         else:raise ValueError('Unsupported effect structural operation')
-    if removed&(set(duplicated)|set(key_ops)) or any(c.get('part') in removed for c in fields):
+    if removed&(set(duplicated)|set(key_ops)|{i for i,_ in created}) or any(c.get('part') in removed for c in fields):
         raise ValueError('Do not edit or duplicate a removed effect part')
     payloads=[]
     for p in parts:
@@ -230,6 +268,13 @@ def sfx_patch(raw,changes):
         payloads.append((i,payload))
     by=dict(payloads)
     payloads.extend((i,by[i]) for i in duplicated)
+    for i,duration in created:
+        p=parts[i]
+        def new_key(frame,alpha):
+            return struct.pack('<H12fi',frame,0.,0.,0.,0.,0.,0.,1.,1.,1.,0.,0.,0.,alpha)
+        header=current[p['part_offset']:p['key_count_offset']]
+        tail=current[p['key_end']:p['part_end']]
+        payloads.append((i,header+struct.pack('<i',2)+new_key(0,255)+new_key(duration,0)+tail))
     if not 1<=len(payloads)<=255:raise ValueError('Effect must retain 1 to 255 parts')
     header=8 if d['format']!='legacy' else 0
     out=current[:header]+struct.pack('<i',len(payloads))+b''.join(b for _,b in payloads)
@@ -238,7 +283,7 @@ def sfx_patch(raw,changes):
     if after['format']!=d['format'] or after['part_count']!=len(payloads):raise ValueError('Effect structure round trip failed')
     if [out[p['part_offset']:p['part_end']] for p in after['parts']]!=[b for _,b in payloads]:
         raise ValueError('Unrelated effect payload changed')
-    return out,{'format':d['format'],'edited_records':len(fields),'structural_operations':len(structural),'parts_before':d['part_count'],'parts_after':after['part_count'],'keyframes_after':after['key_count'],'texture_references_preserved':True,'native_engine_verified':False}
+    return out,{'format':d['format'],'edited_records':len(fields),'structural_operations':len(structural),'parts_before':d['part_count'],'parts_after':after['part_count'],'new_parts':len(created),'keyframes_after':after['key_count'],'texture_references_preserved':True,'native_engine_verified':False}
 
 def resource(catalog,rel):
     p,row=catalog.resolve(rel)
@@ -252,6 +297,13 @@ def key(catalog,rel,bone,frame):
     p,raw=resource(catalog,rel)
     if p.suffix.lower()!='.ani':raise ValueError('Not a native animation')
     return {'sha256':sha(raw),**motion_key(raw,bone,frame)}
+def effect_preview(catalog,data):
+    if not isinstance(data,dict) or set(data)!={'id','sha256','changes'}:raise ValueError('Invalid effect preview request')
+    p,raw=resource(catalog,data['id'])
+    if p.suffix.lower()!='.sfx' or data['sha256']!=sha(raw):raise ValueError('Effect changed or invalid preview target')
+    out,meta=sfx_patch(raw,data['changes'])
+    return {'id':data['id'],'baseline_sha256':sha(raw),'preview_sha256':sha(out),'validation':meta,**sfx(out)}
+
 def draft(catalog,data,*,drafts=None):
     rel=data.get('id');p,raw=resource(catalog,rel);ext=p.suffix.lower()
     if sha(raw)!=data.get('sha256'):raise ValueError('Asset changed; reload')

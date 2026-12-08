@@ -94,9 +94,9 @@ def record_text(v,nl):
     for field,comment in (('labels','Title String'),('help','ToolTip')):
         lines+=['    {','    // '+comment]+['    '+k+' '+v[field].get(k,'') for k in LANGS]+['    }']
     return nl.join(lines)+nl
-def apply(doc,specs,root=ws.ROOT,check_source=True):
+def apply_controls(doc,specs,root=ws.ROOT,check_source=True):
     need(isinstance(specs,list) and 1<=len(specs)<=206,'Select one or more native applets')
-    changes=[];review=[];seen=set();expected={};missing_ids=set();count=0;removed=added=0
+    changes=[];review=[];seen=set();expected={};missing_ids=set();count=0;removed=added=reordered=0
     idx=None
     def source():
         nonlocal idx
@@ -110,7 +110,7 @@ def apply(doc,specs,root=ws.ROOT,check_source=True):
         except (ValueError,OSError):return set()
     nl='\r\n' if '\r\n' in doc.text else '\n'
     for spec in specs:
-        need(isinstance(spec,dict) and set(spec)=={'key','fields','controls'},'Invalid applet edit')
+        need(isinstance(spec,dict) and set(spec) in ({'key','fields','controls'},{'key','fields','controls','order'}),'Invalid applet edit')
         key=spec['key'];need(key in doc.bykey and key not in seen,'Unknown or duplicate applet')
         seen.add(key);a=doc.bykey[key];am,cm,insert,structural=field_meta(doc,key)
         av=edits_for(am,spec['fields'],AFIELDS,changes);count+=len(spec['fields'])
@@ -148,6 +148,32 @@ def apply(doc,specs,root=ws.ROOT,check_source=True):
                 if v['extra']!=cm[k]['values']['extra']:review.append(v['id']+': group/flag fields changed; review native behavior.')
                 desired[k]=v
         if append:changes.append(((insert,insert),''.join(append)))
+        if 'order' in spec:
+            order=spec['order'];natural=list(desired)
+            need(structural and isinstance(order,list) and all(isinstance(k,str) for k in order) and len(order)==len(natural) and set(order)==set(natural),'Invalid or irregular native control order')
+            if order!=natural:
+                # Preserve each authored record including its original indentation,
+                # localized strings and whitespace. Only move whole child records.
+                start=next(iter(cm.values()))['span'][0] if cm else insert
+                previous=start;payloads={}
+                for k,m in cm.items():
+                    lo,hi=m['span'];gap=doc.text[previous:lo];previous=hi
+                    if k not in desired:continue
+                    payload=doc.text[lo:hi]
+                    for (l,h),value in sorted((x for x in changes if lo<=x[0][0] and x[0][1]<=hi and x[0]!=(insert,insert)),reverse=True):
+                        payload=payload[:l-lo]+value+payload[h-lo:]
+                    payloads[k]=gap+payload
+                tail=doc.text[previous:insert]
+                for k in natural:
+                    if k not in cm:payloads[k]=record_text(desired[k],nl)
+                # Tab/notification order of code-dependent controls needs review.
+                protected={k for k in natural if not policy({**desired[k],'key':k})['allowed']}
+                if [k for k in order if k in protected]!=[k for k in natural if k in protected]:
+                    review.append(a['id']+': native interactive/control initialization order changed; review C++ and tab order.')
+                changes=[x for x in changes if not (start<=x[0][0] and x[0][1]<=insert)]
+                changes.append(((start,insert),''.join(payloads[k] for k in order)+tail))
+                desired={k:desired[k] for k in order}
+                reordered+=sum(k!=v for k,v in zip(natural,order))
         # Preserve old exceptions; reject introduced rectangle violations.
         for k,v in desired.items():
             if k not in cm or v['rect']!=cm[k]['values']['rect'] or ((av['width'],av['height'])!=(a['width'],a['height']) and Layout.rect_ok(cm[k]['values']['rect'],a['width'],a['height'])):
@@ -177,7 +203,90 @@ def apply(doc,specs,root=ws.ROOT,check_source=True):
         am,cm,_,_=field_meta(after,new['key'])
         need(am['values']==av,'Applet field round-trip mismatch')
         need(list(x['values'] for x in cm.values())==list(desired.values()),'Control field round-trip mismatch')
-    return raw,{'applet_count':len(after.apps),'control_count':sum(len(a['controls']) for a in after.apps),'changed_fields':len(changes),'removed_controls':removed,'added_controls':added,'review_reasons':sorted(set(review)),'missing_ids':sorted(missing_ids),'deployment_supported':not review,'runtime_modified':False,'ui_edit_v2':{'sha256':sha(doc.raw),'applets':specs}}
+    return raw,{'applet_count':len(after.apps),'control_count':sum(len(a['controls']) for a in after.apps),'changed_fields':len(changes),'removed_controls':removed,'added_controls':added,'reordered_controls':reordered,'review_reasons':sorted(set(review)),'missing_ids':sorted(missing_ids),'deployment_supported':not review,'runtime_modified':False,'ui_edit_v2':{'sha256':sha(doc.raw),'applets':specs}}
+def window_record(v,nl):
+    # A new resource definition is deliberately not a C++ registration.
+    lines=[f'{v["id"]} "{v["texture"]}" {v["tile"]} {v["width"]} {v["height"]} {v["style"]} {v["format"]}']
+    for field,comment in (('labels','Title String'),('help','Help Key')):
+        lines+=['{','// '+comment]+[k+' '+v[field].get(k,'') for k in LANGS]+['}']
+    return nl.join(lines+['{'])+nl+''.join(record_text(c,nl) for c in v['controls'])+'}'+nl
+
+def apply(doc,specs,root=ws.ROOT,check_source=True):
+    need(isinstance(specs,list) and 1<=len(specs)<=256,'Select one or more native applets')
+    lifecycle=[s for s in specs if isinstance(s,dict) and ('create' in s or 'delete_window' in s)]
+    if not lifecycle:return apply_controls(doc,specs,root,check_source)
+    existing=[s for s in specs if not (isinstance(s,dict) and ('create' in s or 'delete_window' in s))]
+    need(all(isinstance(s,dict) and isinstance(s.get('key'),str) for s in specs),'Invalid applet identity')
+    need(len({s['key'] for s in specs})==len(specs),'Duplicate applet edit')
+    need(len(lifecycle)<=32,'Up to 32 new or removed windows per draft')
+    current,meta=apply_controls(doc,existing,root,check_source) if existing else (doc.raw,{'changed_fields':0,'added_controls':0,'removed_controls':0,'reordered_controls':0,'review_reasons':[],'missing_ids':[]})
+    d=Layout(current);idx=ui_usage.scan(root,fresh=check_source);need(not idx['errors'],'Incomplete source reference scan')
+    names={a['id'].casefold() for a in doc.apps}
+    declarations={n.casefold() for n in idx['values']}
+    nl='\r\n' if '\r\n' in d.text else '\n'
+    additions=[];removed=set();ids=set(meta['missing_ids']);review=list(meta['review_reasons']);added_controls=0;removed_controls=0
+    for s in lifecycle:
+        k=s['key']
+        if 'create' in s:
+            need(set(s)=={'key','create'} and re.fullmatch(r'draft:\d+',k),'Invalid draft window identity')
+            v=copy.deepcopy(s['create'])
+            need(isinstance(v,dict) and set(v)==AFIELDS|{'id','controls'},'New applet needs all native fields')
+            appid=v['id'];need(isinstance(appid,str) and re.fullmatch(r'APP_[A-Z0-9_]{1,90}',appid),'Use a new APP_ identifier')
+            need(appid.casefold() not in names|declarations and not idx['counts'].get(appid,0),'Applet identifier already defined or referenced')
+            names.add(appid.casefold());ids.add(appid)
+            for f in AFIELDS:valid_field(f,v[f])
+            for field in ('labels','help'):v[field]={x:v[field].get(x,'') for x in LANGS}
+            controls=v['controls'];need(isinstance(controls,list) and len(controls)<=200,'Too many new window controls')
+            control_names=set();numeric=set()
+            for c in controls:
+                need(isinstance(c,dict) and set(c)==CFIELDS,'New window control needs all native fields')
+                for f in CFIELDS:valid_field(f,c[f])
+                for f in ('labels','help'):c[f]={x:c[f].get(x,'') for x in LANGS}
+                need(Layout.rect_ok(c['rect'],v['width'],v['height']),c['id']+': rectangle outside applet')
+                name=c['id'];need(name.casefold() not in control_names,'Duplicate control identifier')
+                control_names.add(name.casefold())
+                vals=idx['values'].get(name,set())
+                need(len(vals)<=1 and not numeric.intersection(vals),'Duplicate or ambiguous native numeric control ID')
+                numeric.update(vals)
+                if not vals:
+                    need(name.casefold() not in declarations,'Control identifier casing differs from header')
+                    ids.add(name)
+            additions.append((k,v));added_controls+=len(controls)
+            review.append(appid+': new resource window and proposed ID; register/open it in native C++ and rebuild before use.')
+        else:
+            need(set(s)=={'key','delete_window'} and s['delete_window'] is True and k in doc.bykey,'Invalid window deletion')
+            _,_,_,structural=field_meta(doc,k);need(structural,'Commented/irregular applet requires full-text review')
+            removed.add(k);removed_controls+=len(doc.bykey[k]['controls'])
+            review.append(doc.bykey[k]['id']+': removing whole window requires review of all native callers and registrations.')
+    need(len(doc.apps)-len(removed)+len(additions)>0,'Keep at least one applet')
+    # Delete only regular, complete records, after applying existing field edits.
+    # The canonical document is not rewritten or renumbered in memory until all
+    # exact preimage edits are complete.
+    matches=list(APP.finditer(d.text));chunks=[]
+    for i,a in enumerate(d.apps):
+        if a['key'] not in removed:continue
+        start=matches[i].start();end=matches[i+1].start() if i+1<len(matches) else len(d.text)
+        chunks.append((start,end))
+    text=d.text
+    for lo,hi in reversed(chunks):text=text[:lo]+text[hi:]
+    if additions:
+        if not text.endswith('\n'):text+=nl
+        text+=nl+''.join(window_record(v,nl) for _,v in additions)
+    raw=d.bom+text.encode(d.enc,'strict');need(len(raw)<=16*1024*1024,'Native UI resource too large')
+    after=Layout(raw)
+    retained=[a for a in d.apps if a['key'] not in removed]
+    need([a['id'] for a in after.apps]==[a['id'] for a in retained]+[v['id'] for _,v in additions],'Window lifecycle round trip failed')
+    # Exact retained record slices prove that all fields, comments and
+    # non-English strings survive even when the positional keys shift.
+    before_records=[d.text[m.start():matches[i+1].start() if i+1<len(matches) else len(d.text)] for i,m in enumerate(matches) if d.apps[i]['key'] not in removed]
+    final_matches=list(APP.finditer(after.text))
+    after_records=[after.text[m.start():final_matches[i+1].start() if i+1<len(final_matches) else len(after.text)] for i,m in enumerate(final_matches[:len(retained)])]
+    need(len(before_records)==len(after_records) and all(x==y or (i==len(before_records)-1 and additions and y==x+nl) for i,(x,y) in enumerate(zip(before_records,after_records))),'Retained window bytes changed')
+    for (_,v),a in zip(additions,after.apps[len(retained):]):
+        am,cm,_,_=field_meta(after,a['key'])
+        need(am['values']=={k:v[k] for k in AFIELDS} and [x['values'] for x in cm.values()]==v['controls'],'New applet fields changed')
+    return raw,{**meta,'applet_count':len(after.apps),'control_count':sum(len(a['controls']) for a in after.apps),'changed_fields':meta['changed_fields']+len(lifecycle),'added_windows':len(additions),'removed_windows':len(removed),'added_controls':meta['added_controls']+added_controls,'removed_controls':meta['removed_controls']+removed_controls,'missing_ids':sorted(ids),'review_reasons':sorted(set(review)),'deployment_supported':False,'runtime_modified':False,'ui_edit_v2':{'sha256':sha(doc.raw),'applets':specs}}
+
 def replay(old,new,intent,root=ws.ROOT):
     need(isinstance(intent,dict) and set(intent)=={'sha256','applets'} and intent['sha256']==sha(old),'Structural UI baseline changed')
     raw,meta=apply(Layout(old),intent['applets'],root,check_source=True)
@@ -190,13 +299,19 @@ def preview(doc,data,root=ws.ROOT):
     need(isinstance(data,dict) and set(data)=={'sha256','applet'},'Invalid UI edit preview')
     need(data['sha256']==sha(doc.raw),'Native resource changed; reopen editor')
     spec=data['applet'];raw,meta=apply(doc,[spec],root,check_source=False)
-    edited=Layout(raw);a=edited.bykey[spec['key']]
-    removed={x['key'] for x in spec['controls'] if x.get('delete') is True}
-    keys=[x['key'] for x in doc.bykey[a['key']]['controls'] if x['key'] not in removed]+[x['key'] for x in spec['controls'] if 'add' in x]
+    edited=Layout(raw)
+    if 'create' in spec:
+        a=edited.apps[-1];keys=[f'draft-control:{i}' for i in range(len(a['controls']))]
+    else:
+        a=edited.bykey[spec['key']]
+        removed={x['key'] for x in spec['controls'] if x.get('delete') is True}
+        keys=[x['key'] for x in doc.bykey[a['key']]['controls'] if x['key'] not in removed]+[x['key'] for x in spec['controls'] if 'add' in x]
+        keys=spec.get('order',keys)
     need(len(keys)==len(a['controls']),'Preview identity mismatch')
     result=p.render_skin(edited,{'key':a['key'],'sha256':sha(raw),'width':a['width'],'height':a['height'],'rects':{}},root)
     appearance=p.appearance(edited,a['key'],root)
     for k,c in zip(keys,appearance['controls']):c['key']=k
+    if 'create' in spec:appearance['key']=spec['key'];appearance['effective_record']=None
     return {**result,'appearance':appearance,'review_reasons':meta['review_reasons'],'deployment_supported':meta['deployment_supported']}
 
 def header_proposal(root,names):
@@ -210,10 +325,10 @@ def header_proposal(root,names):
     declarations=re.findall(r'(?m)^\s*#define[ \t]+(\w+)[ \t]+([^\r\n]+)',text)
     existing={k for k,_ in declarations}
     used={int(x,16 if x.lower().startswith('0x') else 10) for _,value in declarations for x in re.findall(r'\b(?:0x[0-9a-fA-F]+|[0-9]+)\b',value)}
-    names=sorted(set(names));need(len(names)<=100,'Too many new native IDs')
+    names=sorted(set(names));need(len(names)<=100 and len({n.casefold() for n in names})==len(names),'Too many or ambiguous new native IDs')
     result={};next_id=2300
     for name in names:
-        need(re.fullmatch(r'WIDC_\w{1,100}',name,re.ASCII) and name not in existing,'Native ID already declared or invalid')
+        need(re.fullmatch(r'(?:WIDC_|APP_)\w{1,100}',name,re.ASCII) and name.casefold() not in {n.casefold() for n in existing},'Native ID already declared or invalid')
         while next_id in used:next_id+=1
         need(next_id<30000,'No proposed native control IDs available')
         result[name]=next_id;used.add(next_id);next_id+=1
