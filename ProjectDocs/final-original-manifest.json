@@ -161869,15 +161869,15 @@
     {
       "source": "ResourceStudio/OriginalStudio/app.js",
       "target": "ResourceStudio/OriginalStudio/app.js",
-      "sha256": "4a9ca931ef6ec138603704394eefd72040cd7fd93345a7d888f585aee9df4b73",
-      "bytes": 22990,
+      "sha256": "fbcb3ab71206382902215083b4450fdf9ed88826e4de50873a0898dc95f67201",
+      "bytes": 23087,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/app.py",
       "target": "ResourceStudio/OriginalStudio/app.py",
-      "sha256": "7aaf910ddadd117324e9aadd7a56502a6e8daabf554776390a0c97d61efa68ff",
-      "bytes": 12456,
+      "sha256": "994191ba3aa062f9f7be6f0765dce4d946b80ce366696c3eab8d4c341d083779",
+      "bytes": 12938,
       "lfs_required": false
     },
     {
@@ -161930,10 +161930,17 @@
       "lfs_required": false
     },
     {
+      "source": "ResourceStudio/OriginalStudio/gameplay_editor.js",
+      "target": "ResourceStudio/OriginalStudio/gameplay_editor.js",
+      "sha256": "59dc559c22e8a1ab02db9e4c6a29fddf5ca9b3a25a687df338a744327928669a",
+      "bytes": 6074,
+      "lfs_required": false
+    },
+    {
       "source": "ResourceStudio/OriginalStudio/index.html",
       "target": "ResourceStudio/OriginalStudio/index.html",
-      "sha256": "0cef92cd3b86e46a9d600c4ed4490c18439fa9b8012631cfd59f919b7c4755b8",
-      "bytes": 2003,
+      "sha256": "8c819ae6995042ba3841f3957aaf5e14ee5976299c52796e829d7a2dbda70872",
+      "bytes": 2046,
       "lfs_required": false
     },
     {
@@ -161976,6 +161983,13 @@
       "target": "ResourceStudio/OriginalStudio/native_change_review.py",
       "sha256": "3eaacbc3b907fe9eb5a62e5812dcd1e3d0c43e221f5732db02c882d9ec13875e",
       "bytes": 4599,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/native_gameplay.py",
+      "target": "ResourceStudio/OriginalStudio/native_gameplay.py",
+      "sha256": "206365f46d312ded9c9fd2c0e1ef3dbd1d1592d6dcbafd374c18cf3e69e26b19",
+      "bytes": 12497,
       "lfs_required": false
     },
     {
@@ -162044,8 +162058,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/README.md",
       "target": "ResourceStudio/OriginalStudio/README.md",
-      "sha256": "bffa2c8eca94a1461adf040bda7cec2432312b90a2778e8365c8ed1da34ec120",
-      "bytes": 14310,
+      "sha256": "a857e8a1ea12987d2b817dcbba92f6168c3a0cbb540d77a755d283f207d572d0",
+      "bytes": 16056,
       "lfs_required": false
     },
     {
@@ -162088,6 +162102,13 @@
       "target": "ResourceStudio/OriginalStudio/test_native_editors.py",
       "sha256": "e750a2c76e04e829fe8c460be5e35a791f3f7a94bcfe31d6b2c55f88c7d9eece",
       "bytes": 7636,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/test_native_gameplay.py",
+      "target": "ResourceStudio/OriginalStudio/test_native_gameplay.py",
+      "sha256": "2f250395c282d544a8f73c6037aa7f54354da1df6f58d2d7defda3f527548319",
+      "bytes": 5633,
       "lfs_required": false
     },
     {
@@ -501791,14 +501812,15 @@
     "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
   ],
   "studio_upgrade": {
-    "scope": "Studio tools only, includes pinned CoreJson candidate generator and unified numeric resource editors",
-    "source_base_commit": "8eb658bf3411a70e0a05fafbf9dbef440e1ff4db",
-    "verified_utc": "2026-12-08T08:27:36.123143+00:00",
-    "direct_checks": 109,
-    "candidate_http_checks": 6,
-    "focused_browser_checks": 17,
-    "native_guard_fixture_builds": 4,
+    "scope": "Studio tools only, native gameplay script editors and three-copy review drafts",
+    "source_base_commit": "dd72d9e23ca3700e70aa0ee63a80935ba9c179c0",
+    "verified_utc": "2026-12-08T08:41:59.847085+00:00",
+    "direct_checks_rerun": 111,
+    "previous_corejson_checks_not_rerun": 10,
+    "gameplay_http_checks": 11,
+    "focused_browser_checks": 21,
     "native_deployment_formats": 9,
+    "gameplay_script_direct_deployment": false,
     "corejson_direct_deployment": false,
     "active_game_resources_modified": false,
     "native_engine_qa_pending": true,

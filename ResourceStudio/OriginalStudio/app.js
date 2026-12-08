@@ -35,7 +35,7 @@ function navigate(id,force=false){
  if(!force&&!confirmLeave())return;dirty=false;view=id;version++;currentFile=null;$('content').classList.remove('frame-mode');$('content').replaceChildren();$('crumb').textContent=labels[id]||'Workspace';
  document.querySelectorAll('.nav-item').forEach(x=>{const active=x.dataset.nav===id;x.classList.toggle('active',active);if(active)x.closest('details').open=true});
  location.hash=id;
- if(id==='home')home();else if(id==='ui')window.openLayoutEditor($('content'));else if(id==='drafts')drafts();else if(['items','monsters','skills','skill-levels'].includes(id))window.openCoreResourceEditor(id);else if(id==='corejson')window.openCoreJsonCandidates();
+ if(id==='home')home();else if(id==='ui')window.openLayoutEditor($('content'));else if(id==='drafts')drafts();else if(['items','monsters','skills','skill-levels'].includes(id))window.openCoreResourceEditor(id);else if(id==='corejson')window.openCoreJsonCandidates();else if(['quests','npcs','drops','events','settings'].includes(id))window.openGameplayEditor(id);
  else if(id==='world')window.openWorldEditor();else if(id==='world-scene')window.openWorldScene();else if(id==='placements')window.openPlacementEditor();else if(id==='models'||id==='effects')window.openMotionEffects(id);else if(id==='servers')window.openServerManager();
  else if(legacy[id])openLegacy(id);else{const rootMap={'source-files':'Source','program-files':'Server','database-files':'Database','client-files':'Client'};queryState={q:id==='collection'?'collection':id==='program-files'?'Program/':'',root:rootMap[id]||'',kind:filters[id]||'',page:1};explorer(id)}
 }
