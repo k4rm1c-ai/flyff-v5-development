@@ -31,7 +31,7 @@ def native_tool(name):
     px=Path(os.environ.get('ProgramFiles(x86)',r'C:\Program Files (x86)'))
     local=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'AppData/Local')))
     if name=='editor':
-        paths=[base/'Microsoft Visual Studio'/year/edition/'Common7/IDE/devenv.exe' for base in (pf,px) for year in ('2026','2022','2019') for edition in ('Community','Professional','Enterprise')]
+        paths=[base/'Microsoft Visual Studio'/year/edition/'Common7/IDE/devenv.exe' for base in (pf,px) for year in ('2026','18','2022','2019') for edition in ('Community','Professional','Enterprise')]
         paths += [local/'Programs/Microsoft VS Code/Code.exe',pf/'Microsoft VS Code/Code.exe',Path(os.environ.get('SystemRoot',r'C:\Windows'))/'System32/notepad.exe']
     elif name=='ssms':
         paths=[base/f'Microsoft SQL Server Management Studio {v}'/suffix for base in (pf,px) for v in ('22','21','20','19','18') for suffix in ('Release/Common7/IDE/Ssms.exe','Common7/IDE/Ssms.exe')]
