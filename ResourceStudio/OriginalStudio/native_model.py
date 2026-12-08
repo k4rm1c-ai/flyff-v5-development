@@ -18,7 +18,7 @@ def limit(n,max_,label):
     return n
 def matrix(r):return r.floats(16)
 def packed(b):return base64.b64encode(b).decode('ascii')
-def geom(r,kind,detail,rig_detail=False):
+def geom(r,kind,detail,rig_detail=False,export_detail=False):
     bounds=r.floats(6);flags=r.get('3i');r.take(28)
     n,v,f,i=r.get('4i')
     limit(n,300000,'vertex count');limit(v,65536,'indexed vertex count');limit(f,300000,'face count');limit(i,900000,'index count')
@@ -50,6 +50,13 @@ def geom(r,kind,detail,rig_detail=False):
             if not all(math.isfinite(x) for x in (*p,*uv)):raise ValueError('Nonfinite preview vertex')
             struct.pack_into('<5f',vertices,j*20,*p,*uv)
         info['vertices']=packed(vertices);info['indices']=packed(index_bytes)
+        if export_detail:
+            normals=bytearray(v*12)
+            for j in range(v):
+                nrm=struct.unpack_from('<3f',vertex_bytes,j*stride+(24 if kind==1 else 12))
+                if not all(math.isfinite(x) for x in nrm):raise ValueError('Nonfinite native normal')
+                struct.pack_into('<3f',normals,j*12,*nrm)
+            info['normals']=packed(normals)
         if rig_detail and kind==1:
             skin=bytearray(v*12)
             for j in range(v):skin[j*12:(j+1)*12]=vertex_bytes[j*stride+12:j*stride+24]
@@ -70,7 +77,7 @@ def embedded_motion(r,bones,frames,detail=False):
         if detail:nodes[i].update(animated=bool(animated),track_offset=offset)
     if pool!=used:raise ValueError('Embedded motion pool mismatch')
     return nodes
-def parse(raw,filename,detail=False,lod_view=0,rig_detail=False):
+def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=False):
     if not 96<=len(raw)<=MAX:raise ValueError('Mesh size outside preview limit')
     r=Reader(raw);n=r.get('B')[0];limit(n,63,'mesh name length')
     embedded=bytes(x^0xcd for x in r.take(n)).decode('ascii')
@@ -81,7 +88,7 @@ def parse(raw,filename,detail=False,lod_view=0,rig_detail=False):
     r.take(24+(24 if version>=22 else 0));scroll_offset=r.i;scroll=r.floats(2);r.take(16);bounds=r.floats(6);speed=r.floats(1)[0]
     if any(bounds[i]>bounds[i+3] for i in range(3)):raise ValueError('Inverted model bounds')
     frames,events=r.get('ii');limit(frames,20000,'embedded frame count');limit(events,8,'event count');r.take(events*12)
-    coll=r.integer();collision=geom(r,0,detail) if coll else None
+    coll=r.integer();collision=geom(r,0,detail,export_detail=export_detail) if coll else None
     lod,bones=r.get('ii');limit(bones,1024,'mesh bone count')
     embedded_nodes=[];inverse=[];send_vs=False
     if bones:
@@ -100,7 +107,7 @@ def parse(raw,filename,detail=False,lod_view=0,rig_detail=False):
             if kind not in (0,1):raise ValueError('Unknown mesh object kind')
             limit(nb,28,'used bone count');ids=r.get(str(nb)+'i');oid,parent=r.get('ii');ptype=r.integer() if parent!=-1 else -1
             if parent<-1 or (parent!=-1 and (ptype not in (0,2) or ptype==0 and parent>=i)):raise ValueError('Invalid object hierarchy')
-            local=matrix(r);d=geom(r,kind,detail and g==lod_view,rig_detail and g==lod_view)
+            local=matrix(r);d=geom(r,kind,detail and g==lod_view,rig_detail and g==lod_view,export_detail and g==lod_view)
             d.update(group=g,index=i,id=oid,parent=parent,parent_type=ptype,local_matrix=local,bone_ids=list(ids))
             if kind==0 and frames:
                 animated=r.integer()

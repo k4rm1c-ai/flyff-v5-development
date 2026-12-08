@@ -1,8 +1,8 @@
 /* Local native O3D mesh viewer. No external runtime or network dependencies. */
 window.mountModelViewer=async function(parent,id){
  const generation=version,wrapper=el('div','meta');parent.append(wrapper);
- const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),rigPanel=el('div','rig-panel'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,rigPanel,viewport,info,form);
- let model=null,lod=0,request=0,yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{},setPose=()=>{},drawRig=()=>{},animToken=0,baked=null,frame=0,playing=false,raf=0,showRig=false;
+ const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),rigPanel=el('div','rig-panel'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,rigPanel,viewport,info,form);const exchange=el('details','card');wrapper.append(exchange);
+ let model=null,lod=0,request=0,exchangeBusy=false,exchangeRefresh=()=>{},yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{},setPose=()=>{},drawRig=()=>{},animToken=0,baked=null,frame=0,playing=false,raf=0,showRig=false;
  const halt=()=>{playing=false;if(raf)cancelAnimationFrame(raf);raf=0};
  const alive=()=>generation===version&&wrapper.isConnected;
  function disposeClip(){halt();baked=null;frame=0;animToken++;setPose(null,0);drawRig()}
@@ -35,9 +35,9 @@ window.mountModelViewer=async function(parent,id){
  const lodSelect=select([]),renderMode=select([['solid','Textured / solid'],['wire','Wireframe'],['collision','Collision mesh']],'solid');
  const save=btn('Save model material draft',async()=>{try{const j=await api('/v2/model/draft',{id,sha256:model.sha256,changes});dirty=false;toast('Model draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
  put(bar,el('small','','LOD'),lodSelect,renderMode,btn('Reset view',()=>{yaw=.6;pitch=.25;zoom=1;paint()}),save);
- renderMode.onchange=()=>{mode=renderMode.value;paint()};lodSelect.onchange=async()=>{if(!confirmLeave()){lodSelect.value=String(lod);return}disposeClip();dirty=false;changes={};lod=Number(lodSelect.value);await load()};
+ renderMode.onchange=()=>{mode=renderMode.value;paint()};lodSelect.onchange=async()=>{if(exchangeBusy){lodSelect.value=String(lod);return}if(!confirmLeave()){lodSelect.value=String(lod);return}disposeClip();dirty=false;changes={};lod=Number(lodSelect.value);await load()};
  function fields(parent,label,value,change,type='number'){const f=el('div','field'),x=inp('',value,type);if(type==='number')x.step='.001';x.onchange=()=>{if(type==='number'&&(!x.value||!Number.isFinite(Number(x.value))))return;change(type==='number'?Number(x.value):x.value)};put(f,el('label','',label),x);parent.append(f)}
- function mark(){dirtyModel=Object.keys(changes).length>0;dirty=dirtyModel;save.disabled=!dirtyModel}
+ function mark(){dirtyModel=Object.keys(changes).length>0;dirty=dirtyModel;save.disabled=!dirtyModel;exchangeRefresh()}
  function renderForm(){
   form.replaceChildren();const scroll=changes.scroll?[...changes.scroll]:[...model.scroll],row=el('div','fields');
   for(let k=0;k<2;k++)fields(row,k?'V texture scroll':'U texture scroll',scroll[k],v=>{scroll[k]=v;if(scroll.every((x,i)=>x===model.scroll[i]))delete changes.scroll;else changes.scroll=scroll.slice();mark()});
@@ -49,6 +49,46 @@ window.mountModelViewer=async function(parent,id){
    fields(grid,'Specular power',f.power??m.power,v=>{if(v===m.power)delete f.power;else f.power=v;set()});
    fields(prop,'Texture filename (existing native asset)',f.texture??m.texture,v=>{if(v===m.texture)delete f.texture;else f.texture=v;set()},'text');prop.append(grid,el('small','','Texture and material edits preserve mesh, collision and animation bytes.'));
   }material.onchange=selectMaterial;selectMaterial()
+ }
+ function mountExchange(){
+  exchange.replaceChildren(el('summary','','Model exchange ? OBJ / MTL'),el('p','','Export native bind-pose geometry for an external 3D editor. Original O3D files remain unchanged. Review a triangulated OBJ against the selected native LOD; it does not install geometry.'));
+  const report=el('div','meta'),lodTable=el('table','data-table');lodTable.append(put(el('tr'),el('th','','Native LOD'),el('th','','Objects'),el('th','','Indexed vertices'),el('th','','Triangles')));
+  for(let i=0;i<model.lod_groups;i++){const list=model.objects.filter(o=>o.group===i);lodTable.append(put(el('tr'),el('td','','LOD '+i),el('td','',String(list.length)),el('td','',String(list.reduce((n,o)=>n+o.vertex_count,0))),el('td','',String(list.reduce((n,o)=>n+Math.floor(o.index_count/3),0)))))}
+  exchange.append(lodTable,el('p','',model.collision?'Separate collision mesh: '+model.collision.vertex_count+' indexed vertices / '+Math.floor(model.collision.index_count/3)+' triangles.':'No separate native collision mesh.'));
+  const choice=select([['current','Current LOD'],['all','All available LODs']],'all'),collision=el('input'),textures=el('input'),file=el('input');
+  choice.setAttribute('aria-label','Exchange LOD scope');collision.type=textures.type='checkbox';collision.checked=!!model.collision;textures.checked=true;
+  collision.setAttribute('aria-label','Export collision geometry');textures.setAttribute('aria-label','Export model textures');file.type='file';file.accept='.obj';file.setAttribute('aria-label','OBJ file for comparison');
+  const toggle=(x,t)=>put(el('label','scene-toggle'),x,el('span','',t));
+  const exportBtn=btn('Download OBJ package',()=>exportPackage(),'primary'),reviewBtn=btn('Inspect imported OBJ',()=>inspectImport(),'primary');
+  exchange.append(put(el('div','toolbar'),choice,toggle(collision,'Collision reference'),toggle(textures,'PNG textures'),exportBtn),
+    el('small','','Exports use right-handed Y-up model-space coordinates (Z reflected), with converted winding and UVs. Skin weights and animation are not represented.'),
+    el('h3','','Review external OBJ'),put(el('div','toolbar'),file,reviewBtn),el('small','','Triangulated UTF-8 or ASCII OBJ, up to 4 MiB. External material-library references are never opened. Compare against the current LOD, not unsaved material edits.'),report);
+  const pin=model.sha256,sourceModel=model,sourceLod=lod;
+  const live=()=>alive()&&model===sourceModel&&lod===sourceLod;
+  exchangeRefresh=()=>{const blocked=exchangeBusy||dirtyModel||!live();choice.disabled=textures.disabled=file.disabled=exportBtn.disabled=blocked;collision.disabled=blocked||!sourceModel.collision;reviewBtn.disabled=blocked||!file.files?.length};
+  file.onchange=()=>{report.replaceChildren();exchangeRefresh()};exchangeRefresh();
+  async function exportPackage(){
+   if(exchangeBusy||dirtyModel||!live())return;
+   exchangeBusy=true;exchangeRefresh();report.replaceChildren(el('p','','Preparing native geometry exchange package...'));
+   try{
+    const req={id,sha256:pin,lod:choice.value==='all'?'all':sourceLod,collision:collision.checked,textures:textures.checked};
+    const res=await fetch('/v2/model/exchange/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),credentials:'same-origin'});
+    if(!res.ok){let message='Model export failed';try{message=(await res.json()).error||message}catch{}throw Error(message)}
+    const blob=await res.blob();if(!live())return;
+    const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=id.split('/').pop().replace(/\.o3d$/i,'')+'-geometry.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    report.replaceChildren(el('p','','OBJ geometry package exported. Review manifest.json for exact source and file hashes, collision, LODs and missing textures.'));
+   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh()}
+  }
+  async function inspectImport(){
+   if(exchangeBusy||dirtyModel||!live()||!file.files?.length)return;
+   const selected=file.files[0];if(selected.size<=0||selected.size>4*1024*1024){toast('Choose an OBJ file up to 4 MiB');return}
+   exchangeBusy=true;exchangeRefresh();report.replaceChildren(el('p','','Validating imported OBJ triangle references...'));
+   try{const text=await selected.text();const d=await api('/v2/model/exchange/review',{id,sha256:pin,lod:sourceLod,obj:text});if(!live())return;
+    report.replaceChildren(el('h3','','Imported OBJ inspection'),el('p','',d.imported.vertices+' imported vertices | '+d.imported.triangles+' triangles | native LOD '+d.lod),
+     el('p','',d.same_indexed_topology?'Indexed topology matches exported native LOD. '+d.changed_positions+' changed positions. Maximum displacement '+Number(d.maximum_position_delta.toFixed(6))+'.':'Indexed topology differs from the exported native LOD.'),
+     el('p','','Native import not enabled. '+d.note),el('small','mono','OBJ SHA-256: '+d.obj_sha256));
+   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh()}
+  }
  }
  function decode(text,Type){const s=atob(text),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Type(b.buffer)}
  function mul(a,b){const c=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)c[i*4+j]+=a[i*4+k]*b[k*4+j];return c}
@@ -97,6 +137,6 @@ window.mountModelViewer=async function(parent,id){
   const drawMesh=paint;paint=()=>{drawMesh();drawRig()};
   let dragging=null;canvas.onpointerdown=e=>{if(e.button!==0)return;dragging=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!dragging)return;yaw+=(e.clientX-dragging[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-dragging[1])*.01));dragging=[e.clientX,e.clientY];paint()};canvas.onpointerup=canvas.onpointercancel=()=>{dragging=null};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.15,Math.min(8,zoom*Math.exp(-e.deltaY*.001)));paint()};paint()
  }
- async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Compatible external, embedded and shared character rigs use sampled native poses. Equipment composition and native D3D effects remain separate.'));renderForm();prepare();mountRigPanel();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();save.disabled=true}}
+ async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Compatible external, embedded and shared character rigs use sampled native poses. Equipment composition and native D3D effects remain separate.'));renderForm();prepare();mountRigPanel();mountExchange();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();exchange.replaceChildren();exchangeRefresh=()=>{};save.disabled=true}}
  await load()
 };

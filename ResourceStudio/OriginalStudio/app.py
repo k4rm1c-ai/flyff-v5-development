@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create,native_model_exchange
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -210,6 +210,9 @@ class Handler(legacy.Handler):
             if p=='/v2/motion-fx/draft':return self.respond(native_motion_fx.draft(CATALOG,data))
             if p=='/v2/attachments/draft':return self.respond(native_attachment.draft(CATALOG,data))
             if p=='/v2/character/preview':return self.respond(native_character.bake(CATALOG,data))
+            if p=='/v2/model/exchange/export':
+                raw,_=native_model_exchange.archive(CATALOG,data);return self.payload(raw,'application/zip')
+            if p=='/v2/model/exchange/review':return self.respond(native_model_exchange.review_import(CATALOG,data))
             if p=='/v2/model/draft':return self.respond(native_model.draft(CATALOG,data))
             if p=='/v2/placement/draft':return self.respond(native_placement.draft(CATALOG,data))
             if p=='/v2/deploy/preview':return self.respond(promotion.preview(data))
