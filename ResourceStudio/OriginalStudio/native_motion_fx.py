@@ -86,13 +86,23 @@ def motion_patch(raw,changes):
     if 'speed' in changes:
         speed=number(changes['speed'],0.01,10);struct.pack_into('<f',out,8,speed)
     keys=changes.get('keys',[])
-    if not isinstance(keys,list) or len(keys)>200:raise ValueError('At most 200 translation key edits')
+    if not isinstance(keys,list) or len(keys)>200:raise ValueError('At most 200 animation key edits')
     seen=set()
     for k in keys:
-        if not isinstance(k,dict) or set(k)!={'bone','frame','translation'}:raise ValueError('Invalid animation key edit')
-        b=int_bound(k['bone'],0,d['bone_count']-1);f=int_bound(k['frame'],0,d['frames']-1);v=k['translation']
-        if (b,f) in seen or not d['bones'][b]['animated'] or not isinstance(v,list) or len(v)!=3:raise ValueError('Unsupported or repeated animated key')
-        seen.add((b,f));struct.pack_into('<3f',out,d['bones'][b]['offset']+28*f+16,*[number(x) for x in v])
+        if not isinstance(k,dict) or not {'bone','frame'}<=set(k) or set(k)-{'bone','frame','translation','quaternion'} or not ({'translation','quaternion'}&set(k)):raise ValueError('Invalid animation key edit')
+        b=int_bound(k['bone'],0,d['bone_count']-1);f=int_bound(k['frame'],0,d['frames']-1)
+        if (b,f) in seen or not d['bones'][b]['animated']:raise ValueError('Unsupported or repeated animated key')
+        seen.add((b,f));at=d['bones'][b]['offset']+28*f
+        if 'translation' in k:
+            v=k['translation']
+            if not isinstance(v,list) or len(v)!=3:raise ValueError('Expected XYZ translation')
+            struct.pack_into('<3f',out,at+16,*[number(x) for x in v])
+        if 'quaternion' in k:
+            q=k['quaternion']
+            if not isinstance(q,list) or len(q)!=4:raise ValueError('Expected XYZW quaternion')
+            q=[number(x,-1,1) for x in q]
+            if abs(sum(x*x for x in q)-1)>.003:raise ValueError('Rotation quaternion must be unit length; normalize before saving')
+            struct.pack_into('<4f',out,at,*q)
     if out==raw:raise ValueError('No animation changes')
     after=motion(bytes(out))
     for field in ('bone_count','frames','events','event_points','native_id','path','bones'):

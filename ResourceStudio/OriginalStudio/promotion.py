@@ -12,6 +12,7 @@ NATIVE_KINDS={
     'Native terrain height draft':('World','.lnd'),
     'Native world placement draft':('World','.dyo'),
     'Native animation draft':('Model','.ani'),
+    'Native skeleton attachment draft':('Model','.chr'),
     'Native effect draft':('SFX','.sfx'),
     'Native model material draft':('Model','.o3d'),
 }
@@ -152,8 +153,8 @@ def draft_reader(uid,root,drafts,ui_only=False):
     if kind=='Native UI layout':validation=validate_pair(old[0],new[0])
     else:
         if intent['sha256']!=sha(old[0]):raise ValueError('Replay baseline differs from current resource')
-        import native_world,native_model,native_placement,native_motion_fx
-        writers={'Native world spawn draft':native_world.world_draft,'Native terrain height draft':native_world.terrain_draft,'Native world placement draft':native_placement.draft,'Native animation draft':native_motion_fx.draft,'Native effect draft':native_motion_fx.draft,'Native model material draft':native_model.draft}
+        import native_world,native_model,native_placement,native_motion_fx,native_attachment
+        writers={'Native world spawn draft':native_world.world_draft,'Native terrain height draft':native_world.terrain_draft,'Native world placement draft':native_placement.draft,'Native animation draft':native_motion_fx.draft,'Native effect draft':native_motion_fx.draft,'Native model material draft':native_model.draft,'Native skeleton attachment draft':native_attachment.draft}
         c=ws.Catalog(root);p=safe(root,intent['id']);c.byid[intent['id']]=c._row(intent['id'],p.stat())
         # Read the world dimensions through the same checked path.
         if kind in ('Native world spawn draft','Native world placement draft'):

@@ -1,12 +1,41 @@
 /* Local native O3D mesh viewer. No external runtime or network dependencies. */
 window.mountModelViewer=async function(parent,id){
  const generation=version,wrapper=el('div','meta');parent.append(wrapper);
- const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,viewport,info,form);
- let model=null,lod=0,request=0,yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{};
+ const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),rigPanel=el('div','rig-panel'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,rigPanel,viewport,info,form);
+ let model=null,lod=0,request=0,yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{},setPose=()=>{},drawRig=()=>{},animToken=0,baked=null,frame=0,playing=false,raf=0,showRig=false;
+ const halt=()=>{playing=false;if(raf)cancelAnimationFrame(raf);raf=0};
+ const alive=()=>generation===version&&wrapper.isConnected;
+ function disposeClip(){halt();baked=null;frame=0;animToken++;setPose(null,0);drawRig()}
+ function mountRigPanel(){
+  halt();baked=null;frame=0;animToken++;rigPanel.replaceChildren(el('small','','Checking embedded tracks and verified native rig companions...'));
+  const seq=animToken;
+  api('/v2/model/clips?'+new URLSearchParams({id})).then(r=>{
+   if(!alive()||seq!==animToken)return;
+   rigPanel.replaceChildren();const h=el('div','toolbar');h.append(el('strong','','Animation preview'));rigPanel.append(h);
+   if(!r.available){rigPanel.append(el('small','',r.note||'No clip passed native bone identity and hierarchy matching. Static preview retained.'))}
+   if(r.attachments?.length){const details=el('details','rig-attachments');details.append(el('summary','','Native equipment attachment points ('+r.attachments.length+')'));const tb=el('table','data-table');for(const a of r.attachments)tb.append(put(el('tr'),el('td','',a.name+' / '+a.bone),el('td','mono',a.translation.map(x=>x.toFixed(3)).join(', '))));details.append(tb);rigPanel.append(details)}
+   if(!r.available)return;
+   const clips=select([['','Bind pose'],...r.clips.map(x=>[x.id,x.name+' ('+x.frames+' frames'+(x.inverse_bind_differences?', CHR bind used':'')+')'])],'');clips.setAttribute('aria-label','Companion animation clip');
+   const slide=inp('',0,'range');slide.min=0;slide.max=0;slide.step=1;slide.disabled=true;slide.setAttribute('aria-label','Native animation frame');
+   const play=btn('Play animation',()=>togglePlay());play.disabled=true;const label=el('small','','Bind pose'),note=el('small','muted',r.clips.length+' available clips; '+r.rejected.length+' excluded. '+(r.embedded?'Embedded O3D tracks.':r.shared_character_rig?'Shared native character rig.':'Companion CHR inverse bind.'));
+   const check=el('input');check.type='checkbox';check.checked=showRig;check.onchange=()=>{showRig=check.checked;drawRig()};const lab=el('label','rig-toggle');put(lab,check,el('span','','Skeleton / attachments'));
+   const playback=el('div','toolbar');put(playback,clips,play,lab,label);rigPanel.append(playback,slide,note);
+   function showFrame(i){if(!baked)return;frame=Math.max(0,Math.min(baked.frames.length-1,i));slide.value=String(frame);label.textContent='Frame '+baked.frames[frame]+' / '+(baked.native_frames-1);setPose(baked,frame)}
+   function togglePlay(){if(!baked)return;if(playing){halt();play.textContent='Play animation';return}playing=true;play.textContent='Pause animation';let last=performance.now(),carry=0;
+    const tick=now=>{if(!alive()||!playing||!baked){halt();return}carry+=Math.min(150,now-last);last=now;const interval=1000/15;if(carry>=interval){const step=Math.floor(carry/interval);carry-=step*interval;showFrame((frame+step)%baked.frames.length)}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+   slide.oninput=()=>{halt();play.textContent='Play animation';showFrame(Number(slide.value))};
+   clips.onchange=async()=>{halt();play.textContent='Play animation';baked=null;frame=0;const token=++animToken;setPose(null,0);play.disabled=slide.disabled=true;label.textContent='Bind pose';
+    if(!clips.value)return;note.textContent='Decoding native pose and skin matrices...';try{
+     const d=await api('/v2/model/animation?'+new URLSearchParams({id,animation:clips.value,lod}));if(!alive()||token!==animToken)return;if(d.model_sha256!==model.sha256)throw Error('Model changed; reopen.');
+     d.objects.forEach(o=>o.decoded=decode(o.positions,Float32Array));d.joints=decode(d.joint_positions,Float32Array);d.points=decode(d.attachment_positions,Float32Array);baked=d;slide.max=d.frames.length-1;play.disabled=slide.disabled=false;note.textContent=d.frames.length+' sampled native poses at 15 preview frames/sec. '+(d.stride>1?'Sampling stride '+d.stride+'. ':'')+(d.inverse_bind_differences?d.inverse_bind_differences+' ANI inverse-bind copies differ; using the native CHR bind. ':'')+'Rig: '+d.rig_source+'. Preview timing is not native game timing.';showFrame(0)
+    }catch(e){if(alive()&&token===animToken)note.textContent=e.message+' Static preview retained.'}
+   };
+  }).catch(e=>{if(alive()&&seq===animToken){rigPanel.replaceChildren(el('small','muted',e.message+' Static preview retained.'))}})
+ }
  const lodSelect=select([]),renderMode=select([['solid','Textured / solid'],['wire','Wireframe'],['collision','Collision mesh']],'solid');
  const save=btn('Save model material draft',async()=>{try{const j=await api('/v2/model/draft',{id,sha256:model.sha256,changes});dirty=false;toast('Model draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
  put(bar,el('small','','LOD'),lodSelect,renderMode,btn('Reset view',()=>{yaw=.6;pitch=.25;zoom=1;paint()}),save);
- renderMode.onchange=()=>{mode=renderMode.value;paint()};lodSelect.onchange=async()=>{if(!confirmLeave()){lodSelect.value=String(lod);return}dirty=false;changes={};lod=Number(lodSelect.value);await load()};
+ renderMode.onchange=()=>{mode=renderMode.value;paint()};lodSelect.onchange=async()=>{if(!confirmLeave()){lodSelect.value=String(lod);return}disposeClip();dirty=false;changes={};lod=Number(lodSelect.value);await load()};
  function fields(parent,label,value,change,type='number'){const f=el('div','field'),x=inp('',value,type);if(type==='number')x.step='.001';x.onchange=()=>{if(type==='number'&&(!x.value||!Number.isFinite(Number(x.value))))return;change(type==='number'?Number(x.value):x.value)};put(f,el('label','',label),x);parent.append(f)}
  function mark(){dirtyModel=Object.keys(changes).length>0;dirty=dirtyModel;save.disabled=!dirtyModel}
  function renderForm(){
@@ -26,13 +55,25 @@ window.mountModelViewer=async function(parent,id){
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  function matrices(objects){const ms=[];for(const x of objects){let m=x.kind==='skin'?identity:x.local_matrix;if(x.kind!=='skin'&&x.parent>=0){if(x.parent_type===0&&ms[x.parent])m=mul(m,ms[x.parent]);else if(x.parent_type===2&&model.base_bones[x.parent])m=mul(m,model.base_bones[x.parent])}ms.push(m)}return ms}
  function transformed(o,m){const v=decode(o.vertices,Float32Array);for(let i=0;i<v.length;i+=5){const x=v[i],y=v[i+1],z=v[i+2];v[i]=x*m[0]+y*m[4]+z*m[8]+m[12];v[i+1]=x*m[1]+y*m[5]+z*m[9]+m[13];v[i+2]=x*m[2]+y*m[6]+z*m[10]+m[14]}return v}
- function prepare(){viewport.replaceChildren();const canvas=el('canvas','mesh-canvas');canvas.width=840;canvas.height=600;canvas.setAttribute('aria-label','Interactive native O3D bind mesh preview');viewport.append(canvas);
+ function prepare(){viewport.replaceChildren();const canvas=el('canvas','mesh-canvas');canvas.width=840;canvas.height=600;canvas.setAttribute('aria-label','Interactive native O3D mesh and animation preview');const overlay=el('canvas','rig-overlay');overlay.width=840;overlay.height=600;viewport.append(canvas,overlay);
   const objects=model.objects.filter(x=>x.group===lod),ms=matrices(objects);const geometries=objects.map((o,i)=>o.vertices?({o,v:transformed(o,ms[i]),idx:decode(o.indices,Uint16Array),global:model.objects.indexOf(o)}):null).filter(Boolean);
+  for(const g of geometries)g.bind=g.v.slice();
   const collision=model.collision?.vertices?{o:model.collision,v:transformed(model.collision,identity),idx:decode(model.collision.indices,Uint16Array),global:-1}:null;
   let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const g of geometries.length?geometries:collision?[collision]:[])for(let i=0;i<g.v.length;i+=5)for(let j=0;j<3;j++){min[j]=Math.min(min[j],g.v[i+j]);max[j]=Math.max(max[j],g.v[i+j])}
   if(!min.every(Number.isFinite)){viewport.append(el('div','note','No renderable geometry in this LOD'));paint=()=>{};return}
   const center=min.map((x,i)=>(x+max[i])/2),extent=Math.max(...max.map((x,i)=>x-min[i]),.001);
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+  let updateBuffers=()=>{};
+  drawRig=()=>{const ctx=overlay.getContext('2d');ctx.clearRect(0,0,overlay.width,overlay.height);if(!showRig||!baked||mode==='collision')return;
+   const n=baked.bones.length,W=overlay.width,H=overlay.height,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),scale=H*.8/extent*zoom;
+   const project=(arr,k)=>{const x=arr[k]-center[0],y=arr[k+1]-center[1],z=arr[k+2]-center[2],a=x*cy+z*sy,b=-x*sy+z*cy;return[W/2+a*scale,H/2-(y*cp-b*sp)*scale]};
+   const joints=baked.bones.map((_,i)=>project(baked.joints,(frame*n+i)*3));
+   ctx.strokeStyle='#54dbb6';ctx.lineWidth=1.5;for(let i=0;i<n;i++){const p=baked.bones[i].parent;if(p>=0){ctx.beginPath();ctx.moveTo(...joints[p]);ctx.lineTo(...joints[i]);ctx.stroke()}}
+   ctx.fillStyle='#e7fff7';for(const p of joints){ctx.beginPath();ctx.arc(...p,2.7,0,Math.PI*2);ctx.fill()}
+   ctx.font='12px Segoe UI';for(let i=0;i<baked.attachments.length;i++){const p=project(baked.points,(frame*baked.attachments.length+i)*3);ctx.fillStyle='#ffce83';ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fill();ctx.fillText(baked.attachments[i].name,p[0]+6,p[1]-5)}
+  };
+  setPose=(data,i)=>{for(const g of geometries){g.v.set(g.bind);if(data){const obj=data.objects.find(x=>x.index===g.o.index);if(!obj||obj.vertex_count!==g.v.length/5)throw Error('Pose vertex count mismatch');const start=i*obj.vertex_count*3;for(let j=0;j<obj.vertex_count;j++){g.v[j*5]=obj.decoded[start+j*3];g.v[j*5+1]=obj.decoded[start+j*3+1];g.v[j*5+2]=obj.decoded[start+j*3+2]}}}updateBuffers();canvas.dataset.nativeFrame=data?String(data.frames[i]):'bind';paint()};
+
   function material(g,j){const m=g.o.materials[j]||{diffuse:[.67,.73,.8,1],texture:''},change=changes.materials?.find(x=>x.object===g.global&&x.material===j)?.fields||{};return{...m,...change}}
   if(gl){
    const compile=(type,src)=>{const a=gl.createShader(type);gl.shaderSource(a,src);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a};
@@ -42,8 +83,9 @@ window.mountModelViewer=async function(parent,id){
    gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
    const u=k=>gl.getUniformLocation(program,k),textures=new Map();
    function getTexture(name){if(!name)return null;if(textures.has(name))return textures.get(name).loaded?textures.get(name).tex:null;const entry={tex:gl.createTexture(),loaded:false};textures.set(name,entry);const im=new Image();im.onload=()=>{if(version!==generation||!canvas.isConnected)return;gl.bindTexture(gl.TEXTURE_2D,entry.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);entry.loaded=true;paint()};im.src='/v2/model/texture?'+new URLSearchParams({name});return null}
-   for(const g of [...geometries,...(collision?[collision]:[])]){g.vao=gl.createVertexArray();gl.bindVertexArray(g.vao);const v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,g.v,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);g.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.idx,gl.STATIC_DRAW);const edges=new Uint16Array(Math.floor(g.idx.length/3)*6);for(let i=0,j=0;i+2<g.idx.length;i+=3,j+=6)edges.set([g.idx[i],g.idx[i+1],g.idx[i+1],g.idx[i+2],g.idx[i+2],g.idx[i]],j);g.edges=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.edges);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,edges,gl.STATIC_DRAW);g.edgeCount=edges.length}
+   for(const g of [...geometries,...(collision?[collision]:[])]){g.vao=gl.createVertexArray();gl.bindVertexArray(g.vao);const v=gl.createBuffer();g.vbo=v;gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,g.v,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);g.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.idx,gl.STATIC_DRAW);const edges=new Uint16Array(Math.floor(g.idx.length/3)*6);for(let i=0,j=0;i+2<g.idx.length;i+=3,j+=6)edges.set([g.idx[i],g.idx[i+1],g.idx[i+1],g.idx[i+2],g.idx[i+2],g.idx[i]],j);g.edges=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.edges);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,edges,gl.STATIC_DRAW);g.edgeCount=edges.length}
    paint=()=>{if(!canvas.isConnected)return;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.10,.10,.10,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniform3fv(u('center'),center);gl.uniform2f(u('angles'),yaw,pitch);gl.uniform1f(u('scale'),1.6/extent*zoom);gl.uniform1f(u('aspect'),canvas.width/canvas.height);gl.uniform1i(u('wire'),mode==='wire');const list=mode==='collision'?(collision?[collision]:[]):geometries;for(const g of list){gl.bindVertexArray(g.vao);if(mode==='wire'){gl.uniform1i(u('textured'),0);gl.uniform4f(u('color'),.64,.9,.8,1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.edges);gl.drawElements(gl.LINES,g.edgeCount,gl.UNSIGNED_SHORT,0);continue}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ibo);const blocks=g.o.blocks.length?g.o.blocks:[{start:0,triangles:Math.floor(g.idx.length/3),material:-1}];for(const b of blocks){const m=material(g,b.material),texture=mode==='collision'?null:getTexture(m.texture);gl.uniform4fv(u('color'),mode==='collision'?[.35,.75,.6,1]:m.diffuse.map(x=>Math.max(.05,Math.min(1,x))));gl.uniform1i(u('textured'),texture?1:0);if(texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(u('image'),0)}gl.drawElements(gl.TRIANGLES,b.triangles*3,gl.UNSIGNED_SHORT,b.start*2)}}};
+   updateBuffers=()=>{for(const g of geometries){gl.bindBuffer(gl.ARRAY_BUFFER,g.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,g.v)}};
    canvas.dataset.renderer='WebGL2';info.append(el('small','','WebGL2 native geometry preview. Textures load from your local Model/Texture folder.'))
   }else{
    const ctx=canvas.getContext('2d');canvas.dataset.renderer='Canvas2D';
@@ -52,8 +94,9 @@ window.mountModelViewer=async function(parent,id){
     faces.sort((a,b)=>b[3]-a[3]);for(const [a,b,c,z,col] of faces){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();if(mode==='wire'){ctx.strokeStyle='#8bc8b0';ctx.lineWidth=.5;ctx.stroke()}else{const shade=.45+.5*Math.min(1,Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/150);ctx.fillStyle='rgb('+col.slice(0,3).map(x=>Math.round(Math.max(.1,Math.min(1,x))*shade*255)).join(',')+')';ctx.fill()}}
    };info.append(el('small','','CPU geometry fallback (up to 40,000 faces, untextured).'))
   }
+  const drawMesh=paint;paint=()=>{drawMesh();drawRig()};
   let dragging=null;canvas.onpointerdown=e=>{if(e.button!==0)return;dragging=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!dragging)return;yaw+=(e.clientX-dragging[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-dragging[1])*.01));dragging=[e.clientX,e.clientY];paint()};canvas.onpointerup=canvas.onpointercancel=()=>{dragging=null};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.15,Math.min(8,zoom*Math.exp(-e.deltaY*.001)));paint()};paint()
  }
- async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Bind geometry only: animated skin deformation and native D3D effects are not reproduced.'));renderForm();prepare();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();save.disabled=true}}
+ async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Compatible external, embedded and shared character rigs use sampled native poses. Equipment composition and native D3D effects remain separate.'));renderForm();prepare();mountRigPanel();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();save.disabled=true}}
  await load()
 };

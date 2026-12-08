@@ -36,7 +36,9 @@ def summarize(v):
             if 'speed' in edits:add(rel.rsplit('/',1)[-1],'Native frame advance',x['speed'],y['speed'])
             for e in edits.get('keys',[]):
                 i,j=e['bone'],e['frame'];at=x['bones'][i]['offset']+j*28+16;at2=y['bones'][i]['offset']+j*28+16
-                add(x['bones'][i]['name']+' / frame '+str(j),'Translation',list(struct.unpack_from('<3f',a,at)),list(struct.unpack_from('<3f',b,at2)))
+                label=x['bones'][i]['name']+' / frame '+str(j)
+                if 'translation' in e:add(label,'Translation',list(struct.unpack_from('<3f',a,at)),list(struct.unpack_from('<3f',b,at2)))
+                if 'quaternion' in e:add(label,'Rotation quaternion',list(struct.unpack_from('<4f',a,at-16)),list(struct.unpack_from('<4f',b,at2-16)))
         elif kind=='Native effect draft':
             x,y=mf.sfx(a),mf.sfx(b)
             for e in edits:
@@ -46,6 +48,12 @@ def summarize(v):
                 else:
                     old,new=c['keys'][e['key']],d['keys'][e['key']]
                     for k in e['fields']:add(label+' / frame '+str(old['frame']),k,old[k],new[k])
+        elif kind=='Native skeleton attachment draft':
+            import native_attachment as na
+            old={x['name']:x for x in na.records(a)};new={x['name']:x for x in na.records(b)}
+            for e in edits:
+                x=old[e['name']];y=new[e['name']]
+                add(x['name']+' / '+x['bone'],'Local translation',x['translation'],y['translation'])
         elif kind=='Native model material draft':
             name=rel.rsplit('/',1)[-1];x,y=nm.parse(a,name),nm.parse(b,name)
             if 'scroll' in edits:add(name,'Texture scroll U/V',x['scroll'],y['scroll'])
