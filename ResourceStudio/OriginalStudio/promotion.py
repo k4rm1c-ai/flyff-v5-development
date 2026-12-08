@@ -45,7 +45,7 @@ def check_chain(root,rel,*,must_exist=True,directory=False):
     return p
 def safe(root,rel):return check_chain(root,rel)
 def offline():
-    cmd="if(@(Get-Process Neuz,WorldServer,DatabaseServer,CoreServer,CacheServer,LoginServer,AccountServer,Certifier,VoiceRelayServer,cl,link,MSBuild -ErrorAction SilentlyContinue).Count){exit 1}else{exit 0}"
+    cmd="if(@(Get-Process Neuz,WorldServer,DatabaseServer,CoreServer,CacheServer,LoginServer,AccountServer,Certifier,VoiceRelayServer,VoiceKeyTool,cl,link,MSBuild -ErrorAction SilentlyContinue).Count){exit 1}else{exit 0}"
     try:return subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',cmd],capture_output=True,timeout=15).returncode==0
     except (OSError,subprocess.TimeoutExpired):return False
 def verify_offline(root,check):
@@ -74,9 +74,22 @@ def build_running():
     program_center=sys.modules.get('program_center')
     if program_center is None:return False
     with program_center._lock:return program_center._job.get('state')=='running'
+def pending_program_actions(root):
+    # An interrupted canonical binary operation is not a native resource
+    # transaction. Block further mutations until its saved evidence is reviewed.
+    base=check_chain(root,'ResourceStudio/Backups/StudioActions',must_exist=False,directory=True)
+    if not base.is_dir():return []
+    rows=[]
+    for folder in base.glob('program-*'):
+        if not re.fullmatch(r'program-[a-f0-9]{16}',folder.name):continue
+        try:
+            doc=read_json(safe(folder,'report.json'))
+            if doc.get('state') not in ('verified','rolled_back'):rows.append(folder.name)
+        except (ValueError,OSError,KeyError,TypeError):rows.append(folder.name)
+    return sorted(rows)
 def status(root=ws.ROOT):
     records=histories(root)
-    return {'offline':offline(),'history':records[:50],'build_running':build_running(),'blocked':build_running() or (state_dir(root)/'active.lock').exists() or any(x['state'] in INCOMPLETE for x in records),'supported':list(SUPPORTED),'scope':'Native resource files only; executable and CoreJson-pinned table changes require separate deployment.'}
+    return {'offline':offline(),'history':records[:50],'build_running':build_running(),'blocked':build_running() or (state_dir(root)/'active.lock').exists() or any(x['state'] in INCOMPLETE for x in records) or bool(pending_program_actions(root)), 'pending_program_actions':pending_program_actions(root),'supported':list(SUPPORTED),'scope':'Native resource files only; executable and CoreJson-pinned table changes require separate deployment.'}
 @contextlib.contextmanager
 def operation(root=ws.ROOT,*,recover_id=None):
     root=Path(root).resolve()
@@ -88,6 +101,7 @@ def operation(root=ws.ROOT,*,recover_id=None):
         except FileExistsError:raise ValueError('Another Original Studio deployment, recovery or program operation is active')
         try:
             if build_running():raise ValueError('Original build job is still running; resource and server operations are blocked')
+            if pending_program_actions(root):raise ValueError('Interrupted binary operation requires manual recovery before new actions')
             pending=[x for x in histories(root) if x['state'] in INCOMPLETE]
             if recover_id is None and pending:raise ValueError('Incomplete deployment requires recovery or manual review; no new operation permitted')
             if recover_id is not None and (len(pending)!=1 or pending[0]['id']!=recover_id or pending[0]['state'] not in ('prepared','undo_prepared')):raise ValueError('Only one fully recorded interrupted transaction can be recovered')
