@@ -64,6 +64,13 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await expect('!window.__actionCalls.some(x=>x.p.endsWith("program-execute"))','Incorrect installation confirmation prevented');
   await ev('window.prompt=()=>"INSTALL BETA BINARIES";true');await click('Install verified beta binaries');
   await expect('window.__actionCalls.some(x=>x.p.endsWith("program-execute")&&x.data.action==="install"&&x.data.plan_sha256.length===64)','Explicit fingerprint-pinned program action');
+  await nav('qa');
+  await expect('!!'+button('Run selected checks')+'&&document.body.innerText.includes("Run Studio regression checks")','Tests & QA exposes existing suites');
+  await expect('document.body.innerText.includes("Full Studio regression (20 suites)")','Full suite selection available');
+  await ev('(()=>{const old=window.fetch;window.fetch=async(u,o)=>{if(String(u)==="/v2/actions/qa-run"){const data=JSON.parse(o.body);window.__qaRequest=data;return new Response(JSON.stringify({suite:data.suite,utc:"fixture",seconds:1,suites:3,passed_suites:3,checks_passed:33,results:[{name:"test_studio.py",passed:true,checks:17,seconds:1}],native_gameplay_verified:false,note:"Studio checks only. No connected gameplay acceptance."}),{status:200,headers:{"Content-Type":"application/json"}})}return old(u,o)};return true})()');
+  await click('Run selected checks');
+  await expect('window.__qaRequest?.suite==="quick"&&Object.keys(window.__qaRequest).length===1','Fixed quick-test request only');
+  await expect('document.body.innerText.includes("3/3 suites passed")&&document.body.innerText.includes("33 checks passed")','Regression result rendered');
   assert.deepEqual(errors,[]);console.log(checks.length+'/'+checks.length+' control-center browser checks passed; no JS exceptions. No live resource or real draft written.');
   await cdp('Browser.close').catch(()=>{});
  }finally{if(sock)sock.close();proc.kill();await sleep(500);try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:300})}catch(e){console.error('Temporary browser profile cleanup:',e.message)}}

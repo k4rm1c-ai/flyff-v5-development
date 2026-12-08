@@ -19,6 +19,17 @@ window.openSourceManagement=async function(){
 window.openQARegister=async function(){
  const v=version,w=el('div','wrap');$('content').append(w);title(w,'Tests & QA','The authored beta QA register and latest Studio checkpoint. Historical evidence is not a new acceptance pass.');
  try{const j=await api('/v2/management/qa');if(v!==version)return;metricCards(w,[['QA cases',j.total,'Authored register'],['Active scope',j.total-j.deferred,'Pending comprehensive acceptance'],['Deferred',j.deferred,'Owner-deferred work']]);w.append(el('div','note',j.note),el('small','mono',j.source),el('p','','Gameplay checkpoint: '+j.game_checkpoint+' ('+j.game_checkpoint_files+' tracked files)'),el('p','','Studio checkpoint: '+j.studio_checkpoint));
+  const checks=el('div','card'),checkResult=el('div'),checkBar=el('div','toolbar');
+  checks.append(el('h2','','Run Studio regression checks'),el('p','','Run the existing automated suites. All game processes must be stopped; no gameplay acceptance or installation is performed.'),checkBar,checkResult);w.append(checks);
+  try{
+   const state=await api('/v2/actions/qa-status');if(v!==version)return;
+   const group=select(state.groups.map(r=>[r.id,(r.id==='quick'?'Quick checks':'Full Studio regression')+' ('+r.suites+' suites)']),'quick');
+   const run=btn('Run selected checks',async()=>{run.disabled=group.disabled=true;checkResult.replaceChildren(el('p','','Running existing Studio tests...'));
+    try{const r=await api('/v2/actions/qa-run',{suite:group.value});if(v===version)show(r)}catch(e){if(v===version)err(checkResult,e)}finally{run.disabled=group.disabled=false}
+   },'primary');
+   function show(r){checkResult.replaceChildren();if(!r){checkResult.append(el('p','','No verification run saved from this center yet.'));return}checkResult.append(el('div','note',r.passed_suites+'/'+r.suites+' suites passed | '+fmt(r.checks_passed)+' checks passed | '+r.seconds+' s'),el('small','',r.utc));managementTable(checkResult,['Suite','Result','Checks','Seconds'],r.results.map(x=>[x.name,x.passed?'Passed':x.reason,x.checks??'-',x.seconds]));checkResult.append(el('p','',r.note))}
+   put(checkBar,group,run);show(state.latest)
+  }catch(e){if(v===version)err(checkResult,e)}
   managementTable(w,['Studio evidence','Recorded result'],Object.entries(j.studio_validation).map(([k,val])=>[k.replaceAll('_',' '),typeof val==='object'?JSON.stringify(val):val]));
   const bar=el('div','toolbar'),q=inp('Filter QA ID, test or evidence'),g=select([['','All sections'],...[...new Set(j.rows.map(x=>x.group))]]),body=el('div');q.classList.add('grow');put(bar,q,g,btn('Open source center',()=>navigate('source')));w.append(el('h2','','Master acceptance register'),bar,body);
   function render(){body.replaceChildren();const a=j.rows.filter(r=>(!g.value||r.group===g.value)&&Object.values(r).join(' ').toLowerCase().includes(q.value.toLowerCase()));managementTable(body,['ID','Section / test','Authored evidence / status','Acceptance'],a.map(x=>[x.id,x.group+' ? '+x.test,x.evidence,x.deferred?'Deferred':'Not newly accepted']));}

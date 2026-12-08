@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -50,6 +50,7 @@ class Handler(legacy.Handler):
                 # One application theme; only the development pages change.
                 raw=raw.replace('</head>','<link rel="stylesheet" href="/legacy-theme.css"></head>',1)
                 return self.payload(raw.encode('utf-8'),'text/html; charset=utf-8')
+            if p=='/v2/actions/qa-status':return self.respond(qa_runner.status())
             if p=='/v2/actions/tools':return self.respond(studio_actions.tools())
             if p=='/v2/actions/display':return self.respond(studio_actions.display_info())
             if p=='/v2/actions/diagnostics':return self.respond(studio_actions.diagnostics())
@@ -156,6 +157,7 @@ class Handler(legacy.Handler):
                 _,m=doc.patch(data.get('patches'));return self.respond(m)
             if p=='/v2/ui/draft':return self.respond(ws.ui_draft(data))
             if p=='/v2/text/draft':return self.respond(ws.text_draft(CATALOG,data))
+            if p=='/v2/actions/qa-run':return self.respond(qa_runner.run(data))
             if p=='/v2/actions/open-tool':return self.respond(studio_actions.open_tool(CATALOG,data))
             if p=='/v2/actions/display-apply':return self.respond(studio_actions.display_apply(data))
             if p=='/v2/actions/client-launch':return self.respond(studio_actions.launch_client(data))
