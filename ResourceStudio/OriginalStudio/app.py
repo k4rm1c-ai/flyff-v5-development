@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -42,7 +42,7 @@ class Handler(legacy.Handler):
         if not self.allowed():return self.respond({'error':'Use the local Original Studio address'},403)
         u=urlsplit(self.path);p=u.path;q={k:v[0] for k,v in parse_qs(u.query).items()}
         try:
-            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js'):
+            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js','/character_composer.js'):
                 name='index.html' if p=='/' else p[1:];mime='text/html' if name.endswith('html') else 'text/css' if name.endswith('css') else 'text/javascript'
                 return self.payload((HERE/name).read_bytes(),mime+'; charset=utf-8')
             if p in PAGES:
@@ -101,6 +101,7 @@ class Handler(legacy.Handler):
             if p=='/v2/motion-fx':return self.respond(native_motion_fx.inspect(CATALOG,q['id']))
             if p=='/v2/motion-fx/key':return self.respond(native_motion_fx.key(CATALOG,q['id'],int(q['bone']),int(q['frame'])))
             if p=='/v2/control':return self.respond(control_center.snapshot())
+            if p=='/v2/character/options':return self.respond(native_character.choices(CATALOG,q['sex']))
             if p=='/v2/model':return self.respond(native_model.inspect(CATALOG,q['id'],int(q.get('lod',0))))
             if p=='/v2/attachments':return self.respond(native_attachment.inspect(CATALOG,q['id']))
             if p=='/v2/model/clips':return self.respond(native_rig_preview.list_clips(CATALOG,q['id']))
@@ -170,6 +171,7 @@ class Handler(legacy.Handler):
             if p=='/v2/terrain/draft':return self.respond(native_world.terrain_draft(CATALOG,data))
             if p=='/v2/motion-fx/draft':return self.respond(native_motion_fx.draft(CATALOG,data))
             if p=='/v2/attachments/draft':return self.respond(native_attachment.draft(CATALOG,data))
+            if p=='/v2/character/preview':return self.respond(native_character.bake(CATALOG,data))
             if p=='/v2/model/draft':return self.respond(native_model.draft(CATALOG,data))
             if p=='/v2/placement/draft':return self.respond(native_placement.draft(CATALOG,data))
             if p=='/v2/deploy/preview':return self.respond(promotion.preview(data))
