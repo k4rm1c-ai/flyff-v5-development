@@ -87,6 +87,8 @@ def recovery_retry():
         assert rr.recover({**q,'review_sha256':p['review_sha256']},root,lambda:True)['state']=='rolled_back'
 def install_backup():
     j=rr.release_status();assert not j['ready'] and j['activation']['matched']==13 and j['build_matches']==10
+    assert not j['corejson_candidate_install_supported']
+    if not j['candidates']:assert not any('Saved CoreJson changes' in v for v in j['blockers'])
     b=rr.verify_backup(j['latest_backup']['name']);assert b['verified'] and b['matched']==13 and not b['restore_supported']
     reject(lambda:rr.verify_backup('../outside'))
 def backup_scope():

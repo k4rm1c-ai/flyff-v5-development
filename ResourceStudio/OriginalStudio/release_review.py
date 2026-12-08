@@ -75,13 +75,15 @@ def release_status(root=ROOT):
     activation_info=verify_activation_files(root,ACTIVATION)
     files=backup_list(root);latest=next((x for x in files if x['has_activation']),None)
     # Current source is NOT certified by previous recorded manifest parity.
-    blockers=['Current-source AuditOnly comparison and matching build required','Native and connected gameplay QA not accepted','Coordinated CoreJson source/binary installation not enabled']
+    candidates=[{k:x[k] for k in ('id','table','created','intact','stale')} for x in cj.candidates(root)]
+    blockers=['Fresh current-source AuditOnly comparison required before installation','Native and connected gameplay QA not accepted']
+    if candidates:blockers.append('Saved CoreJson changes require a separate coordinated source/binary installation; not enabled')
     if qa['game_checkpoint']:blockers.append('Paused gameplay repair checkpoint must be resolved before coordinated release')
     if guard['blocked']:blockers.append('Build/deployment operation or interrupted transaction blocks release')
     if not guard['offline']:blockers.append('Game processes or compilers are running')
     if not activation_info['verified']:blockers.append('Installed activation hashes do not match')
     if not all(x['manifest_match'] for x in j['programs']):blockers.append('Run artifacts do not match recorded build')
-    if not all(x['installed_match'] for x in j['programs']):blockers.append('Installed artifacts differ from recorded build')
+    if not all(x['installed_match'] for x in j['programs']):blockers.append('Verified Run candidate still requires coordinated beta installation')
     journals={}
     for name in ('PendingSaves','PendingSavesV2'):
         p=pm.check_chain(root,'Server/Resource/'+name,must_exist=False,directory=True)
@@ -90,7 +92,7 @@ def release_status(root=ROOT):
     return {'ready':False,'blockers':blockers,'activation':activation_info,'build_matches':sum(x['manifest_match'] for x in j['programs']),
             'installed_matches':sum(x['installed_match'] for x in j['programs']),'journals':journals,'guard':guard,
             'qa_cases':qa['total'],'qa_deferred':qa['deferred'],'backup_count':len(files),'latest_backup':latest,'backups':files,
-            'candidates':[{k:x[k] for k in ('id','table','created','intact','stale')} for x in cj.candidates(root)],
+            'candidates':candidates,'corejson_candidate_install_supported':False,
             'note':'Release review only. No build, database mutation, binary installation or game launch occurs here.'}
 def preflight(root=ROOT,runner=subprocess.run):
     need(root.resolve()==ROOT.resolve(),'Canonical release preflight only')
@@ -112,7 +114,7 @@ def preflight(root=ROOT,runner=subprocess.run):
             {'name':'Installed activation file hashes','passed':activation_info['verified'],'checks':len(activation_info['files'])},
             {'name':'Existing launcher preflight (no launch)','passed':launch_passed}],
             'source_audit':audit,'manifest_fingerprints':before,'gameplay_qa_accepted':False,
-            'note':'Preflight is not a release acceptance. The existing launcher checks do not replace the pending starter-profile fix, gameplay retests, or a coordinated rebuild. No game launched.'}
+            'note':'Preflight verifies current source versus recorded Run and the existing installed activation separately. It is not native gameplay acceptance or installation of the Run candidate. No game launched.'}
 def transaction_data(uid,root):
     need(isinstance(uid,str) and re.fullmatch(r'[a-f0-9]{16}',uid),'Invalid transaction ID')
     histories=pm.histories(root);pending=[x for x in histories if x['state'] in pm.INCOMPLETE]

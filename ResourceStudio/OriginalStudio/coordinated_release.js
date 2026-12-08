@@ -20,5 +20,5 @@ window.openCoordinatedRelease=async function(){
   catch(e){if(alive())err(result,e)}finally{if(alive())lock(false)}}
  try{const d=await api('/v2/coordinated-release/options');if(!alive())return;selection.append(el('h3','','Select up to five native resource drafts'));if(!d.length)selection.append(el('p','','No supported saved drafts. The recorded program package can be reviewed without resource changes.'));
  for(const row of d){const c=el('input');c.type='checkbox';c.dataset.draft=row.id;c.onchange=()=>{if(c.checked&&selected.size>=5){c.checked=false;toast('Select at most five drafts');return}if(c.checked)selected.add(row.id);else selected.delete(row.id);invalidate()};selection.append(put(el('label','rig-toggle'),c,el('span','',row.kind+' | '+row.id+' | '+row.files+' files')))}
- selection.append(el('small','','Source-only, generic and CoreJson candidates require separate review and rebuild; they are not part of this native package.'));await plan()}catch(e){if(alive())err(status,e)}
+ selection.append(el('small','','Native asset compatibility recovery drafts can be rehearsed here. Fallback art and alternate audio still require native acceptance. Source-only, generic and CoreJson candidates require separate review and rebuild.'));await plan()}catch(e){if(alive())err(status,e)}
 };

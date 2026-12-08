@@ -81,3 +81,4 @@ def verify(root,folder,manifest):
     need(manifest['validation']==meta,'Compatibility evidence changed')
     need(manifest['files']==[{'path':p,'before':ui.sha(a),'after':ui.sha(b),'bytes':len(b)} for p,a,b in files],'Compatibility plan changed')
     for p,_,b in files:need(pm.safe(folder,'files/'+p).read_bytes()==b,'Compatibility draft tampered')
+    return files,meta

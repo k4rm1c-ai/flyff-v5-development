@@ -36,6 +36,18 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await expect('document.body.innerText.includes("Current-source parity")&&document.body.innerText.includes("Mismatch")&&document.body.innerText.includes("Live installation remains locked")','Source mismatch retained as blocker');
   await click('Generate release plan');
   await expect('document.body.innerText.includes("Pinned plan")&&!document.body.innerText.includes("Isolated installation rehearsal")','New plan invalidates old rehearsal result');
+  const recovery=process.env.STUDIO_RECOVERY_DRAFT;
+  if(recovery){
+    const selector='Array.from(document.querySelectorAll("input[data-draft]")).find(x=>x.dataset.draft==='+JSON.stringify(recovery)+')';
+    await expect('!!'+selector,'Asset recovery draft selectable');
+    await ev(selector+'.click()');
+    await expect(enabled+'.disabled&&!document.body.innerText.includes("Pinned plan")','Draft selection invalidates the old plan');
+    await click('Generate release plan');
+    await expect('document.body.innerText.includes("3 selected resource files")&&document.body.innerText.includes("Native asset compatibility recovery draft")&&document.body.innerText.includes("Pinned plan")','Verified compatibility package planned');
+    await ev('window.prompt=()=>"REHEARSE RELEASE";true');
+    await click('Rehearse install and rollback');
+    await expect('window.__calls===2&&window.__payload.drafts.length===1&&window.__payload.drafts[0]==='+JSON.stringify(recovery),'Compatibility draft identity pinned to rehearsal');
+  }
   assert.deepEqual(errors,[]);console.log(checks.length+'/'+checks.length+' coordinated release browser checks passed; no JS exceptions. No live resource or real draft written.');
   await cdp('Browser.close').catch(()=>{});
  }finally{if(sock)sock.close();proc.kill();await sleep(500);try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:300})}catch(e){console.error('Temporary browser profile cleanup:',e.message)}}

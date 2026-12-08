@@ -9,6 +9,7 @@ import json,re,tempfile
 from pathlib import Path
 import workspace as ws,promotion as pm,release_review as rr,management_center as mc
 import native_multitile as mt
+import native_asset_recovery as ar
 from native_ui import sha
 
 ROOT=ws.ROOT
@@ -64,12 +65,15 @@ def resource_bundle(root,drafts,ids):
     files=[];reviews=[];seen=set()
     for uid in validate_ids(ids):
         folder=pm.check_chain(drafts,uid,directory=True)
-        doc=json.loads(pm.safe(folder,'manifest.json').read_bytes())
+        manifest_raw=pm.safe(folder,'manifest.json').read_bytes()
+        doc=json.loads(manifest_raw)
         need(doc.get('id')==uid,'Draft identity mismatch')
         kind=doc.get('kind')
         if kind==mt.KIND:
             meta=mt.verify_review(root,folder,doc)
             triples,_=mt.replay(root,doc['validation']['replay_v1'])
+        elif kind==ar.KIND:
+            triples,meta=ar.verify(root,folder,doc)
         else:
             need(kind in pm.SUPPORTED,'Draft type requires a separate source/build or migration plan')
             v=pm.draft_reader(uid,root,drafts)
@@ -79,7 +83,7 @@ def resource_bundle(root,drafts,ids):
             need(p.casefold() not in seen,'Overlapping resource drafts: '+p)
             seen.add(p.casefold());files.append((p,a,b))
         need(len(files)<=MAX_RESOURCE_FILES,'Resource package exceeds file budget')
-        reviews.append({'id':uid,'kind':kind,'files':len(triples),'verified':True})
+        reviews.append({'id':uid,'kind':kind,'files':len(triples),'verified':True,'manifest_sha256':sha(manifest_raw)})
     return files,reviews
 def available(drafts=ws.DRAFTS):
     if not drafts.is_dir():return []
@@ -88,7 +92,7 @@ def available(drafts=ws.DRAFTS):
         if not re.fullmatch(r'[a-f0-9]{16}',folder.name) or not folder.is_dir() or folder.is_symlink() or ws.is_reparse(folder):continue
         try:
             d=json.loads(pm.safe(folder,'manifest.json').read_bytes())
-            if d.get('id')==folder.name and d.get('kind') in (*pm.SUPPORTED,mt.KIND):
+            if d.get('id')==folder.name and d.get('kind') in (*pm.SUPPORTED,mt.KIND,ar.KIND):
                 out.append({'id':folder.name,'kind':d['kind'],'created':d.get('created'),'files':len(d.get('files',[]))})
         except (OSError,ValueError,KeyError,TypeError):continue
     return out[:100]
@@ -123,7 +127,7 @@ def prepare(root,ids,drafts=None):
     need(sum(len(a)+len(b) for _,a,b in package)<=MAX_BYTES,'Release rehearsal exceeds byte budget')
     controls={rel:digest(read(root,rel,16*1024*1024)) for rel in CONTROL}
     need(controls[rr.pc.MANIFEST]==digest(manifest_raw) and controls[rr.ACTIVATION]==digest(old),'Release control files changed during preparation')
-    identity={'drafts':ids,'controls':controls,'source_fingerprint_recorded':d['sourceFingerprint'].upper(),
+    identity={'drafts':ids,'draft_manifests':{r['id']:r['manifest_sha256'] for r in reviews},'controls':controls,'source_fingerprint_recorded':d['sourceFingerprint'].upper(),
               'files':[{'path':p,'before':digest(a),'after':digest(b),'bytes_before':len(a),'bytes_after':len(b)} for p,a,b in package]}
     return {'plan_sha256':rr.fingerprint(identity),'identity':identity,'programs':records,'configs':configs,'resources':reviews,
             'program_count':len(records),'resource_file_count':len(resources),'package_file_count':len(package),

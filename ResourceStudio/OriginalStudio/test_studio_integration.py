@@ -92,7 +92,8 @@ class IntegratedStudioTests(unittest.TestCase):
         self.assertTrue(d['read_only']);self.assertTrue(d['objects'])
     def test_build_inventory(self):
         d=request('/v2/management/build');self.assertEqual(len(d['programs']),10)
-        self.assertTrue(all(x['manifest_match'] and x['installed_match'] for x in d['programs']))
+        self.assertTrue(all(x['manifest_match'] for x in d['programs']))
+        self.assertTrue(request('/v2/release')['activation']['verified'])
         self.assertFalse(d['install_supported'])
     def test_release_gate(self):
         d=request('/v2/release');self.assertFalse(d['ready']);self.assertTrue(d['blockers'])

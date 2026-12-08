@@ -4,6 +4,7 @@ import sys,tempfile,json,unittest,shutil
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import coordinated_release as c,release_review as rr,promotion as pm,workspace as ws
 import native_multitile as mt
+import native_asset_recovery as ar
 import test_resource_deployment as native
 import test_multitile as terrain
 
@@ -74,6 +75,24 @@ class CoordinatedReleaseTests(unittest.TestCase):
         m=mt.draft(req,self.root,drafts=self.drafts)
         p=self.plan([m['id']]);self.assertEqual(p['resource_file_count'],8)
         self.assertEqual(self.rehearse(self.req([m['id']]))['rollback_verified'],22)
+    def test_asset_compatibility_bundle(self):
+        files,meta=ar.prepare(ws.ROOT)
+        for rel in {*meta['dependencies'],*(p for p,_,_ in files)}:
+            put(self.root,rel,(ws.ROOT/rel).read_bytes())
+        d=ar.draft(self.root,drafts=self.drafts);uid=d['id']
+        self.assertEqual(c.available(self.drafts)[0]['kind'],ar.KIND)
+        p=self.plan([uid]);self.assertEqual(p['resource_file_count'],3)
+        self.assertIn(uid,p['identity']['draft_manifests'])
+        self.assertEqual(self.rehearse(self.req([uid]))['rollback_verified'],17)
+        self.assertTrue(all((self.root/rel).read_bytes()==old for rel,old,_ in files))
+        manifest=self.drafts/uid/'manifest.json'
+        old=manifest.read_bytes()
+        manifest.write_bytes(old+b'\n')
+        self.assertNotEqual(self.plan([uid])['plan_sha256'],p['plan_sha256'])
+        manifest.write_bytes(old)
+        target=self.drafts/uid/'files'/files[0][0]
+        target.write_bytes(target.read_bytes()+b'x')
+        with self.assertRaises(ValueError):self.plan([uid])
     def test_manifest_path_guard(self):
         p=self.root/rr.pc.MANIFEST;d=json.loads(p.read_bytes())
         d['binaries'][0]['runPath']='Client/Neuz.exe';p.write_text(json.dumps(d))

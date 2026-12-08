@@ -43,7 +43,11 @@ def qa():
     assert q['game_checkpoint_files']==398
 def builds():
     j=m.build_overview()
-    assert len(j['programs'])==10 and all(x['installed_match'] for x in j['programs']) and not j['current_source_verified'] and not j['install_supported']
+    assert len(j['programs'])==10 and all(x['manifest_match'] for x in j['programs']) and not j['current_source_verified'] and not j['install_supported']
+    # A valid Run-only build is allowed to differ from the installed rollback
+    # baseline. Verify the installed package against its own activation record.
+    import release_review as rr
+    assert rr.verify_activation_files(ROOT,rr.ACTIVATION)['verified']
 def migration():
     x=m.migration_inventory()
     assert len(x['migrations'])==27
