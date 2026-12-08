@@ -31,7 +31,14 @@ window.openQARegister=async function(){
    put(checkBar,group,run);show(state.latest)
   }catch(e){if(v===version)err(checkResult,e)}
   managementTable(w,['Studio evidence','Recorded result'],Object.entries(j.studio_validation).map(([k,val])=>[k.replaceAll('_',' '),typeof val==='object'?JSON.stringify(val):val]));
-  const bar=el('div','toolbar'),q=inp('Filter QA ID, test or evidence'),g=select([['','All sections'],...[...new Set(j.rows.map(x=>x.group))]]),body=el('div');q.classList.add('grow');put(bar,q,g,btn('Open source center',()=>navigate('source')));w.append(el('h2','','Master acceptance register'),bar,body);
+  if(j.studio_qa){
+   const st=j.studio_qa,section=el('details','card'),rows=el('div'),scope=select([['','All Studio cases'],['Verified','Verified'],['Pending','Pending'],['Delegated','Delegated']],'Pending');
+   section.append(el('summary','','Separate Original Studio QA register'),el('p','','Independent from gameplay acceptance. Verified evidence is retained; only pending or affected cases need testing.'));
+   metricCards(section,[['Studio cases',st.total,'Independent scope'],['Verified',st.verified,'Retained evidence'],['Pending',st.pending,'Unobserved or incomplete'],['Delegated',st.delegated,'External native tools']]);
+   section.append(scope,rows);function renderStudio(){rows.replaceChildren();managementTable(rows,['ID','Area / test','Status','Evidence'],st.rows.filter(r=>!scope.value||scope.value===r.status).map(r=>[r.id,r.group+' | '+r.test,r.status,r.evidence]))}
+   scope.onchange=renderStudio;renderStudio();w.append(section)
+  }
+  const bar=el('div','toolbar'),q=inp('Filter QA ID, test or evidence'),g=select([['','All sections'],...[...new Set(j.rows.map(x=>x.group))]]),body=el('div');q.classList.add('grow');put(bar,q,g,btn('Open source center',()=>navigate('source')));w.append(el('h2','','Alpha gameplay acceptance register'),bar,body);
   function render(){body.replaceChildren();const a=j.rows.filter(r=>(!g.value||r.group===g.value)&&Object.values(r).join(' ').toLowerCase().includes(q.value.toLowerCase()));managementTable(body,['ID','Section / test','Authored evidence / status','Acceptance'],a.map(x=>[x.id,x.group+' ? '+x.test,x.evidence,x.deferred?'Deferred':'Not newly accepted']));}
   q.oninput=g.onchange=render;render()
  }catch(e){err(w,e)}

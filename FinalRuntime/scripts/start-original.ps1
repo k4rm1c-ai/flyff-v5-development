@@ -106,6 +106,28 @@ THEN 1 ELSE 0 END
   if ([int]$command.ExecuteScalar() -ne 0) {
     throw 'Original character database contains inventory rows from an older slot layout.'
   }
+  if ($expectedInventoryVersion -eq 3) {
+    $command.CommandText = @'
+SELECT CASE WHEN
+    (SELECT COUNT(*) FROM dbo.BASE_VALUE_TBL WHERE g_nSex='0')=1 AND
+    (SELECT COUNT(*) FROM dbo.BASE_VALUE_TBL WHERE g_nSex='1')=1 AND
+    (SELECT COUNT(*) FROM dbo.BASE_VALUE_TBL)=2 AND
+    NOT EXISTS (SELECT 1 FROM dbo.BASE_VALUE_TBL WHERE
+       m_Inventory IS NULL OR m_apIndex IS NULL OR m_dwObjIndex IS NULL OR m_adwEquipment IS NULL OR
+       RIGHT(m_Inventory,1)<>'$' OR RIGHT(m_apIndex,1)<>'$' OR RIGHT(m_dwObjIndex,1)<>'$' OR RIGHT(m_adwEquipment,1)<>'$' OR
+       LEN(m_apIndex)-LEN(REPLACE(m_apIndex,'/',''))<>119 OR LEN(m_dwObjIndex)-LEN(REPLACE(m_dwObjIndex,'/',''))<>119 OR LEN(m_adwEquipment)-LEN(REPLACE(m_adwEquipment,'/',''))<>31) AND
+    NOT EXISTS (SELECT 1 FROM dbo.INVENTORY_TBL WHERE
+       inventory_format_version IS NULL OR inventory_format_version<>3 OR m_Inventory IS NULL OR m_apIndex IS NULL OR m_dwObjIndex IS NULL OR m_adwEquipment IS NULL OR
+       RIGHT(m_Inventory,1)<>'$' OR RIGHT(m_apIndex,1)<>'$' OR RIGHT(m_dwObjIndex,1)<>'$' OR RIGHT(m_adwEquipment,1)<>'$' OR
+       LEN(m_apIndex)-LEN(REPLACE(m_apIndex,'/',''))<>119 OR LEN(m_dwObjIndex)-LEN(REPLACE(m_dwObjIndex,'/',''))<>119 OR LEN(m_adwEquipment)-LEN(REPLACE(m_adwEquipment,'/',''))<>31) AND
+    (SELECT COUNT(*) FROM sys.check_constraints WHERE name IN (N'CK_ORIGINAL_STARTER119_V1',N'CK_ORIGINAL_INVENTORY119_V1') AND is_disabled=0 AND is_not_trusted=0)=2 AND
+    CHARINDEX(N'STARTER119_CREATION_GUARD_V1',OBJECT_DEFINITION(OBJECT_ID(N'dbo.CHARACTER_STR',N'P')))>0
+THEN 1 ELSE 0 END
+'@
+    if ([int]$command.ExecuteScalar() -ne 1) {
+      throw 'Original starter or character inventory layout is not verified as 88+31; apply the reviewed starter119 repair before startup.'
+    }
+  }
   $command.CommandText = @'
 SELECT CASE WHEN
   (SELECT compatibility_level FROM sys.databases WHERE name=DB_NAME())=100 AND

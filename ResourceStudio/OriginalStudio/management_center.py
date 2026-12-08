@@ -10,6 +10,7 @@ import program_center as pc,database_health as dh,client_center as cc,source_cen
 from native_ui import sha
 ROOT=ws.ROOT
 QA='Source/docs/integration/MASTER-QA-REGISTER-2026-12-08.md'
+STUDIO_QA='Source/docs/integration/STUDIO-QA-REGISTER-2026-12-08.md'
 CHECKPOINT='Build/Checks/consolidated-qa-01-71-repair-20261206/owner-qa-58-71-ui-set-v1.json'
 STUDIO_CHECKPOINT='Build/Checks/original-studio-upgrade-20261208/studio-checkpoint.json'
 EXT={'.cpp','.c','.h','.hpp','.inl','.rc','.def','.vcxproj','.sql'}
@@ -79,6 +80,18 @@ def source_overview(catalog):
         counts[owner]=counts.get(owner,0)+1
     return {'source_files':len(rows),'owners':[{'name':k,'files':v} for k,v in sorted(counts.items())],
             'documentation':sc.index()['documents'],'note':'Read-only search and source snippets. Full file review drafts use Project explorer.'}
+def studio_qa_register(root=ROOT):
+    raw=pm.safe(root,STUDIO_QA).read_bytes()
+    rows=[];group=''
+    for line in raw.decode('utf-8-sig').splitlines():
+        if line.startswith('## '):group=line[3:]
+        if not re.match(r'^\|\s*STQA-\d{3}\s*\|',line):continue
+        c=[x.strip() for x in line.strip('|').split('|')]
+        need(len(c)==4 and c[2] in ('Verified','Pending','Delegated'),'Invalid Studio QA row')
+        rows.append({'id':c[0],'test':c[1],'status':c[2],'evidence':c[3],'group':group})
+    need(rows and len({r['id'] for r in rows})==len(rows),'Invalid Studio QA identities')
+    return {'source':STUDIO_QA,'sha256':sha(raw),'total':len(rows),'verified':sum(r['status']=='Verified' for r in rows),
+            'pending':sum(r['status']=='Pending' for r in rows),'delegated':sum(r['status']=='Delegated' for r in rows),'rows':rows}
 def qa_register(root=ROOT):
     raw=pm.safe(root,QA).read_bytes();text=raw.decode('utf-8-sig');group='';rows=[]
     for line in text.splitlines():
@@ -93,7 +106,7 @@ def qa_register(root=ROOT):
     s=json.loads(pm.safe(root,STUDIO_CHECKPOINT).read_bytes())
     return {'source':QA,'sha256':sha(raw),'total':len(rows),'deferred':sum(x['deferred'] for x in rows),'rows':rows,
             'game_checkpoint':g['status'],'game_checkpoint_files':len(g['files']),
-            'studio_checkpoint':s['status'],'studio_validation':s.get('validation',{}),
+            'studio_checkpoint':s['status'],'studio_validation':s.get('validation',{}),'studio_qa':studio_qa_register(root),
             'note':'Historical evidence and current acceptance are separate. These register rows are not marked passed by Studio.'}
 def build_overview(root=ROOT):
     d=pc.snapshot(root)
