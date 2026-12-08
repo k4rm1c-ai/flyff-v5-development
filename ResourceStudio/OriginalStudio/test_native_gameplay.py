@@ -133,7 +133,7 @@ def expanded_search():
     r=g.list_rows('drops','propPackItem.inc','II_SYS_SYS_SCR_CHANAM')
     assert r['total']>0 and any(x['id']=='10429' for x in r['rows'])
 def coverage():
-    expected={'quests':(4,1013),'npcs':(2,2353),'drops':(2,7715),'events':(1,130),'settings':(8,30)}
+    expected={'quests':(4,1013),'npcs':(2,2353),'drops':(2,7715),'events':(1,130),'settings':(8,231)}
     for domain,(count,editable) in expected.items():
         rows=g.sources(domain)
         assert sum(x['available'] for x in rows)==count,(domain,rows)

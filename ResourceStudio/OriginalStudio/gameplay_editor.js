@@ -1,7 +1,7 @@
 /* Bounded multi-record gameplay review drafts, one native resource at a time. */
 window.openGameplayEditor=async function(domain){
  const v=version,w=el('div','wrap');$('content').append(w);
- const descriptions={quests:'Inspect quest commands and edit supported rewards, requirements, quest drops, timers and reward visibility.',npcs:'Inspect vendor category filters. Queue changes to shop tab, job filter and rarity ranges. Category symbols and legacy totals remain locked.',drops:'Inspect monster drop tables and item packs. Edit supported drop probabilities, quantities, gold ranges, pack duration and existing pack item quantities/options.',events:'Global event drop rules. Probability editing preserves eligibility ranges and the native count sentinel.',settings:'Inspect native rate, EXP, job, karma, motion, party skill and other tables. Only characterized rate multipliers are editable.'};
+ const descriptions={quests:'Inspect quest commands and edit supported rewards, requirements, quest drops, timers and reward visibility.',npcs:'Inspect vendor category filters. Queue changes to shop tab, job filter and rarity ranges. Category symbols and legacy totals remain locked.',drops:'Inspect monster drop tables and item packs. Edit supported drop probabilities, quantities, gold ranges, pack duration and existing pack item quantities/options.',events:'Global event drop rules. Probability editing preserves eligibility ranges and the native count sentinel. Weather and Moon schedules have their own source-backed editor.',settings:'Inspect native rate, EXP, job, karma, motion, party skill and other tables. Edit characterized rate multipliers, character progression and existing starter item quantities. Other tables are inspection-only.'};
  title(w,labels[domain],descriptions[domain]+' Saves are review-only drafts, never live edits.');
  const bar=el('div','toolbar'),source=select([]),q=inp('Search record, group, command or field value');q.classList.add('grow');const status=el('div','note','Reading native resources...'),queue=el('div','card'),split=el('div','split'),left=el('div','pane'),right=el('div','pane');put(split,left,right);w.append(bar,status,queue,split);
  let sources=[],prev='',page=1,req=0,hash=null,busy=false,selected=null,inputs=[];const pending=new Map();
@@ -56,6 +56,6 @@ window.openGameplayEditor=async function(domain){
    body.append(el('small','','Native loader/startup validation is required before installing a reviewed gameplay script.'));
   }catch(e){if(alive()&&t===req)err(right,e)}
  }
- source.onchange=()=>load();const search=()=>{if(!busy){page=1;load()}};q.onkeydown=e=>{if(e.key==='Enter')search()};put(bar,source,q,btn('Search',search,'primary'));sync();
+ source.onchange=()=>load();const search=()=>{if(!busy){page=1;load()}};q.onkeydown=e=>{if(e.key==='Enter')search()};put(bar,source,q,btn('Search',search,'primary'));if(domain==='events')bar.append(btn('Weather & moon settings',()=>navigate('event-climate')));sync();
  try{sources=await api('/v2/gameplay/sources?'+new URLSearchParams({domain}));if(!alive())return;source.replaceChildren(...sources.map(x=>option(x.name,x.name+(x.available?'':' (structured parser blocked)'))));source.value=sources.find(x=>x.available)?.name||sources[0]?.name;await load()}catch(e){if(alive())err(status,e)}
 };

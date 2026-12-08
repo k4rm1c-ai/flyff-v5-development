@@ -90,8 +90,17 @@ def srows(raw,name):
         for i,r in enumerate(records):
             fields=[]
             for j,f in enumerate(r['fields']):
-                editable=name=='Constant.inc' and r['kind']=='rate' and f['name']=='multiplier'
-                fields.append(field(j,f['name'],f['value'],[f['start'],f['end']] if editable else None,0 if editable else None,100 if editable else None,editable))
+                guide=None;decimal=False
+                if name=='Constant.inc' and r['kind']=='rate' and f['name']=='multiplier':
+                    guide=('Multiplier',0,100);decimal=True
+                elif name=='expTable.inc' and r.get('section')=='expCharacter' and r.get('index',0)>=2 and len(r['fields'])==4:
+                    # Native LoadExpTable: EXPINTEGER nExp1/nExp2/nLimitExp, DWORD dwLPPoint.
+                    # Keep unused level zero and level-one boundary fixed. Bounds are
+                    # conservative editor limits, not a new balancing policy.
+                    guide=[('Level EXP threshold',1,1000000000000),('PXP capacity',1,100000000),('Growth points granted',0,10),('Per-gain EXP limit',1,1000000000000)][j]
+                elif name=='jobItem.inc' and r['kind']=='grant' and len(r['fields'])==4 and j==3 and r['fields'][1]['value']=='ITYPE_ITEM':
+                    guide=('Existing starter item quantity',1,99)
+                fields.append(field(j,guide[0] if guide else f['name'],f['value'],[f['start'],f['end']] if guide else None,guide[1] if guide else None,guide[2] if guide else None,decimal))
             out.append({'id':str(i),'group':r['key'].rsplit('/',1)[0],'name':r['key'],'kind':r['kind'],'line':r['line'],'fields':fields})
         return out
     records=six.inspect(name,'Client',raw,raw)['records'];out=[];group='Global event drops' if name=='propDropEvent.inc' else name

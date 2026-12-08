@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -42,7 +42,7 @@ class Handler(legacy.Handler):
         if not self.allowed():return self.respond({'error':'Use the local Original Studio address'},403)
         u=urlsplit(self.path);p=u.path;q={k:v[0] for k,v in parse_qs(u.query).items()}
         try:
-            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js'):
+            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js'):
                 name='index.html' if p=='/' else p[1:];mime='text/html' if name.endswith('html') else 'text/css' if name.endswith('css') else 'text/javascript'
                 return self.payload((HERE/name).read_bytes(),mime+'; charset=utf-8')
             if p in PAGES:
@@ -84,6 +84,7 @@ class Handler(legacy.Handler):
             if p=='/v2/texture':return self.payload(texture(q['name']),'image/png')
             if p=='/v2/drafts':return self.respond(ws.list_drafts())
             if p=='/v2/promotions':return self.respond(promotion.status())
+            if p=='/v2/event-climate':return self.respond(native_event_settings.info())
             if p=='/v2/gameplay/sources':return self.respond(native_gameplay.sources(q['domain']))
             if p=='/v2/gameplay/records':return self.respond(native_gameplay.list_rows(q['domain'],q['name'],q.get('q',''),q.get('page',1)))
             if p=='/v2/gameplay/record':return self.respond(native_gameplay.inspect(q['domain'],q['name'],q['id']))
@@ -156,6 +157,7 @@ class Handler(legacy.Handler):
             if p=='/v2/management/build-audit':
                 if data!={}:raise ValueError('Audit accepts no command arguments')
                 with promotion.operation():return self.respond(management_center.build_audit())
+            if p=='/v2/event-climate/draft':return self.respond(native_event_settings.draft(data))
             if p=='/v2/gameplay/draft':return self.respond(native_gameplay.draft(data))
             if p=='/v2/corejson/candidate':return self.respond(corejson_candidates.create(data))
             if p=='/v2/skill/draft':return self.respond(skill_editor.draft(data))
