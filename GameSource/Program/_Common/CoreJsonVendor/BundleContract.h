@@ -5,7 +5,7 @@ namespace FlyffResourceContract {
 struct EditField { const char* property; bool positive; };
 struct Table { const char* name; const char* file; const char* source_sha; const char* immutable_sha; size_t rows; size_t numeric_fields; const unsigned char* masks; const EditField* edits; size_t edit_count; };
 inline constexpr const char* SchemaSha="f41a17881b98d701548d373db82c325b23a2435706478ebfbaf4309831ae814a";
-inline constexpr const char* MacroSha="de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33";
+inline constexpr const char* MacroSha="d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840";
 inline constexpr unsigned char Masks0[] = {
  1,1,1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
  3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
@@ -66,7 +66,7 @@ inline constexpr unsigned char Masks1[] = {
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
  7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
- 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+ 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
 };
 inline constexpr EditField Edits1[] = {{"dwCost",false},{"dwItemLV",false},{"dwPackMax",true}};
 inline constexpr unsigned char Masks2[] = {
@@ -105,7 +105,7 @@ inline constexpr unsigned char Masks3[] = {
 };
 inline constexpr Table Tables[] = {
  {"propMover.txt","propMover.txt.runtime.json","98a5fda8347182614c085da2076eb857603ed8f119882a245028477348ea2229","605f5b8c418a5b6a68c8ec9fdc1f0d30ac2a9903e9f955ec3e0f03b245a94769",481,81,Masks0,Edits0,2},
- {"propItem.txt","propItem.txt.runtime.json","d24297fe21edc44d3770c0cb2341dd4c83b50af603909b2c91b7ad4509d62d67","0cbb7c8d67de0b1d20358b4ea05efa422adbd847e34a7fe1d26427e335cf021e",3969,159,Masks1,Edits1,3},
+ {"propItem.txt","propItem.txt.runtime.json","95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9","75ccb142d10f601ffe5f0f5ba932c6a4faa41a6801aa6274d073a1e1f1919caa",3971,159,Masks1,Edits1,3},
  {"propSkill.txt","propSkill.txt.runtime.json","94266212ef0805d83643cbe8156fc923f1e9a8f3b63123bc9a378425200c0221","5b0504e2c2fd20513173a4b0e1b13bd74c06d8ded51ac1dda4db01b69e7d7fa6",157,159,Masks2,nullptr,0},
  {"propSkillAdd.csv","propSkillAdd.csv.runtime.json","5a38a91b3075b5bb6d194c49bb9b43a0374c2458fdb5713def3b9e1dba2ed87f","1648916ca5744836dfd70e8d024e2c88a08eb589568f8deef82df40347e30aab",2176,31,Masks3,nullptr,0}
 };

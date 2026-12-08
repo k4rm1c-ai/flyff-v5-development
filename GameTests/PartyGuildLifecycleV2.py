@@ -23,6 +23,7 @@ PRELUDE=r"""
 #include <algorithm>
 #include <string>
 #include "PartyGuildLifecycleV1.h"
+#include "GameNamePolicyV1.h"
 #include "PartyScrollPortV1.h"
 #include "MonsterCollectionViewV1.h"
 #define TRUE 1
@@ -75,7 +76,17 @@ struct CParty {
 struct CPlayer{u_long m_uPartyId=0;};
 struct Players{map<u_long,CPlayer> actors;CPlayer* GetPlayer(u_long id){auto i=actors.find(id);return i==actors.end()?nullptr:&i->second;}}g_PlayerMng;
 struct Core{vector<u_long> removed;void SendRemoveParty(u_long,u_long,u_long id){removed.push_back(id);}}g_dpCoreSrvr;
-struct CPartyMng{CParty* active=nullptr;bool ExpireDisconnected(CParty*,const CTime&);void DeleteParty(u_long){delete active;active=nullptr;}};
+using LPCSTR=const char*;
+struct CPartyMng{
+ CParty* active=nullptr;map<u_long,CParty*> m_2PartyPtr;map<u_long,string> m_2PartyNameLongPtr;
+ bool ExpireDisconnected(CParty*,const CTime&);
+ CParty* GetParty(u_long id){auto i=m_2PartyPtr.find(id);return i==m_2PartyPtr.end()?nullptr:i->second;}
+ BOOL NativeDeleteParty(u_long);
+ BOOL DeleteParty(u_long id){if(active&&active->m_uPartyId==id){delete active;active=nullptr;return TRUE;}return NativeDeleteParty(id);}
+ BOOL IsPartyName(const char*);bool CanReservePartyName(const char*,u_long);
+ LPCSTR GetPartyString(u_long);u_long GetPartyID(const char*);
+ void AddPartyName(u_long,const char*);void RemovePartyName(u_long,const char*);
+};
 struct GUILDQUEST{int nId=0,nState=0;};
 struct CGuildMember {
  u_long m_idPlayer=0;int m_nPay=0,m_nGiveGold=0;DWORD m_dwGivePxpCount=0;int m_nWin=0,m_nLose=0;BYTE m_nMemberLv=0;
@@ -174,6 +185,29 @@ int main(){
  member->m_nMemberLv=8;CAr invalidGa;guild.Serialize(invalidGa,FALSE);CAr invalidGr(invalidGa.bytes);target.Serialize(invalidGr,FALSE);CHECK(invalidGr.bad&&target.GetMember(1)->m_nMemberLv==0);member->m_nMemberLv=0;
  // Manager preserves both indexes on malformed full snapshots and
  // preserves the existing bank object when receiving a detail update.
+ CPartyMng names;
+ names.AddPartyName(12,"7th Heaven");names.AddPartyName(13,"7th Heaven");
+ CHECK(names.CanReservePartyName("7th Heaven",21)&&!names.IsPartyName("7th Heaven"));
+ auto* aParty=new CParty;auto* bParty=new CParty;
+ aParty->m_uPartyId=21;bParty->m_uPartyId=22;
+ CHECK(aParty->NewMember(12,20,1,0,name)&&aParty->NewMember(14,20,1,0,name));
+ CHECK(bParty->NewMember(13,20,1,0,name)&&bParty->NewMember(15,20,1,0,name));
+ aParty->m_nKindTroup=1;strcpy(aParty->m_sParty,"7th Heaven");
+ names.m_2PartyPtr[21]=aParty;names.m_2PartyPtr[22]=bParty;
+ CHECK(names.IsPartyName("7TH HEAVEN")&&names.GetPartyID("7th heaven")==12);
+ CHECK(!names.CanReservePartyName("7TH HEAVEN",22)&&names.CanReservePartyName("7th Heaven",21));
+ CHECK(!names.CanReservePartyName("Bad  Name",21));
+ aParty->m_aMember[1].m_bRemove=FALSE;
+ aParty->ChangeLeader(14);
+ CHECK(!names.CanReservePartyName("7th Heaven",22));
+ CHECK(names.GetPartyID("7th Heaven")==14);
+ strcpy(aParty->m_sParty,"2 Fast 2 Furious");
+ CHECK(names.CanReservePartyName("7th Heaven",22)&&!names.CanReservePartyName("2 FAST 2 FURIOUS",22));
+ bParty->m_nKindTroup=1;strcpy(bParty->m_sParty,"7th Heaven");
+ CHECK(names.NativeDeleteParty(21)&&names.CanReservePartyName("2 Fast 2 Furious",23));
+ CHECK(!names.CanReservePartyName("7th Heaven",23)&&names.NativeDeleteParty(22));
+ CHECK(names.CanReservePartyName("7TH HEAVEN",23)&&!names.IsPartyName("7th Heaven"));
+ CHECK(!strcmp(names.GetPartyString(12),"7th Heaven")&&!strcmp(names.GetPartyString(13),"7th Heaven"));
  CGuildMng manager;auto* g1=new CGuild;g1->m_idGuild=30;strcpy(g1->m_szGuild,"Alpha");
  g1->m_idMaster=1;CHECK(manager.AddGuild(g1)==30);g1->bankSentinel=77;
  auto* g2=new CGuild;g2->m_idGuild=10;strcpy(g2->m_szGuild,"Beta");g2->m_idMaster=2;
@@ -182,6 +216,7 @@ int main(){
  auto* g3=new CGuild;g3->m_idMaster=3;CHECK(manager.AddGuild(g3)==31);
  CHECK(manager.SetName(g3,"Gamma")&&!manager.SetName(g3,"Alpha"));
  CHECK(manager.GetGuild("Gamma")==g3&&manager.GetGuild("Alpha")==g1);
+ CHECK(manager.GetGuild("aLPHA")==g1&&!manager.SetName(g3,"ALPHA"));
  CAr all;manager.Serialize(all,TRUE);
  CGuildMng receiver;auto* keep=new CGuild;keep->m_idGuild=99;strcpy(keep->m_szGuild,"Keep");CHECK(receiver.AddGuild(keep)==99);
  for(size_t n=0;n<all.bytes.size();++n){CAr shortAll(vector<unsigned char>(all.bytes.begin(),all.bytes.begin()+n));receiver.Serialize(shortAll,TRUE);CHECK(shortAll.bad&&receiver.GetGuild("Keep")==keep&&receiver.GetSize()==1);}
@@ -230,10 +265,11 @@ def main():
  def rd(n):return (SRC/n).read_text(encoding='latin1')
  p=rd('_Common/party.cpp');g=rd('_Common/guild.cpp')
  signatures=['void CParty::InitParty()','int CParty::FindMember(','BOOL CParty::NewMember(','BOOL CParty::DeleteMember(','void CParty::ChangeLeader(','void CParty::RecountDisconnected()','bool CParty::SetMemberConnection(','void CParty::Serialize(','void CParty::SwapPartyMember(','void CParty::SetPartyMode(','bool CPartyMng::ExpireDisconnected(']
+ signatures+=['BOOL CPartyMng::IsPartyName(','bool CPartyMng::CanReservePartyName(','LPCSTR CPartyMng::GetPartyString(','u_long CPartyMng::GetPartyID(','void CPartyMng::AddPartyName(','void CPartyMng::RemovePartyName(']
  guilds=['void CGuildMember::Serialize(','void CGuildVote::Serialize(','void CGuildVote::Cast(','BOOL CGuild::AddMember(','void CGuild::Serialize(','CONTRIBUTION_RESULT CGuild::CanContribute(']
  guilds+=['void CGuild::ApplySnapshot(','BOOL CGuildMng::SetName(','u_long CGuildMng::AddGuild(','BOOL CGuildMng::RemoveGuild(','CGuild* CGuildMng::GetGuild( u_long','CGuild* CGuildMng::GetGuild( const char*','void CGuildMng::Serialize(','CGuild* CGuildMng::ReadGuild(']
  h=rd('_Common/guild.h');rank=extract(h[h.index('class CGuildRank'):],'void Serialize( CAr & ar )')
- fixture=PRELUDE.replace('RANK_SERIALIZE',rank)+'\n'.join(extract(p,s) for s in signatures)+'\n'.join(extract(g,s) for s in guilds)+MAIN
+ fixture=PRELUDE.replace('RANK_SERIALIZE',rank)+'\n'.join(extract(p,s) for s in signatures)+extract(p,'BOOL CPartyMng::DeleteParty(').replace('CPartyMng::DeleteParty(','CPartyMng::NativeDeleteParty(',1)+'\n'.join(extract(g,s) for s in guilds)+MAIN
  assert 'if(!ExpireDisconnected(pParty,timeCurr))continue;' in p
  assert p.index('CloseWorkers();',p.index('void CPartyMng::Clear('))<p.index('m_AddRemoveLock.Enter',p.index('void CPartyMng::Clear('))
  core=rd('CoreServer/DPCacheSrvr.cpp')
@@ -242,6 +278,8 @@ def main():
   assert 'g_PlayerMng.GetPlayer(dpidCache,dpidUser)!='+actor in f and 'ar.GetRemaining()!=0' in f,name
  convert=extract(core,'void CDPCacheSrvr::OnPartyChangeTroup(')
  assert 'AdvancedAllowed(' in convert and 'g_Party.m_sParty' not in convert
+ assert 'CanReservePartyName(szPartyName,pParty->m_uPartyId)' in convert
+ assert 'CanReservePartyName(sParty,pParty->m_uPartyId)' in extract(core,'void CDPCacheSrvr::OnPartyChangeName(')
  assert 'ClearLeaderModes()' in extract(core,'void CDPCacheSrvr::OnPartyChangeLeader(')
  nick=extract(core,'void CDPCacheSrvr::OnGuildNickName(')
  assert 'g_PlayerMng.GetPlayer(dpidCache,dpidUser)!=pMaster' in nick and 'if(!pMember2)return;' in nick

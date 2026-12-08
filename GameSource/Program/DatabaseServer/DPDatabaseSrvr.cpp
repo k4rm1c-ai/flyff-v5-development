@@ -1,4 +1,10 @@
 #include "stdafx.h"
+#include "GuildRejoinTransactionV1.h"
+#include "../_Database/GuildRejoinSaveSqlV1.h"
+#include "../_Database/GuildRenameSaveSqlV1.h"
+#include "../_Database/GuildRejoinDbInventoryV1.h"
+#include "DPCoreSrvr.h"
+extern CDPCoreSrvr g_dpCoreSrvr;
 #include "ExpBoxChannelV1.h"
 #include "MonsterCollectionStateV1.h"
 #include "ExpBoxProtocol125.h"
@@ -29,6 +35,8 @@ CDPDatabaseSrvr::CDPDatabaseSrvr()
 	ON_MSG( PACKETTYPE_SAVE_PLAYER, &CDPDatabaseSrvr::OnSavePlayer );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX, &CDPDatabaseSrvr::OnSavePlayerTagged );
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_V3, &CDPDatabaseSrvr::OnSavePlayerV3 );
+    ON_MSG(PACKETTYPE_SAVE_PLAYER_GUILD_REJOIN_V1,&CDPDatabaseSrvr::OnSavePlayerGuildRejoinV1);
+    ON_MSG(PACKETTYPE_SAVE_PLAYER_GUILD_RENAME_V1,&CDPDatabaseSrvr::OnSavePlayerGuildRenameV1);
 	ON_MSG( PACKETTYPE_SAVE_PLAYER_EXPBOX_V3, &CDPDatabaseSrvr::OnSavePlayerTaggedV3 );
     ON_MSG(PACKETTYPE_SAVE_DELIVERY_RELEASE_V1,&CDPDatabaseSrvr::OnSaveDeliveryRelease);
 	ON_MSG( PACKETTYPE_PK_GROUND_DROP_V1, &CDPDatabaseSrvr::OnPkGroundDrop179 );
@@ -371,6 +379,16 @@ void CDPDatabaseSrvr::OnSavePlayerTagged( CAr & ar, DPID dpid, DPID dpidCache, D
 {
     HandleSavePlayer(ar,dpid,dpidCache,dpidUser,lpBuf,uBufSize,TRUE,FALSE);
 }
+void CDPDatabaseSrvr::OnSavePlayerGuildRejoinV1(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize)
+{
+    if(!GuildRejoinTransactionV1::ItemRouteEnabled)return;
+    HandleSavePlayer(ar,dpid,dpidCache,dpidUser,lpBuf,uBufSize,FALSE,TRUE,TRUE);
+}
+void CDPDatabaseSrvr::OnSavePlayerGuildRenameV1(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize)
+{
+    if(!GuildRenameTransactionV1::ItemRouteEnabled)return;
+    HandleSavePlayer(ar,dpid,dpidCache,dpidUser,lpBuf,uBufSize,FALSE,TRUE,FALSE,TRUE);
+}
 void CDPDatabaseSrvr::OnSavePlayerV3( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
 {
     HandleSavePlayer(ar,dpid,dpidCache,dpidUser,lpBuf,uBufSize,FALSE,TRUE);
@@ -387,10 +405,11 @@ void CDPDatabaseSrvr::SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,
     SEND(ar,this,dpid);
 }
 void CDPDatabaseSrvr::SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,
-    DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline)
+    DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline,BYTE guildRejoinOutcome)
 {
     BEFORESENDDUAL(ar,PACKETTYPE_SAVE_COMMIT_V3,dpidCache,dpidUser);
     ar << owner; ar.Write(&revision,sizeof(revision)); ar.Write(&expAfter,sizeof(expAfter)); ar.Write(&sessionId,sizeof(sessionId)); ar << outcome; ar.Write(&currentRevision,sizeof(currentRevision)); ar.Write(&currentExp,sizeof(currentExp)); ar.Write(saveId,16); ar.Write(&deathDeadline,sizeof(deathDeadline));
+    if(guildRejoinOutcome)ar << guildRejoinOutcome;
     SEND(ar,this,dpid);
 }
 void CDPDatabaseSrvr::SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpidUser,const ExpBoxClaim174::Result& result)
@@ -435,8 +454,12 @@ static void DeliverSaveV1(CDPDatabaseSrvr& server,SaveDeliveryV1::Entry<PLAYER_S
     server.SendSaveReceiptV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,TRUE,i.id.data());
     if(e.phase!=SaveDeliveryV1::Terminal)return;
     const auto& result=e.result;
+    if(SaveDeliveryV1::Success(result)&&result.guildRejoinOutcome==1&&GuildRejoinTransactionV1::Minute(e.request.guildRejoinExpiry))
+        g_dpCoreSrvr.SendGuildRejoinResetV1(binding.owner,e.request.guildRejoinExpiry);
+    if(SaveDeliveryV1::Success(result)&&result.guildRejoinOutcome==1&&e.request.guildRenameId&&result.guildRenamePublication)
+        g_dpCoreSrvr.SendGuildRenameCommittedV1(e.request.guildRenameId,result.guildRenamePublication,e.request.guildPrevious,e.request.guildDesired);
     server.SendSaveCommitV3(route.server,route.cache,route.user,binding.owner,i.revision,i.after,binding.session,
-        result.outcome,result.revision,result.exp,i.id.data(),result.deadline);
+        result.outcome,result.revision,result.exp,i.id.data(),result.deadline,(BYTE)result.guildRejoinOutcome);
     if(result.claimEvent && SaveDeliveryV1::Success(result))
     {
         ExpBoxClaim174::Result claim={ExpBoxClaim174::MAGIC,1,(uint16_t)sizeof(ExpBoxClaim174::Result),
@@ -470,7 +493,7 @@ void CDPDatabaseSrvr::OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID us
     }
 }
 
-void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced )
+void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced, BOOL guildRejoin, BOOL guildRename )
 {
 #ifdef __FV5_FINAL_FVS2
     if(!fenced)return;
@@ -503,6 +526,9 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
     ExpBox125::SaveEnvelope saveEnvelope;
     MonsterCollectionV1::State collectionState=MonsterCollectionV1::Empty(0);
     SaveDeliveryV1::Request request={};
+    GuildRejoinTransactionV1::SaveTag rejoinTag={};
+    GuildRenameTransactionV1::SaveTag renameTag={};
+    if(guildRename&&guildRejoin)return;
     SaveDeliveryV1::Entry<PLAYER_SAVE_JOB>* delivery=NULL;
     CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
     if(fenced)
@@ -514,6 +540,19 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
             saveEnvelope.revision,saveEnvelope.expAfter,{}};
         memcpy(request.identity.id.data(),saveEnvelope.saveId,16);
         request.tagged=tagged!=FALSE;request.logout=bLogout!=FALSE;
+        if(guildRejoin){
+            if(tagged||bLogout||uBufSize<=sizeof(saveEnvelope)+sizeof(collectionState)+sizeof(rejoinTag))return;
+            memcpy(&rejoinTag,lpBuf+uBufSize-sizeof(saveEnvelope)-sizeof(collectionState)-sizeof(rejoinTag),sizeof(rejoinTag));
+            if(!GuildRejoinTransactionV1::Bound(rejoinTag,saveEnvelope,g_appInfo.dwSys))return;
+            memcpy(request.guildRejoinExpiry,rejoinTag.expiry,13);
+        }
+        if(guildRename){
+            if(tagged||bLogout||uBufSize<=sizeof(saveEnvelope)+sizeof(collectionState)+sizeof(renameTag))return;
+            memcpy(&renameTag,lpBuf+uBufSize-sizeof(saveEnvelope)-sizeof(collectionState)-sizeof(renameTag),sizeof(renameTag));
+            if(!GuildRenameTransactionV1::Bound(renameTag,saveEnvelope,g_appInfo.dwSys))return;
+            request.guildRenameId=renameTag.guild;
+            memcpy(request.guildPrevious,renameTag.previous,48);memcpy(request.guildDesired,renameTag.desired,48);
+        }
         const std::vector<uint8_t> wire(lpBuf,lpBuf+uBufSize);
         if(!SavePair179::HashBytes(wire,request.digest.data()))return;
         const auto probe=g_DbManager.m_saveDelivery.Probe(request,delivery);
@@ -573,6 +612,16 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
         memcpy(&collectionState,snapshot+snapshotBytes,sizeof(collectionState));
         if(!MonsterCollectionV1::Valid(collectionState,saveEnvelope.owner))
         {WriteLog("MONSTER_COLLECTION_DB_REJECT owner=%u",saveEnvelope.owner);return;}
+        if(guildRejoin){
+            if(snapshotBytes<=sizeof(rejoinTag))return;
+            snapshotBytes-=sizeof(rejoinTag);
+            if(memcmp(snapshot+snapshotBytes,&rejoinTag,sizeof(rejoinTag)))return;
+        }
+        if(guildRename){
+            if(snapshotBytes<=sizeof(renameTag))return;
+            snapshotBytes-=sizeof(renameTag);
+            if(memcmp(snapshot+snapshotBytes,&renameTag,sizeof(renameTag)))return;
+        }
     }
     if(tagged)
     {
@@ -609,6 +658,13 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 #endif
 		)) { WriteLog("OnSavePlayer: rejected malformed snapshot"); return; }
     if(fenced && (saveEnvelope.owner!=expectedId || saveEnvelope.expAfter!=(uint64_t)pending.m_nExp1)) { if(tagged) WriteLog("EXP_BOX_DB_REJECT envelope_snapshot owner=%u expected=%u after=%I64u snapshot=%I64d",saveEnvelope.owner,expectedId,saveEnvelope.expAfter,(LONGLONG)pending.m_nExp1); return; }
+    if(guildRejoin){
+        if(!GuildRejoinTransactionV1::ExactBefore(rejoinTag,GuildRejoinDbInventoryV1::Inspect(pending.m_Inventory,rejoinTag.slot))||
+            !prj.GetItemProp(rejoinTag.item))return;
+    }
+    if(guildRename&&(!GuildRenameTransactionV1::ExactBefore(renameTag,
+        GuildRejoinDbInventoryV1::InspectRename(pending.m_Inventory,renameTag.slot))||
+        !prj.GetItemProp(renameTag.item)))return;
     if(fenced && hasExpBoxTag && (expBoxTag.revision!=saveEnvelope.revision ||
         expBoxTag.expBefore!=saveEnvelope.expBefore || expBoxTag.expAfter!=saveEnvelope.expAfter)) { WriteLog("EXP_BOX_DB_REJECT tag_envelope"); return; }
     if(hasExpBoxTag)
@@ -663,6 +719,10 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
     if(fenced)
     {
         if(!hasExpBoxTag && g_DbManager.m_pendingExpBoxTags.count(expectedId)) return;
+        if(guildRejoin&&!GuildRejoinTransactionV1::ExactBefore(rejoinTag,
+            GuildRejoinDbInventoryV1::Inspect(pMover->m_Inventory,rejoinTag.slot)))return;
+        if(guildRename&&!GuildRenameTransactionV1::ExactBefore(renameTag,
+            GuildRejoinDbInventoryV1::InspectRename(pMover->m_Inventory,renameTag.slot)))return;
         directJob=new PLAYER_SAVE_JOB;
         directJob->routeServer=dpid; directJob->routeCache=dpidCache; directJob->routeUser=dpidUser;
         if(!g_DbManager.BuildFencedSave(pMover,saveEnvelope,*directJob))
@@ -689,6 +749,48 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
              collectionState.unlocked)<0)
         {delete directJob;return;}
         directJob->statements.insert(directJob->statements.end()-1,collectionSql);
+        if(guildRejoin||guildRename){
+            // Freeze both native U1 alternatives in one immutable save.
+            GuildRejoinSaveSqlV1::Reset reset={};GuildRenameSaveSqlV1::Rename change={};
+            char sql[384]={};
+            const bool decision=guildRename?
+                (GuildRenameSaveSqlV1::FromTag(renameTag,change)&&GuildRenameSaveSqlV1::Format(change,sql,sizeof(sql))):
+                (GuildRejoinSaveSqlV1::FromTag(rejoinTag,reset)&&GuildRejoinSaveSqlV1::Format(reset,sql,sizeof(sql)));
+            if(directJob->statements.size()+2>SaveJournal::MAX_STATEMENTS||!decision){
+                delete directJob;return;
+            }
+            const DWORD slot=guildRename?change.slot:reset.slot;
+            const DWORD serial=guildRename?change.serial:reset.serial;
+            const DWORD count=guildRename?change.count:reset.count;
+            const DWORD itemId=guildRename?GuildRenameTransactionV1::ScrollItem:GuildRejoinTransactionV1::ScrollItem;
+            CItemContainer<CItemElem> original;
+            original.SetItemContainer(pMover->m_Inventory.m_dwItemType,pMover->m_Inventory.m_dwIndexNum,
+                pMover->m_Inventory.m_dwItemMax-pMover->m_Inventory.m_dwIndexNum);
+            if(!PkInventoryCloneV1::CopyExact(pMover->m_Inventory,original)){
+                delete directJob;return;
+            }
+            PLAYER_SAVE_JOB projected;
+            const bool removed=GuildRejoinDbInventoryV1::Consume(pMover->m_Inventory,slot,serial,count,itemId);
+            const bool built=removed&&g_DbManager.BuildFencedSave(pMover,saveEnvelope,projected);
+            const bool restored=PkInventoryCloneV1::CopyExact(original,pMover->m_Inventory);
+            if(!restored){WriteError("GUILD_REJOIN_DB_PROJECTION_RESTORE_FAILED owner=%u",expectedId);ExitProcess(ERROR_INVALID_DATA);}
+            // Collection SQL was appended to directJob only. Require all
+            // other native statements, apart from the one U1, to be identical.
+            if(!built||projected.statements.size()+1!=directJob->statements.size()||
+                projected.statements.size()<2||!GuildRejoinSaveSqlV1::U1(projected.statements[1])||
+                !GuildRejoinSaveSqlV1::U1(directJob->statements[1])){
+                delete directJob;return;
+            }
+            for(size_t i=0;i<projected.statements.size();++i){
+                const size_t k=i+1==projected.statements.size()?i+1:i;
+                if(i!=1&&projected.statements[i]!=directJob->statements[k]){
+                    delete directJob;return;
+                }
+            }
+            const std::string consumed=projected.statements[1];
+            directJob->statements.insert(directJob->statements.begin()+1,sql);
+            directJob->statements.insert(directJob->statements.begin()+3,consumed);
+        }
     }
     else
     {
@@ -1135,4 +1237,13 @@ void CDPDatabaseSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpid, DPID dpidCache,
 
 CDPDatabaseSrvr	g_DPDBSrvr;
 #include "../_PendingPk/Database/PkDropAdmission179.inl"
+void CDPDatabaseSrvr::ApplyGuildRejoinCacheV1(DWORD owner,DWORD slot,DWORD serial,DWORD count,DWORD itemId)
+{
+    CMclAutoLock cacheLock(g_DbManager.m_AddRemoveLock);
+    CMover* mover=FindPkOwner179(owner);
+    if(!mover)return; // Disconnected: next authenticated join loads SQL.
+    CMclAutoLock moverLock(mover->m_AccessLock);
+    if(!GuildRejoinDbInventoryV1::Consume(mover->m_Inventory,slot,serial,count,itemId))
+        WriteError("GUILD_REJOIN_DB_CACHE_PROJECTION_MISMATCH owner=%u slot=%u",owner,slot);
+}
 #include "../_PendingPk/Database/PkRecoveryAdmission180.inl"

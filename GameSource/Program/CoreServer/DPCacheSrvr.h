@@ -48,6 +48,10 @@ public:
 	void	SendFriendJoin( CPlayer* pTo, CPlayer* pFriend );
 	void	SendFriendLogOut( CPlayer* pTo, u_long uidPlayer );
 	void	SendSetFriendState( CPlayer* pTo );
+#ifdef __NEWGUILD
+    void PublishCommittedGuildNameV1(u_long guild,const char* name){SendGuildSetName(guild,name);}
+    void RejectGuildNameV1(CPlayer* player){SendGuildError(player,1);}
+#endif
 	void	SendFriendNoIntercept( CPlayer* pTo, CPlayer* pFriend, int state );
 	void	SendFriendIntercept( CPlayer* pPlayer, CPlayer* pFriend );
 	void	SendFriendIntercept( CPlayer* pPlayer, u_long uFriendid );

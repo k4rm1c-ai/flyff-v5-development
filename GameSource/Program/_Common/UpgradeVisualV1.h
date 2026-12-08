@@ -25,6 +25,26 @@ inline bool ValidSegment(float ax,float ay,float az,float bx,float by,float bz) 
 inline int LightningIndex(int tier,int variant) {
     return (tier<0?0:(tier>5?5:tier))*3+(variant<0?0:(variant>2?2:variant));
 }
+inline int SetAuraTier(const int levels[4]) {
+    int tier=10;
+    for(int i=0;i<4;++i){if(levels[i]<3||levels[i]>10)return 0;if(levels[i]<tier)tier=levels[i];}
+    return tier;
+}
+inline unsigned SetAuraMask(int tier){
+    // Renderer indices: shoulders 0/1, arms 2/3, torso 4/5, hands 6/7,
+    // elbows 8/9, feet 10/11, special hands 12/13.
+    switch(tier){
+    case 3:return 0x0003;
+    case 4:return 0x0010;
+    case 5:return 0x000f;
+    case 6:return 0x030f;
+    case 7:return 0x03cf;
+    case 8:return 0x23cf;
+    case 9:return 0x2fcf;
+    case 10:return 0x3fff;
+    default:return 0;
+    }
+}
 inline bool FullSet10(const int levels[4]) {
     for(int i=0;i<4;++i)if(levels[i]!=10)return false;
     return true;

@@ -12,6 +12,9 @@
 #include "PkAuxSaveSqlV1.h"
 #include "ExpBoxExpiryV1.h"
 #include "PkJournalTimeV1.h"
+#include "GuildRejoinSaveSqlV1.h"
+#include "GuildRenameSaveSqlV1.h"
+#include "SaveDeliveryV1.h"
 
 // The production ExecutePlayerSave function is inserted verbatim. This adapter
 // supplies deterministic SQL outcomes and records transaction control. No SQL
@@ -141,6 +144,106 @@ int main(int argc,char** argv){
             CHECK(Run(pk,{PkOptions,Profile,Identity(1),{stage,"PkOutcome",1},U1,aux,Advance(v)},v==1?1:v==2||v==3?3:0));
         }
         CHECK(Run(pk,{PkOptions,Profile,Identity(2)},2));
+    }
+
+    // Exercise the actual native save body with either immutable U1 branch.
+    GuildRejoinTransactionV1::Request req={};
+    req.owner=4;req.server=1;req.slot=17;req.item=26203;req.serial=777;req.count=2;
+    req.expectedRevision=7;req.saveNonce=11;req.operation[0]=1;req.route={3,4,5};
+    memcpy(req.expiry,"202612101200",13);
+    auto tag=GuildRejoinTransactionV1::Tag(req);
+    CHECK(GuildRejoinTransactionV1::Valid(tag));
+    GuildRejoinSaveSqlV1::Reset reset={},parsed={};
+    CHECK(GuildRejoinSaveSqlV1::FromTag(tag,reset));
+    char decision[256]={},receipt[512]={};
+    CHECK(GuildRejoinSaveSqlV1::Format(reset,decision,sizeof(decision)));
+    CHECK(GuildRejoinSaveSqlV1::Parse(decision,parsed));
+    CHECK(GuildRejoinSaveSqlV1::ReceiptSql(reset,receipt,sizeof(receipt)));
+    CHECK(parsed.count==2&&parsed.slot==17&&parsed.serial==777);
+    CHECK(!GuildRejoinSaveSqlV1::Parse(std::string(decision)+";SELECT 1",parsed));
+    auto guild=job;
+    guild.statements.insert(guild.statements.begin()+1,decision);
+    guild.statements[2]="CHARACTER_STR 'U1',4,2";
+    guild.statements.insert(guild.statements.begin()+3,"CHARACTER_STR 'U1',4,1");
+    guild.statements.insert(guild.statements.end()-1,"EXEC dbo.MONSTER_COLLECTION_SAVE_V1 4,7");
+    const Step unchanged={"CHARACTER_STR 'U1',4,2","fError",1};
+    const Step consumed={"CHARACTER_STR 'U1',4,1","fError",1};
+    const Step collection={"EXEC dbo.MONSTER_COLLECTION_SAVE_V1 ","CollectionOutcome",1};
+    CHECK(GuildRejoinSaveSqlV1::Find(guild.statements,4,1,7,guild.saveId,parsed)==GuildRejoinSaveSqlV1::Present);
+    CHECK(Run(guild,{Profile,Identity(1),Guard(1),{decision,"GuildRejoinOutcome",1},consumed,collection,Advance(1)},1));
+    CHECK(Run(guild,{Profile,Identity(1),Guard(1),{decision,"GuildRejoinOutcome",3},unchanged,collection,Advance(1)},1));
+    CHECK(Run(guild,{Profile,Identity(1),Guard(1),{decision,"GuildRejoinOutcome",0}},0));
+    CHECK(Run(guild,{Profile,Identity(2)},2));
+    CHECK(Run(guild,{Profile,Identity(1),Guard(1),{decision,"GuildRejoinOutcome",1},consumed,collection,Advance(1)},0,false));
+    auto invalidGuild=guild;invalidGuild.saveId[0]=2;
+    CHECK(Run(invalidGuild,{},3));
+    invalidGuild=guild;invalidGuild.statements[3]="SELECT 1";
+    CHECK(Run(invalidGuild,{},3));
+    GuildRenameTransactionV1::Request nr={};
+    nr.owner=4;nr.guild=2;nr.server=1;nr.slot=17;nr.item=10463;nr.serial=777;nr.count=2;
+    nr.expectedRevision=7;nr.operation[0]=1;nr.route={3,4,5};
+    memcpy(nr.previous,"Old'Name",9);memcpy(nr.desired,"7th Heaven",11);
+    auto nt=GuildRenameTransactionV1::Tag(nr,11);
+    GuildRenameSaveSqlV1::Rename rename={},decoded={};
+    char renSql[384]={},renReceipt[768]={};
+    CHECK(GuildRenameTransactionV1::Valid(nt));
+    CHECK(GuildRenameSaveSqlV1::FromTag(nt,rename));
+    CHECK(GuildRenameSaveSqlV1::Format(rename,renSql,sizeof(renSql)));
+    CHECK(GuildRenameSaveSqlV1::Parse(renSql,decoded)&&!strcmp(decoded.previous,"Old'Name")&&!strcmp(decoded.desired,"7th Heaven"));
+    CHECK(GuildRenameSaveSqlV1::ReceiptSql(rename,renReceipt,sizeof(renReceipt)));
+    CHECK(!GuildRenameSaveSqlV1::Parse(std::string(renSql)+";SELECT 1",decoded));
+    auto renamed=guild;renamed.statements[1]=renSql;
+    CHECK(GuildRenameSaveSqlV1::Find(renamed.statements,4,1,7,renamed.saveId,decoded)==GuildRejoinSaveSqlV1::Present);
+    CHECK(Run(renamed,{Profile,Identity(1),Guard(1),{renSql,"GuildRenameOutcome",1},consumed,collection,Advance(1)},1));
+    CHECK(Run(renamed,{Profile,Identity(1),Guard(1),{renSql,"GuildRenameOutcome",3},unchanged,collection,Advance(1)},1));
+    CHECK(Run(renamed,{Profile,Identity(1),Guard(1),{renSql,"GuildRenameOutcome",0}},0));
+    CHECK(Run(renamed,{Profile,Identity(2)},2));
+    CHECK(Run(renamed,{Profile,Identity(1),Guard(1),{renSql,"GuildRenameOutcome",1},consumed,collection,Advance(1)},0,false));
+    auto invalidRename=renamed;invalidRename.saveId[0]=2;
+    CHECK(Run(invalidRename,{},3));
+    invalidRename=renamed;invalidRename.statements[3]="SELECT 1";
+    CHECK(Run(invalidRename,{},3));
+    invalidRename=renamed;invalidRename.statements.insert(invalidRename.statements.begin()+2,decision);
+    CHECK(Run(invalidRename,{},3));
+    // Verify terminal result semantics: operation rejection is not save rejection.
+    {
+        SaveDeliveryV1::Book<int> book;
+        SaveDeliveryV1::Binding binding={4,11,{3,4,5}};
+        CHECK(book.Connect(3)&&book.Register(binding,7,"fixture"));
+        SaveDeliveryV1::Request request={};
+        request.identity.binding=binding;request.identity.revision=7;request.identity.after=100;
+        request.identity.id[0]=1;memcpy(request.guildRejoinExpiry,req.expiry,13);
+        SaveDeliveryV1::Entry<int>* entry=nullptr;
+        CHECK(book.Prepare(request,std::unique_ptr<int>(new int(1)),entry));
+        CHECK(book.PublishPrepared(*entry,[](int*& j,bool){delete j;j=nullptr;return true;}));
+        SaveDeliveryV1::Result missing={1,8,100,0,0,0},declined={1,8,100,0,0,3};
+        CHECK(!book.Complete(request.identity,missing));
+        CHECK(book.Complete(request.identity,declined));
+        CHECK(book.Probe(request,entry)==SaveDeliveryV1::RetryTerminal&&entry->result.guildRejoinOutcome==3);
+        request.identity.revision=8;request.identity.id[0]=2;memset(request.guildRejoinExpiry,0,13);
+        CHECK(book.Probe(request,entry)==SaveDeliveryV1::Fresh);
+    }
+
+    // The exact durable rename result requires the committed publication ID.
+    {
+        SaveDeliveryV1::Book<int> book;
+        SaveDeliveryV1::Binding binding={4,11,{3,4,5}};
+        CHECK(book.Connect(3)&&book.Register(binding,7,"fixture"));
+        SaveDeliveryV1::Request request={};
+        request.identity.binding=binding;request.identity.revision=7;request.identity.after=100;
+        request.identity.id[0]=1;request.guildRenameId=2;
+        memcpy(request.guildPrevious,"OldName",8);memcpy(request.guildDesired,"7th Heaven",11);
+        SaveDeliveryV1::Entry<int>* entry=nullptr;
+        CHECK(book.Prepare(request,std::unique_ptr<int>(new int(1)),entry));
+        CHECK(book.PublishPrepared(*entry,[](int*& j,bool){delete j;j=nullptr;return true;}));
+        SaveDeliveryV1::Result missing={1,8,100,0,0,1,0};
+        SaveDeliveryV1::Result invalid={1,8,100,0,0,3,99};
+        SaveDeliveryV1::Result accepted={1,8,100,0,0,1,99};
+        CHECK(!book.Complete(request.identity,missing)&&!book.Complete(request.identity,invalid));
+        CHECK(book.Complete(request.identity,accepted));
+        CHECK(book.Probe(request,entry)==SaveDeliveryV1::RetryTerminal&&entry->result.guildRenamePublication==99);
+        auto wrong=request;wrong.guildRenameId=3;
+        CHECK(book.Probe(wrong,entry)!=SaveDeliveryV1::RetryTerminal);
     }
 
     // Real FVS2 file lifecycle, independent of simulated SQL above.

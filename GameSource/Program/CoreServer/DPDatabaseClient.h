@@ -40,7 +40,7 @@ public:
 	void	SendGuildNotice( u_long idGuild, LPCTSTR szNotice );
 	void	SendGuildAuthority( u_long idGuild, DWORD adwAuthority[] );
 	void	SendGuildPenya( u_long idGuild, DWORD adwPenya[] );
-	void	SendGuildSetName( u_long uidGuild, char * szName );
+	void	SendGuildSetName( u_long uidGuild, char * szName, u_long owner );
 
 	void	OnAddVoteResult( CAr & ar );
 
@@ -86,6 +86,10 @@ public:
 	
 #ifdef __ADDNEWGUILD
 	void	OnGuildMemberTime( CAr & ar );
+    void OnGuildRejoinResetV1(CAr& ar);
+    void OnGuildRenameCommittedV1(CAr& ar);
+    void OnGuildInitialNameResultV1(CAr& ar);
+    std::map<DWORD,ULONGLONG> m_guildRenamePublication;
 #endif // __ADDNEWGUILD
 
 #ifdef __CHARGEDITEM0728

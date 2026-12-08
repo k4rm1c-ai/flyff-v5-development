@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "AppDefine.h"
 #include "..\_UnhandledException\ExceptionHandler.h"
 #include "clipboard.h"
@@ -510,6 +511,7 @@ for( i = 0; i < MAX_LISTCAND; i++)
 }
 BOOL CWndEdit::GetResultString()
 {
+    if(m_bankPinOnly)return TRUE;
     DWORD       len;					// Storage for length of result str.
     LPSTR       str;					// Pointer to result string.
 
@@ -530,6 +532,7 @@ BOOL CWndEdit::GetResultString()
 
 BOOL CWndEdit::GetCompString(LONG flag)
 {
+    if(m_bankPinOnly)return TRUE;
     DWORD      len;              // Stogare for len. of composition str
     LPSTR      str;              // Pointer to composition str.
     LPSTR      strAttr;          // Pointer to composition str array.
@@ -835,6 +838,7 @@ BOOL CWndEdit::SetOpenStatus()
 // 조합 최종 처리 : ime에서 완성된 Composition 최종 입력 
 void CWndEdit::ProcessResultString(LPSTR str)
 {
+    if(m_bankPinOnly)return;
 	BOOL bDeleteBlock = FALSE;
 	if( m_dwBlockBegin != m_dwBlockEnd )
 	{
@@ -868,6 +872,7 @@ for( i = 0 ; i < nLen; i++)
 // 조합 입력중 
 void CWndEdit::ProcessCompString( LPSTR str, LPSTR strAttr )
 {
+    if(m_bankPinOnly)return;
 	if( m_dwBlockBegin != m_dwBlockEnd )
 		DeleteBlock();
 
@@ -1006,6 +1011,20 @@ void CWndEdit::IMEEndComposition(LONG dwData)
 }
 void CWndEdit::OnChar_(UINT nChar)
 {
+    if(m_bankPinOnly){
+        const unsigned length=(unsigned)m_string.GetLength();
+        const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
+        const unsigned selected=last>=first&&last<=length?last-first:0;
+        if(!GameNamePolicyV1::PinInsert(length,selected,nChar))return;
+        if(selected)DeleteBlock();
+        if(m_dwOffset>(DWORD)m_string.GetLength())m_dwOffset=m_string.GetLength();
+        CRect rect=GetClientRect();m_string.Init(m_pFont,&rect);
+        char str[2]={(char)nChar,0};m_string.Insert(m_dwOffset,str,EDIT_COLOR);
+        ++m_dwOffset;
+        m_pParentWnd->OnChildNotify(EN_CHANGE,m_nIdWnd,(LRESULT*)this);
+        SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;
+    }
+
 	if( !IsWndStyle( EBS_AUTOHSCROLL ) && !IsWndStyle( EBS_AUTOVSCROLL ) )
 	{
 		CString strTemp = m_string + (CHAR)nChar; // 길이를 확인하기 위해서 일단 뒤에 str을 추가한다.
@@ -3216,6 +3235,20 @@ LONG CWndEdit::OnIMEControl(WPARAM dwCommand, LPARAM dwData)
 // WM_CHAR
 void CWndEdit::OnChar_(UINT nChar)
 {
+    if(m_bankPinOnly){
+        const unsigned length=(unsigned)m_string.GetLength();
+        const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
+        const unsigned selected=last>=first&&last<=length?last-first:0;
+        if(!GameNamePolicyV1::PinInsert(length,selected,nChar))return;
+        if(selected)DeleteBlock();
+        if(m_dwOffset>(DWORD)m_string.GetLength())m_dwOffset=m_string.GetLength();
+        CRect rect=GetClientRect();m_string.Init(m_pFont,&rect);
+        m_string.Insert(m_dwOffset,nChar,EDIT_COLOR,0,g_imeMgr.m_codePage);
+        ++m_dwOffset;
+        m_pParentWnd->OnChildNotify(EN_CHANGE,m_nIdWnd,(LRESULT*)this);
+        SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;
+    }
+
 	if( !IsWndStyle( EBS_AUTOHSCROLL ) && !IsWndStyle( EBS_AUTOVSCROLL ) )
 	{
 		CString strTemp = m_string + (CHAR)nChar; // 길이를 확인하기 위해서 일단 뒤에 str을 추가한다.
@@ -3300,6 +3333,7 @@ void CWndEdit::OnChar_(UINT nChar)
 // GCS_RESULTSTR
 BOOL CWndEdit::GetResultString()
 {
+    if(m_bankPinOnly)return TRUE;
     DWORD	len = g_imeMgr.GetResult(NULL, 0);
     LPSTR	str = (LPSTR)_alloca(len + 1);
 
@@ -3328,6 +3362,7 @@ for( i = 0 ; i < len; i++)
 // GCS_COMPSTR
 BOOL CWndEdit::GetCompString(LONG flag)
 {
+    if(m_bankPinOnly)return TRUE;
     int len = g_imeMgr.GetCompositon(NULL, 0);
     LPSTR str = (LPSTR)_alloca(len);
     BYTE* attr = (BYTE*)_alloca(len);

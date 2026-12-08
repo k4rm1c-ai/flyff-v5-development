@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "defineText.h"
 #include "defineSkill.h"
 #include "party.h"
@@ -912,60 +913,51 @@ BOOL CPartyMng::IsPartyNameId( u_long uidPlayer )
 	}
 	return FALSE;
 }
-BOOL CPartyMng::IsPartyName( const char* szPartyName )
+bool CPartyMng::CanReservePartyName(const char* name,u_long exceptParty)
 {
-	if( m_2PartyNameStringPtr.end() != m_2PartyNameStringPtr.find( szPartyName ) )
-	{
-		return TRUE;
-	}
-	return FALSE;
+    if(!GameNamePolicyV1::Valid(name))return false;
+    // Callers hold m_AddRemoveLock. Deleting or renaming a live party
+    // releases its previous name immediately; changing leader does not.
+    for(const auto& e:m_2PartyPtr)
+        if(e.first!=exceptParty&&e.second&&e.second->m_nKindTroup==1&&
+            GameNamePolicyV1::Equal(e.second->m_sParty,name))return false;
+    return true;
 }
-
-LPCSTR CPartyMng::GetPartyString( u_long uidPlayer )
+BOOL CPartyMng::IsPartyName(const char* name)
 {
-	ULONG2STRING::iterator i	= m_2PartyNameLongPtr.find( uidPlayer );
-	if( i != m_2PartyNameLongPtr.end() )
-		return( i->second.data() );
-	return NULL;
+    if(!name||!*name)return FALSE;
+    for(const auto& e:m_2PartyPtr)
+        if(e.second&&e.second->m_nKindTroup==1&&GameNamePolicyV1::Equal(e.second->m_sParty,name))return TRUE;
+    return FALSE;
 }
-
-u_long CPartyMng::GetPartyID( const char* szPartyName )
+LPCSTR CPartyMng::GetPartyString(u_long owner)
 {
-	STRING2ULONG::iterator i	= m_2PartyNameStringPtr.find( szPartyName );
-	if( i != m_2PartyNameStringPtr.end() )
-		return( i->second );
-	return 0;
+    const auto it=m_2PartyNameLongPtr.find(owner);
+    return it==m_2PartyNameLongPtr.end()?NULL:it->second.c_str();
 }
-
-
-
-void CPartyMng::AddPartyName( u_long uidPlayer, const char* szPartyName )
+u_long CPartyMng::GetPartyID(const char* name)
 {
-    if(!uidPlayer||!szPartyName||!szPartyName[0]||strlen(szPartyName)>=33)return;
-    const auto taken=m_2PartyNameStringPtr.find(szPartyName);
-    if(taken!=m_2PartyNameStringPtr.end()&&taken->second!=uidPlayer)return;
-    const auto old=m_2PartyNameLongPtr.find(uidPlayer);
-    if(old!=m_2PartyNameLongPtr.end())
-    {
-        auto inverse=m_2PartyNameStringPtr.find(old->second);
-        if(inverse!=m_2PartyNameStringPtr.end()&&inverse->second==uidPlayer)m_2PartyNameStringPtr.erase(inverse);
+    // Retain the legacy return type: current leader character ID, not the
+    // party ID. Fail closed if a malformed snapshot has ambiguous names.
+    u_long found=0;
+    for(const auto& e:m_2PartyPtr)if(e.second&&e.second->m_nKindTroup==1&&
+        GameNamePolicyV1::Equal(e.second->m_sParty,name)){
+        if(found)return 0;
+        found=e.second->GetPlayerId(0);
     }
-    m_2PartyNameLongPtr[uidPlayer]=szPartyName;
-    m_2PartyNameStringPtr[szPartyName]=uidPlayer;
+    return found;
 }
-
-void CPartyMng::RemovePartyName( u_long uidPlayer, const char* szPartyName )
+void CPartyMng::AddPartyName(u_long owner,const char* name)
 {
-	ULONG2STRING::iterator iter = m_2PartyNameLongPtr.find( uidPlayer );
-	STRING2ULONG::iterator iter1 = m_2PartyNameStringPtr.find( szPartyName );
-
-	if( iter != m_2PartyNameLongPtr.end() )
-		m_2PartyNameLongPtr.erase( iter );
-
-	if( iter1 != m_2PartyNameStringPtr.end() )
-		m_2PartyNameStringPtr.erase( iter1 );
-//	m_2PartyNameLongPtr.insert(  map<u_long, string>::value_type( uidPlayer, szPartyName ) );
-//	m_2PartyNameStringPtr.insert(  map<string, u_long>::value_type(szPartyName, uidPlayer ) );
+    if(!owner||!name||!name[0]||strlen(name)>=33)return;
+    // Saved preference only. Active party objects own reservations.
+    m_2PartyNameLongPtr[owner]=name;
+}
+void CPartyMng::RemovePartyName(u_long owner,const char* name)
+{
+    const auto it=m_2PartyNameLongPtr.find(owner);
+    if(it!=m_2PartyNameLongPtr.end()&&GameNamePolicyV1::Equal(it->second.c_str(),name))
+        m_2PartyNameLongPtr.erase(it);
 }
 
 BOOL CPartyMng::CreateWorkers( void )

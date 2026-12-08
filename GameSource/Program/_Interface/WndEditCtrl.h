@@ -55,6 +55,10 @@ public:
 }; 
 class CWndEdit : public CWndText
 {
+    bool m_bankPinOnly=false;
+public:
+    void SetBankPinMode(){m_bankPinOnly=true;m_bEnableClipboard=FALSE;SetAlphaNumericMode();}
+private:
 	CPoint m_ptConverted;
 	BOOL m_bNativeMode;
 	CEditString m_stringBack;
@@ -355,6 +359,10 @@ public:
 /////////////////////////////////////////////////////////////////////////////
 class CWndEdit : public CWndText
 {
+    bool m_bankPinOnly=false;
+public:
+    void SetBankPinMode(){m_bankPinOnly=true;m_bEnableClipboard=FALSE;SetAlphaNumericMode();}
+private:
 public:
 	CWndEdit();
 	~CWndEdit();

@@ -733,7 +733,7 @@ void CMover::RenderPartsEffect( LPDIRECT3DDEVICE9 pd3dDevice )
             }
         }
         ((CModelObject*)m_pModel)->RenderSetAuraV1(pd3dDevice,matWorld,
-            !IsDie() && UpgradeVisualV1::FullSet10(levels));
+            (!IsDie() && IsMode(TRANSPARENT_MODE)==0)?UpgradeVisualV1::SetAuraTier(levels):0);
     }
 #endif
 

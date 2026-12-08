@@ -35,7 +35,8 @@ public:
 	void	SendMonsterPropSetting( BOOL bFirst, DPID dpid );
 	void	SendGMChat( int nCount );
 	void SendSaveReceiptV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,BOOL accepted,const BYTE saveId[16]);
-	void SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline);
+	void SendSaveCommitV3(DPID dpid,DPID dpidCache,DPID dpidUser,DWORD owner,ULONGLONG revision,ULONGLONG expAfter,ULONGLONG sessionId,DWORD outcome,LONGLONG currentRevision,LONGLONG currentExp,const BYTE saveId[16],ULONGLONG deathDeadline,BYTE guildRejoinOutcome=0);
+    void ApplyGuildRejoinCacheV1(DWORD owner,DWORD slot,DWORD serial,DWORD count,DWORD itemId=26203);
     void SendExpBoxClaimResultV1(DPID dpid,DPID dpidCache,DPID dpidUser,const ExpBoxClaim174::Result& result);
     void SendPkGroundResultV1(DPID route,DPID cache,DPID user,const BYTE eventId[16],const BYTE claimId[16],DWORD kind,DWORD outcome,ULONGLONG revision,BOOL committed,BOOL retired);
 
@@ -53,7 +54,9 @@ public:
     void OnPkGroundDrop179(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
     void OnPkGroundClaim180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
     void OnPkGroundRecover180(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
-	void HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced );
+	void HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize, BOOL tagged, BOOL fenced, BOOL guildRejoin=FALSE, BOOL guildRename=FALSE );
+    void OnSavePlayerGuildRejoinV1(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
+    void OnSavePlayerGuildRenameV1(CAr& ar,DPID dpid,DPID dpidCache,DPID dpidUser,LPBYTE lpBuf,u_long uBufSize);
     void OnSaveDeliveryRelease(CAr& ar,DPID dpid,DPID cache,DPID user,LPBYTE,u_long);
 //
 	void	OnLogItem( CAr & ar, DPID dpid, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize );

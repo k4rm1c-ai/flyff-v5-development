@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "NeuzVersion.h"
 
 #include "defineObj.h"
@@ -2853,151 +2854,9 @@ BOOL CWndCreateChar::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 			{
 			CWndEdit* pEdit = (CWndEdit*)GetDlgItem( WIDC_NAME );
 			CString string = pEdit->m_string;
-			LPCTSTR lpszString = string;
-			string.TrimLeft();
-			string.TrimRight();
-			if( string.IsEmpty() )
-			{
-				CWndEdit* pWndName = (CWndEdit*) GetDlgItem( WIDC_NAME );
-				pWndName->SetFocus();
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0031) ) );
-//				g_WndMng.OpenMessageBox( _T( "이름을 입력하십시오." ) );
-				return TRUE;
-			}
-			CHAR c = string[ 0 ];
-			if( string.GetLength() < 3 || string.GetLength() > 16 )
-			{
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0011) ) );
-//				g_WndMng.OpenMessageBox( _T( "명칭에 3글자 이상, 16글자 이하로 입력 입력하십시오." ) );
-				return TRUE;
-			}
-			else
-#ifdef _MULTI_LANGUAGE_
-			if( ( c >= '0' && c <= '9' ) && !IsMultiByte( lpszString ) )
-#else
-			if( ( c >= '0' && c <= '9' ) && !IsDBCSLeadByte( string[ 0 ] ) )
-#endif
-			{
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0012) ) );
-//				g_WndMng.OpenMessageBox( _T( "명칭에 첫글자를 숫자로 사용할 수 없습니다." ) );
-				return TRUE;
-			}
-			else
-			{
-#ifdef __TEXT_READ
-				const char* begin	= string;
-				const char* end		= begin + string.GetLength();
-				const char* iter	= begin;
-				
-				while(*iter && iter < end) 
-				{ 
-					const char* next = CharNext(iter);
-
-					char bytes[16];
-					memcpy(bytes, iter, next-iter);
-					bytes[next-iter] = 0;
-
-					switch ( g_Option.m_nLanguage )
-					{
-					case	LANG_THA:
-						{
-#ifdef _MULTI_LANGUAGE_
-							if ( !IsNative( iter ) &&	(!isalnum( *iter ) || iscntrl( *iter )))
-							{
-								// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-			//					g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
-								return TRUE;
-							}
-#endif
-						}
-						break;
-
-					default:
-						{
-							if( IsMultiByte( iter ) ) 
-							{
-							//	wchar_t ch = (wchar_t) ( ((wchar_t) bytes[0] << 8) | (wchar_t) bytes[1] );
-								wchar_t ch = MAKEWORD( bytes[1], bytes[0] );
-								
-								if( ch >= 0xA259 && ch <= 0xA261 || ch == 0xA2CD || 
-									ch >= 0xA440 && ch <= 0xC67E || ch >= 0xC940 && ch <= 0xF9D5 )
-								{
-								}
-								else
-								{
-									g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0014) ) );
-									return TRUE;
-								}
-								
-							}
-							else if( isalnum( bytes[0] ) == FALSE || iscntrl( bytes[0] ) )
-							{
-								// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-								//					g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
-								return TRUE;
-							}
-						}
-						break;
-					}
-					
-					iter = next;
-				}
-#else
-
-				//*
-				int j = 0;
-	for( j = 0; j < string.GetLength(); j++ )
-				{
-					c = string[ j ];
-					//BOOL a = isalpha( c );
-					//BOOL b = isdigit( c );
-					// 숫자나 알파벳이 아닐 경우는 의심하자.
-					if( g_Option.m_nLanguage == LANG_THA )
-					{
-#ifdef _MULTI_LANGUAGE_
-						if( IsNative( &lpszString[ j ] ) == FALSE && ( isalnum( c ) == FALSE || iscntrl( c ) ) )
-						{
-							// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-							g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-		//					g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
-							return TRUE;
-						}
-#endif
-					}
-					else
-					{
-						if( IsDBCSLeadByte( c ) == TRUE ) 
-						{
-							CHAR c2 = string[ ++j ];
-							DWORD word = ( ( c << 8 ) & 0xff00 ) | ( c2 & 0x00ff );
-					
-							if( g_Option.m_nLanguage == LANG_KOR )
-							{
-								if( IsHangul( word ) == FALSE ) 
-								{
-									g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0014) ) );
-									return TRUE;
-								}
-							}
-							
-						}
-						else
-						if( isalnum( c ) == FALSE || iscntrl( c ) )
-						{
-							// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-							g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-		//					g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
-							return TRUE;
-						}
-					}
-				}//*/
-#endif
-			}
-			
-			if( string.GetLength() > 16 )
-				Error( "CWndCreateChar::OnChildNotify에서 이상 캐릭터 명 A: %s", string );
+            if(!GameNamePolicyV1::Valid(string)){
+                pEdit->SetFocus();g_WndMng.OpenMessageBox("Use 3-16 letters or numbers, with single spaces between words.");return TRUE;
+            }
 			if( TRUE == IsInvalidName( string ) )
 			{
 				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0020) ) );

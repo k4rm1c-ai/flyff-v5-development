@@ -9752,15 +9752,15 @@
     {
       "source": "Client/CoreJson/manifest.json",
       "target": "FinalRuntime/Client/CoreJson/manifest.json",
-      "sha256": "c48ffd1cad7d653b05b0f4ebff2560a3ace802cec1e9ec48383457d8bd6bde34",
+      "sha256": "602a909e31bd16a4f415a79738c1629faa2bcbd69b82c6752912dbfbc204921c",
       "bytes": 2452,
       "lfs_required": false
     },
     {
       "source": "Client/CoreJson/propItem.txt.runtime.json",
       "target": "FinalRuntime/Client/CoreJson/propItem.txt.runtime.json",
-      "sha256": "c82ff9f55584a220667b4321fd3e1414bd7b45a06d559769c512cf57e4057e56",
-      "bytes": 15297477,
+      "sha256": "4357ea1aeb213cefe3f5a6af483c6ed8717379c83228285ec623e64f1810aead",
+      "bytes": 15306591,
       "lfs_required": true
     },
     {
@@ -9815,8 +9815,8 @@
     {
       "source": "Client/defineItem.h",
       "target": "FinalRuntime/Client/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -28832,11 +28832,11 @@
       "target": "FinalRuntime/Client/Masquerade.prj"
     },
     {
-      "bytes": 1839570,
-      "lfs_required": false,
-      "sha256": "81e8c15c170e9c61f3bca60557772c614f99a815107f110116151c45a97e01f0",
       "source": "Client/mdlDyna.inc",
-      "target": "FinalRuntime/Client/mdlDyna.inc"
+      "target": "FinalRuntime/Client/mdlDyna.inc",
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
+      "lfs_required": false
     },
     {
       "bytes": 109612,
@@ -35818,11 +35818,25 @@
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFAtk1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_female_GenFAtk1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFAtk1-C.ani",
+      "sha256": "1547e1fcee51545f24946e07d5e07bc2537048ef0fdec89a95ac54b316078d73",
+      "bytes": 36321,
+      "lfs_required": true
+    },
+    {
       "bytes": 32481,
       "lfs_required": true,
       "sha256": "83fac5584c3b9084d9a6bdfc52375c3e13bce89a07113b225c3e9092baed495f",
       "source": "Client/Model/Mvr_female_GenFAtk2-A.ani",
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFAtk2-A.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_female_GenFAtk2-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFAtk2-C.ani",
+      "sha256": "8384de69066051b018b1b06852df806c126308e4310f8587a22393a69158eb6b",
+      "bytes": 30593,
+      "lfs_required": true
     },
     {
       "bytes": 31053,
@@ -35844,6 +35858,13 @@
       "sha256": "e601a7fda9cb22631b46f9b58fd1d83ce2fcc3a882cd7b49c23e06c406b0a9df",
       "source": "Client/Model/Mvr_female_GenFDmg1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFDmg1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_female_GenFDmg1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFDmg1-C.ani",
+      "sha256": "ea0a918f2a5db679eeea6e0985c973d9683b6f657b60f421efbd0b761224c8f5",
+      "bytes": 15969,
+      "lfs_required": true
     },
     {
       "bytes": 58225,
@@ -35874,6 +35895,13 @@
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFLTurn1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_female_GenFLTurn1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFLTurn1-C.ani",
+      "sha256": "a5649ecbe209453d139ff3c3e41c194285bf8a6de3f88450db87ed4051121582",
+      "bytes": 23817,
+      "lfs_required": true
+    },
+    {
       "bytes": 30901,
       "lfs_required": true,
       "sha256": "f9404670fc57c9028e22c0dfe5c11f1e316b427de04c5c64d5fd88816b39c696",
@@ -35893,6 +35921,13 @@
       "sha256": "18e2a25416b9096bd66615202e38b1ca0383d14ea4f0089c7730bb6b7eeb1b19",
       "source": "Client/Model/Mvr_female_GenFRTurn1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFRTurn1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_female_GenFRTurn1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFRTurn1-C.ani",
+      "sha256": "fc40994cf8c72799e5c21d4a7d3be8a7fef34f8b664e2c4d21b7ffeb444342ad",
+      "bytes": 23817,
+      "lfs_required": true
     },
     {
       "bytes": 30901,
@@ -35916,6 +35951,13 @@
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFRunning1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_female_GenFRunning1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFRunning1-C.ani",
+      "sha256": "64e1314feba5f4ae4e0d8b0a33c5d92aeb60977085991680761059eebdae731f",
+      "bytes": 23013,
+      "lfs_required": true
+    },
+    {
       "bytes": 23013,
       "lfs_required": true,
       "sha256": "71bc76f8899c211781ccb6d8714c4fce257f4447a0b016cc2a4c39dce26561e4",
@@ -35935,6 +35977,13 @@
       "sha256": "41458a16052a0976ee748dfc1bb3cb27448e479ff46c96d21c3b38a293f87b28",
       "source": "Client/Model/Mvr_female_GenFStand1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_female_GenFStand1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_female_GenFStand1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_female_GenFStand1-C.ani",
+      "sha256": "ed432ddb109514f4b49d34b6b5dc6cdcad8d67f7ac6277df49003bc86d5c1291",
+      "bytes": 28733,
+      "lfs_required": true
     },
     {
       "bytes": 42609,
@@ -40305,11 +40354,25 @@
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFAtk1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_male_GenFAtk1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFAtk1-C.ani",
+      "sha256": "bd145f1be230068f44258a59e77f25ffcec1167f75f93a864cde5d0404f1869f",
+      "bytes": 36321,
+      "lfs_required": true
+    },
+    {
       "bytes": 32481,
       "lfs_required": true,
       "sha256": "adb5fc87556e56e65a08070b1521a777fc8c1194e03c22da232a77c10e1d9459",
       "source": "Client/Model/Mvr_male_GenFAtk2-A.ani",
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFAtk2-A.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_male_GenFAtk2-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFAtk2-C.ani",
+      "sha256": "dcdc77e343a5bd1c1c45485eb6d5f386697268888a074bdb50e8ec3c20267c39",
+      "bytes": 30593,
+      "lfs_required": true
     },
     {
       "bytes": 31053,
@@ -40331,6 +40394,13 @@
       "sha256": "bd1ab20e67c78da534f8751496604b95905c3177a0cf1f1df71e324c280568df",
       "source": "Client/Model/Mvr_male_GenFDmg1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFDmg1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_male_GenFDmg1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFDmg1-C.ani",
+      "sha256": "be243d6c9db8eed02827b888844254c510215878e0ce136ce31986658ef56d44",
+      "bytes": 15969,
+      "lfs_required": true
     },
     {
       "bytes": 58225,
@@ -40361,6 +40431,13 @@
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFLTurn1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_male_GenFLTurn1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFLTurn1-C.ani",
+      "sha256": "11a804d66fdb3a5c8b02d2c570fb9b449564b8b4359fcfdd31632d7908f6e7f5",
+      "bytes": 23817,
+      "lfs_required": true
+    },
+    {
       "bytes": 30901,
       "lfs_required": true,
       "sha256": "78684beeef9319504841bf0a2ed6585e03a8eb777748fad664c28ed7edaa4504",
@@ -40380,6 +40457,13 @@
       "sha256": "793713b1a6834bca809a6b2725a0560ed00c7d233bbdae08247eb8c876010100",
       "source": "Client/Model/Mvr_male_GenFRTurn1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFRTurn1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_male_GenFRTurn1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFRTurn1-C.ani",
+      "sha256": "a84a8d2773d9773b54232ca802b21b45c7ea7236d7a7e5ac4cc7e8b642419606",
+      "bytes": 23817,
+      "lfs_required": true
     },
     {
       "bytes": 30901,
@@ -40410,6 +40494,13 @@
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFRunning1-B.ani"
     },
     {
+      "source": "Client/Model/Mvr_male_GenFRunning1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFRunning1-C.ani",
+      "sha256": "1334d5d13f20af17b9252705ae25d9a1bdd0e53a2944f2f8f3109bed679fa690",
+      "bytes": 23013,
+      "lfs_required": true
+    },
+    {
       "bytes": 23013,
       "lfs_required": true,
       "sha256": "2266c8cb7f61ab84e28da7737fbbc3a3124df93e03b217584723032e6bd92df4",
@@ -40429,6 +40520,13 @@
       "sha256": "73ff70c26f225e3a9f0a472480a1cd1e4606dcff4b712a7a63edac405f0ef9ee",
       "source": "Client/Model/Mvr_male_GenFStand1-B.ani",
       "target": "FinalRuntime/Client/Model/Mvr_male_GenFStand1-B.ani"
+    },
+    {
+      "source": "Client/Model/Mvr_male_GenFStand1-C.ani",
+      "target": "FinalRuntime/Client/Model/Mvr_male_GenFStand1-C.ani",
+      "sha256": "26bdbd0fe7abf508934c4f24361eefc1ed17149aa3c0c452aa8e3ee1594b4ef4",
+      "bytes": 28733,
+      "lfs_required": true
     },
     {
       "bytes": 34017,
@@ -121750,11 +121848,11 @@
       "target": "FinalRuntime/Client/Music/default.bgm"
     },
     {
-      "bytes": 10387456,
-      "lfs_required": true,
-      "sha256": "a0f9f7f29e3b249f6235fa50ac0400ade4b364e2b9beea232dc5280b559ff1db",
       "source": "Client/Neuz.exe",
-      "target": "FinalRuntime/Client/Neuz.exe"
+      "target": "FinalRuntime/Client/Neuz.exe",
+      "sha256": "1a3fd26788dfec05ca86ecd93cfcdd8aa19e1a72d63e0a51062676bb6936753d",
+      "bytes": 10510848,
+      "lfs_required": true
     },
     {
       "bytes": 32828,
@@ -121787,8 +121885,8 @@
     {
       "source": "Client/propItem.txt",
       "target": "FinalRuntime/Client/propItem.txt",
-      "sha256": "d24297fe21edc44d3770c0cb2341dd4c83b50af603909b2c91b7ad4509d62d67",
-      "bytes": 5308242,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -128778,6 +128876,251 @@
       "target": "FinalRuntime/Client/SFX/Texture/sfx_HitWand01-3.dds"
     },
     {
+      "source": "Client/SFX/Texture/sfx_itemearth01-0001.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_itemearth01-0001.dds",
+      "sha256": "bc68bad082cbd09a3895b187e4b6c18d845de07a00ac74f9d79cc29bf40fede7",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0002.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0002.dds",
+      "sha256": "04b82cca4de4d68f468e7109c87704aaee6d2258c73b78805de65d68e9bce7d8",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0003.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0003.dds",
+      "sha256": "e1f5db03e5ca57d49898155a04c0977f87638655fc9602a8361275bdcd6eab84",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0004.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0004.dds",
+      "sha256": "c30e1cbdbc95e56978981bbff6378030c848af70db7778abd32920db51068f90",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0005.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0005.dds",
+      "sha256": "edf2724d3f7c13a96cd19aeb30fd2ad24588e0c77d3420c120b7df1816067d7e",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0006.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0006.dds",
+      "sha256": "b03d11b0ca092f906fab46fe57779097646f167ed3890c71df91a4f1b088329d",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0007.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0007.dds",
+      "sha256": "816d83140c0e8821e643dc2e58128cacc53ab308a625dfd2b6029f79f7b7ca89",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0008.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0008.dds",
+      "sha256": "151fd72d851ddb3f88e0420b5445ed51d9ec50835a5e658e8e0ecae7102e0478",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0009.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0009.dds",
+      "sha256": "176df230ad72fedb4a8b2fda41d640da13c1617e6fb8ea66145afff5884e0772",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0010.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0010.dds",
+      "sha256": "40669452eab089c1c23e2dc8bda12e2c611fde7f76ad3a34e49faf137fdcfb55",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0011.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0011.dds",
+      "sha256": "6d1753cd7a74514291eede41b78d4b9cdff1150b54079694658f4fd1ab5c4363",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0012.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0012.dds",
+      "sha256": "794e253a51e67772afdc2baad879249e287cfb2605b33a83370b3198200133b2",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0013.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0013.dds",
+      "sha256": "fa6e97c4b1cb939b686c7472270a6de7ac269889a535a321456b817640c04766",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0014.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0014.dds",
+      "sha256": "8851575593d3fbf36028d8ea0c15b99d86ca3157a942f464648f2013d4da2eeb",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0015.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0015.dds",
+      "sha256": "7d3424be3097fc69ff72eb2b3e1c10a9684de729796e5e0b89b69f92f1c0e16a",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0016.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0016.dds",
+      "sha256": "62228df2e3abc82b08872a154d6951823f5bdd5560a6943187a9ec33841ab133",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0017.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0017.dds",
+      "sha256": "facd6c7d5697622794d70a613659159b857c60690af7b3efcd7f6e1dd1c30b21",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0018.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0018.dds",
+      "sha256": "881b85bde7bfb8690117efeaec06dcb53e0dd6e4f4df3cc7c3a3bb754b441998",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0019.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0019.dds",
+      "sha256": "afc6bfa4272298f4cb6159b22613772716db6d83717887d62d8794f27da81186",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0020.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0020.dds",
+      "sha256": "f936e99fdbd67371233d0eeb5fc100ff00dafc3894d4488fd65f9fb657b56f1a",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0021.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0021.dds",
+      "sha256": "7aaf6be1243a1a5602a13e68a54aec0254b20e3e2d51da76e1c0c723c6259734",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0022.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0022.dds",
+      "sha256": "dbf0df3043088bb922abe13838c1442b3a99a8ec7ae8cf06e79536f73bcc2f37",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0023.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0023.dds",
+      "sha256": "6167a156f39d82ba2f78a4ec897e59aa34d2273d0de73fb5c757d9a2d924d826",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0024.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0024.dds",
+      "sha256": "411099fc288421c1b599b76bad8466bd5b901b66eb2770285185fae867a010a5",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0025.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0025.dds",
+      "sha256": "42592241efb569959bb25cea1d2bf9a0fa4cfc9f0e3c0b4cb97b73e7dea279f3",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0026.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0026.dds",
+      "sha256": "3b2d21ab578a2efd6b980fa202a96170b26461521439bd3d7cd2a00b050b3ab5",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0027.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0027.dds",
+      "sha256": "278e55f30ab49523f1debba9d4e0218ddd9bea75c62cd4d3f932334efa7e190a",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0028.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0028.dds",
+      "sha256": "d832ece094563d2abdf26e1da502e7b548821854723d21e0f44e76daaf8fc039",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0029.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0029.dds",
+      "sha256": "899c7157c20270f36b91b6aac716eec47ea60a9e6e50dfdda4dbefce9ed18d69",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0030.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0030.dds",
+      "sha256": "4b266681efcb4f0831bcc8d9aa881120b1b4fc1e3d44c0c5cf82962b2eb5ab0e",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0031.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0031.dds",
+      "sha256": "7fdd1f59eca4d05c5910005eec103ef5e40b67471085246dc4f18866f32743d7",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0032.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0032.dds",
+      "sha256": "1d05b961b4382beb69e80aeb777eab7b207ef1d4f65a0848266e026cc7b526be",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0033.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0033.dds",
+      "sha256": "695c6e368e4fed62177ed1746873e2083d5dffd8ce28cf841bc6a5a3d8c7dede",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0034.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0034.dds",
+      "sha256": "edd9a4b43c706ccd208bbfb1db473c92d55828bce22e8d6ad1a0e3b245ded53b",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemEarth01-0035.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemEarth01-0035.dds",
+      "sha256": "74f4cf06c288c18cd544e12700acf921156d13e0bf166db20deda223e83e0d53",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
       "bytes": 2176,
       "lfs_required": true,
       "sha256": "46f274f44760548131549dd205d76f7f119f70700977d162ad463b26b54e4fe1",
@@ -129030,11 +129373,529 @@
       "target": "FinalRuntime/Client/SFX/Texture/Sfx_ItemPatical06-04.dds"
     },
     {
+      "source": "Client/SFX/Texture/sfx_itemwater01-01.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_itemwater01-01.dds",
+      "sha256": "97342800016dbe6647107f6c2ba0d7219a6539edc54ae075167028cc0f9ebf47",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-02.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-02.dds",
+      "sha256": "886875a02214971162cfe2ac5b1b83a4cfdc038de3ab3ec281d9b23315717998",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-03.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-03.dds",
+      "sha256": "63a3d7ec5c7219198e7f4f670653d47cedeaebb15fad8a548317e922f8c774f1",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-04.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-04.dds",
+      "sha256": "4d6c9b8aa7689ceb24b84f15b88e4b615147bb28174281fb40e1d2523730f254",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-05.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-05.dds",
+      "sha256": "bf65355d589fee1af91f1216847c4e024aefc4d27185b491cc8c631f68d828af",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-06.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-06.dds",
+      "sha256": "ebd2dda629149b19386dc1582e3ef658230dc7a820435524b167505c370067de",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-07.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-07.dds",
+      "sha256": "fa47e4a8ee0a69baff718c7996d00e597dc855520b2f74c1614e451834efc007",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-08.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-08.dds",
+      "sha256": "19ed0fc4b2b5039fa7b59ab75a30b46fd0e504ace11db4cf5d36dd27610128e9",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-09.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-09.dds",
+      "sha256": "b7893d6d24d8b34fb373a5519792fe069f1fc537a79099eca5dbaae988b16de5",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-10.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-10.dds",
+      "sha256": "fbd9bbcc23ee5c39a1c168163b8732298a6cb0f3d8b359c5ddb681383ef370ef",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-11.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-11.dds",
+      "sha256": "1fd05d4ff8f9eac68330cd4fc149d6310449b9d7444eaa61dc6b5491bd933ddf",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-12.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-12.dds",
+      "sha256": "bcb45656505178e7ad3f329c7eb2932070745fca62d925ae56bab1d5d3275950",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-13.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-13.dds",
+      "sha256": "22ce7b2971dba857baf1db1721b248a0e855ae9052680c6d7346b8bae7ba7cbd",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-14.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-14.dds",
+      "sha256": "5febd2f660860ee75cb5fbde1db0ca4e04769614fe06c09fd51fc17bfdb1f01f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-15.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-15.dds",
+      "sha256": "4d7661528461408bb396247899c00bc402de5916e8196d1b0d5b4ffc6ef23e47",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-16.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-16.dds",
+      "sha256": "2ae00c5296ee3cae15de5b27e082b37ff41e2dce711deb13b817106e0d392697",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-17.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-17.dds",
+      "sha256": "2746a39831290fffe5fa744563668dc08cae5a5bbc864568d0ae64204acdc53c",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-18.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-18.dds",
+      "sha256": "2ef530cf14a0b02154f2e6bc120ce5d9b4b70a09e5dd04c839033003002be087",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-19.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-19.dds",
+      "sha256": "5e9dc5d3aebb6f23fb5be4b51b344bd37ee4a5585c5dd4784b8d5d0c1a1b3cf3",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-20.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-20.dds",
+      "sha256": "d6e1b52365ee26cda66c352c25fe7043627e3042ada76810c5e82e08aae8beeb",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-21.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-21.dds",
+      "sha256": "ba669ddd9be23c2cd8ca8fcb43228fe1a71ff48ddfd91e6c3156c6f2d46cbf0c",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-22.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-22.dds",
+      "sha256": "3aedf6628e83230bbd6e8c27315aab253eac409344c229095b270536031612da",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-23.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-23.dds",
+      "sha256": "0462dbd3166c745ebd251f8c2ae6ff5be4b8c5546cf61c7154384cec62751cda",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-24.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-24.dds",
+      "sha256": "9b80afaa51c7598eece5418bb3f9e6d6bd78d3921dbe37e2be372ab6e2bff1e0",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-25.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-25.dds",
+      "sha256": "454ac7f3458a03c0ad5961d25850b42e005dff64c1b969100d01eab339818424",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-26.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-26.dds",
+      "sha256": "41a8b5fd65110b6b0502791d51eb41ece11b77aee80834fc4aca910f341f9117",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-27.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-27.dds",
+      "sha256": "f4521a40efc1623674c06de845f2ab4f2007b0cad7a703fcf6168240dceea772",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-28.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-28.dds",
+      "sha256": "97a07a9ab32e338dab5f93e2235d9c2484d2d621248620ea40e8c55e1f3a455a",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-29.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-29.dds",
+      "sha256": "2cdff161ed580a68a70791159403e8f663f6a8dcae246bc04c3e44e966e9ab8f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-30.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-30.dds",
+      "sha256": "f4ddefe39358ad67684c2e25113514aa18d0dd1650503badd832f3d962100a8f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-31.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-31.dds",
+      "sha256": "d9d8415e2edf5febb025d7595036afe99d7cebbe19e2d7b68d8a5b22a995e92b",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-32.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-32.dds",
+      "sha256": "e2155980b690937ededbe2b74dbb5d74af6ac51e1001a875a1961aa9682ba228",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-33.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-33.dds",
+      "sha256": "1a05ccc2ffa1f59926b06be51f0c13ab987ddb68d4c7b3ca6268d92a1348d646",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-34.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-34.dds",
+      "sha256": "635a8d91d89c52f23c5fe54718f6b1eb750853b41e5e7507c62b12419cd0a610",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-35.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-35.dds",
+      "sha256": "89a435f0c23ed3e58590e2edaa5e30420aab65980d36e8c2e65bee1d23156ca5",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-36.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-36.dds",
+      "sha256": "f583ba4a504e258507d8143f803ff1975cf0b4e965ce45434ef7f1f166c29fc7",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-37.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-37.dds",
+      "sha256": "6147bed1a381d0f7da5ff5953c026efb465b08d859dc0aba54be4a01a98e9822",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-38.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-38.dds",
+      "sha256": "444535f63cfae64bda18eab2f552df25d698d7e57c59f083235cebf5d11575ae",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWater01-39.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWater01-39.dds",
+      "sha256": "60c9417fbcdba91c867e99f0034a1330750058ea85f244daebe457c3e167711b",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
       "bytes": 11064,
       "lfs_required": true,
       "sha256": "46ba96e623db5604b0ba48979448e2c23b9fc9af7de7c671216fd4561b5f2064",
       "source": "Client/SFX/Texture/sfx_itemwind01-10.dds",
       "target": "FinalRuntime/Client/SFX/Texture/sfx_itemwind01-10.dds"
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-11.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-11.dds",
+      "sha256": "1f47be3ea0fe9138687f9f47e68afdba5b80510a243ade5ce1ba4755d4994a88",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-12.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-12.dds",
+      "sha256": "2ab9ba34f6c6b4119a2668911063966e45e639cde90ac09d76b3593797366620",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-13.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-13.dds",
+      "sha256": "6de95a7350d90c11b58a05a0eb81b9b8aca1640bfd2c45f6a4f65cc1f52157ad",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-14.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-14.dds",
+      "sha256": "a666eecb3d7ced0fa1111a202385db219762082b4d5bb250fdd9c0c7268beb7f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-15.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-15.dds",
+      "sha256": "80aa77217af593bcdc5f06b804262a6408fb3bcddf11ad5846a0d12d5b1a9e79",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-16.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-16.dds",
+      "sha256": "b978dfd98b3807b24800870109a38116fc57df71e84fa65f72971e1700e27bdb",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-17.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-17.dds",
+      "sha256": "e5bcc45f73c73e4189579531fa3234dd77f9e8ccfeb3fe244d70831a46be2f2d",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-18.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-18.dds",
+      "sha256": "7c5cc54fb6a30ac73822e30311bc3d34b5edf521a0d98a19b568b6d74e8ea82d",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-19.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-19.dds",
+      "sha256": "0554f81e6c3327b26d92a1a2faea7b456cedf9fffdeae576599b83e591e7e5ea",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-20.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-20.dds",
+      "sha256": "df9a5fdd9b0a5ce3bf5a3b591109a5c12fbfffc30f3b303f7615aaf6e0741083",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-21.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-21.dds",
+      "sha256": "5acc766c0d9991f1699d1bf47bdf540388a48b64700b82a060bf942bc837565d",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-22.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-22.dds",
+      "sha256": "0191c711f46787e60e986fbd109321203151b57fe2b6e21070975e1b7f6e127a",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-23.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-23.dds",
+      "sha256": "bf50e89036bd86f6138395b9e3c167c5e73f5956da9478063afb0021f5bf6c14",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-24.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-24.dds",
+      "sha256": "e7d1f383a3fb9e3cd609c22dbdc4a743d028e54586af9c90b405717c0b143325",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-25.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-25.dds",
+      "sha256": "486e63672d5a92c4be33818b38a664d423b792333dccea9d6358cc5311eedd41",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-26.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-26.dds",
+      "sha256": "3217100cdc45c9852165a7cb764f53e87b5c508186cb2a08141c1ff292f97999",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-27.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-27.dds",
+      "sha256": "4c9722914b1729c006492d899a32168acec87d8b8d7ec3f8cf535cc51df1bd57",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-28.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-28.dds",
+      "sha256": "9b2d27747a05d959de0b9775d4634582f9d040727add5819075791590e6cfa2b",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-29.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-29.dds",
+      "sha256": "25e41a9f45293d163add550e59b6766a3e6c10da2d3f0f573502a3d0335672cd",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-30.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-30.dds",
+      "sha256": "7595c1d13052522a80ca5ff060d4e28c4209bbd1bf2fcc5824c795952b90b72f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-31.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-31.dds",
+      "sha256": "15f4b0b35aaf22dcbbc887b61186b9e4824602a071b7eef233dbafc4394e81d4",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-32.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-32.dds",
+      "sha256": "6e15c64eb00e5e600c2be8c5a2941808e43985408f1d9d414b0c6dfa5e3d9d19",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-33.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-33.dds",
+      "sha256": "05d34f924cd7e2d79a1cfa6ffe87a56598b2710720e020ebb2e224dd9f4f274d",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-34.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-34.dds",
+      "sha256": "69aa9728536f5474602c37872a248b57354b4f9450aa9a263d4c3d095c2aae3e",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-35.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-35.dds",
+      "sha256": "8b66e86e32071d0e4c14ae75433faa50f601d900e8303bc42864ae3d25eaf06e",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-36.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-36.dds",
+      "sha256": "52ae663d2d5703515f99ab9be0c737a427adc3bb19f2f3d13540efbb889fbe95",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-37.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-37.dds",
+      "sha256": "beb058abf3fef4c1c64d0236b9b5c5e5dbeab7500cce469e1415f065e551f263",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-38.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-38.dds",
+      "sha256": "9bed267129903b76d64b697d3c588e63c1122658a28153327f3c247569ee98a5",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-39.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-39.dds",
+      "sha256": "22e0f512910abd2c8567aab66893abc088d85a6f86df373270c10b85ee0ca9db",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-40.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-40.dds",
+      "sha256": "5e64b3c054a29325ffc8b89bb20638c7cc793d7930b62241d027797398269f41",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-41.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-41.dds",
+      "sha256": "4bb641335fcfc0cf312c08b71bc157208990b16a2934cdf4555d2cea44e13904",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-42.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-42.dds",
+      "sha256": "eeb25d16e6b83ba09d4afc90fb6f98a1b7dde51ebc1c249eb110c98383a4a5fe",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-43.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-43.dds",
+      "sha256": "069028f4d83e3ae5b423d967d4767e17cb778dde0fe32e5fec1b2e40a7c41a20",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-44.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-44.dds",
+      "sha256": "db5bf2a8a64ea22677bf257d3556a657f3f4debf9fa000bde4f803a73f11500f",
+      "bytes": 11064,
+      "lfs_required": true
+    },
+    {
+      "source": "Client/SFX/Texture/sfx_ItemWind01-45.dds",
+      "target": "FinalRuntime/Client/SFX/Texture/sfx_ItemWind01-45.dds",
+      "sha256": "615b8960cb0b9a42cea93febf566fe2c28fcadb5ad61c603d47a9f69343d2491",
+      "bytes": 11064,
+      "lfs_required": true
     },
     {
       "bytes": 65664,
@@ -159683,6 +160544,34 @@
       "lfs_required": false
     },
     {
+      "source": "Database/PendingMigrations/GUILD_INITIAL_NAME_V1.sql",
+      "target": "GameDatabase/Original/PendingMigrations/GUILD_INITIAL_NAME_V1.sql",
+      "sha256": "1286af5819fce2054ad57382fafee3de2141c311f881599edc01139dd0fe4715",
+      "bytes": 3376,
+      "lfs_required": false
+    },
+    {
+      "source": "Database/PendingMigrations/GUILD_REJOIN_DECIDE_V2.sql",
+      "target": "GameDatabase/Original/PendingMigrations/GUILD_REJOIN_DECIDE_V2.sql",
+      "sha256": "23e5f913f86a35abb3bc35c0744b8f63be1972400e730039fc805069d7dccce3",
+      "bytes": 3058,
+      "lfs_required": false
+    },
+    {
+      "source": "Database/PendingMigrations/GUILD_REJOIN_RESET_V1.sql",
+      "target": "GameDatabase/Original/PendingMigrations/GUILD_REJOIN_RESET_V1.sql",
+      "sha256": "1b63f91436d0d42bae42e8c5be4ec2c6a8b4ae144eccfd4a7211bcd171f95f6f",
+      "bytes": 3200,
+      "lfs_required": false
+    },
+    {
+      "source": "Database/PendingMigrations/GUILD_RENAME_DECIDE_V1.sql",
+      "target": "GameDatabase/Original/PendingMigrations/GUILD_RENAME_DECIDE_V1.sql",
+      "sha256": "3547de5d332b91094673f53caf1830d292754571db36a972bde698184a1f07e5",
+      "bytes": 5832,
+      "lfs_required": false
+    },
+    {
       "bytes": 2859,
       "lfs_required": false,
       "sha256": "826e17fb7662e9922af3ee064519cba1e391d29d4d985bbd63578b4f202a8743",
@@ -160308,8 +161197,8 @@
     {
       "source": "ResourceStudio/catalog_original/files.jsonl",
       "target": "ResourceStudio/catalog_original/files.jsonl",
-      "sha256": "c8690985f7b4519d301f2242e57185233a6184bddeb35ed4accb0e2aa3588848",
-      "bytes": 9178781,
+      "sha256": "a6128d37085c34404a05bddd89d755eb013c4ead7ad78727d31f0db8d05d2faa",
+      "bytes": 9224098,
       "lfs_required": true
     },
     {
@@ -160392,8 +161281,8 @@
     {
       "source": "ResourceStudio/CoreJsonAuthoring/propItem.txt.json",
       "target": "ResourceStudio/CoreJsonAuthoring/propItem.txt.json",
-      "sha256": "e8d59fd2d4c51f821e9835b97dfbb6f71063c0066b74e47d44396384cdd6a206",
-      "bytes": 13238980,
+      "sha256": "44af55e2e6f6b5b679c48be1b7f145a4bc024194854db7366c447279ce8a0905",
+      "bytes": 6200335,
       "lfs_required": true
     },
     {
@@ -167616,8 +168505,8 @@
     {
       "source": "ResourceStudio/OriginalTextBundle/Json/source/defineItem.h.json",
       "target": "ResourceStudio/OriginalTextBundle/Json/source/defineItem.h.json",
-      "sha256": "d99cc28c4106ea914efa6b40f80e4eed6579b9ee6d20a47234c01d4e0d50dedf",
-      "bytes": 324845,
+      "sha256": "76a9171768295fb7cfda46885a0b41cd65531d55733ef7210e3dc017f0da6648",
+      "bytes": 324920,
       "lfs_required": false
     },
     {
@@ -167819,8 +168708,8 @@
     {
       "source": "ResourceStudio/OriginalTextBundle/Json/source/mdlDyna.inc.json",
       "target": "ResourceStudio/OriginalTextBundle/Json/source/mdlDyna.inc.json",
-      "sha256": "3a9b97d5ae4c6aead207dc0c674a092d971ac19c7dc7d5ab71d94b894309f3d9",
-      "bytes": 1415112,
+      "sha256": "5c3196e32d1029f6dca228fcd64569d0d8b925688720a666a8bfad3e323158eb",
+      "bytes": 1416460,
       "lfs_required": false
     },
     {
@@ -167854,8 +168743,8 @@
     {
       "source": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json",
       "target": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json",
-      "sha256": "3fca715ec2cd008244d9b1f3aea980604e409eacd0a6eb2382eac5eff3242876",
-      "bytes": 3979716,
+      "sha256": "091246864c0a8ba129fed7f02acf218da8f40fd479ea4a136871f280c1b31d35",
+      "bytes": 3982870,
       "lfs_required": false
     },
     {
@@ -168274,8 +169163,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/defineItem.h",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -168330,8 +169219,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/mdlDyna.inc",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/mdlDyna.inc",
-      "sha256": "48d5c62ab47795f95755f2bc1ad59b766ee8d633b94766ac77a836b2f0811165",
-      "bytes": 1858138,
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
       "lfs_required": false
     },
     {
@@ -168344,8 +169233,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/client/propItem.txt",
-      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
-      "bytes": 5308274,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -168491,8 +169380,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/defineItem.h",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -168547,8 +169436,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/mdlDyna.inc",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/mdlDyna.inc",
-      "sha256": "48d5c62ab47795f95755f2bc1ad59b766ee8d633b94766ac77a836b2f0811165",
-      "bytes": 1858138,
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
       "lfs_required": false
     },
     {
@@ -168561,8 +169450,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/BaselineNative/server/propItem.txt",
-      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
-      "bytes": 5308274,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -168722,8 +169611,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/defineItem.h",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -168778,8 +169667,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/mdlDyna.inc",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/mdlDyna.inc",
-      "sha256": "48d5c62ab47795f95755f2bc1ad59b766ee8d633b94766ac77a836b2f0811165",
-      "bytes": 1858138,
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
       "lfs_required": false
     },
     {
@@ -168792,8 +169681,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/client/propItem.txt",
-      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
-      "bytes": 5308274,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -168939,8 +169828,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/defineItem.h",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -168995,8 +169884,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/mdlDyna.inc",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/mdlDyna.inc",
-      "sha256": "48d5c62ab47795f95755f2bc1ad59b766ee8d633b94766ac77a836b2f0811165",
-      "bytes": 1858138,
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
       "lfs_required": false
     },
     {
@@ -169009,8 +169898,8 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/propItem.txt",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/GeneratedNative/server/propItem.txt",
-      "sha256": "7ab81a0a91824551fb4cd3ad6094745eafee3fcc02f3ae8126435930d94cce22",
-      "bytes": 5308274,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -169142,15 +170031,15 @@
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/items.json",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/items.json",
-      "sha256": "2ec3d0d281e60c086963f7930b30889d211914c2e8821ce121068bb7ccdc85c5",
-      "bytes": 11505639,
+      "sha256": "3778144fabc3d610cbe19e1ee3bae2053c78ff0203278a53570f807269635376",
+      "bytes": 11513407,
       "lfs_required": true
     },
     {
       "source": "ResourceStudio/ResourceStudioGroupedOriginal/movers.json",
       "target": "ResourceStudio/ResourceStudioGroupedOriginal/movers.json",
-      "sha256": "de9547471fd91f7c19c77205e82ee97655e9b04b83b76fe74d51d839ad3eed1e",
-      "bytes": 2612175,
+      "sha256": "753fd444f0682e9b897c7166106f7305cf769825c09197623b93bdeafeb530e3",
+      "bytes": 2612174,
       "lfs_required": false
     },
     {
@@ -169562,15 +170451,15 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJson/manifest.json.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJson/manifest.json.json",
-      "sha256": "534ea038780cb8f56f1a4c3600cab726930d26eecb33c9c7d489de22f907183e",
-      "bytes": 4939,
+      "sha256": "03b70612dc584cd071a01f8be38fe0040f7f61c0c15ef882f6bced501193ba1f",
+      "bytes": 4938,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJson/propItem.txt.runtime.json.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJson/propItem.txt.runtime.json.json",
-      "sha256": "305669f8fb225794d09e750251b5b691501ea134f42b952cdad1f9bc0c519782",
-      "bytes": 592,
+      "sha256": "c8db6c395e9468d440a4fb3d5e2cf1e49ed3046349b0707eda4a1294e100a541",
+      "bytes": 591,
       "lfs_required": false
     },
     {
@@ -169625,8 +170514,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/defineItem.h.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/defineItem.h.json",
-      "sha256": "3f3d8772123b2f508b1d5d76d111d5ae4cc4f2138083e9eb0043f5aebb39a6c3",
-      "bytes": 325402,
+      "sha256": "67886a67ba1dc316bfbc4ea8ea75c02974b45fbacfd03d41cd46a0cd757a4322",
+      "bytes": 325476,
       "lfs_required": false
     },
     {
@@ -188798,8 +189687,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/mdlDyna.inc.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/mdlDyna.inc.json",
-      "sha256": "8c0899e6764b6c6b115c676cfde910c7c8a48b42277fdfcf950818137517ff78",
-      "bytes": 1415668,
+      "sha256": "18905d4d0fdfc6419327229be004456e6037f1a5e089e10d31917f683f5c5c39",
+      "bytes": 1417015,
       "lfs_required": false
     },
     {
@@ -195782,11 +196671,25 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk1-C.ani.json",
+      "sha256": "c1134a2d9f88266081e556275a43b1fa7f6fb900ebeb42d59b4f8d1d13288628",
+      "bytes": 586,
+      "lfs_required": false
+    },
+    {
       "bytes": 586,
       "lfs_required": false,
       "sha256": "a2eb0390ddbf2dd9dfd500a1bf5fbae3b88acf336f2a2936f2aa198405c3288e",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk2-A.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk2-A.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk2-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFAtk2-C.ani.json",
+      "sha256": "902d959652f61578c23fe4ecbf1ed12b8bcab01a7708eeff1a55134b4ab6cca7",
+      "bytes": 586,
+      "lfs_required": false
     },
     {
       "bytes": 586,
@@ -195808,6 +196711,13 @@
       "sha256": "2693c2c0d364c0744664555b7e39589a13bd57bb3b05757664f1806b1d56469a",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFDmg1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFDmg1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFDmg1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFDmg1-C.ani.json",
+      "sha256": "4b05a205a38afdfbaf828fa5d9f223e0b187b9bf58d318cc7313fcc4c9869205",
+      "bytes": 586,
+      "lfs_required": false
     },
     {
       "bytes": 588,
@@ -195838,6 +196748,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFLTurn1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFLTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFLTurn1-C.ani.json",
+      "sha256": "b4bd52523eb87edc1a60cbfb89edbce9e3bf09b1134dfc698f98308d9a720571",
+      "bytes": 590,
+      "lfs_required": false
+    },
+    {
       "bytes": 590,
       "lfs_required": false,
       "sha256": "f153b59267e825816dd4012cf553cf6d02485007f0a5c08d50403a989b91572f",
@@ -195857,6 +196774,13 @@
       "sha256": "9e86a369ebdae285f300a8e3ea33e955580725a5f22945d88816d2a4488aeef9",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRTurn1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRTurn1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRTurn1-C.ani.json",
+      "sha256": "47764e3243f9a412fa457fad198cfdb66f858065f5bdf92313beda9b9c1c5b9e",
+      "bytes": 590,
+      "lfs_required": false
     },
     {
       "bytes": 590,
@@ -195880,6 +196804,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRunning1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRunning1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFRunning1-C.ani.json",
+      "sha256": "8ab9240d3cbd97760d777c9fe15289dc0c56ab19a401f50e1e9f4658f213c481",
+      "bytes": 594,
+      "lfs_required": false
+    },
+    {
       "bytes": 594,
       "lfs_required": false,
       "sha256": "30f769208e69878b3d09283a885e9e0eba1963e645746b267aab8e4d497ada1c",
@@ -195899,6 +196830,13 @@
       "sha256": "87965a203db8bebb01b95f06e3f8b783ef540ae87c198e8ccc38530ed17c41c6",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFStand1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFStand1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFStand1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_female_GenFStand1-C.ani.json",
+      "sha256": "784b8a967babcb414b1956f3a4ae01bddd7fccfa702adf135bfde667f68dce4d",
+      "bytes": 590,
+      "lfs_required": false
     },
     {
       "bytes": 582,
@@ -200269,11 +201207,25 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk1-C.ani.json",
+      "sha256": "f59d8a26878fe71965ad83c822d56cab346aedc30e6d479cb2a45fe84d20f139",
+      "bytes": 582,
+      "lfs_required": false
+    },
+    {
       "bytes": 582,
       "lfs_required": false,
       "sha256": "1c32a54b37303f5edc3e4346c221676dffe676731b790d4b2d3a80044e2142f0",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk2-A.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk2-A.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk2-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFAtk2-C.ani.json",
+      "sha256": "2d7501a1d32dbf364d6c779e99c1fa620baa865fcf1be062fc538d2e161fe5a6",
+      "bytes": 582,
+      "lfs_required": false
     },
     {
       "bytes": 582,
@@ -200295,6 +201247,13 @@
       "sha256": "7962a880a2232c60ec4da3233740417c538e29b2af870ec356c80dbcf99108cd",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFDmg1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFDmg1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFDmg1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFDmg1-C.ani.json",
+      "sha256": "8ca0996303f8cb951ee9ef3f304dc1e4240cb39e7d14c123e70ddc610424c607",
+      "bytes": 582,
+      "lfs_required": false
     },
     {
       "bytes": 584,
@@ -200325,6 +201284,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFLTurn1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFLTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFLTurn1-C.ani.json",
+      "sha256": "13ea414cd8be7518a53c9933afc3be138a1e22b199fa338383176a31ddbcd6fb",
+      "bytes": 586,
+      "lfs_required": false
+    },
+    {
       "bytes": 586,
       "lfs_required": false,
       "sha256": "5d179970401f2eb37931fc6303b20265577748621e635377700ae3a9ce94ea5d",
@@ -200344,6 +201310,13 @@
       "sha256": "5fa37185eb43b5b22e526721c412ff8a3c5f885fbce2c3fc29853782752f376d",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRTurn1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRTurn1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRTurn1-C.ani.json",
+      "sha256": "e52612cc1583e030eaa3dbc248556ef874673366f786b2fc01c35b3bb791cf6b",
+      "bytes": 586,
+      "lfs_required": false
     },
     {
       "bytes": 586,
@@ -200374,6 +201347,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRunning1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRunning1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFRunning1-C.ani.json",
+      "sha256": "35a14348d0cfa225188b4bc6ce604d1454a50732fb07ad0178058de34df2e1b6",
+      "bytes": 590,
+      "lfs_required": false
+    },
+    {
       "bytes": 590,
       "lfs_required": false,
       "sha256": "8f62e43bddc6f2066ec9a1105da03c94f295f54fe0b8eeffbbe01eda4186edfa",
@@ -200393,6 +201373,13 @@
       "sha256": "2dd3530f3b0420e6cba31d5396cef03b5a3e5491406d1a2c2637789bf00c8d03",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFStand1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFStand1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFStand1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/Model/Mvr_male_GenFStand1-C.ani.json",
+      "sha256": "5b57cf28c35a63fd080503d53dfcab974408c16c8ac524e07916051fbfeb00a7",
+      "bytes": 586,
+      "lfs_required": false
     },
     {
       "bytes": 578,
@@ -282052,8 +283039,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/propItem.txt.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/propItem.txt.json",
-      "sha256": "73e3f5ebf05878d09a741101dbd9a32bf013465705cb3285f7fb948c1e6f928f",
-      "bytes": 3980274,
+      "sha256": "4a56bcb8a2422cc97985cede23a3fc882e8cb3630a24649e3ee8f032985fdef6",
+      "bytes": 3983427,
       "lfs_required": false
     },
     {
@@ -289071,6 +290058,244 @@
       "lfs_required": false
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0002.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0002.dds.json",
+      "sha256": "be5957228017dd6ca5f38484d5e4618f411265b93ed3fe6ba328b7b955d0773e",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0003.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0003.dds.json",
+      "sha256": "95cfe639d938d291d3770140ce8a32b10d09df8b4f910cdb9cbda0fc0c6c063d",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0004.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0004.dds.json",
+      "sha256": "f5d7df482b639ea93ed7781f789e4d5f270042e48765a093bd4ab039d887419d",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0005.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0005.dds.json",
+      "sha256": "431c42d2b735f102cc6e290e8124a676f28f2144feefd453011997d775c4059c",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0006.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0006.dds.json",
+      "sha256": "c4652a0eceb86b8d0ce5ad3aa0653dd06d97c5c8ca08f4ca3991b1e97f21b979",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0007.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0007.dds.json",
+      "sha256": "904843054a76d116049fa64557f70ac49f5df516fb67d786eabe0306f395d2f3",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0008.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0008.dds.json",
+      "sha256": "32de68caf88a59b1b55c1be529a8653dd3781874b1e85b387d3410fdb00f7274",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0009.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0009.dds.json",
+      "sha256": "65073df873a811971d7abae265dfe2b2a027a59d2a28747aa774b2aec9799fbd",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0010.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0010.dds.json",
+      "sha256": "3ab4d2927f23c191ae392db6f35db9c89fb0545b8cc5541a27a3309b6fd7ecac",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0011.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0011.dds.json",
+      "sha256": "b580257db3690c4ecff54018cc56bc97d14f45134f452b99461a0715f7b3bcef",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0012.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0012.dds.json",
+      "sha256": "df2153542af6a1a1953e2290f5f12a0af4ceab941a9da102df4e23027329623a",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0013.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0013.dds.json",
+      "sha256": "42ef11acb35112556ebab87eb6b6c35de6888625f63a9ddb68282cbd7fb1e96c",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0014.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0014.dds.json",
+      "sha256": "12ae4264ba07cefcd56e70377973ee0e7ca54a40f961ec9310a31ae2b5dc3c6e",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0015.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0015.dds.json",
+      "sha256": "4afc0b8387fd3f104fc1363bf798d60609afa9475f1623453e62312cbe6bdbe5",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0016.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0016.dds.json",
+      "sha256": "6d064dd098dd879c80d4da93cbf21808db34099d02d2ecd71721f2d99c295b13",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0017.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0017.dds.json",
+      "sha256": "4ab916d59f9414ebb5804de40f58e375eeab599da319f4a182ebd6ab154f759b",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0018.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0018.dds.json",
+      "sha256": "d9fdcc2ada71332ac43d7cc7054a31ae5da149ca10da450fd4762d6d63b385c1",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0019.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0019.dds.json",
+      "sha256": "d71b774321248f7e48bebea6f40653223cf672ed84947d99de550b0d2d5567b4",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0020.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0020.dds.json",
+      "sha256": "469cc0224b7637f8caf98f30511e7c8159656dc9ebd0febcb7131486999b94e4",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0021.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0021.dds.json",
+      "sha256": "0048d6740ad8ebfbea28b39d413a4c32b986095eb63bbb212541aa352b633413",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0022.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0022.dds.json",
+      "sha256": "8a336a9bfa6044dd1a67135771decc707b1da2916b32621d39dd5ead5a65b992",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0023.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0023.dds.json",
+      "sha256": "e434ca122ad59bcfe7f554afb9aec9c38c295be785b294d8fd83655ddce48ac7",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0024.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0024.dds.json",
+      "sha256": "c163400fdcdb97f20e82d724056caac04571b2b4ff6a8e287947074103a0ea86",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0025.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0025.dds.json",
+      "sha256": "842591e6819c83e4c412307b7c6d6d48c8043b9b724c6ad6307285a0fc52dc93",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0026.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0026.dds.json",
+      "sha256": "f3eb769b13a5b076d40702a18a551de8ab97fafca6b879a733d22286b054e4c2",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0027.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0027.dds.json",
+      "sha256": "043e5d8da17a07ecc1c23e451e1599048276296f8d6d506b1562577fdf4d2600",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0028.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0028.dds.json",
+      "sha256": "fa74b67820eab737b9be34217adaba8b9498dd18918f6b285744d36bb23d0eba",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0029.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0029.dds.json",
+      "sha256": "f762be1eefbc2960422066c0df184094172ebe8bc69ac6493691ab4ca587b527",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0030.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0030.dds.json",
+      "sha256": "d9a02154789ef29bb176d044ab7d3a9fa31ff442d09b3e36afef0b76572aa7d9",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0031.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0031.dds.json",
+      "sha256": "5e334b47201197962f6ce16ac46777c6490f8917302413db7332650449e54ee2",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0032.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0032.dds.json",
+      "sha256": "40d0ae77514afdb69ee6856a13f50ca5e0029012289d6b9694ad4504c14b2c8c",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0033.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0033.dds.json",
+      "sha256": "4e60b818029eb0af455489c9d5609fd8b7641c7b975580477fc772efded6ec15",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0034.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0034.dds.json",
+      "sha256": "90e33d522a64314c9e61bf7136897095101747a724edb3ff3e061b90c144bca3",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0035.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemEarth01-0035.dds.json",
+      "sha256": "164bff81b50cf9e094de101a52051c3c29dc1ef3b8452df84b0ae3f6a0b6bf1e",
+      "bytes": 440,
+      "lfs_required": false
+    },
+    {
       "bytes": 436,
       "lfs_required": false,
       "sha256": "3793ad4d65f1f33e8ef264ca19abac419f8288c92815120583fdd3d57d362864",
@@ -289330,11 +290555,522 @@
       "lfs_required": false
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-02.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-02.dds.json",
+      "sha256": "7e44b5bbe2578ac37e0712b955f8a365f96b3b2c15863805403c329d364a2172",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-03.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-03.dds.json",
+      "sha256": "f8c0c809efd6c3e12cc396eab72dbea4540b63353eedc7e73cc97b4c469f6870",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-04.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-04.dds.json",
+      "sha256": "7ec71d5015bb0ef8c39d1ee7c18700bb537044ade9bfc4d21ff5156a2d9d66eb",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-05.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-05.dds.json",
+      "sha256": "bbca26f5ebc4acf073c0b9f13aa19882c733df80b4b98189dc6e804dacd4ab08",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-06.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-06.dds.json",
+      "sha256": "b09a266c01bd478a478c018f8f0fe9ed545d1e14ae220858492118bc6d7f1d73",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-07.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-07.dds.json",
+      "sha256": "7664fa1f682065776f67a6703423196595ca9ac8432fafa89fab6a116e3c4002",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-08.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-08.dds.json",
+      "sha256": "170383e61b5fd8b1ff0b09fad632bd55a82b58a5efcc31412995c50a161a210d",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-09.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-09.dds.json",
+      "sha256": "60778d272a825166bd9e3d31942d67b822ec0470e741fc14ed45b78e9ea2951c",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-10.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-10.dds.json",
+      "sha256": "fcb74fec30e640f6405bf2f69f3712d9efb82fe530527b6420becfe8e8a4cc94",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-11.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-11.dds.json",
+      "sha256": "cd788b90c83610fc0216c361fc2f19569993f763b8d444dd4027ffc0b0d5afaa",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-12.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-12.dds.json",
+      "sha256": "ec745232d3391c0c7dc1046e8d17692239110c82e7a4b44d597ad852663320ad",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-13.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-13.dds.json",
+      "sha256": "fe539ddc9f23b706bf1d61cfb2a65fb22987a6d7a1a4ab2950e37c0a76844c81",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-14.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-14.dds.json",
+      "sha256": "abde9f410a2b56afbd5a448959894557603cebab2626be841ffd20fd5e0851d3",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-15.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-15.dds.json",
+      "sha256": "f5c348eab7ed8087b7ce049f608f15666530b2732da93f161aff9a2334729dd4",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-16.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-16.dds.json",
+      "sha256": "9732d36f5e8dcb2828f6c29a8062a804fec94a8b65c0e202c4df4a8221c080d1",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-17.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-17.dds.json",
+      "sha256": "363d6b9a62a91dd03331be6acc4add2bb7a5eb52e72411e678b4e776d0bf1366",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-18.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-18.dds.json",
+      "sha256": "e3078200f8968a6611c1e19e674f18b532a9811d7921b22921e85cceb8337e52",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-19.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-19.dds.json",
+      "sha256": "6f6fd9575102a271b2e82c3bd6fc3f06ea03a200e3ef82f34e7f8e958bc3f57e",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-20.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-20.dds.json",
+      "sha256": "ef916a2569b4b4983b73d4f8471806254cb31d13518d5d84af1a923f174b0709",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-21.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-21.dds.json",
+      "sha256": "fe15d434a7e21914c8a2c8d48da4c979cc58b46920d6d7d3fd4d415ef99a07fb",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-22.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-22.dds.json",
+      "sha256": "0854ebc996dc12250a60362ea962790b003d5fb255f22b215d4427d3f6746761",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-23.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-23.dds.json",
+      "sha256": "c7ceb8cb86dc5f1daf2f221d2728e93a4d6fdf8b43f9496d9c1f3c6345a609df",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-24.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-24.dds.json",
+      "sha256": "51d1d692685f6ff8d8b398f5a5ea71d0ab469b5c3a12466df9936edaa83db339",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-25.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-25.dds.json",
+      "sha256": "f7d6cefb1e18306b58541554c63e66163e09fb0a6da4cb5ce58f8a0f3d5cc699",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-26.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-26.dds.json",
+      "sha256": "e9078da08c75d9a99760b42b50a50ae7b627c3e4122ae56411956fdd73d7986e",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-27.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-27.dds.json",
+      "sha256": "8306b19a39227f47e036c07c07493c86bfd8622f4f24aa53987f7043e05d24f2",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-28.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-28.dds.json",
+      "sha256": "7f4af73374c6c033a8ce3409b7a1b7d619fa18daa1ddd8db07191b5d06f6b9aa",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-29.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-29.dds.json",
+      "sha256": "b8e19ebdf66a8960a223a839657d4ab9e62f56c6e103e5471bd5571e4a0ac9b7",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-30.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-30.dds.json",
+      "sha256": "2ca00698ea771555f2a0baa170f111b7eabef8b75c440cd624b31860baa8eb6a",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-31.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-31.dds.json",
+      "sha256": "86b0a5b735257e0f0955abe5977dc189d984967367f5cb852cd48335d3b423df",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-32.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-32.dds.json",
+      "sha256": "b37e8d4cf36c73e32b9a60fd40c429a88fbd4dbd34e27f1287985f95450d3910",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-33.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-33.dds.json",
+      "sha256": "0666573f2e94cb1df5823c0b47bd8438da69c8c1276a1036c0ab65431449a1d7",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-34.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-34.dds.json",
+      "sha256": "51667c7ce8ea79e68184a6652a81a12ef6fb4b738a6d4fa193604917697be855",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-35.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-35.dds.json",
+      "sha256": "87ccc53ac13263da9115375f00c164193fd76ea509c9552023b910e21241b6da",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-36.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-36.dds.json",
+      "sha256": "2225821ec38b5882bacae0d1d56cd8705da8ef0478f62e383e6f884f9c396e7e",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-37.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-37.dds.json",
+      "sha256": "118e9ca6601b7b6291749dc90b0ebfbb023acec256f548f44844fd51379fd8f3",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-38.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-38.dds.json",
+      "sha256": "b35a5ef657eacbdd4e6af113620b28729fbbb2c1dab1dc48f690528e49efdd53",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-39.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWater01-39.dds.json",
+      "sha256": "06689d83bc3fea51084f6707a26d5bf65ee9e3c41a29058788f824ec138c4cb3",
+      "bytes": 438,
+      "lfs_required": false
+    },
+    {
       "bytes": 437,
       "lfs_required": false,
       "sha256": "410e106e034ddd66ae4a406b391d6877f358584791c991f9d26fef0764bad275",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_itemwind01-10.dds.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_itemwind01-10.dds.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-11.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-11.dds.json",
+      "sha256": "afa503e3d5698cee2fb609b08925bb7fc9c26fe4b397dab1917356109e8161f5",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-12.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-12.dds.json",
+      "sha256": "3ebd619dbe780e9ec47eb996e06df4117835e812f14512f91fcd4da6ad2e4a88",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-13.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-13.dds.json",
+      "sha256": "c9f0c70c29a0ce1fe0112224b37dc5edbbe229789b258809eae96f6378dc5788",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-14.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-14.dds.json",
+      "sha256": "4f6c230e21b12de87a6adff22209aed199f82ba0721d0810eefa4a6157f786c2",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-15.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-15.dds.json",
+      "sha256": "4c6933b05c03a7e92ee88f493a311ccc4c36b88888fa89419ad63a26571e9c7f",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-16.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-16.dds.json",
+      "sha256": "cbfa5c225fe65798703f640a1968511dab4a5ddfd9df3934f69a161f807b3f3b",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-17.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-17.dds.json",
+      "sha256": "d74c96c75ed7339445df34279be9e85b50d97fbb8654b27731d5ffb53baa7a30",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-18.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-18.dds.json",
+      "sha256": "562a92a2850453b6e81e3baf80114991cab7d9eccdae490cdee3252cdbbbd4c5",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-19.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-19.dds.json",
+      "sha256": "fe29a1cd99e638267e32e32f229be28aecbac013b7ea8353ff972a3732df78d3",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-20.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-20.dds.json",
+      "sha256": "4369d5eb4ae5fe248555d1d33807be13a9dfe7fcc998e0ac15dceb588e9184f5",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-21.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-21.dds.json",
+      "sha256": "66d6358cb427503cd357ff59b73163eb77be570dc64c3942133a39bb4e0ba440",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-22.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-22.dds.json",
+      "sha256": "e92bb7906add07c4f66a2e14b5623c5475df83e32dc4bf48650d7156686474fa",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-23.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-23.dds.json",
+      "sha256": "8a7872cb1b1a529f20fe7bf81e7ff9064b42d4e61f79dc9eb381ed935e38efc0",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-24.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-24.dds.json",
+      "sha256": "51de852fe97a0e1aa853abb7069ad045c3b36ae8096b5f11dca2b3592eaff674",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-25.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-25.dds.json",
+      "sha256": "88ee193ef4c67e29cf33d4df3f56c32b40ab1853537554f7c615a1357f5378de",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-26.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-26.dds.json",
+      "sha256": "b436ab2947a88a0e7c8de0c0ad019830523df9a6197bc4a06a3f2f8b83a38bbb",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-27.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-27.dds.json",
+      "sha256": "141b7136a4b5225ee619e2463c5ad66d1afd1ec76c04b9ad85b7d4597eddeba0",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-28.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-28.dds.json",
+      "sha256": "0b83d473070b2600b6d2f5d7d320ed415f7da3300be92990b72624dc575d07be",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-29.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-29.dds.json",
+      "sha256": "2306898d928cbd526356e42a62e53d04fcdc9a1bc1fde5f279888b9ca5c02927",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-30.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-30.dds.json",
+      "sha256": "ebf82d5e6543692bd74bde38cf90609c877891ab42695669832a12c44c3cf53e",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-31.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-31.dds.json",
+      "sha256": "dd156f74574093e85fab681762c97647b066a1dcfb9ea3af07cd58bee35fa267",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-32.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-32.dds.json",
+      "sha256": "2c115fd3eee8734c3acb5d2037894852b069628b824bf60b9fb10fd2243eeb1c",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-33.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-33.dds.json",
+      "sha256": "043a03d6fe6044d01c92af9b0860e096c53d6f458a02bd079139cf27d7b071c6",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-34.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-34.dds.json",
+      "sha256": "3d2437098375db1fbecc721bed6c926d34c980aac27ec5a785b770d72d463b28",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-35.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-35.dds.json",
+      "sha256": "7455f5bc5b9289a11f87b92470aba913305a114139863fca874be180684eeb1e",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-36.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-36.dds.json",
+      "sha256": "d12b297cd6782d3a2d20f7ef22995e123e64992233c8fc7822e112344a91f95a",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-37.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-37.dds.json",
+      "sha256": "6f30b1f1c61d730d4603747f1ee9adcfa22783705784889a38fd13b44d519442",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-38.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-38.dds.json",
+      "sha256": "4d34fe110a63fbb427a851eb69096ab8810be420f6b97818e1b2700d68af1108",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-39.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-39.dds.json",
+      "sha256": "d310c8d8f53c341ca0305c844875b5ae26f85afaa607e20b7d3277ea8b3a5581",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-40.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-40.dds.json",
+      "sha256": "894e4efa35bba50e0b004bbaa15f1e6c7b47f2147a8c714198bc627e6019d303",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-41.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-41.dds.json",
+      "sha256": "a106b86209f21d89d3335d3a7406823c637a6d812029538c07934c6760f62bff",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-42.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-42.dds.json",
+      "sha256": "8095696aff62c966edb4356d47683cbff42b2c59624442cc0c3209f267105baf",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-43.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-43.dds.json",
+      "sha256": "2eb7121ac052753b7755fe64a1da7b8b33949b8ad172de78cd8523ed78864f6f",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-44.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-44.dds.json",
+      "sha256": "5de9c1eacb820e788365cb31b4ca0823297c9ae24ece81a7c7f0b0830e54314c",
+      "bytes": 437,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-45.dds.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/SFX/Texture/sfx_ItemWind01-45.dds.json",
+      "sha256": "326d83653763faad2e7cdd27d9dec0e04692b06a4022f291621d20348f3d7d86",
+      "bytes": 437,
+      "lfs_required": false
     },
     {
       "bytes": 428,
@@ -319978,15 +321714,15 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJson/manifest.json.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJson/manifest.json.json",
-      "sha256": "5a50f86221fa35bee066b3cb9840df0f2b286221284b71dc982c62ae6af6d976",
-      "bytes": 4949,
+      "sha256": "3adfb3415cbca7f3421be72f7eb4f49d5f60af3cf57e411bceb4a7c84127b50a",
+      "bytes": 4948,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJson/propItem.txt.runtime.json.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJson/propItem.txt.runtime.json.json",
-      "sha256": "51f852368442d988327202d1b9fdf84007b92a0f2cc4357406177bedb61bcd87",
-      "bytes": 602,
+      "sha256": "04a019459fe3570582eac4b8b9636a8ac89b016d368a830ac889ebe1cbb639c2",
+      "bytes": 601,
       "lfs_required": false
     },
     {
@@ -320041,8 +321777,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/defineItem.h.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/defineItem.h.json",
-      "sha256": "2d6fac50affbe532f29d34948ac1ce13bbf38c11b9276aa653b3c71345ab2c40",
-      "bytes": 325412,
+      "sha256": "c82d4e6ba1079e371b154a2d0edfe091839e218f0bad980f00a5323d86a8f7a8",
+      "bytes": 325486,
       "lfs_required": false
     },
     {
@@ -322848,8 +324584,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/mdlDyna.inc.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/mdlDyna.inc.json",
-      "sha256": "22496e92b490bbc56f3fe75b2da8066da76b327070459c393504c131cc0938a3",
-      "bytes": 1415678,
+      "sha256": "1ef46af4be93ce7658ebff70498524f69b14e7f1f5c0629bf3cabb62150d042f",
+      "bytes": 1417025,
       "lfs_required": false
     },
     {
@@ -329517,11 +331253,25 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk1-C.ani.json",
+      "sha256": "f2aae62ac0d3142fe8bc5a747d069e379f7d1ee58e90e0075b450ac9c38287f4",
+      "bytes": 596,
+      "lfs_required": false
+    },
+    {
       "bytes": 596,
       "lfs_required": false,
       "sha256": "585fa4c757bc8da0a52476fb3f2574d54161600d2c21c5d581b7db4650374207",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk2-A.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk2-A.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk2-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFAtk2-C.ani.json",
+      "sha256": "05b66cbab43722abc6dd9e7dd7c46bc6a9fad8204eb5f206929e7e0805d7c357",
+      "bytes": 596,
+      "lfs_required": false
     },
     {
       "bytes": 596,
@@ -329543,6 +331293,13 @@
       "sha256": "a768d3aad2b51db9dc4e5b35be84407ebdafc682b8890dd719e9c1710f3008e6",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFDmg1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFDmg1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFDmg1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFDmg1-C.ani.json",
+      "sha256": "a988e825d6cfe244ad36ff0b550125c07dcac734305396e350bd0f09c52fa326",
+      "bytes": 596,
+      "lfs_required": false
     },
     {
       "bytes": 598,
@@ -329573,6 +331330,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFLTurn1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFLTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFLTurn1-C.ani.json",
+      "sha256": "db6dbc6ee36892bcd65c255c074ddf64bd34d45edbbed5bbdd11462d066a7a32",
+      "bytes": 600,
+      "lfs_required": false
+    },
+    {
       "bytes": 600,
       "lfs_required": false,
       "sha256": "c45b2a4e2e8cd340d456cbaf54e89725fb14b6c7a512dd4584056a7fc53d280d",
@@ -329592,6 +331356,13 @@
       "sha256": "b8119faac0d6e6a4662fb1de9d7e76ab62057da6026138593624c349a366a1cc",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRTurn1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRTurn1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRTurn1-C.ani.json",
+      "sha256": "6ce6cce58e9d99b2f1c6c017ead3c11da8e11b157b4376834a5b2bc958c79457",
+      "bytes": 600,
+      "lfs_required": false
     },
     {
       "bytes": 600,
@@ -329615,6 +331386,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRunning1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRunning1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFRunning1-C.ani.json",
+      "sha256": "a9599e625c67520bd85b5ff493787e5791212dfebd0794646117e9a57a186a97",
+      "bytes": 604,
+      "lfs_required": false
+    },
+    {
       "bytes": 604,
       "lfs_required": false,
       "sha256": "47424a6641dc45d8e9cdccd89ed8c94dbb383bfedac14b40a76d11f9c8c5010e",
@@ -329634,6 +331412,13 @@
       "sha256": "cb9be86588bfe081877c13a9aea440159faf3fbde50602abd3d4ea6d9f019a89",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFStand1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFStand1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFStand1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_female_GenFStand1-C.ani.json",
+      "sha256": "0e635076db12726f66016ac9476d580036148d2abfd61aa1f0745ee852764a78",
+      "bytes": 600,
+      "lfs_required": false
     },
     {
       "bytes": 592,
@@ -334004,11 +335789,25 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk1-C.ani.json",
+      "sha256": "6d1fc80a7fa6529dbcf1263d5dffc7f63ac1da23fc2601ba5ba2545e2bc943d1",
+      "bytes": 592,
+      "lfs_required": false
+    },
+    {
       "bytes": 592,
       "lfs_required": false,
       "sha256": "9e3a1b3e23713069d72cc5267071a1e9de968c3de56de8bf0d5c8ecb822223f7",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk2-A.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk2-A.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk2-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFAtk2-C.ani.json",
+      "sha256": "10fbd1540c95db165b3b0952fa3098f83966297ffd8cb0d3e75e7ff5375eff23",
+      "bytes": 592,
+      "lfs_required": false
     },
     {
       "bytes": 592,
@@ -334030,6 +335829,13 @@
       "sha256": "e0b4454a042f743e959e75902d9c32fff733b5d3354d7a73a1919168320ebdc0",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFDmg1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFDmg1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFDmg1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFDmg1-C.ani.json",
+      "sha256": "6a5c0758944522cc4be580d8d5fff14a49a06c68d2da41accb784e078043ae07",
+      "bytes": 592,
+      "lfs_required": false
     },
     {
       "bytes": 594,
@@ -334060,6 +335866,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFLTurn1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFLTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFLTurn1-C.ani.json",
+      "sha256": "cc63760b9bc5ba45d8fa06897846cbcd7a7cb17848ab345afe964f8c30623c04",
+      "bytes": 596,
+      "lfs_required": false
+    },
+    {
       "bytes": 596,
       "lfs_required": false,
       "sha256": "7bae80f88df98f66e41cb5bb82b8756090d4358df59390c5e74150ced88eb0f6",
@@ -334079,6 +335892,13 @@
       "sha256": "5c8d9ec842806b90d6c62fe4c6eb579a56df4c0e6c662c8d4755cbd9bf3d6c0d",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRTurn1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRTurn1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRTurn1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRTurn1-C.ani.json",
+      "sha256": "2e64b91955eee20b6bd3e61068974e4a7e0f3a3dca379f9890ffcb8b39124980",
+      "bytes": 596,
+      "lfs_required": false
     },
     {
       "bytes": 596,
@@ -334109,6 +335929,13 @@
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRunning1-B.ani.json"
     },
     {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRunning1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFRunning1-C.ani.json",
+      "sha256": "a6913b93cea59d8116b42e88e9ec0bed392994d654560dc3d052baca3fe33d89",
+      "bytes": 600,
+      "lfs_required": false
+    },
+    {
       "bytes": 600,
       "lfs_required": false,
       "sha256": "a92f7e17b2691b0024f5f834b1de4d5210f1196923e0b36b8a6c6933026abbd3",
@@ -334128,6 +335955,13 @@
       "sha256": "45dbc85520200573c4e7c58e1454ff1198809783f389becedf28b5b4dc51adc7",
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFStand1-B.ani.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFStand1-B.ani.json"
+    },
+    {
+      "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFStand1-C.ani.json",
+      "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/Model/Mvr_male_GenFStand1-C.ani.json",
+      "sha256": "d81e1d0710d597312d4409204e72fd589c7adf0685929a99a233b71b03ea0f92",
+      "bytes": 596,
+      "lfs_required": false
     },
     {
       "bytes": 588,
@@ -351016,8 +352850,8 @@
     {
       "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/propItem.txt.json",
       "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/propItem.txt.json",
-      "sha256": "30b05a4e9b9800f73a296fb74bd24797018cd71b5e7f87e13690ab3b53493ba5",
-      "bytes": 3980284,
+      "sha256": "1b4950e1b875beda3d8ba855e160e866cc8ee2b170d0b916dcbb70ccb8a42b40",
+      "bytes": 3983437,
       "lfs_required": false
     },
     {
@@ -363560,8 +365394,8 @@
     {
       "source": "scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
       "target": "FinalRuntime/scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
-      "sha256": "350e66c5fded5f085bf0bc5e2641ce2f1a580eccd4bad5fc7fcc77386d691ff1",
-      "bytes": 15419,
+      "sha256": "a5caaa782fcc04493347d3118f10ccd780cec03a6cef49bb16e8d08f7415303e",
+      "bytes": 16378,
       "lfs_required": false
     },
     {
@@ -363602,8 +365436,8 @@
     {
       "source": "scripts/start-original.ps1",
       "target": "FinalRuntime/scripts/start-original.ps1",
-      "sha256": "7d6dff5275aafcf4edcd6143f8851b5385d060d149d72507e23ff0b3649a51ff",
-      "bytes": 18709,
+      "sha256": "6aae2fd50eb5856a065df4972ba85b4c69a0136560f9c493877711def2036918",
+      "bytes": 19668,
       "lfs_required": false
     },
     {
@@ -363642,18 +365476,18 @@
       "target": "FinalRuntime/scripts/translate-v15-fashions.py"
     },
     {
-      "bytes": 3278,
-      "lfs_required": false,
-      "sha256": "915b3e4b0ce12fdff88e4d227f223d360407ef5810a14cd2b5663009773b8540",
       "source": "Server/inventory88-activation.json",
-      "target": "FinalRuntime/Server/inventory88-activation.json"
+      "target": "FinalRuntime/Server/inventory88-activation.json",
+      "sha256": "9f26265ad7df4abb888793fa03b15544d4c173527cfd4ad8a68ef15836f91cb1",
+      "bytes": 3278,
+      "lfs_required": false
     },
     {
-      "bytes": 3526656,
-      "lfs_required": true,
-      "sha256": "a914d839922aac4c69147640d15586063eff2d557699bceb8cc78a906a3204d7",
       "source": "Server/Program/AccountServer/AccountServer.exe",
-      "target": "FinalRuntime/Server/Program/AccountServer/AccountServer.exe"
+      "target": "FinalRuntime/Server/Program/AccountServer/AccountServer.exe",
+      "sha256": "2dae1331ce8653db9d21efd96598d2fa46cfb2f9f9467f036e830b098ef9cef9",
+      "bytes": 3526656,
+      "lfs_required": true
     },
     {
       "bytes": 32,
@@ -363670,11 +365504,11 @@
       "target": "FinalRuntime/Server/Program/AccountServer/NeuzD.dll"
     },
     {
-      "bytes": 3456512,
-      "lfs_required": true,
-      "sha256": "d32ccad57a0a7f8c669334df6de181e6dcdee06f37f7396299a18581eb3a7966",
       "source": "Server/Program/CacheServer/CacheServer.exe",
-      "target": "FinalRuntime/Server/Program/CacheServer/CacheServer.exe"
+      "target": "FinalRuntime/Server/Program/CacheServer/CacheServer.exe",
+      "sha256": "ee48378d585629d56458817422dd6fc4bd5f5784c72d20a233b600260d7a4590",
+      "bytes": 3456512,
+      "lfs_required": true
     },
     {
       "bytes": 32828,
@@ -363684,11 +365518,11 @@
       "target": "FinalRuntime/Server/Program/CacheServer/NeuzD.dll"
     },
     {
-      "bytes": 3439104,
-      "lfs_required": true,
-      "sha256": "36438cdc8537f22ab7e882cc1fd95379256c71c1b4697266ec845fddbfcacbb4",
       "source": "Server/Program/Certifier/Certifier.exe",
-      "target": "FinalRuntime/Server/Program/Certifier/Certifier.exe"
+      "target": "FinalRuntime/Server/Program/Certifier/Certifier.exe",
+      "sha256": "2038a3bc8ef8766dfe87921b6a10c34b1be2b09b4399e60e5960e8ac0c930cb8",
+      "bytes": 3439104,
+      "lfs_required": true
     },
     {
       "bytes": 32828,
@@ -363698,11 +365532,11 @@
       "target": "FinalRuntime/Server/Program/Certifier/NeuzD.dll"
     },
     {
-      "bytes": 3719168,
-      "lfs_required": true,
-      "sha256": "71188383f292b07b3c9a04263e1801123780197f04651f76d13643c8e7719fa9",
       "source": "Server/Program/CoreServer/CoreServer.exe",
-      "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe"
+      "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe",
+      "sha256": "167b4cacb8872056227365872236dbcba369e15974a287288e317a939ebf8f6a",
+      "bytes": 3730432,
+      "lfs_required": true
     },
     {
       "bytes": 32828,
@@ -363712,11 +365546,11 @@
       "target": "FinalRuntime/Server/Program/CoreServer/NeuzD.dll"
     },
     {
-      "bytes": 3433472,
-      "lfs_required": true,
-      "sha256": "ac9ce2cd9878bffb3278288f2c24f237986746535c6a4b688ab6ac4ec4b218ae",
       "source": "Server/Program/LoginServer/LoginServer.exe",
-      "target": "FinalRuntime/Server/Program/LoginServer/LoginServer.exe"
+      "target": "FinalRuntime/Server/Program/LoginServer/LoginServer.exe",
+      "sha256": "e4278fcf9c275294749ec753f05ff2381ce66f7ea55627bbbedd33d1da3fe389",
+      "bytes": 3433472,
+      "lfs_required": true
     },
     {
       "bytes": 32828,
@@ -363756,15 +365590,15 @@
     {
       "source": "Server/Resource/CoreJson/manifest.json",
       "target": "FinalRuntime/Server/Resource/CoreJson/manifest.json",
-      "sha256": "c48ffd1cad7d653b05b0f4ebff2560a3ace802cec1e9ec48383457d8bd6bde34",
+      "sha256": "602a909e31bd16a4f415a79738c1629faa2bcbd69b82c6752912dbfbc204921c",
       "bytes": 2452,
       "lfs_required": false
     },
     {
       "source": "Server/Resource/CoreJson/propItem.txt.runtime.json",
       "target": "FinalRuntime/Server/Resource/CoreJson/propItem.txt.runtime.json",
-      "sha256": "c82ff9f55584a220667b4321fd3e1414bd7b45a06d559769c512cf57e4057e56",
-      "bytes": 15297477,
+      "sha256": "4357ea1aeb213cefe3f5a6af483c6ed8717379c83228285ec623e64f1810aead",
+      "bytes": 15306591,
       "lfs_required": true
     },
     {
@@ -363789,11 +365623,11 @@
       "target": "FinalRuntime/Server/Resource/CoreJson/propSkillAdd.csv.runtime.json"
     },
     {
-      "bytes": 4325888,
-      "lfs_required": true,
-      "sha256": "77b503d47c9a1528973cdcc219bbec7c9610606a3f423293b151fab71127be97",
       "source": "Server/Resource/DatabaseServer.exe",
-      "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
+      "target": "FinalRuntime/Server/Resource/DatabaseServer.exe",
+      "sha256": "c4e616bc3081ccb96f8aa2ec7236da29b5cd61969fc2dd7d506dc09241c79b05",
+      "bytes": 4352512,
+      "lfs_required": true
     },
     {
       "bytes": 8127,
@@ -363819,8 +365653,8 @@
     {
       "source": "Server/Resource/defineItem.h",
       "target": "FinalRuntime/Server/Resource/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -366589,11 +368423,11 @@
       "target": "FinalRuntime/Server/Resource/Masquerade.prj"
     },
     {
-      "bytes": 1839570,
-      "lfs_required": false,
-      "sha256": "81e8c15c170e9c61f3bca60557772c614f99a815107f110116151c45a97e01f0",
       "source": "Server/Resource/mdlDyna.inc",
-      "target": "FinalRuntime/Server/Resource/mdlDyna.inc"
+      "target": "FinalRuntime/Server/Resource/mdlDyna.inc",
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
+      "lfs_required": false
     },
     {
       "bytes": 109612,
@@ -373211,11 +375045,25 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFAtk1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_female_GenFAtk1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFAtk1-C.ani",
+      "sha256": "1547e1fcee51545f24946e07d5e07bc2537048ef0fdec89a95ac54b316078d73",
+      "bytes": 36321,
+      "lfs_required": true
+    },
+    {
       "bytes": 32481,
       "lfs_required": true,
       "sha256": "83fac5584c3b9084d9a6bdfc52375c3e13bce89a07113b225c3e9092baed495f",
       "source": "Server/Resource/Model/Mvr_female_GenFAtk2-A.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFAtk2-A.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_female_GenFAtk2-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFAtk2-C.ani",
+      "sha256": "8384de69066051b018b1b06852df806c126308e4310f8587a22393a69158eb6b",
+      "bytes": 30593,
+      "lfs_required": true
     },
     {
       "bytes": 31053,
@@ -373237,6 +375085,13 @@
       "sha256": "e601a7fda9cb22631b46f9b58fd1d83ce2fcc3a882cd7b49c23e06c406b0a9df",
       "source": "Server/Resource/Model/Mvr_female_GenFDmg1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFDmg1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_female_GenFDmg1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFDmg1-C.ani",
+      "sha256": "ea0a918f2a5db679eeea6e0985c973d9683b6f657b60f421efbd0b761224c8f5",
+      "bytes": 15969,
+      "lfs_required": true
     },
     {
       "bytes": 58225,
@@ -373267,6 +375122,13 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFLTurn1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_female_GenFLTurn1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFLTurn1-C.ani",
+      "sha256": "a5649ecbe209453d139ff3c3e41c194285bf8a6de3f88450db87ed4051121582",
+      "bytes": 23817,
+      "lfs_required": true
+    },
+    {
       "bytes": 30901,
       "lfs_required": true,
       "sha256": "f9404670fc57c9028e22c0dfe5c11f1e316b427de04c5c64d5fd88816b39c696",
@@ -373286,6 +375148,13 @@
       "sha256": "18e2a25416b9096bd66615202e38b1ca0383d14ea4f0089c7730bb6b7eeb1b19",
       "source": "Server/Resource/Model/Mvr_female_GenFRTurn1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFRTurn1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_female_GenFRTurn1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFRTurn1-C.ani",
+      "sha256": "fc40994cf8c72799e5c21d4a7d3be8a7fef34f8b664e2c4d21b7ffeb444342ad",
+      "bytes": 23817,
+      "lfs_required": true
     },
     {
       "bytes": 30901,
@@ -373309,6 +375178,13 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFRunning1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_female_GenFRunning1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFRunning1-C.ani",
+      "sha256": "64e1314feba5f4ae4e0d8b0a33c5d92aeb60977085991680761059eebdae731f",
+      "bytes": 23013,
+      "lfs_required": true
+    },
+    {
       "bytes": 23013,
       "lfs_required": true,
       "sha256": "71bc76f8899c211781ccb6d8714c4fce257f4447a0b016cc2a4c39dce26561e4",
@@ -373328,6 +375204,13 @@
       "sha256": "41458a16052a0976ee748dfc1bb3cb27448e479ff46c96d21c3b38a293f87b28",
       "source": "Server/Resource/Model/Mvr_female_GenFStand1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFStand1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_female_GenFStand1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_female_GenFStand1-C.ani",
+      "sha256": "ed432ddb109514f4b49d34b6b5dc6cdcad8d67f7ac6277df49003bc86d5c1291",
+      "bytes": 28733,
+      "lfs_required": true
     },
     {
       "bytes": 42609,
@@ -377698,11 +379581,25 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFAtk1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_male_GenFAtk1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFAtk1-C.ani",
+      "sha256": "bd145f1be230068f44258a59e77f25ffcec1167f75f93a864cde5d0404f1869f",
+      "bytes": 36321,
+      "lfs_required": true
+    },
+    {
       "bytes": 32481,
       "lfs_required": true,
       "sha256": "adb5fc87556e56e65a08070b1521a777fc8c1194e03c22da232a77c10e1d9459",
       "source": "Server/Resource/Model/Mvr_male_GenFAtk2-A.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFAtk2-A.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_male_GenFAtk2-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFAtk2-C.ani",
+      "sha256": "dcdc77e343a5bd1c1c45485eb6d5f386697268888a074bdb50e8ec3c20267c39",
+      "bytes": 30593,
+      "lfs_required": true
     },
     {
       "bytes": 31053,
@@ -377724,6 +379621,13 @@
       "sha256": "bd1ab20e67c78da534f8751496604b95905c3177a0cf1f1df71e324c280568df",
       "source": "Server/Resource/Model/Mvr_male_GenFDmg1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFDmg1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_male_GenFDmg1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFDmg1-C.ani",
+      "sha256": "be243d6c9db8eed02827b888844254c510215878e0ce136ce31986658ef56d44",
+      "bytes": 15969,
+      "lfs_required": true
     },
     {
       "bytes": 58225,
@@ -377754,6 +379658,13 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFLTurn1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_male_GenFLTurn1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFLTurn1-C.ani",
+      "sha256": "11a804d66fdb3a5c8b02d2c570fb9b449564b8b4359fcfdd31632d7908f6e7f5",
+      "bytes": 23817,
+      "lfs_required": true
+    },
+    {
       "bytes": 30901,
       "lfs_required": true,
       "sha256": "78684beeef9319504841bf0a2ed6585e03a8eb777748fad664c28ed7edaa4504",
@@ -377773,6 +379684,13 @@
       "sha256": "793713b1a6834bca809a6b2725a0560ed00c7d233bbdae08247eb8c876010100",
       "source": "Server/Resource/Model/Mvr_male_GenFRTurn1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFRTurn1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_male_GenFRTurn1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFRTurn1-C.ani",
+      "sha256": "a84a8d2773d9773b54232ca802b21b45c7ea7236d7a7e5ac4cc7e8b642419606",
+      "bytes": 23817,
+      "lfs_required": true
     },
     {
       "bytes": 30901,
@@ -377803,6 +379721,13 @@
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFRunning1-B.ani"
     },
     {
+      "source": "Server/Resource/Model/Mvr_male_GenFRunning1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFRunning1-C.ani",
+      "sha256": "1334d5d13f20af17b9252705ae25d9a1bdd0e53a2944f2f8f3109bed679fa690",
+      "bytes": 23013,
+      "lfs_required": true
+    },
+    {
       "bytes": 23013,
       "lfs_required": true,
       "sha256": "2266c8cb7f61ab84e28da7737fbbc3a3124df93e03b217584723032e6bd92df4",
@@ -377822,6 +379747,13 @@
       "sha256": "73ff70c26f225e3a9f0a472480a1cd1e4606dcff4b712a7a63edac405f0ef9ee",
       "source": "Server/Resource/Model/Mvr_male_GenFStand1-B.ani",
       "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFStand1-B.ani"
+    },
+    {
+      "source": "Server/Resource/Model/Mvr_male_GenFStand1-C.ani",
+      "target": "FinalRuntime/Server/Resource/Model/Mvr_male_GenFStand1-C.ani",
+      "sha256": "26bdbd0fe7abf508934c4f24361eefc1ed17149aa3c0c452aa8e3ee1594b4ef4",
+      "bytes": 28733,
+      "lfs_required": true
     },
     {
       "bytes": 34017,
@@ -394710,8 +396642,8 @@
     {
       "source": "Server/Resource/propItem.txt",
       "target": "FinalRuntime/Server/Resource/propItem.txt",
-      "sha256": "d24297fe21edc44d3770c0cb2341dd4c83b50af603909b2c91b7ad4509d62d67",
-      "bytes": 5308242,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -394869,11 +396801,11 @@
       "target": "FinalRuntime/Server/Resource/textEmotion.txt"
     },
     {
-      "bytes": 96768,
-      "lfs_required": true,
-      "sha256": "b2660b54e053b0c0191b244460873a5e7be9f3aa7acd1353a5cddb7e647a5c16",
       "source": "Server/Resource/VoiceKeyTool.exe",
-      "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
+      "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe",
+      "sha256": "60104cec5c95a662ecf5581f84fc19c768125fa2e1e5adf2f25d2aa5eea2b67b",
+      "bytes": 96768,
+      "lfs_required": true
     },
     {
       "bytes": 105,
@@ -394883,11 +396815,11 @@
       "target": "FinalRuntime/Server/Resource/VoiceRelay.example.ini"
     },
     {
-      "bytes": 662528,
-      "lfs_required": true,
-      "sha256": "e531c974729798a1cfd58160181fd9c2369b7b04f2e75428ddbab8487981efcf",
       "source": "Server/Resource/VoiceRelayServer.exe",
-      "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
+      "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe",
+      "sha256": "024167bc422596ec862fb6d1eaf51629ada9231af3ca6aceb7416e8f1f7782f0",
+      "bytes": 662528,
+      "lfs_required": true
     },
     {
       "bytes": 305,
@@ -406713,11 +408645,11 @@
       "target": "FinalRuntime/Server/Resource/WorldDialog.dll"
     },
     {
-      "bytes": 7904768,
-      "lfs_required": true,
-      "sha256": "eade4359d4e1f850151f9a1d5fb9f03abe53506f5f580c7ac71daf290fdb8d55",
       "source": "Server/Resource/WorldServer.exe",
-      "target": "FinalRuntime/Server/Resource/WorldServer.exe"
+      "target": "FinalRuntime/Server/Resource/WorldServer.exe",
+      "sha256": "700a2069abf95a219a8670cde050b18d025b176669017a08c09186b71a1264a7",
+      "bytes": 7947776,
+      "lfs_required": true
     },
     {
       "bytes": 325,
@@ -406860,6 +408792,13 @@
       "target": "GameSource/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md"
     },
     {
+      "source": "Source/docs/integration/GUILD-SCROLLS-AND-OWNER-QA-2026-12-08.md",
+      "target": "GameSource/docs/integration/GUILD-SCROLLS-AND-OWNER-QA-2026-12-08.md",
+      "sha256": "a064c160ff2a469bbf3ec5b51e78902607ef4f61ef9093a24b4fe2004c7bc9d0",
+      "bytes": 3337,
+      "lfs_required": false
+    },
+    {
       "bytes": 38120,
       "lfs_required": false,
       "sha256": "5c3d123a535ad3c4f9a58f7a0e0f57b527dd8e3485d1436e2e24074ce291d3fc",
@@ -406888,11 +408827,11 @@
       "target": "GameSource/docs/integration/inventory-88-transfer.md"
     },
     {
-      "bytes": 5186,
-      "lfs_required": false,
-      "sha256": "1fbfeaa2ea9c665f7b19c02efff604a2e840b786bd67bf5f68d2b174e40e34a6",
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
-      "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
+      "target": "GameSource/docs/integration/inventory88-final-build-manifest.json",
+      "sha256": "0fc04981ae10ca0736932c3636518309974b0e7b5c5015b0e706df865c07b2e9",
+      "bytes": 5186,
+      "lfs_required": false
     },
     {
       "bytes": 2130,
@@ -409004,7 +410943,7 @@
     {
       "source": "Source/Program/_Common/CoreJsonBridge.cpp",
       "target": "GameSource/Program/_Common/CoreJsonBridge.cpp",
-      "sha256": "de74bcc9329ee234c3353025c0ff0ced32004924be3bdf6ace64b58f23125591",
+      "sha256": "9fa7e9ba0b88305b48eb3f4237d5871b3a581f8194013cac56ee0741a2ba17bf",
       "bytes": 19973,
       "lfs_required": false
     },
@@ -409018,8 +410957,8 @@
     {
       "source": "Source/Program/_Common/CoreJsonVendor/BundleContract.h",
       "target": "GameSource/Program/_Common/CoreJsonVendor/BundleContract.h",
-      "sha256": "0c4975768272fc401a70ff35575871c93b8665a95aae8993aa171d6e997a0467",
-      "bytes": 15545,
+      "sha256": "122a3bfb48d51ba78e25ba083beb274d51768603f5d09850b078384a4d05e3ed",
+      "bytes": 15549,
       "lfs_required": false
     },
     {
@@ -409158,8 +411097,8 @@
     {
       "source": "Source/Program/_Common/ElementChangeV1.h",
       "target": "GameSource/Program/_Common/ElementChangeV1.h",
-      "sha256": "8637abb01b2ba7f9d215e95754404268ad57d189237e825c50d1fe6fbf53fe00",
-      "bytes": 1168,
+      "sha256": "d74d5303e42d0c9e38a08017dcb893260a60a1fa12e4cf8f87cda9f33a780bae",
+      "bytes": 1333,
       "lfs_required": false
     },
     {
@@ -409289,6 +411228,13 @@
       "target": "GameSource/Program/_Common/Fvs2TestProfile236.h"
     },
     {
+      "source": "Source/Program/_Common/GameNamePolicyV1.h",
+      "target": "GameSource/Program/_Common/GameNamePolicyV1.h",
+      "sha256": "dd12217006e0f678e46c38d4eab0070e30e6b73aaa671ee32f444c06b2cf8ec6",
+      "bytes": 1305,
+      "lfs_required": false
+    },
+    {
       "bytes": 3172,
       "lfs_required": false,
       "sha256": "c0ad19234b406bcfbaf79fb99a045dbc97858384706eb8e5bb9947b839dcbd01",
@@ -409333,8 +411279,8 @@
     {
       "source": "Source/Program/_Common/guild.cpp",
       "target": "GameSource/Program/_Common/guild.cpp",
-      "sha256": "127ab6b550ff9a7542a522239ed6d7e983560141856e57fa6aaf1925f85b0e0a",
-      "bytes": 38148,
+      "sha256": "386df3b69ce2e21e259aeeec09ec134f5b919a5c9abd42ca1e275c5bc31cff69",
+      "bytes": 38470,
       "lfs_required": false
     },
     {
@@ -409359,10 +411305,17 @@
       "target": "GameSource/Program/_Common/guildquest.h"
     },
     {
+      "source": "Source/Program/_Common/GuildRejoinTransactionV1.h",
+      "target": "GameSource/Program/_Common/GuildRejoinTransactionV1.h",
+      "sha256": "889b7bc08c601a8b56749ae767725f30df810117c6c411e4adbeb42d892f79d5",
+      "bytes": 8686,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_Common/GuildRenameTransactionV1.h",
       "target": "GameSource/Program/_Common/GuildRenameTransactionV1.h",
-      "sha256": "f6beea54fe3868b2521839ba49133ed8f2ebbcd1b2b25ff31aa915aa682adbe8",
-      "bytes": 6856,
+      "sha256": "6eda264937bfaa4f08db7adb914ddedab672d45203b84221c1211ff73d5f5c02",
+      "bytes": 8812,
       "lfs_required": false
     },
     {
@@ -409557,15 +411510,15 @@
     {
       "source": "Source/Program/_Common/ModelObject.cpp",
       "target": "GameSource/Program/_Common/ModelObject.cpp",
-      "sha256": "6630781a40b01be2329e72992f0991313f2eb1efc265ee055b713dc03b2434a8",
-      "bytes": 56907,
+      "sha256": "69b3add75f7a8ee84a10aed0989143a886a2cf003242cd0a6f9037e5f952b77a",
+      "bytes": 57249,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/ModelObject.h",
       "target": "GameSource/Program/_Common/ModelObject.h",
-      "sha256": "3995361a8631ea93c69a0b6736404755169e09507a0f661fab1ba5db78fb43f5",
-      "bytes": 15661,
+      "sha256": "f900ae927c92e777c64658bbd9040171deb1a7d2a6a91c6b91d23c00ee303059",
+      "bytes": 15683,
       "lfs_required": false
     },
     {
@@ -409641,8 +411594,8 @@
     {
       "source": "Source/Program/_Common/Mover.cpp",
       "target": "GameSource/Program/_Common/Mover.cpp",
-      "sha256": "81cd73a1699947d673b810b50b09ac442b4f0875cc1513a21639e4b2690f3273",
-      "bytes": 251026,
+      "sha256": "55a5149926d6f259750f8776678a78befd28e6130454001257e99fcec66ae8ad",
+      "bytes": 251156,
       "lfs_required": false
     },
     {
@@ -409704,8 +411657,8 @@
     {
       "source": "Source/Program/_Common/MoverRender.cpp",
       "target": "GameSource/Program/_Common/moverrender.cpp",
-      "sha256": "e205d87eb2a9e4207ed0bc318b073f1035f01402c6a8eb9e787829287ca4182c",
-      "bytes": 47168,
+      "sha256": "4da54645a4afa5ac442b69c2bb1e41828ac67f7d501fec55d92a1a3c96024731",
+      "bytes": 47202,
       "lfs_required": false
     },
     {
@@ -409830,15 +411783,15 @@
     {
       "source": "Source/Program/_Common/party.cpp",
       "target": "GameSource/Program/_Common/party.cpp",
-      "sha256": "ae7bea7d77eddc0a6e9ea963b101ef7edd23a0c81f1b914ffffe7d3f86692b56",
-      "bytes": 37448,
+      "sha256": "6d55e3013d245970f300f1576f362636e86d98f856ac367a0230d7b7dcf0c814",
+      "bytes": 37426,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/party.h",
       "target": "GameSource/Program/_Common/party.h",
-      "sha256": "9c0b57c0312c741e68a31885bd08bb568c710edf8539825fa976dbbf24520eb1",
-      "bytes": 8637,
+      "sha256": "5d41b81f6b76dd2757de2f4c1957b6e7b52832d22afccf50227039f15c664d02",
+      "bytes": 8705,
       "lfs_required": false
     },
     {
@@ -409998,9 +411951,9 @@
     {
       "source": "Source/Program/_Common/QuestObjectiveSourceDataV2.inl",
       "target": "GameSource/Program/_Common/QuestObjectiveSourceDataV2.inl",
-      "lfs_required": false,
-      "sha256": "5900de328a0d972978cb99bf57684382ca8e7a528e7c4e6faebd999bc1fb0558",
-      "bytes": 96130
+      "sha256": "43c52f3091241d22f7d51922168cf04c3d9cf58b9f4eecd8c811e3985a113bcd",
+      "bytes": 96130,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/QuestObjectiveSourcesV2.h",
@@ -410061,8 +412014,8 @@
     {
       "source": "Source/Program/_Common/SaveDeliveryV1.h",
       "target": "GameSource/Program/_Common/SaveDeliveryV1.h",
-      "sha256": "ce4e623ef57509f860bb6bfce56e4e7f30e75649bf58199fc8abd639b6821944",
-      "bytes": 15993,
+      "sha256": "2b67bb0e2651d4fdea748b9ca2708793452cba3b5b5ef42aec31f949407d8667",
+      "bytes": 16737,
       "lfs_required": false
     },
     {
@@ -410369,8 +412322,8 @@
     {
       "source": "Source/Program/_Common/UpgradeVisualV1.h",
       "target": "GameSource/Program/_Common/UpgradeVisualV1.h",
-      "sha256": "995d77450b5701ad5ef5e0fd5870e0acd85ea04ce14866f1cc48ba77921d83a2",
-      "bytes": 1244,
+      "sha256": "4a5dff5a0f6a8b95ae1a0c604b2ca1226645bc3b7044ee31b2387cddc6c5822f",
+      "bytes": 1844,
       "lfs_required": false
     },
     {
@@ -410586,8 +412539,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "c95cb182bbf9458a0cff9579801f967eb17b9041f45e13df7719232d175210c1",
-      "bytes": 255929,
+      "sha256": "6b0e8dd73164fc0efae49b64157c32bb3407f728171fcd89b853f9190e5c5095",
+      "bytes": 260127,
       "lfs_required": false
     },
     {
@@ -410610,6 +412563,27 @@
       "sha256": "4db493e09552a705dbf6a93fd0c1cd051cd4db56c76fa5e162ae5fd4e7052e01",
       "source": "Source/Program/_Database/DbManagerLog.cpp",
       "target": "GameSource/Program/_Database/DbManagerLog.cpp"
+    },
+    {
+      "source": "Source/Program/_Database/GuildRejoinDbInventoryV1.h",
+      "target": "GameSource/Program/_Database/GuildRejoinDbInventoryV1.h",
+      "sha256": "a3a01b5c1662c732f8ad27abd1a0bc04160c49c6285fa4501ebe5b91a6f2ba50",
+      "bytes": 1981,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Database/GuildRejoinSaveSqlV1.h",
+      "target": "GameSource/Program/_Database/GuildRejoinSaveSqlV1.h",
+      "sha256": "2de3261762d3c84e33687753c1dbb1e6f159cb84537e89aea3833da620f0b9e4",
+      "bytes": 4678,
+      "lfs_required": false
+    },
+    {
+      "source": "Source/Program/_Database/GuildRenameSaveSqlV1.h",
+      "target": "GameSource/Program/_Database/GuildRenameSaveSqlV1.h",
+      "sha256": "1604951c25fda2403b940f08d889b6e7c5de3b480e822536d7766ebd26879e41",
+      "bytes": 4859,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Database/NewDbManager.cpp",
@@ -410712,15 +412686,15 @@
     {
       "source": "Source/Program/_DirectX/d3dapp.cpp",
       "target": "GameSource/Program/_DirectX/d3dapp.cpp",
-      "sha256": "32ebcae941406c5426eff150f4a8a85bb6ca1257781e8e32343daa8d3a7adce2",
-      "bytes": 78701,
+      "sha256": "42ee21907e9e602a1f63c2f7a4e66d6969ed7df58de7d50e4d8658d3da0ea5ee",
+      "bytes": 80084,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_DirectX/d3dapp.h",
       "target": "GameSource/Program/_DirectX/d3dapp.h",
-      "sha256": "1be65d98a09244779c2840e1b6f3f48579d6fd9b32e032336616952a5d8f1266",
-      "bytes": 7876,
+      "sha256": "2b97a7bbbf0386919d9d4b03632abee5ecdbdbdbf740e128b49896000fac76a2",
+      "bytes": 7924,
       "lfs_required": false
     },
     {
@@ -412285,11 +414259,11 @@
       "lfs_required": false
     },
     {
-      "bytes": 27767,
-      "lfs_required": false,
-      "sha256": "6ba766dac6da2e4d2e9ef90ede67f78641f26e0da7405ceb25aae653d692f139",
       "source": "Source/Program/_Interface/WndBank.cpp",
-      "target": "GameSource/Program/_Interface/WndBank.cpp"
+      "target": "GameSource/Program/_Interface/WndBank.cpp",
+      "sha256": "73d250ecc5324527f68561cfdeccbc55dacb12312bd2302d38719f6667859978",
+      "bytes": 28149,
+      "lfs_required": false
     },
     {
       "bytes": 2371,
@@ -412327,11 +414301,11 @@
       "target": "GameSource/Program/_Interface/WndChangeFace.h"
     },
     {
-      "bytes": 6386,
-      "lfs_required": false,
-      "sha256": "5a8f6955864a52e6b923cd7dbd559c7016cca597c7088e4856b6df6f6ce90814",
       "source": "Source/Program/_Interface/WndChangeName.cpp",
-      "target": "GameSource/Program/_Interface/WndChangeName.cpp"
+      "target": "GameSource/Program/_Interface/WndChangeName.cpp",
+      "sha256": "f8d60f14e50ddd2951a24eb96d19181ebce35a33051c63824ad7170ef51fd605",
+      "bytes": 3638,
+      "lfs_required": false
     },
     {
       "bytes": 899,
@@ -412385,8 +414359,8 @@
     {
       "source": "Source/Program/_Interface/wndcommitem.cpp",
       "target": "GameSource/Program/_Interface/wndcommitem.cpp",
-      "sha256": "af82a4e57794c7056ac3b664a7139d8d811fae8f4f77fb18b1e8de933ddb64dc",
-      "bytes": 25625,
+      "sha256": "b224faec94a04fed1c0ed0ddb0cc0b0a846299cb54c654dcdc71603ac9c226a7",
+      "bytes": 27591,
       "lfs_required": false
     },
     {
@@ -412537,24 +414511,24 @@
       "target": "GameSource/Program/_Interface/WndDuelConfirm.h"
     },
     {
-      "bytes": 100016,
-      "lfs_required": false,
-      "sha256": "62c1730258c8c3806a51f4c7cd1872621688cd9509ec225fd483a4f51727e8fc",
       "source": "Source/Program/_Interface/WndEditCtrl.cpp",
-      "target": "GameSource/Program/_Interface/WndEditCtrl.cpp"
+      "target": "GameSource/Program/_Interface/WndEditCtrl.cpp",
+      "sha256": "00748babafb02ed5e0344e2e9f484744cf837b57e8703086fbc00de43ff3b128",
+      "bytes": 101787,
+      "lfs_required": false
     },
     {
-      "bytes": 13268,
-      "lfs_required": false,
-      "sha256": "d1583496739747e607dee170982c1725667a4ab3c5cd5023e50477f4b788d43a",
       "source": "Source/Program/_Interface/WndEditCtrl.h",
-      "target": "GameSource/Program/_Interface/WndEditCtrl.h"
+      "target": "GameSource/Program/_Interface/WndEditCtrl.h",
+      "sha256": "2f13eaa22f455d8b17d268ee17a3dce507cc3feb83d1a1621d8d96cf06720e1f",
+      "bytes": 13558,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Interface/WndElementChangeV1.h",
       "target": "GameSource/Program/_Interface/WndElementChangeV1.h",
-      "sha256": "166d51fc41db1fdf4983a7098d27caa362c8f9ee6541d1619b7838e36999be8a",
-      "bytes": 6432,
+      "sha256": "dbc1b721c66a934948a227948c06ba30bae7bedf96c540dcacbca91f27c71a9e",
+      "bytes": 6528,
       "lfs_required": false
     },
     {
@@ -412684,18 +414658,18 @@
       "target": "GameSource/Program/_Interface/wndguildmerit.h"
     },
     {
-      "bytes": 11238,
-      "lfs_required": false,
-      "sha256": "ffaa5215cf488fd9ac978e38695e3205da0480ac82fb6fa61d019e935fb1017c",
       "source": "Source/Program/_Interface/WndGuildName.cpp",
-      "target": "GameSource/Program/_Interface/WndGuildName.cpp"
+      "target": "GameSource/Program/_Interface/WndGuildName.cpp",
+      "sha256": "bcf9555a2e525b392e0f3d775c1fd939204cbacc26a980f7ef1ad9fb82c3e9df",
+      "bytes": 13752,
+      "lfs_required": false
     },
     {
-      "bytes": 1544,
-      "lfs_required": false,
-      "sha256": "fd73280d93cd44c4f45b23d51dd000e3fc1b8a902ec5b72cf91421a75074ab52",
       "source": "Source/Program/_Interface/wndguildname.h",
-      "target": "GameSource/Program/_Interface/wndguildname.h"
+      "target": "GameSource/Program/_Interface/wndguildname.h",
+      "sha256": "f9c6e6b35599bf5e54cfc5012725adb2eb3721527a8060df6c926dedb9caafaa",
+      "bytes": 1746,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Interface/WndGuildTabApp.cpp",
@@ -413071,8 +415045,8 @@
     {
       "source": "Source/Program/_Interface/WndPartyChangeTroup.cpp",
       "target": "GameSource/Program/_Interface/WndPartyChangeTroup.cpp",
-      "sha256": "7760df28ff3b3176534e05beb6f481a14e47ec1b63d1edc6f14416c86c6b7ec8",
-      "bytes": 10736,
+      "sha256": "6ce3e61f3bdb6ee307238909466053bad79d33de083060c358ec65110d79430d",
+      "bytes": 9104,
       "lfs_required": false
     },
     {
@@ -413309,8 +415283,8 @@
     {
       "source": "Source/Program/_Interface/WndTaskBar.cpp",
       "target": "GameSource/Program/_Interface/WndTaskBar.cpp",
-      "sha256": "925073949002f6e51be265561408484cde541eab6540576bd9eed7a40b24ceaf",
-      "bytes": 111832,
+      "sha256": "8cd77fb5a0b2380394c5b85c8fbd8776cfa8cd28a0109083074be4591698ead4",
+      "bytes": 113303,
       "lfs_required": false
     },
     {
@@ -413337,8 +415311,8 @@
     {
       "source": "Source/Program/_Interface/WndTitle.cpp",
       "target": "GameSource/Program/_Interface/WndTitle.cpp",
-      "sha256": "40c4d4a899566615692836e8d1a16f41abe12a923b4068dce4094ba31efed286",
-      "bytes": 98565,
+      "sha256": "36413500a723f1c4c75007c042f5fc439a0ee9e579438e0652d4511e8a635166",
+      "bytes": 94412,
       "lfs_required": false
     },
     {
@@ -414583,8 +416557,8 @@
     {
       "source": "Source/Program/_Network/MsgHdr.h",
       "target": "GameSource/Program/_Network/MsgHdr.h",
-      "sha256": "928b29d78b6c1f0e4431fec90402d529ce469201f40b1a04726887e249dc2f35",
-      "bytes": 47539,
+      "sha256": "cf05ed71c68586b878db733689cc67e02c5f1d57449a0b56e8135cdf0afa0514",
+      "bytes": 47862,
       "lfs_required": false
     },
     {
@@ -415332,8 +417306,8 @@
     {
       "source": "Source/Program/_Network2/MsgHdr.h",
       "target": "GameSource/Program/_Network2/MsgHdr.h",
-      "sha256": "cb0e51eb1abd38471bcd6f05dda498cb23b9bd33ac35b90dc4aeaea6ffc473f7",
-      "bytes": 44515,
+      "sha256": "683a8e865c243f877ddd4ad090fc525393ae571945eea26f50e94453805fdac0",
+      "bytes": 44838,
       "lfs_required": false
     },
     {
@@ -417222,22 +419196,22 @@
     {
       "source": "Source/Program/CoreServer/DPCacheSrvr.cpp",
       "target": "GameSource/Program/CoreServer/DPCacheSrvr.cpp",
-      "sha256": "c42e5d6e6795e769ed1d7f9f19d82c0319fc81adede5dabe08ae83a62715d33d",
-      "bytes": 81675,
+      "sha256": "8ea6e12bb0463181772c686d2c0d62ecabb8345d78eaa5bc932ea2ad57e1c37a",
+      "bytes": 81696,
       "lfs_required": false
     },
     {
       "source": "Source/Program/CoreServer/DPCacheSrvr.h",
       "target": "GameSource/Program/CoreServer/DPCacheSrvr.h",
-      "sha256": "8b55332e0bcf5620f2039ed02a2c77b6895968957a17b1351f39139a0e201f0c",
-      "bytes": 9295,
+      "sha256": "89957d0c239b31bfd0cf8c75aebf64922e75dfbde28cdcef8a0e3b3f8641008c",
+      "bytes": 9494,
       "lfs_required": false
     },
     {
       "source": "Source/Program/CoreServer/DPCoreSrvr.cpp",
       "target": "GameSource/Program/CoreServer/DPCoreSrvr.cpp",
-      "sha256": "9e434314cb19a4fc59989a0aae28f102e8f9788a9fca6eeb3223bb2c89b1b5cb",
-      "bytes": 97555,
+      "sha256": "1f328cd5138647dc592b9f32763766b55fd0c9551416b29d2acdddef1ed61f49",
+      "bytes": 97602,
       "lfs_required": false
     },
     {
@@ -417248,18 +419222,18 @@
       "lfs_required": false
     },
     {
-      "bytes": 15517,
-      "lfs_required": false,
-      "sha256": "5cab15b564e28fbcb5bd334138771ef1f87ad2089f246947d21ebf1f2d291237",
       "source": "Source/Program/CoreServer/DPDatabaseClient.cpp",
-      "target": "GameSource/Program/CoreServer/DPDatabaseClient.cpp"
+      "target": "GameSource/Program/CoreServer/DPDatabaseClient.cpp",
+      "sha256": "bed55c8f9826a13c76b126376a9b8aacbf4629dbc18faececeae7c8ad6fbcead",
+      "bytes": 19018,
+      "lfs_required": false
     },
     {
-      "bytes": 3628,
-      "lfs_required": false,
-      "sha256": "5d44588b501f1afc8ace4126bc9b2454f46f85821e132e86b0f607860cb1ea04",
       "source": "Source/Program/CoreServer/DPDatabaseClient.h",
-      "target": "GameSource/Program/CoreServer/DPDatabaseClient.h"
+      "target": "GameSource/Program/CoreServer/DPDatabaseClient.h",
+      "sha256": "3c0fcb55bb92c52957cad9152217f870fc4728f12e3d34ce6d1365d186947084",
+      "bytes": 3832,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/CoreServer/dploginsrvr.cpp",
@@ -417577,31 +419551,31 @@
       "target": "GameSource/Program/DatabaseServer/dpcertifierclient.h"
     },
     {
-      "bytes": 17823,
-      "lfs_required": false,
-      "sha256": "f4309b98d055384afbb81259d38bb133186caec35b7f57c296f8ac8528202925",
       "source": "Source/Program/DatabaseServer/DPCoreSrvr.cpp",
-      "target": "GameSource/Program/DatabaseServer/DPCoreSrvr.cpp"
+      "target": "GameSource/Program/DatabaseServer/DPCoreSrvr.cpp",
+      "sha256": "1335165dd0bd0417fa8594704619735265d38e834c9f078c800f72b9b506a891",
+      "bytes": 19040,
+      "lfs_required": false
     },
     {
-      "bytes": 3212,
-      "lfs_required": false,
-      "sha256": "6295145df6416aa0f942775360f15ba6d17766ac4f0c7f999ca6f3c6e7290390",
       "source": "Source/Program/DatabaseServer/DPCoreSrvr.h",
-      "target": "GameSource/Program/DatabaseServer/DPCoreSrvr.h"
+      "target": "GameSource/Program/DatabaseServer/DPCoreSrvr.h",
+      "sha256": "8948141f97bb3c5fdaf3c8cad1df24158358ec9f89c5d0866a391fad2e434b25",
+      "bytes": 3494,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/DatabaseServer/DPDatabaseSrvr.cpp",
       "target": "GameSource/Program/DatabaseServer/DPDatabaseSrvr.cpp",
-      "sha256": "6bb2dd4b10c3b71dfbf8e6ecf0303e905cf4684af333070450c548c8b7544b54",
-      "bytes": 49189,
+      "sha256": "63485e0b24346b97328132163937eb9e697bad350ece264511c8a481e34939f5",
+      "bytes": 56565,
       "lfs_required": false
     },
     {
       "source": "Source/Program/DatabaseServer/DPDatabaseSrvr.h",
       "target": "GameSource/Program/DatabaseServer/DPDatabaseSrvr.h",
-      "sha256": "c62cd50fec8b288ee22c29be139258895c2ec41f21d1d1d5843afc1f3e473dc5",
-      "bytes": 6926,
+      "sha256": "d5d9b6a0f9f95c0255cd3fcb3b61506ac39a1cec13784d3bec910b75fc382545",
+      "bytes": 7331,
       "lfs_required": false
     },
     {
@@ -418272,15 +420246,15 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "d480680a4f129487062786f35583f8c2dea74664ff82ee1943521d85fb1e1d9e",
-      "bytes": 371346,
+      "sha256": "1efb37e72ecdaac8ec7cd502ca99712e0cd64a9a625e49d789c6f96d2db279ab",
+      "bytes": 372268,
       "lfs_required": false
     },
     {
       "source": "Source/Program/Neuz/DPClient.h",
       "target": "GameSource/Program/Neuz/DPClient.h",
-      "sha256": "04b53508d19eb4f3df94e82f62f51b779c681f9b939f04902c6a5550b8ed5dcd",
-      "bytes": 30997,
+      "sha256": "272342617fda61950db6cd2152297a1f7645e37e96c459f8b4e21d6ef394bfe9",
+      "bytes": 31104,
       "lfs_required": false
     },
     {
@@ -418307,8 +420281,8 @@
     {
       "source": "Source/Program/Neuz/Neuz.cpp",
       "target": "GameSource/Program/Neuz/Neuz.cpp",
-      "sha256": "f3c732d80867d80a333b6078c58f6a3b3fdb53d727ee234843c513f7fcf0bdb2",
-      "bytes": 66981,
+      "sha256": "1a91c8ff401e5f22479d5e89aaef6afd44fc0692479de01cd5fc8a91ff421f26",
+      "bytes": 67007,
       "lfs_required": false
     },
     {
@@ -419448,22 +421422,22 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "4d5e238d59f39e075308506d3805c3176f3e32e69e44060a139a012add0d0ed1",
-      "bytes": 71971,
+      "sha256": "a8645514f44a22ea677f635f21d83f63b0557df727f5bd7639138fb2d7d7ead3",
+      "bytes": 87041,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.h",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.h",
-      "sha256": "d504fd749a90aeaad25f2627ca6c2a1bec8c227236594eff0f627eac95b0f74c",
-      "bytes": 6696,
+      "sha256": "45376585e63914239c50618bf8b2e64d3aae10ebeed8bd807f5d5daad66f965c",
+      "bytes": 6824,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "8d810d1edafd21126deb2cd3a6d087753708dfb0f21741de1dd4ea3c865d90bb",
-      "bytes": 374761,
+      "sha256": "b2af34f15937caf68b28df4057a5dc5e175369be101bcdcccb6812b31b0c8866",
+      "bytes": 376145,
       "lfs_required": false
     },
     {
@@ -419651,8 +421625,8 @@
     {
       "source": "Source/Program/WorldServer/User.h",
       "target": "GameSource/Program/WorldServer/User.h",
-      "sha256": "5c8455ce66df036627192d5d08e5cdb30d58b89775216a4b05ae22867760aa9f",
-      "bytes": 33476,
+      "sha256": "1979c89634e148788e973f4dac9d32802ac1064f1f10eabd700b5884e5e90fe2",
+      "bytes": 34379,
       "lfs_required": false
     },
     {
@@ -419819,8 +421793,8 @@
     {
       "source": "Source/resource/defineItem.h",
       "target": "GameSource/resource/defineItem.h",
-      "sha256": "de76f1f6c01b4052cd06dd32e829fc34aa2a7881b6a054ceb5fc5f411dc32a33",
-      "bytes": 183533,
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575,
       "lfs_required": false
     },
     {
@@ -420029,8 +422003,8 @@
     {
       "source": "Source/resource/mdlDyna.inc",
       "target": "GameSource/resource/mdlDyna.inc",
-      "sha256": "48d5c62ab47795f95755f2bc1ad59b766ee8d633b94766ac77a836b2f0811165",
-      "bytes": 1858138,
+      "sha256": "44f424249d0eb9345c30957234459595373682b3c23c26fe12243a9d7a962a20",
+      "bytes": 1859610,
       "lfs_required": false
     },
     {
@@ -420071,8 +422045,8 @@
     {
       "source": "Source/resource/propItem.txt",
       "target": "GameSource/resource/propItem.txt",
-      "sha256": "d24297fe21edc44d3770c0cb2341dd4c83b50af603909b2c91b7ad4509d62d67",
-      "bytes": 5308242,
+      "sha256": "95dc01bfeb18c65e56c78332fa9f2caf2982f1e46271dfb5c8f5f400ce1aa7d9",
+      "bytes": 5313530,
       "lfs_required": true
     },
     {
@@ -443512,10 +445486,52 @@
       "lfs_required": false
     },
     {
+      "source": "Tests/GameNamePolicyV1.cpp",
+      "target": "GameTests/GameNamePolicyV1.cpp",
+      "sha256": "18c1e8d40490dc0578f8aec4ef18685cea504398ba19b9c8ba561876c596e2f2",
+      "bytes": 1272,
+      "lfs_required": false
+    },
+    {
       "source": "Tests/GMKarmaV1.py",
       "target": "GameTests/GMKarmaV1.py",
       "sha256": "e18b907cece9d3e47b834cf439584c8f2cc00b2d53d7f51f3c23e2fd8bae6f65",
       "bytes": 6281,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/GuildRejoinDecisionSqlV2.py",
+      "target": "GameTests/GuildRejoinDecisionSqlV2.py",
+      "sha256": "a1fdb09e612dbdede2141d28a47f3f91314a78d49690cbe81a7895dcfdc81173",
+      "bytes": 6537,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/GuildRejoinResetSqlV1.py",
+      "target": "GameTests/GuildRejoinResetSqlV1.py",
+      "sha256": "0464a439ae1090cd0a4ae5b0c165eddcabeb9a2f183ad17f939eb1e41d6f0b98",
+      "bytes": 6378,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/GuildRejoinTransactionV1.cpp",
+      "target": "GameTests/GuildRejoinTransactionV1.cpp",
+      "sha256": "7114c1e31415fe3587a595991606041990ad1739bb153ef4499651a6adb9b892",
+      "bytes": 3324,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/GuildRenameDecisionSqlV1.py",
+      "target": "GameTests/GuildRenameDecisionSqlV1.py",
+      "sha256": "7195b1c1a1e40d0476bc9de77264e471b422528a5f3b9ea0fff9afcdac36235e",
+      "bytes": 8286,
+      "lfs_required": false
+    },
+    {
+      "source": "Tests/GuildRenameTransactionV1.cpp",
+      "target": "GameTests/GuildRenameTransactionV1.cpp",
+      "sha256": "d10fe062d127436015fe45be018d224720b03ca720d147504ff16e6e1c219e6c",
+      "bytes": 2580,
       "lfs_required": false
     },
     {
@@ -443563,9 +445579,9 @@
     {
       "source": "Tests/PartyGuildLifecycleV2.py",
       "target": "GameTests/PartyGuildLifecycleV2.py",
-      "lfs_required": false,
-      "sha256": "133aa0489810f864ee03cd858aaab4e90610c94bb0ff104b568977d232d6eebb",
-      "bytes": 21666
+      "sha256": "010b007e217fa999aedb6f8d555d846c6a8c2ecd3c7134e97275a2225273012a",
+      "bytes": 24349,
+      "lfs_required": false
     },
     {
       "source": "Tests/PiercingResultCountV1.cpp",
@@ -443724,8 +445740,8 @@
     {
       "source": "Tests/SaveTerminalReconciliationV1.cpp.in",
       "target": "GameTests/SaveTerminalReconciliationV1.cpp.in",
-      "sha256": "a1782ed51f373f51bf187de07fdb78feb702abe9f87eb33d6a1d0abf01a0eea2",
-      "bytes": 9510,
+      "sha256": "b590e0edb886e2020aede8f9be774fa7fa9600cb89469cd1d7e2d60b6da6aa9c",
+      "bytes": 16302,
       "lfs_required": false
     },
     {
@@ -499393,9 +501409,9 @@
   },
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
-  "snapshot_status": "development_candidate_source_and_authoring_sync_game_build_pending",
-  "base_commit": "fd6faec6afcfac2c88efb0d7e1dad944dac6f520",
-  "candidate_note": "Basic guild roster/index validation and native membership permission fixes; houses/rest points excluded; Voice deferred; 18/18 gates.",
+  "snapshot_status": "installed_beta_candidate_connected_qa_pending",
+  "base_commit": "08fa2c2ede08037cdf435bd7534da0c1e01ddc8b",
+  "candidate_note": "Original 2026-12-08 matched installed guild scroll beta, naming/PIN, taskbar, bike, elemental and set-aura repairs; 29/29 regression gates; owner gameplay 58/71, connected acceptance pending. Four guild SQL migrations required at compatibility 100. Voice and guild houses deferred.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

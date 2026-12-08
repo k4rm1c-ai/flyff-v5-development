@@ -2,47 +2,47 @@
     "layout":  "inventory88-fashion31-v3",
     "socketLayout":  "socket-v2",
     "voice":  "voice-control-v1",
-    "builtUtc":  "2026-12-07T03:31:26.0159155Z",
+    "builtUtc":  "2026-12-08T00:08:38.2926392Z",
     "binaries":  [
                      {
                          "path":  "Server\\Program\\AccountServer\\AccountServer.exe",
-                         "sha256":  "A914D839922AAC4C69147640D15586063EFF2D557699BCEB8CC78A906A3204D7"
+                         "sha256":  "2DAE1331CE8653DB9D21EFD96598D2FA46CFB2F9F9467F036E830B098EF9CEF9"
                      },
                      {
                          "path":  "Server\\Program\\Certifier\\Certifier.exe",
-                         "sha256":  "36438CDC8537F22AB7E882CC1FD95379256C71C1B4697266EC845FDDBFCACBB4"
+                         "sha256":  "2038A3BC8EF8766DFE87921B6A10C34B1BE2B09B4399E60E5960E8AC0C930CB8"
                      },
                      {
                          "path":  "Server\\Resource\\DatabaseServer.exe",
-                         "sha256":  "77B503D47C9A1528973CDCC219BBEC7C9610606A3F423293B151FAB71127BE97"
+                         "sha256":  "C4E616BC3081CCB96F8AA2EC7236DA29B5CD61969FC2DD7D506DC09241C79B05"
                      },
                      {
                          "path":  "Server\\Program\\CoreServer\\CoreServer.exe",
-                         "sha256":  "71188383F292B07B3C9A04263E1801123780197F04651F76D13643C8E7719FA9"
+                         "sha256":  "167B4CACB8872056227365872236DBCBA369E15974A287288E317A939EBF8F6A"
                      },
                      {
                          "path":  "Server\\Program\\CacheServer\\CacheServer.exe",
-                         "sha256":  "D32CCAD57A0A7F8C669334DF6DE181E6DCDEE06F37F7396299A18581EB3A7966"
+                         "sha256":  "EE48378D585629D56458817422DD6FC4BD5F5784C72D20A233B600260D7A4590"
                      },
                      {
                          "path":  "Server\\Program\\LoginServer\\LoginServer.exe",
-                         "sha256":  "AC9CE2CD9878BFFB3278288F2C24F237986746535C6A4B688AB6AC4EC4B218AE"
+                         "sha256":  "E4278FCF9C275294749EC753F05FF2381CE66F7EA55627BBBEDD33D1DA3FE389"
                      },
                      {
                          "path":  "Server\\Resource\\WorldServer.exe",
-                         "sha256":  "EADE4359D4E1F850151F9A1D5FB9F03ABE53506F5F580C7AC71DAF290FDB8D55"
+                         "sha256":  "700A2069ABF95A219A8670CDE050B18D025B176669017A08C09186B71A1264A7"
                      },
                      {
                          "path":  "Client\\Neuz.exe",
-                         "sha256":  "A0F9F7F29E3B249F6235FA50AC0400ADE4B364E2B9BEEA232DC5280B559FF1DB"
+                         "sha256":  "1A3FD26788DFEC05CA86ECD93CFCDD8AA19E1A72D63E0A51062676BB6936753D"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceRelayServer.exe",
-                         "sha256":  "E531C974729798A1CFD58160181FD9C2369B7B04F2E75428DDBAB8487981EFCF"
+                         "sha256":  "024167BC422596EC862FB6D1EAF51629ADA9231AF3CA6ACEB7416E8F1F7782F0"
                      },
                      {
                          "path":  "Server\\Resource\\VoiceKeyTool.exe",
-                         "sha256":  "B2660B54E053B0C0191B244460873A5E7BE9F3AA7ACD1353A5CDDB7E647A5C16"
+                         "sha256":  "60104CEC5C95A662ECF5581F84FC19C768125FA2E1E5ADF2F25D2AA5EEA2B67B"
                      }
                  ],
     "voiceConfigs":  [

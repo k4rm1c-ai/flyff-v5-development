@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "GameNamePolicyV1.h"
 #include "PartyGuildLifecycleV1.h"
 #include "CharacterHandoffV1.h"
 #include "dpcoresrvr.h"
@@ -885,7 +886,7 @@ void CDPCacheSrvr::OnPartyChangeName( CAr & ar, DPID dpidCache, DPID dpidUser, u
 	TCHAR	sParty[33];	// 32
 	ar >> uidPlayer;	// 4
 	ar.ReadString( sParty, sizeof( sParty ) );
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!sParty[0])return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!GameNamePolicyV1::Valid(sParty))return;
 
 	CPlayer* pPlayer;
 		
@@ -914,17 +915,14 @@ void CDPCacheSrvr::OnPartyChangeName( CAr & ar, DPID dpidCache, DPID dpidUser, u
 	{	
 		if( pParty->m_nKindTroup == 1 )
 		{
-			if( g_PartyMng.IsPartyName( sParty ) == FALSE )
 			{
-				strcpy( pParty->m_sParty, sParty );
+                if(!g_PartyMng.CanReservePartyName(sParty,pParty->m_uPartyId)){
+                    SendErrorParty(ERROR_DIFFERNTUSERNAME,pPlayer);return;
+                }
+                strcpy( pParty->m_sParty, sParty );
 				g_PartyMng.AddPartyName( uidPlayer, sParty );
 				g_dpDatabaseClient.SendAddPartyName( uidPlayer, sParty );
 				g_dpCoreSrvr.SendPartyChangeName( pParty->m_uPartyId, sParty );
-			}
-			else
-			{
-				// 이미 그런 이름은 있다~ 다른사람이 사용중임
-				SendErrorParty( ERROR_DIFFERNTUSERNAME, pPlayer );
 			}
 			
 		}
@@ -1039,7 +1037,7 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 	ar >> bSendName;
 	if( bSendName )
 		ar.ReadString( szPartyName, sizeof( szPartyName ) );
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||(bSendName!=TRUE&&bSendName!=FALSE)||(bSendName&&!szPartyName[0]))return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||(bSendName!=TRUE&&bSendName!=FALSE)||(bSendName&&!GameNamePolicyV1::Valid(szPartyName)))return;
 
 	CPlayer* pPlayer;
 		
@@ -1069,7 +1067,10 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 		if(PartyGuildLifecycleV1::AdvancedAllowed(pParty->m_nKindTroup,pParty->GetLevel()))
 		{
 			LPCSTR lpszPlayer = g_PartyMng.GetPartyString( uidPlayer );
-            if(!bSendName){if(!lpszPlayer||!lpszPlayer[0])return;lstrcpyn(szPartyName,lpszPlayer,sizeof(szPartyName));}
+            if(!bSendName){if(!GameNamePolicyV1::Valid(lpszPlayer))return;lstrcpyn(szPartyName,lpszPlayer,sizeof(szPartyName));}
+            if(!g_PartyMng.CanReservePartyName(szPartyName,pParty->m_uPartyId)){
+                SendErrorParty(ERROR_DIFFERNTUSERNAME,pPlayer);return;
+            }
 			if( lpszPlayer != NULL && 0 == strcmp( lpszPlayer, szPartyName ) )
 			{
 				lstrcpyn(pParty->m_sParty,lpszPlayer,sizeof(pParty->m_sParty));
@@ -1078,7 +1079,6 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 			}
 			else
 			{
-				if( g_PartyMng.IsPartyName( szPartyName ) == FALSE )		
 				{
 					lstrcpyn(pParty->m_sParty,szPartyName,sizeof(pParty->m_sParty));
 					pParty->m_nKindTroup = 1;
@@ -1093,11 +1093,6 @@ void CDPCacheSrvr::OnPartyChangeTroup( CAr & ar, DPID dpidCache, DPID dpidUser, 
 					g_dpDatabaseClient.SendAddPartyName( uidPlayer, szPartyName );
 					g_dpCoreSrvr.SendPartyChangeName( pParty->m_uPartyId, szPartyName );
 					lstrcpyn(pParty->m_sParty,szPartyName,sizeof(pParty->m_sParty));
-				}
-				else
-				{
-					// 이미 그런 이름은 있다~ 다른사람이 사용중임
-					SendErrorParty( ERROR_DIFFERNTUSERNAME, pPlayer );
 				}
 			}
 		}
@@ -1522,7 +1517,7 @@ void CDPCacheSrvr::OnGuildSetName( CAr & ar, DPID dpidCache, DPID dpidUser, u_lo
 	
 	ar >> uidPlayer >> uGuildId;
 	ar.ReadString( szName, sizeof( szName ) );
-    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!uGuildId||!szName[0]||strlen(szName)>MAX_SQL_G_NAME)return;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!uidPlayer||!uGuildId||!GameNamePolicyV1::Valid(szName))return;
 
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );
 	CMclAutoLock	Lock2( g_GuildMng.m_AddRemoveLock );	
@@ -1540,11 +1535,10 @@ void CDPCacheSrvr::OnGuildSetName( CAr & ar, DPID dpidCache, DPID dpidUser, u_lo
 //		str2 = pPlayer->lpszPlayer;
 		if( str1 == str2 )
 		{
-			if( g_GuildMng.SetName( pGuild, szName ) )
+			if( !g_GuildMng.GetGuild(szName) )
 			{
-				g_dpCoreSrvr.SendGuildSetName( uGuildId, pGuild->m_szGuild );
-				g_dpDatabaseClient.SendGuildSetName( uGuildId, pGuild->m_szGuild );
-				SendGuildSetName( uGuildId, pGuild->m_szGuild );
+                // Publish only the durable SQL result, never an optimistic name.
+                g_dpDatabaseClient.SendGuildSetName(uGuildId,szName,uidPlayer);
 			}
 			else
 			{

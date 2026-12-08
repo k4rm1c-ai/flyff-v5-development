@@ -378,6 +378,7 @@ public:
     void SendPartySummonReplyV1(ULONGLONG token,bool accepted);
     void SendLooterPetControlV1(OBJID pet,BYTE action,BYTE value=0);
     void SendElementChangeV1(DWORD scroll,DWORD scrollSerial,DWORD target,DWORD targetItem,DWORD targetSerial,int part,int oldElement,int oldLevel,int desired);
+    void SendGuildRenameV1(DWORD slot,DWORD serial,DWORD guild,const char* previous,const char* desired);
     void SendPiercingRemoveV1(OBJID item,DWORD itemId,DWORD serial,int slot,DWORD card,DWORD request);
 	void SendUpgradeNpcOpen(OBJID npcId,BYTE mode);
 	

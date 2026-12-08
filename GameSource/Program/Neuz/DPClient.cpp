@@ -81,6 +81,8 @@ extern	CChatting g_Chatting;
 
 #include "WndPartyChangeTroup.h"
 #include "WndElementChangeV1.h"
+#include "WndGuildName.h"
+#include "GuildRenameTransactionV1.h"
 #include "WndMessageBox.h"
 
 BOOL fJoin	= FALSE;
@@ -8347,6 +8349,9 @@ void CDPClient::SendDoUseItem( DWORD dwItemId, OBJID objid, int nPart, BOOL bRes
 	if( !pItemProp )	
 		return;
 
+    if(dwType==ITYPE_ITEM&&pItemProp->dwID==GuildRenameTransactionV1::ScrollItem){
+        CWndGuildName::OpenRename((CItemElem*)pItemBase);return;
+    }
     if(dwType==ITYPE_ITEM&&pItemProp->dwID==II_SYS_SYS_SCR_SOKCHANG){
         CWndElementChangeV1::Open((CItemElem*)pItemBase);return;
     }
@@ -11883,6 +11888,17 @@ void CDPClient::SendPartySummonReplyV1(ULONGLONG token,bool accepted)
     if(!token)return;
     BEFORESENDSOLE(ar,PACKETTYPE_PARTY_SUMMON_REPLY_V1,DPID_UNKNOWN);
     ar.Write(&token,sizeof(token));ar<<(BYTE)(accepted?1:0);
+    SEND(ar,this,DPID_SERVERPLAYER);
+}
+void CDPClient::SendGuildRenameV1(DWORD slot,DWORD serial,DWORD guild,const char* previous,const char* desired)
+{
+    if(!GuildRenameTransactionV1::ItemRouteEnabled||!m_fConn||!IsValidObj(g_pPlayer)||
+        !guild||slot>=GuildRenameTransactionV1::PhysicalSlots||!serial||
+        !previous||!previous[0]||GuildRenameTransactionV1::Length(previous,48)>=48||
+        !GuildRenameTransactionV1::NewName(desired)||GuildRenameTransactionV1::SameName(previous,desired))return;
+    BEFORESENDSOLE(ar,PACKETTYPE_QUERYSETGUILDNAME,DPID_UNKNOWN);
+    ar << (DWORD)0x314e5247 << slot << serial << guild;
+    ar.WriteString(previous);ar.WriteString(desired);
     SEND(ar,this,DPID_SERVERPLAYER);
 }
 void CDPClient::SendElementChangeV1(DWORD scroll,DWORD scrollSerial,DWORD target,DWORD targetItem,DWORD targetSerial,int part,int oldElement,int oldLevel,int desired)

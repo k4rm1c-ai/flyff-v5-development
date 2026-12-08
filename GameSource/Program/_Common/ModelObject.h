@@ -132,8 +132,9 @@ public:
 	CPartsEffect	*m_pPartsEffect2;		// 왼손 무기에 붙는 이펙트.
 #ifdef __CLIENT
     CSfxModel* m_setAuraV1[14];
+    int m_setAuraTierV1;
     void ClearSetAuraV1();
-    void RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,bool enabled);
+    void RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,int tier);
 #endif
     D3DXVECTOR3 m_vForce1,m_vForce2;
 

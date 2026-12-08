@@ -4,6 +4,7 @@
 #include "DPMng.h"
 #include "MsgHdr.h"
 #include "ExpBoxProtocol125.h"
+#include "GuildRenameTransactionV1.h"
 #include "../_PendingPk/World/PkItemReservation161.h"
 #include "../_PendingPk/World/PkGroundWire160.h"
 #include "../_PendingPk/World/PkGroundRegistry178.h"
@@ -57,7 +58,7 @@ public:
 	static	DWORD	m_dwCurrHdr;
 #endif	// __DEADLOCK__
 
-	void	SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVECTOR3 & vPos, BOOL bLogout = FALSE, const ExpBox125::Tag* pExpBoxTag = NULL, const ExpBox125::SaveEnvelope* pSaveEnvelope = NULL );
+	void	SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVECTOR3 & vPos, BOOL bLogout = FALSE, const ExpBox125::Tag* pExpBoxTag = NULL, const ExpBox125::SaveEnvelope* pSaveEnvelope = NULL, DWORD guildRejoinSlot=NULL_ID, const GuildRenameTransactionV1::Intent* guildRename=NULL );
     void RetryPendingSave(CUser* pUser);
     BOOL SendSaveDeliveryRelease(DPID cache,DPID route,DWORD owner,ULONGLONG session,
         ULONGLONG revision,ULONGLONG after,const BYTE* saveId,BYTE action);

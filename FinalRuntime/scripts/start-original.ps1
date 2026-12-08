@@ -106,6 +106,19 @@ THEN 1 ELSE 0 END
   if ([int]$command.ExecuteScalar() -ne 0) {
     throw 'Original character database contains inventory rows from an older slot layout.'
   }
+  $command.CommandText = @'
+SELECT CASE WHEN
+  (SELECT compatibility_level FROM sys.databases WHERE name=DB_NAME())=100 AND
+  OBJECT_ID(N'dbo.GUILD_REJOIN_RECEIPT_V2', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.GUILD_RENAME_RECEIPT_V1', N'U') IS NOT NULL AND
+  COL_LENGTH(N'dbo.GUILD_RENAME_RECEIPT_V1',N'publication_id') IS NOT NULL AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_REJOIN_RESET_V1',N'P'))=4 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_REJOIN_DECIDE_V2',N'P'))=8 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_RENAME_DECIDE_V1',N'P'))=10 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_INITIAL_NAME_V1',N'P'))=4
+THEN 1 ELSE 0 END
+'@
+  if ([int]$command.ExecuteScalar() -ne 1) { throw 'Guild scroll and initial-name migration required. Do not install or launch this candidate against an unmatched database.' }
 } finally { $connection.Dispose() }
 
 foreach ($relativePath in $servers) {

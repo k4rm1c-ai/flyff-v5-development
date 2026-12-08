@@ -1,9 +1,12 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndGuildName.h"
 #include "WndManager.h"
 #include "DPClient.h"
+#include "GuildRenameTransactionV1.h"
+#include "UpgradeInventoryV1.h"
 extern	CDPClient	g_DPlay;
 
 
@@ -22,9 +25,12 @@ static char THIS_FILE[] = __FILE__;
 ****************************************************/
 #ifdef __NEWGUILD
 
-CWndGuildName::CWndGuildName() 
-{ 
-	LoadInvalidName();
+CWndGuildName::CWndGuildName():
+    m_renameOwner(0),m_renameGuild(0),m_renameSlot(NULL_ID),m_renameSerial(0),
+    m_renameMode(false),m_sent(false)
+{
+    memset(m_previous,0,sizeof(m_previous));
+    LoadInvalidName();
 } 
 CWndGuildName::~CWndGuildName() 
 { 
@@ -68,9 +74,53 @@ BOOL CWndGuildName::IsInvalidName( LPCSTR sName )
 void CWndGuildName::OnDraw( C2DRender* p2DRender ) 
 { 
 } 
-void CWndGuildName::OnInitialUpdate() 
-{ 
-	CWndNeuz::OnInitialUpdate(); 
+bool CWndGuildName::RenameReady() const
+{
+    if(!m_renameMode||m_sent||!IsValidObj(g_pPlayer)||!g_DPlay.m_fConn||
+        g_pPlayer->m_idPlayer!=m_renameOwner||g_pPlayer->m_idGuild!=m_renameGuild||
+        g_pPlayer->IsDie()||!g_pPlayer->m_Inventory.m_apItem||
+        m_renameSlot>=(DWORD)g_pPlayer->m_Inventory.GetMax())return false;
+    CGuild* guild=g_pPlayer->GetGuild();
+    CItemElem* item=g_pPlayer->m_Inventory.GetAtId(m_renameSlot);
+    return guild&&guild->m_idGuild==m_renameGuild&&guild->IsMaster(m_renameOwner)&&
+        !strcmp(guild->m_szGuild,m_previous)&&UpgradeInventoryV1::Usable(g_pPlayer->m_Inventory,item)&&
+        item->m_dwItemId==GuildRenameTransactionV1::ScrollItem&&item->m_dwSerialNumber==m_renameSerial;
+}
+void CWndGuildName::OpenRename(CItemElem* scroll)
+{
+    if(!GuildRenameTransactionV1::ItemRouteEnabled){
+        g_WndMng.PutString("Guild Name Change is not yet enabled. No scroll consumed.");return;
+    }
+    if(!IsValidObj(g_pPlayer)||g_pPlayer->IsDie()||
+        !UpgradeInventoryV1::Usable(g_pPlayer->m_Inventory,scroll))return;
+    CGuild* guild=g_pPlayer->GetGuild();
+    if(!guild||!guild->IsMaster(g_pPlayer->m_idPlayer)||!guild->m_szGuild[0]){
+        g_WndMng.PutString("Only the Guild Master of a named guild can use this scroll.");return;
+    }
+    if(CWndBase* old=g_WndMng.GetWndBase(APP_GUILDNAME)){
+        old->SetFocus();return;
+    }
+    CWndGuildName* wnd=new CWndGuildName;
+    wnd->SetAutoFree(TRUE);wnd->SetPutRegInfo(FALSE);
+    wnd->m_renameMode=true;wnd->m_renameOwner=g_pPlayer->m_idPlayer;
+    wnd->m_renameGuild=guild->m_idGuild;wnd->m_renameSlot=scroll->m_dwObjId;
+    wnd->m_renameSerial=scroll->m_dwSerialNumber;
+    memcpy(wnd->m_previous,guild->m_szGuild,strlen(guild->m_szGuild)+1);
+    if(!wnd->Initialize(&g_WndMng))delete wnd;
+}
+void CWndGuildName::OnInitialUpdate()
+{
+    CWndNeuz::OnInitialUpdate();
+    if(m_renameMode){
+        if(!RenameReady()){Destroy();return;}
+        SetTitle("Guild Name Change");
+        CWndBase* label=GetDlgItem(WIDC_STATIC1);
+        CWndEdit* edit=(CWndEdit*)GetDlgItem(WIDC_EDIT1);
+        if(label)label->SetTitle("Enter new guild name.");
+        if(!edit){Destroy();return;}
+        edit->SetString(m_previous);edit->SetFocus();
+        MoveParentCenter();return;
+    }
 	// 여기에 코딩하세요
 	CGuild* pGuild = g_pPlayer->GetGuild();
 	if( pGuild )
@@ -120,9 +170,30 @@ void CWndGuildName::OnLButtonUp( UINT nFlags, CPoint point )
 void CWndGuildName::OnLButtonDown( UINT nFlags, CPoint point ) 
 { 
 } 
-BOOL CWndGuildName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult ) 
-{ 
-	switch( nID )
+BOOL CWndGuildName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
+{
+    if(m_renameMode){
+        if(nID==WIDC_CANCEL||nID==WTBID_CLOSE){if(message==WNM_CLICKED)Destroy();return TRUE;}
+        if(nID==WIDC_OK){
+            if(message!=WNM_CLICKED)return TRUE;
+            if(!RenameReady()){g_WndMng.PutString("Guild or scroll changed. Please reopen the scroll.");Destroy();return TRUE;}
+            CWndEdit* edit=(CWndEdit*)GetDlgItem(WIDC_EDIT1);
+            if(!edit)return TRUE;
+            CString desired=edit->GetString();
+            if(!GuildRenameTransactionV1::NewName(desired)||GuildRenameTransactionV1::SameName(m_previous,desired)){
+                g_WndMng.OpenMessageBox("Enter a different name with 3-16 letters/numbers and single internal spaces.");return TRUE;
+            }
+            if(IsInvalidName(desired)){g_WndMng.OpenMessageBox(prj.GetText(TID_DIAG_0020));return TRUE;}
+#ifdef __ONLINE
+            m_sent=true;
+            g_DPlay.SendGuildRenameV1(m_renameSlot,m_renameSerial,m_renameGuild,m_previous,desired);
+            Destroy();
+#endif
+            return TRUE;
+        }
+        return CWndNeuz::OnChildNotify(message,nID,pLResult);
+    }
+    switch( nID )
 	{
 	case WIDC_OK:		// OK
 		{
@@ -131,50 +202,9 @@ BOOL CWndGuildName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 
 			// 이곳에다 szName을 서버로 보내는 코드를 넣으시오.
 			CString strGuild = szName;
-			strGuild.TrimLeft();
-			strGuild.TrimRight();
-			CHAR c = strGuild.GetAt( 0 );
-			if( strGuild.GetLength() < 3 || strGuild.GetLength() > 16 )
-			{
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0011) ) );
-				//				g_WndMng.OpenMessageBox( _T( "명칭에 3글자 이상, 16글자 이하로 입력 입력하십시오." ) );
-				return TRUE;
-			}
-			else if (isdigit(c) && !IsDBCSLeadByte(strGuild.GetAt(0)))
-			{
-				g_WndMng.OpenMessageBox(_T(prj.GetText(TID_DIAG_0012)));
-				//				g_WndMng.OpenMessageBox( _T( "명칭에 첫글자를 숫자로 사용할 수 없습니다." ) );
-				return TRUE;
-			}
-			else
-			{
-				int i = 0;
-				for (i = 0; i < strGuild.GetLength(); i++)
-				{
-					c = strGuild.GetAt(i);
-					// 숫자나 알파벳이 아닐 경우는 의심하자.
-					if (IsDBCSLeadByte(c) == TRUE)
-					{
-						CHAR c2 = strGuild.GetAt(++i);
-						DWORD word = ((c << 8) & 0xff00) | (c2 & 0x00ff);
-						if (m_resMng.m_nLanguage == LANG_KOR)
-						{
-							if (IsHangul(word) == FALSE)
-							{
-								g_WndMng.OpenMessageBox(_T(prj.GetText(TID_DIAG_0014)));
-								return TRUE;
-							}
-						}
-					}
-					else
-						if (isalnum(c) == FALSE || iscntrl(c))
-						{
-							// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-							g_WndMng.OpenMessageBox(_T(prj.GetText(TID_DIAG_0013)));
-							return TRUE;
-						}
-				}
-			}
+            if(!GameNamePolicyV1::Valid(strGuild)){
+                pWndEdit->SetFocus();g_WndMng.OpenMessageBox("Use 3-16 letters or numbers, with single spaces between words.");return TRUE;
+            }
 			if( IsInvalidName( szName ) )
 			{
 				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0020) ) );

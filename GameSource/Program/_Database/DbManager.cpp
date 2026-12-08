@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#include "../_Common/GameNamePolicyV1.h"
+#include "GuildRejoinSaveSqlV1.h"
+#include "GuildRenameSaveSqlV1.h"
 #include "CharacterHandoffV1.h"
 #include "SessionCleanupV1.h"
 #include "ExpBoxExpiryV1.h"
@@ -71,23 +74,9 @@ template <size_t N> static BOOL AppendSaveText(char (&destination)[N], const cha
 // so a modified client could put a quote into CHARACTER_STR. Allow 3-16 bytes of ASCII letters/digits
 // or high-byte (DBCS/native) characters, same as Neuz; reject quotes, spaces, punctuation and controls.
 // Follow-up: bound parameters for CHARACTER_STR (SQL-02).
-static BOOL IsValidPlayerNameForDb( const char* lpszName )
+static BOOL IsValidPlayerNameForDb(const char* name)
 {
-	if( lpszName == NULL )
-		return FALSE;
-	size_t nLen	= strnlen( lpszName, MAX_PLAYER );
-	if( nLen < 3 || nLen > 16 )
-		return FALSE;
-	for( size_t i = 0; i < nLen; i++ )
-	{
-		unsigned char c	= (unsigned char)lpszName[i];
-		if( c >= 0x80 )
-			continue;
-		if( ( c >= '0' && c <= '9' ) || ( c >= 'A' && c <= 'Z' ) || ( c >= 'a' && c <= 'z' ) )
-			continue;
-		return FALSE;
-	}
-	return TRUE;
+    return GameNamePolicyV1::Valid(name)?TRUE:FALSE;
 }
 
 // .masq//: Join authority. CHARACTER_TBL.m_chAuthority is the source of truth,
@@ -2748,7 +2737,10 @@ void CDbManager::AddPartyName( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverlapp
 	u_long uidPlayer;
 	TCHAR	sParty[33];		
 	arRead >> uidPlayer;
-	arRead.ReadString( sParty );
+    if(!CharacterQueryText::ReadText(arRead,sParty)||arRead.GetRemaining()!=0||
+       !uidPlayer||!GameNamePolicyV1::Valid(sParty)){
+        m_pDbIOData->Free(lpDbOverlappedPlus);return;
+    }
 
 	sprintf( lpDbOverlappedPlus->szQuery,
 		"PARTY_STR 'A1','%06d','%02d','%s'",
@@ -3645,6 +3637,16 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSave(CQuery& query, const PLAYE
 CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PLAYER_SAVE_JOB& job)
 {
     if(!query.TransactionUsable())return SAVE_RETRY;
+    GuildRejoinSaveSqlV1::Reset rejoin={};
+    const auto rejoinKind=GuildRejoinSaveSqlV1::Find(job.statements,job.playerId,job.serverId,job.expectedRevision,job.saveId,rejoin);
+    GuildRenameSaveSqlV1::Rename rename={};
+    const auto renameKind=GuildRenameSaveSqlV1::Find(job.statements,job.playerId,job.serverId,job.expectedRevision,job.saveId,rename);
+    const bool rejoinOp=rejoinKind==GuildRejoinSaveSqlV1::Present;
+    const bool renameOp=renameKind==GuildRejoinSaveSqlV1::Present;
+    const bool guildOp=rejoinOp||renameOp;
+    if(rejoinKind==GuildRejoinSaveSqlV1::Invalid||renameKind==GuildRejoinSaveSqlV1::Invalid||
+       (rejoinOp&&renameOp)||(guildOp&&(!job.hasSaveFence||job.hasExpBoxTag||
+         job.fvs2Kind!=UnifiedJournal176::EXP_ORDINARY)))return SAVE_STALE;
 #ifdef __FV5_SAVE_PAIR179
     const bool exactIdentityRequired=job.hasSaveFence!=FALSE;
 #else
@@ -3720,8 +3722,13 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PL
     if (job.hasSaveFence && (job.statements.size() < 3 ||
         (job.hasExpBoxTag && (job.expBoxTag.revision != job.expectedRevision ||
          job.expBoxTag.expBefore != job.expBefore || job.expBoxTag.expAfter != job.expAfter)))) return SAVE_RETRY;
+    int guildDecision=0;
     for (size_t i = 0; i < job.statements.size(); ++i)
     {
+        if(guildOp&&(i==2||i==3)){
+            if(guildDecision!=1&&guildDecision!=3)return SAVE_RETRY;
+            if((i==2&&guildDecision==1)||(i==3&&guildDecision==3))continue;
+        }
         const char* statement=job.statements[i].c_str();
         std::string timedClaim;
         if(job.hasExpBoxTag && job.expBoxTag.kind==ExpBox125::CLAIM &&
@@ -3762,6 +3769,13 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PL
             if (guard != SAVE_APPLIED) return (SAVE_RESULT)guard; // Roll back before U1.
             continue;
         }
+        if(guildOp&&i==1)
+        {
+            if(!query.Fetch())return SAVE_RETRY;
+            guildDecision=query.GetInt(renameOp?"GuildRenameOutcome":"GuildRejoinOutcome");
+            if(!query.DrainResults()||(guildDecision!=1&&guildDecision!=3))return SAVE_RETRY;
+            continue;
+        }
         const char* collectionPrefix="EXEC dbo.MONSTER_COLLECTION_SAVE_V1 ";
         if(job.statements[i].compare(0,strlen(collectionPrefix),collectionPrefix)==0)
         {
@@ -3772,7 +3786,7 @@ CDbManager::SAVE_RESULT CDbManager::ExecutePlayerSaveBody(CQuery& query,const PL
                 return collectionOutcome==SAVE_STALE?SAVE_STALE:SAVE_RETRY;
             continue;
         }
-        const size_t u1Index = job.hasSaveFence ? 1 : 0;
+        const size_t u1Index = guildOp?(guildDecision==1?3:2):(job.hasSaveFence ? 1 : 0);
         if (i == u1Index && (!job.hasExpBoxTag || job.expBoxTag.kind == ExpBox125::DEATH_LOSS) &&
             (!query.Fetch() || query.GetInt("fError") != 1)) return SAVE_RETRY;
         if (i + 1 == job.statements.size() && (job.hasExpBoxTag || job.hasSaveFence))
@@ -4053,6 +4067,33 @@ void CDbManager::UpdateThread(void)
                 Sleep(1000);
             }
         }
+        GuildRejoinSaveSqlV1::Reset rejoinReset={};
+        GuildRenameSaveSqlV1::Rename renameResult={};
+        DWORD guildRejoinOutcome=0;
+        ULONGLONG guildRenamePublication=0;
+        const bool renameOp=GuildRenameSaveSqlV1::Find(job->statements,job->playerId,job->serverId,
+            job->expectedRevision,job->saveId,renameResult)==GuildRejoinSaveSqlV1::Present;
+        const bool rejoinOp=GuildRejoinSaveSqlV1::Find(job->statements,job->playerId,job->serverId,
+            job->expectedRevision,job->saveId,rejoinReset)==GuildRejoinSaveSqlV1::Present;
+        if((saveResult==SAVE_APPLIED||saveResult==SAVE_DUPLICATE)&&(renameOp||rejoinOp))
+        {
+            char receiptSql[768]={};
+            if(!(renameOp?GuildRenameSaveSqlV1::ReceiptSql(renameResult,receiptSql,sizeof(receiptSql)):
+                 GuildRejoinSaveSqlV1::ReceiptSql(rejoinReset,receiptSql,sizeof(receiptSql))))
+                ExitProcess(ERROR_INVALID_DATA);
+            for(;;){
+                const bool found=query.Exec(receiptSql)&&query.Fetch();
+                const int decision=found?query.GetInt(renameOp?"GuildRenameOutcome":"GuildRejoinOutcome"):0;
+                const LONGLONG publication=found&&renameOp?query.GetInt64("publication_id"):0;
+                if(found&&query.DrainResults()&&(decision==1||decision==3)&&(!renameOp||publication>0)){
+                    guildRejoinOutcome=(DWORD)decision;
+                    if(renameOp&&decision==1)guildRenamePublication=(ULONGLONG)publication;
+                    break;
+                }
+                query.DrainResults();
+                WriteError("GUILD_SCROLL_DURABLE_RECEIPT_RETRY owner=%u",job->playerId);Sleep(1000);
+            }
+        }
         bool preservedRejection=false;
 #ifdef __FV5_SAVE_PAIR179
         preservedRejection=job->hasSaveFence && saveResult==SAVE_STALE;
@@ -4074,6 +4115,10 @@ void CDbManager::UpdateThread(void)
             if(retired)break;
             WriteLog("Player %u terminal journal retirement failed. Newer writes paused to preserve replay order.",job->playerId);
             Sleep(1000);
+        }
+        if(guildRejoinOutcome==1&&job->routeServer){
+            if(renameOp)g_dpCoreSrvr.SendGuildRenameCommittedV1(renameResult.guild,guildRenamePublication,renameResult.previous,renameResult.desired);
+            else if(rejoinOp)g_dpCoreSrvr.SendGuildRejoinResetV1(job->playerId,rejoinReset.expiry);
         }
         const std::string terminalPath=preservedRejection?job->journalPath+".rejected":job->journalPath;
         SaveAudit069::Record(job->serverId,job->playerId,failures+1,
@@ -4102,14 +4147,18 @@ void CDbManager::UpdateThread(void)
                 memcpy(id.id.data(),job->saveId,16);
                 const ULONGLONG claimEvent=(saveResult!=SAVE_STALE && job->hasExpBoxTag &&
                     job->expBoxTag.kind==ExpBox125::CLAIM)?job->expBoxTag.event:0;
-                const SaveDeliveryV1::Result result={(DWORD)saveResult,currentRevision,currentExp,deathDeadline,claimEvent};
+                if(guildRejoinOutcome==1){
+                    if(renameOp)g_DPDBSrvr.ApplyGuildRejoinCacheV1(job->playerId,renameResult.slot,renameResult.serial,renameResult.count,GuildRenameTransactionV1::ScrollItem);
+                    else g_DPDBSrvr.ApplyGuildRejoinCacheV1(job->playerId,rejoinReset.slot,rejoinReset.serial,rejoinReset.count);
+                }
+                const SaveDeliveryV1::Result result={(DWORD)saveResult,currentRevision,currentExp,deathDeadline,claimEvent,guildRejoinOutcome,guildRenamePublication};
                 bool notify=false;
                 if(!m_saveDelivery.Complete(id,result,&notify))
                     WriteError("SAVE_DELIVERY_TERMINAL_NOT_REGISTERED owner=%u",job->playerId);
                 if(notify)
                 {
                     g_DPDBSrvr.SendSaveCommitV3(job->routeServer,job->routeCache,job->routeUser,
-                job->playerId,job->expectedRevision,job->expAfter,job->sessionId,(DWORD)saveResult,currentRevision,currentExp,job->saveId,deathDeadline);
+                job->playerId,job->expectedRevision,job->expAfter,job->sessionId,(DWORD)saveResult,currentRevision,currentExp,job->saveId,deathDeadline,(BYTE)guildRejoinOutcome);
             // Claim result is sent only after SQL completion and journal retirement.
             if(job->hasExpBoxTag && job->expBoxTag.kind==ExpBox125::CLAIM &&
                (saveResult==SAVE_APPLIED || saveResult==SAVE_DUPLICATE))
@@ -4359,7 +4408,7 @@ void CDbManager::CreateGuild( CQuery* pQuery, CQuery* pQueryLog, LPDB_OVERLAPPED
     }
 	ar.Read( info, sizeof(GUILD_MEMBER_INFO)*nSize );
 	ar >> idGuild;
-    if (!ar.ReadString(szGuild, sizeof(szGuild)) || ar.IsOverrun() || !idGuild || !szGuild[0])
+    if (!CharacterQueryText::ReadText(ar,szGuild) || ar.IsOverrun() || ar.GetRemaining()!=0 || !idGuild || szGuild[0])
     {
         m_pDbIOData->Free(lpDbOverlappedPlus);
         return;
@@ -5060,19 +5109,21 @@ void CDbManager::UpdateGuildSetName( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOv
 	u_long idGuild;
 	char szName[ MAX_G_NAME ];
 	ar >> idGuild;
-	ar.ReadString( szName );
-	
-	GUILD_QUERYINFO info("U8");
-	info.idGuild = idGuild;
-	info.pszGuild = szName;
-	
-	DBQryGuild( lpDbOverlappedPlus->szQuery, info );
-	if( FALSE == pQuery->Exec( lpDbOverlappedPlus->szQuery ) )
-	{
-		m_pDbIOData->Free( lpDbOverlappedPlus );
-		return;
-	}
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+    u_long owner=0;ar>>owner;
+    if(!CharacterQueryText::ReadText(ar,szName)||ar.GetRemaining()!=0||
+       !idGuild||!owner||!GameNamePolicyV1::Valid(szName)){
+        m_pDbIOData->Free(lpDbOverlappedPlus);return;
+    }
+
+    DWORD outcome=3;
+    char sql[256]={};
+    if(CharacterQueryText::Format(sql,sizeof(sql),"EXEC dbo.GUILD_INITIAL_NAME_V1 %u,%u,%u,'%s'",
+        (DWORD)owner,g_appInfo.dwSys,(DWORD)idGuild,szName)&&pQuery->Exec(sql)&&pQuery->Fetch()){
+        const int decision=pQuery->GetInt("GuildInitialNameOutcome");
+        if(pQuery->DrainResults()&&decision==1)outcome=1;
+    }
+    m_pDbIOData->Free(lpDbOverlappedPlus);
+    g_dpCoreSrvr.SendGuildInitialNameResultV1(idGuild,owner,outcome,szName);
 }
 
 void CDbManager::OpenQueryGuildBank( CQuery* pQuery, LPDB_OVERLAPPED_PLUS lpDbOverlappedPlus )

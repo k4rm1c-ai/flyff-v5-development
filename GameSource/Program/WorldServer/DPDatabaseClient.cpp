@@ -11,6 +11,7 @@
 #include "DPCoreClient.h"
 #include "DPDatabaseClient.h"
 #include "User.h"
+#include "UpgradeInventoryV1.h"
 #include "PetAibatt122.h"
 #include "GroundPickupRights120.h"
 #include "LooterPetBehaviorV1.h"
@@ -190,12 +191,92 @@ void CDPDatabaseClient::SaveConcurrentFieldUserNumber( char *szFieldName, long n
 }
 
 void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVECTOR3 & vPos, BOOL bLogout,
-    const ExpBox125::Tag* pExpBoxTag, const ExpBox125::SaveEnvelope* pSaveEnvelope )
+    const ExpBox125::Tag* pExpBoxTag, const ExpBox125::SaveEnvelope* pSaveEnvelope, DWORD guildRejoinSlot, const GuildRenameTransactionV1::Intent* guildRename )
 {
     chASSERT(IsValidObj(pUser));
     chASSERT(pUser->GetWorld());
     pUser->Lock(theLineFile);
     const bool explicitTag=pExpBoxTag!=NULL;
+    const bool rejoin=guildRejoinSlot!=NULL_ID;
+    const bool rename=guildRename!=NULL;
+    GuildRenameTransactionV1::Request renameRequest={};
+    GuildRenameTransactionV1::Inventory renameItem={};
+    if(rejoin&&rename){pUser->Unlock(theLineFile);return;}
+    if(rename){
+        const auto& q=*guildRename;
+        CItemElem* scroll=pUser->m_Inventory.GetAtId(q.slot);
+        if(!GuildRenameTransactionV1::ItemRouteEnabled||explicitTag||pSaveEnvelope||bLogout||
+            pUser->m_expDirtyLogout||pUser->m_expLogoutPending||!pUser->m_expStateReady||
+            pUser->m_expStaleDiscard||pUser->m_expAwaitingReceipt||pUser->m_expAwaitingCommit||
+            pUser->m_expFinalAckPending||pUser->m_expPendingClaim.active||
+            pUser->m_expDeath.awaitingLoss||pUser->m_expDeath.resolved||
+            pUser->m_expCommittedRevision!=pUser->m_expRevision||pUser->GuildScrollPending()||
+            !q.guild||pUser->m_idGuild!=q.guild||pUser->IsDie()||pUser->IsFly()||pUser->m_pTrader||
+            pUser->m_pVendor||pUser->m_fVending||pUser->m_bBank||pUser->m_bGuildBank||
+            !pUser->m_pActMover||pUser->m_pActMover->IsActAttack()||
+            HasPkReservation179(pUser->m_idPlayer)||HasPkClaim180(pUser->m_idPlayer)||
+            !GuildRenameTransactionV1::OldName(q.previous)||!GuildRenameTransactionV1::NewName(q.desired)||
+            GuildRenameTransactionV1::SameName(q.previous,q.desired)||
+            !UpgradeInventoryV1::Usable(pUser->m_Inventory,scroll)||
+            scroll->m_dwItemId!=GuildRenameTransactionV1::ScrollItem||scroll->m_dwSerialNumber!=q.serial){
+            pUser->AddText("Guild Name Change requires an idle Guild Master and a usable scroll. No scroll consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+        bool authorized=false;
+        {
+            CMclAutoLock guilds(g_GuildMng.m_AddRemoveLock);
+            CGuild* guild=g_GuildMng.GetGuild(q.guild);
+            CGuild* taken=g_GuildMng.GetGuild(q.desired);
+            authorized=guild&&guild->IsMaster(pUser->m_idPlayer)&&!strcmp(guild->m_szGuild,q.previous)&&!taken;
+        }
+        if(!authorized){
+            pUser->AddText("Guild name, authority or name availability changed. No scroll consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+        renameRequest.owner=pUser->m_idPlayer;renameRequest.server=g_uKey%100;renameRequest.guild=q.guild;
+        renameRequest.slot=q.slot;renameRequest.item=scroll->m_dwItemId;renameRequest.serial=q.serial;
+        renameRequest.count=scroll->m_nItemNum;renameRequest.expectedRevision=pUser->m_expRevision;
+        renameRequest.route={pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision};
+        memcpy(renameRequest.previous,q.previous,sizeof(q.previous));memcpy(renameRequest.desired,q.desired,sizeof(q.desired));
+        renameItem={q.slot,scroll->m_dwItemId,scroll->m_dwSerialNumber,(DWORD)scroll->m_nItemNum,true,true,false};
+    }
+    GuildRejoinTransactionV1::Request rejoinRequest={};
+    GuildRejoinTransactionV1::Inventory rejoinItem={};
+    char rejoinNow[13]={};
+    if(rejoin){
+        CItemElem* scroll=pUser->m_Inventory.GetAtId(guildRejoinSlot);
+        const CTime now=CTime::GetCurrentTime();
+        if(!GuildRejoinTransactionV1::ItemRouteEnabled||explicitTag||pSaveEnvelope||bLogout||
+            pUser->m_expDirtyLogout||pUser->m_expLogoutPending||!pUser->m_expStateReady||
+            pUser->m_expStaleDiscard||pUser->m_expAwaitingReceipt||pUser->m_expAwaitingCommit||
+            pUser->m_expFinalAckPending||pUser->m_expPendingClaim.active||
+            pUser->m_expDeath.awaitingLoss||pUser->m_expDeath.resolved||
+            pUser->m_expCommittedRevision!=pUser->m_expRevision||pUser->GuildScrollPending()||
+            pUser->m_idGuild||pUser->IsDie()||pUser->IsFly()||pUser->m_pTrader||
+            pUser->m_pVendor||pUser->m_fVending||pUser->m_bBank||pUser->m_bGuildBank||
+            !pUser->m_pActMover||pUser->m_pActMover->IsActAttack()||
+            HasPkReservation179(pUser->m_idPlayer)||HasPkClaim180(pUser->m_idPlayer)||
+            pUser->m_tGuildMember<=now||!UpgradeInventoryV1::Usable(pUser->m_Inventory,scroll)||
+            scroll->m_dwItemId!=GuildRejoinTransactionV1::ScrollItem){
+            pUser->AddText("Guild Rejoin Scroll requires an active cooldown and an idle guildless character. No scroll consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+        // Normal channels use keys 101/201/301: the final two digits
+        // identify the realm. Database independently verifies its own index.
+        rejoinRequest.server=g_uKey%100;
+        rejoinRequest.owner=pUser->m_idPlayer;rejoinRequest.slot=guildRejoinSlot;
+        rejoinRequest.item=scroll->m_dwItemId;rejoinRequest.serial=scroll->m_dwSerialNumber;
+        rejoinRequest.count=scroll->m_nItemNum;
+        rejoinRequest.expectedRevision=pUser->m_expRevision;
+        rejoinRequest.saveNonce=pUser->m_expSaveNonce;
+        rejoinRequest.route={pUser->m_dwAuthKey,pUser->m_commandSession,pUser->m_commandRevision};
+        const CString expiry=pUser->m_tGuildMember.Format("%Y%m%d%H%M");
+        const CString minute=now.Format("%Y%m%d%H%M");
+        if(expiry.GetLength()!=12||minute.GetLength()!=12){pUser->Unlock(theLineFile);return;}
+        memcpy(rejoinRequest.expiry,(LPCTSTR)expiry,12);memcpy(rejoinNow,(LPCTSTR)minute,12);
+        rejoinItem={guildRejoinSlot,scroll->m_dwItemId,scroll->m_dwSerialNumber,
+            (DWORD)scroll->m_nItemNum,true,true,false};
+    }
     if(pUser->m_expFinalAckPending && !pUser->m_expDirty)
     {pUser->Unlock(theLineFile);return;}
     if((pUser->m_expDirty && pUser->m_expDirtyLogout)||pUser->m_expLogoutPending)bLogout=TRUE;
@@ -329,7 +410,24 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
             { pUser->Unlock(theLineFile); return; }
         }
     }
-    BEFORESENDDUAL(ar,(pExpBoxTag ? PACKETTYPE_SAVE_PLAYER_EXPBOX_V3 : PACKETTYPE_SAVE_PLAYER_V3),
+    if(rejoin){
+        memcpy(rejoinRequest.operation,envelope.saveId,16);
+        if(pExpBoxTag||bLogout||!GuildRejoinTransactionV1::CanPrepare(rejoinRequest,rejoinItem,
+            rejoinRequest.route,true,!pUser->m_idGuild,true,true,false,rejoinRequest.expiry,rejoinNow)){
+            pUser->AddText("Guild Rejoin Scroll could not be prepared. No scroll consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+    }
+    if(rename){
+        memcpy(renameRequest.operation,envelope.saveId,16);
+        if(pExpBoxTag||bLogout||!GuildRenameTransactionV1::CanPrepare(renameRequest,renameItem,
+            renameRequest.route,true,true,true,true,false)){
+            pUser->AddText("Guild Name Change could not be prepared. No scroll consumed.");
+            pUser->Unlock(theLineFile);return;
+        }
+    }
+    BEFORESENDDUAL(ar,(rename?PACKETTYPE_SAVE_PLAYER_GUILD_RENAME_V1:(rejoin?PACKETTYPE_SAVE_PLAYER_GUILD_REJOIN_V1:
+        (pExpBoxTag ? PACKETTYPE_SAVE_PLAYER_EXPBOX_V3 : PACKETTYPE_SAVE_PLAYER_V3))),
         pUser->m_dpidCache,pUser->m_dpidUser);
 #ifdef __NPP_050308
     ar << bLogout;
@@ -371,6 +469,20 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
         const DWORD channelKey=g_uKey;
         ar.Write(&channelKey,sizeof(channelKey));
     }
+    if(rejoin){
+        const auto tag=GuildRejoinTransactionV1::Tag(rejoinRequest);
+        if(!GuildRejoinTransactionV1::Bound(tag,envelope,rejoinRequest.server)){
+            pUser->Unlock(theLineFile);return;
+        }
+        ar.Write(&tag,sizeof(tag));
+    }
+    if(rename){
+        const auto tag=GuildRenameTransactionV1::Tag(renameRequest,envelope.sessionId);
+        if(!GuildRenameTransactionV1::Bound(tag,envelope,renameRequest.server)){
+            pUser->Unlock(theLineFile);return;
+        }
+        ar.Write(&tag,sizeof(tag));
+    }
     const MonsterCollectionV1::State collectionState=pUser->m_collectionProgress;
     ar.Write(&collectionState,sizeof(collectionState));
     ar.Write(&envelope,sizeof(envelope));
@@ -382,10 +494,33 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     if(pkDeathBaseline&&!pExpBoxTag)
         WriteLog("PK_DEATH_BASELINE_SENT_V1 owner=%u generation=%I64u revision=%I64u",
             envelope.owner,pUser->m_expDeath.generation,envelope.revision);
-    if(!bLogout&&!pExpBoxTag&&!stageBeforeDeath&&!pkDeathBaseline&&
+    if(!rename&&!rejoin&&!bLogout&&!pExpBoxTag&&!stageBeforeDeath&&!pkDeathBaseline&&
        !pUser->m_expDeath.awaitingLoss&&!pUser->m_expDeath.resolved&&
        pUser->m_pkPickupIntent.Arm(pUser->m_expSaveNonce,envelope.revision,GetTickCount()))
         WriteLog("PK_PICKUP_BASELINE_SENT_V1 owner=%u revision=%I64u",envelope.owner,envelope.revision);
+    if(rejoin){
+        if(!raw||!nBufSize||ar.IsOverrun()||
+            !pUser->m_guildRejoinReservation.Prepare(rejoinRequest,rejoinItem,rejoinRequest.route,
+                true,!pUser->m_idGuild,true,true,false,rejoinRequest.expiry,rejoinNow)||
+            !pUser->m_guildRejoinReservation.Submit()){
+            pUser->m_guildRejoinReservation=GuildRejoinTransactionV1::Reservation();
+            pUser->Unlock(theLineFile);return;
+        }
+        pUser->m_guildRejoinRequest=rejoinRequest;
+        pUser->AddText("Processing Guild Rejoin Scroll...");
+        WriteLog("GUILD_REJOIN_SAVE_SUBMITTED owner=%u revision=%I64u",envelope.owner,envelope.revision);
+    }
+    if(rename){
+        if(!raw||!nBufSize||ar.IsOverrun()||
+            !pUser->m_guildRenameReservation.Prepare(renameRequest,renameItem,renameRequest.route,
+                true,true,true,true,false)||!pUser->m_guildRenameReservation.Submit()){
+            pUser->m_guildRenameReservation=GuildRenameTransactionV1::Reservation();
+            pUser->Unlock(theLineFile);return;
+        }
+        pUser->m_guildRenameRequest=renameRequest;
+        pUser->AddText("Processing Guild Name Change...");
+        WriteLog("GUILD_RENAME_SAVE_SUBMITTED owner=%u guild=%u revision=%I64u",envelope.owner,renameRequest.guild,envelope.revision);
+    }
     pUser->m_expPendingPacket.assign(raw,raw+nBufSize);
     pUser->m_expFinalAckPending=FALSE;
     pUser->m_expPendingIsLogout=bLogout;
@@ -597,7 +732,11 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     ar.Read(&currentRevision,sizeof(currentRevision)); ar.Read(&currentExp,sizeof(currentExp));
     BYTE saveId[16]={0}; ar.Read(saveId,sizeof(saveId));
     ULONGLONG deathDeadline=0;ar.Read(&deathDeadline,sizeof(deathDeadline));
-    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner || outcome<1 || outcome>3) return;
+    BYTE guildRejoinOutcome=0;
+    if(ar.GetRemaining()==sizeof(BYTE))ar >> guildRejoinOutcome;
+    if(ar.IsOverrun() || ar.GetRemaining()!=0 || !owner || outcome<1 || outcome>3 ||
+        (guildRejoinOutcome!=0&&guildRejoinOutcome!=1&&guildRejoinOutcome!=3)||
+        (outcome==3&&guildRejoinOutcome)) return;
     DPID kickCache=DPID_UNKNOWN,kickUser=DPID_UNKNOWN;DWORD kickAuth=0,kickAttachment=0;__int64 kickGeneration=0;
     BOOL dispatchPkAfterDeath=FALSE,abortPkAfterStale=FALSE;
     {
@@ -621,6 +760,95 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     if(!exact||(!user->m_expAwaitingReceipt&&!user->m_expAwaitingCommit)||
        commitId==user->m_expCommitIds.end()||memcmp(commitId->second.bytes,saveId,16)||(outcome!=3&&!success))
     {user->Unlock(theLineFile);return;}
+    bool rejoinExact=false,rejoinDiverged=false;
+    if((guildRejoinOutcome!=0)!= (success&&user->GuildScrollPending())){
+        user->Unlock(theLineFile);return;
+    }
+    if(user->GuildRejoinPending()){
+        const auto& q=user->m_guildRejoinRequest;
+        rejoinExact=q.owner==owner&&q.saveNonce==sessionId&&q.expectedRevision==revision&&
+            !memcmp(q.operation,saveId,16);
+        if(!rejoinExact){
+            user->Unlock(theLineFile);return;
+        }
+        const bool scrollCommitted=success&&guildRejoinOutcome==1;
+        GuildRejoinTransactionV1::Receipt receipt={q,scrollCommitted?GuildRejoinTransactionV1::Committed:
+            GuildRejoinTransactionV1::Rejected,scrollCommitted?revision+1:revision};
+        auto& reservation=user->m_guildRejoinReservation;
+        const WorldAttachmentV1::Identity route={user->m_dwAuthKey,user->m_commandSession,user->m_commandRevision};
+        CItemElem* scroll=user->m_Inventory.GetAtId(q.slot);
+        GuildRejoinTransactionV1::Inventory before={q.slot,scroll?scroll->m_dwItemId:0,
+            scroll?scroll->m_dwSerialNumber:0,scroll?(DWORD)scroll->m_nItemNum:0,scroll!=NULL,
+            UpgradeInventoryV1::Usable(user->m_Inventory,scroll),false};
+        char expiry[13]={};CString current=user->m_tGuildMember.Format("%Y%m%d%H%M");
+        if(current.GetLength()==12)memcpy(expiry,(LPCTSTR)current,12);
+        if(!reservation.Accept(receipt,true))rejoinDiverged=true;
+        else if(scrollCommitted){
+            if(!reservation.CanApply(before,route,true,!user->m_idGuild,expiry))
+                rejoinDiverged=true;
+            else {
+                user->UpdateItem(ITYPE_ITEM,(BYTE)q.slot,UI_NUM,q.count-1);
+                scroll=user->m_Inventory.GetAtId(q.slot);
+                GuildRejoinTransactionV1::Inventory after={q.slot,scroll?scroll->m_dwItemId:0,
+                    scroll?scroll->m_dwSerialNumber:0,scroll?(DWORD)scroll->m_nItemNum:0,scroll!=NULL,
+                    UpgradeInventoryV1::Usable(user->m_Inventory,scroll),false};
+                user->m_tGuildMember=CTime(2000,1,1,0,0,0);
+                if(!reservation.CompleteApplied(after,route,true,true))rejoinDiverged=true;
+                else if(!user->m_expLogoutPending){
+                    user->AddText("Guild rejoin cooldown removed. You can join or create a guild again.");
+                    WriteLog("GUILD_REJOIN_WORLD_APPLIED owner=%u revision=%I64u",owner,revision+1);
+                }
+            }
+        } else {
+            if(!reservation.CompleteRejected(before,route,true))rejoinDiverged=true;
+            if(!user->m_expLogoutPending)user->AddText(success?
+                "Guild Rejoin Scroll not needed or cooldown changed. No scroll consumed.":
+                "Guild Rejoin save conflict. Reconnect to reload your character safely.");
+        }
+        if(!rejoinDiverged&&!reservation.BlocksOwnerSave()){
+            user->m_guildRejoinReservation=GuildRejoinTransactionV1::Reservation();
+            user->m_guildRejoinRequest=GuildRejoinTransactionV1::Request();
+        }
+    }
+    if(user->GuildRenamePending()){
+        const auto& q=user->m_guildRenameRequest;
+        rejoinExact=q.owner==owner&&q.expectedRevision==revision&&!memcmp(q.operation,saveId,16);
+        if(!rejoinExact){user->Unlock(theLineFile);return;}
+        const bool consumed=success&&guildRejoinOutcome==1;
+        GuildRenameTransactionV1::Receipt receipt={q,consumed?GuildRenameTransactionV1::Committed:
+            GuildRenameTransactionV1::Rejected,consumed?revision+1:revision};
+        auto& reservation=user->m_guildRenameReservation;
+        const WorldAttachmentV1::Identity route={user->m_dwAuthKey,user->m_commandSession,user->m_commandRevision};
+        CItemElem* scroll=user->m_Inventory.GetAtId(q.slot);
+        GuildRenameTransactionV1::Inventory before={q.slot,scroll?scroll->m_dwItemId:0,
+            scroll?scroll->m_dwSerialNumber:0,scroll?(DWORD)scroll->m_nItemNum:0,scroll!=NULL,
+            UpgradeInventoryV1::Usable(user->m_Inventory,scroll),false};
+        if(!reservation.Accept(receipt,true))rejoinDiverged=true;
+        else if(consumed){
+            if(!reservation.CanApply(before,route,true))rejoinDiverged=true;
+            else {
+                user->UpdateItem(ITYPE_ITEM,(BYTE)q.slot,UI_NUM,q.count-1);
+                scroll=user->m_Inventory.GetAtId(q.slot);
+                GuildRenameTransactionV1::Inventory after={q.slot,scroll?scroll->m_dwItemId:0,
+                    scroll?scroll->m_dwSerialNumber:0,scroll?(DWORD)scroll->m_nItemNum:0,scroll!=NULL,
+                    UpgradeInventoryV1::Usable(user->m_Inventory,scroll),false};
+                if(!reservation.CompleteApplied(after,route,true))rejoinDiverged=true;
+                else if(!user->m_expLogoutPending){
+                    user->AddText("Guild Name Change committed.");
+                    WriteLog("GUILD_RENAME_WORLD_APPLIED owner=%u guild=%u revision=%I64u",owner,q.guild,revision+1);
+                }
+            }
+        } else {
+            if(!reservation.CompleteRejected(before,route,true))rejoinDiverged=true;
+            if(!user->m_expLogoutPending)user->AddText(success?
+                "Guild rename declined: name or authority changed. No scroll consumed.":
+                "Guild rename save conflict. Reconnect to reload your character safely.");
+        }
+        if(!rejoinDiverged&&!reservation.BlocksOwnerSave()){
+            user->m_guildRenameReservation=GuildRenameTransactionV1::Reservation();
+            user->m_guildRenameRequest=GuildRenameTransactionV1::Request();
+        }
+    }
     const bool pkBaselineExact=user->m_pkDeathBaseline.Take(user->m_expDeath.generation,revision);
     if(user->m_pkPickupIntent.Finish(sessionId,revision,success,GetTickCount()))
         WriteLog("PK_PICKUP_BASELINE_READY_V1 owner=%u revision=%I64u",owner,revision+1);
@@ -689,7 +917,7 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
         user->m_expStateReady=FALSE;
         user->m_expAwaitingReceipt=user->m_expAwaitingCommit=FALSE;
         if(!user->m_expLogoutPending && !g_UserMng.m_expPendingDeletes.count(owner) &&
-           (g_expStaleDiscardEnabled172 || (user->m_expPendingClaim.active &&
+           (g_expStaleDiscardEnabled172 || rejoinExact || (user->m_expPendingClaim.active &&
             user->m_expPendingClaim.revision==revision)) && !user->m_expStaleDiscard){
             user->m_expStaleDiscard=TRUE;
             kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;kickGeneration=user->m_commandSession;kickAttachment=user->m_commandRevision;
@@ -708,7 +936,17 @@ void CDPDatabaseClient::OnSaveCommitV3(CAr& ar,DPID dpidCache,DPID dpidUser)
     else if(pkBaselineExact&&success&&user->m_expDeath.awaitingLoss&&
             HasPkReservation179(owner))
         user->m_dwTimeout4Save=1;
-    const BOOL flushDirty=success&&user->m_expDirty&&!user->m_expPendingClaim.active;
+    if(rejoinDiverged){
+        // SQL is authoritative; do not save a conflicting local projection.
+        user->m_expStateReady=FALSE;
+        if(!user->m_expLogoutPending&&!g_UserMng.m_expPendingDeletes.count(owner)){
+            user->m_expStaleDiscard=TRUE;
+            kickCache=user->m_dpidCache;kickUser=user->m_dpidUser;kickAuth=user->m_dwAuthKey;
+            kickGeneration=user->m_commandSession;kickAttachment=user->m_commandRevision;
+        }
+        WriteLog("GUILD_REJOIN_LOCAL_RELOAD_REQUIRED owner=%u",owner);
+    }
+    const BOOL flushDirty=success&&user->m_expStateReady&&!rejoinDiverged&&user->m_expDirty&&!user->m_expPendingClaim.active;
     const DWORD dirtyWorld=user->m_expDirtyWorld;const D3DXVECTOR3 dirtyPos=user->m_expDirtyPos;
     const BOOL dirtyLogout=user->m_expDirtyLogout;
     user->Unlock(theLineFile);

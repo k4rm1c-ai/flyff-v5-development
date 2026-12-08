@@ -255,15 +255,57 @@ for( i = 0; i < m_nMaxDraw; i++ )
 	}
 }
 
-static CString CompactEffectTime(DWORD value,bool absolute)
+// World sends remaining seconds for both wall-clock and online timers.
+static CString CompactEffectTime(DWORD value)
 {
-    if(absolute){const time_t now=time(NULL);value=(now>=0 && (ULONGLONG)now<value)?value-(DWORD)now:0;}
     CString result,part;
     if(value>=86400){part.Format("%ud ",value/86400);result+=part;value%=86400;}
     if(value>=3600){part.Format("%uh ",value/3600);result+=part;value%=3600;}
     part.Format("%um %02us",value/60,value%60);result+=part;
     return result;
 }
+#ifdef __ONLINE
+// Native modal confirmation. Store value identities, never a pointer to the
+// duration window or an item, and only dispatch the already supported cancel
+// command after an explicit affirmative click.
+class CWndDurationCancelConfirmV1 : public CWndMessageBox
+{
+    DWORD m_owner,m_object,m_time,m_opened;
+    int m_slot;
+    CString m_message,m_command;
+public:
+    CWndDurationCancelConfirmV1(int slot,LPCTSTR name,LPCTSTR command):
+        m_owner(g_pPlayer->m_idPlayer),m_object(g_pPlayer->GetId()),
+        m_time(g_pPlayer->m_dwSMTime[slot]),m_opened(GetTickCount()),m_slot(slot),m_command(command)
+    {
+        m_message.Format("Remove %s? The remaining duration will be lost.",name);
+    }
+    virtual BOOL Initialize(CWndBase* parent=NULL,DWORD=0)
+    {
+        if(!CWndMessageBox::Initialize(m_message,parent,MB_YESNO))return FALSE;
+        SetTitle("Remove duration");
+        CWndBase* yes=GetDlgItem(IDYES);CWndBase* no=GetDlgItem(IDNO);
+        if(yes){yes->SetTitle("Yes");yes->SetDefault(FALSE);}
+        if(no){no->SetTitle("No");no->SetDefault(TRUE);no->SetFocus();}
+        return TRUE;
+    }
+    virtual BOOL OnChildNotify(UINT message,UINT id,LRESULT* result)
+    {
+        if(id==IDYES||id==IDNO){
+            if(message!=WNM_CLICKED)return TRUE;
+            const DWORD elapsed=GetTickCount()-m_opened;
+            if(id==IDYES&&m_time&&elapsed<=30000&&IsValidObj(g_pPlayer)&&
+                g_pPlayer->m_idPlayer==m_owner&&g_pPlayer->GetId()==m_object&&
+                g_DPlay.m_fConn&&g_pPlayer->m_dwSMTime[m_slot]&&
+                g_pPlayer->m_dwSMTime[m_slot]<=m_time&&
+                m_time-g_pPlayer->m_dwSMTime[m_slot]<=elapsed/1000+3)
+                g_DPlay.SendChat(m_command);
+            m_time=0;Destroy();return TRUE;
+        }
+        return CWndMessageBox::OnChildNotify(message,id,result);
+    }
+};
+#endif
 void CWndCommItemCtrl::CancelAmpRow(CPoint point)
 {
 #ifdef __ONLINE
@@ -278,7 +320,8 @@ void CWndCommItemCtrl::CancelAmpRow(CPoint point)
     if(!em && !es)return;
     CString command;
     command.Format(em?"/cancelampem %d":"/cancelampes %d",slot-(em?SM_AMP_EM_1:SM_AMP_ES_S_1)+1);
-    g_DPlay.SendChat(command);
+    ItemProp* prop=prj.GetItemProp(g_AddSMMode.dwSMItemID[slot]);
+    if(prop)g_WndMng.OpenCustomBox(NULL,new CWndDurationCancelConfirmV1(slot,prop->szName,command));
 #endif
 }
 void CWndCommItemCtrl::OnLButtonDblClk(UINT nFlags,CPoint point)
@@ -317,7 +360,7 @@ void CWndCommItemCtrl::OnDraw( C2DRender* p2DRender )
         p2DRender->TextOut(40,y+3,pItem->szName,0xff0000ff);
         CString remaining;
         if(pItem->dwCircleTime==1)remaining="Until used";
-        else remaining=CompactEffectTime(g_pPlayer->m_dwSMTime[i],g_AddSMMode.bSMModetime[i]!=FALSE);
+        else remaining=CompactEffectTime(g_pPlayer->m_dwSMTime[i]);
         p2DRender->TextOut(40,y+21,remaining,0xff000000);
     }
 }

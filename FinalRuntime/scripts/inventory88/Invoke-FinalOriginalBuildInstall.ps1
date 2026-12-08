@@ -186,6 +186,19 @@ SELECT COUNT_BIG(*) FROM (
     if ([long]$command.ExecuteScalar() -ne 0) { throw 'Socket V1 rows have not all migrated to V2.' }
     $command.CommandText = 'SELECT COUNT_BIG(*) FROM dbo.ITEM_SOCKET_V2_TBL WHERE schema_version<>2 OR socket_count NOT BETWEEN 1 AND 8'
     if ([long]$command.ExecuteScalar() -ne 0) { throw 'Socket V2 contains incompatible rows.' }
+  $command.CommandText = @'
+SELECT CASE WHEN
+  (SELECT compatibility_level FROM sys.databases WHERE name=DB_NAME())=100 AND
+  OBJECT_ID(N'dbo.GUILD_REJOIN_RECEIPT_V2', N'U') IS NOT NULL AND
+  OBJECT_ID(N'dbo.GUILD_RENAME_RECEIPT_V1', N'U') IS NOT NULL AND
+  COL_LENGTH(N'dbo.GUILD_RENAME_RECEIPT_V1',N'publication_id') IS NOT NULL AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_REJOIN_RESET_V1',N'P'))=4 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_REJOIN_DECIDE_V2',N'P'))=8 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_RENAME_DECIDE_V1',N'P'))=10 AND
+  (SELECT COUNT(*) FROM sys.parameters WHERE object_id=OBJECT_ID(N'dbo.GUILD_INITIAL_NAME_V1',N'P'))=4
+THEN 1 ELSE 0 END
+'@
+  if ([int]$command.ExecuteScalar() -ne 1) { throw 'Guild scroll and initial-name migration required. Do not install or launch this candidate against an unmatched database.' }
 } finally { $connection.Dispose() }
 
 $backupDir = Join-Path $root ('Server\Backups\inventory88-install-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))

@@ -2061,6 +2061,8 @@ int	CMover::DoDropItemRandom( BOOL bExcludeEquip, CMover* pAttacker )
             if(m_Inventory.m_apItem[slot].m_dwItemId &&
                m_Inventory.m_apItem[slot].m_nItemNum>0 &&
                !g_dpDBClient.IsPkItemReserved179(m_idPlayer,slot,
+                   m_Inventory.m_apItem[slot].m_dwSerialNumber)&&
+               !((CUser*)this)->GuildRejoinReservedItem(slot,
                    m_Inventory.m_apItem[slot].m_dwSerialNumber))slots[count++]=slot;
         UNUSED_ALWAYS(bExcludeEquip);UNUSED_ALWAYS(pAttacker);
         if(!count)return 0;

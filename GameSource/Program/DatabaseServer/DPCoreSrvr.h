@@ -43,6 +43,9 @@ public:
 	
 #ifdef __ADDNEWGUILD
 	void	SendMemberTime( u_long idPlayer, LPCTSTR tGuildMember );
+    void SendGuildRejoinResetV1(DWORD owner,const char (&expiry)[13]);
+    void SendGuildRenameCommittedV1(DWORD guild,ULONGLONG publication,const char* previous,const char* desired);
+    void SendGuildInitialNameResultV1(DWORD guild,DWORD owner,DWORD outcome,const char* name);
 #endif // __ADDNEWGUILD
 
 #ifdef __CHARGEDITEM0728

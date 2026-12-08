@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndBank.h"
@@ -571,6 +572,7 @@ void CWndConfirmBank::OnInitialUpdate()
 	if( m_pPass )
 	{
 		m_pPass->AddWndStyle( EBS_PASSWORD );
+        m_pPass->SetBankPinMode();
 		m_pPass->SetFocus();
 	}
 	// 윈도를 중앙으로 옮기는 부분.
@@ -619,7 +621,7 @@ BOOL CWndConfirmBank::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 		{
 			// 여기서 공백이 있는지 혹은 숫자이외의 것이 오는지 확인
 			char szPass[10] ={0,};
-			strncpy( szPass, m_pPass->GetString(), 10 );
+			if(GameNamePolicyV1::Pin(m_pPass->GetString()))memcpy(szPass,m_pPass->GetString(),5);
 			if( strlen( szPass ) == 4 )
 			{
 				BOOL bisdigit = TRUE;
@@ -698,8 +700,11 @@ void CWndBankPassword::OnInitialUpdate()
 	if( m_pLastPass && m_pNewPass && m_pConfirmPass )
 	{	
 		m_pLastPass->AddWndStyle( EBS_PASSWORD );
+        m_pLastPass->SetBankPinMode();
 		m_pNewPass->AddWndStyle( EBS_PASSWORD );
+        m_pNewPass->SetBankPinMode();
 		m_pConfirmPass->AddWndStyle( EBS_PASSWORD );
+        m_pConfirmPass->SetBankPinMode();
 
 		if( m_nFlags == 0 )
 		{
@@ -765,9 +770,9 @@ BOOL CWndBankPassword::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult 
 //			strncpy( szLastPass, m_pLastPass->GetString(), 10 );
 //			strncpy( szNewPass, m_pNewPass->GetString(), 10 );
 //			strncpy( szConfirmPass, m_pConfirmPass->GetString(), 10 );
-			strcpy( szLastPass, m_pLastPass->GetString() );
-			strcpy( szNewPass, m_pNewPass->GetString() );
-			strcpy( szConfirmPass, m_pConfirmPass->GetString() );
+			if(GameNamePolicyV1::Pin(m_pLastPass->GetString()))memcpy(szLastPass,m_pLastPass->GetString(),5);
+			if(GameNamePolicyV1::Pin(m_pNewPass->GetString()))memcpy(szNewPass,m_pNewPass->GetString(),5);
+			if(GameNamePolicyV1::Pin(m_pConfirmPass->GetString()))memcpy(szConfirmPass,m_pConfirmPass->GetString(),5);
 			if( strlen( szLastPass ) == 4 && strlen( szNewPass ) == 4 && strlen( szConfirmPass ) == 4)
 			{
 				if( 0 == strcmp( szNewPass, szConfirmPass ) )

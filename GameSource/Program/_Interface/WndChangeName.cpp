@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #ifdef __J0519
 #include "resData.h"
 #include "WndChangeName.h"
@@ -86,128 +87,9 @@ BOOL CWndChangeName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 	{
 		CWndEdit* pEdit		= (CWndEdit*)GetDlgItem( WIDC_EDIT_CHANGENAME );
 		CString string	= pEdit->GetString();
-		string.TrimLeft();
-		string.TrimRight();
-		LPCTSTR lpszString		= string;
-
-		if( string.IsEmpty() )
-		{
-			pEdit->SetFocus();
-			g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0031) ) );
-			return TRUE;
-		}
-		CHAR c = string[ 0 ];
-		if( string.GetLength() < 3 || string.GetLength() > 16 )
-		{
-			g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0011) ) );
-			return TRUE;
-		}
-		else
-#ifdef _MULTI_LANGUAGE_
-		if( ( c >= '0' && c <= '9' ) && !IsMultiByte( lpszString ) )
-#else
-		if( ( c >= '0' && c <= '9' ) && !IsDBCSLeadByte( string[ 0 ] ) )
-#endif
-		{
-			g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0012) ) );
-			return TRUE;
-		}
-		else
-		{
-#ifdef __TEXT_READ
-			const char* begin	= string;
-			const char* end		= begin + string.GetLength();
-			const char* iter	= begin;
-			
-			while(*iter && iter < end) 
-			{ 
-				const char* next = CharNext(iter);
-
-				char bytes[16];
-				memcpy( bytes, iter, next-iter );
-				bytes[next-iter]	= 0;
-
-				switch ( g_Option.m_nLanguage )
-				{
-					case	LANG_THA:
-						{
-#ifdef _MULTI_LANGUAGE_
-							if ( !IsNative( iter ) &&	(!isalnum( *iter ) || iscntrl( *iter )))
-							{
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-								return TRUE;
-							}
-#endif
-						}
-						break;
-					default:
-						{
-							if( IsMultiByte( iter ) ) 
-							{
-								wchar_t ch = MAKEWORD( bytes[1], bytes[0] );
-								
-								if( ch >= 0xA259 && ch <= 0xA261 || ch == 0xA2CD || 
-									ch >= 0xA440 && ch <= 0xC67E || ch >= 0xC940 && ch <= 0xF9D5 )
-								{
-								}
-								else
-								{
-									g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0014) ) );
-									return TRUE;
-								}
-								
-							}
-							else if( isalnum( bytes[0] ) == FALSE || iscntrl( bytes[0] ) )
-							{
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-								return TRUE;
-							}
-						}
-						break;
-				}
-				iter = next;
-			}
-#else
-			int j = 0;
-	for( j = 0; j < string.GetLength(); j++ )
-			{
-				c = string[ j ];
-				if( g_Option.m_nLanguage == LANG_THA )
-				{
-#ifdef _MULTI_LANGUAGE_
-					if( IsNative( &lpszString[ j ] ) == FALSE && ( isalnum( c ) == FALSE || iscntrl( c ) ) )
-					{
-						g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-						return TRUE;
-					}
-#endif	// _MULTI_LANGUAGE_
-				}
-				else
-				{
-					if( IsDBCSLeadByte( c ) == TRUE ) 
-					{
-						CHAR c2 = string[ ++j ];
-						DWORD word = ( ( c << 8 ) & 0xff00 ) | ( c2 & 0x00ff );
-				
-						if( g_Option.m_nLanguage == LANG_KOR )
-						{
-							if( IsHangul( word ) == FALSE ) 
-							{
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0014) ) );
-								return TRUE;
-							}
-						}
-					}
-					else
-					if( isalnum( c ) == FALSE || iscntrl( c ) )
-					{
-						g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-						return TRUE;
-					}
-				}
-			}
-#endif
-		}
+        if(!GameNamePolicyV1::Valid(string)){
+            pEdit->SetFocus();g_WndMng.OpenMessageBox("Use 3-16 letters or numbers, with single spaces between words.");return TRUE;
+        }
 		if( TRUE == IsInvalidName( string ) )
 		{
 			g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0020) ) );

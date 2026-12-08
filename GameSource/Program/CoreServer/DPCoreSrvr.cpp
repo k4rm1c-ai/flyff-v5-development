@@ -1682,8 +1682,7 @@ void CDPCoreSrvr::OnCreateGuild( CAr & ar, DPID, DPID, DPID, u_long )
         || (u_int)nSize > ar.GetRemaining() / sizeof(GUILD_MEMBER_INFO) )
         { ar.OnOverrun(NULL, 0); return; }
 	ar.Read( info, sizeof(GUILD_MEMBER_INFO)*nSize );
-	ar.ReadString( szGuild );
-	if( ar.IsOverrun() ) return;
+    if(!ar.ReadString(szGuild,sizeof(szGuild))||ar.IsOverrun()||ar.GetRemaining()!=0||szGuild[0])return;
 
 	CPlayer* pPlayer;
 	CMclAutoLock	Lock( g_PlayerMng.m_AddRemoveLock );

@@ -1390,7 +1390,7 @@ HRESULT CNeuzApp::Render()
 		return S_OK;
 #endif	// __REPALCE1213
 
-	if(	m_bActive == FALSE )
+	if(m_bActive == FALSE && !m_bSizePreviewRendering)
 		return S_FALSE;
 	// Clear the viewport
 	m_pd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_TARGET, CWndBase::m_Theme.m_d3dcBackground, 1.0f, 0 ) ;

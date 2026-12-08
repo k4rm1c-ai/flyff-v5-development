@@ -224,6 +224,7 @@ public:
 public:
 	BOOL	IsPartyNameId( u_long uidPlayer );
 	BOOL	IsPartyName( const char* szPartyName );
+    bool CanReservePartyName(const char* name,u_long exceptParty);
 	LPCSTR  GetPartyString( u_long uidPlayer );
 	u_long  GetPartyID( const char* szPartyName );
 	void	AddPartyName( u_long uidPlayer, const char* szPartyName );

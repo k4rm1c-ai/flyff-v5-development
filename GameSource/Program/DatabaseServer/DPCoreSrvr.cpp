@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "GuildRejoinTransactionV1.h"
+#include "GuildRenameTransactionV1.h"
 #ifdef __CHARGEDITEM0728
 #include "dpaccountclient.h"
 extern	CDPAccountClient	g_dpAccountClient;
@@ -408,6 +410,26 @@ void CDPCoreSrvr::SendDelPlayer( u_long idPlayer, u_long idGuild )
 #endif	// __GUILD0712
 
 #ifdef __ADDNEWGUILD
+void CDPCoreSrvr::SendGuildRejoinResetV1(DWORD owner,const char (&expiry)[13])
+{
+    if(!owner||!GuildRejoinTransactionV1::Minute(expiry))return;
+    BEFORESEND(ar,PACKETTYPE_GUILD_REJOIN_RESET_V1);
+    ar << owner;ar.Write(expiry,13);SEND(ar,this,DPID_ALLPLAYERS);
+}
+void CDPCoreSrvr::SendGuildInitialNameResultV1(DWORD guild,DWORD owner,DWORD outcome,const char* name)
+{
+    if(!guild||!owner||(outcome!=1&&outcome!=3)||!GameNamePolicyV1::Valid(name))return;
+    BEFORESEND(ar,PACKETTYPE_GUILD_INITIAL_NAME_RESULT_V1);
+    ar<<guild<<owner<<outcome;ar.WriteString(name);SEND(ar,this,DPID_ALLPLAYERS);
+}
+void CDPCoreSrvr::SendGuildRenameCommittedV1(DWORD guild,ULONGLONG publication,const char* previous,const char* desired)
+{
+    if(!guild||!publication||!GuildRenameTransactionV1::OldName(previous)||
+        !GuildRenameTransactionV1::NewName(desired)||GuildRenameTransactionV1::SameName(previous,desired))return;
+    BEFORESEND(ar,PACKETTYPE_GUILD_RENAME_COMMITTED_V1);
+    ar<<guild;ar.Write(&publication,sizeof(publication));ar.WriteString(previous);ar.WriteString(desired);
+    SEND(ar,this,DPID_ALLPLAYERS);
+}
 void CDPCoreSrvr::SendMemberTime( u_long idPlayer, LPCTSTR tGuildMember )
 {
 	BEFORESEND( ar, PACKETTYPE_GUILD_MEMBERTIME );

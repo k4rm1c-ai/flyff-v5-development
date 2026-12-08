@@ -9,6 +9,7 @@
 #include "WndField.h"
 #include "WndManager.h"
 #include "WndRegVend.h"
+#include "../../Modernization/DirectX12/neuz/Render2DBridge.h"
 
 #ifdef __ONLINE
 #include "DPClient.h"
@@ -32,7 +33,7 @@ _ERROR_STATE g_Error_State;
 
 // Render a cropped part of the existing resdata taskbar image.
 static void DrawTaskBarImageSlice( LPDIRECT3DDEVICE9 device, CTexture* image,
-    FLOAT left, FLOAT top, FLOAT right, FLOAT bottom, FLOAT sourceLeft, FLOAT sourceRight )
+    FLOAT left, FLOAT top, FLOAT right, FLOAT bottom, FLOAT sourceLeft, FLOAT sourceRight, BYTE alpha )
 {
     if( !device || !image || !image->m_pTexture || right <= left || bottom <= top ||
         image->m_size.cx <= 0 )
@@ -45,7 +46,9 @@ static void DrawTaskBarImageSlice( LPDIRECT3DDEVICE9 device, CTexture* image,
     SetTextureVertex( &vertices[1], right, top, u1, image->m_fvRT );
     SetTextureVertex( &vertices[2], left, bottom, u0, image->m_fvLB );
     SetTextureVertex( &vertices[3], right, bottom, u1, image->m_fvRB );
-    device->DrawPrimitiveUP( D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(TEXTUREVERTEX) );
+    if(Render2DBridge::Active())
+        Render2DBridge::Draw(image->m_pTexture,Render2DBridge::TextureTimesFactorAlpha(alpha),D3DPT_TRIANGLESTRIP,2,vertices,sizeof(TEXTUREVERTEX),D3DFVF_TEXTUREVERTEX);
+    else device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,vertices,sizeof(TEXTUREVERTEX));
 }
 
 //#ifdef __NEWINTERFACE
@@ -2351,31 +2354,54 @@ BOOL CWndTaskBar::OnEraseBkgnd(C2DRender* p2DRender)
 }
 void CWndTaskBar::PaintFrame( C2DRender* p2DRender )
 {
-    CRect rect = GetWindowRect();
-    CWndBase::PaintFrame( p2DRender );
-    CTexture* taskbarArt = CWndBase::m_pTexture;
-    if( !p2DRender || !taskbarArt || !taskbarArt->m_pTexture ||
-        (m_nPosition != TASKBAR_BOTTOM && m_nPosition != TASKBAR_TOP) ||
-        rect.Width() <= taskbarArt->m_size.cx || taskbarArt->m_size.cx < 128 )
+    const CRect rect=GetWindowRect();
+    CTexture* art=CWndBase::m_pTexture;
+    if(!p2DRender || !art || !art->m_pTexture ||
+        (m_nPosition!=TASKBAR_BOTTOM && m_nPosition!=TASKBAR_TOP) ||
+        rect.Width()<=art->m_size.cx || art->m_size.cx<128)
+    {
+        CWndBase::PaintFrame(p2DRender);
         return;
-
-    // Preserve every native control pixel. Extend only the verified quiet
-    // column after the five action slots (784 / 944 / 1200).
-    const CRect screen = GetScreenRect();
-    const FLOAT imageWidth = (FLOAT)taskbarArt->m_size.cx;
-    const FLOAT split=(FLOAT)(POINT_QUEUE_X + MAX_SLOT_QUEUE*SKILL_SIZE + 6);
+    }
+    // Draw the original fixed controls and the shifted right edge exactly once.
+    const FLOAT imageWidth=(FLOAT)art->m_size.cx;
+    const FLOAT split=(FLOAT)(POINT_QUEUE_X+MAX_SLOT_QUEUE*SKILL_SIZE+6);
     const FLOAT extra=(FLOAT)rect.Width()-imageWidth;
-    if(split<0 || split+1>=imageWidth || extra<=0)return;
-    const FLOAT left=(FLOAT)screen.left;
-    const FLOAT top=(FLOAT)screen.top;
-    const FLOAT bottom=top+taskbarArt->m_size.cy;
     LPDIRECT3DDEVICE9 device=p2DRender->m_pd3dDevice;
-    if(!device)return;
-    device->SetFVF(D3DFVF_TEXTUREVERTEX);
-    device->SetTexture(0,taskbarArt->m_pTexture);
-    DrawTaskBarImageSlice(device,taskbarArt,left+split,top,left+split+extra,bottom,split,split+1);
-    DrawTaskBarImageSlice(device,taskbarArt,left+split+extra,top,(FLOAT)screen.right,bottom,split,imageWidth);
-
+    if(!device || split<=0 || split+1>=imageWidth || extra<=0)
+    {
+        CWndBase::PaintFrame(p2DRender);
+        return;
+    }
+    const CPoint origin=GetScreenRect().TopLeft()-art->m_ptCenter;
+    const FLOAT left=(FLOAT)origin.x,top=(FLOAT)origin.y;
+    const FLOAT bottom=top+art->m_size.cy;
+    if(!Render2DBridge::Active())
+    {
+        device->SetSamplerState(0,D3DSAMP_ADDRESSU,D3DTADDRESS_CLAMP);
+        device->SetSamplerState(0,D3DSAMP_ADDRESSV,D3DTADDRESS_CLAMP);
+        device->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_POINT);
+        device->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_POINT);
+        device->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
+        device->SetRenderState(D3DRS_ALPHABLENDENABLE,TRUE);
+        device->SetRenderState(D3DRS_TEXTUREFACTOR,D3DCOLOR_ARGB(m_nAlphaCount,0,0,0));
+        device->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
+        device->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+        device->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_MODULATE);
+        device->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_TEXTURE);
+        device->SetTextureStageState(0,D3DTSS_ALPHAARG2,D3DTA_TFACTOR);
+        device->SetVertexShader(NULL);
+        device->SetFVF(D3DFVF_TEXTUREVERTEX);
+        device->SetTexture(0,art->m_pTexture);
+    }
+    DrawTaskBarImageSlice(device,art,left,top,left+split,bottom,0,split,m_nAlphaCount);
+    DrawTaskBarImageSlice(device,art,left+split,top,left+split+extra,bottom,split,split+1,m_nAlphaCount);
+    DrawTaskBarImageSlice(device,art,left+split+extra,top,left+rect.Width(),bottom,split,imageWidth,m_nAlphaCount);
+    if(!Render2DBridge::Active())
+    {
+        device->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
+        device->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
+    }
 }
 
 //

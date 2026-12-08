@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 
 #ifdef __NEWGUILD
 #include "guild.h"
@@ -862,10 +863,10 @@ CGuild* CGuildMng::GetGuild( u_long idGuild )
 CGuild* CGuildMng::GetGuild( const char* szGuild )
 {
     if(!szGuild||!szGuild[0])return NULL;
-	map<string, CGuild*>::iterator i	= m_mapPGuild2.find( szGuild );
-	if( i != m_mapPGuild2.end() )
-		return i->second;
-	return NULL;
+    const auto exact=m_mapPGuild2.find(szGuild);
+    if(exact!=m_mapPGuild2.end())return exact->second;
+    for(const auto& e:m_mapPGuild2)if(GameNamePolicyV1::Equal(e.first.c_str(),szGuild))return e.second;
+    return NULL;
 }
 
 void CGuildMng::Serialize( CAr & ar, BOOL bDesc )
@@ -892,7 +893,10 @@ void CGuildMng::Serialize( CAr & ar, BOOL bDesc )
     {
         std::unique_ptr<CGuild> guild(new CGuild);
         guild->Serialize(ar,bDesc);
-        if(ar.IsOverrun()||!PartyGuildLifecycleV1::MemberId(guild->m_idGuild)||
+        bool nameTaken=false;
+        if(guild->m_szGuild[0])for(const auto& e:names)
+            if(GameNamePolicyV1::Equal(e.first.c_str(),guild->m_szGuild)){nameTaken=true;break;}
+        if(ar.IsOverrun()||nameTaken||!PartyGuildLifecycleV1::MemberId(guild->m_idGuild)||
            !ids.insert(map<u_long,CGuild*>::value_type(guild->m_idGuild,guild.get())).second||
            (guild->m_szGuild[0]&&!names.insert(map<string,CGuild*>::value_type(guild->m_szGuild,guild.get())).second))
         {ar.OnOverrun(NULL,0);return;}

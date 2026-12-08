@@ -92,6 +92,7 @@ void CModelObject::Init( void )
 	m_pPartsEffect = m_pPartsEffect2 = NULL;
 #ifdef __CLIENT
     memset(m_setAuraV1,0,sizeof(m_setAuraV1));
+    m_setAuraTierV1=0;
 #endif
 	m_pMotion = m_pMotionOld = NULL;
 	m_mUpdateBone = NULL;
@@ -960,13 +961,17 @@ int		CModelObject::Render( LPDIRECT3DDEVICE9 pd3dDevice, const D3DXMATRIX *mWorl
 void CModelObject::ClearSetAuraV1()
 {
     for(int i=0;i<14;++i)SAFE_DELETE(m_setAuraV1[i]);
+    m_setAuraTierV1=0;
 }
-void CModelObject::RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,bool enabled)
+void CModelObject::RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& world,int tier)
 {
-    if(!enabled || !m_pBone || !m_mUpdateBone || m_pBone->m_nMaxBone<30){
+    const unsigned mask=UpgradeVisualV1::SetAuraMask(tier);
+    if(!mask || !m_pBone || !m_mUpdateBone || m_pBone->m_nMaxBone<30){
         ClearSetAuraV1();return;
     }
     if(m_nNoEffect)return;
+    if(tier!=m_setAuraTierV1){ClearSetAuraV1();m_setAuraTierV1=tier;}
+    const DWORD effect=XI_GEN_ITEM_SETITEM03+(tier-3);
     const int right=GetRHandIdx(),left=GetLHandIdx();
     if(right<0 || left<0 || right>=m_pBone->m_nMaxBone || left>=m_pBone->m_nMaxBone)return;
     const int anchors[14]={15,11,15,11,2,3,right,left,16,12,26,29,right,left};
@@ -974,10 +979,11 @@ void CModelObject::RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& wo
     IDirect3DStateBlock9* state=NULL;
     if(FAILED(device->CreateStateBlock(D3DSBT_ALL,&state)) || !state)return;
     for(int i=0;i<14;++i) {
+        if(!(mask&(1u<<i)))continue;
         CSfxModel*& fx=m_setAuraV1[i];
         if(!fx) {
             fx=(CSfxModel*)prj.m_modelMng.LoadModel(device,OT_SFX,
-                i>=12?XI_SETIEM_EFFECTHAND:XI_GEN_ITEM_SETITEM10);
+                i>=12?XI_SETIEM_EFFECTHAND:effect);
             if(!fx || !fx->m_pSfxBase){SAFE_DELETE(fx);continue;}
         }
         const D3DXMATRIX& bone=m_mUpdateBone[anchors[i]];
@@ -991,8 +997,9 @@ void CModelObject::RenderSetAuraV1(LPDIRECT3DDEVICE9 device,const D3DXMATRIX& wo
         fx->m_vPos.y+=0.15f;
         if(i==6 || i==7)fx->m_vPos.y-=0.1f;
         if(i>=12)fx->m_vPos.y-=0.2f;
-        fx->m_vScale=(i==4)?D3DXVECTOR3(3.0f,4.5f,3.0f):
-                     (i==5)?D3DXVECTOR3(3.0f,3.0f,3.0f):D3DXVECTOR3(1,1,1);
+        fx->m_vScale=(i==4)?D3DXVECTOR3(3.0f,tier==4?3.0f:4.5f,3.0f):
+                     (i==5)?D3DXVECTOR3(3.0f,3.0f,3.0f):
+                     (tier==9&&(i==10||i==11))?D3DXVECTOR3(1.5f,1.5f,1.5f):D3DXVECTOR3(1,1,1);
         if(fx->Process())fx->m_nCurFrame=0;
         fx->Render(device,NULL);
     }

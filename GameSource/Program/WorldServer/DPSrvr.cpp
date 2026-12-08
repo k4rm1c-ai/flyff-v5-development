@@ -31,6 +31,7 @@ void StopVoiceWorldControl() { g_voiceWorldControlWorker.Stop(); }
 #include "UpgradeInventoryV1.h"
 #include "PetAibatt122.h"
 #include "GuildRenameTransactionV1.h"
+#include "GameNamePolicyV1.h"
 #include "ElementChangeV1.h"
 #include "defineWorld.h"
 #include <bcrypt.h>
@@ -438,7 +439,8 @@ void CDPSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID i
 	void ( theClass::*pfn )( theParameters )	=	GetHandler( dw );
     if(pfn && dw!=PACKETTYPE_LEAVE) {
         CUser* stale=g_UserMng.GetUser(idFrom,*(UNALIGNED LPDPID)lpMsg);
-        if(stale && stale->m_expStaleDiscard) pfn=NULL;
+        if(stale && (stale->m_expStaleDiscard||
+            (stale->GuildScrollPending()&&dw!=PACKETTYPE_PING))) pfn=NULL;
     }
     if( pfn && !AntiCheat_CheckPacket( g_UserMng.GetUser( idFrom, *(UNALIGNED LPDPID)lpMsg ), dw ) ) pfn = NULL;
 
@@ -4473,7 +4475,7 @@ void CDPSrvr::OnElementChangeV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_lo
     int part,oldElement,oldLevel,desired;
     ar>>scrollId>>scrollSerial>>targetId>>targetItem>>targetSerial>>part>>oldElement>>oldLevel>>desired;
     if(ar.IsOverrun()||ar.GetRemaining()!=0||scrollId==targetId||scrollId>255||targetId>255||
-       !ElementChangeV1::Part(part)||!ScrollPortV1::CanChange(oldElement,desired,oldLevel,true,true,false))return;
+       !ElementChangeV1::TargetPart(part)||!ScrollPortV1::CanChange(oldElement,desired,oldLevel,true,true,false))return;
     CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
     if(!IsValidObj(user))return;
     user->Lock(theLineFile);
@@ -4488,14 +4490,14 @@ void CDPSrvr::OnElementChangeV1(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_lo
        !ElementChangeV1::Eligible(user,target,part,desired)||
        target->m_dwItemId!=targetItem||target->m_dwSerialNumber!=targetSerial||
        target->m_bItemResist!=oldElement||target->m_nResistAbilityOption!=oldLevel){
-        user->AddText("Element change rejected. Equip an eligible elemental item and reopen the scroll.");
+        user->AddText("Element change rejected. Select an eligible elemental item and reopen the scroll.");
         user->Unlock(theLineFile);return;
     }
     // Only the element changes. Preserve level, serial, sockets, random stats,
     // durability, equipment slot, item identity and all other item properties.
     user->UpdateItem(ITYPE_ITEM,(BYTE)targetId,UI_IR,(DWORD)desired);
     user->UpdateItem(ITYPE_ITEM,(BYTE)scrollId,UI_NUM,scroll->m_nItemNum-1);
-    g_UserMng.AddElementChangedV1(user,part,targetItem,target->GetAttrOption());
+    if(ElementChangeV1::Part(part))g_UserMng.AddElementChangedV1(user,part,targetItem,target->GetAttrOption());
     user->AddPlaySound(SND_INF_UPGRADESUCCESS);
     if(!user->IsMode(TRANSPARENT_MODE))
         g_UserMng.AddCreateSfxObj(user,XI_INT_SUCCESS,user->GetPos().x,user->GetPos().y,user->GetPos().z);
@@ -4553,6 +4555,16 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
         if (!pItemElem || pItemElem->m_nItemNum < 1 || pItemElem->m_nTrade > 0 ||
             pItemElem->m_nVend > 0) return;
         const DWORD dwID = pItemElem->m_dwItemId;
+        if(dwID==GuildRenameTransactionV1::ScrollItem){
+            pUser->AddText("Open the Guild Name Change scroll dialog to choose a name. No item was consumed.");
+            return;
+        }
+        if(dwID==GuildRejoinTransactionV1::ScrollItem){
+            if(LOWORD(dwItemId)==ITYPE_ITEM&&pUser->GetWorld())
+                g_dpDBClient.SavePlayer(pUser,pUser->GetWorld()->GetID(),pUser->GetPos(),
+                    FALSE,NULL,NULL,dwId);
+            return;
+        }
         if(dwID==II_SYS_SYS_SCR_PARTYSUMMON){
             if(LOWORD(dwItemId)==ITYPE_ITEM)BeginPartySummon(dpidCache,dpidUser,dwId);
             return;
@@ -4616,7 +4628,7 @@ void CDPSrvr::OnDoUseItem( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf
             }
             if(dwID==II_SYS_SYS_SCR_SOKCHANG) {
                 // The scroll must be submitted with its selected equipment identity.
-                pUser->AddText("Open the Element Change scroll to select equipped gear and an element.");
+                pUser->AddText("Open the Element Change scroll, place an eligible unequipped item in the slot, and select an element.");
                 pUser->Unlock(theLineFile);return;
             }
 #ifdef __SM_CODE_0729
@@ -10201,10 +10213,10 @@ void CDPSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpidCache, DPID dpidUser, LPB
 	{
 		ar >> dwData;
 		char lpszPlayer[MAX_PLAYER]	= { 0, };
-		ar.ReadString( lpszPlayer, sizeof( lpszPlayer ) );
+        ar.ReadString(lpszPlayer,sizeof(lpszPlayer));
+        if(ar.IsOverrun()||ar.GetRemaining()!=0||!GameNamePolicyV1::Valid(lpszPlayer))return;
 
-
-		WORD wId	= LOWORD( dwData );
+        WORD wId	= LOWORD( dwData );
 		WORD wMode	= HIWORD( dwData );
 		if( (short)wId >= 0 )
 		{
@@ -10228,15 +10240,25 @@ void CDPSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpidCache, DPID dpidUser, LPB
 #ifdef __J0524
 void CDPSrvr::OnQuerySetGuildName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE, u_long )
 {
-    BYTE nId=0xff;char name[MAX_G_NAME]={};
-    ar>>nId;ar.ReadString(name,sizeof(name));
-    if(ar.IsOverrun()||ar.GetRemaining()!=0)return;
+    DWORD magic=0,slot=0,serial=0,guildId=0;
+    char previous[MAX_G_NAME]={},desired[MAX_G_NAME]={};
+    ar >> magic >> slot >> serial >> guildId;
+    ar.ReadString(previous,sizeof(previous));ar.ReadString(desired,sizeof(desired));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||magic!=0x314e5247||!serial||!guildId||
+       slot>=GuildRenameTransactionV1::PhysicalSlots||
+       !GuildRenameTransactionV1::OldName(previous)||!GuildRenameTransactionV1::NewName(desired)||
+       GuildRenameTransactionV1::SameName(previous,desired))return;
     CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
     if(!IsValidObj(user))return;
-    // The retired path cannot prove a fenced inventory/name transaction.
-    // Never reserve or consume an arbitrary inventory slot here.
-    user->AddText("Guild Name Change is not available in this build. No item was consumed.");
-    WriteLog("GUILD_RENAME_LEGACY_ITEM_BLOCKED owner=%u",user->m_idPlayer);
+    if(!GuildRenameTransactionV1::ItemRouteEnabled){
+        user->AddText("Guild Name Change is not available in this build. No item was consumed.");return;
+    }
+    if(!user->GetWorld())return;
+    GuildRenameTransactionV1::Intent intent={};
+    intent.slot=slot;intent.serial=serial;intent.guild=guildId;
+    memcpy(intent.previous,previous,strlen(previous)+1);
+    memcpy(intent.desired,desired,strlen(desired)+1);
+    g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos(),FALSE,NULL,NULL,NULL_ID,&intent);
 }
 
 #endif	// __J0524

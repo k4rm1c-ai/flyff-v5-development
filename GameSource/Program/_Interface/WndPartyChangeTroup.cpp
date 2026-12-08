@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameNamePolicyV1.h"
 #include "defineText.h"
 #include "AppDefine.h"
 #include "WndPartyChangeTroup.h"
@@ -94,63 +95,10 @@ BOOL CWndPartyChangeName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResu
 		CWndEdit *pEdit = (CWndEdit*)GetDlgItem( WIDC_EDIT1 );
 		CString PartyName = pEdit->GetString();
 
-		PartyName.TrimLeft();
-		PartyName.TrimRight();
-		LPCTSTR lpszString = PartyName;		
-		if( PartyName.IsEmpty() == FALSE )
-		{
-			CHAR c = PartyName[ 0 ];
-			if( PartyName.GetLength() < 3 || PartyName.GetLength() >= 16 )
-			{
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0011) ) );
-//				g_WndMng.OpenMessageBox( _T( "명칭에 3글자 이상, 16글자 이하로 입력 입력하십시오." ) );
-				return TRUE;
-			}
-			else
-			if( IsDBCSLeadByte( c ) == FALSE && isdigit( c ) ) 
-			{
-				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0012) ) );
-//				g_WndMng.OpenMessageBox( _T( "명칭에 첫글자를 숫자로 사용할 수 없습니다." ) );
-				return TRUE;
-			}
-			else
-			{
-
-				int i = 0;
-for( i = 0; i < PartyName.GetLength(); i++ )
-				{
-					c = PartyName[ i ];
-					//BOOL a = isalpha( c );
-					//BOOL b = isdigit( c );
-					// 숫자나 알파벳이 아닐 경우는 의심하자.
-					if( IsDBCSLeadByte( c ) == TRUE ) 
-					{
-						CHAR c2 = PartyName[ ++i ];
-						DWORD word = ( ( c << 8 ) & 0xff00 ) | ( c2 & 0x00ff );
-						if( g_Option.m_nLanguage == LANG_KOR )
-						{
-							if( IsHangul( word ) == FALSE ) 
-							{
-								g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0014) ) );
-//								g_WndMng.OpenMessageBox( _T( "명칭에 한자나 특수 문자를 사용할 수 없습니다." ) );
-								return TRUE;
-							}
-						}
-					}
-					else
-					if( g_Option.m_nLanguage != LANG_THA )
-					{
-						if( isalnum( c ) == FALSE || iscntrl( c ) )
-						{
-							// 특수 문자도 아니다 (즉 콘트롤 또는 !@#$%^&**()... 문자임)
-							g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0013) ) );
-//							g_WndMng.OpenMessageBox( _T( "명칭에 콘트롤이나 스페이스, 특수 문자를 사용할 수 없습니다." ) );
-							return TRUE;
-						}
-					}
-				}
-			}
-
+        if(!GameNamePolicyV1::Valid(PartyName)){
+            pEdit->SetFocus();g_WndMng.OpenMessageBox("Use 3-16 letters or numbers, with single spaces between words.");return TRUE;
+        }
+        {
 			if( IsInvalidName( PartyName ) )
 			{
 				g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0020) ) );
@@ -165,18 +113,13 @@ for( i = 0; i < PartyName.GetLength(); i++ )
 			}
 			else
 			{
-				g_DPlay.SendChangeTroup( TRUE, m_sParty );
+                if(g_Party.m_nKindTroup==1)g_DPlay.SendChangePartyName(m_sParty);
+                else g_DPlay.SendChangeTroup(TRUE,m_sParty);
 //				g_DPlay.SendChangePartyName( m_sParty );
 				Destroy();			
 			}
 #endif
 			
-		}
-		else
-		{
-			g_WndMng.OpenMessageBox( _T( prj.GetText(TID_DIAG_0011) ) );
-//			g_WndMng.OpenMessageBox( _T( "명칭에 3글자 이상, 16글자 이하로 입력 입력하십시오." ) );
-			return TRUE;
 		}
 	}
 	else if( nID == WIDC_CANCEL )

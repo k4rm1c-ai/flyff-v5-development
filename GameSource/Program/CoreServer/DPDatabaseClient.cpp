@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "GuildRejoinTransactionV1.h"
+#include "GuildRenameTransactionV1.h"
 #include "player.h"
 #include "dpcachesrvr.h"
 #include "DPCoreSrvr.h"
@@ -46,6 +48,9 @@ CDPDatabaseClient::CDPDatabaseClient()
 
 #ifdef __ADDNEWGUILD
 	ON_MSG( PACKETTYPE_GUILD_MEMBERTIME, &CDPDatabaseClient::OnGuildMemberTime );
+    ON_MSG(PACKETTYPE_GUILD_REJOIN_RESET_V1,&CDPDatabaseClient::OnGuildRejoinResetV1);
+    ON_MSG(PACKETTYPE_GUILD_RENAME_COMMITTED_V1,&CDPDatabaseClient::OnGuildRenameCommittedV1);
+    ON_MSG(PACKETTYPE_GUILD_INITIAL_NAME_RESULT_V1,&CDPDatabaseClient::OnGuildInitialNameResultV1);
 #endif // __ADDNEWGUILD
 #ifdef __CHARGEDITEM0728
 	ON_MSG( PACKETTYPE_BUYING_INFO, &CDPDatabaseClient::OnBuyingInfo );
@@ -258,10 +263,10 @@ void CDPDatabaseClient::SendGuildPenya( u_long idGuild, DWORD adwPenya[] )
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
 
-void CDPDatabaseClient::SendGuildSetName( u_long uidGuild, char * szName )
+void CDPDatabaseClient::SendGuildSetName( u_long uidGuild, char * szName, u_long owner )
 {
 	BEFORESEND( ar, PACKETTYPE_GUILD_SETNAME );
-	ar << uidGuild;
+	ar << uidGuild << owner;
 	ar.WriteString( szName );
 	SEND( ar, this, DPID_SERVERPLAYER );
 }
@@ -461,6 +466,65 @@ void CDPDatabaseClient::OnDelPlayer( CAr & ar )
 #endif	// __GUILD0712
 
 #ifdef __ADDNEWGUILD
+void CDPDatabaseClient::OnGuildRejoinResetV1(CAr& ar)
+{
+    DWORD owner=0;char expiry[13]={};
+    ar >> owner;ar.Read(expiry,13);
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!owner||!GuildRejoinTransactionV1::Minute(expiry))return;
+    CMclAutoLock lock(g_PlayerMng.m_AddRemoveLock);
+    CPlayer* player=g_PlayerMng.GetPlayer(owner);
+    if(!player||player->m_idGuild)return;
+    CString current=player->m_tGuildMember.Format("%Y%m%d%H%M");
+    if(strcmp((LPCTSTR)current,expiry)!=0)return;
+    player->m_tGuildMember=CTime(2000,1,1,0,0,0);
+    WriteLog("GUILD_REJOIN_CORE_APPLIED owner=%u",owner);
+}
+void CDPDatabaseClient::OnGuildInitialNameResultV1(CAr& ar)
+{
+    DWORD id=0,owner=0,outcome=0;char name[48]={};
+    ar>>id>>owner>>outcome;ar.ReadString(name,sizeof(name));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!id||!owner||
+        (outcome!=1&&outcome!=3)||!GameNamePolicyV1::Valid(name))return;
+    CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);
+    CMclAutoLock guilds(g_GuildMng.m_AddRemoveLock);
+    CGuild* guild=g_GuildMng.GetGuild(id);
+    if(outcome==3){
+        CPlayer* player=g_PlayerMng.GetPlayer(owner);
+        if(player&&player->m_idGuild==id)g_DPCacheSrvr.RejectGuildNameV1(player);
+        return;
+    }
+    if(!guild||strcmp(guild->m_szGuild,name)==0)return;
+    if(guild->m_szGuild[0]||!g_GuildMng.SetName(guild,name)){
+        WriteError("GUILD_INITIAL_NAME_CORE_PROJECTION_MISMATCH guild=%u",id);return;
+    }
+    g_dpCoreSrvr.SendGuildSetName(id,guild->m_szGuild);
+    g_DPCacheSrvr.PublishCommittedGuildNameV1(id,guild->m_szGuild);
+}
+void CDPDatabaseClient::OnGuildRenameCommittedV1(CAr& ar)
+{
+    DWORD id=0;ULONGLONG publication=0;char previous[48]={},desired[48]={};
+    ar>>id;ar.Read(&publication,sizeof(publication));ar.ReadString(previous,sizeof(previous));ar.ReadString(desired,sizeof(desired));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!id||!publication||
+        !GuildRenameTransactionV1::OldName(previous)||!GuildRenameTransactionV1::NewName(desired)||
+        GuildRenameTransactionV1::SameName(previous,desired))return;
+    CMclAutoLock players(g_PlayerMng.m_AddRemoveLock);
+    CMclAutoLock guilds(g_GuildMng.m_AddRemoveLock);
+    if(m_guildRenamePublication[id]>=publication)return;
+    CGuild* guild=g_GuildMng.GetGuild(id);
+    if(!guild){m_guildRenamePublication[id]=publication;return;}
+    if(strcmp(guild->m_szGuild,desired)==0){
+        m_guildRenamePublication[id]=publication;return;
+    }
+    if(strcmp(guild->m_szGuild,previous)||!g_GuildMng.SetName(guild,desired)){
+        WriteError("GUILD_RENAME_CORE_PROJECTION_MISMATCH guild=%u publication=%I64u",id,publication);return;
+    }
+    m_guildRenamePublication[id]=publication;
+    // Non-item name broadcast only: the exact scroll receipt separately
+    // handles inventory consumption in the authenticated owner session.
+    g_dpCoreSrvr.SendGuildSetName(id,guild->m_szGuild);
+    g_DPCacheSrvr.PublishCommittedGuildNameV1(id,guild->m_szGuild);
+    WriteLog("GUILD_RENAME_CORE_APPLIED guild=%u publication=%I64u",id,publication);
+}
 void CDPDatabaseClient::OnGuildMemberTime( CAr & ar )
 {
 	u_long idPlayer;

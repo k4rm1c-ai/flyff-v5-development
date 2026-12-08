@@ -106,8 +106,9 @@ CD3DApplication::CD3DApplication()
     m_bDeviceLost       = false;
     m_bMinimized        = false;
     m_bMaximized        = false;
-    m_bIgnoreSizeChange = false;
-    m_bInteractiveSizing = false;
+    m_bIgnoreSizeChange = false;
+    m_bInteractiveSizing = false;
+    m_bSizePreviewRendering = false;
     SetRectEmpty( &m_rcInteractiveSize );
     m_dwInteractiveSizeTick = 0;
     m_bDeviceObjectsInited = false;
@@ -548,7 +549,36 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
 {
     switch( uMsg )
     {
+        case WM_ERASEBKGND:
+#ifdef __CLIENT
+            if(m_bInteractiveSizing && m_bWindowed && m_pd3dDevice &&
+                !m_bDeviceLost && m_bDeviceObjectsRestored &&
+                !Render2DBridge::Running())return 1;
+#endif
+            break;
+
         case WM_PAINT:
+#ifdef __CLIENT
+            // Repaint the existing backbuffer in the sizing modal loop.
+            // No device Reset or FrameMove here; reconcile on the idle loop.
+            if(m_bInteractiveSizing && m_bWindowed && !m_bMinimized &&
+                !m_bDeviceLost && m_pd3dDevice && m_bDeviceObjectsInited &&
+                m_bDeviceObjectsRestored && !m_bSizePreviewRendering &&
+                !Render2DBridge::Running())
+            {
+                PAINTSTRUCT paint;
+                BeginPaint(hWnd,&paint);
+                m_bSizePreviewRendering=true;
+                if(m_pd3dDevice->TestCooperativeLevel()==D3D_OK && Render()==S_OK)
+                {
+                    if(m_pd3dDevice->Present(NULL,NULL,NULL,NULL)==D3DERR_DEVICELOST)
+                        m_bDeviceLost=true;
+                }
+                m_bSizePreviewRendering=false;
+                EndPaint(hWnd,&paint);
+                return 0;
+            }
+#endif
             // Handle paint messages when the app is paused
             if( m_pd3dDevice && !m_bActive && m_bWindowed &&
                 !m_bInteractiveSizing && m_bDeviceObjectsInited && m_bDeviceObjectsRestored )
@@ -639,6 +669,8 @@ LRESULT CD3DApplication::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam,
                     // user stops dragging, and a WM_EXITSIZEMOVE message comes.
                 }
             }
+            if(m_bInteractiveSizing && wParam!=SIZE_MINIMIZED)
+                InvalidateRect(hWnd,NULL,FALSE);
             break;
 
         case WM_EXITSIZEMOVE:

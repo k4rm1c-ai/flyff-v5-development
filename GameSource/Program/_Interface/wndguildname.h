@@ -1,9 +1,14 @@
 #ifndef __WNDGUILDNAME__H
 #define __WNDGUILDNAME__H
 
-class CWndGuildName : public CWndNeuz 
-{ 
-public: 
+class CWndGuildName : public CWndNeuz
+{
+    DWORD m_renameOwner,m_renameGuild,m_renameSlot,m_renameSerial;
+    char m_previous[48];
+    bool m_renameMode,m_sent;
+    bool RenameReady() const;
+public:
+    static void OpenRename(CItemElem* scroll); 
 	CWndGuildName(); 
 	~CWndGuildName(); 
 

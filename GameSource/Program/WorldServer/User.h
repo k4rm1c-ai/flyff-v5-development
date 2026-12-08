@@ -22,6 +22,8 @@ struct SaveCommitId179 { BYTE bytes[16]; };
 #include "ExpBoxCollectionV1.h"
 #include "MonsterCollectionSummonV1.h"
 #include "LooterPetSettingsV1.h"
+#include "GuildRejoinTransactionV1.h"
+#include "GuildRenameTransactionV1.h"
 class CCommonCtrl;
 #ifdef __NEWGUILD
 #include "guild.h"
@@ -173,6 +175,17 @@ public:
     D3DXVECTOR3 m_expDirtyPos;
     BOOL m_expDirtyLogout;
     std::vector<BYTE> m_expPendingPacket;
+    GuildRejoinTransactionV1::Request m_guildRejoinRequest{};
+    GuildRejoinTransactionV1::Reservation m_guildRejoinReservation;
+    GuildRenameTransactionV1::Request m_guildRenameRequest{};
+    GuildRenameTransactionV1::Reservation m_guildRenameReservation;
+    bool GuildRejoinPending() const{return m_guildRejoinReservation.BlocksOwnerSave();}
+    bool GuildRenamePending() const{return m_guildRenameReservation.BlocksOwnerSave();}
+    bool GuildScrollPending() const{return GuildRejoinPending()||GuildRenamePending();}
+    bool GuildRejoinReservedItem(DWORD slot,DWORD serial) const{
+        return (GuildRejoinPending()&&m_guildRejoinRequest.slot==slot&&m_guildRejoinRequest.serial==serial)||
+               (GuildRenamePending()&&m_guildRenameRequest.slot==slot&&m_guildRenameRequest.serial==serial);
+    }
 	DWORD			m_dwTimeout4Save;
 	DWORD			m_dwPlayerTime;
 	DWORD			m_dwSavePlayerTime;

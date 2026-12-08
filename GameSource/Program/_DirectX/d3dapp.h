@@ -63,6 +63,7 @@ protected:
     bool              m_bMaximized;
     bool              m_bIgnoreSizeChange;
     bool              m_bInteractiveSizing;
+    bool              m_bSizePreviewRendering;
     RECT              m_rcInteractiveSize;
     DWORD             m_dwInteractiveSizeTick;
     bool              m_bDeviceObjectsInited;

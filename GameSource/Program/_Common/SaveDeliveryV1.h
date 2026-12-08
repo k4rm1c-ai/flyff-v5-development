@@ -8,6 +8,7 @@
 #include <string>
 #include <memory>
 #include <stddef.h>
+#include <string.h>
 namespace SaveDeliveryV1 {
 // Process-local registry. Every session must originate in an authenticated
 // SQL join. Unknown sessions fail closed after DB restart. Lock externally.
@@ -33,17 +34,18 @@ inline bool Valid(const Identity& i){
   i.revision<INT64_MAX&&i.after<=INT64_MAX&&HasId(i.id);
 }
 inline bool Same(const Identity& a,const Identity& b){return Same(a.binding,b.binding)&&a.revision==b.revision&&a.after==b.after&&a.id==b.id;}
-struct Request {Identity identity;Digest digest;bool tagged,logout;SaveId pairId{};};
+struct Request {Identity identity;Digest digest;bool tagged,logout;SaveId pairId{};char guildRejoinExpiry[13]={};uint32_t guildRenameId=0;char guildPrevious[48]={},guildDesired[48]={};};
 struct JoinTicket {Binding binding;uint32_t auth;uint32_t slot;uint32_t issued;std::string account;};
 static const uint32_t JoinTicketLifetime=60000;
 inline bool FreshJoinTicket(uint32_t issued,uint32_t now){return uint32_t(now-issued)<JoinTicketLifetime;}
 
-inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout&&a.pairId==b.pairId;}
-struct Result {uint32_t outcome;int64_t revision,exp;uint64_t deadline,claimEvent;};
+inline bool Same(const Request& a,const Request& b){return Same(a.identity,b.identity)&&a.digest==b.digest&&a.tagged==b.tagged&&a.logout==b.logout&&a.pairId==b.pairId&&!memcmp(a.guildRejoinExpiry,b.guildRejoinExpiry,13)&&a.guildRenameId==b.guildRenameId&&!memcmp(a.guildPrevious,b.guildPrevious,48)&&!memcmp(a.guildDesired,b.guildDesired,48);}
+struct Result {uint32_t outcome;int64_t revision,exp;uint64_t deadline,claimEvent;uint32_t guildRejoinOutcome=0;uint64_t guildRenamePublication=0;};
 inline bool Success(const Result& r){return r.outcome==1||r.outcome==2;}
 inline bool Valid(const Identity& i,const Result& r){
- return Valid(i)&&((Success(r)&&r.revision==(int64_t)(i.revision+1)&&r.exp==(int64_t)i.after)||
-   (r.outcome==3&&r.deadline==0&&r.claimEvent==0));
+ return Valid(i)&&((Success(r)&&r.revision==(int64_t)(i.revision+1)&&r.exp==(int64_t)i.after&&
+    (r.guildRejoinOutcome==0||((r.guildRejoinOutcome==1||r.guildRejoinOutcome==3)&&!r.deadline&&!r.claimEvent)))||
+   (r.outcome==3&&r.deadline==0&&r.claimEvent==0&&r.guildRejoinOutcome==0));
 }
 enum Phase {Idle,Prepared,Admitted,Terminal};
 enum ProbeResult {Denied,Busy,Fresh,RetryPrepared,RetryAdmitted,RetryTerminal};
@@ -259,6 +261,8 @@ public:
   if(it==entries_.end())return false;
   auto& e=it->second;
   if(e.phase!=Admitted||HasId(e.request.pairId)||!Same(e.request.identity,id)||!Valid(id,r)||!outstanding_)return false;
+   if(Success(r)&&((e.request.guildRejoinExpiry[0]!=0||e.request.guildRenameId!=0)!=(r.guildRejoinOutcome!=0)))return false;
+  if((r.guildRenamePublication!=0)!=(Success(r)&&e.request.guildRenameId!=0&&r.guildRejoinOutcome==1))return false;
   if(notify)*notify=CanNotify(e);
   e.result=r;e.phase=Terminal;--outstanding_;
   if(e.disconnected&&Success(r))entries_.erase(it);
