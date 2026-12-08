@@ -179,9 +179,17 @@ def list_drafts():
 def review_draft(uid):
     if not re.fullmatch(r'[a-f0-9]{16}',uid):raise ValueError('Unknown draft')
     folder=DRAFTS/uid;doc=json.loads((folder/'manifest.json').read_text(encoding='utf-8'));out=[]
+    if doc['kind']=='Native new world package':
+        import native_world_create as create,promotion as pm
+        folder=pm.check_chain(DRAFTS,uid,directory=True)
+        doc=json.loads(pm.safe(folder,'manifest.json').read_bytes())
+        return create.review(ROOT,folder,doc)
     if doc['kind']=='Native multi-tile terrain draft':
         import native_multitile
         native_multitile.verify_review(ROOT,folder,doc)
+    elif doc['kind']=='Native cross-tile scenery draft':
+        import native_scenery_transfer
+        native_scenery_transfer.verify_review(ROOT,folder,doc)
     elif doc['kind']=='Native asset compatibility recovery draft':
         import native_asset_recovery
         native_asset_recovery.verify(ROOT,folder,doc)
@@ -191,7 +199,7 @@ def review_draft(uid):
         original=p.read_bytes();new=q.read_bytes()
         if sha(new)!=row['after']:raise ValueError('Draft bytes changed')
         stale=sha(original)!=row['before']
-        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native multi-tile terrain draft','Native animation draft','Native effect draft','Native model material draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
+        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native terrain surface draft','Native cross-tile scenery draft','Native multi-tile terrain draft','Native animation draft','Native effect draft','Native model material draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
             out.append({**row,'stale':stale,'diff':f'Binary replacement: {len(original)} -> {len(new)} bytes. Review source and replacement hashes and format validation. No live asset modified.','truncated':False})
         else:
             a,_,_=decode_text(original);b,_,_=decode_text(new)

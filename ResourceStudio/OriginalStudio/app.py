@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -42,7 +42,7 @@ class Handler(legacy.Handler):
         if not self.allowed():return self.respond({'error':'Use the local Original Studio address'},403)
         u=urlsplit(self.path);p=u.path;q={k:v[0] for k,v in parse_qs(u.query).items()}
         try:
-            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/terrain_surface.js','/world_minimap.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js','/character_composer.js','/multitile.js','/coordinated_release.js','/studio_actions.js'):
+            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/terrain_surface.js','/world_minimap.js','/world_create.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js','/character_composer.js','/multitile.js','/coordinated_release.js','/studio_actions.js'):
                 name='index.html' if p=='/' else p[1:];mime='text/html' if name.endswith('html') else 'text/css' if name.endswith('css') else 'text/javascript'
                 return self.payload((HERE/name).read_bytes(),mime+'; charset=utf-8')
             if p in PAGES:
@@ -108,6 +108,8 @@ class Handler(legacy.Handler):
             if p=='/v2/scenery-transfer':return self.respond(native_scenery_transfer.inspect(ws.ROOT,q['world'],q['source'],q['destination']))
             if p=='/v2/scenery-catalog':return self.respond(native_world_scene.scenery_catalog())
             if p=='/v2/scenery-asset':return self.respond(native_world_scene.scenery_asset(ws.ROOT,int(q['object_id'])))
+            if p=='/v2/world-create/archive':
+                raw,_=native_world_create.archive(q['id']);return self.payload(raw,'application/zip')
             if p=='/v2/worlds':return self.respond(native_world.worlds())
             if p=='/v2/world':return self.respond(native_world.world(CATALOG,q['id']))
             if p=='/v2/terrain':return self.respond(native_world.terrain_info(CATALOG,q['id']))
@@ -193,6 +195,8 @@ class Handler(legacy.Handler):
             if p=='/v2/localization/draft':return self.respond(native_localization.draft(data))
             if p=='/v2/asset/paired-draft':return self.respond(asset_library.draft(CATALOG,data))
             if p=='/v2/asset/draft':return self.respond(asset_editor.draft(CATALOG,data))
+            if p=='/v2/world-create/preview':return self.respond(native_world_create.preview(data))
+            if p=='/v2/world-create/draft':return self.respond(native_world_create.draft(data))
             if p=='/v2/world-minimap':return self.respond(native_world_minimap.generate(data))
             if p=='/v2/scenery-transfer/preview':return self.respond(native_scenery_transfer.preview(data))
             if p=='/v2/scenery-transfer/draft':return self.respond(native_scenery_transfer.draft(data))
