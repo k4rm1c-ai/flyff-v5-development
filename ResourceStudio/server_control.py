@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import secrets
 import subprocess
+import locale
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -27,8 +29,24 @@ _pending: dict[str, tuple[str, float]] = {}
 
 
 def _run(args: list[str], timeout: int) -> subprocess.CompletedProcess:
-    return subprocess.run(args, capture_output=True, text=True, timeout=timeout,
-                          check=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    # Native launchers start long-lived child programs. On Windows those
+    # children can inherit capture pipes and keep communicate() waiting even
+    # after the launcher has exited. Capture to files instead; wait only for
+    # the actual launcher, never for EOF from the game servers.
+    with tempfile.TemporaryFile(mode='w+b') as out, tempfile.TemporaryFile(mode='w+b') as err:
+        try:
+            result = subprocess.run(args, stdout=out, stderr=err, timeout=timeout,
+                                    check=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError('Native server operation timed out; inspect process and save state before retrying.') from exc
+        encoding = locale.getpreferredencoding(False)
+        out.seek(0); err.seek(0)
+        stdout = out.read(1024*1024 + 1)
+        stderr = err.read(1024*1024 + 1)
+        if len(stdout)>1024*1024 or len(stderr)>1024*1024:
+            raise ValueError('Native launcher output exceeds review limit; inspect process state.')
+        return subprocess.CompletedProcess(args, result.returncode,
+            stdout.decode(encoding, errors='replace'), stderr.decode(encoding, errors='replace'))
 
 
 def _canonical(root: Path) -> Path:
