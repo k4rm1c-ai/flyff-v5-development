@@ -4,7 +4,19 @@ import re, hashlib
 from pathlib import Path
 APP=re.compile(r'(?m)^[ \t]*(APP_\w+)[ \t]+"([^"\r\n]*)"[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(0x[\da-fA-F]+|\d+)[ \t]+(-?\d+)[ \t]*\r?$')
 CTRL=re.compile(r'(?m)^[ \t]*(WTYPE_\w+)[ \t]+(WIDC_\w+)[ \t]+"([^"\r\n]*)"[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(-?\d+)[ \t]+(0x[\da-fA-F]+|\d+)')
-TITLE=re.compile(r'(?m)^[ \t]*//[ \t]*Title String[ \t]*\r?\n(?:[^\r\n]*\r?\n)*?^[ \t]*LANG_ENG[ \t]+([^\r\n]*)')
+# The loader reads the first brace-delimited language block, not its
+# optional legacy comment. Stop at the first closing brace to exclude the
+# following Help Key/ToolTip block.
+TITLE_OPEN=re.compile(r'(?m)^[ \t]*\{[ \t]*\r?$')
+TITLE_CLOSE=re.compile(r'(?m)^[ \t]*\}[ \t]*\r?$')
+TITLE=re.compile(r'(?m)^[ \t]*LANG_ENG[ \t]+([^\r\n]*)')
+def title_match(text,start,end):
+    opening=TITLE_OPEN.search(text,start,end)
+    if opening is None:return None
+    closing=TITLE_CLOSE.search(text,opening.end(),end)
+    if closing is None:return None
+    matches=list(TITLE.finditer(text,opening.end(),closing.start()))
+    return matches[0] if len(matches)==1 else None
 MAX_PATCHES=500
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def decode(raw):
@@ -21,12 +33,12 @@ class Layout:
         for index,m in enumerate(matches):
             end=matches[index+1].start() if index+1<len(matches) else len(self.text)
             cs=list(CTRL.finditer(self.text,m.end(),end))
-            key=f'{m[1]}:{index}';title=TITLE.search(self.text,m.end(),cs[0].start() if cs else end)
+            key=f'{m[1]}:{index}';title=title_match(self.text,m.end(),cs[0].start() if cs else end)
             row={'key':key,'id':m[1],'texture':m[2],'tile':int(m[3]),'width':int(m[4]),'height':int(m[5]),'style':m[6],'title':title[1] if title else '', 'controls':[]}
             self.spans[key]={'width':m.span(4),'height':m.span(5)}
             if title:self.spans[key]['title']=title.span(1)
             for k,c in enumerate(cs):
-                ct=TITLE.search(self.text,c.end(),cs[k+1].start() if k+1<len(cs) else end)
+                ct=title_match(self.text,c.end(),cs[k+1].start() if k+1<len(cs) else end)
                 ck=f'{key}:{k}'
                 control={'key':ck,'id':c[2],'type':c[1],'texture':c[3],'tile':int(c[4]),'rect':[int(c[i]) for i in range(5,9)],'style':c[9],'title':ct[1] if ct else ''}
                 row['controls'].append(control)

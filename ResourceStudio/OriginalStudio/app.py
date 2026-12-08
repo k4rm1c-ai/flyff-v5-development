@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -81,7 +81,8 @@ class Handler(legacy.Handler):
             if p=='/v2/ui/applet':
                 doc=layout();a=doc.bykey.get(q['key'])
                 if a is None:raise ValueError('Unknown applet')
-                return self.respond({'sha256':sha(doc.raw),'applet':a})
+                return self.respond({'sha256':sha(doc.raw),'applet':a,'appearance':native_ui_preview.appearance(doc,q['key'])})
+            if p=='/v2/ui/sprite':return self.payload(native_ui_preview.png(native_ui_preview.sprite(ws.ROOT,q['name'],int(q['frames']),int(q['state']))),'image/png')
             if p=='/v2/texture':return self.payload(texture(q['name']),'image/png')
             if p=='/v2/drafts':return self.respond(ws.list_drafts())
             if p=='/v2/promotions':return self.respond(promotion.status())
@@ -143,6 +144,7 @@ class Handler(legacy.Handler):
             data=json.loads(self.rfile.read(n))
             if p=='/v2/refresh':
                 texture.cache_clear();return self.respond(CATALOG.refresh())
+            if p=='/v2/ui/preview-skin':return self.respond(native_ui_preview.render_skin(layout(),data))
             if p=='/v2/ui/validate':
                 doc=layout()
                 if data.get('sha256')!=sha(doc.raw):raise ValueError('UI source changed; reload')
