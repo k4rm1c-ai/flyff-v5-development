@@ -12,7 +12,7 @@ let view='home',version=0,stats=null,currentFile=null,queryState={q:'',root:'',k
 const groups=[
  ['Workspace',[['home','Overview','\u25a6'],['files','Project explorer','\u2315'],['drafts','Drafts & review','\u2630']]],
  ['Source',[['source','Source center','\u25a4'],['source-files','Source files','\u25a7'],['qa','Tests & QA','\u2611']]],
- ['Programs',[['servers','Server Control Center','\u25a5'],['build','Build manager','\u2692'],['program-files','Server program files','\u25cb']]],
+ ['Programs',[['servers','Server Control Center','\u25a5'],['build','Build manager','\u2692'],['corejson','CoreJson release candidates','\u25c7'],['program-files','Server program files','\u25cb']]],
  ['Database',[['database','Database center','\u2699'],['database-files','SQL & database files','\u25a4']]],
  ['Resources',[['ui','UI layout editor','\u25a3'],['items','Item editor','\u25c7'],['monsters','Monster & NPC editor','\u25ce'],['skills','Skill editor','\u2726'],['skill-levels','Skill levels','\u2699'],['drops','Drops & rewards','\u25bd'],['npcs','NPC shops & scripts','\u2302'],['quests','Quest editor','\u2611'],['world','World & terrain','\u25eb'],['world-scene','3D world scene','\u25c8'],['placements','World objects & NPCs','\u25c9'],['models','Models & animations','\u25c8'],['effects','Effects & particles','\u2728'],['textures','Textures & icons','\u25a7'],['audio','Audio & music','\u266b'],['collection','Collection & pets','\u2606'],['events','Events & weather','\u25d0'],['localization','Localization','Aa'],['settings','Gameplay settings','\u2637'],['native','All native text','\u2261']]],
  ['Client',[['client','Client center','\u25c9'],['client-files','Client files','\u25a7'],['legacy','Classic ResourceStudio','\u25a6']]]];
@@ -35,7 +35,7 @@ function navigate(id,force=false){
  if(!force&&!confirmLeave())return;dirty=false;view=id;version++;currentFile=null;$('content').classList.remove('frame-mode');$('content').replaceChildren();$('crumb').textContent=labels[id]||'Workspace';
  document.querySelectorAll('.nav-item').forEach(x=>{const active=x.dataset.nav===id;x.classList.toggle('active',active);if(active)x.closest('details').open=true});
  location.hash=id;
- if(id==='home')home();else if(id==='ui')window.openLayoutEditor($('content'));else if(id==='drafts')drafts();else if(id==='skills'||id==='skill-levels')window.openSkillEditor(id);
+ if(id==='home')home();else if(id==='ui')window.openLayoutEditor($('content'));else if(id==='drafts')drafts();else if(['items','monsters','skills','skill-levels'].includes(id))window.openCoreResourceEditor(id);else if(id==='corejson')window.openCoreJsonCandidates();
  else if(id==='world')window.openWorldEditor();else if(id==='world-scene')window.openWorldScene();else if(id==='placements')window.openPlacementEditor();else if(id==='models'||id==='effects')window.openMotionEffects(id);else if(id==='servers')window.openServerManager();
  else if(legacy[id])openLegacy(id);else{const rootMap={'source-files':'Source','program-files':'Server','database-files':'Database','client-files':'Client'};queryState={q:id==='collection'?'collection':id==='program-files'?'Program/':'',root:rootMap[id]||'',kind:filters[id]||'',page:1};explorer(id)}
 }

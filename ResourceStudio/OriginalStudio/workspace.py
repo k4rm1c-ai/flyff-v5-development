@@ -17,7 +17,7 @@ PROTECTED_EXT={'.key','.pem','.pfx','.p12','.crt','.der','.cer','.savepacket','.
 PROTECTED_NAME=re.compile(r'(?i)(password|credential|secret|private.?key|auth.?token|\.env(?:\.|$)|account(?:server|client)?\.ini|voice.*\.ini)')
 def restricted(rel):
     p=Path(rel);parts={s.casefold() for s in p.parts}
-    return p.suffix.casefold() in PROTECTED_EXT or bool(PROTECTED_NAME.search(p.name)) or bool(parts&{'backups','revisionbackups','originalstudiopromotions','pendingsaves','pendingsavesv2','.git','certificates','private','secrets'}) or ('database' in parts and ('diagnostics' in parts or p.suffix.lower() in ('.log','.json','.out','.err'))) or p.suffix.lower()=='.log'
+    return p.suffix.casefold() in PROTECTED_EXT or bool(PROTECTED_NAME.search(p.name)) or bool(parts&{'backups','revisionbackups','originalstudiopromotions','corejsoncandidates','pendingsaves','pendingsavesv2','.git','certificates','private','secrets'}) or ('database' in parts and ('diagnostics' in parts or p.suffix.lower() in ('.log','.json','.out','.err'))) or p.suffix.lower()=='.log'
 def category(rel):
     p=Path(rel);ext=p.suffix.lower();n=p.name.lower();d=p.parts[0] if p.parts else ''
     if restricted(rel):return 'Protected / metadata'

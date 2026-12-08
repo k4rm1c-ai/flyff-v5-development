@@ -161869,15 +161869,15 @@
     {
       "source": "ResourceStudio/OriginalStudio/app.js",
       "target": "ResourceStudio/OriginalStudio/app.js",
-      "sha256": "5726ebcd39688ecdb98a43b2287bf8ddfb3fda4813aebf3c835dc2b087b270cc",
-      "bytes": 22852,
+      "sha256": "4a9ca931ef6ec138603704394eefd72040cd7fd93345a7d888f585aee9df4b73",
+      "bytes": 22990,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/app.py",
       "target": "ResourceStudio/OriginalStudio/app.py",
-      "sha256": "d81619fb0c43edef86698f0a118c878d4ecd15c1e426d61905d2cc2b3afe434c",
-      "bytes": 11976,
+      "sha256": "7aaf910ddadd117324e9aadd7a56502a6e8daabf554776390a0c97d61efa68ff",
+      "bytes": 12456,
       "lfs_required": false
     },
     {
@@ -161902,6 +161902,20 @@
       "lfs_required": false
     },
     {
+      "source": "ResourceStudio/OriginalStudio/corejson_candidates.py",
+      "target": "ResourceStudio/OriginalStudio/corejson_candidates.py",
+      "sha256": "314adbf71d187a0d81be245308508e519497262b03e045a827919a05271a8541",
+      "bytes": 18619,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/corejson_center.js",
+      "target": "ResourceStudio/OriginalStudio/corejson_center.js",
+      "sha256": "ad2d1a4f6e24d060be967cfbfa9ad7d0d111f8e7c98be2176075fd4432f98373",
+      "bytes": 6068,
+      "lfs_required": false
+    },
+    {
       "source": "ResourceStudio/OriginalStudio/desktop_launcher.py",
       "target": "ResourceStudio/OriginalStudio/desktop_launcher.py",
       "sha256": "c51669fffb3aab7fe72e4884c631ee839ef151f441700aeaf9e4aa2dad5d1697",
@@ -161918,8 +161932,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/index.html",
       "target": "ResourceStudio/OriginalStudio/index.html",
-      "sha256": "0e202c99e90eb0df1c8924b1ce41271db33ce27ec38a05276ef349ecf9ce0ca9",
-      "bytes": 1960,
+      "sha256": "0cef92cd3b86e46a9d600c4ed4490c18439fa9b8012631cfd59f919b7c4755b8",
+      "bytes": 2003,
       "lfs_required": false
     },
     {
@@ -162030,8 +162044,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/README.md",
       "target": "ResourceStudio/OriginalStudio/README.md",
-      "sha256": "f80f8c8307c6d165a94825bb76fa33156f89ae9af3ed4796eab36d03080099bb",
-      "bytes": 12030,
+      "sha256": "bffa2c8eca94a1461adf040bda7cec2432312b90a2778e8365c8ed1da34ec120",
+      "bytes": 14310,
       "lfs_required": false
     },
     {
@@ -162053,6 +162067,13 @@
       "target": "ResourceStudio/OriginalStudio/test_animation_attachments.py",
       "sha256": "bb2f28fef8d57643a491b5bda63afc657b15e1eb0168fa7866ca4f126d49cfa0",
       "bytes": 5891,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/test_corejson_candidates.py",
+      "target": "ResourceStudio/OriginalStudio/test_corejson_candidates.py",
+      "sha256": "05d2f810b4c69911d40886024dfd1fa869b38f9f38f2ef9da00b0a5d07c35d86",
+      "bytes": 7396,
       "lfs_required": false
     },
     {
@@ -162100,8 +162121,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/workspace.py",
       "target": "ResourceStudio/OriginalStudio/workspace.py",
-      "sha256": "7235c9248fbc9e7c62c8df1d29e0f54bce6b13d2c57a7af06b1f29108a5029dd",
-      "bytes": 12751,
+      "sha256": "1a51884dc6dd6de64d54b7979a567e1169d22fe3112988d09c350380dc23ed97",
+      "bytes": 12772,
       "lfs_required": false
     },
     {
@@ -501770,12 +501791,15 @@
     "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
   ],
   "studio_upgrade": {
-    "scope": "Studio tools only, includes native landscape scene and static object editor",
-    "source_base_commit": "27ed3481c410a6ba59fa4f113d9b880f2632edfc",
-    "verified_utc": "2026-12-08T08:12:23.632015+00:00",
-    "direct_checks": 99,
-    "focused_browser_checks": 12,
+    "scope": "Studio tools only, includes pinned CoreJson candidate generator and unified numeric resource editors",
+    "source_base_commit": "8eb658bf3411a70e0a05fafbf9dbef440e1ff4db",
+    "verified_utc": "2026-12-08T08:27:36.123143+00:00",
+    "direct_checks": 109,
+    "candidate_http_checks": 6,
+    "focused_browser_checks": 17,
+    "native_guard_fixture_builds": 4,
     "native_deployment_formats": 9,
+    "corejson_direct_deployment": false,
     "active_game_resources_modified": false,
     "native_engine_qa_pending": true,
     "ui_preview_owner_qa_deferred": true
