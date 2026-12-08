@@ -67,9 +67,16 @@ def histories(root):
                 rows.append(doc)
             except (OSError,ValueError,TypeError,KeyError):rows.append({'id':p.name,'state':'incomplete','created_ns':0})
     return sorted(rows,key=lambda x:x.get('created_ns',0),reverse=True)
+def build_running():
+    # The legacy backend imports this module in the Studio process.
+    # Isolated codec tests need not import the legacy management module.
+    import sys
+    program_center=sys.modules.get('program_center')
+    if program_center is None:return False
+    with program_center._lock:return program_center._job.get('state')=='running'
 def status(root=ws.ROOT):
     records=histories(root)
-    return {'offline':offline(),'history':records[:50],'blocked':(state_dir(root)/'active.lock').exists() or any(x['state'] in INCOMPLETE for x in records),'supported':list(SUPPORTED),'scope':'Native resource files only; executable and CoreJson-pinned table changes require separate deployment.'}
+    return {'offline':offline(),'history':records[:50],'build_running':build_running(),'blocked':build_running() or (state_dir(root)/'active.lock').exists() or any(x['state'] in INCOMPLETE for x in records),'supported':list(SUPPORTED),'scope':'Native resource files only; executable and CoreJson-pinned table changes require separate deployment.'}
 @contextlib.contextmanager
 def operation(root=ws.ROOT):
     root=Path(root).resolve()
@@ -80,6 +87,7 @@ def operation(root=ws.ROOT):
         try:gate.mkdir(exist_ok=False)
         except FileExistsError:raise ValueError('Another Original Studio deployment, recovery or program operation is active')
         try:
+            if build_running():raise ValueError('Original build job is still running; resource and server operations are blocked')
             if any(x['state'] in INCOMPLETE for x in histories(root)):raise ValueError('Incomplete deployment requires manual review; no new operation permitted')
             yield base
         finally:gate.rmdir()

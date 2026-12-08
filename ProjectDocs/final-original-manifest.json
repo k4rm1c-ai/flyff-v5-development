@@ -161862,22 +161862,22 @@
     {
       "source": "ResourceStudio/OriginalStudio/app.css",
       "target": "ResourceStudio/OriginalStudio/app.css",
-      "sha256": "07d895237bad3ffcae143ee4134fb46e0b3ad6d9abdec6e699984aa2ff7971a2",
-      "bytes": 14097,
+      "sha256": "4f511d0a94ee5b405c0185779b4f680307863d394e9efceafcb9a93cb6a81302",
+      "bytes": 14977,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/app.js",
       "target": "ResourceStudio/OriginalStudio/app.js",
-      "sha256": "fbcb3ab71206382902215083b4450fdf9ed88826e4de50873a0898dc95f67201",
-      "bytes": 23087,
+      "sha256": "3bede916c7614a3480373cbdf0a1b6535d43ffa2233ce31e8ba42bd86cd5613d",
+      "bytes": 23339,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/app.py",
       "target": "ResourceStudio/OriginalStudio/app.py",
-      "sha256": "994191ba3aa062f9f7be6f0765dce4d946b80ce366696c3eab8d4c341d083779",
-      "bytes": 12938,
+      "sha256": "5f0c496f8d928124499e2a1bd4317cb73dd012c1587249e4f4cb3df7dd0ceb7a",
+      "bytes": 14146,
       "lfs_required": false
     },
     {
@@ -161890,8 +161890,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/control.js",
       "target": "ResourceStudio/OriginalStudio/control.js",
-      "sha256": "85d15e2fa38d350f5975a57bcd72ccddbf1082bde5f533c7fd60dfbc2ee8d92b",
-      "bytes": 3945,
+      "sha256": "164d94e67aa90f21c76ff8beb26d02500f4e0dd546a78f4c0c5c4f5338094fdf",
+      "bytes": 4088,
       "lfs_required": false
     },
     {
@@ -161925,8 +161925,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/desktop_shell.js",
       "target": "ResourceStudio/OriginalStudio/desktop_shell.js",
-      "sha256": "97d3569899bfcda383bc2cc449c5b4466ce7d49c49bd6b4ca3ff0c0287aa5edc",
-      "bytes": 3558,
+      "sha256": "cfc439f60c57275849d5b4314c0ec4835b14967a14e8101ed203839b1ceee55e",
+      "bytes": 3574,
       "lfs_required": false
     },
     {
@@ -161939,8 +161939,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/index.html",
       "target": "ResourceStudio/OriginalStudio/index.html",
-      "sha256": "8c819ae6995042ba3841f3957aaf5e14ee5976299c52796e829d7a2dbda70872",
-      "bytes": 2046,
+      "sha256": "7ce77854ee8059ccaf3b0ede8ed53e411c08cd7abd04ffe971b1efadc486aaea",
+      "bytes": 2092,
       "lfs_required": false
     },
     {
@@ -161955,6 +161955,20 @@
       "target": "ResourceStudio/OriginalStudio/legacy-theme.css",
       "sha256": "032b9cf250afabf546be7881efe13a150008406ee75a3ad4b7874c36aa4d83d4",
       "bytes": 1483,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/management.js",
+      "target": "ResourceStudio/OriginalStudio/management.js",
+      "sha256": "60ad51807ec1c105688f2d029aa0f5504a009ac62fc06ffc67b2bbb2eaa0ff71",
+      "bytes": 16810,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/management_center.py",
+      "target": "ResourceStudio/OriginalStudio/management_center.py",
+      "sha256": "310f840f078516e24e8597c2b5e989caf6e2335655213baf2fb211cc82925eb8",
+      "bytes": 13669,
       "lfs_required": false
     },
     {
@@ -162051,15 +162065,15 @@
     {
       "source": "ResourceStudio/OriginalStudio/promotion.py",
       "target": "ResourceStudio/OriginalStudio/promotion.py",
-      "sha256": "911fe7057ccb19527e1c9f31bda2b87abb4c202013488e4d75cc9fbce57b3506",
-      "bytes": 16831,
+      "sha256": "c9797559463aff0e012959f1a116a34c05f24c6e52b16a0fc7c2b8b34e4f9101",
+      "bytes": 17367,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/README.md",
       "target": "ResourceStudio/OriginalStudio/README.md",
-      "sha256": "a857e8a1ea12987d2b817dcbba92f6168c3a0cbb540d77a755d283f207d572d0",
-      "bytes": 16056,
+      "sha256": "8d10db7f6f548a15311de432d1ec4276f13f95e87729c208edf199e5d28501a7",
+      "bytes": 18218,
       "lfs_required": false
     },
     {
@@ -162088,6 +162102,13 @@
       "target": "ResourceStudio/OriginalStudio/test_corejson_candidates.py",
       "sha256": "05d2f810b4c69911d40886024dfd1fa869b38f9f38f2ef9da00b0a5d07c35d86",
       "bytes": 7396,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/test_management_center.py",
+      "target": "ResourceStudio/OriginalStudio/test_management_center.py",
+      "sha256": "665b7169a090d0355b78e6577d5e2a1ed40866c2d80cc4174cc535fdad8e39b7",
+      "bytes": 6329,
       "lfs_required": false
     },
     {
@@ -501812,15 +501833,15 @@
     "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
   ],
   "studio_upgrade": {
-    "scope": "Studio tools only, native gameplay script editors and three-copy review drafts",
-    "source_base_commit": "dd72d9e23ca3700e70aa0ee63a80935ba9c179c0",
-    "verified_utc": "2026-12-08T08:41:59.847085+00:00",
-    "direct_checks_rerun": 111,
+    "scope": "Studio tools only, integrated source, build, database, client and QA management",
+    "source_base_commit": "27a5db039b778bb36d47a9978f46b0d62c21dfc8",
+    "verified_utc": "2026-12-08T09:12:12.460878+00:00",
+    "direct_checks_rerun": 120,
     "previous_corejson_checks_not_rerun": 10,
-    "gameplay_http_checks": 11,
-    "focused_browser_checks": 21,
+    "management_http_checks": 16,
+    "focused_browser_checks": 17,
     "native_deployment_formats": 9,
-    "gameplay_script_direct_deployment": false,
+    "database_read_only": true,
     "corejson_direct_deployment": false,
     "active_game_resources_modified": false,
     "native_engine_qa_pending": true,

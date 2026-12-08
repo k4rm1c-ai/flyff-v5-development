@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -42,7 +42,7 @@ class Handler(legacy.Handler):
         if not self.allowed():return self.respond({'error':'Use the local Original Studio address'},403)
         u=urlsplit(self.path);p=u.path;q={k:v[0] for k,v in parse_qs(u.query).items()}
         try:
-            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js'):
+            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js'):
                 name='index.html' if p=='/' else p[1:];mime='text/html' if name.endswith('html') else 'text/css' if name.endswith('css') else 'text/javascript'
                 return self.payload((HERE/name).read_bytes(),mime+'; charset=utf-8')
             if p in PAGES:
@@ -50,6 +50,14 @@ class Handler(legacy.Handler):
                 # One application theme; only the development pages change.
                 raw=raw.replace('</head>','<link rel="stylesheet" href="/legacy-theme.css"></head>',1)
                 return self.payload(raw.encode('utf-8'),'text/html; charset=utf-8')
+            if p=='/v2/management/source':return self.respond(management_center.source_overview(CATALOG))
+            if p=='/v2/management/search':return self.respond(management_center.source_search(CATALOG,q['q'],q.get('mode','symbols'),q.get('owner','')))
+            if p=='/v2/management/snippet':return self.respond(management_center.source_snippet(CATALOG,q['id'],q.get('line',1),q.get('sha256','')))
+            if p=='/v2/management/qa':return self.respond(management_center.qa_register())
+            if p=='/v2/management/build':return self.respond(management_center.build_overview())
+            if p=='/v2/management/database':return self.respond(management_center.database_objects(q['database']))
+            if p=='/v2/management/db-object':return self.respond(management_center.database_object(q['database'],int(q['id'])))
+            if p=='/v2/management/migrations':return self.respond(management_center.migration_inventory())
             if p=='/v2/stats':return self.respond(CATALOG.stats())
             if p=='/v2/files':return self.respond(CATALOG.search(q.get('q',''),q.get('root',''),q.get('kind',''),q.get('page',1),q.get('limit',80)))
             if p=='/v2/file':
@@ -129,6 +137,9 @@ class Handler(legacy.Handler):
                 _,m=doc.patch(data.get('patches'));return self.respond(m)
             if p=='/v2/ui/draft':return self.respond(ws.ui_draft(data))
             if p=='/v2/text/draft':return self.respond(ws.text_draft(CATALOG,data))
+            if p=='/v2/management/build-audit':
+                if data!={}:raise ValueError('Audit accepts no command arguments')
+                with promotion.operation():return self.respond(management_center.build_audit())
             if p=='/v2/gameplay/draft':return self.respond(native_gameplay.draft(data))
             if p=='/v2/corejson/candidate':return self.respond(corejson_candidates.create(data))
             if p=='/v2/skill/draft':return self.respond(skill_editor.draft(data))

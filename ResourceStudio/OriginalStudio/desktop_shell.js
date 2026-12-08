@@ -28,8 +28,8 @@
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();(sidebar.classList.contains('hidden')?$('expand'):$('collapse')).click()}
  });
- function updateStatus(){const n=$('workspace-status');n.textContent=dirty?'Unsaved edits':'Ready';n.classList.toggle('has-edits',dirty);$('file-count').textContent=stats?.count?fmt(stats.count)+' files':''}
+ function updateStatus(){const n=$('workspace-status');n.textContent=dirty?'Unsaved edits':'Ready';n.classList.toggle('has-edits',dirty);$('desktop-file-count').textContent=stats?.count?fmt(stats.count)+' files':''}
  setInterval(updateStatus,400);updateStatus();
- async function online(){try{const j=await api('/v2/stats');$('connection-status').textContent='Local workspace connected';$('connection-status').classList.remove('status-disconnected');$('file-count').textContent=fmt(j.count)+' files';if(!stats)stats=j}catch{$('connection-status').textContent='Studio connection unavailable';$('connection-status').classList.add('status-disconnected')}}
+ async function online(){try{const j=await api('/v2/stats');$('connection-status').textContent='Local workspace connected';$('connection-status').classList.remove('status-disconnected');$('desktop-file-count').textContent=fmt(j.count)+' files';if(!stats)stats=j}catch{$('connection-status').textContent='Studio connection unavailable';$('connection-status').classList.add('status-disconnected')}}
  online();setInterval(()=>{if(!document.hidden)online()},30000);
 })();
