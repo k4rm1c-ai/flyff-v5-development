@@ -170,6 +170,9 @@ def review_draft(uid):
     if doc['kind']=='Native multi-tile terrain draft':
         import native_multitile
         native_multitile.verify_review(ROOT,folder,doc)
+    elif doc['kind']=='Native asset compatibility recovery draft':
+        import native_asset_recovery
+        native_asset_recovery.verify(ROOT,folder,doc)
     for row in doc['files']:
         rel=row['path'];p=(ROOT/rel).resolve();q=(folder/'files'/rel).resolve()
         if not p.is_relative_to(ROOT) or not q.is_relative_to(folder) or restricted(rel):raise ValueError('Protected or invalid draft path')
