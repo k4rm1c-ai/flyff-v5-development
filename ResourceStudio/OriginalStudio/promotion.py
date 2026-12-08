@@ -78,7 +78,7 @@ def status(root=ws.ROOT):
     records=histories(root)
     return {'offline':offline(),'history':records[:50],'build_running':build_running(),'blocked':build_running() or (state_dir(root)/'active.lock').exists() or any(x['state'] in INCOMPLETE for x in records),'supported':list(SUPPORTED),'scope':'Native resource files only; executable and CoreJson-pinned table changes require separate deployment.'}
 @contextlib.contextmanager
-def operation(root=ws.ROOT):
+def operation(root=ws.ROOT,*,recover_id=None):
     root=Path(root).resolve()
     with LOCK:
         base=check_chain(root,'ResourceStudio/Drafts/OriginalStudioPromotions',must_exist=False,directory=True)
@@ -88,7 +88,9 @@ def operation(root=ws.ROOT):
         except FileExistsError:raise ValueError('Another Original Studio deployment, recovery or program operation is active')
         try:
             if build_running():raise ValueError('Original build job is still running; resource and server operations are blocked')
-            if any(x['state'] in INCOMPLETE for x in histories(root)):raise ValueError('Incomplete deployment requires manual review; no new operation permitted')
+            pending=[x for x in histories(root) if x['state'] in INCOMPLETE]
+            if recover_id is None and pending:raise ValueError('Incomplete deployment requires recovery or manual review; no new operation permitted')
+            if recover_id is not None and (len(pending)!=1 or pending[0]['id']!=recover_id or pending[0]['state'] not in ('prepared','undo_prepared')):raise ValueError('Only one fully recorded interrupted transaction can be recovered')
             yield base
         finally:gate.rmdir()
 def validate_pair(old,new):

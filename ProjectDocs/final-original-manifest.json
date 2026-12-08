@@ -161869,15 +161869,15 @@
     {
       "source": "ResourceStudio/OriginalStudio/app.js",
       "target": "ResourceStudio/OriginalStudio/app.js",
-      "sha256": "3bede916c7614a3480373cbdf0a1b6535d43ffa2233ce31e8ba42bd86cd5613d",
-      "bytes": 23339,
+      "sha256": "a268e7b347304ecafae94c03daa2b6cfdfebb56bdbe9aef8be389fe2e0ab9457",
+      "bytes": 23431,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/app.py",
       "target": "ResourceStudio/OriginalStudio/app.py",
-      "sha256": "5f0c496f8d928124499e2a1bd4317cb73dd012c1587249e4f4cb3df7dd0ceb7a",
-      "bytes": 14146,
+      "sha256": "86cc1b8754906193546165026e057350c11c999f2cc395e7915172941966ccc2",
+      "bytes": 15043,
       "lfs_required": false
     },
     {
@@ -161939,8 +161939,8 @@
     {
       "source": "ResourceStudio/OriginalStudio/index.html",
       "target": "ResourceStudio/OriginalStudio/index.html",
-      "sha256": "7ce77854ee8059ccaf3b0ede8ed53e411c08cd7abd04ffe971b1efadc486aaea",
-      "bytes": 2092,
+      "sha256": "0474371884a223a9f927dda78c61be154108afb09879a41b4bfbe78ea6b7cb7c",
+      "bytes": 2134,
       "lfs_required": false
     },
     {
@@ -162065,15 +162065,29 @@
     {
       "source": "ResourceStudio/OriginalStudio/promotion.py",
       "target": "ResourceStudio/OriginalStudio/promotion.py",
-      "sha256": "c9797559463aff0e012959f1a116a34c05f24c6e52b16a0fc7c2b8b34e4f9101",
-      "bytes": 17367,
+      "sha256": "2f9053dc1ec5ebc95d43eebb0dd11d6496acf368321c9de2f909804db06fe550",
+      "bytes": 17686,
       "lfs_required": false
     },
     {
       "source": "ResourceStudio/OriginalStudio/README.md",
       "target": "ResourceStudio/OriginalStudio/README.md",
-      "sha256": "8d10db7f6f548a15311de432d1ec4276f13f95e87729c208edf199e5d28501a7",
-      "bytes": 18218,
+      "sha256": "0ab0fce24bead342a62137b0f524df103f4c732bdbe4afd22afe00b931af13f9",
+      "bytes": 20820,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/release_center.js",
+      "target": "ResourceStudio/OriginalStudio/release_center.js",
+      "sha256": "f97db3fd3c3cb652a418f05a7b23639f006cda370310d48d1fc41a7fc1d175ca",
+      "bytes": 6469,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/release_review.py",
+      "target": "ResourceStudio/OriginalStudio/release_review.py",
+      "sha256": "26f42ef8aa987ce64f666a5cac601685c7fcec39f80aa020b6d961a3b0f19566",
+      "bytes": 15219,
       "lfs_required": false
     },
     {
@@ -162130,6 +162144,13 @@
       "target": "ResourceStudio/OriginalStudio/test_native_gameplay.py",
       "sha256": "2f250395c282d544a8f73c6037aa7f54354da1df6f58d2d7defda3f527548319",
       "bytes": 5633,
+      "lfs_required": false
+    },
+    {
+      "source": "ResourceStudio/OriginalStudio/test_release_review.py",
+      "target": "ResourceStudio/OriginalStudio/test_release_review.py",
+      "sha256": "2fac0aa4564e555abb278bc98ff79bee9eaf988182f7f8a7d81b52fdbc855f27",
+      "bytes": 8797,
       "lfs_required": false
     },
     {
@@ -501833,14 +501854,16 @@
     "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
   ],
   "studio_upgrade": {
-    "scope": "Studio tools only, integrated source, build, database, client and QA management",
-    "source_base_commit": "27a5db039b778bb36d47a9978f46b0d62c21dfc8",
-    "verified_utc": "2026-12-08T09:12:12.460878+00:00",
+    "scope": "Studio tools only, release preflight, backup verification, exact CoreJson replay and interrupted native resource recovery",
+    "source_base_commit": "c4fffd0a4da8bc93a37eafed9cf83b4711fe5ee2",
+    "verified_utc": "2026-12-08T09:24:18.880406+00:00",
     "direct_checks_rerun": 120,
+    "new_release_recovery_checks": 12,
     "previous_corejson_checks_not_rerun": 10,
-    "management_http_checks": 16,
-    "focused_browser_checks": 17,
+    "release_http_checks": 12,
+    "focused_browser_checks": 9,
     "native_deployment_formats": 9,
+    "release_ready": false,
     "database_read_only": true,
     "corejson_direct_deployment": false,
     "active_game_resources_modified": false,
