@@ -150,6 +150,12 @@ def transaction_data(uid,root):
                 p=stage/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(a)
                 p=draft/'files'/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
             extras=[]
+            if kind=='Native terrain surface draft':
+                import native_world_surface as surface
+                extras.extend(surface.dependencies(root,intent['changes']))
+            if kind=='Native landscape object draft':
+                import native_world_scene as scene
+                extras.extend(scene.placement_dependencies(root,intent['changes']))
             if kind in ('Native world spawn draft','Native world placement draft'):
                 extras.append(str(Path(paths[0]).with_suffix('.wld')).replace('\\','/'))
             if kind=='Native model material draft':

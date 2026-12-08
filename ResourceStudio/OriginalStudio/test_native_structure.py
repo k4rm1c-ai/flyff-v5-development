@@ -114,4 +114,41 @@ class NativeStructure(unittest.TestCase):
             self.assertEqual(sha((root/EFFECT).read_bytes()),prev['preview_sha256'])
             pm.undo_transaction({'id':tx['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
             self.assertTrue(all((root/r).read_bytes()==raw for r in paths))
+    def test_registered_static_placement_exact_record(self):
+        raw=(ROOT/LAND).read_bytes();t,rows,counts=world.parse(raw)
+        c=world.scenery_catalog(ROOT);self.assertGreater(len(c['rows']),600)
+        a=world.scenery_asset(ROOT,c['rows'][0]['object_id'])
+        y=world.terrain_height(raw,256,256)
+        self.assertAlmostEqual(y,t['heights'][64*129+64],places=4)
+        op={'operation':'place','object_id':a['object_id'],'catalog_sha256':a['catalog_sha256'],'model_sha256':a['model_sha256'],'fields':{'x':256,'y':y,'z':256,'angle':0,'scale':[1,1,1]}}
+        out,meta=world.patch(raw,[op],ROOT);_,after,n=world.parse(out)
+        self.assertEqual(n,[counts[0]+1,counts[1]])
+        q=after[counts[0]]
+        self.assertEqual(q['object_id'],a['object_id']);self.assertEqual(q['axis'],[0,0,0]);self.assertEqual(q['motion'],0xffffffff)
+        self.assertEqual(q['x'],256);self.assertEqual(q['z'],256)
+        self.assertEqual(world.patch(out,[{'operation':'delete','id':counts[0]}],ROOT)[0],raw)
+        for bad in ({**op,'model_sha256':'0'*64},{**op,'catalog_sha256':'0'*64},{**op,'object_id':-1},{**op,'fields':{**op['fields'],'x':512}}):
+            with self.assertRaises(ValueError):world.patch(raw,[bad],ROOT)
+    def test_catalog_placement_apply_undo_and_recovery(self):
+        import sys,shutil
+        sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+        import release_review as rr
+        raw=(ROOT/LAND).read_bytes()
+        c=world.scenery_catalog(ROOT);a=world.scenery_asset(ROOT,c['rows'][0]['object_id'])
+        op={'operation':'place','object_id':a['object_id'],'catalog_sha256':a['catalog_sha256'],'model_sha256':a['model_sha256'],'fields':{'x':128,'y':world.terrain_height(raw,128,128),'z':128,'angle':45,'scale':[1,1,1]}}
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);cat,paths=fixture(root,LAND,raw);drafts=root/'drafts'
+            for rel in world.placement_dependencies(ROOT,[op]):
+                p=root/rel;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/rel,p)
+            d=world.draft(cat,{'id':LAND,'sha256':sha(raw),'changes':[op]},drafts=drafts)
+            q=pm.preview({'id':d['id']},root,drafts);self.assertEqual(q['changes'][0]['field'],'New static placement')
+            tx=pm.apply_transaction({'id':d['id'],'confirm':'APPLY RESOURCE','review_sha256':q['review_sha256']},root,drafts,lambda:True)
+            self.assertEqual(tx['state'],'applied')
+            pm.undo_transaction({'id':tx['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
+            self.assertTrue(all((root/p).read_bytes()==raw for p in paths))
+            tx=pm.apply_transaction({'id':d['id'],'confirm':'APPLY RESOURCE','review_sha256':q['review_sha256']},root,drafts,lambda:True)
+            tx['state']='prepared';pm.record(pm.state_dir(root)/tx['id'],tx);(root/paths[0]).write_bytes(raw)
+            p=rr.recovery_preview({'id':tx['id']},root)
+            rr.recover({'id':tx['id'],'review_sha256':p['review_sha256'],'confirm':'RECOVER RESOURCE'},root,lambda:True)
+            self.assertTrue(all((root/p).read_bytes()==raw for p in paths))
 if __name__=='__main__':unittest.main(verbosity=2)

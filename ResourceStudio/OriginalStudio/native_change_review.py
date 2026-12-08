@@ -45,6 +45,9 @@ def summarize(v):
                 old,flag=nw.split_height(struct.unpack_from('<f',a,at)[0]);new,flag2=nw.split_height(struct.unpack_from('<f',b,at)[0])
                 assert flag==flag2
                 add('Vertex '+str(x)+', '+str(z),'Height (collision class '+str(flag)+')',round(old,6),round(new,6))
+        elif kind=='Native terrain surface draft':
+            import native_world_surface as surface
+            rows.extend(surface.compare(a,b))
         elif kind=='Native landscape object draft':
             import native_world_scene as ns
             structural=[e for e in edits if 'operation' in e];fields=[e for e in edits if 'operation' not in e]
@@ -54,6 +57,8 @@ def summarize(v):
                 c,d=x[e['id']],y[e['id']];label='Landscape object '+str(c['object_id'])+' / record '+str(c['id'])
                 for k in e['fields']:add(label,k,c[k],d[k])
             for e in structural:
+                if e['operation']=='place':
+                    add('Landscape object '+str(e['object_id']),'New static placement',None,e['fields']);continue
                 c=y[e['id']];label='Landscape object '+str(c['object_id'])+' / record '+str(c['id'])
                 if e['operation']=='delete':add(label,'Placement removed',{k:c[k] for k in ('x','y','z','angle','scale')},None)
                 else:add(label,'Placement duplicated',None,{**{k:c[k] for k in ('x','y','z','angle','scale')},**e['fields']})

@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -42,7 +42,7 @@ class Handler(legacy.Handler):
         if not self.allowed():return self.respond({'error':'Use the local Original Studio address'},403)
         u=urlsplit(self.path);p=u.path;q={k:v[0] for k,v in parse_qs(u.query).items()}
         try:
-            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js','/character_composer.js','/multitile.js','/coordinated_release.js','/studio_actions.js'):
+            if p in ('/','/app.css','/app.js','/layout.js','/legacy-theme.css','/skills.js','/world.js','/terrain_surface.js','/motion_fx.js','/control.js','/model_viewer.js','/placement.js','/desktop_shell.js','/world_scene.js','/corejson_center.js','/gameplay_editor.js','/management.js','/release_center.js','/localization.js','/asset_library.js','/collection.js','/event_climate.js','/character_composer.js','/multitile.js','/coordinated_release.js','/studio_actions.js'):
                 name='index.html' if p=='/' else p[1:];mime='text/html' if name.endswith('html') else 'text/css' if name.endswith('css') else 'text/javascript'
                 return self.payload((HERE/name).read_bytes(),mime+'; charset=utf-8')
             if p in PAGES:
@@ -105,9 +105,13 @@ class Handler(legacy.Handler):
             if p=='/v2/draft':return self.respond(ws.review_draft(q['id']))
             if p=='/v2/multitile':return self.respond(native_multitile.view(ws.ROOT,q['world'],int(q['x']),int(q['z'])))
             if p=='/v2/world-scene':return self.respond(native_world_scene.scene(CATALOG,q['id']))
+            if p=='/v2/scenery-catalog':return self.respond(native_world_scene.scenery_catalog())
+            if p=='/v2/scenery-asset':return self.respond(native_world_scene.scenery_asset(ws.ROOT,int(q['object_id'])))
             if p=='/v2/worlds':return self.respond(native_world.worlds())
             if p=='/v2/world':return self.respond(native_world.world(CATALOG,q['id']))
             if p=='/v2/terrain':return self.respond(native_world.terrain_info(CATALOG,q['id']))
+            if p=='/v2/terrain-surface/textures':return self.respond(native_world_surface.texture_catalog())
+            if p=='/v2/terrain-surface':return self.respond(native_world_surface.view(CATALOG,q['id']))
             if p=='/v2/motion-fx':return self.respond(native_motion_fx.inspect(CATALOG,q['id']))
             if p=='/v2/motion-fx/key':return self.respond(native_motion_fx.key(CATALOG,q['id'],int(q['bone']),int(q['frame'])))
             if p=='/v2/control':return self.respond(control_center.snapshot())
@@ -192,6 +196,8 @@ class Handler(legacy.Handler):
             if p=='/v2/world/draft':return self.respond(native_world.world_draft(CATALOG,data))
             if p=='/v2/multitile/draft':return self.respond(native_multitile.draft(data))
             if p=='/v2/terrain/draft':return self.respond(native_world.terrain_draft(CATALOG,data))
+            if p=='/v2/terrain-surface/preview':return self.respond(native_world_surface.preview(CATALOG,data))
+            if p=='/v2/terrain-surface/draft':return self.respond(native_world_surface.draft(CATALOG,data))
             if p=='/v2/motion-fx/preview':return self.respond(native_motion_fx.effect_preview(CATALOG,data))
             if p=='/v2/motion-fx/draft':return self.respond(native_motion_fx.draft(CATALOG,data))
             if p=='/v2/attachments/draft':return self.respond(native_attachment.draft(CATALOG,data))

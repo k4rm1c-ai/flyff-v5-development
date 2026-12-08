@@ -58,9 +58,69 @@ def transform_patch(raw,changes):
     for a,b in zip(rows,r2):
         if any(a[k]!=b[k] for k in ('id','type','object_id','axis','motion','offset')):raise ValueError('Object identity changed')
     return bytes(out),{'records_edited':len(seen),'terrain_water_layers_preserved':True,'object_ids_and_effects_preserved':True,'native_engine_verified':False}
-def patch(raw,changes):
+def scenery_catalog(root=ws.ROOT):
+    import promotion as pm
+    p=pm.safe(root,'Client/mdlObj.inc');raw=p.read_bytes()
+    if len(raw)>2_000_000:raise ValueError('Static model catalog too large')
+    entries=[];seen=set()
+    for name,id_,kind in re.findall(r'(?m)^\s*"([^"]+)"\s+(\d+)\s+MODELTYPE_(\w+)',ws.decode_text(raw)[0]):
+        i=int(id_)
+        if i in seen:raise ValueError('Duplicate native model ID')
+        seen.add(i)
+        if kind!='MESH' or not 0<=i<=0xffffffff or not re.fullmatch(r'[A-Za-z0-9_ -]{1,100}',name):continue
+        rel='Client/Model/obj_'+name+'.o3d'
+        try:
+            asset=pm.safe(root,rel)
+            if not 0<asset.stat().st_size<=16*1024*1024:continue
+        except (ValueError,OSError):continue
+        entries.append({'object_id':i,'name':name,'path':rel})
+    return {'catalog_sha256':sha(raw),'rows':sorted(entries,key=lambda x:(x['name'].casefold(),x['object_id']))}
+
+def scenery_asset(root,object_id):
+    import promotion as pm
+    if type(object_id) is not int:raise ValueError('Invalid static model ID')
+    catalog=scenery_catalog(root)
+    row=next((x for x in catalog['rows'] if x['object_id']==object_id),None)
+    if row is None:raise ValueError('Choose an available registered static mesh')
+    p=pm.safe(root,row['path']);raw=p.read_bytes()
+    nm.parse(raw,p.name)
+    return {**row,'catalog_sha256':catalog['catalog_sha256'],'model_sha256':sha(raw)}
+
+def placement_dependencies(root,changes):
+    paths=set()
+    for e in changes:
+        if not isinstance(e,dict) or e.get('operation')!='place':continue
+        if set(e)!={'operation','object_id','catalog_sha256','model_sha256','fields'}:raise ValueError('Invalid new scenery operation')
+        a=scenery_asset(root,e['object_id'])
+        if e['catalog_sha256']!=a['catalog_sha256'] or e['model_sha256']!=a['model_sha256']:raise ValueError('Static model dependency changed; reload asset')
+        paths.update(('Client/mdlObj.inc',a['path']))
+    return sorted(paths)
+
+def terrain_height(raw,x,z):
+    # CLandscape::GetHeight(float,float) uses bilinear interpolation at
+    # world coordinates divided by MPU=4. Remove encoded collision class.
+    if type(x) not in (int,float) or type(z) not in (int,float) or not math.isfinite(x) or not math.isfinite(z) or not 0<=x<512 or not 0<=z<512:raise ValueError('Choose local X/Z inside the landscape')
+    a,b=x/4,z/4;i,j=int(a),int(b);dx,dz=a-i,b-j
+    h=lambda x,z:nw.split_height(struct.unpack_from('<f',raw,12+(z*129+x)*4)[0])[0]
+    return h(i,j)*(1-dx)*(1-dz)+h(i+1,j)*dx*(1-dz)+h(i,j+1)*(1-dx)*dz+h(i+1,j+1)*dx*dz
+
+def placement_record(e):
+    f=e['fields']
+    if not isinstance(f,dict) or set(f)!={'x','y','z','angle','scale'}:raise ValueError('New static mesh needs a complete transform')
+    for k,lo,hi in (('x',0,512),('z',0,512),('y',-999,999),('angle',-360,360)):
+        v=f[k]
+        if type(v) not in (int,float) or not math.isfinite(v) or not lo<=v<=hi:raise ValueError('Invalid new scenery transform')
+        if k in ('x','z') and struct.unpack('<f',struct.pack('<f',v/4))[0]*4>=512:raise ValueError('New scenery must stay inside tile')
+    scale=f['scale']
+    if not isinstance(scale,list) or len(scale)!=3 or not all(type(v) in (int,float) and math.isfinite(v) and .01<=v<=100 for v in scale):raise ValueError('Invalid positive object scale')
+    # CObj constructor + native static records: zero axis, motion UINT_MAX,
+    # AI/reserved zero. Never construct an NPC, control, or effect record.
+    return struct.pack('<I10f5I',0,f['angle'],0,0,0,f['x']/4,f['y'],f['z']/4,*scale,0,e['object_id'],0xffffffff,0,0)
+
+def patch(raw,changes,root=ws.ROOT):
     """Modify, duplicate or remove static scenery without reserializing terrain."""
     if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose one to 200 landscape edits')
+    deps=placement_dependencies(root,changes)
     structural=[e for e in changes if isinstance(e,dict) and 'operation' in e]
     if not structural:return transform_patch(raw,changes)
     fields=[e for e in changes if not isinstance(e,dict) or 'operation' not in e]
@@ -68,7 +128,10 @@ def patch(raw,changes):
     t,rows,counts=parse(current);n=counts[0];prefix=BASE+768+1+t['layers']*LAYER
     removed=set();copies=[];seen=set()
     for e in structural:
-        op=e.get('operation');i=e.get('id')
+        op=e.get('operation')
+        if op=='place':
+            copies.append(placement_record(e));continue
+        i=e.get('id')
         if type(i) is not int or not 0<=i<n or i in seen or not rows[i]['editable']:
             raise ValueError('Only distinct static scenery records may be duplicated or removed')
         seen.add(i);at=rows[i]['offset']
@@ -98,12 +161,12 @@ def patch(raw,changes):
         raise ValueError('Landscape or effect data changed unexpectedly')
     if [out[r['offset']:r['offset']+64] for r in r2[:count]]!=retained+copies:
         raise ValueError('Static placement round trip failed')
-    return out,{'records_edited':len(fields),'objects_added':len(copies),'objects_removed':len(removed),'terrain_water_layers_preserved':True,'effect_records_preserved':True,'native_engine_verified':False}
+    return out,{'records_edited':len(fields),'objects_added':len(copies),'objects_removed':len(removed),'terrain_water_layers_preserved':True,'effect_records_preserved':True,'dependencies':deps,'native_engine_verified':False}
 
 def draft(catalog,data,*,drafts=None):
     rel=data.get('id');p=nw.client_file(catalog,rel,'.lnd');raw=p.read_bytes()
     if sha(raw)!=data.get('sha256'):raise ValueError('Landscape changed; reopen')
-    paths=nw.pair(catalog.root,rel,raw);out,meta=patch(raw,data.get('changes'))
+    paths=nw.pair(catalog.root,rel,raw);out,meta=patch(raw,data.get('changes'),catalog.root)
     return ws.export_bundle([(q,raw,out) for q in paths],KIND,{**meta,'replay_v1':{'id':rel,'sha256':sha(raw),'changes':data['changes']}},drafts=drafts)
 def local_asset(catalog,rel):
     p,row=catalog.resolve(rel)

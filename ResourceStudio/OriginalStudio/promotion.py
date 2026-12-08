@@ -10,6 +10,7 @@ LOCK=threading.RLock()
 NATIVE_KINDS={
     'Native world spawn draft':('World','.rgn'),
     'Native terrain height draft':('World','.lnd'),
+    'Native terrain surface draft':('World','.lnd'),
     'Native landscape object draft':('World','.lnd'),
     'Native world placement draft':('World','.dyo'),
     'Native animation draft':('Model','.ani'),
@@ -150,7 +151,7 @@ def native_paths(root,kind,rel):
     if check_chain(root,source,must_exist=False).exists():raise ValueError('Additional source copy requires a separate deployment plan')
     other=check_chain(root,server,must_exist=False)
     if other.exists():return (rel,server)
-    if kind.startswith('Native world') or kind in ('Native terrain height draft','Native landscape object draft'):raise ValueError('Required server counterpart unavailable')
+    if kind.startswith('Native world') or kind in ('Native terrain height draft','Native terrain surface draft','Native landscape object draft'):raise ValueError('Required server counterpart unavailable')
     return (rel,)
 def draft_reader(uid,root,drafts,ui_only=False):
     if not isinstance(uid,str) or not re.fullmatch(r'[a-f0-9]{16}',uid):raise ValueError('Invalid draft ID')
@@ -183,8 +184,8 @@ def draft_reader(uid,root,drafts,ui_only=False):
         else:validation=validate_pair(old[0],new[0])
     else:
         if intent['sha256']!=sha(old[0]):raise ValueError('Replay baseline differs from current resource')
-        import native_world,native_model,native_placement,native_motion_fx,native_attachment,native_world_scene
-        writers={'Native world spawn draft':native_world.world_draft,'Native terrain height draft':native_world.terrain_draft,'Native world placement draft':native_placement.draft,'Native animation draft':native_motion_fx.draft,'Native effect draft':native_motion_fx.draft,'Native model material draft':native_model.draft,'Native skeleton attachment draft':native_attachment.draft,'Native landscape object draft':native_world_scene.draft}
+        import native_world,native_model,native_placement,native_motion_fx,native_attachment,native_world_scene,native_world_surface
+        writers={'Native world spawn draft':native_world.world_draft,'Native terrain height draft':native_world.terrain_draft,'Native terrain surface draft':native_world_surface.draft,'Native world placement draft':native_placement.draft,'Native animation draft':native_motion_fx.draft,'Native effect draft':native_motion_fx.draft,'Native model material draft':native_model.draft,'Native skeleton attachment draft':native_attachment.draft,'Native landscape object draft':native_world_scene.draft}
         c=ws.Catalog(root);p=safe(root,intent['id']);c.byid[intent['id']]=c._row(intent['id'],p.stat())
         # Read the world dimensions through the same checked path.
         if kind in ('Native world spawn draft','Native world placement draft'):
