@@ -26,6 +26,12 @@ def summarize(v):
                 old,flag=nw.split_height(struct.unpack_from('<f',a,at)[0]);new,flag2=nw.split_height(struct.unpack_from('<f',b,at)[0])
                 assert flag==flag2
                 add('Vertex '+str(x)+', '+str(z),'Height (collision class '+str(flag)+')',round(old,6),round(new,6))
+        elif kind=='Native landscape object draft':
+            import native_world_scene as ns
+            _,x,_=ns.parse(a);_,y,_=ns.parse(b)
+            for e in edits:
+                c,d=x[e['id']],y[e['id']];label='Landscape object '+str(c['object_id'])+' / record '+str(c['id'])
+                for k in e['fields']:add(label,k,c[k],d[k])
         elif kind=='Native world placement draft':
             x,y=np.parse(a),np.parse(b)
             for e in edits:

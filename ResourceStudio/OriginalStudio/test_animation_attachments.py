@@ -78,7 +78,7 @@ def shared_fixture():
     c=catalog(ROOT,[rel,rig,*candidates]);info=nr.list_clips(c,rel);assert info['shared_character_rig'] and info['clips']
     d=nr.bake(c,rel,info['clips'][0]['id']);assert d['rig_source']=='shared character CHR' and d['attachments']
 def formats():
-    assert na.KIND in pm.SUPPORTED and len(pm.SUPPORTED)==8
+    assert na.KIND in pm.SUPPORTED and len(pm.SUPPORTED)>=8
 checks=[attachment_fields,attachment_guard,attachment_replay,rotation_patch,rotation_guards,rotation_math,external_binding,embedded_rigid,paired_clip_guard,embedded_clip_guard,shared_fixture,formats]
 if __name__=='__main__':
     def run(f):
