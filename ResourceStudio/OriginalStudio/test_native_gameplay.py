@@ -70,8 +70,70 @@ def paired_draft():
         reject(lambda:g.draft({**data,'sha256':'0'*64},root,drafts=dest))
         p=root/g.paths('Constant.inc')[1];p.write_bytes(raw+b' ')
         reject(lambda:g.draft(data,root,drafts=dest))
+def quest_drop():
+    raw,r=find('quests','propQuest.inc','QuestItem')
+    new,report=g.patch('quests','propQuest.inc',raw,r['id'],{'2':1500000001,'3':2})
+    expected=raw
+    for f in sorted(r['fields'][2:],key=lambda x:x['span'][0],reverse=True):
+        a,b=f['span'];value={'2':1500000001,'3':2}[f['key']]
+        expected=expected[:a]+str(value).encode('utf-16le' if raw[:2]==b'\xff\xfe' else 'ascii')+expected[b:]
+    assert new==expected and len(report)==2
+    for changes in ({'0':20},{'2':3000000001},{'3':0},{'3':32768}):
+        reject(lambda:g.patch('quests','propQuest.inc',raw,r['id'],changes))
+    assert all(not any(f['editable'] for f in x['fields']) for x in g.parsed('quests','propQuest.inc',raw) if x['kind']=='QuestItem' and x['trail'].split('/')[-1]!='setting')
+def quest_new_settings():
+    exact('quests','propQuest.inc','SetEndCondLimitTime','0',5)
+    exact('quests','propQuest-RequestBox.inc','SetEndRewardHide','0',0)
+    raw,r=find('quests','propQuest.inc','SetEndCondLimitTime')
+    reject(lambda:g.patch('quests','propQuest.inc',raw,r['id'],{'0':65536}))
+    raw,r=find('quests','propQuest-RequestBox2.inc','SetBeginSetAddGold')
+    g.patch('quests','propQuest-RequestBox2.inc',raw,r['id'],{'0':int(r['fields'][0]['value'])+1})
+def pack_contents():
+    raw,r=find('drops','propPackItem.inc','Pack duration (minutes)')
+    out,report=g.patch('drops','propPackItem.inc',raw,r['id'],{'item_0_quantity':2,'item_1_ability_option':3,'duration_minutes':5})
+    expected=raw;values={'item_0_quantity':2,'item_1_ability_option':3,'duration_minutes':5}
+    for f in sorted((f for f in r['fields'] if f['key'] in values),key=lambda f:f['span'][0],reverse=True):
+        a,b=f['span'];expected=expected[:a]+str(values[f['key']]).encode('utf-16le' if raw[:2]==b'\xff\xfe' else 'ascii')+expected[b:]
+    assert out==expected and len(report)==3
+    old,new=g.packs.parse('propPackItem.inc',raw)['records'],g.packs.parse('propPackItem.inc',out)['records']
+    assert old[1:]==new[1:] and new[0]['items'][0]['quantity']==2 and new[0]['items'][1]['ability_option']==3 and new[0]['duration_minutes']==5
+    for changes in ({'item_0_quantity':0},{'item_0_quantity':32768},{'item_0_ability_option':11},{'item_0_ability_option':-1},{'item_8_quantity':2}):
+        reject(lambda:g.patch('drops','propPackItem.inc',raw,r['id'],changes))
+    records=g.parsed('drops','propPackItem.inc',raw)
+    assert sum(len(x['items']) for x in records)==846
+    assert sum(f['editable'] for x in records for f in x['fields'] if f['key'].startswith('item_'))==1692
+def batch_quest():
+    name='propQuest-RequestBox.inc';raw=g.load('quests',name,ROOT)
+    rows=[r for r in g.parsed('quests',name,raw) if r['kind']=='SetEndRewardGold' and r['fields'][1]['editable']][:2]
+    edits=[{'id':r['id'],'changes':{'1':100000+i}} for i,r in enumerate(rows)]
+    out,report=g.patch_batch('quests',name,raw,edits);expected=raw
+    for r,e in sorted(zip(rows,edits),key=lambda re:re[0]['fields'][1]['span'][0],reverse=True):
+        a,b=r['fields'][1]['span'];expected=expected[:a]+str(e['changes']['1']).encode('utf-16le' if raw[:2]==b'\xff\xfe' else 'ascii')+expected[b:]
+    assert out==expected and [r['record_id'] for r in report]==[r['id'] for r in rows]
+    reject(lambda:g.patch_batch('quests',name,raw,[edits[0],edits[0]]))
+    reject(lambda:g.patch_batch('quests',name,raw,[edits[0],{'id':rows[1]['id'],'changes':{'1':-1}}]))
+def batch_npc_draft():
+    name='character.inc';raw=g.load('npcs',name,ROOT);rows=g.parsed('npcs',name,raw)[:2]
+    edits=[{'id':r['id'],'changes':{'unique_max':int(next(f['value'] for f in r['fields'] if f['key']=='unique_max'))+1}} for r in rows]
+    out,report=g.patch_batch('npcs',name,raw,edits)
+    old,new=g.shop.records(raw,name),g.shop.records(out,name)
+    assert old[2:]==new[2:] and all(new[i]['fields']['unique_max']==str(edits[i]['changes']['unique_max']) for i in range(2))
+    with tempfile.TemporaryDirectory() as td:
+        root=Path(td)
+        for rel in g.paths(name):
+            p=root/rel;p.parent.mkdir(parents=True);p.write_bytes(raw)
+        req={'domain':'npcs','name':name,'sha256':g.sha(raw),'edits':edits}
+        m=g.draft(req,root,drafts=root/'drafts')
+        assert m['validation']['record_count']==2 and len(m['files'])==3 and all((root/f['path']).read_bytes()==raw and (root/'drafts'/m['id']/'files'/f['path']).read_bytes()==out for f in m['files'])
+        reject(lambda:g.draft({**req,'sha256':'0'*64},root,drafts=root/'drafts'))
+        reject(lambda:g.draft({**req,'edits':edits*6},root,drafts=root/'drafts'))
+def expanded_search():
+    r=g.list_rows('npcs','character.inc','IK3_SWD')
+    assert r['total']>0
+    r=g.list_rows('drops','propPackItem.inc','II_SYS_SYS_SCR_CHANAM')
+    assert r['total']>0 and any(x['id']=='10429' for x in r['rows'])
 def coverage():
-    expected={'quests':(4,649),'npcs':(2,2353),'drops':(2,7715),'events':(1,130),'settings':(8,30)}
+    expected={'quests':(4,1013),'npcs':(2,2353),'drops':(2,7715),'events':(1,130),'settings':(8,30)}
     for domain,(count,editable) in expected.items():
         rows=g.sources(domain)
         assert sum(x['available'] for x in rows)==count,(domain,rows)
@@ -81,7 +143,7 @@ def unsupported():
     raw=g.load('settings','expTable.inc',ROOT);r=g.parsed('settings','expTable.inc',raw)[0]
     reject(lambda:g.patch('settings','expTable.inc',raw,r['id'],{'0':1}))
     reject(lambda:g.load('quests','../propQuest.inc',ROOT))
-checks=[quest_reward,quest_bounds,npc_filters,npc_guards,drop_item,drop_gold,event_drop,rates,pack_duration,paired_draft,coverage,unsupported]
+checks=[quest_reward,quest_bounds,npc_filters,npc_guards,drop_item,drop_gold,event_drop,rates,pack_duration,paired_draft,coverage,unsupported,quest_drop,quest_new_settings,pack_contents,batch_quest,batch_npc_draft,expanded_search]
 if __name__=='__main__':
     def run(f):
         try:f();return f.__name__,True,''

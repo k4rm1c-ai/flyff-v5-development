@@ -29,7 +29,11 @@ QUEST_EDIT={
  'SetEndCondItem':(5,{4:('Required quantity',1,32767)}),
  'SetEndRewardItem':(5,{4:('Reward quantity',1,32767)}),
  'SetEndRemoveItem':(3,{2:('Removal quantity',1,32767)}),
- 'SetEndCondKillNPC':(3,{2:('Required kills',1,32767)})}
+ 'SetEndCondKillNPC':(3,{2:('Required kills',1,32767)}),
+ 'QuestItem':(4,{2:('Native probability / 3 billion',0,3000000000),3:('Maximum random drop quantity',1,32767)}),
+ 'SetEndCondLimitTime':(1,{0:('Time limit (minutes)',1,1440)}),
+ 'SetEndRewardHide':(1,{0:('Hide reward (0 = no, 1 = yes)',0,1)}),
+ 'SetBeginSetAddGold':(1,{0:('Starting gold reward',0,MAXINT)})}
 def need(ok,msg):
     if not ok:raise ValueError(msg)
 def paths(name):return tuple(f'{d}/{name}' for d in ('Client','Server/Resource','Source/resource'))
@@ -116,8 +120,27 @@ def shoprows(raw,name):
     return out
 def packrows(raw,name):
     d=packs.parse(name,raw);out=[]
-    for r in d['records']:
-        out.append({'id':r['id'],'group':'Pack items','name':'Pack '+r['id'],'kind':'Pack duration (minutes)','line':r['line'],'fields':[field('duration_minutes','Duration (minutes)',r['duration_minutes'],[],0,5256000)],'items':r['items']})
+    # Map each active physical line to its original native byte offsets.
+    text,encoding,bom=legacy.decode(raw);active=legacy.physical(legacy.mask_comments(text))
+    original=legacy.physical(text);need(len(active)==len(original),'Pack comment mask changed physical lines')
+    offsets=[];offset=len(bytes.fromhex(bom))
+    for body,eol in original:
+        offsets.append(offset);offset+=len((body+eol).encode(encoding))
+    def span(line,pattern,index,expected):
+        body=original[line-1][0]
+        # Work on the unstripped original line; reject anything ambiguous.
+        m=pattern.fullmatch(body)
+        if not m or m[index]!=str(expected) or active[line-1][0]!=body:return None
+        a,b=m.span(index);base=offsets[line-1]
+        return [base+len(body[:a].encode(encoding)),base+len(body[:b].encode(encoding))]
+    records=d['records'];need(len({r['id'] for r in records})==len(records),'Duplicate pack identity')
+    for r in records:
+        fs=[field('duration_minutes','Duration (minutes)',r['duration_minutes'],span(r['line'],packs.PACK_RE,2,r['duration_minutes']),0,5256000)]
+        need(1<=len(r['items'])<=16,'Pack item capacity violation')
+        for i,item in enumerate(r['items']):
+            for key,label,index,lo,hi in [('ability_option','Enhancement option',2,0,10),('quantity','Quantity',3,1,32767)]:
+                fs.append(field('item_'+str(i)+'_'+key,item['item_id']+' / '+label,item[key],span(item['line'],packs.PACK_ITEM_RE,index,item[key]),lo,hi))
+        out.append({'id':r['id'],'group':'Pack items','name':'Pack '+r['id'],'kind':'Pack duration (minutes)','line':r['line'],'fields':fs,'items':r['items']})
     return out
 @lru_cache(maxsize=6)
 def parsed(domain,name,raw):
@@ -137,7 +160,7 @@ def sources(domain,root=ws.ROOT):
 def public(r):return {**r,'fields':[{k:v for k,v in f.items() if k!='span'} for f in r['fields']]}
 def list_rows(domain,name,q='',page=1,root=ws.ROOT):
     raw=load(domain,name,root);rows=parsed(domain,name,raw);q=str(q).casefold()[:120];page=max(1,min(10000,int(page)))
-    matches=[x for x in rows if q in (x['group']+' '+x['name']+' '+x['kind']+' '+str(x['line'])).casefold()]
+    matches=[x for x in rows if all(term in (x['group']+' '+x['name']+' '+x['kind']+' '+str(x['line'])+' '+ ' '.join(f['value'] for f in x['fields'])+' '+ ' '.join(i['item_id'] for i in x.get('items',[]))).casefold() for term in q.split())]
     return {'name':name,'sha256':sha(raw),'total':len(matches),'page':page,'rows':[{'id':r['id'],'group':r['group'],'name':r['name'],'kind':r['kind'],'line':r['line'],'editable':any(f['editable'] for f in r['fields'])} for r in matches[(page-1)*50:page*50]]}
 def inspect(domain,name,id,root=ws.ROOT):
     raw=load(domain,name,root);r=next((r for r in parsed(domain,name,raw) if r['id']==id),None);need(r is not None,'Unknown gameplay record')
@@ -160,9 +183,6 @@ def patch(domain,name,raw,id,changes):
         need(int(vals[a])<=int(vals[b]),'Minimum exceeds maximum')
     if domain=='npcs':
         desired=copy.deepcopy(shop.records(raw,name));record=next(x for x in desired if x['id']==id);record['fields'].update(edit);new=shop.edit_bytes(raw,name,desired)
-    elif name=='propPackItem.inc':
-        need(set(edit)=={'duration_minutes'},'Only pack duration can be changed')
-        base=packs.parse(name,raw);new=packs.export(packs.staged_edit(base,id,'duration_minutes',int(edit['duration_minutes'])))
     else:
         encoding='utf-16le' if raw.startswith(b'\xff\xfe') else 'utf-16be' if raw.startswith(b'\xfe\xff') else 'ascii'
         spans=[(*allowed[k]['span'],v.encode(encoding)) for k,v in edit.items()]
@@ -177,10 +197,34 @@ def patch(domain,name,raw,id,changes):
         need(all(a[k]==b[k] for k in ('group','name','kind','line')),'Record identity changed')
         expected=[edit.get(f['key'],f['value']) if a is r else f['value'] for f in a['fields']]
         need(expected==[f['value'] for f in b['fields']],'Unexpected gameplay field change')
-        if 'items' in a:need(a['items']==b['items'],'Pack contents changed')
+        if 'items' in a:
+            expected_items=copy.deepcopy(a['items'])
+            if a is r:
+                for i,item in enumerate(expected_items):
+                    for key in ('ability_option','quantity'):
+                        k='item_'+str(i)+'_'+key
+                        if k in edit:item[key]=int(edit[k])
+            need(expected_items==b['items'],'Unexpected pack content change')
     return new,report
+def patch_batch(domain,name,raw,edits):
+    need(isinstance(edits,list) and 1<=len(edits)<=10,'Choose 1 to 10 distinct records from one resource')
+    initial=parsed(domain,name,raw);indices={r['id']:i for i,r in enumerate(initial)}
+    need(len(indices)==len(initial),'Ambiguous gameplay record identity')
+    seen=set();report=[];current=raw
+    for e in edits:
+        need(isinstance(e,dict) and set(e)=={'id','changes'} and isinstance(e['id'],str) and e['id'] in indices and e['id'] not in seen,'Unknown or duplicate batch record')
+        seen.add(e['id']);i=indices[e['id']]
+        # Quest IDs include character offsets, which shift after a length-changing
+        # edit. Resolve the original stable ordinal against the verified replay.
+        active=parsed(domain,name,current);a,b=initial[i],active[i]
+        need(all(a.get(k)==b.get(k) for k in ('group','name','kind','line','trail')),'Batch record identity drift')
+        current,changes=patch(domain,name,current,b['id'],e['changes'])
+        report.extend({**c,'record_id':e['id'],'line':a['line']} for c in changes)
+    return current,report
 def draft(data,root=ws.ROOT,*,drafts=None):
-    need(isinstance(data,dict) and set(data)=={'domain','name','id','sha256','changes'},'Invalid gameplay draft request')
+    need(isinstance(data,dict) and set(data) in ({'domain','name','id','sha256','changes'},{'domain','name','sha256','edits'}),'Invalid gameplay draft request')
     domain,name=data['domain'],data['name'];raw=load(domain,name,root);need(sha(raw)==data['sha256'],'Gameplay source changed; reload')
-    new,report=patch(domain,name,raw,data['id'],data['changes'])
-    return ws.export_bundle([(p,raw,new) for p in paths(name)],'Native gameplay script draft',{'domain':domain,'resource':name,'changes':report,'record_structure_preserved':True,'native_engine_verified':False,'note':'Review-only three-copy draft; coordinated native loader/startup validation is required.'},drafts=drafts)
+    edits=data['edits'] if 'edits' in data else [{'id':data['id'],'changes':data['changes']}]
+    new,report=patch_batch(domain,name,raw,edits)
+    need(load(domain,name,root)==raw,'Gameplay source changed during review; reload')
+    return ws.export_bundle([(p,raw,new) for p in paths(name)],'Native gameplay script draft',{'domain':domain,'resource':name,'changes':report,'record_count':len(edits),'record_structure_preserved':True,'native_engine_verified':False,'note':'Review-only three-copy draft; coordinated native loader/startup validation is required.'},drafts=drafts)
