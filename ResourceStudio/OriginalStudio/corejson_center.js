@@ -1,13 +1,13 @@
 /* Unified pinned-table editor. Candidate generation is deliberately separate from Apply. */
-window.openCoreResourceEditor=async function(table){
+window.openCoreResourceEditor=async function(table,initialRecord=null){
  const v=version,w=el('div','wrap');$('content').append(w);
  title(w,labels[table],'Native numeric fields with matching typed runtime projection. Prepare an isolated CoreJson release candidate; the active game and its compiled pins are not changed.');
  const bar=el('div','toolbar'),q=inp('Search record name or symbol');q.classList.add('grow');const left=el('div','pane'),right=el('div','pane'),split=el('div','split');put(split,left,right);w.append(bar,split);
- let page=1,request=0,hash=null,changes={},busy=false;
+ let page=1,request=0,hash=null,changes={},busy=false; if(initialRecord)q.value=initialRecord;
  async function load(){if(busy||!confirmLeave())return;dirty=false;changes={};const t=++request;left.replaceChildren(el('div','meta muted','Loading native records...'));right.replaceChildren(el('div','meta muted','Select a record.'));
   try{const j=await api('/v2/corejson/records?'+new URLSearchParams({table,q:q.value,page}));if(v!==version||t!==request)return;hash=j.sha256;left.replaceChildren(el('div','pane-head',fmt(j.total)+' records'));const list=el('div','list');left.append(list);
    for(const x of j.rows){const b=btn('',()=>open(x.id),'file-row');put(b,el('strong','',x.name),el('small','mono',x.id));list.append(b)}
-   const f=el('div','toolbar');put(f,btn('Previous',()=>{page--;load()}),el('small','',page+' / '+Math.max(1,Math.ceil(j.total/50))),btn('Next',()=>{page++;load()}));f.firstChild.disabled=page<=1;f.lastChild.disabled=page*50>=j.total;left.append(f)
+   const f=el('div','toolbar');put(f,btn('Previous',()=>{page--;load()}),el('small','',page+' / '+Math.max(1,Math.ceil(j.total/50))),btn('Next',()=>{page++;load()}));f.firstChild.disabled=page<=1;f.lastChild.disabled=page*50>=j.total;left.append(f);if(initialRecord){const target=j.rows.find(x=>x.id===initialRecord);initialRecord=null;if(target)open(target.id)}
   }catch(e){err(left,e)}}
  async function open(id){if(busy||!confirmLeave())return;const t=++request;dirty=false;changes={};right.replaceChildren(el('div','meta muted','Opening native record...'));
   try{const j=await api('/v2/corejson/record?'+new URLSearchParams({table,id}));if(v!==version||t!==request)return;if(j.sha256!==hash)throw Error('Native table changed; search again.');
