@@ -600,12 +600,18 @@ BOOL CMover::DoUseSkill( DWORD dwSkill, int nLevel, OBJID idFocusObj, SKILLUSETY
  #endif
 
 	// 명령수행중 필요한 파라메터세팅.
-	SetActParam( OBJACT_USESKILL, dwSkill, idFocusObj/*, nIdx*/ );	
+    const OBJACT oldAct=m_oaAct;
+    int oldParams[16];memcpy(oldParams,m_nAParam,sizeof(oldParams));
+    SetActParam( OBJACT_USESKILL, dwSkill, idFocusObj/*, nIdx*/ );
 	m_nAParam[3]	= nLevel;
 	
 
 	//--- 동작 시작 -----------------------------------------------------------------
-	int nRet = m_pActMover->SendActMsg( dwMsg, nMotion, idFocusObj, nCastingTime );
+    int nRet = m_pActMover->SendActMsg(dwMsg,nMotion,idFocusObj,nCastingTime);
+    if(nRet!=1){
+        m_oaAct=oldAct;memcpy(m_nAParam,oldParams,sizeof(oldParams));
+        return FALSE;
+    }
 	if( nRet == 1 )	// 스킬 동작 시작.
 	{
 #ifdef __WORLDSERVER
@@ -1266,14 +1272,20 @@ BOOL	CMover::DoUseSkill( int nType, int nIdx, OBJID idFocusObj, SKILLUSETYPE sut
  #endif
 
 	// 명령수행중 필요한 파라메터세팅.
-	SetActParam( OBJACT_USESKILL, dwSkill, idFocusObj, nIdx );	
+    const OBJACT oldAct=m_oaAct;
+    int oldParams[16];memcpy(oldParams,m_nAParam,sizeof(oldParams));
+    SetActParam( OBJACT_USESKILL, dwSkill, idFocusObj, nIdx );
 #ifdef __OPTIMIZETHAI0805
 	m_nAParam[3]	= dwLevel;
 #endif	// __OPTIMIZETHAI0805
 	
 
 	//--- 동작 시작 -----------------------------------------------------------------
-	int nRet = m_pActMover->SendActMsg( dwMsg, nMotion, idFocusObj, nCastingTime );
+    int nRet = m_pActMover->SendActMsg(dwMsg,nMotion,idFocusObj,nCastingTime);
+    if(nRet!=1){
+        m_oaAct=oldAct;memcpy(m_nAParam,oldParams,sizeof(oldParams));
+        return FALSE;
+    }
 	if( nRet == 1 )	// 스킬 동작 시작.
 	{
 #ifdef __WORLDSERVER

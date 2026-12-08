@@ -511,7 +511,7 @@ for( i = 0; i < MAX_LISTCAND; i++)
 }
 BOOL CWndEdit::GetResultString()
 {
-    if(m_bankPinOnly)return TRUE;
+    if(m_bankPinOnly||m_gameNameOnly)return TRUE;
     DWORD       len;					// Storage for length of result str.
     LPSTR       str;					// Pointer to result string.
 
@@ -532,7 +532,7 @@ BOOL CWndEdit::GetResultString()
 
 BOOL CWndEdit::GetCompString(LONG flag)
 {
-    if(m_bankPinOnly)return TRUE;
+    if(m_bankPinOnly||m_gameNameOnly)return TRUE;
     DWORD      len;              // Stogare for len. of composition str
     LPSTR      str;              // Pointer to composition str.
     LPSTR      strAttr;          // Pointer to composition str array.
@@ -838,7 +838,7 @@ BOOL CWndEdit::SetOpenStatus()
 // 조합 최종 처리 : ime에서 완성된 Composition 최종 입력 
 void CWndEdit::ProcessResultString(LPSTR str)
 {
-    if(m_bankPinOnly)return;
+    if(m_bankPinOnly||m_gameNameOnly)return;
 	BOOL bDeleteBlock = FALSE;
 	if( m_dwBlockBegin != m_dwBlockEnd )
 	{
@@ -872,7 +872,7 @@ for( i = 0 ; i < nLen; i++)
 // 조합 입력중 
 void CWndEdit::ProcessCompString( LPSTR str, LPSTR strAttr )
 {
-    if(m_bankPinOnly)return;
+    if(m_bankPinOnly||m_gameNameOnly)return;
 	if( m_dwBlockBegin != m_dwBlockEnd )
 		DeleteBlock();
 
@@ -1011,6 +1011,40 @@ void CWndEdit::IMEEndComposition(LONG dwData)
 }
 void CWndEdit::OnChar_(UINT nChar)
 {
+    if(m_gameNameOnly){
+        const unsigned len=(unsigned)m_string.GetLength();
+        const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
+        const unsigned selected=last<=len?last-first:0;
+        if(nChar==1){m_dwBlockBegin=0;m_dwBlockEnd=len;m_dwOffset=len;SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;}
+        if(nChar==3||nChar==24){
+            if(selected&&m_bEnableClipboard){
+                CString part=m_string.Mid(first,selected);CClipboard::SetText(part);
+                if(nChar==24)DeleteBlock();
+            }
+            return;
+        }
+        char input[GameNamePolicyV1::Maximum+2]={};
+        unsigned count=1;
+        if(nChar==22){
+            DWORD bytes=0;
+            if(!m_bEnableClipboard)return;
+            CClipboard::GetTextLength(&bytes);
+            if(!bytes||bytes>GameNamePolicyV1::Maximum+1)return;
+            CClipboard::GetText(input,bytes+1);input[bytes]=0;
+            count=(unsigned)strlen(input);
+        }else{
+            if(!GameNamePolicyV1::NameInput(nChar))return;
+            input[0]=(char)nChar;
+        }
+        if(!GameNamePolicyV1::NameInsert(len,selected,input,count))return;
+        if(selected)DeleteBlock();
+        if(m_dwOffset>(DWORD)m_string.GetLength())m_dwOffset=m_string.GetLength();
+        CRect rect=GetClientRect();m_string.Init(m_pFont,&rect);
+        m_string.Insert(m_dwOffset,input,EDIT_COLOR);
+        m_dwOffset+=count;m_pParentWnd->OnChildNotify(EN_CHANGE,m_nIdWnd,(LRESULT*)this);
+        SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;
+    }
+
     if(m_bankPinOnly){
         const unsigned length=(unsigned)m_string.GetLength();
         const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
@@ -3235,6 +3269,40 @@ LONG CWndEdit::OnIMEControl(WPARAM dwCommand, LPARAM dwData)
 // WM_CHAR
 void CWndEdit::OnChar_(UINT nChar)
 {
+    if(m_gameNameOnly){
+        const unsigned len=(unsigned)m_string.GetLength();
+        const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
+        const unsigned selected=last<=len?last-first:0;
+        if(nChar==1){m_dwBlockBegin=0;m_dwBlockEnd=len;m_dwOffset=len;SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;}
+        if(nChar==3||nChar==24){
+            if(selected&&m_bEnableClipboard){
+                CString part=m_string.Mid(first,selected);CClipboard::SetText(part);
+                if(nChar==24)DeleteBlock();
+            }
+            return;
+        }
+        char input[GameNamePolicyV1::Maximum+2]={};
+        unsigned count=1;
+        if(nChar==22){
+            DWORD bytes=0;
+            if(!m_bEnableClipboard)return;
+            CClipboard::GetTextLength(&bytes);
+            if(!bytes||bytes>GameNamePolicyV1::Maximum+1)return;
+            CClipboard::GetText(input,bytes+1);input[bytes]=0;
+            count=(unsigned)strlen(input);
+        }else{
+            if(!GameNamePolicyV1::NameInput(nChar))return;
+            input[0]=(char)nChar;
+        }
+        if(!GameNamePolicyV1::NameInsert(len,selected,input,count))return;
+        if(selected)DeleteBlock();
+        if(m_dwOffset>(DWORD)m_string.GetLength())m_dwOffset=m_string.GetLength();
+        CRect rect=GetClientRect();m_string.Init(m_pFont,&rect);
+        m_string.Insert(m_dwOffset,input,EDIT_COLOR,0,g_imeMgr.m_codePage);
+        m_dwOffset+=count;m_pParentWnd->OnChildNotify(EN_CHANGE,m_nIdWnd,(LRESULT*)this);
+        SetCaretPos(OffsetToPoint(m_dwOffset,m_szCaret));return;
+    }
+
     if(m_bankPinOnly){
         const unsigned length=(unsigned)m_string.GetLength();
         const unsigned first=min(m_dwBlockBegin,m_dwBlockEnd),last=max(m_dwBlockBegin,m_dwBlockEnd);
@@ -3333,7 +3401,7 @@ void CWndEdit::OnChar_(UINT nChar)
 // GCS_RESULTSTR
 BOOL CWndEdit::GetResultString()
 {
-    if(m_bankPinOnly)return TRUE;
+    if(m_bankPinOnly||m_gameNameOnly)return TRUE;
     DWORD	len = g_imeMgr.GetResult(NULL, 0);
     LPSTR	str = (LPSTR)_alloca(len + 1);
 
@@ -3362,7 +3430,7 @@ for( i = 0 ; i < len; i++)
 // GCS_COMPSTR
 BOOL CWndEdit::GetCompString(LONG flag)
 {
-    if(m_bankPinOnly)return TRUE;
+    if(m_bankPinOnly||m_gameNameOnly)return TRUE;
     int len = g_imeMgr.GetCompositon(NULL, 0);
     LPSTR str = (LPSTR)_alloca(len);
     BYTE* attr = (BYTE*)_alloca(len);

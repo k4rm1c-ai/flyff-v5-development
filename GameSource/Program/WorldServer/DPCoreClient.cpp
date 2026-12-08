@@ -16,6 +16,7 @@ static void SetPartyAndPublishVoice(CUser* user,DWORD party)
 #endif
 }
 #include "RequestValidation.h"
+#include "GameNamePolicyV1.h"
 #include "ServerDesc.h"
 #include "WorldMng.h"
 #include "MyTrace.h"
@@ -4416,21 +4417,39 @@ void CDPCoreClient::OnSetPlayerName( CAr& ar, DPID, DPID, OBJID )
 	BOOL f;
 
 	ar >> idPlayer;
-	ar.ReadString( lpszPlayer );
-	ar >> dwData >> f;
-	WORD wId	= LOWORD( dwData );
+    ar.ReadString(lpszPlayer,sizeof(lpszPlayer));
+    ar>>dwData>>f;
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!idPlayer||(f!=FALSE&&f!=TRUE)||
+       (f&&!GameNamePolicyV1::Valid(lpszPlayer)))return;
+    WORD wId	= LOWORD( dwData );
 	WORD wMode	= HIWORD( dwData );
 
 	char lpOutputString[256]	= { 0, };
 	sprintf( lpOutputString, "WORLDSERVER.EXE\t// %d\t// %s\t// %08x\t// %d", idPlayer, lpszPlayer, dwData, f );
 	OutputDebugString( lpOutputString );
 
-	prj.m_AddRemoveLock.Enter( theLineFile );
-	CUser* pUser	= (CUser*)prj.GetUserByID( idPlayer );
-	if( IsValidObj( (CObj*)pUser ) )
-	{
-		pUser->Lock( theLineFile );
-		if( f )
+    CMclAutoLock managerLock(g_UserMng.m_AddRemoveLock);
+    prj.m_AddRemoveLock.Enter(theLineFile);
+    CUser* pUser=(CUser*)prj.GetUserByID(idPlayer);
+    if(!IsValidObj(pUser)){
+        auto departing=g_UserMng.m_expPendingDeletes.find(idPlayer);
+        if(departing!=g_UserMng.m_expPendingDeletes.end())pUser=departing->second;
+    }
+    if(pUser){
+        pUser->Lock(theLineFile);
+        if(!pUser->m_playerRenamePending||pUser->m_playerRenameData!=dwData||
+           (f&&pUser->m_playerRenameDesired!=lpszPlayer)){
+            pUser->Unlock(theLineFile);prj.m_AddRemoveLock.Leave(theLineFile);return;
+        }
+        CItemElem* reserved=wId==0xffff?NULL:pUser->m_Inventory.GetAtId(wId);
+        const bool exact=reserved&&reserved->m_dwItemId==II_SYS_SYS_SCR_CHANAM&&
+            reserved->m_dwSerialNumber==pUser->m_playerRenameSerial&&reserved->m_bOnQuerying&&reserved->m_nItemNum>0;
+        if(f&&wId!=0xffff&&!exact){
+            WriteError("PLAYER_RENAME_LOCAL_SCROLL_MISMATCH owner=%u",idPlayer);
+            pUser->m_expStateReady=FALSE;
+            pUser->Unlock(theLineFile);prj.m_AddRemoveLock.Leave(theLineFile);return;
+        }
+        if( f )
 		{
 			if( wMode )
 			{
@@ -4438,29 +4457,25 @@ void CDPCoreClient::OnSetPlayerName( CAr& ar, DPID, DPID, OBJID )
 				g_UserMng.AddModifyMode( pUser );
 			}
 			pUser->SetName( lpszPlayer );
-			CItemElem* pItemElem	= (CItemElem*)pUser->GetItemId( ITYPE_ITEM, wId );
-			if( pItemElem )
-			{
-				ASSERT( pItemElem->m_bOnQuerying );
-				pItemElem->m_bOnQuerying	= FALSE;
-				pUser->UpdateItem( ITYPE_ITEM, wId, UI_NUM, pItemElem->m_nItemNum - 1 );
-			}
+            if(exact){
+                reserved->m_bOnQuerying=FALSE;
+                pUser->UpdateItem(ITYPE_ITEM,wId,UI_NUM,reserved->m_nItemNum-1);
+            }
 		}
 		else
 		{
-			if( (int)wId >= 0 )
-			{
-				CItemElem* pItemElem	= (CItemElem*)pUser->GetItemId( ITYPE_ITEM, wId );
-				if( pItemElem )
-				{
-					ASSERT( pItemElem->m_bOnQuerying );
-					pItemElem->m_bOnQuerying	= FALSE;
-				}
-			}
+            if(exact)reserved->m_bOnQuerying=FALSE;
 			pUser->AddDefinedText( TID_DIAG_0034 );
 		}
-		pUser->Unlock( theLineFile );
-	}
+        pUser->m_playerRenamePending=false;pUser->m_playerRenameData=0;
+        pUser->m_playerRenameSerial=0;pUser->m_playerRenameDesired.clear();
+        if(pUser->GetWorld()){
+            pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=pUser->GetWorld()->GetID();
+            pUser->m_expDirtyPos=pUser->GetPos();pUser->m_expDirtyLogout=pUser->m_expLogoutPending;
+            pUser->m_expRetryTick=GetTickCount();
+        }
+        pUser->Unlock(theLineFile);
+    }
 	if( f )
 	{
 		char lpOutputString[128]	= { 0, };

@@ -3688,10 +3688,18 @@ void CUserMng::AddSetDestParam( CMover* pMover, int nDstParameter, int nAdjParam
 
 	GETBLOCK( ar, lpBuf, nBufSize );
 
-	FOR_VISIBILITYRANGE( pMover )
-		if( USERPTR->IsOrigin() )
-			USERPTR->AddBlock( lpBuf, nBufSize );
-	NEXT_VISIBILITYRANGE( pMover )
+    bool ownerNotified=false;
+    FOR_VISIBILITYRANGE(pMover)
+        if(USERPTR->IsOrigin()){
+            if(USERPTR==pMover){
+                if(ownerNotified){pBucket=pBucket->pNext;continue;}
+                ownerNotified=true;
+            }
+            USERPTR->AddBlock(lpBuf,nBufSize);
+        }
+    NEXT_VISIBILITYRANGE(pMover)
+    if(!ownerNotified&&IsValidObj(pMover)&&pMover->IsPlayer()&&((CUser*)pMover)->IsOrigin())
+        ((CUser*)pMover)->AddBlock(lpBuf,nBufSize);
 }
 
 void CUserMng::AddResetDestParam( CMover* pMover, int nDstParameter, int nAdjParameterValue )
@@ -3705,10 +3713,18 @@ void CUserMng::AddResetDestParam( CMover* pMover, int nDstParameter, int nAdjPar
 
 	GETBLOCK( ar, lpBuf, nBufSize );
 
-	FOR_VISIBILITYRANGE( pMover )
-		if( USERPTR->IsOrigin() )
-			USERPTR->AddBlock( lpBuf, nBufSize );
-	NEXT_VISIBILITYRANGE( pMover )
+    bool ownerNotified=false;
+    FOR_VISIBILITYRANGE(pMover)
+        if(USERPTR->IsOrigin()){
+            if(USERPTR==pMover){
+                if(ownerNotified){pBucket=pBucket->pNext;continue;}
+                ownerNotified=true;
+            }
+            USERPTR->AddBlock(lpBuf,nBufSize);
+        }
+    NEXT_VISIBILITYRANGE(pMover)
+    if(!ownerNotified&&IsValidObj(pMover)&&pMover->IsPlayer()&&((CUser*)pMover)->IsOrigin())
+        ((CUser*)pMover)->AddBlock(lpBuf,nBufSize);
 }
 
 void CUserMng::AddSetPointParam( CMover* pMover, int nDstParameter, int nValue )
@@ -4812,10 +4828,18 @@ void CUserMng::AddSetSkillState( CMover* pCenter, CMover *pTarget, WORD wType, W
 	
 	GETBLOCK( ar, lpBuf, nBufSize );
 	
-	FOR_VISIBILITYRANGE( pCenter )
-		if( USERPTR->IsOrigin() )
-			USERPTR->AddBlock( lpBuf, nBufSize );
+    bool ownerNotified=false;
+    FOR_VISIBILITYRANGE(pCenter)
+        if(USERPTR->IsOrigin()){
+            if(USERPTR==pTarget){
+                if(ownerNotified){pBucket=pBucket->pNext;continue;}
+                ownerNotified=true;
+            }
+            USERPTR->AddBlock(lpBuf,nBufSize);
+        }
 		NEXT_VISIBILITYRANGE( pCenter )
+    if(!ownerNotified&&IsValidObj(pTarget)&&pTarget->IsPlayer()&&((CUser*)pTarget)->IsOrigin())
+        ((CUser*)pTarget)->AddBlock(lpBuf,nBufSize);
 }
 #else
 void CUserMng::AddSetSkillState( CMover* pCenter, CMover *pTarget, DWORD dwSkill, DWORD dwLevel, DWORD dwTime  )
@@ -4828,10 +4852,18 @@ void CUserMng::AddSetSkillState( CMover* pCenter, CMover *pTarget, DWORD dwSkill
 	
 	GETBLOCK( ar, lpBuf, nBufSize );
 	
-	FOR_VISIBILITYRANGE( pCenter )
-		if( USERPTR->IsOrigin() )
-			USERPTR->AddBlock( lpBuf, nBufSize );
+    bool ownerNotified=false;
+    FOR_VISIBILITYRANGE(pCenter)
+        if(USERPTR->IsOrigin()){
+            if(USERPTR==pTarget){
+                if(ownerNotified){pBucket=pBucket->pNext;continue;}
+                ownerNotified=true;
+            }
+            USERPTR->AddBlock(lpBuf,nBufSize);
+        }
 	NEXT_VISIBILITYRANGE( pCenter )
+    if(!ownerNotified&&IsValidObj(pTarget)&&pTarget->IsPlayer()&&((CUser*)pTarget)->IsOrigin())
+        ((CUser*)pTarget)->AddBlock(lpBuf,nBufSize);
 }
 #endif // not xItemBuff
 

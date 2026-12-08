@@ -71,7 +71,9 @@ for( i = 0; i < m_strArray.GetSize(); i++)
 }
 void CWndMessageBox::OnInitialUpdate()
 {
-	CWndNeuz::OnInitialUpdate();
+    CWndNeuz::OnInitialUpdate();
+    const CRect outer=GetWindowRect();
+    if(outer.Width()<304||outer.Height()<160)SetWndSize(max(304,outer.Width()),max(160,outer.Height()));
 
 	CRect rect = GetClientRect();
 	int x = m_rectClient.Width() / 2;

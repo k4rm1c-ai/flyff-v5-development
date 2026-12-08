@@ -56,7 +56,9 @@ public:
 class CWndEdit : public CWndText
 {
     bool m_bankPinOnly=false;
+    bool m_gameNameOnly=false;
 public:
+    void SetGameNameMode(){m_gameNameOnly=true;m_bEnableClipboard=TRUE;SetAlphaNumericMode();}
     void SetBankPinMode(){m_bankPinOnly=true;m_bEnableClipboard=FALSE;SetAlphaNumericMode();}
 private:
 	CPoint m_ptConverted;
@@ -360,7 +362,9 @@ public:
 class CWndEdit : public CWndText
 {
     bool m_bankPinOnly=false;
+    bool m_gameNameOnly=false;
 public:
+    void SetGameNameMode(){m_gameNameOnly=true;m_bEnableClipboard=TRUE;SetAlphaNumericMode();}
     void SetBankPinMode(){m_bankPinOnly=true;m_bEnableClipboard=FALSE;SetAlphaNumericMode();}
 private:
 public:

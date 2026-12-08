@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "NativeUiLayoutV1.h"
 #include "resdata.h"
 #include "WndStyle.h"
 #include "WndHelp.h"
@@ -278,11 +279,45 @@ void CWndNeuz::OnInitialUpdate()
 		int i = 0;
 for( i = 0; i < lpWndApplet->ptrCtrlArray.GetSize(); i++ )
 		{
-			m_wndArrayTemp.Add(
-				CreateControl( m_pApp->GetSafeHwnd(), (LPWNDCTRL)lpWndApplet->ptrCtrlArray.GetAt( i ) )
-			);
-		}
-	}
+            m_wndArrayTemp.Add(
+                CreateControl(m_pApp->GetSafeHwnd(),(LPWNDCTRL)lpWndApplet->ptrCtrlArray.GetAt(i))
+            );
+        }
+#ifdef __CLIENT
+        // Measured, bounded horizontal label fit. The original theme, size,
+        // color, typography, vertical positions and interactive controls
+        // remain untouched. Do not expand into an occupied rectangle.
+        if(m_Theme.m_pFontText){
+            const int width=GetClientRect().Width();
+            for(int k=0;k<lpWndApplet->ptrCtrlArray.GetSize();++k){
+                LPWNDCTRL def=(LPWNDCTRL)lpWndApplet->ptrCtrlArray.GetAt(k);
+                if(!def||def->dwWndType!=WTYPE_STATIC||!def->strTexture.IsEmpty())continue;
+                CWndBase* label=GetDlgItem(def->dwWndId);
+                if(!label||!label->IsVisible()||label->IsWndStyle(WSS_GROUPBOX)||
+                   label->IsWndStyle(WSS_PICTURE)||label->IsWndStyle(WSS_MONEY))continue;
+                const CString title=label->GetTitle();
+                if(title.IsEmpty()||title.Find('\n')>=0||title.Find('\r')>=0)continue;
+                CRect rect=label->GetWindowRect(TRUE);
+                if(rect.left<0||rect.top<0||rect.right>width||rect.bottom>GetClientRect().Height())continue;
+                const int required=m_Theme.m_pFontText->GetTextExtent(title).cx+8;
+                NativeUiLayoutV1::Rect a={rect.left,rect.top,rect.right,rect.bottom};
+                int limit=width-4;
+                for(int n=0;n<lpWndApplet->ptrCtrlArray.GetSize();++n){
+                    if(n==k)continue;
+                    LPWNDCTRL sibling=(LPWNDCTRL)lpWndApplet->ptrCtrlArray.GetAt(n);
+                    if(!sibling)continue;
+                    CWndBase* other=GetDlgItem(sibling->dwWndId);
+                    if(!other||other==label||!other->IsVisible())continue;
+                    CRect q=other->GetWindowRect(TRUE);
+                    NativeUiLayoutV1::Rect b={q.left,q.top,q.right,q.bottom};
+                    limit=NativeUiLayoutV1::NeighborLimit(a,b,limit);
+                }
+                const int right=NativeUiLayoutV1::FitRight(a,required,limit);
+                if(right>rect.right){rect.right=right;label->SetWndRect(rect);}
+            }
+        }
+#endif
+    }
 
 
 //	SetFocus();

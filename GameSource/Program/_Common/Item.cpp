@@ -66,10 +66,9 @@ void CItemBase::SetTexture()
 	if (!pProp)
 	{
 		LPCTSTR szErr = Error("CItemBase::SetTexture GetProp() NULL Return %d", m_dwItemId);
-		ADDERRORMSG( szErr );
-	}
-
-	m_pTexture = CWndBase::m_textureMng.AddTexture( g_Neuz.m_pd3dDevice, MakePath( DIR_ITEM, GetProp()->szIcon), 0xffff00ff );
+        ADDERRORMSG(szErr);m_pTexture=NULL;return;
+    }
+    m_pTexture=CWndBase::m_textureMng.AddTexture(g_Neuz.m_pd3dDevice,MakePath(DIR_ITEM,pProp->szIcon),0xffff00ff);
 #endif
 }
 

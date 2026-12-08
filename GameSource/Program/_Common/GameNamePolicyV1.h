@@ -24,6 +24,12 @@ inline bool Equal(const char* a,const char* b){
 }
 // Bank fields use a separate policy; numeric prefixes and spaces in names
 // never alter PIN validation.
+inline bool NameInput(unsigned c){return c==' '||(c<=127&&AlphaNumeric((unsigned char)c));}
+inline bool NameInsert(unsigned len,unsigned selected,const char* input,unsigned n){
+    if(!input||!n||len>Maximum||selected>len||n>Maximum-(len-selected))return false;
+    for(unsigned i=0;i<n;++i)if(!NameInput((unsigned char)input[i]))return false;
+    return true;
+}
 inline bool PinDigit(unsigned c){return c>='0'&&c<='9';}
 inline bool Pin(const char* s){
     if(!s)return false;

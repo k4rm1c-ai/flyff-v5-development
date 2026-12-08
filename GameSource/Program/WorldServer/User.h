@@ -179,11 +179,15 @@ public:
     GuildRejoinTransactionV1::Reservation m_guildRejoinReservation;
     GuildRenameTransactionV1::Request m_guildRenameRequest{};
     GuildRenameTransactionV1::Reservation m_guildRenameReservation;
+    bool m_playerRenamePending=false;
+    DWORD m_playerRenameData=0,m_playerRenameSerial=0;
+    std::string m_playerRenameDesired;
     bool GuildRejoinPending() const{return m_guildRejoinReservation.BlocksOwnerSave();}
     bool GuildRenamePending() const{return m_guildRenameReservation.BlocksOwnerSave();}
     bool GuildScrollPending() const{return GuildRejoinPending()||GuildRenamePending();}
     bool GuildRejoinReservedItem(DWORD slot,DWORD serial) const{
-        return (GuildRejoinPending()&&m_guildRejoinRequest.slot==slot&&m_guildRejoinRequest.serial==serial)||
+        return (m_playerRenamePending&&LOWORD(m_playerRenameData)==slot&&m_playerRenameSerial==serial)||
+               (GuildRejoinPending()&&m_guildRejoinRequest.slot==slot&&m_guildRejoinRequest.serial==serial)||
                (GuildRenamePending()&&m_guildRenameRequest.slot==slot&&m_guildRenameRequest.serial==serial);
     }
 	DWORD			m_dwTimeout4Save;

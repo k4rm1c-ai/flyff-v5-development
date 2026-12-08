@@ -3,6 +3,7 @@
 #include "AppDefine.h"
 #include "WndCommItem.h"
 #include "ScrollPortV1.h"
+#include "DurationCancelV1.h"
 #include "DPClient.h"
 extern	CDPClient	g_DPlay;
 #ifdef _DEBUG
@@ -272,11 +273,12 @@ class CWndDurationCancelConfirmV1 : public CWndMessageBox
 {
     DWORD m_owner,m_object,m_time,m_opened;
     int m_slot;
-    CString m_message,m_command;
+    CString m_message;
+    DWORD m_item;
 public:
-    CWndDurationCancelConfirmV1(int slot,LPCTSTR name,LPCTSTR command):
+    CWndDurationCancelConfirmV1(int slot,DWORD item,LPCTSTR name):
         m_owner(g_pPlayer->m_idPlayer),m_object(g_pPlayer->GetId()),
-        m_time(g_pPlayer->m_dwSMTime[slot]),m_opened(GetTickCount()),m_slot(slot),m_command(command)
+        m_time(g_pPlayer->m_dwSMTime[slot]),m_opened(GetTickCount()),m_slot(slot),m_item(item)
     {
         m_message.Format("Remove %s? The remaining duration will be lost.",name);
     }
@@ -294,12 +296,16 @@ public:
         if(id==IDYES||id==IDNO){
             if(message!=WNM_CLICKED)return TRUE;
             const DWORD elapsed=GetTickCount()-m_opened;
-            if(id==IDYES&&m_time&&elapsed<=30000&&IsValidObj(g_pPlayer)&&
+            const bool valid=id==IDYES&&m_time&&elapsed<=30000&&IsValidObj(g_pPlayer)&&
                 g_pPlayer->m_idPlayer==m_owner&&g_pPlayer->GetId()==m_object&&
                 g_DPlay.m_fConn&&g_pPlayer->m_dwSMTime[m_slot]&&
                 g_pPlayer->m_dwSMTime[m_slot]<=m_time&&
-                m_time-g_pPlayer->m_dwSMTime[m_slot]<=elapsed/1000+3)
-                g_DPlay.SendChat(m_command);
+                m_time-g_pPlayer->m_dwSMTime[m_slot]<=elapsed/1000+3;
+            if(valid&&DurationCancelV1::Cancellable(m_slot)&&g_AddSMMode.dwSMItemID[m_slot]==m_item){
+                CString command;command.Format("/cancelduration %d %u %u",m_slot,m_item,g_pPlayer->m_dwSMTime[m_slot]);
+                g_DPlay.SendChat(command);
+            }
+            else if(id==IDYES)g_WndMng.PutString("Duration changed. Please select the effect again.");
             m_time=0;Destroy();return TRUE;
         }
         return CWndMessageBox::OnChildNotify(message,id,result);
@@ -312,16 +318,23 @@ void CWndCommItemCtrl::CancelAmpRow(CPoint point)
     if(!g_pPlayer || m_nFontHeight<=0 || point.y<3 ||
        point.x<0 || point.x>=GetClientRect().Width()-15)return;
     const int row=(point.y-3)/m_nFontHeight;
-    if(row<0 || row>=m_nMaxDraw || row>=SM_MAX)return;
-    const int slot=m_dwDraw[row];
-    if(slot<0 || slot>=SM_MAX || !g_pPlayer->m_dwSMTime[slot])return;
-    const bool em=slot>=SM_AMP_EM_1 && slot<=SM_AMP_EM_5;
-    const bool es=slot>=SM_AMP_ES_S_1 && slot<=SM_AMP_ES_S_5;
-    if(!em && !es)return;
-    CString command;
-    command.Format(em?"/cancelampem %d":"/cancelampes %d",slot-(em?SM_AMP_EM_1:SM_AMP_ES_S_1)+1);
-    ItemProp* prop=prj.GetItemProp(g_AddSMMode.dwSMItemID[slot]);
-    if(prop)g_WndMng.OpenCustomBox(NULL,new CWndDurationCancelConfirmV1(slot,prop->szName,command));
+    const int rows=max(1,(GetClientRect().Height()-6)/m_nFontHeight);
+    if(row<0||row>=rows||row>=SM_MAX||row>=m_nMaxDraw)return;
+    int slot=-1,ordinal=0;const int wanted=max(0,m_wndScrollBar.GetScrollPos())+row;
+    for(int i=0;i<SM_MAX;++i){
+        if(!g_pPlayer->m_dwSMTime[i]||!prj.GetItemProp(g_AddSMMode.dwSMItemID[i]))continue;
+        if(ordinal++==wanted){slot=i;break;}
+    }
+    if(slot<0||slot>=SM_MAX||!g_pPlayer->m_dwSMTime[slot])return;
+    if(slot!=m_dwDraw[row]){g_WndMng.PutString("Duration changed. Please select the effect again.");return;}
+    if(!DurationCancelV1::Cancellable(slot)){
+        g_WndMng.PutString("This effect cannot be removed manually.");return;
+    }
+    const DWORD item=g_AddSMMode.dwSMItemID[slot];
+    ItemProp* prop=prj.GetItemProp(item);
+    if(!prop||prop->dwCircleTime<=1)return;
+    if(CWndBase* modal=g_WndMng.GetWndBase(APP_MESSAGEBOX)){if(modal->IsVisible()&&!modal->IsDestroy()){modal->SetFocus();return;}}
+    g_WndMng.OpenCustomBox(NULL,new CWndDurationCancelConfirmV1(slot,item,prop->szName));
 #endif
 }
 void CWndCommItemCtrl::OnLButtonDblClk(UINT nFlags,CPoint point)
@@ -369,7 +382,7 @@ void CWndCommItemCtrl::SetScrollBar()
 {
 	int nPage = 0, nRange = 0;
 	nPage = GetClientRect().Height() / m_nFontHeight;
-	if(g_pPlayer)for(int i=0;i<SM_MAX;++i)if(g_pPlayer->m_dwSMTime[i])++nRange;
+	if(g_pPlayer)for(int i=0;i<SM_MAX;++i)if(g_pPlayer->m_dwSMTime[i]&&prj.GetItemProp(g_AddSMMode.dwSMItemID[i]))++nRange;
 	m_wndScrollBar.SetScrollRange( 0, nRange );
 	m_wndScrollBar.SetScrollPage( nPage );
 }
@@ -385,7 +398,7 @@ void CWndCommItemCtrl::OnSize( UINT nType, int cx, int cy )
 	int nCount = 0;
 	for( int k = 0 ; k < SM_MAX ; ++k )
 	{
-		if( g_pPlayer && 0 < g_pPlayer->m_dwSMTime[k] )
+		if(g_pPlayer&&g_pPlayer->m_dwSMTime[k]&&prj.GetItemProp(g_AddSMMode.dwSMItemID[k]))
 		{
 			++nCount;
 		}
@@ -414,7 +427,7 @@ void CWndCommItemCtrl::PaintFrame( C2DRender* p2DRender )
 		int nCount = 0;
 		for( int k = 0 ; k < SM_MAX ; ++k )
 		{
-			if( g_pPlayer && 0 < g_pPlayer->m_dwSMTime[k] )
+			if(g_pPlayer&&g_pPlayer->m_dwSMTime[k]&&prj.GetItemProp(g_AddSMMode.dwSMItemID[k]))
 			{
 				++nCount;
 			}

@@ -209,16 +209,21 @@ int main(int argc,char** argv){
     {
         SaveDeliveryV1::Book<int> book;
         SaveDeliveryV1::Binding binding={4,11,{3,4,5}};
+        CHECK(!book.CanRenameOwner(4));
         CHECK(book.Connect(3)&&book.Register(binding,7,"fixture"));
+        CHECK(book.CanRenameOwner(4));
         SaveDeliveryV1::Request request={};
         request.identity.binding=binding;request.identity.revision=7;request.identity.after=100;
         request.identity.id[0]=1;memcpy(request.guildRejoinExpiry,req.expiry,13);
         SaveDeliveryV1::Entry<int>* entry=nullptr;
         CHECK(book.Prepare(request,std::unique_ptr<int>(new int(1)),entry));
+        CHECK(!book.CanRenameOwner(4));
         CHECK(book.PublishPrepared(*entry,[](int*& j,bool){delete j;j=nullptr;return true;}));
+        CHECK(!book.CanRenameOwner(4));
         SaveDeliveryV1::Result missing={1,8,100,0,0,0},declined={1,8,100,0,0,3};
         CHECK(!book.Complete(request.identity,missing));
         CHECK(book.Complete(request.identity,declined));
+        CHECK(book.CanRenameOwner(4));
         CHECK(book.Probe(request,entry)==SaveDeliveryV1::RetryTerminal&&entry->result.guildRejoinOutcome==3);
         request.identity.revision=8;request.identity.id[0]=2;memset(request.guildRejoinExpiry,0,13);
         CHECK(book.Probe(request,entry)==SaveDeliveryV1::Fresh);
@@ -228,19 +233,24 @@ int main(int argc,char** argv){
     {
         SaveDeliveryV1::Book<int> book;
         SaveDeliveryV1::Binding binding={4,11,{3,4,5}};
+        CHECK(!book.CanRenameOwner(4));
         CHECK(book.Connect(3)&&book.Register(binding,7,"fixture"));
+        CHECK(book.CanRenameOwner(4));
         SaveDeliveryV1::Request request={};
         request.identity.binding=binding;request.identity.revision=7;request.identity.after=100;
         request.identity.id[0]=1;request.guildRenameId=2;
         memcpy(request.guildPrevious,"OldName",8);memcpy(request.guildDesired,"7th Heaven",11);
         SaveDeliveryV1::Entry<int>* entry=nullptr;
         CHECK(book.Prepare(request,std::unique_ptr<int>(new int(1)),entry));
+        CHECK(!book.CanRenameOwner(4));
         CHECK(book.PublishPrepared(*entry,[](int*& j,bool){delete j;j=nullptr;return true;}));
+        CHECK(!book.CanRenameOwner(4));
         SaveDeliveryV1::Result missing={1,8,100,0,0,1,0};
         SaveDeliveryV1::Result invalid={1,8,100,0,0,3,99};
         SaveDeliveryV1::Result accepted={1,8,100,0,0,1,99};
         CHECK(!book.Complete(request.identity,missing)&&!book.Complete(request.identity,invalid));
         CHECK(book.Complete(request.identity,accepted));
+        CHECK(book.CanRenameOwner(4));
         CHECK(book.Probe(request,entry)==SaveDeliveryV1::RetryTerminal&&entry->result.guildRenamePublication==99);
         auto wrong=request;wrong.guildRenameId=3;
         CHECK(book.Probe(wrong,entry)!=SaveDeliveryV1::RetryTerminal);

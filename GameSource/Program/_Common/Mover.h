@@ -1295,6 +1295,7 @@ public:
 	BOOL			DoUseItemSM( ItemProp *pItemProp, CItemElem* pItemElem, D3DXVECTOR3* pFos );
 	#ifdef __WORLDSERVER
 		void		SubSMMode();
+        void ExpireSMModeSlot(int slot);
 		BOOL		SetSMMode( int nType, DWORD dwTime );
 	#endif // __WORLDSERVER
 #endif // __SM_CODE_0729

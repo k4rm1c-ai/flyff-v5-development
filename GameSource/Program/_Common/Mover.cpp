@@ -544,8 +544,14 @@ for( i = 0 ; i < SM_MAX ; ++i )
 					--m_dwSMTime[i];	
 			}
 
-			if( m_dwSMTime[i] == 0 )
-			{
+			if( m_dwSMTime[i] == 0 ) ExpireSMModeSlot(i);
+		}
+	}
+}
+
+void CMover::ExpireSMModeSlot(int i)
+{
+    if(i<0||i>=SM_MAX||m_dwSMTime[i]!=0)return;
 #ifdef __NPP_050308
 				if( i == SM_STR_DOWN || i == SM_STA_DOWN || i == SM_INT_DOWN || i == SM_DEX_DOWN )
 				{
@@ -675,9 +681,6 @@ for( i = 0 ; i < SM_MAX ; ++i )
 				((CUser*)this)->AddSMMode( i, 0 );
 
 			}
-		}
-	}
-}
 
 BOOL CMover::SetSMMode( int nType, DWORD dwTime )
 {

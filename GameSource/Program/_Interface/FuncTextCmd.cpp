@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "WeatherClimateV1.h"
 #include "ScrollPortV1.h"
+#include "DurationCancelV1.h"
 #include "defineText.h"
 #include "defineObj.h"
 #ifdef __CLIENT
@@ -2466,7 +2467,7 @@ BOOL TextCmd_CreateItem( CScanner& scanner )
 #ifdef __WORLDSERVER
 		CUser* pUser	= (CUser*)scanner.dwValue;
 //		pUser->CreateItem( pProp->dwItemKind1, NULL_ID, pProp->dwID, dwNum );
-		DWORD dwItemType = 0;
+		DWORD dwItemType = ITYPE_ITEM;
 		/*
 		if( pProp->dwItemKind1 > 0 && pProp->dwItemKind1 <= 4 )
 			dwItemType	= ITYPE_ITEM;
@@ -2480,7 +2481,22 @@ BOOL TextCmd_CreateItem( CScanner& scanner )
 		itemElem.m_dwItemId		= pProp->dwID;
 		itemElem.m_nItemNum		= dwNum;
 		itemElem.m_nHitPoint	= -1;
-		pUser->CreateItem( &itemElem );
+        if(dwNum>32767){pUser->AddText("Item quantity must be 1 to 32767.");return TRUE;}
+        const int before=pUser->m_Inventory.GetAtItemNum(pProp->dwID);
+        if(!pUser->CreateItem(&itemElem)){
+            pUser->AddText("Item creation failed: not enough inventory space or invalid item.");
+            return TRUE;
+        }
+        const int after=pUser->m_Inventory.GetAtItemNum(pProp->dwID);
+        pUser->AddSyncItem(pUser);
+        if(after-before!=(int)dwNum){
+            WriteError("GM_CREATE_ITEM_COUNT_MISMATCH owner=%u item=%u requested=%u delta=%d",
+                pUser->m_idPlayer,pProp->dwID,dwNum,after-before);
+            pUser->AddText("Item creation count mismatch. Inventory synchronized; no retry performed.");
+            return TRUE;
+        }
+        CString created;created.Format("Created %u x %s (ID %u).",dwNum,pProp->szName,pProp->dwID);
+        pUser->AddText(created);
 #else	// __WORLDSERVER
 		CItemElem itemElem;
 		itemElem.m_dwItemType	= ITYPE_ITEM;
@@ -4001,11 +4017,46 @@ static BOOL CancelAmpTimer(CScanner& scanner,bool em)
     const DWORD time=user->m_dwSMTime[slot];
     if(!time || time>ScrollPortV1::AmpDurationSeconds ||
         g_AddSMMode.bSMModetime[slot])return TRUE;
-    if(user->SetSMMode(slot,0))
+    if(DurationCancelV1::Cancellable(slot))
     {
+        user->m_dwSMTime[slot]=0;
+        user->ExpireSMModeSlot(slot);
         user->AddText(em?"Amplification EM effect cancelled.":"Amplification ES effect cancelled.");
         g_dpDBClient.SavePlayer(user,user->GetWorld()->GetID(),user->GetPos(),FALSE);
     }
+#endif
+    return TRUE;
+}
+BOOL TextCmd_CancelDurationV1(CScanner& scanner)
+{
+#ifdef __WORLDSERVER
+    CUser* user=(CUser*)scanner.dwValue;
+    if(!IsValidObj(user)||!user->GetWorld()||user->IsDelete())return TRUE;
+    DWORD values[3]={};
+    for(int i=0;i<3;++i){
+        scanner.GetToken();uint32_t parsed=0;
+        if(scanner.tok==FINISHED||!DurationCancelV1::ParseUnsigned(scanner.Token,parsed))return TRUE;
+        values[i]=parsed;
+    }
+    scanner.GetToken();if(scanner.tok!=FINISHED||values[0]>=SM_MAX)return TRUE;
+    const int slot=(int)values[0];
+    user->Lock(theLineFile);
+    const DWORD item=g_AddSMMode.dwSMItemID[slot];
+    ItemProp* prop=prj.GetItemProp(item);
+    const DWORD remaining=DurationCancelV1::Remaining(user->m_dwSMTime[slot],
+        g_AddSMMode.bSMModetime[slot]!=FALSE,(uint64_t)CTime::GetCurrentTime().GetTime());
+    if(!user->m_expStateReady||user->m_expStaleDiscard||user->m_expLogoutPending||
+        user->m_playerRenamePending||user->GuildScrollPending()||
+        !DurationCancelV1::Cancellable(slot)||!prop||prop->dwCircleTime<=1||
+        values[1]!=item||!DurationCancelV1::Matches(values[2],remaining)){
+        user->Unlock(theLineFile);
+        user->AddText("Duration changed or cannot be removed. Please select the effect again.");return TRUE;
+    }
+    user->m_dwSMTime[slot]=0;user->ExpireSMModeSlot(slot);
+    CString notice;notice.Format("%s effect removed.",prop->szName);user->AddText(notice);
+    const DWORD world=user->GetWorld()->GetID();const D3DXVECTOR3 pos=user->GetPos();
+    user->Unlock(theLineFile);
+    g_dpDBClient.SavePlayer(user,world,pos,FALSE);
 #endif
     return TRUE;
 }
@@ -4176,6 +4227,7 @@ ON_TEXTCMDFUNC(TextCmd_HideLooterPet,_T("hidepet"),_T("hidepet"),_T("hidepet"),_
 ON_TEXTCMDFUNC(TextCmd_ShowLooterPet,_T("showpet"),_T("showpet"),_T("showpet"),_T("showpet"),TCM_CLIENT,AUTH_GENERAL,"Show own looter pet locally")
     ON_TEXTCMDFUNC(TextCmd_CancelAmpES,_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),_T("cancelampes"),TCM_SERVER,AUTH_GENERAL,"Cancel one active Amplification ES effect")
 ON_TEXTCMDFUNC(TextCmd_CancelAmpEM,_T("cancelampem"),_T("cancelampem"),_T("cancelampem"),_T("cancelampem"),TCM_SERVER,AUTH_GENERAL,"Cancel one active Amplification EM effect")
+    ON_TEXTCMDFUNC(TextCmd_CancelDurationV1,_T("cancelduration"),_T("cancelduration"),_T("cancelduration"),_T("cancelduration"),TCM_SERVER,AUTH_GENERAL,"Remove one confirmed active timed effect")
 ON_TEXTCMDFUNC(TextCmd_MonsterCollectionWindow,_T("collectionui"),_T("mpcui"),_T("collectionui"),_T("mpcui"),TCM_CLIENT,AUTH_GENERAL,"Open Monster Pet Collection window")
     ON_TEXTCMDFUNC(TextCmd_MonsterCollection,_T("collection"),_T("mpc"),_T("collection"),_T("mpc"),TCM_SERVER,AUTH_GENERAL,"Show, summon or dismiss Monster Pet Collection pet")
 	ON_TEXTCMDFUNC( TextCmd_Open			, _T( "open"           ) , _T( "open"      ) , _T( "열기"         ) , _T( "열기"			), TCM_CLIENT   , AUTH_GAMEMASTER    ,  "" )

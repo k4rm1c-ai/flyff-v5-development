@@ -81,7 +81,9 @@ void CWndVendor::OnDraw( C2DRender* p2DRender )
 
 void CWndVendor::OnInitialUpdate()
 {
-	CWndNeuz::OnInitialUpdate(); 
+    CWndNeuz::OnInitialUpdate();
+    if(CWndBase* label=GetDlgItem(WIDC_STATIC1))label->SetWndRect(CRect(10,6,240,26));
+    if(CWndBase* label=GetDlgItem(WIDC_STATIC2))label->SetWndRect(CRect(10,58,208,78));
 
 	m_wndctrlVendor.Create( WLVS_ICON | WBS_NODRAWFRAME, CRect( 18, 80, 220, 250 ), this, 100 );
 	

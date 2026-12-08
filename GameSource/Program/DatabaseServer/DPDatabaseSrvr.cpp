@@ -533,9 +533,9 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
     CMclAutoLock deliveryLock(g_DbManager.m_csSaveDelivery);
     if(fenced)
     {
-        if(!lpBuf||uBufSize<=sizeof(saveEnvelope)||uBufSize>UnifiedJournal176::MAX_BYTES)return;
+        if(!lpBuf||uBufSize<=sizeof(saveEnvelope)||uBufSize>UnifiedJournal176::MAX_BYTES){WriteLog("SAVE_ADMISSION_REJECT envelope_bounds");return;}
         memcpy(&saveEnvelope,lpBuf+uBufSize-sizeof(saveEnvelope),sizeof(saveEnvelope));
-        if(!ExpBox125::Valid(saveEnvelope))return;
+        if(!ExpBox125::Valid(saveEnvelope)){WriteLog("SAVE_ADMISSION_REJECT envelope");return;}
         request.identity={{saveEnvelope.owner,saveEnvelope.sessionId,{dpid,dpidCache,dpidUser}},
             saveEnvelope.revision,saveEnvelope.expAfter,{}};
         memcpy(request.identity.id.data(),saveEnvelope.saveId,16);
@@ -718,7 +718,7 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
 
     if(fenced)
     {
-        if(!hasExpBoxTag && g_DbManager.m_pendingExpBoxTags.count(expectedId)) return;
+        if(!hasExpBoxTag && g_DbManager.m_pendingExpBoxTags.count(expectedId)){WriteLog("SAVE_ADMISSION_REJECT prior_tag owner=%u",expectedId);return;}
         if(guildRejoin&&!GuildRejoinTransactionV1::ExactBefore(rejoinTag,
             GuildRejoinDbInventoryV1::Inspect(pMover->m_Inventory,rejoinTag.slot)))return;
         if(guildRename&&!GuildRenameTransactionV1::ExactBefore(renameTag,
@@ -726,7 +726,7 @@ void CDPDatabaseSrvr::HandleSavePlayer( CAr & ar, DPID dpid, DPID dpidCache, DPI
         directJob=new PLAYER_SAVE_JOB;
         directJob->routeServer=dpid; directJob->routeCache=dpidCache; directJob->routeUser=dpidUser;
         if(!g_DbManager.BuildFencedSave(pMover,saveEnvelope,*directJob))
-        { if(tagged) WriteLog("EXP_BOX_DB_REJECT build_fenced_save owner=%u",expectedId); delete directJob; return; }
+        { WriteLog("SAVE_ADMISSION_REJECT build_fenced_save owner=%u",expectedId); delete directJob; return; }
         if(hasExpBoxTag)
         {
             // Include the origin in immutable SQL before FVS2 hashing.

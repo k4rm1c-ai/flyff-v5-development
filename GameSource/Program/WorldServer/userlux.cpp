@@ -316,10 +316,18 @@ void	CUserMng::AddRemoveSkillInfluence( CMover *pMover, WORD wType, WORD wID )
 #endif
 	GETBLOCK( ar, lpBuf, nBufSize );
 	
-	FOR_VISIBILITYRANGE( pMover )
-		if( USERPTR->IsOrigin() )
-			USERPTR->AddBlock( lpBuf, nBufSize );
-	NEXT_VISIBILITYRANGE( pMover )
+    bool ownerNotified=false;
+    FOR_VISIBILITYRANGE(pMover)
+        if(USERPTR->IsOrigin()){
+            if(USERPTR==pMover){
+                if(ownerNotified){pBucket=pBucket->pNext;continue;}
+                ownerNotified=true;
+            }
+            USERPTR->AddBlock(lpBuf,nBufSize);
+        }
+    NEXT_VISIBILITYRANGE(pMover)
+    if(!ownerNotified&&IsValidObj(pMover)&&pMover->IsPlayer()&&((CUser*)pMover)->IsOrigin())
+        ((CUser*)pMover)->AddBlock(lpBuf,nBufSize);
 }
 
 void CUserMng::AddSetPosAngle( CCtrl* pCtrl, const D3DXVECTOR3 &vPos, FLOAT fAngle )

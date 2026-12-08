@@ -121850,8 +121850,8 @@
     {
       "source": "Client/Neuz.exe",
       "target": "FinalRuntime/Client/Neuz.exe",
-      "sha256": "1a3fd26788dfec05ca86ecd93cfcdd8aa19e1a72d63e0a51062676bb6936753d",
-      "bytes": 10510848,
+      "sha256": "52dcbd2bfe52c0438ecdc1b520b756fbd63c885650c306add727f7b8d5a3fc66",
+      "bytes": 10515456,
       "lfs_required": true
     },
     {
@@ -365478,7 +365478,7 @@
     {
       "source": "Server/inventory88-activation.json",
       "target": "FinalRuntime/Server/inventory88-activation.json",
-      "sha256": "9f26265ad7df4abb888793fa03b15544d4c173527cfd4ad8a68ef15836f91cb1",
+      "sha256": "9f60d3b5d7369ea2c8a3aec517798b05c4aedc768ecaa40b676c080da7890813",
       "bytes": 3278,
       "lfs_required": false
     },
@@ -365534,7 +365534,7 @@
     {
       "source": "Server/Program/CoreServer/CoreServer.exe",
       "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe",
-      "sha256": "167b4cacb8872056227365872236dbcba369e15974a287288e317a939ebf8f6a",
+      "sha256": "c2773b8a183a51c72f62b38712c0d1076c3c151205f8adfd65fa6e5eb8234005",
       "bytes": 3730432,
       "lfs_required": true
     },
@@ -365625,8 +365625,8 @@
     {
       "source": "Server/Resource/DatabaseServer.exe",
       "target": "FinalRuntime/Server/Resource/DatabaseServer.exe",
-      "sha256": "c4e616bc3081ccb96f8aa2ec7236da29b5cd61969fc2dd7d506dc09241c79b05",
-      "bytes": 4352512,
+      "sha256": "8ccf2712823c843350214bc28d497233b0a64d5ba1dbbeece554f3e62b992f6e",
+      "bytes": 4354048,
       "lfs_required": true
     },
     {
@@ -396803,7 +396803,7 @@
     {
       "source": "Server/Resource/VoiceKeyTool.exe",
       "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe",
-      "sha256": "60104cec5c95a662ecf5581f84fc19c768125fa2e1e5adf2f25d2aa5eea2b67b",
+      "sha256": "61ac7420aadec15c7f4e1050c737e1304af6cf009dda85afcab3449b21888086",
       "bytes": 96768,
       "lfs_required": true
     },
@@ -396817,7 +396817,7 @@
     {
       "source": "Server/Resource/VoiceRelayServer.exe",
       "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe",
-      "sha256": "024167bc422596ec862fb6d1eaf51629ada9231af3ca6aceb7416e8f1f7782f0",
+      "sha256": "066bb26d0fb630913a8bf89aab92ba7419e810f10cc042bc442cbec89b205220",
       "bytes": 662528,
       "lfs_required": true
     },
@@ -408647,8 +408647,8 @@
     {
       "source": "Server/Resource/WorldServer.exe",
       "target": "FinalRuntime/Server/Resource/WorldServer.exe",
-      "sha256": "700a2069abf95a219a8670cde050b18d025b176669017a08c09186b71a1264a7",
-      "bytes": 7947776,
+      "sha256": "6fdf2985dd3d95f32d5835b638feddd6013cc719583b80fb69caa14c879e9158",
+      "bytes": 7953408,
       "lfs_required": true
     },
     {
@@ -408685,6 +408685,13 @@
       "sha256": "fdc9b3a11a8142bfeb9416f90478a9754488f847f0ad503d1662157c3e0e004d",
       "source": "Source/docs/integration/client-graphics-x64-port.md",
       "target": "GameSource/docs/integration/client-graphics-x64-port.md"
+    },
+    {
+      "source": "Source/docs/integration/CONNECTED-QA-FOLLOWUP-2026-12-08.md",
+      "target": "GameSource/docs/integration/CONNECTED-QA-FOLLOWUP-2026-12-08.md",
+      "sha256": "c72dc5204ff312f334a6aae964101c1c7db10e09ab050fb811fdab5afa4611cb",
+      "bytes": 3139,
+      "lfs_required": false
     },
     {
       "bytes": 3890,
@@ -408829,7 +408836,7 @@
     {
       "source": "Source/docs/integration/inventory88-final-build-manifest.json",
       "target": "GameSource/docs/integration/inventory88-final-build-manifest.json",
-      "sha256": "0fc04981ae10ca0736932c3636518309974b0e7b5c5015b0e706df865c07b2e9",
+      "sha256": "1ab60c4ba0cd02742bc4d3a8f9f2df16b7586e958ecc0b7e802120e7ffae63d8",
       "bytes": 5186,
       "lfs_required": false
     },
@@ -408839,6 +408846,13 @@
       "sha256": "6162e5bd1c1278e459156c8bbbc147cabb9e8174149c95d460525598934c3514",
       "source": "Source/docs/integration/lunar-events-2026-12-03.md",
       "target": "GameSource/docs/integration/lunar-events-2026-12-03.md"
+    },
+    {
+      "source": "Source/docs/integration/MASTER-QA-REGISTER-2026-12-08.md",
+      "target": "GameSource/docs/integration/MASTER-QA-REGISTER-2026-12-08.md",
+      "sha256": "47c0d09370fd9956b66f3e23c742fc2864af2733178f2282166b83d88855fffa",
+      "bytes": 12246,
+      "lfs_required": false
     },
     {
       "bytes": 2109,
@@ -410591,11 +410605,11 @@
       "target": "GameSource/Program/_AIInterface/ActionMoverMsg2.cpp"
     },
     {
-      "bytes": 32549,
-      "lfs_required": false,
-      "sha256": "1cceef3cf7ab0a8ee0291bf885e93fb056e5bfab3736db19fb84dde230d6d45a",
       "source": "Source/Program/_AIInterface/ActionMoverState.cpp",
-      "target": "GameSource/Program/_AIInterface/ActionMoverState.cpp"
+      "target": "GameSource/Program/_AIInterface/ActionMoverState.cpp",
+      "sha256": "82073fa62b53de63f54f6ebf7a0736ab66e7c2b88897a03618e260d4f9c5c4bc",
+      "bytes": 34258,
+      "lfs_required": false
     },
     {
       "bytes": 19176,
@@ -411081,6 +411095,13 @@
       "target": "GameSource/Program/_Common/DialogMsg.h"
     },
     {
+      "source": "Source/Program/_Common/DurationCancelV1.h",
+      "target": "GameSource/Program/_Common/DurationCancelV1.h",
+      "sha256": "2e614f5aca0d4d86fc3762506d881da732e176d4c291908ca01b90ba1b64a9bc",
+      "bytes": 1425,
+      "lfs_required": false
+    },
+    {
       "bytes": 33021,
       "lfs_required": false,
       "sha256": "63b88fe9e16e562d34fe20df2a119f60ecff2ddd6faa82c1416684762c793f8e",
@@ -411230,8 +411251,8 @@
     {
       "source": "Source/Program/_Common/GameNamePolicyV1.h",
       "target": "GameSource/Program/_Common/GameNamePolicyV1.h",
-      "sha256": "dd12217006e0f678e46c38d4eab0070e30e6b73aaa671ee32f444c06b2cf8ec6",
-      "bytes": 1305,
+      "sha256": "ea1685de4eb0bbeb53d97b3c42fdd57bd1f1c66758839e7368d3ec201d5dd92d",
+      "bytes": 1668,
       "lfs_required": false
     },
     {
@@ -411375,11 +411396,11 @@
       "target": "GameSource/Program/_Common/HwOption.h"
     },
     {
-      "bytes": 14129,
-      "lfs_required": false,
-      "sha256": "fd5d09de6301f4fbb0e1f1e2fef1130198f1a689f07801233c677a8f3db59fb3",
       "source": "Source/Program/_Common/Item.cpp",
-      "target": "GameSource/Program/_Common/Item.cpp"
+      "target": "GameSource/Program/_Common/Item.cpp",
+      "sha256": "f31d4ecf64e64dd70cb86ba63072cac009f8ff1ab3e29ff3b7a722e35611691d",
+      "bytes": 14148,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/item.h",
@@ -411594,15 +411615,15 @@
     {
       "source": "Source/Program/_Common/Mover.cpp",
       "target": "GameSource/Program/_Common/Mover.cpp",
-      "sha256": "55a5149926d6f259750f8776678a78befd28e6130454001257e99fcec66ae8ad",
-      "bytes": 251156,
+      "sha256": "cee6a772114cfef048f731d5bda4fe1a44f1373485ece2606d6bd2ccee131791",
+      "bytes": 251263,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/Mover.h",
       "target": "GameSource/Program/_Common/Mover.h",
-      "sha256": "be9f4ac0a550c3a99529508526f99552a953bb145aaa1dfe3017c89ae8e8f7d6",
-      "bytes": 57561,
+      "sha256": "abbf269c7c59f5e2b716ba00e90558d5a3ff2dd2f4cfe5ec5fcffc4a77392ccc",
+      "bytes": 57603,
       "lfs_required": false
     },
     {
@@ -411664,8 +411685,8 @@
     {
       "source": "Source/Program/_Common/MoverSkill.cpp",
       "target": "GameSource/Program/_Common/MoverSkill.cpp",
-      "sha256": "66ec93b7ab50d73b561a6d246cc204307223c239c847a06812b57a1e63a56cd9",
-      "bytes": 103652,
+      "sha256": "eeeb7c1e2f314bbdd736106cef71a54d6bee216bda99df1379671cbc21f1c455",
+      "bytes": 104098,
       "lfs_required": false
     },
     {
@@ -411872,6 +411893,13 @@
       "lfs_required": false
     },
     {
+      "source": "Source/Program/_Common/PlayerRenameCacheV1.h",
+      "target": "GameSource/Program/_Common/PlayerRenameCacheV1.h",
+      "sha256": "3fe39d6da3c2f78c2d3f9c7f02abeb35643e3962b2676f0d6ebe15c7df608354",
+      "bytes": 701,
+      "lfs_required": false
+    },
+    {
       "source": "Source/Program/_Common/Project.cpp",
       "target": "GameSource/Program/_Common/Project.cpp",
       "sha256": "2d3176b9826e1665c0e3c130c712ac71975dff0edd6ef14f9eba8400b1f04d59",
@@ -412014,8 +412042,8 @@
     {
       "source": "Source/Program/_Common/SaveDeliveryV1.h",
       "target": "GameSource/Program/_Common/SaveDeliveryV1.h",
-      "sha256": "2b67bb0e2651d4fdea748b9ca2708793452cba3b5b5ef42aec31f949407d8667",
-      "bytes": 16737,
+      "sha256": "a64caa5d39bcf9c5bce49a59ea1e565e8fb47d055b5a04b45cdbfc0b378dbb5a",
+      "bytes": 17048,
       "lfs_required": false
     },
     {
@@ -412143,6 +412171,13 @@
       "sha256": "2195e3efda79d6be989792882edeaef5d84e1db6541cdb579b41aa149b7595f4",
       "source": "Source/Program/_Common/ship.h",
       "target": "GameSource/Program/_Common/ship.h"
+    },
+    {
+      "source": "Source/Program/_Common/SkillCastRecoveryV1.h",
+      "target": "GameSource/Program/_Common/SkillCastRecoveryV1.h",
+      "sha256": "bc6aeaeb8ffdce95c0cdf77446224fc6543e51f60fc7ff7bd4e8d797aba69ad6",
+      "bytes": 412,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Common/SkillInfluence.cpp",
@@ -412539,8 +412574,8 @@
     {
       "source": "Source/Program/_Database/DbManager.cpp",
       "target": "GameSource/Program/_Database/DbManager.cpp",
-      "sha256": "6b0e8dd73164fc0efae49b64157c32bb3407f728171fcd89b853f9190e5c5095",
-      "bytes": 260127,
+      "sha256": "3de9866e2af364ba4465da473ce5839400ea4dbce58295d68042dfee0673dff4",
+      "bytes": 262483,
       "lfs_required": false
     },
     {
@@ -414093,8 +414128,8 @@
     {
       "source": "Source/Program/_Interface/FuncTextCmd.cpp",
       "target": "GameSource/Program/_Interface/FuncTextCmd.cpp",
-      "sha256": "5e718c3888c6f770e416669b73107927f6287a7c195133c09c6b3a11850a224b",
-      "bytes": 154192,
+      "sha256": "e8805a8e83d7c1c94104e222be1279474696fc343f1d50e898eeac4582d26e42",
+      "bytes": 157062,
       "lfs_required": false
     },
     {
@@ -414117,6 +414152,13 @@
       "sha256": "4176acfdc00b869eff615a8e2867a841e9843b4142cd0e0a5c0817dbf702a540",
       "source": "Source/Program/_Interface/ITheme.h",
       "target": "GameSource/Program/_Interface/ITheme.h"
+    },
+    {
+      "source": "Source/Program/_Interface/NativeUiLayoutV1.h",
+      "target": "GameSource/Program/_Interface/NativeUiLayoutV1.h",
+      "sha256": "62e456a4b6a30125474070668c59083a0a0da3a84dd5a38afde456cef376b757",
+      "bytes": 702,
+      "lfs_required": false
     },
     {
       "source": "Source/Program/_Interface/PiercingUiSelectionV1.h",
@@ -414303,8 +414345,8 @@
     {
       "source": "Source/Program/_Interface/WndChangeName.cpp",
       "target": "GameSource/Program/_Interface/WndChangeName.cpp",
-      "sha256": "f8d60f14e50ddd2951a24eb96d19181ebce35a33051c63824ad7170ef51fd605",
-      "bytes": 3638,
+      "sha256": "1c650b03201f8c29f874af356eb62a3e4df8e74d8890dab45a1a9a1268825fcd",
+      "bytes": 3998,
       "lfs_required": false
     },
     {
@@ -414359,8 +414401,8 @@
     {
       "source": "Source/Program/_Interface/wndcommitem.cpp",
       "target": "GameSource/Program/_Interface/wndcommitem.cpp",
-      "sha256": "b224faec94a04fed1c0ed0ddb0cc0b0a846299cb54c654dcdc71603ac9c226a7",
-      "bytes": 27591,
+      "sha256": "ec897a0ea032c10ca56ae8dd12513dd84e21cd4dccf2c5336aaf9566d11d65c2",
+      "bytes": 28562,
       "lfs_required": false
     },
     {
@@ -414513,22 +414555,22 @@
     {
       "source": "Source/Program/_Interface/WndEditCtrl.cpp",
       "target": "GameSource/Program/_Interface/WndEditCtrl.cpp",
-      "sha256": "00748babafb02ed5e0344e2e9f484744cf837b57e8703086fbc00de43ff3b128",
-      "bytes": 101787,
+      "sha256": "5ffa0a6484210c54128463dc114e9f762b9b2b86858b23680fabd8cb72e8653d",
+      "bytes": 105175,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Interface/WndEditCtrl.h",
       "target": "GameSource/Program/_Interface/WndEditCtrl.h",
-      "sha256": "2f13eaa22f455d8b17d268ee17a3dce507cc3feb83d1a1621d8d96cf06720e1f",
-      "bytes": 13558,
+      "sha256": "9d1ee07af051e956dc4f285093fcef8dd539bb9818cc5313a3f152262cbb6527",
+      "bytes": 13814,
       "lfs_required": false
     },
     {
       "source": "Source/Program/_Interface/WndElementChangeV1.h",
       "target": "GameSource/Program/_Interface/WndElementChangeV1.h",
-      "sha256": "dbc1b721c66a934948a227948c06ba30bae7bedf96c540dcacbca91f27c71a9e",
-      "bytes": 6528,
+      "sha256": "6b2c4d811030c3c60dc2fb7d51fd1ba4d6aa8b24b752fc3c483f73f5fd88f819",
+      "bytes": 8625,
       "lfs_required": false
     },
     {
@@ -414660,8 +414702,8 @@
     {
       "source": "Source/Program/_Interface/WndGuildName.cpp",
       "target": "GameSource/Program/_Interface/WndGuildName.cpp",
-      "sha256": "bcf9555a2e525b392e0f3d775c1fd939204cbacc26a980f7ef1ad9fb82c3e9df",
-      "bytes": 13752,
+      "sha256": "4176032ce1b69f755701d398f43fa5a65db5558e531ac9755bbb23ac2512fb2e",
+      "bytes": 13928,
       "lfs_required": false
     },
     {
@@ -414910,11 +414952,11 @@
       "target": "GameSource/Program/_Interface/WndMessage.h"
     },
     {
-      "bytes": 13814,
-      "lfs_required": false,
-      "sha256": "40f4b511792e65c19d2cb679388c878c75fc7ba8f37ea24c6857efd7a7f6d66f",
       "source": "Source/Program/_Interface/WndMessageBox.cpp",
-      "target": "GameSource/Program/_Interface/WndMessageBox.cpp"
+      "target": "GameSource/Program/_Interface/WndMessageBox.cpp",
+      "sha256": "7af5343a89eb758c65f1e8d7e5a8b3fc9719225c9158e6ab30878e9fbea46d06",
+      "bytes": 13963,
+      "lfs_required": false
     },
     {
       "bytes": 2582,
@@ -414973,11 +415015,11 @@
       "target": "GameSource/Program/_Interface/WndMotion.h"
     },
     {
-      "bytes": 28811,
-      "lfs_required": false,
-      "sha256": "1497be516a099d13b37ff227eb36bf5ffaa1e250cd471e6eb07f53fea2e7bca9",
       "source": "Source/Program/_Interface/WndNeuz.cpp",
-      "target": "GameSource/Program/_Interface/WndNeuz.cpp"
+      "target": "GameSource/Program/_Interface/WndNeuz.cpp",
+      "sha256": "347f6e6849c9832aa6a519953e68b067e3c235e4cfa19ef455496b2c6f2d2f94",
+      "bytes": 31000,
+      "lfs_required": false
     },
     {
       "bytes": 6452,
@@ -415045,8 +415087,8 @@
     {
       "source": "Source/Program/_Interface/WndPartyChangeTroup.cpp",
       "target": "GameSource/Program/_Interface/WndPartyChangeTroup.cpp",
-      "sha256": "6ce3e61f3bdb6ee307238909466053bad79d33de083060c358ec65110d79430d",
-      "bytes": 9104,
+      "sha256": "031f6445c52e39f208605cf98058820af9864d1878c778b28721c3da112d2d3c",
+      "bytes": 9173,
       "lfs_required": false
     },
     {
@@ -415311,8 +415353,8 @@
     {
       "source": "Source/Program/_Interface/WndTitle.cpp",
       "target": "GameSource/Program/_Interface/WndTitle.cpp",
-      "sha256": "36413500a723f1c4c75007c042f5fc439a0ee9e579438e0652d4511e8a635166",
-      "bytes": 94412,
+      "sha256": "008912528057b83c88425ea0a3dd6ca16d52049a5a32df7fefab9449152f6e0a",
+      "bytes": 94496,
       "lfs_required": false
     },
     {
@@ -415353,8 +415395,8 @@
     {
       "source": "Source/Program/_Interface/wndvendor.cpp",
       "target": "GameSource/Program/_Interface/wndvendor.cpp",
-      "sha256": "b1a19f4a5ca6d0410a0e67369f64a4e6db061c9dabc3432a3adb0d9390bfd3f3",
-      "bytes": 13086,
+      "sha256": "e97f0b83396073e31d17bcba1c1138c012049af452f0aaa9d6e1f4787d20fdb0",
+      "bytes": 13265,
       "lfs_required": false
     },
     {
@@ -415409,8 +415451,8 @@
     {
       "source": "Source/Program/_Interface/WndWorld.cpp",
       "target": "GameSource/Program/_Interface/WndWorld.cpp",
-      "sha256": "beaca3e80016acb3ec8e91095407a6efe982b1b6ac1f06a341acbf03d579b6ab",
-      "bytes": 186075,
+      "sha256": "a6973e824b40641332eb72ef70784863c437576b5f1f73b2dda4da4fa0c6aaca",
+      "bytes": 187316,
       "lfs_required": false
     },
     {
@@ -419567,8 +419609,8 @@
     {
       "source": "Source/Program/DatabaseServer/DPDatabaseSrvr.cpp",
       "target": "GameSource/Program/DatabaseServer/DPDatabaseSrvr.cpp",
-      "sha256": "63485e0b24346b97328132163937eb9e697bad350ece264511c8a481e34939f5",
-      "bytes": 56565,
+      "sha256": "fcb62a0e9bb4bb9b9bd709e2ea1cd01de61c8f8d59e1e01b653e71c096438d61",
+      "bytes": 56720,
       "lfs_required": false
     },
     {
@@ -420246,8 +420288,8 @@
     {
       "source": "Source/Program/Neuz/DPClient.cpp",
       "target": "GameSource/Program/Neuz/DPClient.cpp",
-      "sha256": "1efb37e72ecdaac8ec7cd502ca99712e0cd64a9a625e49d789c6f96d2db279ab",
-      "bytes": 372268,
+      "sha256": "261b754c625ef66743add2c2228d31e7df035f7d4f61d4ecba81df8708d4cf67",
+      "bytes": 373155,
       "lfs_required": false
     },
     {
@@ -421408,8 +421450,8 @@
     {
       "source": "Source/Program/WorldServer/DPCoreClient.cpp",
       "target": "GameSource/Program/WorldServer/DPCoreClient.cpp",
-      "sha256": "8c079b96a00a74b68906ce09c643f98549906dd63c5043a21be260659f611efb",
-      "bytes": 138547,
+      "sha256": "a10bd198d3a5b0175ad50f7f8d965b54d52ea74e8cfbd30595c977af6aa2ee8c",
+      "bytes": 139914,
       "lfs_required": false
     },
     {
@@ -421422,8 +421464,8 @@
     {
       "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
       "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp",
-      "sha256": "a8645514f44a22ea677f635f21d83f63b0557df727f5bd7639138fb2d7d7ead3",
-      "bytes": 87041,
+      "sha256": "698b2d76385feb25b52c57aba5c247821116cee7cd263cb378ff5ff9b062b719",
+      "bytes": 88949,
       "lfs_required": false
     },
     {
@@ -421436,8 +421478,8 @@
     {
       "source": "Source/Program/WorldServer/DPSrvr.cpp",
       "target": "GameSource/Program/WorldServer/DPSrvr.cpp",
-      "sha256": "b2af34f15937caf68b28df4057a5dc5e175369be101bcdcccb6812b31b0c8866",
-      "bytes": 376145,
+      "sha256": "c8192d99d6a70d10cabe14788ae7b62ba1d9467562354159d9d265234e23f717",
+      "bytes": 375761,
       "lfs_required": false
     },
     {
@@ -421618,23 +421660,23 @@
     {
       "source": "Source/Program/WorldServer/User.cpp",
       "target": "GameSource/Program/WorldServer/User.cpp",
-      "sha256": "9536e1cd26f8c8c2d5a8b94ef46b013b0def7ef0240905891a9229ca6a24e305",
-      "bytes": 160251,
+      "sha256": "2185fd7b643492d0b79aceddf98f651b54b2f3092314f57baffcc1740763d131",
+      "bytes": 161687,
       "lfs_required": false
     },
     {
       "source": "Source/Program/WorldServer/User.h",
       "target": "GameSource/Program/WorldServer/User.h",
-      "sha256": "1979c89634e148788e973f4dac9d32802ac1064f1f10eabd700b5884e5e90fe2",
-      "bytes": 34379,
+      "sha256": "1a5f805b55f8ba258f67f2eb7fc163d3c41e183b747915fe1b381c67fe4dee45",
+      "bytes": 34620,
       "lfs_required": false
     },
     {
-      "bytes": 10169,
-      "lfs_required": false,
-      "sha256": "fe1bc30f4288733b5ca7dc031e2ad3cecaa33a64ed5c08468613b613f773db67",
       "source": "Source/Program/WorldServer/userlux.cpp",
-      "target": "GameSource/Program/WorldServer/userlux.cpp"
+      "target": "GameSource/Program/WorldServer/userlux.cpp",
+      "sha256": "fba3959176dcee40af742ee750aaf3d01fb9a0c4bc21925e532b4dabd509221e",
+      "bytes": 10526,
+      "lfs_required": false
     },
     {
       "bytes": 653,
@@ -445444,6 +445486,13 @@
       "lfs_required": false
     },
     {
+      "source": "Tests/ConnectedQaRepairsV1.cpp",
+      "target": "GameTests/ConnectedQaRepairsV1.cpp",
+      "sha256": "63f1169217286bf8795ff6b72ab0df4aa6930e87369c74a3e9fa3df174b59e90",
+      "bytes": 2847,
+      "lfs_required": false
+    },
+    {
       "source": "Tests/CoreJsonRuntimeStartupV1.py",
       "target": "GameTests/CoreJsonRuntimeStartupV1.py",
       "sha256": "b3bb8f06b53602c24b1152b87f97675297ef72a5220b498eae7b85dc894f6a58",
@@ -445740,8 +445789,8 @@
     {
       "source": "Tests/SaveTerminalReconciliationV1.cpp.in",
       "target": "GameTests/SaveTerminalReconciliationV1.cpp.in",
-      "sha256": "b590e0edb886e2020aede8f9be774fa7fa9600cb89469cd1d7e2d60b6da6aa9c",
-      "bytes": 16302,
+      "sha256": "91fc9996a6503ebb1cc092ef3feded7b497893f474cd4bf792093d923d17d81e",
+      "bytes": 16708,
       "lfs_required": false
     },
     {
@@ -501410,8 +501459,8 @@
   "original_root": "C:\\Users\\jenca\\FlyffOriginalV5",
   "schema": "flyff-final-original-manifest-v1",
   "snapshot_status": "installed_beta_candidate_connected_qa_pending",
-  "base_commit": "08fa2c2ede08037cdf435bd7534da0c1e01ddc8b",
-  "candidate_note": "Original 2026-12-08 matched installed guild scroll beta, naming/PIN, taskbar, bike, elemental and set-aura repairs; 29/29 regression gates; owner gameplay 58/71, connected acceptance pending. Four guild SQL migrations required at compatibility 100. Voice and guild houses deferred.",
+  "base_commit": "3901f5d4af7331434702ef89b1f3e4562a242895",
+  "candidate_note": "Original 2026-12-08 connected-QA repair: buff casting and delivery, Activition creation and stack projection, native V15 Element Change controls, confirmed duration expiry, shared name editor, character rename cache rekey and save barrier, native UI label fit, 116-case QA register. 31/31 regressions, historical 69/71; connected retests and crash-atomic character rename verification remain open. Owner-authorized stalled World shutdown; private backups excluded.",
   "excluded_from_candidate_sync": [
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/Neuz.exe.json",
     "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",

@@ -2,6 +2,7 @@
 #include "defineObj.h"
 #include "defineskill.h"
 #include "ActionMover.h"
+#include "SkillCastRecoveryV1.h"
 #include "..\_Common\ParticleMng.h"
 #include "Sfx.h"
 
@@ -492,6 +493,25 @@ void	CActionMover::ProcessState1( CMover* pMover,  DWORD dwState, int nParam )
 //	전사들의 근접 전투스킬류....
 //
 
+#if defined(__WORLDSERVER) && defined(__YMOTIONHITCOUNT)
+static bool RecoverCompletedClassBuffV1(CMover* mover,unsigned hits,int skill,int level,OBJID targetId)
+{
+    if(!IsValidObj(mover)||!mover->IsPlayer()||mover->IsDie()||
+        mover->GetAct()!=OBJACT_USESKILL||!mover->GetWorld()||
+        !mover->m_pActMover||mover->m_pActMover->IsFly()||hits)return false;
+    ItemProp* prop=NULL;AddSkillProp* add=NULL;
+    if(!mover->GetSkillProp(&prop,&add,skill,level,
+        "RecoverCompletedClassBuffV1")||!prop||!add)return false;
+    CMover* target=prj.GetMover(targetId);
+    const bool live=IsValidObj(target)&&target->IsPlayer()&&!target->IsDie()&&
+        target->GetWorld()==mover->GetWorld()&&!target->IsFly();
+    const bool support=prop->dwExeTarget==EXT_SELFCHGPARAMET||
+        prop->dwExeTarget==EXT_OBJCHGPARAMET||prop->dwExeTarget==EXT_ANOTHERWITH||
+        prop->dwExeTarget==EXT_TROUPE;
+    return SkillCastRecoveryV1::Recover(true,live,support,prop->nEvildoing,
+        (DWORD)add->nProbability,add->dwSkillTime,add->nSkillCount,hits);
+}
+#endif
 void	CActionMover::ProcessStateMeleeSkill( DWORD dwState, int nParam )
 {
 #ifndef __BEAST
@@ -535,6 +555,12 @@ void	CActionMover::ProcessStateMeleeSkill( DWORD dwState, int nParam )
 		if( pModel->m_fFrameCurrent >= (pModel->m_nFrameMax * 0.65f) )	// 동작캔슬 할때 이방법말고 다른방법으로 하자!!!!!!!!!!!!!!!!!!!!!
 		{
 	//		pMover->OnActEndMeleeSkill();		// 근접스킬 동작 끝남.
+#if defined(__WORLDSERVER) && defined(__YMOTIONHITCOUNT)
+            if(RecoverCompletedClassBuffV1(pMover,m_nMotionHitCount,pMover->GetActParam(0),pMover->GetActParam(3),pMover->GetActParam(1))){
+                ++m_nMotionHitCount;
+                pMover->OnMeleeSkill(0,0);
+            }
+#endif
 			pModel->m_bEndFrame = TRUE;		// 애니를 중간에 중단시켰으므로 반드시 이걸 TRUE로 해줘야 한다.
 			ResetState( OBJSTA_ATK_ALL );
 			return;
@@ -666,6 +692,12 @@ void	CActionMover::ProcessStateMagicSkill( DWORD dwState, int nParam )
 	
 	if( pModel->IsEndFrame() )	// 애니메이션이 끝났다면 상태 해제
 	{
+#if defined(__WORLDSERVER) && defined(__YMOTIONHITCOUNT)
+        if(RecoverCompletedClassBuffV1(pMover,m_nMotionHitCount,pMover->GetActParam(0),pMover->GetActParam(3),pMover->GetActParam(1))){
+            ++m_nMotionHitCount;
+            pMover->OnMagicSkill(0,0);
+        }
+#endif
 		ResetState( OBJSTA_ATK_ALL );
 		return;
 	}

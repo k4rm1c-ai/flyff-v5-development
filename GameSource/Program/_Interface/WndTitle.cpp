@@ -2553,7 +2553,8 @@ for( i = 0; i < 5; i++)
 }
 void CWndCreateChar::OnInitialUpdate()
 {
-	CWndNeuz::OnInitialUpdate();
+    CWndNeuz::OnInitialUpdate();
+    if(CWndEdit* name=(CWndEdit*)GetDlgItem(WIDC_NAME))name->SetGameNameMode();
 /*
 	CWndComboBox* pComboBox = (CWndComboBox*) GetDlgItem( WIDC_JOB );
 	pComboBox->m_wndListBox.DelWndStyle( WBS_NODRAWFRAME );

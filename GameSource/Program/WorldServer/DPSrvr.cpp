@@ -440,7 +440,7 @@ void CDPSrvr::UserMessageHandler( LPDPMSG_GENERIC lpMsg, DWORD dwMsgSize, DPID i
     if(pfn && dw!=PACKETTYPE_LEAVE) {
         CUser* stale=g_UserMng.GetUser(idFrom,*(UNALIGNED LPDPID)lpMsg);
         if(stale && (stale->m_expStaleDiscard||
-            (stale->GuildScrollPending()&&dw!=PACKETTYPE_PING))) pfn=NULL;
+            ((stale->GuildScrollPending()||stale->m_playerRenamePending)&&dw!=PACKETTYPE_PING))) pfn=NULL;
     }
     if( pfn && !AntiCheat_CheckPacket( g_UserMng.GetUser( idFrom, *(UNALIGNED LPDPID)lpMsg ), dw ) ) pfn = NULL;
 
@@ -10205,35 +10205,17 @@ void CDPSrvr::OnChangeMode( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBu
 #endif // __NPP_050308 
 
 #ifdef __J0519
-void CDPSrvr::OnQuerySetPlayerName( CAr & ar, DPID dpidCache, DPID dpidUser, LPBYTE lpBuf, u_long uBufSize )
+void CDPSrvr::OnQuerySetPlayerName(CAr& ar,DPID dpidCache,DPID dpidUser,LPBYTE,u_long)
 {
-	DWORD dwData;
-	CUser* pUser	= g_UserMng.GetUser( dpidCache, dpidUser );
-	if( IsValidObj( (CObj*)pUser ) )
-	{
-		ar >> dwData;
-		char lpszPlayer[MAX_PLAYER]	= { 0, };
-        ar.ReadString(lpszPlayer,sizeof(lpszPlayer));
-        if(ar.IsOverrun()||ar.GetRemaining()!=0||!GameNamePolicyV1::Valid(lpszPlayer))return;
-
-        WORD wId	= LOWORD( dwData );
-		WORD wMode	= HIWORD( dwData );
-		if( (short)wId >= 0 )
-		{
-			CItemElem* pItemElem	= (CItemElem*)pUser->GetItemId( ITYPE_ITEM, wId );
-			if( pItemElem && pItemElem->m_bOnQuerying == FALSE )
-			{
-				pItemElem->m_bOnQuerying	= TRUE;
-				g_dpDBClient.SendQuerySetPlayerName( pUser->m_idPlayer, lpszPlayer, dwData );
-				OutputDebugString( "WORLDSERVER.EXE\t//PACKETTYPE_QUERYSETPLAYERNAME" );
-			}
-		}
-		else
-		{
-			OutputDebugString( "WORLDSERVER.EXE\t//PACKETTYPE_QUERYSETPLAYERNAME" );
-			g_dpDBClient.SendQuerySetPlayerName( pUser->m_idPlayer, lpszPlayer, dwData );
-		}
-	}
+    DWORD data=0;char name[MAX_PLAYER]={};
+    ar>>data;ar.ReadString(name,sizeof(name));
+    if(ar.IsOverrun()||ar.GetRemaining()!=0||!GameNamePolicyV1::Valid(name)||
+        HIWORD(data)!=0||LOWORD(data)>=MAX_INVENTORY+MAX_HUMAN_PARTS)return;
+    CUser* user=g_UserMng.GetUser(dpidCache,dpidUser);
+    if(!IsValidObj(user))return;
+    // Client packets may only invoke a real Character Name Change scroll.
+    // The separately authorized server script/GM path retains free rename.
+    g_dpDBClient.SendQuerySetPlayerName(user->m_idPlayer,name,data);
 }
 #endif	// __J0519
 

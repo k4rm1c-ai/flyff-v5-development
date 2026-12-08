@@ -40,9 +40,15 @@ void CWndChangeName::OnInitialUpdate()
 { 
 	CWndNeuz::OnInitialUpdate(); 
 
-	LoadInvalidName();
-
-	m_dwData	= 0;
+    LoadInvalidName();
+    SetTitle("Character Name Change");
+    if(CWndBase* label=GetDlgItem(WIDC_STATIC1)){
+        label->SetWndRect(CRect(26,18,192,32));label->SetTitle("Enter new name.");
+    }
+    if(CWndEdit* edit=(CWndEdit*)GetDlgItem(WIDC_EDIT_CHANGENAME)){
+        edit->SetWndRect(CRect(24,42,188,62));edit->SetGameNameMode();edit->SetFocus();
+    }
+    m_dwData=0;
 
 	CRect rectRoot = m_pWndRoot->GetLayoutRect();
 	CRect rectWindow = GetWindowRect();
@@ -88,7 +94,7 @@ BOOL CWndChangeName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
 		CWndEdit* pEdit		= (CWndEdit*)GetDlgItem( WIDC_EDIT_CHANGENAME );
 		CString string	= pEdit->GetString();
         if(!GameNamePolicyV1::Valid(string)){
-            pEdit->SetFocus();g_WndMng.OpenMessageBox("Use 3-16 letters or numbers, with single spaces between words.");return TRUE;
+            pEdit->SetFocus();g_WndMng.OpenMessageBox("Enter a different name using 3 to 16 letters, numbers, and single spaces.");return TRUE;
         }
 		if( TRUE == IsInvalidName( string ) )
 		{

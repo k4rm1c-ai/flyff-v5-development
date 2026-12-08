@@ -116,9 +116,9 @@ void CWndGuildName::OnInitialUpdate()
         SetTitle("Guild Name Change");
         CWndBase* label=GetDlgItem(WIDC_STATIC1);
         CWndEdit* edit=(CWndEdit*)GetDlgItem(WIDC_EDIT1);
-        if(label)label->SetTitle("Enter new guild name.");
+        if(label){label->SetWndRect(CRect(12,10,250,30));label->SetTitle("Enter new guild name.");}
         if(!edit){Destroy();return;}
-        edit->SetString(m_previous);edit->SetFocus();
+        edit->SetWndRect(CRect(8,36,252,56));edit->SetGameNameMode();edit->SetString("");edit->SetFocus();
         MoveParentCenter();return;
     }
 	// 여기에 코딩하세요
@@ -126,7 +126,8 @@ void CWndGuildName::OnInitialUpdate()
 	if( pGuild )
 	{
 		CWndEdit *pWndEdit = (CWndEdit *)GetDlgItem( WIDC_EDIT1 );
-		pWndEdit->SetString( pGuild->m_szGuild );		// 디폴트 이름을 에디트 박스에 입력함.
+        pWndEdit->SetWndRect(CRect(8,36,252,56));pWndEdit->SetGameNameMode();
+        pWndEdit->SetString( pGuild->m_szGuild );		// 디폴트 이름을 에디트 박스에 입력함.
 	}
 	else
 	{
@@ -181,7 +182,7 @@ BOOL CWndGuildName::OnChildNotify( UINT message, UINT nID, LRESULT* pLResult )
             if(!edit)return TRUE;
             CString desired=edit->GetString();
             if(!GuildRenameTransactionV1::NewName(desired)||GuildRenameTransactionV1::SameName(m_previous,desired)){
-                g_WndMng.OpenMessageBox("Enter a different name with 3-16 letters/numbers and single internal spaces.");return TRUE;
+                g_WndMng.OpenMessageBox("Enter a different name using 3 to 16 letters, numbers, and single spaces.");return TRUE;
             }
             if(IsInvalidName(desired)){g_WndMng.OpenMessageBox(prj.GetText(TID_DIAG_0020));return TRUE;}
 #ifdef __ONLINE

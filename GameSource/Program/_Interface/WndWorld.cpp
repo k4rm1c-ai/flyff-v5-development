@@ -5254,7 +5254,11 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 	{
 		int i=0;
 		int Count = 0;
-		CPoint Lpoint = CPoint( (m_rectWindow.Width() / 2) - 100, 10 );
+		const int leftStart=max(45,GetClientRect().Width()/2-100);
+        const int rightStart=GetClientRect().Width()/2+75;
+        const int leftCapacity=max(1,(leftStart-8)/37);
+        const int rightCapacity=max(1,(GetClientRect().Width()-rightStart-32-8)/37);
+        CPoint Lpoint(leftStart,10);
 
 		SKILLINFLUENCE* pSkill = NULL;
 
@@ -5279,15 +5283,24 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 #endif
 
 
-			multimap< DWORD, BUFFSKILL >::value_type* pp;
+            if(!pItem)continue;
 #ifdef __XITEMBUFF
-			if( pSkill->wType == BUFF_ITEM )
-				pp = &(*(m_pBuffTexture[2].find(pSkill->wID)));
-			else
-				pp = &(*(m_pBuffTexture[0].find(pSkill->wID)));			
+            const int bank=pSkill->wType==BUFF_ITEM?2:0;
+            const DWORD iconId=pSkill->wID;
 #else
-			pp = &(*(m_pBuffTexture[0].find(pSkill->dwSkill)));
+            const int bank=0;
+            const DWORD iconId=pSkill->dwSkill;
 #endif
+            auto& icons=m_pBuffTexture[bank];
+            auto it=icons.find(iconId);
+            if(it==icons.end()){
+                BUFFSKILL icon={};
+                icon.m_bFlsh=FALSE;icon.m_nAlpha=192;
+                icon.m_pTexture=m_textureMng.AddTexture(m_pApp->m_pd3dDevice,
+                    MakePath(bank==2?DIR_ITEM:DIR_ICON,pItem->szIcon),0xffff00ff);
+                it=icons.insert(make_pair(iconId,icon));
+            }
+            auto* pp=&*it;
 			
 			if( pp->second.m_pTexture != NULL )
 			{
@@ -5296,7 +5309,8 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 //				DWORD dwTimeCurrent	= timeGetTime();		// 현재 시간 읽음.
 				
 //				if( (dwTimeCurrent - pSkill->dwStartTime) > (pSkill->dwTime)-20000 )	
-				DWORD dwOddTime = pSkill->tmCount - (timeGetTime() - pSkill->tmTime);
+				const DWORD elapsed=pSkill->tmTime?timeGetTime()-pSkill->tmTime:0;
+                DWORD dwOddTime=elapsed>=pSkill->tmCount?0:pSkill->tmCount-elapsed;
 				if( dwOddTime < 20 * 1000 )		// 20초 이하 남았으면 깜빡거림.
 				{
 					p2DRender->RenderTexture( Lpoint, pp->second.m_pTexture, pp->second.m_nAlpha );
@@ -5343,9 +5357,9 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 				
 				RenderOptBuffTime( p2DRender, Lpoint, ct, D3DCOLOR_XRGB( 240, 240, 0 ) );
 
-				if( (Count % m_nLimitBuffCount) == 0 )
+				if( (Count % leftCapacity) == 0 )
 				{
-					Lpoint.x  = (m_rectWindow.Width() / 2) - 100;
+					Lpoint.x  = leftStart;
 					Lpoint.y += GetBuffTimeGap();
 				}
 			}
@@ -5353,7 +5367,7 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 
 		// 극단 스킬 버프 표시
 		Count = 0;
-		CPoint Rpoint = CPoint( (m_rectWindow.Width() / 2) + 75, 10 );
+		CPoint Rpoint = CPoint( rightStart, 10 );
 
 		for( i = 0; i < MAX_SKILLINFLUENCE; i++ )
 		{
@@ -5372,12 +5386,22 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 #endif
 			
 			
-			multimap< DWORD, BUFFSKILL >::value_type* pp;
+            if(!pItem)continue;
 #ifdef __XITEMBUFF
-			pp = &(*(m_pBuffTexture[1].find(pSkill->wID)));
+            const DWORD iconId=pSkill->wID;
 #else
-			pp = &(*(m_pBuffTexture[1].find(pSkill->dwSkill)));
+            const DWORD iconId=pSkill->dwSkill;
 #endif
+            auto& icons=m_pBuffTexture[1];
+            auto it=icons.find(iconId);
+            if(it==icons.end()){
+                BUFFSKILL icon={};
+                icon.m_bFlsh=FALSE;icon.m_nAlpha=192;
+                icon.m_pTexture=m_textureMng.AddTexture(m_pApp->m_pd3dDevice,
+                    MakePath(DIR_ICON,pItem->szIcon),0xffff00ff);
+                it=icons.insert(make_pair(iconId,icon));
+            }
+            auto* pp=&*it;
 
 			if( pp->second.m_pTexture != NULL )
 			{
@@ -5385,7 +5409,8 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 				
 				DWORD dwTimeCurrent	= timeGetTime();		// 현재 시간 읽음.
 				
-				DWORD dwOddTime = pSkill->tmCount - (timeGetTime() - pSkill->tmTime);
+				const DWORD elapsed=pSkill->tmTime?timeGetTime()-pSkill->tmTime:0;
+                DWORD dwOddTime=elapsed>=pSkill->tmCount?0:pSkill->tmCount-elapsed;
 				if( dwOddTime < 20 * 1000 )		// 20초 이하 남았으면 깜빡거림.
 				{
 					p2DRender->RenderTexture( Rpoint, pp->second.m_pTexture, pp->second.m_nAlpha );
@@ -5431,9 +5456,9 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 
 				RenderOptBuffTime( p2DRender, Rpoint, ct, D3DCOLOR_XRGB( 240, 240, 0 ) );
 				
-				if( (Count % m_nLimitBuffCount) == 0 )
+				if( (Count % rightCapacity) == 0 )
 				{
-					Rpoint.x  = (m_rectWindow.Width() / 2) + 75;
+					Rpoint.x  = rightStart;
 					Rpoint.y += GetBuffTimeGap();
 				}
 			}
@@ -5604,9 +5629,9 @@ void CWndWorld::RenderBuff(C2DRender *p2DRender)
 					if( pItem->dwCircleTime != 1 )
 						RenderOptBuffTime( p2DRender, Rpoint, ct, D3DCOLOR_XRGB( 240, 240, 0 ) );
 					
-					if( (Count % m_nLimitBuffCount) == 0 )
+					if( (Count % rightCapacity) == 0 )
 					{
-						Rpoint.x  = (m_rectWindow.Width() / 2) + 75;
+						Rpoint.x  = rightStart;
 						Rpoint.y += GetBuffTimeGap();
 					}
 				}
@@ -5706,7 +5731,8 @@ for( i=0; i<MAX_SKILLINFLUENCE; i++)
 		{
 			Lpoint.x += nIconSize;
 			
-			DWORD dwOddTime = pSkill->tmCount - (timeGetTime() - pSkill->tmTime);
+			const DWORD elapsed=pSkill->tmTime?timeGetTime()-pSkill->tmTime:0;
+                DWORD dwOddTime=elapsed>=pSkill->tmCount?0:pSkill->tmCount-elapsed;
 			if( dwOddTime < 20 * 1000 )		// 20초 이하 남았으면 깜빡거림.
 			{
 				pp->second.m_pTexture->Render( p2DRender, Lpoint, CPoint(nIconSize,nIconSize), pp->second.m_nAlpha );

@@ -196,6 +196,12 @@ void CDPDatabaseClient::SavePlayer( CUser* pUser, DWORD dwWorldId, const D3DXVEC
     chASSERT(IsValidObj(pUser));
     chASSERT(pUser->GetWorld());
     pUser->Lock(theLineFile);
+    if(pUser->m_playerRenamePending){
+        pUser->m_expDirty=TRUE;pUser->m_expDirtyWorld=dwWorldId;
+        pUser->m_expDirtyPos=vPos;pUser->m_expDirtyLogout=bLogout||pUser->m_expLogoutPending;
+        pUser->m_expRetryTick=GetTickCount()+1000;
+        pUser->Unlock(theLineFile);return;
+    }
     const bool explicitTag=pExpBoxTag!=NULL;
     const bool rejoin=guildRejoinSlot!=NULL_ID;
     const bool rename=guildRename!=NULL;
@@ -2202,7 +2208,34 @@ for( i = 0; i < nCount; i++ )
 #ifdef __J0519
 void CDPDatabaseClient::SendQuerySetPlayerName( u_long idPlayer, const char* lpszPlayer, DWORD dwData )
 {
-	BEFORESENDDUAL( ar, PACKETTYPE_QUERYSETPLAYERNAME, DPID_UNKNOWN, DPID_UNKNOWN );
+    if(!GameNamePolicyV1::Valid(lpszPlayer))return;
+    CUser* user=g_UserMng.GetUserByPlayerID(idPlayer);
+    if(!IsValidObj(user))return;
+    user->Lock(theLineFile);
+    if(!user->GetWorld()||user->IsDie()||user->IsFly()||user->m_playerRenamePending||
+       !user->m_expStateReady||user->m_expStaleDiscard||user->m_expLogoutPending||
+       user->m_expAwaitingReceipt||user->m_expAwaitingCommit||user->m_expFinalAckPending||
+       user->m_expPendingClaim.active||user->GuildScrollPending()||
+       user->m_expDeath.awaitingLoss||user->m_expDeath.resolved||
+       user->m_expCommittedRevision!=user->m_expRevision||HasPkReservation179(idPlayer)||HasPkClaim180(idPlayer)||
+       GameNamePolicyV1::Equal(user->GetName(),lpszPlayer)){
+        user->AddText("Enter a different name or retry when your character is ready. No scroll consumed.");
+        user->Unlock(theLineFile);return;
+    }
+    const WORD slot=LOWORD(dwData);DWORD serial=0;
+    if(slot!=0xffff){
+        CItemElem* item=user->m_Inventory.GetAtId(slot);
+        if(!UpgradeInventoryV1::Usable(user->m_Inventory,item)||
+           item->m_dwItemId!=II_SYS_SYS_SCR_CHANAM||!item->m_dwSerialNumber||item->m_bOnQuerying){
+            user->AddText("A usable Character Name Change scroll is required.");
+            user->Unlock(theLineFile);return;
+        }
+        item->m_bOnQuerying=TRUE;serial=item->m_dwSerialNumber;
+    }
+    user->m_playerRenamePending=true;user->m_playerRenameData=dwData;
+    user->m_playerRenameSerial=serial;user->m_playerRenameDesired=lpszPlayer;
+    user->Unlock(theLineFile);
+    BEFORESENDDUAL( ar, PACKETTYPE_QUERYSETPLAYERNAME, DPID_UNKNOWN, DPID_UNKNOWN );
 	ar << idPlayer;
 	ar.WriteString( lpszPlayer );
 	ar << dwData;

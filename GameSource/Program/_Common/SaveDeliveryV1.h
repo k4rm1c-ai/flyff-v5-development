@@ -63,6 +63,12 @@ template<class Job> class Book {
 public:
  size_t Size()const{return entries_.size();}
  size_t Outstanding()const{return outstanding_;}
+ bool CanRenameOwner(uint32_t owner)const{
+  auto it=entries_.find(owner);if(!accepting_||it==entries_.end())return false;
+  const auto& e=it->second;
+  return !e.disconnected&&connected_.count(e.binding.route.server)!=0&&
+   (e.phase==Idle||(e.phase==Terminal&&Success(e.result)&&!e.request.logout));
+ }
  bool Connect(uint32_t server){return accepting_&&Endpoint(server)&&connected_.insert(server).second;}
  static std::string Account(const char* value){
   if(!value)return {};

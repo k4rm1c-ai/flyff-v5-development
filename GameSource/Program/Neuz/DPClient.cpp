@@ -1785,15 +1785,17 @@ void CDPClient::OnCreateItem( OBJID objid, CAr & ar )
 		case ITYPE_CARD:	cardElem.Serialize( ar );	break;
 		case ITYPE_CUBE:	cubeElem.Serialize( ar );	break;
 	}
-	ar >> nCount;
-	ar.Read( (void*)pnId, sizeof(BYTE) * nCount );
+    ar >> nCount;
+    if(ar.IsOverrun()||nCount>MAX_INVENTORY){ar.OnOverrun(NULL,0);return;}
+    ar.Read((void*)pnId,sizeof(BYTE)*nCount);
 #ifdef __ITEMNUM1025
 	ar.Read( (void*)pnNum, sizeof(short) * nCount );
 #else	// __ITEMNUM1025
 	ar.Read( (void*)pnNum, sizeof(BYTE) * nCount );
 #endif	// __ITEMNUM1025
 
-	CMover* pMover	= prj.GetMover( objid );
+    if(ar.IsOverrun())return;
+    CMover* pMover=prj.GetMover(objid);
 	if( IsValidObj( (CObj*)pMover ) )
 	{
 		switch( nItemType )
@@ -1803,8 +1805,18 @@ void CDPClient::OnCreateItem( OBJID objid, CAr & ar )
 					int i = 0;
 for( i = 0; i < nCount; i++ )
 					{
-						itemElem.m_nItemNum		= pnNum[i];
-						pMover->m_Inventory.SetAtId( pnId[i], &itemElem );
+                        if(pnId[i]>=pMover->m_Inventory.GetMax()||pnNum[i]<=0)continue;
+                        CItemElem* existing=pMover->m_Inventory.GetAtId(pnId[i]);
+                        if(existing&&!existing->IsEmpty()&&existing->m_dwItemId==itemElem.m_dwItemId){
+                            // Native Add merges counts without changing the old stack identity.
+                            existing->m_nItemNum=pnNum[i];
+                            if(!existing->m_pTexture)existing->SetTexture();
+                        }else{
+                            itemElem.m_nItemNum=pnNum[i];
+                            pMover->m_Inventory.SetAtId(pnId[i],&itemElem);
+                            CItemElem* created=pMover->m_Inventory.GetAtId(pnId[i]);
+                            if(created&&!created->m_pTexture)created->SetTexture();
+                        }
 					}
 					break;
 				}

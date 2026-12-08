@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../_Common/GameNamePolicyV1.h"
+#include "../_Common/PlayerRenameCacheV1.h"
 #include "GuildRejoinSaveSqlV1.h"
 #include "GuildRenameSaveSqlV1.h"
 #include "CharacterHandoffV1.h"
@@ -6625,9 +6626,9 @@ void CDbManager::SetPlayerName( CQuery* pQueryChar, LPDB_OVERLAPPED_PLUS lpDbOve
 {
 	CAr ar( lpDbOverlappedPlus->lpBuf, lpDbOverlappedPlus->uBufSize );
 
-	u_long idPlayer;
-	DWORD dwData;
-	char lpszPlayer[MAX_PLAYER];
+    u_long idPlayer=0;
+    DWORD dwData=0;
+    char lpszPlayer[MAX_PLAYER]={};
 	ar >> idPlayer;
 	ar.ReadString( lpszPlayer, sizeof(lpszPlayer) );
 	ar >> dwData;
@@ -6640,7 +6641,36 @@ void CDbManager::SetPlayerName( CQuery* pQueryChar, LPDB_OVERLAPPED_PLUS lpDbOve
 		g_dpCoreSrvr.SendSetPlayerName( idPlayer, "", dwData, FALSE );
 		return;
 	}
-	const BOOL formatted=DBQryCharacter( lpDbOverlappedPlus->szQuery, sizeof(lpDbOverlappedPlus->szQuery), "U4", idPlayer, g_appInfo.dwSys, NULL, lpszPlayer  );
+    {
+        CMclAutoLock deliveryLock(m_csSaveDelivery);
+        CMclAutoLock cacheLock(m_AddRemoveLock);
+        CMover* owner=NULL;
+        PlayerRenameCacheV1::Match match(idPlayer,lpszPlayer);
+#ifdef __S0105_ACCOUNT_CACHE
+        for(auto& account:m_2Account)if(account.second)
+            for(int slot=0;slot<MAX_CHARACTER_LIST;++slot){
+                CMover* m=account.second->pMover[slot];if(!m)continue;
+                match.Observe(m->m_idPlayer,m->m_szName);
+                if(m->m_idPlayer==idPlayer)owner=m;
+            }
+#elif defined(__MEM_RELEASE1209)
+        for(auto& row:m_2Mover)if(row.second){
+            match.Observe(row.second->m_idPlayer,row.first.c_str());
+            if(row.second->m_idPlayer==idPlayer)owner=row.second;
+        }
+#else
+        for(CMoverBucket* row=m_2Mover.GetFirstActive();row;row=row->pNext)if(row->m_value){
+            match.Observe(row->m_value->m_idPlayer,row->m_pKey);
+            if(row->m_value->m_idPlayer==idPlayer)owner=row->m_value;
+        }
+#endif
+        if(!owner||!match.Ready()||m_retiredPlayerIds.count(idPlayer)||
+            !m_saveDelivery.CanRenameOwner(idPlayer)||m_pendingExpBoxTags.count(idPlayer)){
+            m_pDbIOData->Free(lpDbOverlappedPlus);
+            g_dpCoreSrvr.SendSetPlayerName(idPlayer,lpszPlayer,dwData,FALSE);return;
+        }
+        CMclAutoLock moverLock(owner->m_AccessLock);
+        const BOOL formatted=DBQryCharacter(lpDbOverlappedPlus->szQuery,sizeof(lpDbOverlappedPlus->szQuery),"U4",idPlayer,g_appInfo.dwSys,NULL,lpszPlayer);
 	if( formatted && pQueryChar->Exec( lpDbOverlappedPlus->szQuery ) )
 	{
 		if( pQueryChar->Fetch() )
@@ -6654,11 +6684,29 @@ void CDbManager::SetPlayerName( CQuery* pQueryChar, LPDB_OVERLAPPED_PLUS lpDbOve
 		OutputDebugString( "DATABASESERVER.EXE\t// QM_SET_PLAYER_NAME\t//0(0)" );
 	}
 
-	m_pDbIOData->Free( lpDbOverlappedPlus );
+        if(f){
+            // SQL accepted the name. Move the SAME cached mover, not a copy,
+            // and keep inventory/bank/buff state and the delivery owner ID.
+#if !defined(__S0105_ACCOUNT_CACHE)
+#ifdef __MEM_RELEASE1209
+            if(!m_2Mover.emplace(lpszPlayer,owner).second||m_2Mover.erase(match.oldKey)!=1){
+                WriteError("PLAYER_RENAME_CACHE_REKEY_FAILED owner=%u",idPlayer);ExitProcess(ERROR_INVALID_DATA);
+            }
+#else
+            m_2Mover.SetAt(lpszPlayer,owner);
+            if(!m_2Mover.RemoveKey(match.oldKey.c_str())){
+                WriteError("PLAYER_RENAME_CACHE_REKEY_FAILED owner=%u",idPlayer);ExitProcess(ERROR_INVALID_DATA);
+            }
+#endif
+#endif
+            strcpy_s(owner->m_szName,sizeof(owner->m_szName),lpszPlayer);
+            WriteLog("PLAYER_RENAME_CACHE_REKEYED owner=%u",idPlayer);
+        }
+    }
+    m_pDbIOData->Free(lpDbOverlappedPlus);
 
-	if( f )
-	{
-		s_cs.Enter();
+    if(f){
+        s_cs.Enter();
 		m_ulong2str.erase( idPlayer );
 		m_ulong2str.insert( map<u_long, string>::value_type( idPlayer, lpszPlayer ) );
 		s_cs.Leave();

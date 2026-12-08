@@ -58,7 +58,8 @@ void CWndPartyChangeName::OnInitialUpdate()
 	//sprintf( m_sParty, "순회극단" );
 	
 	CWndEdit *pEdit = (CWndEdit*)GetDlgItem( WIDC_EDIT1 );
-	pEdit->SetString( m_sParty );
+    pEdit->SetGameNameMode();
+    pEdit->SetString(GameNamePolicyV1::Valid(m_sParty)?m_sParty:"");
 	
 	// 윈도를 중앙으로 옮기는 부분.
 	CRect rectRoot = m_pWndRoot->GetLayoutRect();
