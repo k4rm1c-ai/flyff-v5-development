@@ -167,13 +167,16 @@ def list_drafts():
 def review_draft(uid):
     if not re.fullmatch(r'[a-f0-9]{16}',uid):raise ValueError('Unknown draft')
     folder=DRAFTS/uid;doc=json.loads((folder/'manifest.json').read_text(encoding='utf-8'));out=[]
+    if doc['kind']=='Native multi-tile terrain draft':
+        import native_multitile
+        native_multitile.verify_review(ROOT,folder,doc)
     for row in doc['files']:
         rel=row['path'];p=(ROOT/rel).resolve();q=(folder/'files'/rel).resolve()
         if not p.is_relative_to(ROOT) or not q.is_relative_to(folder) or restricted(rel):raise ValueError('Protected or invalid draft path')
         original=p.read_bytes();new=q.read_bytes()
         if sha(new)!=row['after']:raise ValueError('Draft bytes changed')
         stale=sha(original)!=row['before']
-        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native animation draft','Native effect draft','Native model material draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
+        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native multi-tile terrain draft','Native animation draft','Native effect draft','Native model material draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
             out.append({**row,'stale':stale,'diff':f'Binary replacement: {len(original)} -> {len(new)} bytes. Review source and replacement hashes and format validation. No live asset modified.','truncated':False})
         else:
             a,_,_=decode_text(original);b,_,_=decode_text(new)
