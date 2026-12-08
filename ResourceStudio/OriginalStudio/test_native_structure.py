@@ -1,0 +1,78 @@
+"""Structural editing tests against Original's own native binary formats."""
+import json,struct,tempfile,unittest
+from pathlib import Path
+import native_world_scene as world,native_motion_fx as fx,workspace as ws,promotion as pm,native_change_review as review
+from native_ui import sha
+ROOT=ws.ROOT
+LAND='Client/World/WdMadrigal/WdMadrigal13-06.lnd'
+EFFECT='Client/SFX/cure.sfx'
+def fixture(root,rel,raw):
+    paths=[rel,'Server/Resource/'+rel[7:]]
+    for name in paths:
+        p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
+    c=ws.Catalog(root);p=root/rel;c.byid[rel]=c._row(rel,p.stat())
+    return c,paths
+class NativeStructure(unittest.TestCase):
+    def test_all_effect_versions_exact_reversal(self):
+        samples={}
+        for p in sorted((ROOT/'Client/SFX').glob('*.sfx')):
+            raw=p.read_bytes();d=fx.sfx(raw)
+            if d['part_count'] and d['part_count']<255:samples.setdefault(d['format'],raw)
+            if len(samples)==4:break
+        self.assertEqual(set(samples),{'legacy','SFX0.1','SFX0.2','SFX0.3'})
+        for name,raw in samples.items():
+            d=fx.sfx(raw);out,meta=fx.sfx_patch(raw,[{'part':0,'operation':'duplicate_part'}])
+            after=fx.sfx(out);self.assertEqual(after['part_count'],d['part_count']+1)
+            p,q=after['parts'][0],after['parts'][-1]
+            self.assertEqual(out[p['part_offset']:p['part_end']],out[q['part_offset']:q['part_end']])
+            back,_=fx.sfx_patch(out,[{'part':d['part_count'],'operation':'delete_part'}])
+            self.assertEqual(back,raw,name)
+    def test_key_clone_and_remove(self):
+        raw=(ROOT/EFFECT).read_bytes();d=fx.sfx(raw)
+        p=next(p for p in d['parts'] if p['keys'] and len(p['keys'])<255)
+        new_frame=max(k['frame'] for k in p['keys'])+1
+        out,_=fx.sfx_patch(raw,[{'operation':'duplicate_key','part':p['index'],'key':0,'frame':new_frame}])
+        after=fx.sfx(out);k=next(k for k in after['parts'][p['index']]['keys'] if k['frame']==new_frame)
+        self.assertEqual(out[k['offset']+2:k['offset']+54],raw[p['keys'][0]['offset']+2:p['keys'][0]['offset']+54])
+        back,_=fx.sfx_patch(out,[{'operation':'delete_key','part':p['index'],'key':k['index']}])
+        self.assertEqual(back,raw)
+    def test_effect_rejects_conflicts(self):
+        raw=(ROOT/EFFECT).read_bytes();d=fx.sfx(raw);p=next(p for p in d['parts'] if p['keys'])
+        for ops in ([{'operation':'delete_part','part':i} for i in range(d['part_count'])],
+                    [{'operation':'duplicate_key','part':p['index'],'key':0,'frame':p['keys'][0]['frame']}],
+                    [{'operation':'delete_part','part':p['index']},{'operation':'duplicate_part','part':p['index']}],
+                    [{'operation':'duplicate_part','part':999}]):
+            with self.assertRaises(ValueError):fx.sfx_patch(raw,ops)
+    def test_scenery_exact_reversal(self):
+        raw=(ROOT/LAND).read_bytes();t,rows,counts=world.parse(raw)
+        r=next(r for r in rows if r['editable'] and struct.unpack_from('<II',raw,r['offset']+56)==(0,0))
+        x=r['x']+4 if r['x']<508 else r['x']-4
+        out,meta=world.patch(raw,[{'id':r['id'],'operation':'duplicate','fields':{'x':x}}])
+        t2,after,c2=world.parse(out)
+        self.assertEqual(c2,[counts[0]+1,counts[1]])
+        self.assertEqual({k:v for k,v in t2.items() if k!='unparsed_bytes'},{k:v for k,v in t.items() if k!='unparsed_bytes'})
+        self.assertEqual(after[counts[0]]['object_id'],r['object_id'])
+        self.assertEqual(after[counts[0]]['x'],x)
+        back,_=world.patch(out,[{'id':counts[0],'operation':'delete'}]);self.assertEqual(back,raw)
+    def test_scenery_rejects_nonstatic_and_out_of_tile(self):
+        raw=(ROOT/LAND).read_bytes();t,rows,c=world.parse(raw)
+        for ops in ([{'id':c[0],'operation':'delete'}],[{'id':0,'operation':'duplicate','fields':{'x':512}}],[{'id':0,'operation':'delete'},{'id':0,'operation':'delete'}]):
+            with self.assertRaises(ValueError):world.patch(raw,ops)
+    def test_paired_draft_review_apply_undo(self):
+        for rel,writer,ops in ((EFFECT,fx.draft,[{'part':0,'operation':'duplicate_part'}]),(LAND,world.draft,None)):
+            raw=(ROOT/rel).read_bytes()
+            if ops is None:
+                _,rs,_=world.parse(raw);r=next(r for r in rs if r['editable'] and struct.unpack_from('<II',raw,r['offset']+56)==(0,0))
+                ops=[{'id':r['id'],'operation':'duplicate','fields':{'x':r['x']+4 if r['x']<508 else r['x']-4}}]
+            with tempfile.TemporaryDirectory() as td:
+                root=Path(td);cat,paths=fixture(root,rel,raw);drafts=root/'drafts'
+                d=writer(cat,{'id':rel,'sha256':sha(raw),'changes':ops},drafts=drafts)
+                preview=pm.preview({'id':d['id']},root,drafts)
+                self.assertEqual(preview['change_count'],1)
+                self.assertIn('duplicated',preview['changes'][0]['field'])
+                a=pm.apply_transaction({'id':d['id'],'confirm':'APPLY RESOURCE','review_sha256':preview['review_sha256']},root,drafts,lambda:True)
+                self.assertEqual(a['state'],'applied')
+                self.assertTrue(all((root/p).read_bytes()!=raw for p in paths))
+                z=pm.undo_transaction({'id':a['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
+                self.assertEqual(z['state'],'undone');self.assertTrue(all((root/p).read_bytes()==raw for p in paths))
+if __name__=='__main__':unittest.main(verbosity=2)

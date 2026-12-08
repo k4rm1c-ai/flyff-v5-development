@@ -105,9 +105,9 @@ class Catalog:
             except (UnicodeError,ValueError):result['note']='Unknown or binary encoding. Metadata only.'
         return result
 def editable(row):
-    # Source, SQL, config, generated runtime JSON and UI all require their
-    # own validation pipeline. Generic text drafts never promote them.
-    return not row['protected'] and row['extension'] in TEXT and row['name'].lower()!='resdata.inc'
+    # Unprotected text is editable as a review draft, not a direct write.
+    # Source, SQL, configuration and generated resource changes need their own deployment checks.
+    return not row['protected'] and row['extension'] in TEXT
 def decode_text(raw):
     if raw.startswith(b'\xff\xfe'):enc,bom='utf-16le',b'\xff\xfe'
     elif raw.startswith(b'\xfe\xff'):enc,bom='utf-16be',b'\xfe\xff'
@@ -147,15 +147,27 @@ def text_draft(catalog,data):
     elif '\r' in old:raise ValueError('Mixed or CR-only endings: use the native text editor')
     out=bom+new.encode(enc,'strict')
     if len(out)>MAX_TEXT or out==raw:raise ValueError('No changes or draft too large')
+    if row['id'] in ('Client/resdata.inc','Source/resource/resdata.inc'):
+        paths=('Client/resdata.inc','Source/resource/resdata.inc')
+        if any((catalog.root/x).read_bytes()!=raw for x in paths):raise ValueError('Paired native UI resources differ; review separately in native editor')
+        return export_bundle([(x,raw,out) for x in paths],'Native UI full-text review',{'encoding':enc,'semantic_validation':False,'note':'Arbitrary resource text changes require native/source review; no direct deployment.'})
     return export_bundle([(row['id'],raw,out)],'Generic text',{'encoding':enc,'semantic_validation':False})
 def ui_draft(data,root=ROOT):
     p=root/'Client/resdata.inc';raw=p.read_bytes()
     if sha(raw)!=data.get('sha256'):raise ValueError('UI source changed; reopen the editor')
     mirror=root/'Source/resource/resdata.inc'
     if mirror.read_bytes()!=raw:raise ValueError('Client and Source UI resources differ; no export')
-    out,validation=Layout(raw).patch(data.get('patches'))
+    if 'applets' in data:
+        import ui_edit
+        out,validation=ui_edit.apply(Layout(raw),data['applets'],root)
+    else:out,validation=Layout(raw).patch(data.get('patches'))
     validation['server_resource']='Distinct server resource intentionally untouched'
-    return export_bundle([('Client/resdata.inc',raw,out),('Source/resource/resdata.inc',raw,out)],'Native UI layout',validation)
+    kind='Native UI layout' if validation.get('deployment_supported',True) else 'Native UI structural review'
+    files=[('Client/resdata.inc',raw,out),('Source/resource/resdata.inc',raw,out)]
+    if validation.get('missing_ids'):
+        proposed,ids=ui_edit.header_proposal(root,validation['missing_ids'])
+        files.extend(proposed);validation['proposed_control_ids']=ids
+    return export_bundle(files,kind,validation)
 def list_drafts():
     if not DRAFTS.is_dir():return []
     rows=[]

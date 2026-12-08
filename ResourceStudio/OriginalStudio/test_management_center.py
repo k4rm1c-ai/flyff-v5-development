@@ -42,8 +42,8 @@ def qa():
     assert {x['id'] for x in q['rows'] if x['deferred']}=={'QA-028','QA-102'}
     assert q['game_checkpoint_files']==398
     s=q['studio_qa']
-    assert s['total']==40 and s['verified']+s['pending']+s['delegated']==s['total']
-    assert len({x['id'] for x in s['rows']})==40
+    assert s['total']==54 and s['verified']+s['pending']+s['delegated']==s['total']
+    assert len({x['id'] for x in s['rows']})==54
     assert all(x['id'].startswith('STQA-') for x in s['rows'])
     assert not set(x['id'] for x in s['rows'])&set(x['id'] for x in q['rows'])
 def builds():

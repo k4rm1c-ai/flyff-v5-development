@@ -61,6 +61,12 @@ def open_tool(catalog,d,launcher=launch):
         args=[exe,target]
         if exe.name.casefold()=='code.exe':args=[exe,'--goto',str(target)+':'+str(d['line'])]
         elif exe.name.casefold()=='devenv.exe':args=[exe,'/Edit',target]
+    elif a=='project-text':
+        target,row=catalog.resolve(rel)
+        need(ws.editable(row) and not ws.restricted(rel) and target.stat().st_size<=16*1024*1024,'Protected, non-text or oversized file; use specialized tools')
+        raw=target.read_bytes();ws.decode_text(raw);need(d['sha256']==sha(raw),'Project file changed; reopen')
+        exe=native_tool('editor');need(exe is not None,'No supported local editor found')
+        args=[exe,'/Edit',target] if exe.name.casefold()=='devenv.exe' else [exe,target]
     elif a=='log':
         need(rel in LOGS and d['sha256']=='','Unknown diagnostic log')
         target=pm.safe(root,'Client/'+rel);exe=Path(os.environ.get('SystemRoot',r'C:\Windows'))/'System32/notepad.exe'

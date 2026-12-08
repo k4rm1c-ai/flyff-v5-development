@@ -175,7 +175,12 @@ def draft_reader(uid,root,drafts,ui_only=False):
         if sha(a)!=row['before'] or sha(b)!=row['after'] or len(b)!=row['bytes']:raise ValueError('Source or draft changed; review again')
         old.append(a);new.append(b)
     if any(x!=old[0] for x in old) or any(x!=new[0] for x in new):raise ValueError('Resource copies differ')
-    if kind=='Native UI layout':validation=validate_pair(old[0],new[0])
+    if kind=='Native UI layout':
+        structural=m.get('validation',{}).get('ui_edit_v2')
+        if structural is not None:
+            import ui_edit
+            validation=ui_edit.replay(old[0],new[0],structural,root)
+        else:validation=validate_pair(old[0],new[0])
     else:
         if intent['sha256']!=sha(old[0]):raise ValueError('Replay baseline differs from current resource')
         import native_world,native_model,native_placement,native_motion_fx,native_attachment,native_world_scene

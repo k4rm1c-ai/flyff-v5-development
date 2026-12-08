@@ -1,35 +1,76 @@
 /* Native V5 visual layout editing. Draft-only, token-preserving exports. */
 window.openLayoutEditor=async function(root){
  const generation=version;
- const w=el('div');root.append(w);title(w,'UI layout editor','Edit native V5 geometry and English labels. Preview reconstructs native resource frames, client offsets and button states. Runtime C++ drawing and Neuz remain the authority.');
+ const w=el('div');w.tabIndex=0;root.append(w);title(w,'UI layout editor','Edit native windows, controls and localized properties. Multi-select, align, duplicate, delete and save paired review drafts. Runtime-generated windows link to their C++ source.');
  const status=el('div','note','Loading native resources...');w.append(status);
- let index,hash;try{const j=await api('/v2/ui');if(version!==generation)return;index=j.rows;hash=j.sha256;status.textContent=fmt(index.length)+' native applet records | '+fmt(j.controls)+' controls | Client and Source paired export | Server copy untouched.'}catch(e){err(status,e);return}
- const edits=new Map(),originals=new Map(),working=new Map(),appearances=new Map(),skins=new Map();let active=null,selected=null,zoom=1,snap=1,showTextures=true,showGuides=true,undo=[],redo=[],loadToken=0,paintToken=0;
+ let index,hash,runtimeWindows=[];try{const j=await api('/v2/ui');if(version!==generation)return;index=j.rows;hash=j.sha256;runtimeWindows=j.runtime_windows||[];status.textContent=fmt(index.length)+' native applet records | '+fmt(j.controls)+' controls | Client and Source paired export | Server copy untouched.'}catch(e){err(status,e);return}
+ const edits=new Map(),originals=new Map(),working=new Map(),appearances=new Map(),skins=new Map();let active=null,selected=null,multi=new Set(),clipboard=[],serial=0,zoom=1,snap=1,showTextures=true,showGuides=true,undo=[],redo=[],loadToken=0,paintToken=0;const usage=new Map(),previewEdits=new Map(),previewPending=new Set();
  const toolbar=el('div','toolbar'),search=inp('Find window by ID or title'),zoomSelect=select([['.75','75%'],['1','100%'],['1.25','125%'],['1.5','150%'],['2','200%']],'1'),snapSelect=select([['1','1 px'],['4','4 px'],['8','8 px'],['16','16 px']],'1');
  const textureToggle=btn('Textures on',()=>{showTextures=!showTextures;textureToggle.textContent=showTextures?'Textures on':'Textures off';paint()});
  const guideToggle=btn('Edit guides on',()=>{showGuides=!showGuides;guideToggle.textContent=showGuides?'Edit guides on':'Clean preview';paint()});const stateSelect=select([['idle','Normal'],['hover','Hover'],['pressed','Pressed'],['disabled','Disabled'],['checked','Checked']],'idle');stateSelect.setAttribute('aria-label','Native button state');stateSelect.onchange=()=>paint();
  const undoBtn=btn('Undo',()=>history(false)),redoBtn=btn('Redo',()=>history(true));
  const validate=btn('Validate',async()=>action(false)),save=btn('Save paired draft',async()=>action(true),'primary');
  const changes=el('small','','0 changes');put(toolbar,undoBtn,redoBtn,el('small','','Zoom'),zoomSelect,el('small','','Grid'),snapSelect,textureToggle,guideToggle,el('small','','Button state'),stateSelect,el('span','spacer'),changes,validate,save);w.append(toolbar);
+ const tools=el('div','toolbar ui-edit-tools');
+ const addType=select([['WTYPE_STATIC','Static label'],['picture','Picture'],['group','Group box'],['WTYPE_BUTTON','Button'],['check','Checkbox'],['radio','Radio button'],['WTYPE_EDITCTRL','Edit field'],['WTYPE_TEXT','Text area'],['WTYPE_LISTBOX','List box'],['WTYPE_COMBOBOX','Combo box'],['WTYPE_LISTCTRL','List control'],['WTYPE_TREECTRL','Tree control'],['WTYPE_TABCTRL','Tab control'],['WTYPE_CUSTOM','Custom']]);
+ addType.setAttribute('aria-label','New control type');
+ const addBtn=btn('Add control',()=>addControl()),copyBtn=btn('Copy',()=>copySelection(false)),cutBtn=btn('Cut',()=>copySelection(true)),pasteBtn=btn('Paste',()=>paste()),dupBtn=btn('Duplicate',()=>duplicate()),deleteBtn=btn('Delete selected',()=>removeSelected());
+ const alignTarget=select([['selection','Selected controls'],['window','Window / client area']],'selection');alignTarget.setAttribute('aria-label','Alignment reference');
+ const alignMode=select([['left','Left'],['hcenter','Horizontal center'],['right','Right'],['top','Top'],['vcenter','Vertical center'],['bottom','Bottom'],['distribute-x','Distribute horizontally'],['distribute-y','Distribute vertically'],['width','Equal widths'],['height','Equal heights']]);alignMode.setAttribute('aria-label','Alignment operation');
+ const alignBtn=btn('Align / distribute',()=>align());
+ put(tools,addType,addBtn,copyBtn,cutBtn,pasteBtn,dupBtn,deleteBtn,el('span','spacer'),alignTarget,alignMode,alignBtn);w.append(tools);
  zoomSelect.onchange=()=>{zoom=Number(zoomSelect.value);paint()};snapSelect.onchange=()=>snap=Number(snapSelect.value);
  const grid=el('div','ui-layout'),left=el('div','pane'),center=el('div','pane'),right=el('div','pane');const titleBar=el('div','pane-head','Select a window'),canvas=el('div','ui-canvas-wrap'),previewInfo=el('div','native-ui-evidence'),inspector=el('div','inspector'),appletList=el('div','ui-list');
- search.style.margin='10px';search.style.width='calc(100% - 20px)';put(left,el('div','pane-head','Native windows'),search,appletList);put(center,titleBar,previewInfo,canvas);put(right,el('div','pane-head','Properties'),inspector);put(grid,left,center,right);w.append(grid);w.append(el('p','','Drag a selected control to move it, or drag its bottom-right handle to resize. Clean preview hides editor outlines. Resource-local coordinates are preserved; framed applet client origin and tile rounding are applied only in preview. Runtime-only controls are identified in guides; no live game rendering is claimed.'));
+ search.style.margin='10px';search.style.width='calc(100% - 20px)';put(left,el('div','pane-head','Native windows'),search,appletList);put(center,titleBar,previewInfo,canvas);put(right,el('div','pane-head','Properties'),inspector);put(grid,left,center,right);w.append(grid);w.append(el('p','','Click a control to select it; Ctrl/Shift-click to multi-select. Drag controls, resize with the handle, or align and distribute using the toolbar. Delete and duplicate are undoable; new or code-referenced controls may require C++/ID review. No live game files are changed by saving a draft.'));
  function app(){return active?working.get(active):null}
  function object(a,key){return a.key===key?a:a.controls.find(c=>c.key===key)}
+ function values(o,isApp){const fields=isApp?['width','height','texture','tile','style','format','labels','help']:['id','type','texture','tile','rect','style','extra','labels','help'];return Object.fromEntries(fields.filter(k=>o[k]!==undefined).map(k=>[k,clone(o[k])]))}
+ function fields(a,b){const p={};for(const [k,v] of Object.entries(a)){if(JSON.stringify(v)===JSON.stringify(b[k]))continue;if(k==='labels'||k==='help'){const changed=Object.fromEntries(Object.entries(v).filter(([n,t])=>t!==b[k]?.[n]));if(Object.keys(changed).length)p[k]=changed}else p[k]=v}return p}
+ function spec(a){const before=originals.get(a.key),p={key:a.key,fields:fields(values(a,true),values(before,true)),controls:[]},old=new Map(before.controls.map(c=>[c.key,c])),now=new Map(a.controls.map(c=>[c.key,c]));for(const [k,c] of old){if(!now.has(k))p.controls.push({key:k,delete:true});else{const f=fields(values(now.get(k),false),values(c,false));if(Object.keys(f).length)p.controls.push({key:k,fields:f})}}for(const c of a.controls)if(!old.has(c.key))p.controls.push({key:c.key,add:values(c,false)});return p}
  function mark(){
-  edits.clear();for(const [key,a] of working){const before=originals.get(key);const p={key};for(const k of ['title','width','height'])if(a[k]!==before[k])p[k]=a[k];if(Object.keys(p).length>1)edits.set(key,p);
-   for(let i=0;i<a.controls.length;i++){const c=a.controls[i],o=before.controls[i],p={key:c.key};if(c.title!==o.title)p.title=c.title;if(JSON.stringify(c.rect)!==JSON.stringify(o.rect))p.rect=c.rect.slice();if(Object.keys(p).length>1)edits.set(c.key,p)}}
-  changes.textContent=edits.size+' changed records';dirty=edits.size>0;undoBtn.disabled=!undo.length;redoBtn.disabled=!redo.length;validate.disabled=save.disabled=!edits.size
+  edits.clear();let count=0;for(const [key,a] of working){const p=spec(a);if(Object.keys(p.fields).length||p.controls.length){edits.set(key,p);count+=p.controls.length+Number(Object.keys(p.fields).length>0)}}
+  changes.textContent=count+' changed records';dirty=edits.size>0;undoBtn.disabled=!undo.length;redoBtn.disabled=!redo.length;validate.disabled=save.disabled=!edits.size;buttons()
  }
+ function selection(){const a=app();return a?a.controls.filter(c=>multi.has(c.key)):[]}
+ function choose(key,extend=false){const a=app();if(!a)return;if(key===a.key){multi.clear();selected=key}else if(extend){if(multi.has(key))multi.delete(key);else multi.add(key);selected=multi.has(key)?key:(multi.values().next().value||a.key)}else{multi=new Set([key]);selected=key}buttons()}
+ function buttons(){const a=app(),n=selection().length;const structural=!!a?.structural;addBtn.disabled=!structural;copyBtn.disabled=!n;cutBtn.disabled=!n||!structural;pasteBtn.disabled=!structural||!clipboard.length;dupBtn.disabled=!n||!structural;deleteBtn.disabled=!n||!structural;alignBtn.disabled=!n}
+ function transact(fn){const a=app();if(!a)return;const before=clone(a),sel=[...multi],prior=selected;try{fn(a)}catch(e){working.set(active,before);multi=new Set(sel);selected=prior;toast(e.message);paint();return}if(JSON.stringify(before)===JSON.stringify(a)){paint();return}undo.push({app:active,before,after:clone(a),selectionBefore:sel,selectionAfter:[...multi],selectedBefore:prior,selectedAfter:selected});redo=[];mark();paint()}
  function update(key,field,value){
-  const a=app();if(!a)return;const obj=object(a,key),old=clone(obj[field]);if(JSON.stringify(old)===JSON.stringify(value))return;
+  const a=app();if(!a)return;const obj=object(a,key);if(!obj)return;
   if(field==='rect'&&(!Array.isArray(value)||value.length!==4||!value.every(Number.isInteger)||value[0]>=value[2]||value[1]>=value[3])){toast('Rectangle must have positive size');paint();return}
   if((field==='width'||field==='height')&&(!Number.isInteger(value)||value<16||value>4096)){toast('Window size must be 16-4096 pixels');paint();return}
-  obj[field]=clone(value);undo.push({app:active,key,field,before:old,after:clone(value)});redo=[];mark();paint()
+  if(field==='tile'||field==='format'){if(!Number.isInteger(value)){toast('Enter an integer');paint();return}}
+  transact(()=>{if(field==='title'){obj.labels.LANG_ENG=value;obj.title=value}else{obj[field]=clone(value);if(field==='labels')obj.title=value.LANG_ENG||''}})
  }
- function history(forward){const from=forward?redo:undo,to=forward?undo:redo;const h=from.pop();if(!h)return;const a=working.get(h.app);object(a,h.key)[h.field]=clone(forward?h.after:h.before);to.push(h);active=h.app;selected=h.key;mark();list();paint()}
- function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of index){if(q&&!(x.id+' '+x.title).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}}
- async function open(key){const token=++loadToken;try{if(!working.has(key)){const j=await api('/v2/ui/applet?'+new URLSearchParams({key}));if(j.sha256!==hash)throw Error('Native UI changed; reopen editor');originals.set(key,clone(j.applet));working.set(key,clone(j.applet));appearances.set(key,j.appearance)}if(version!==generation||token!==loadToken)return;active=key;selected=key;list();paint()}catch(e){toast(e.message)}}
+ function history(forward){const from=forward?redo:undo,to=forward?undo:redo;const h=from.pop();if(!h)return;working.set(h.app,clone(forward?h.after:h.before));to.push(h);active=h.app;selected=forward?h.selectedAfter:h.selectedBefore;multi=new Set(forward?h.selectionAfter:h.selectionBefore);mark();list();paint()}
+ function uniqueId(a,base='WIDC_STUDIO_CONTROL',staticControl=false){const used=new Set(a.controls.map(c=>c.id));if(staticControl){const free=usage.get(a.key)?.available_static_ids?.find(n=>!used.has(n));if(free)return free}let k=base;for(let i=1;used.has(k);i++)k=base+'_'+i;return k}
+ function clientBounds(a,c){const m=appearances.get(a.key),[ww,hh]=effectiveSize(a,m),[l,t,r,b]=nativeInsets(a),windowRelative=(parseInt(c.style,0)&0x04000000)!==0;return [Math.min(a.width,windowRelative?ww:ww-l-r),Math.min(a.height,windowRelative?hh:hh-t-b)]}
+ function addControl(){
+  const a=app();if(!a?.structural)return;const typ=addType.value;let type=typ,style='0x2260000',texture='',tile=0;
+  if(typ==='picture'||typ==='group'){type='WTYPE_STATIC';if(typ==='picture')style='0x2260002';else{style='0x2260001';texture='WndEditTile00.tga';tile=1}}
+  if(typ==='check'||typ==='radio'||typ==='WTYPE_BUTTON'){type='WTYPE_BUTTON';style=typ==='check'?'0x220018':typ==='radio'?'0x220014':'0x220011';if(typ==='check')texture='ButtCheck.bmp';if(typ==='radio')texture='ButtRadio.bmp'}
+  if(type==='WTYPE_EDITCTRL'||type==='WTYPE_TEXT'||type==='WTYPE_LISTBOX'||type==='WTYPE_COMBOBOX'||type==='WTYPE_TREECTRL'||type==='WTYPE_LISTCTRL'){texture='WndEditTile00.tga';tile=1;style='0x20000'}
+  if(type==='WTYPE_CUSTOM'||type==='WTYPE_TABCTRL')style='0x260000';
+  const id=uniqueId(a,'WIDC_STUDIO_CONTROL',type==='WTYPE_STATIC'),key='new:'+ ++serial,labels=Object.fromEntries(['LANG_KOR','LANG_ENG','LANG_JAP','LANG_CHI','LANG_THA','LANG_TWN'].map(k=>[k,k==='LANG_ENG'?(type==='WTYPE_STATIC'?'New label':type==='WTYPE_BUTTON'?'Button':''):'']));
+  const c={key,id,type,style,texture,tile,extra:[0,0,0,0],labels,help:Object.fromEntries(Object.keys(labels).map(k=>[k,''])),rect:[4,4,84,24],title:labels.LANG_ENG};
+  const [ww,hh]=clientBounds(a,c);if(ww<8||hh<8){toast('Window is too small');return}c.rect=[4,4,Math.min(ww,84),Math.min(hh,24)];
+  transact(()=>{a.controls.push(c);choose(c.key)})
+ }
+ function copySelection(cut){const items=selection();if(!items.length)return;clipboard=items.map(c=>clone(c));if(cut)removeSelected();else{buttons();toast(items.length+' control(s) copied')}}
+ function duplicate(){const old=clipboard;clipboard=selection().map(clone);paste();clipboard=old;buttons()}
+ function paste(){const a=app();if(!a?.structural||!clipboard.length)return;transact(()=>{const keys=[];for(const original of clipboard){const c=clone(original);c.key='new:'+ ++serial;c.id=uniqueId(a,c.id+'_COPY',c.type==='WTYPE_STATIC');const [ww,hh]=clientBounds(a,c),[x,y,r,b]=c.rect,w=r-x,h=b-y;if(w>ww||h>hh)throw Error('Copied control does not fit this window');const nx=Math.max(0,Math.min(ww-w,x+8)),ny=Math.max(0,Math.min(hh-h,y+8));c.rect=[nx,ny,nx+w,ny+h];a.controls.push(c);keys.push(c.key)}multi=new Set(keys);selected=keys[0]})}
+ function removeSelected(){const a=app(),items=selection();if(!a?.structural||!items.length)return;transact(()=>{a.controls=a.controls.filter(c=>!multi.has(c.key));choose(a.key)});toast('Removed in draft. Undo restores controls. Source dependencies are checked before deployment.')}
+ function align(){
+  const a=app(),cs=selection();if(!cs.length)return;const mode=alignMode.value,toWindow=alignTarget.value==='window'||cs.length===1;
+  transact(()=>{const bounds=cs.map(c=>c.rect.slice()),box=[Math.min(...bounds.map(r=>r[0])),Math.min(...bounds.map(r=>r[1])),Math.max(...bounds.map(r=>r[2])),Math.max(...bounds.map(r=>r[3]))];
+   if(!toWindow&&new Set(cs.map(c=>(parseInt(c.style,0)&0x04000000)!==0)).size>1)throw Error('Select controls with the same native coordinate origin');
+   if(mode.startsWith('distribute-')){if(cs.length<3)throw Error('Select at least three controls to distribute');const axis=mode==='distribute-x'?0:1,ordered=[...cs].sort((l,r)=>l.rect[axis]-r.rect[axis]);const start=toWindow?0:box[axis],end=toWindow?Math.min(...cs.map(c=>clientBounds(a,c)[axis])):box[axis+2];const sum=ordered.reduce((n,c)=>n+c.rect[axis+2]-c.rect[axis],0),gap=(end-start-sum)/(ordered.length-1);if(gap<0)throw Error('Not enough space for distribution');let at=start;for(const c of ordered){const w=c.rect[axis+2]-c.rect[axis],n=Math.round(at);c.rect[axis]=n;c.rect[axis+2]=n+w;at+=w+gap}}
+   else for(const c of cs){const [wmax,hmax]=clientBounds(a,c),b=toWindow?[0,0,wmax,hmax]:box;let [x,y,r,z]=c.rect,w=r-x,h=z-y;if(mode==='left')x=b[0];if(mode==='hcenter')x=Math.round((b[0]+b[2]-w)/2);if(mode==='right')x=b[2]-w;if(mode==='top')y=b[1];if(mode==='vcenter')y=Math.round((b[1]+b[3]-h)/2);if(mode==='bottom')y=b[3]-h;if(mode==='width')w=bounds[0][2]-bounds[0][0];if(mode==='height')h=bounds[0][3]-bounds[0][1];c.rect=[x,y,x+w,y+h]}
+   for(const c of cs){const [ww,hh]=clientBounds(a,c),[x,y,r,b]=c.rect;if(x<0||y<0||r>ww||b>hh)throw Error('Alignment would place a control outside the native area')}
+  })
+ }
+ function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of index){if(q&&!(x.id+' '+x.title+(x.id==='APP_COMM_ITEM'?' Duration J':'')).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}if(runtimeWindows.length){appletList.append(el('div','pane-head','Runtime C++ windows'));for(const r of runtimeWindows){if(q&&!((r.name+' '+r.opening).toLowerCase().includes(q)))continue;const b=btn('',()=>nativeOpen('source',r.path,r.sha256,r.line),'file-row');put(b,el('strong','',r.name),el('small','','C++ source | '+r.opening));appletList.append(b)}}}
+ async function open(key){const token=++loadToken;try{if(!working.has(key)){const j=await api('/v2/ui/applet?'+new URLSearchParams({key}));if(j.sha256!==hash)throw Error('Native UI changed; reopen editor');const a=j.applet,ed=j.editor;if(!ed?.editable)throw Error(ed?.note||'Native fields unavailable');Object.assign(a,ed.applet,{structural:ed.structural,types:ed.types});a.controls.forEach(c=>Object.assign(c,ed.controls[c.key]));originals.set(key,clone(a));working.set(key,clone(a));appearances.set(key,j.appearance);api('/v2/ui/usage?'+new URLSearchParams({key})).then(u=>{usage.set(key,u);if(version===generation&&active===key)props()}).catch(()=>{})}if(version!==generation||token!==loadToken)return;active=key;choose(key);list();paint()}catch(e){toast(e.message)}}
  function fitField(label,value,change,type='number'){const f=el('div','field');put(f,el('label','',label));const i=inp('',value,type);i.onchange=()=>change(type==='number'?Number(i.value):i.value);f.append(i);return f}
  function props(){
   inspector.replaceChildren();const a=app();if(!a)return;const obj=object(a,selected)||a,isApp=obj===a;put(inspector,el('h3','',obj.id),el('small','mono',isApp?obj.key:obj.type+' ? '+obj.key),el('p','',obj.texture||'No texture'));
@@ -38,21 +79,37 @@ window.openLayoutEditor=async function(root){
   if(isApp){put(field,fitField('Width',a.width,v=>update(a.key,'width',v)),fitField('Height',a.height,v=>update(a.key,'height',v)))}
   else{const [x,y,r,b]=obj.rect,ww=r-x,hh=b-y;put(field,fitField('X',x,v=>update(obj.key,'rect',[v,y,v+ww,b])),fitField('Y',y,v=>update(obj.key,'rect',[x,v,r,v+hh])),fitField('Width',ww,v=>update(obj.key,'rect',[x,y,x+v,b])),fitField('Height',hh,v=>update(obj.key,'rect',[x,y,r,y+v])));
    if(!(0<=x&&x<r&&r<=a.width&&0<=y&&y<b&&b<=a.height))inspector.append(el('p','error','Outside window bounds. Existing native exceptions are retained until changed.'));
-  }inspector.append(field);const t=fitField('English title / label',obj.title,v=>update(obj.key,'title',v),'text');t.style.marginTop='12px';inspector.append(t);inspector.append(el('p','mono','Style: '+obj.style+' ? Tile: '+obj.tile));
-  inspector.append(el('h2','','Controls'));const all=btn('Window properties',()=>{selected=a.key;paint()},'file-row'+(selected===a.key?' selected':''));inspector.append(all);for(const c of a.controls){const b=btn('',()=>{selected=c.key;paint()},'file-row'+(selected===c.key?' selected':''));put(b,el('strong','',c.id),el('small','',c.title||c.type));inspector.append(b)}
+  }inspector.append(field);const t=fitField('English title / label',obj.title,v=>update(obj.key,'title',v),'text');t.style.marginTop='12px';inspector.append(t);const advanced=el('details','ui-advanced');advanced.open=true;advanced.append(el('summary','','Native properties'));
+  advanced.append(fitField('Texture filename',obj.texture,v=>update(obj.key,'texture',v),'text'),fitField('Tile value',obj.tile,v=>update(obj.key,'tile',v)),fitField('Style flags (hex)',obj.style,v=>update(obj.key,'style',v),'text'));
+  if(isApp)advanced.append(fitField('Surface format (21 / 26)',obj.format,v=>update(obj.key,'format',v)));
+  else{advanced.append(fitField('Control ID',obj.id,v=>update(obj.key,'id',v),'text'));const f=el('div','field'),sel=select(a.types,obj.type);sel.onchange=()=>update(obj.key,'type',sel.value);put(f,el('label','','Control type'),sel);advanced.append(f);obj.extra.forEach((v,i)=>advanced.append(fitField('Native flag '+(i+1),v,n=>{const next=obj.extra.slice();next[i]=n;update(obj.key,'extra',next)})))}
+  for(const k of ['labels','help']){const d=el('details','ui-advanced');d.append(el('summary','',k==='labels'?'Localized titles':'Localized tooltip / help'));for(const [lang,v] of Object.entries(obj[k]||{}))d.append(fitField(lang,v,n=>update(obj.key,k,{...obj[k],[lang]:n}),'text'));advanced.append(d)}
+  inspector.append(advanced);
+  const u=usage.get(active),where=el('details','ui-advanced');where.open=true;where.append(el('summary','','Used in game'));
+  if(u){where.append(el('p','',u.shortcut?'In-game shortcut: '+u.shortcut:'No direct hotkey found; see source opening references.'),el('small','mono',u.resource+':'+u.line),el('small','mono',u.mirror));if(!isApp){const pol=u.deletion.find(x=>x.key===obj.key);where.append(el('p','',pol?.reason||'New control: native ID and source review required.'))}
+   for(const r of u.references.slice(0,10)){const b=btn(r.path.split('/').pop()+':'+r.line,()=>nativeOpen('source',r.path,r.sha256,r.line),'file-row');b.title=r.preview;where.append(b)}
+   where.append(el('small','muted',u.note));
+  }else where.append(el('p','','Source references loading or unavailable.'));inspector.append(where);
+  if(!a.structural)inspector.append(el('div','note','This record contains legacy comments or irregular controls. Structural edits require full-text review; properties remain editable.'));
+  inspector.append(el('small','','Selected controls: '+multi.size));
+  inspector.append(el('h2','','Controls'));const all=btn('Window properties',()=>{choose(a.key);paint()},'file-row'+(selected===a.key?' selected':''));inspector.append(all);for(const c of a.controls){const b=btn('',e=>{choose(c.key,e.ctrlKey||e.shiftKey||e.metaKey);paint()},'file-row'+(multi.has(c.key)?' selected':''));put(b,el('strong','',c.id),el('small','',c.title||c.type));inspector.append(b)}
  }
- function effectiveSize(a,m){return m.tiled?[Math.ceil(a.width/16)*16,Math.ceil(a.height/16)*16]:[a.width,a.height]}
+ function nativeInsets(a){const flags=parseInt(a.style,0)||0;return flags&0x00200000?[0,0,0,0]:[4,flags&0x02000000?22:4,8,10]}
+ function effectiveSize(a,m){return a.tile===1?[Math.ceil(a.width/16)*16,Math.ceil(a.height/16)*16]:[a.width,a.height]}
  function spriteFrame(frames){const state=stateSelect.value;if(frames===6)return {idle:1,hover:0,pressed:3,disabled:4,checked:3}[state];return {idle:1,hover:0,pressed:2,disabled:3,checked:2}[state]}
  function spriteImage(name,frames,state){const im=el('img','native-sprite');im.alt='';im.draggable=false;im.src='/v2/ui/sprite?'+new URLSearchParams({name,frames,state});return im}
  function nativeSkin(a,m,im,token){
   if(!showTextures)return;
-  const rects={};const before=originals.get(active);for(let i=0;i<a.controls.length;i++)if(JSON.stringify(a.controls[i].rect)!==JSON.stringify(before.controls[i].rect))rects[a.controls[i].key]=a.controls[i].rect;
-  const body={key:a.key,sha256:hash,width:a.width,height:a.height,rects},key=JSON.stringify(body);
-  let promise=skins.get(key);if(!promise){promise=api('/v2/ui/preview-skin',body);skins.set(key,promise);if(skins.size>24)skins.delete(skins.keys().next().value);promise.catch(()=>skins.delete(key))}
-  promise.then(d=>{if(version!==generation||token!==paintToken||!im.isConnected)return;im.src=d.image;im.dataset.skinReady='true';if(d.warnings.length){previewInfo.append(el('small','error','Preview asset notes: '+d.warnings.join('; ')))}}).catch(e=>{if(version===generation&&token===paintToken)previewInfo.append(el('small','error',e.message))})
+  const edit=spec(a),changed=Object.keys(edit.fields).length||edit.controls.length;
+  const body=changed?{sha256:hash,applet:edit}:{key:a.key,sha256:hash,width:a.width,height:a.height,rects:{}},key=JSON.stringify(body);
+  let promise=skins.get(key);if(!promise){promise=api(changed?'/v2/ui/preview-edit':'/v2/ui/preview-skin',body);skins.set(key,promise);if(skins.size>24)skins.delete(skins.keys().next().value);promise.catch(()=>skins.delete(key))}
+  promise.then(d=>{if(version!==generation||token!==paintToken||!im.isConnected)return;
+   if(d.appearance&&!previewEdits.has(key)){previewEdits.set(key,d.appearance);if(previewEdits.size>24)previewEdits.delete(previewEdits.keys().next().value);paint();return}
+   im.src=d.image;im.dataset.skinReady='true';if(d.warnings.length)previewInfo.append(el('small','error','Preview asset notes: '+d.warnings.join('; ')));if(d.review_reasons?.length)previewInfo.append(el('small','error','Deployment review: '+d.review_reasons.join('; ')))
+  }).catch(e=>{if(version===generation&&token===paintToken)previewInfo.append(el('small','error',e.message))})
  }
  function paint(){
-  const a=app(),m=appearances.get(active),token=++paintToken;if(!a||!m){canvas.replaceChildren(el('div','note','Choose a native applet.'));return}
+  const a=app(),baseline=appearances.get(active),token=++paintToken,ed=a?spec(a):null;const m=ed?previewEdits.get(JSON.stringify({sha256:hash,applet:ed}))||baseline:baseline;if(!a||!m){canvas.replaceChildren(el('div','note','Choose a native applet.'));return}
   const [ww,hh]=effectiveSize(a,m),[il,it,ir,ib]=m.insets;
   titleBar.textContent=(a.title||a.id)+' | '+a.width+' x '+a.height+(ww!==a.width||hh!==a.height?' -> '+ww+' x '+hh+' native':'');
   previewInfo.replaceChildren(el('small','','Resource preview | client origin '+il+', '+it+' | '+m.font));
@@ -66,9 +123,9 @@ window.openLayoutEditor=async function(root){
    if(showTextures)m.chrome.forEach((name,i)=>{const im=spriteImage(name,4,1);im.style.left=(ww-7-m.chrome.length*16+i*16)+'px';im.style.top='5px';im.classList.add('native-chrome');visual.append(im)})}
   const hitLayer=el('div','native-hit-layer');win.append(hitLayer);
   if(showGuides){const area=el('div','native-client-guide');Object.assign(area.style,{left:il+'px',top:it+'px',width:Math.max(0,ww-il-ir)+'px',height:Math.max(0,hh-it-ib)+'px'});hitLayer.append(area)}
-  win.onclick=e=>{if(e.target===win||e.target===hitLayer){selected=a.key;paint()}};
+  win.onclick=e=>{if(e.target===win||e.target===hitLayer){choose(a.key);paint()}};
   for(let i=0;i<a.controls.length;i++){
-   const c=a.controls[i],info=m.controls[i],[x,y,r,b]=c.rect,ox=info.origin==='client'?il:0,oy=info.origin==='client'?it:0;
+   const c=a.controls[i],info=m.controls.find(x=>x.key===c.key)||{origin:(parseInt(c.style,0)&0x04000000)?'window':'client',label:c.type==='WTYPE_STATIC'?'static':c.type==='WTYPE_BUTTON'?'fallback-button':'none',runtime:true},[x,y,r,b]=c.rect,ox=info.origin==='client'?il:0,oy=info.origin==='client'?it:0;
    const rectStyle={left:(x+ox)+'px',top:(y+oy)+'px',width:Math.max(1,r-x)+'px',height:Math.max(1,b-y)+'px'};
    const drawn=el('div','native-control-visual'+(info.label==='fallback-button'?' native-fallback-button':''));drawn.dataset.control=c.key;Object.assign(drawn.style,rectStyle);visual.append(drawn);
    if(info.sprite&&showTextures){const im=spriteImage(info.sprite.name,info.sprite.frames,spriteFrame(info.sprite.frames));im.dataset.frame=String(spriteFrame(info.sprite.frames));drawn.append(im)}
@@ -80,11 +137,11 @@ window.openLayoutEditor=async function(root){
    }
    if(!showGuides)continue;
    const invalid=r<=x||b<=y||x<0||y<0||x+ox<0||y+oy<0||r+ox>ww-(info.origin==='client'?ir:0)||b+oy>hh-(info.origin==='client'?ib:0);
-   const node=el('div','game-control native-hit'+(selected===c.key?' selected':'')+(invalid?' invalid':'')+(info.runtime?' runtime':''));
+   const node=el('div','game-control native-hit'+(multi.has(c.key)?' selected':'')+(invalid?' invalid':'')+(info.runtime?' runtime':''));
    Object.assign(node.style,rectStyle);node.dataset.control=c.key;node.title=c.id+' | local '+c.rect.join(', ')+' | '+info.origin+' relative';
    if(info.runtime&&!c.title)node.append(el('small','native-runtime-guide',c.id));
    if(selected===c.key)node.append(el('div','handle'));
-   node.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const resize=e.target.classList.contains('handle');selected=c.key;props();hitLayer.querySelectorAll('.native-hit.selected').forEach(n=>n.classList.remove('selected'));node.classList.add('selected');const start=[e.clientX,e.clientY],before=c.rect.slice();let next=before.slice();node.setPointerCapture(e.pointerId);
+   node.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();w.focus({preventScroll:true});const resize=e.target.classList.contains('handle');if(e.ctrlKey||e.shiftKey||e.metaKey){choose(c.key,true);paint();return}if(!multi.has(c.key))choose(c.key);else selected=c.key;props();hitLayer.querySelectorAll('.native-hit').forEach(n=>n.classList.toggle('selected',multi.has(n.dataset.control)));const start=[e.clientX,e.clientY],before=c.rect.slice();let next=before.slice();node.setPointerCapture(e.pointerId);
     node.onpointermove=p=>{if(!node.hasPointerCapture(p.pointerId))return;const dx=Math.round((p.clientX-start[0])/zoom/snap)*snap,dy=Math.round((p.clientY-start[1])/zoom/snap)*snap;
      next=resize?[before[0],before[1],Math.min(a.width,Math.max(before[0]+1,before[2]+dx)),Math.min(a.height,Math.max(before[1]+1,before[3]+dy))]:[Math.max(0,Math.min(a.width-(before[2]-before[0]),before[0]+dx)),Math.max(0,Math.min(a.height-(before[3]-before[1]),before[1]+dy)),0,0];
      if(!resize){next[2]=next[0]+before[2]-before[0];next[3]=next[1]+before[3]-before[1]}const moved={left:(next[0]+ox)+'px',top:(next[1]+oy)+'px',width:Math.max(1,next[2]-next[0])+'px',height:Math.max(1,next[3]-next[1])+'px'};Object.assign(node.style,moved);Object.assign(drawn.style,moved)};
@@ -95,9 +152,10 @@ window.openLayoutEditor=async function(root){
   wrapper.append(win);space.append(wrapper);canvas.append(space);props()
  }
  async function action(exportDraft){if(!edits.size)return;const v=version;try{
-   const body={sha256:hash,patches:[...edits.values()]};const j=await api(exportDraft?'/v2/ui/draft':'/v2/ui/validate',body);if(v!==version)return;
-   if(exportDraft){toast('Paired UI draft '+j.id+' saved. Original unchanged.');status.textContent='Draft '+j.id+' created. Review its diff in Drafts & review.';dirty=false}
-   else{status.textContent='Validation passed: '+j.applet_count+' applet records, '+j.control_count+' controls, '+j.changed_fields+' token changes. Original unchanged.';toast('Native layout validation passed')}
+   const body={sha256:hash,applets:[...edits.values()]};const j=await api(exportDraft?'/v2/ui/draft':'/v2/ui/validate',body);if(v!==version)return;
+   if(exportDraft){toast('Paired UI draft '+j.id+' saved. Original unchanged.');status.textContent='Draft '+j.id+' created. '+(j.validation?.deployment_supported===false?'Source/ID review required before deployment.':'Review its diff in Drafts & review.');dirty=false}
+   else{status.textContent='Validation passed: '+j.added_controls+' added, '+j.removed_controls+' deleted, '+j.changed_fields+' edits. '+(j.deployment_supported?'Paired deployment available.':'Source review required: '+j.review_reasons.join('; '))+' Original unchanged.';toast('Native layout validation passed')}
  }catch(e){toast(e.message);status.textContent=e.message}}
+ w.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable)return;const mod=e.ctrlKey||e.metaKey;if(e.key==='Delete'&&selection().length){e.preventDefault();removeSelected()}else if(mod&&e.key.toLowerCase()==='c'){e.preventDefault();copySelection(false)}else if(mod&&e.key.toLowerCase()==='x'){e.preventDefault();copySelection(true)}else if(mod&&e.key.toLowerCase()==='v'){e.preventDefault();paste()}else if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();history(e.shiftKey)}else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();history(true)}else if(mod&&e.key.toLowerCase()==='a'&&app()){e.preventDefault();multi=new Set(app().controls.map(c=>c.key));selected=multi.values().next().value||active;paint();buttons()}});
  search.oninput=list;list();mark();if(index.length)open(index[0].key);
 };

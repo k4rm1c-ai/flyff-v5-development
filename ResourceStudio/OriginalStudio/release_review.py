@@ -135,7 +135,12 @@ def transaction_data(uid,root):
     need(all(x==old[0] for x in old) and all(x==new[0] for x in new),'Recovery counterpart backups differ')
     # Replay exactly from the saved before/after journal copies, not
     # from a live resource in a potentially mixed interrupted state.
-    if kind=='Native UI layout':pm.validate_pair(old[0],new[0])
+    if kind=='Native UI layout':
+        intent=doc.get('validation',{}).get('ui_edit_v2')
+        if intent is not None:
+            import ui_edit
+            ui_edit.replay(old[0],new[0],intent,root)
+        else:pm.validate_pair(old[0],new[0])
     else:
         intent=doc.get('validation',{}).get('replay_v1')
         need(isinstance(intent,dict) and intent.get('id')==paths[0] and intent.get('sha256')==sha(old[0]),'Recovery replay information missing')

@@ -13,9 +13,9 @@ window.openMotionEffects=async function(domain){
  async function open(id,extension){if(!confirmLeave())return;dirty=false;const t=++req;current=id;right.replaceChildren(el('div','meta muted','Reading native asset...'));
   try{if(extension==='.o3d'){right.replaceChildren(el('div','pane-head',id.split('/').pop()));await window.mountModelViewer(right,id);return}
    const d=await api('/v2/motion-fx?'+new URLSearchParams({id}));if(v!==version||t!==req)return;const body=el('div','meta');right.replaceChildren(el('div','pane-head',id.split('/').pop()),body);body.append(el('small','mono',d.format+' | '+d.sha256.slice(0,16)));
-   let changes=extension==='.sfx'?[]:{};
-   const save=btn('Save native review draft',async()=>{try{const j=await api('/v2/motion-fx/draft',{id,sha256:d.sha256,changes});dirty=false;toast('Native draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
-   function mark(){dirty=Array.isArray(changes)?changes.length>0:Object.keys(changes).length>0;save.disabled=!dirty}
+   let changes=extension==='.sfx'?[]:{},structure=[];
+   const save=btn('Save native review draft',async()=>{try{const j=await api('/v2/motion-fx/draft',{id,sha256:d.sha256,changes:extension==='.sfx'?[...changes,...structure]:changes});dirty=false;toast('Native draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
+   function mark(){dirty=Array.isArray(changes)?changes.length+structure.length>0:Object.keys(changes).length>0;save.disabled=!dirty}
    if(extension==='.ani'||extension==='.chr'){
     body.append(el('h3','',d.bone_count+' bones'+(d.frames?' | '+d.frames+' frames':'')));
     if(extension==='.ani'){numberField(body,'Native frame advance',d.speed,x=>{if(x===d.speed)delete changes.speed;else changes.speed=x;mark()});body.append(el('p','','Frame-advance edits affect animation timing; game testing is required. Existing hit and sound events are preserved.'));
@@ -39,13 +39,25 @@ window.openMotionEffects=async function(domain){
       }catch(e){err(ap,e)}
      }
    }else{
-    body.append(el('h3','',d.part_count+' parts | '+d.key_count+' keyframes'));const choose=select(d.parts.map(p=>[String(p.index),p.index+' '+p.kind+' - '+p.name])),pane=el('div','meta');body.append(choose,pane,save);
-    const edit=(id,value)=>{changes=changes.filter(x=>x.part!==id.part||('key'in x?x.key:-1)!==('key'in id?id.key:-1));if(value)changes.push({...id,...value});mark()};
+    body.append(el('h3','',d.part_count+' parts | '+d.key_count+' keyframes'));const choose=select(d.parts.map(p=>[String(p.index),p.index+' '+p.kind+' - '+p.name])),pane=el('div','meta');const structPane=el('div','card'),structList=el('div'),structBar=el('div','toolbar');
+    structPane.append(el('h3','','Effect structure'),el('p','','Duplicate or remove native parts and keyframes. Queued edits use original record identities; review exact bytes before application.'),structBar,structList);
+    function structural(op,part,key,frame){const entry={operation:op,part};if(key!==undefined)entry.key=key;if(frame!==undefined)entry.frame=frame;
+      if(structure.some(x=>JSON.stringify(x)===JSON.stringify(entry))){toast('This operation is already queued');return}
+      if(op==='delete_part'&&(changes.some(x=>x.part===part)||structure.some(x=>x.part===part))){toast('Remove other edits to this part before deleting it');return}
+      if(structure.some(x=>x.part===part&&x.operation==='delete_part')){toast('This part is queued for deletion');return}
+      structure.push(entry);renderStructure();mark()
+    }
+    function renderStructure(){structList.replaceChildren();for(let i=0;i<structure.length;i++){const x=structure[i];structList.append(put(el('div','toolbar'),el('small','',x.operation.replaceAll('_',' ')+' | Part '+x.part+(x.key===undefined?'':' / Key '+x.key)+(x.frame===undefined?'':' -> Frame '+x.frame)),btn('Remove operation',()=>{structure.splice(i,1);renderStructure();mark()})))}if(!structure.length)structList.append(el('small','','No structural edits queued.'))}
+    put(structBar,btn('Duplicate part',()=>structural('duplicate_part',Number(choose.value))),btn('Delete part',()=>structural('delete_part',Number(choose.value))),btn('Undo structural edit',()=>{structure.pop();renderStructure();mark()}));
+    body.append(choose,structPane,pane,save);renderStructure();
+    const edit=(id,value)=>{if(structure.some(x=>x.part===id.part&&x.operation==='delete_part')){toast('This part is queued for deletion');return}changes=changes.filter(x=>x.part!==id.part||('key'in x?x.key:-1)!==('key'in id?id.key:-1));if(value)changes.push({...id,...value});mark()};
     function part(){pane.replaceChildren();const p=d.parts[Number(choose.value)];if(!p)return;pane.append(el('small','','Texture: '+p.texture+' | '+p.texture_frames+' frames'));
      if(p.particle){const grid=el('div','fields'),old=changes.find(x=>x.part===p.index&&x.particle)?.particle||{},fields={...old};for(const [k,val] of Object.entries(p.particle))numberField(grid,k.replaceAll('_',' '),fields[k]??val,x=>{if(x===val)delete fields[k];else fields[k]=x;edit({part:p.index},Object.keys(fields).length?{particle:{...fields}}:null)},'1');pane.append(el('h3','','Particle emission'),grid)}
      const timeline=el('div','effect-timeline'),max=Math.max(1,...p.keys.map(x=>x.frame));for(const k of p.keys){const marker=btn(String(k.frame),()=>{keySelect.value=String(k.index);key()});marker.style.left=(k.frame/max*92)+'%';timeline.append(marker)}
      const keySelect=select(p.keys.map(k=>[String(k.index),'Frame '+k.frame])),keyPane=el('div','fields');pane.append(el('h3','','Keyframe timeline'),timeline,keySelect,keyPane);
      function key(){keyPane.replaceChildren();const k=p.keys[Number(keySelect.value)];if(!k)return;const f=clone(changes.find(x=>x.part===p.index&&x.key===k.index)?.fields||{});
+      const ops=el('div','toolbar'),frame=inp('New frame',Math.min(65535,Math.max(...p.keys.map(k=>k.frame))+1),'number');frame.min=0;frame.max=65535;frame.step=1;
+      put(ops,frame,btn('Duplicate key at frame',()=>{const n=Number(frame.value);if(!Number.isInteger(n)||n<0||n>65535){toast('Enter a frame from 0 to 65535');return}structural('duplicate_key',p.index,k.index,n)}),btn('Delete key',()=>structural('delete_key',p.index,k.index)));keyPane.append(ops);
       for(const prop of ['position','position_rotation','scale','rotation']){const arr=[...(f[prop]||k[prop])];for(let i=0;i<3;i++)numberField(keyPane,prop.replaceAll('_',' ')+' '+['X','Y','Z'][i],arr[i],x=>{arr[i]=x;if(arr.every((v,j)=>v===k[prop][j]))delete f[prop];else f[prop]=arr.slice();edit({part:p.index,key:k.index},Object.keys(f).length?{fields:clone(f)}:null)})}
       numberField(keyPane,'Alpha',f.alpha??k.alpha,x=>{if(x===k.alpha)delete f.alpha;else f.alpha=x;edit({part:p.index,key:k.index},Object.keys(f).length?{fields:clone(f)}:null)},'1')
      }keySelect.onchange=key;key()

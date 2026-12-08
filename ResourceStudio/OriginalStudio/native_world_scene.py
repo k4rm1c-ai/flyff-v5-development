@@ -26,11 +26,11 @@ def parse(raw):
         for _ in range(count):
             a=struct.unpack_from('<I10f5I',raw,off)
             if a[0]!=kind or a[11]!=kind or not all(math.isfinite(v) for v in a[1:11]):raise ValueError('Invalid landscape object record')
-            rows.append({'id':len(rows),'type':kind,'object_id':a[12],'angle':a[1],'axis':list(a[2:5]),'x':a[5]*4,'y':a[6],'z':a[7]*4,'scale':list(a[8:11]),'motion':a[13],'offset':off,'editable':kind==0})
+            rows.append({'id':len(rows),'type':kind,'object_id':a[12],'angle':a[1],'axis':list(a[2:5]),'x':a[5]*4,'y':a[6],'z':a[7]*4,'scale':list(a[8:11]),'motion':a[13],'offset':off,'editable':kind==0,'structural_editable':kind==0 and a[14]==0 and a[15]==0})
             off+=64
     if off!=len(raw):raise ValueError('Unexpected landscape object tail')
     return t,rows,counts
-def patch(raw,changes):
+def transform_patch(raw,changes):
     t,rows,counts=parse(raw);out=bytearray(raw);seen=set()
     if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose one to 200 landscape objects')
     for e in changes:
@@ -58,6 +58,48 @@ def patch(raw,changes):
     for a,b in zip(rows,r2):
         if any(a[k]!=b[k] for k in ('id','type','object_id','axis','motion','offset')):raise ValueError('Object identity changed')
     return bytes(out),{'records_edited':len(seen),'terrain_water_layers_preserved':True,'object_ids_and_effects_preserved':True,'native_engine_verified':False}
+def patch(raw,changes):
+    """Modify, duplicate or remove static scenery without reserializing terrain."""
+    if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose one to 200 landscape edits')
+    structural=[e for e in changes if isinstance(e,dict) and 'operation' in e]
+    if not structural:return transform_patch(raw,changes)
+    fields=[e for e in changes if not isinstance(e,dict) or 'operation' not in e]
+    current=transform_patch(raw,fields)[0] if fields else raw
+    t,rows,counts=parse(current);n=counts[0];prefix=BASE+768+1+t['layers']*LAYER
+    removed=set();copies=[];seen=set()
+    for e in structural:
+        op=e.get('operation');i=e.get('id')
+        if type(i) is not int or not 0<=i<n or i in seen or not rows[i]['editable']:
+            raise ValueError('Only distinct static scenery records may be duplicated or removed')
+        seen.add(i);at=rows[i]['offset']
+        # CObj::Read/Write: AI interface and reserved DWORDs are the final
+        # two words. Refuse structural operations on special authored records.
+        if struct.unpack_from('<II',current,at+56)!=(0,0):
+            raise ValueError('This scenery record carries special flags; use native source review')
+        if op=='delete':
+            if set(e)!={'id','operation'} or any(x.get('id')==i for x in fields):raise ValueError('Remove other edits before deleting scenery')
+            removed.add(i)
+        elif op=='duplicate':
+            if set(e)!={'id','operation','fields'} or not isinstance(e['fields'],dict) or not e['fields']:
+                raise ValueError('A duplicate requires a reviewed transform')
+            changed,_=transform_patch(current,[{'id':i,'fields':e['fields']}])
+            clone=changed[at:at+64]
+            if clone==current[at:at+64]:raise ValueError('Duplicate must have a different transform')
+            copies.append(clone)
+        else:raise ValueError('Unsupported landscape structural edit')
+    count=n-len(removed)+len(copies)
+    if not 0<=count<=100000:raise ValueError('Landscape object count exceeds native bounds')
+    retained=[current[r['offset']:r['offset']+64] for r in rows[:n] if r['id'] not in removed]
+    tail=current[prefix+4+n*64:]
+    out=current[:prefix]+struct.pack('<I',count)+b''.join(retained+copies)+tail
+    if out==raw or len(out)>16*1024*1024:raise ValueError('No landscape changes or resource too large')
+    t2,r2,c2=parse(out)
+    if any(t2[k]!=t[k] for k in t if k!='unparsed_bytes') or t2['unparsed_bytes']!=t['unparsed_bytes']+(count-n)*64 or c2!=[count,counts[1]] or out[:prefix]!=raw[:prefix] or out[prefix+4+count*64:]!=tail:
+        raise ValueError('Landscape or effect data changed unexpectedly')
+    if [out[r['offset']:r['offset']+64] for r in r2[:count]]!=retained+copies:
+        raise ValueError('Static placement round trip failed')
+    return out,{'records_edited':len(fields),'objects_added':len(copies),'objects_removed':len(removed),'terrain_water_layers_preserved':True,'effect_records_preserved':True,'native_engine_verified':False}
+
 def draft(catalog,data,*,drafts=None):
     rel=data.get('id');p=nw.client_file(catalog,rel,'.lnd');raw=p.read_bytes()
     if sha(raw)!=data.get('sha256'):raise ValueError('Landscape changed; reopen')

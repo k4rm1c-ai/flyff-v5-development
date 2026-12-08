@@ -66,4 +66,22 @@ Independent from Alpha gameplay QA. Retain verified evidence; reopen only affect
 | STQA-039 | Operator end-to-end usability and readability review | Pending | Owner visual/manual sign-off; no automatic acceptance |
 | STQA-040 | Source synchronization and rollback evidence integrity | Verified | Git remote parity and retained checkpoints |
 
-Do not rerun unrelated accepted cases. Record an observed result and evidence for a pending item; reopen only affected prior passes after a change. No new feature expansion is implied by this register.
+## ATools-inspired independent editor expansion
+| ID | Test | Status | Evidence |
+|---|---|---|---|
+| STQA-041 | All recognized native UI fields and localized strings | Verified | 206/206 records readable; lossless field edits; two legacy inventory records restrict structural editing |
+| STQA-042 | Multi-select, alignment, distribution, clipboard and structural undo/redo | Verified | Actual focused browser checks; no active file changes |
+| STQA-043 | Native control creation/removal and exact paired draft replay | Verified | Isolated apply/undo; dependency checks; new ID header proposals require source review |
+| STQA-044 | UI usage, hotkeys, native locations and dynamic C++ source links | Verified | Actual Duration hotkey and source references; runtime-only examples indexed |
+| STQA-045 | Full-text paired UI drafts and native text editor shortcut | Verified | Paired text draft fixture; ordinary text inspection and hash-pinned open action |
+| STQA-046 | Static scenery clone/remove and native paired replay | Verified | Exact native record reversal and isolated apply/undo; special AI/reserved records protected |
+| STQA-047 | SFX part and keyframe clone/remove and native paired replay | Verified | Four native SFX formats; exact reversal, conflict rejection and isolated apply/undo |
+| STQA-048 | New window, applet registration, control z-order and multi-object drag | Pending | Creation of controls supported; whole applet lifecycle and z-order still incomplete |
+| STQA-049 | Terrain texture/color/water painting and new-world creation | Pending | Existing connected height editing verified; additional native writers required |
+| STQA-050 | Model import/export, collision, LOD and native mesh authoring workflow | Pending | Existing model/material/animation/attachment editors; broader native format coverage and external authoring integration needed |
+| STQA-051 | Complete SFX part creation, merge and rendered playback | Pending | Structural clone/remove supported; live renderer and complete particle authoring not verified |
+| STQA-052 | World placement catalog, multi-object selection and cross-tile moves | Pending | Static transform/clone/delete within tile; dedicated NPC/spawn editors remain separate |
+| STQA-053 | Dynamic C++ UI visual editing and true native text alignment | Pending | Source-aware links and full-text drafts, not a visual runtime C++ designer |
+| STQA-054 | Owner acceptance of expanded UI/world/SFX workflows | Pending | Automated evidence is not an owner acceptance pass |
+
+Do not rerun unrelated accepted cases. Preserve earlier evidence and reopen only changed or reported regressions. ATools is a feature reference only; implementation uses Original's own formats and code.

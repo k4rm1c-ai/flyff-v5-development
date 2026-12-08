@@ -9,10 +9,27 @@ def summarize(v):
         if before!=after:rows.append({'record':record,'field':field,'before':before,'after':after})
     if kind=='Native UI layout':
         x,y=Layout(a),Layout(b)
-        for old,new in zip(x.apps,y.apps):
-            for k in ('title','width','height'):add(old['key'],k,old[k],new[k])
-            for c,d in zip(old['controls'],new['controls']):
-                for k in ('rect','title'):add(c['key'],k,c[k],d[k])
+        intent=v['validation'].get('ui_edit_v2')
+        if intent:
+            import ui_edit
+            for spec in intent['applets']:
+                key=spec['key'];old=x.bykey[key];new=y.bykey[key]
+                am,cm,_,_=ui_edit.field_meta(x,key);an,cn,_,_=ui_edit.field_meta(y,key)
+                for k in spec['fields']:add(key,k,am['values'][k],an['values'][k])
+                removed={e['key'] for e in spec['controls'] if e.get('delete') is True}
+                order=[c['key'] for c in old['controls'] if c['key'] not in removed]+[e['key'] for e in spec['controls'] if 'add' in e]
+                mapped=dict(zip(order,(c['values'] for c in cn.values())))
+                for e in spec['controls']:
+                    k=e['key']
+                    if e.get('delete') is True:add(k,'Control removed',cm[k]['values'],None)
+                    elif 'add' in e:add(k,'Control added',None,mapped[k])
+                    else:
+                        for f in e['fields']:add(k,f,cm[k]['values'][f],mapped[k][f])
+        else:
+            for old,new in zip(x.apps,y.apps):
+                for k in ('title','width','height'):add(old['key'],k,old[k],new[k])
+                for c,d in zip(old['controls'],new['controls']):
+                    for k in ('rect','title'):add(c['key'],k,c[k],d[k])
     else:
         intent=v['validation']['replay_v1'];edits=intent['changes'];rel=intent['id']
         if kind=='Native world spawn draft':
@@ -28,10 +45,16 @@ def summarize(v):
                 add('Vertex '+str(x)+', '+str(z),'Height (collision class '+str(flag)+')',round(old,6),round(new,6))
         elif kind=='Native landscape object draft':
             import native_world_scene as ns
-            _,x,_=ns.parse(a);_,y,_=ns.parse(b)
-            for e in edits:
+            structural=[e for e in edits if 'operation' in e];fields=[e for e in edits if 'operation' not in e]
+            _,x,_=ns.parse(a)
+            _,y,_=ns.parse(ns.transform_patch(a,fields)[0] if structural and fields else (a if structural else b))
+            for e in fields:
                 c,d=x[e['id']],y[e['id']];label='Landscape object '+str(c['object_id'])+' / record '+str(c['id'])
                 for k in e['fields']:add(label,k,c[k],d[k])
+            for e in structural:
+                c=y[e['id']];label='Landscape object '+str(c['object_id'])+' / record '+str(c['id'])
+                if e['operation']=='delete':add(label,'Placement removed',{k:c[k] for k in ('x','y','z','angle','scale')},None)
+                else:add(label,'Placement duplicated',None,{**{k:c[k] for k in ('x','y','z','angle','scale')},**e['fields']})
         elif kind=='Native world placement draft':
             x,y=np.parse(a),np.parse(b)
             for e in edits:
@@ -46,8 +69,17 @@ def summarize(v):
                 if 'translation' in e:add(label,'Translation',list(struct.unpack_from('<3f',a,at)),list(struct.unpack_from('<3f',b,at2)))
                 if 'quaternion' in e:add(label,'Rotation quaternion',list(struct.unpack_from('<4f',a,at-16)),list(struct.unpack_from('<4f',b,at2-16)))
         elif kind=='Native effect draft':
-            x,y=mf.sfx(a),mf.sfx(b)
-            for e in edits:
+            structural=[e for e in edits if 'operation' in e]
+            fields=[e for e in edits if 'operation' not in e]
+            x=mf.sfx(a);y=mf.sfx(mf.sfx_field_patch(a,fields)[0] if structural and fields else (a if structural else b))
+            for e in structural:
+                c=x['parts'][e['part']];label='Part '+str(c['index'])+' / '+c['name']
+                op=e['operation']
+                if op=='delete_part':add(label,'Part removed',c['kind'],None)
+                elif op=='duplicate_part':add(label,'Part duplicated',None,c['kind'])
+                elif op=='delete_key':add(label,'Keyframe removed',c['keys'][e['key']]['frame'],None)
+                elif op=='duplicate_key':add(label,'Keyframe duplicated',c['keys'][e['key']]['frame'],e['frame'])
+            for e in fields:
                 c,d=x['parts'][e['part']],y['parts'][e['part']];label='Part '+str(c['index'])+' / '+c['name']
                 if 'particle' in e:
                     for k in e['particle']:add(label,k,c['particle'][k],d['particle'][k])

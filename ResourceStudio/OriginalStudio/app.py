@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -83,11 +83,12 @@ class Handler(legacy.Handler):
                 file,row=CATALOG.resolve(q['id']);ext=file.suffix.lower()
                 if row['protected'] or ext not in ('.wav','.mp3','.ogg') or file.stat().st_size>16*1024*1024:raise ValueError('Audio preview unavailable')
                 return self.payload(file.read_bytes(),{'.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg'}[ext])
-            if p=='/v2/ui':return self.respond({'sha256':sha(layout().raw),'rows':layout().index(),'controls':sum(len(a['controls']) for a in layout().apps)})
+            if p=='/v2/ui':return self.respond({'sha256':sha(layout().raw),'rows':layout().index(),'controls':sum(len(a['controls']) for a in layout().apps),'runtime_windows':ui_usage.runtime_locations()})
             if p=='/v2/ui/applet':
                 doc=layout();a=doc.bykey.get(q['key'])
                 if a is None:raise ValueError('Unknown applet')
-                return self.respond({'sha256':sha(doc.raw),'applet':a,'appearance':native_ui_preview.appearance(doc,q['key'])})
+                return self.respond({'sha256':sha(doc.raw),'applet':a,'appearance':native_ui_preview.appearance(doc,q['key']),'editor':ui_edit.inspect(doc,q['key'])})
+            if p=='/v2/ui/usage':return self.respond(ui_usage.location(layout(),q['key']))
             if p=='/v2/ui/sprite':return self.payload(native_ui_preview.png(native_ui_preview.sprite(ws.ROOT,q['name'],int(q['frames']),int(q['state']))),'image/png')
             if p=='/v2/texture':return self.payload(texture(q['name']),'image/png')
             if p=='/v2/drafts':return self.respond(ws.list_drafts())
@@ -151,10 +152,11 @@ class Handler(legacy.Handler):
             if p=='/v2/refresh':
                 texture.cache_clear();return self.respond(CATALOG.refresh())
             if p=='/v2/ui/preview-skin':return self.respond(native_ui_preview.render_skin(layout(),data))
+            if p=='/v2/ui/preview-edit':return self.respond(ui_edit.preview(layout(),data))
             if p=='/v2/ui/validate':
                 doc=layout()
                 if data.get('sha256')!=sha(doc.raw):raise ValueError('UI source changed; reload')
-                _,m=doc.patch(data.get('patches'));return self.respond(m)
+                _,m=(ui_edit.apply(doc,data['applets']) if 'applets' in data else doc.patch(data.get('patches')));return self.respond(m)
             if p=='/v2/ui/draft':return self.respond(ws.ui_draft(data))
             if p=='/v2/text/draft':return self.respond(ws.text_draft(CATALOG,data))
             if p=='/v2/actions/qa-run':return self.respond(qa_runner.run(data))

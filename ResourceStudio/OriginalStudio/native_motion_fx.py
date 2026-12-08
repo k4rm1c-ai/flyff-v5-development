@@ -118,6 +118,7 @@ def sfx(raw):
     if not 0<=count<=255:raise ValueError('Invalid SFX part count')
     parts=[]
     for i in range(count):
+        part_start=r.i
         kind=r.integer()
         if kind not in (1,2,3,4):raise ValueError('Unknown native SFX part kind')
         name=r.text();texture=r.text() if ver in ('SFX0.2','SFX0.3') else name
@@ -125,7 +126,7 @@ def sfx(raw):
         using=r.integer() if ver in ('SFX0.2','SFX0.3') else 1
         bill,alpha=r.get('ii')
         if using not in (0,1) or not 1<=bill<=4 or not 1<=alpha<=2:raise ValueError('Unsupported SFX part flags')
-        p={'index':i,'kind':('','Billboard','Particle','Mesh','Custom mesh')[kind],'name':name,'texture':texture,'texture_frames':frames,'texture_loop':loop,'enabled':bool(using),'bill_type':bill,'alpha_type':alpha,'keys':[]}
+        p={'index':i,'kind':('','Billboard','Particle','Mesh','Custom mesh')[kind],'name':name,'texture':texture,'texture_frames':frames,'texture_loop':loop,'enabled':bool(using),'bill_type':bill,'alpha_type':alpha,'keys':[],'part_offset':part_start}
         if kind==2:
             p['particle_offset']=r.i
             creation=r.get('5H')
@@ -138,15 +139,18 @@ def sfx(raw):
                     if repeat not in (0,1):raise ValueError('Invalid repeat field')
                     p['repeat']=bool(repeat)
                 r.floats(12)
+        p['key_count_offset']=r.i
         n=r.integer()
         if not 0<=n<=255:raise ValueError('Invalid keyframe count')
         for k in range(n):
             at=r.i;frame=r.get('H')[0];v=r.floats(12);a=r.integer()
             p['keys'].append({'index':k,'offset':at,'frame':frame,'position':v[0:3],'position_rotation':v[3:6],'scale':v[6:9],'rotation':v[9:12],'alpha':a})
+        p['key_end']=r.i
         if kind==4:p['points']=r.integer()
+        p['part_end']=r.i
         parts.append(p)
     r.done();return {'format':ver,'parts':parts,'part_count':count,'key_count':sum(len(x['keys']) for x in parts)}
-def sfx_patch(raw,changes):
+def sfx_field_patch(raw,changes):
     d=sfx(raw);out=bytearray(raw)
     if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose 1 to 200 effect key/particle edits')
     seen=set()
@@ -175,6 +179,67 @@ def sfx_patch(raw,changes):
     after=sfx(bytes(out))
     if (after['part_count'],after['key_count'],after['format'])!=(d['part_count'],d['key_count'],d['format']):raise ValueError('Effect structure changed')
     return bytes(out),{'format':d['format'],'edited_records':len(seen),'native_engine_verified':False,'texture_references_preserved':True}
+def sfx_patch(raw,changes):
+    """Apply exact-field edits, then native structural operations by preimage index."""
+    if not isinstance(changes,list) or not 1<=len(changes)<=200:raise ValueError('Choose one to 200 effect edits')
+    structural=[c for c in changes if isinstance(c,dict) and 'operation' in c]
+    if not structural:return sfx_field_patch(raw,changes)
+    fields=[c for c in changes if not isinstance(c,dict) or 'operation' not in c]
+    current=sfx_field_patch(raw,fields)[0] if fields else raw
+    d=sfx(current);parts=d['parts'];removed=set();duplicated=[];key_ops={}
+    seen=set()
+    for c in structural:
+        op=c.get('operation');part=int_bound(c.get('part'),0,len(parts)-1)
+        if op in ('delete_part','duplicate_part'):
+            if set(c)!={'operation','part'} or (part,op) in seen:raise ValueError('Invalid or duplicate part operation')
+            seen.add((part,op))
+            if op=='delete_part':removed.add(part)
+            else:duplicated.append(part)
+        elif op in ('delete_key','duplicate_key'):
+            required={'operation','part','key'}|({'frame'} if op=='duplicate_key' else set())
+            if set(c)!=required:raise ValueError('Invalid key operation')
+            key=int_bound(c['key'],0,len(parts[part]['keys'])-1)
+            if (part,key,op) in seen:raise ValueError('Duplicate key operation')
+            seen.add((part,key,op))
+            if op=='duplicate_key':int_bound(c['frame'],0,65535)
+            key_ops.setdefault(part,[]).append(c)
+        else:raise ValueError('Unsupported effect structural operation')
+    if removed&(set(duplicated)|set(key_ops)) or any(c.get('part') in removed for c in fields):
+        raise ValueError('Do not edit or duplicate a removed effect part')
+    payloads=[]
+    for p in parts:
+        i=p['index']
+        if i in removed:continue
+        start,end=p['part_offset'],p['part_end']
+        if i not in key_ops:payload=current[start:end]
+        else:
+            keys=p['keys'];drop={c['key'] for c in key_ops[i] if c['operation']=='delete_key'}
+            copies=[c for c in key_ops[i] if c['operation']=='duplicate_key']
+            if any(c['key'] in drop for c in copies):raise ValueError('Cannot duplicate a removed keyframe')
+            retained=[(k['frame'],current[k['offset']:k['offset']+54]) for k in keys if k['index'] not in drop]
+            if len({f for f,_ in retained})!=len(retained):raise ValueError('Existing duplicate frame needs manual review')
+            used={f for f,_ in retained}
+            for c in copies:
+                frame=c['frame']
+                if frame in used:raise ValueError('A key already exists at that frame')
+                key=keys[c['key']];used.add(frame)
+                retained.append((frame,struct.pack('<H',frame)+current[key['offset']+2:key['offset']+54]))
+            if not 1<=len(retained)<=255:raise ValueError('Effect part must retain 1 to 255 keyframes')
+            retained.sort(key=lambda x:x[0])
+            payload=current[start:p['key_count_offset']]+struct.pack('<i',len(retained))+b''.join(v for _,v in retained)+current[p['key_end']:end]
+        payloads.append((i,payload))
+    by=dict(payloads)
+    payloads.extend((i,by[i]) for i in duplicated)
+    if not 1<=len(payloads)<=255:raise ValueError('Effect must retain 1 to 255 parts')
+    header=8 if d['format']!='legacy' else 0
+    out=current[:header]+struct.pack('<i',len(payloads))+b''.join(b for _,b in payloads)
+    if len(out)>16*1024*1024 or out==raw:raise ValueError('No effect changes or asset too large')
+    after=sfx(out)
+    if after['format']!=d['format'] or after['part_count']!=len(payloads):raise ValueError('Effect structure round trip failed')
+    if [out[p['part_offset']:p['part_end']] for p in after['parts']]!=[b for _,b in payloads]:
+        raise ValueError('Unrelated effect payload changed')
+    return out,{'format':d['format'],'edited_records':len(fields),'structural_operations':len(structural),'parts_before':d['part_count'],'parts_after':after['part_count'],'keyframes_after':after['key_count'],'texture_references_preserved':True,'native_engine_verified':False}
+
 def resource(catalog,rel):
     p,row=catalog.resolve(rel)
     if row['protected'] or not rel.startswith('Client/') or p.suffix.lower() not in ('.ani','.chr','.sfx') or p.stat().st_size>16*1024*1024:raise ValueError('Select a canonical Client animation, skeleton or effect')
