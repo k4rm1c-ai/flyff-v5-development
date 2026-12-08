@@ -1,0 +1,9 @@
+/* Only the authoring app, not game resources. */
+:root{font-family:"Segoe UI",system-ui,sans-serif!important;background:#212121!important;color:#ececec!important}body{background:#212121!important;color:#ececec!important}header{background:#212121!important;border-color:#383838!important}a{color:#a7ddd0!important}input,select,textarea,button{font-family:inherit!important;border-radius:8px!important}button{cursor:pointer}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #10a37f!important;outline-offset:1px}
+
+:root[data-theme=light]{color-scheme:light!important;background:#fff!important;color:#202020!important}
+:root[data-theme=light] body,:root[data-theme=light] header,:root[data-theme=light] main{background:#fff!important;color:#202020!important}
+:root[data-theme=light] a{color:#006b53!important}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea,:root[data-theme=light] button{background:#f5f5f5!important;color:#222!important;border-color:#dedede!important}
+:root[data-theme=light] .card,:root[data-theme=light] .pane,:root[data-theme=light] aside,:root[data-theme=light] section,:root[data-theme=light] .panel,:root[data-theme=light] pre,:root[data-theme=light] .row{background:#f8f8f8!important;color:#202020!important;border-color:#ddd!important}
+:root[data-theme=light] p,:root[data-theme=light] small,:root[data-theme=light] .muted,:root[data-theme=light] label{color:#666!important}
