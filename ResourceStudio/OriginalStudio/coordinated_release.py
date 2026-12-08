@@ -8,7 +8,7 @@ from __future__ import annotations
 import json,re,tempfile
 from pathlib import Path
 import workspace as ws,promotion as pm,release_review as rr,management_center as mc
-import native_multitile as mt
+import native_multitile as mt,native_scenery_transfer as transfer
 import native_asset_recovery as ar
 from native_ui import sha
 
@@ -72,6 +72,8 @@ def resource_bundle(root,drafts,ids):
         if kind==mt.KIND:
             meta=mt.verify_review(root,folder,doc)
             triples,_=mt.replay(root,doc['validation']['replay_v1'])
+        elif kind==transfer.KIND:
+            triples,meta=transfer.verify_review(root,folder,doc)
         elif kind==ar.KIND:
             triples,meta=ar.verify(root,folder,doc)
         else:
@@ -92,7 +94,7 @@ def available(drafts=ws.DRAFTS):
         if not re.fullmatch(r'[a-f0-9]{16}',folder.name) or not folder.is_dir() or folder.is_symlink() or ws.is_reparse(folder):continue
         try:
             d=json.loads(pm.safe(folder,'manifest.json').read_bytes())
-            if d.get('id')==folder.name and d.get('kind') in (*pm.SUPPORTED,mt.KIND,ar.KIND):
+            if d.get('id')==folder.name and d.get('kind') in (*pm.SUPPORTED,mt.KIND,ar.KIND,transfer.KIND):
                 out.append({'id':folder.name,'kind':d['kind'],'created':d.get('created'),'files':len(d.get('files',[]))})
         except (OSError,ValueError,KeyError,TypeError):continue
     return out[:100]

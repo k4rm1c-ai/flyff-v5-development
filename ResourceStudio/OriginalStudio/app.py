@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -105,6 +105,7 @@ class Handler(legacy.Handler):
             if p=='/v2/draft':return self.respond(ws.review_draft(q['id']))
             if p=='/v2/multitile':return self.respond(native_multitile.view(ws.ROOT,q['world'],int(q['x']),int(q['z'])))
             if p=='/v2/world-scene':return self.respond(native_world_scene.scene(CATALOG,q['id']))
+            if p=='/v2/scenery-transfer':return self.respond(native_scenery_transfer.inspect(ws.ROOT,q['world'],q['source'],q['destination']))
             if p=='/v2/scenery-catalog':return self.respond(native_world_scene.scenery_catalog())
             if p=='/v2/scenery-asset':return self.respond(native_world_scene.scenery_asset(ws.ROOT,int(q['object_id'])))
             if p=='/v2/worlds':return self.respond(native_world.worlds())
@@ -192,6 +193,8 @@ class Handler(legacy.Handler):
             if p=='/v2/localization/draft':return self.respond(native_localization.draft(data))
             if p=='/v2/asset/paired-draft':return self.respond(asset_library.draft(CATALOG,data))
             if p=='/v2/asset/draft':return self.respond(asset_editor.draft(CATALOG,data))
+            if p=='/v2/scenery-transfer/preview':return self.respond(native_scenery_transfer.preview(data))
+            if p=='/v2/scenery-transfer/draft':return self.respond(native_scenery_transfer.draft(data))
             if p=='/v2/landscape-objects/draft':return self.respond(native_world_scene.draft(CATALOG,data))
             if p=='/v2/world/draft':return self.respond(native_world.world_draft(CATALOG,data))
             if p=='/v2/multitile/draft':return self.respond(native_multitile.draft(data))
