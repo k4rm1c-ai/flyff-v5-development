@@ -10,7 +10,7 @@ import base64,io,json,math,re,struct,time,uuid,zipfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
-import workspace as ws,promotion as pm,native_model as nm,native_lod_simplify as simplify
+import workspace as ws,promotion as pm,native_model as nm,native_lod_simplify as simplify,native_model_materials as materials_codec
 from native_ui import sha
 
 KIND='Native new model package'
@@ -67,10 +67,10 @@ def texture_pin(root,name):
     except (OSError,Image.DecompressionBombError) as e:raise ValueError('Native texture is unreadable') from e
     return rel,sha(raw)
 
-def parse_obj(text,collision=False):
+def parse_obj(text,collision=False,material_names=None):
     """Parse only geometry directives; never open a material/library path."""
     need(isinstance(text,str) and 0<len(text.encode('utf-8'))<=MAX_OBJ and '\x00' not in text,'Each OBJ must be nonempty UTF-8 text up to 1 MiB')
-    pos=[];uv=[];norm=[];faces=[];materials=set()
+    pos=[];uv=[];norm=[];faces=[];materials=set();assign=[];current=None
     def vec(tokens,n,limit):
         need(len(tokens)==n,'Unsupported OBJ vector size')
         try:v=[float(x) for x in tokens]
@@ -98,16 +98,21 @@ def parse_obj(text,collision=False):
                 n=idx(r[2],len(norm)) if len(r)==3 and r[2] else None
                 need(collision or u is not None,'Render mesh needs UV coordinates for every face corner')
                 f.append((v,u,n))
+            if material_names is not None:
+                need(current in material_names,"Every render face must have an explicitly mapped usemtl name")
+                assign.append(material_names.index(current))
             faces.append(f);need(len(faces)<=MAX_TRIANGLES,'OBJ triangle count exceeds 20000')
         elif tag=='usemtl':
-            materials.add(' '.join(a));need(len(materials)<=1 or collision,'Use one material per render LOD; external MTL is not imported')
+            current=' '.join(a);materials.add(current)
+            if material_names is None:need(len(materials)<=1 or collision,'Use explicit material mappings for multi-material OBJ')
+            else:need(current in material_names,'Unmapped OBJ material: '+current[:80])
         elif tag in ('o','g','s','mtllib'):pass
         else:raise ValueError('Unsupported OBJ directive: '+tag[:40])
     need(pos and faces,'OBJ has no triangle geometry')
     # Reflect right-handed Z to native coordinates and reverse winding.
     p=np.asarray(pos,dtype=np.float64)*[1,1,-1];p=p.astype('<f4')
     original=[];original_map={};indexed=[];mapping=[];face_indices=[];vertices={}
-    for f in faces:
+    for fi,f in enumerate(faces):
         corners=[f[0],f[2],f[1]]
         a,b,c=[p[v].astype(np.float64) for v,_,_ in corners]
         normal=np.cross(b-a,c-a);length=np.linalg.norm(normal)
@@ -124,7 +129,7 @@ def parse_obj(text,collision=False):
             else:nn=normal
             tex=(uv[u][0],1-uv[u][1]) if u is not None and not collision else (0,0)
             row=np.asarray([*p[v],*nn,*tex],dtype='<f4')
-            key=(original_id,row.tobytes())
+            key=(original_id,row.tobytes()) if material_names is None else (original_id,assign[fi],row.tobytes())
             if key not in vertices:
                 need(len(indexed)<65536,'Native indexed vertex count exceeds WORD capacity')
                 vertices[key]=len(indexed);indexed.append(row);mapping.append(original_id)
@@ -133,8 +138,13 @@ def parse_obj(text,collision=False):
     indices=np.asarray(face_indices,dtype='<u2');mapping=np.asarray(mapping,dtype='<u2')
     need(np.array_equal(original[mapping],indexed[:,:3]),'Native mapping construction failed')
     bounds=np.concatenate((original.min(axis=0),original.max(axis=0))).astype('<f4')
-    return {'original':original,'indexed':indexed,'indices':indices,'mapping':mapping,'bounds':bounds,
+    g={'original':original,'indexed':indexed,'indices':indices,'mapping':mapping,'bounds':bounds,
             'triangles':len(faces),'input_sha256':sha(text.encode('utf-8'))}
+    if material_names is not None:
+        order=np.argsort(np.asarray(assign),kind='stable')
+        g['indices']=indices.reshape(-1,3)[order].reshape(-1).astype('<u2')
+        g['face_materials']=np.asarray(assign,dtype=np.int32)[order]
+    return g
 
 def box_collision(bounds):
     x,y,z,X,Y,Z=map(float,bounds);need(x<X and y<Y and z<Z,'Bounding-box collision needs a nonzero 3D volume')
@@ -152,9 +162,14 @@ def geom(g,tex,collision=False):
     # with no native effect/skin palette. Collision: no render material.
     raw+=struct.pack('<ii',0,0 if collision else 1)
     if not collision:
-        name=tex.encode('ascii')+b'\x00'
-        raw+=struct.pack('<i17f',1,*([1.,1.,1.,1.]*2),0.,0.,0.,0.,0.,0.,0.,0.,0.)+struct.pack('<i',len(name))+name
-        raw+=struct.pack('<i34i',1,0,f,0,0,0,0,*([0]*28))
+        textures=[tex] if isinstance(tex,str) else tex
+        raw+=struct.pack('<i',len(textures))
+        for texture in textures:
+            name=texture.encode('ascii')+b'\x00'
+            raw+=struct.pack('<17f',*([1.,1.,1.,1.]*2),0.,0.,0.,0.,0.,0.,0.,0.,0.)+struct.pack('<i',len(name))+name
+        blocks=materials_codec.blocks(g,len(textures)) if 'face_materials' in g else [{'start':0,'triangles':f,'material':0}]
+        raw+=struct.pack('<i',len(blocks))
+        for block in blocks:raw+=struct.pack('<34i',block['start'],block['triangles'],block['material'],0,0,0,*([0]*28))
     else:raw+=struct.pack('<i',0)
     return raw
 
@@ -172,16 +187,23 @@ def encode(name,lods,collision,tex):
     need(len(raw)<=nm.MAX,'Native mesh exceeds supported resource size')
     return raw
 
-def plan(data,root=ws.ROOT):
+def _plan(data,root=ws.ROOT):
     fields={'name','texture','lods','collision_mode','collision_obj'}
-    need(isinstance(data,dict) and set(data) in (fields,fields|{'lod_generation'}),'Invalid new model request')
+    need(isinstance(data,dict) and set(data) in (fields,fields|{'lod_generation'},fields|{'materials'},fields|{'lod_generation','materials'}),'Invalid new model request')
     name=data['name'];rel,symbol,pins=identity(root,name)
-    tex=data['texture'];p,digest=texture_pin(root,tex);pins[p]=digest
+    tex=data['texture'];labels=None;new_assets={};material_meta=None
+    if 'materials' in data:
+        need(tex=='','Explicit material mappings replace the single-texture selection')
+        labels,asset_pins,new_assets,material_meta=materials_codec.resolve(root,data['materials'],texture_pin)
+        pins.update(asset_pins);tex=[r['texture'] for r in material_meta]
+    else:
+        p,digest=texture_pin(root,tex);pins[p]=digest
     lods=data['lods'];mode=data['collision_mode'];ct=data['collision_obj']
     need(isinstance(lods,list) and len(lods) in (1,3) and all(isinstance(x,str) for x in lods),'Provide one render LOD or exactly three LODs')
     need(mode in ('none','box','obj') and isinstance(ct,str) and (bool(ct)==(mode=='obj')),'Invalid collision mode or OBJ')
     need(sum(len(x.encode('utf-8')) for x in lods)+len(ct.encode('utf-8'))<=MAX_INPUT,'Combined OBJ inputs exceed 2 MiB')
-    gs=[parse_obj(t) for t in lods];generated=None
+    gs=[parse_obj(t,material_names=labels) for t in lods];generated=None
+    if labels is not None:need(set(range(len(labels)))=={int(i) for g in gs for i in g['face_materials']},'Every explicit material mapping must be used by at least one input LOD')
     if 'lod_generation' in data:
         need(len(gs)==1,'Automatic LOD generation takes exactly one high-detail OBJ')
         reduced,generated=simplify.generate(gs[0],data['lod_generation'])
@@ -199,12 +221,16 @@ def plan(data,root=ws.ROOT):
     for i,g in enumerate(gs):
         d=nm.parse(raw,filename,True,i,export_detail=True,edit_detail=True);o=next(o for o in d['objects'] if o['group']==i)
         verify_geometry(raw,o,g)
-        need(o['materials'][0]['texture']==tex and o['blocks']==[{'start':0,'triangles':g['triangles'],'material':0}],'Native render material block mismatch')
-        rows.append(summary(g,'LOD '+str(i)))
+        expected=materials_codec.blocks(g,len(tex)) if labels is not None else [{'start':0,'triangles':g['triangles'],'material':0}]
+        need([a['texture'] for a in o['materials']]==(tex if labels is not None else [tex]) and o['blocks']==expected,'Native render material block mismatch')
+        row=summary(g,'LOD '+str(i))
+        if labels is not None:row['materials']=[{**b,'name':labels[b['material']]} for b in expected]
+        rows.append(row)
     d=nm.parse(raw,filename,True,0,edit_detail=True)
     need(d['version']==22 and d['group_counts']==[1]*len(gs) and d['bone_count']==d['frames']==d['event_points']==0 and bool(d['collision'])==bool(coll),'Native static model round-trip failed')
     if coll:verify_geometry(raw,d['collision'],coll)
-    files=[{'path':r,'before':None,'after':sha(raw),'bytes':len(raw),'creation':True} for r in (rel,'Server/Resource/'+rel[7:])]
+    payloads={rel:raw,'Server/Resource/'+rel[7:]:raw,**new_assets}
+    files=[{'path':r,'before':None,'after':sha(b),'bytes':len(b),'creation':True} for r,b in payloads.items()]
     stamp=sha(json.dumps({'request':data,'dependencies':pins,'files':files},sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8'))
     meta={'name':name,'format':d['format'],'native_serial':d['native_id'],'symbol_proposal':symbol,'registered':False,'numeric_id_assigned':False,
           'lods':rows,'collision':summary(coll,'Collision') if coll else None,'collision_mode':mode,'bounds':d['bounds'],'texture':tex,
@@ -215,7 +241,14 @@ def plan(data,root=ws.ROOT):
         meta['lod_generation']=generated
         meta['registration_checklist']=[x.replace('lower-detail meshes are artist-supplied, not automatically simplified.','lower-detail meshes are conservative generated candidates; inspect actual achieved reduction and shading.') for x in CHECKLIST]
         meta['note']='Independent static O3D v22 with protected-edge endpoint-collapse LODs, identical client/server files. High-detail and collision geometry unchanged. Targets may be missed; displacement bound is for source vertices, not a global surface-error or intersection proof. Native registration and rendering require review.'
-    return raw,meta,gs,coll
+    if material_meta is not None:
+        meta['materials']=material_meta;meta['new_texture_files']=len(new_assets);meta['model_file_count']=2
+        meta['note']='Explicit opaque material mappings and contiguous native blocks. Existing texture variants are pinned where available; new PNGs are converted to verified legacy 32-bit DDS quality variants. '+meta['note'].replace('single-material ','')
+        meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. New DDS files have one image level, no generated mip chain; verify texture filtering and resource packaging.']
+    return raw,meta,gs,coll,payloads
+
+def plan(data,root=ws.ROOT):
+    return _plan(data,root)[:4]
 
 def verify_geometry(raw,o,g):
     a=o['edit_offsets'];n,v=len(g['original']),len(g['indexed'])
@@ -233,47 +266,55 @@ def preview(data,root=ws.ROOT):
         # Cap only visualization triangles, never the native encoded data.
         i=g['indices'].reshape(-1,3);step=max(1,math.ceil(len(i)/4000));i=i[::step]
         return {'positions':base64.b64encode(g['indexed'][:,:3].astype('<f4').tobytes()).decode(),
-                'indices':base64.b64encode(i.astype('<u2').tobytes()).decode(),'drawn_triangles':len(i)}
+                'indices':base64.b64encode(i.astype('<u2').tobytes()).decode(),'drawn_triangles':len(i),**({'materials':g['face_materials'][::step].tolist()} if 'face_materials' in g else {})}
     return {**m,'wireframes':[wire(g) for g in gs],'collision_wireframe':wire(coll) if coll else None}
 
 def draft(data,root=ws.ROOT,*,drafts=None):
     need(isinstance(data,dict) and set(data)=={'request','plan_sha256'},'Invalid new model draft')
-    raw,m,_,_=plan(data['request'],root);need(m['plan_sha256']==data['plan_sha256'],'New model plan changed; preview again')
+    raw,m,_,_,payloads=_plan(data['request'],root);need(m['plan_sha256']==data['plan_sha256'],'New model plan changed; preview again')
     base=Path(drafts or ws.DRAFTS);base.mkdir(parents=True,exist_ok=True);need(not base.is_symlink() and not ws.is_reparse(base),'Linked draft root')
     uid=uuid.uuid4().hex[:16];folder=base/uid;folder.mkdir(exist_ok=False)
     doc={'id':uid,'kind':KIND,'created':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'files':m['files'],'runtime_modified':False,
          'status':'New static model only - registration review required','validation':{**m,'request':data['request']}}
     for row in m['files']:
-        path=pm.check_chain(folder,'files/'+row['path'],must_exist=False);path.parent.mkdir(parents=True,exist_ok=True);pm.atomic_bytes(path,raw)
+        path=pm.check_chain(folder,'files/'+row['path'],must_exist=False);path.parent.mkdir(parents=True,exist_ok=True);pm.atomic_bytes(path,payloads[row['path']])
     _,q,_,_=plan(data['request'],root);need(q['plan_sha256']==m['plan_sha256'],'New model plan changed while drafting')
     pm.atomic_bytes(folder/'manifest.json',(json.dumps(doc,indent=2,ensure_ascii=False)+'\n').encode('utf-8'))
     return doc
 
-def verify_review(root,folder,doc):
+def verify_payloads(root,folder,doc):
     need(isinstance(doc,dict) and doc.get('kind')==KIND and doc.get('id')==folder.name,'Unknown new model package')
-    raw,m,_,_=plan(doc.get('validation',{}).get('request'),root)
+    raw,m,_,_,payloads=_plan(doc.get('validation',{}).get('request'),root)
     need(doc['files']==m['files'] and doc['validation'].get('plan_sha256')==m['plan_sha256'],'New model plan or dependency fingerprint changed')
-    for row in m['files']:need(pm.safe(folder,'files/'+row['path']).read_bytes()==raw,'New model payload differs from exact replay')
-    return raw,m
+    for row in m['files']:need(pm.safe(folder,'files/'+row['path']).read_bytes()==payloads[row['path']],'New model payload differs from exact replay')
+    return raw,m,payloads
+
+def verify_review(root,folder,doc):
+    return verify_payloads(root,folder,doc)[:2]
 
 def review(root,folder,doc):
     raw,m=verify_review(root,folder,doc)
-    rows=[{**row,'before':'Absent (new file)','stale':False,'diff':f'New native O3D v22: {len(raw)} bytes; {len(m["lods"])} render LODs. Registration and native acceptance required.','truncated':False} for row in m['files']]
+    rows=[{**row,'before':'Absent (new file)','stale':False,'diff':(f'New native O3D v22: {row["bytes"]} bytes; {len(m["lods"])} render LODs. Registration and native acceptance required.' if row['path'].endswith('.o3d') else f'New opaque DDS quality variant: {row["bytes"]} bytes. No existing texture replaced.'),'truncated':False} for row in m['files']]
     # Do not duplicate large imported OBJ strings in review's visible metadata.
     return {**doc,'files':rows,'runtime_modified':False,'validation':m}
 
 def archive(uid,root=ws.ROOT,*,drafts=None):
     need(isinstance(uid,str) and re.fullmatch(r'[a-f0-9]{16}',uid),'Unknown new model package')
     folder=pm.check_chain(Path(drafts or ws.DRAFTS),uid,directory=True);doc=json.loads(pm.safe(folder,'manifest.json').read_bytes())
-    raw,m=verify_review(root,folder,doc);doc={**doc,'runtime_modified':False,'validation':m}
+    raw,m,payloads=verify_payloads(root,folder,doc);req=doc['validation']['request'];doc={**doc,'runtime_modified':False,'validation':m}
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for row in m['files']:z.writestr(row['path'],raw)
+        for row in m['files']:z.writestr(row['path'],payloads[row['path']])
         z.writestr('manifest.json',json.dumps(doc,indent=2)+'\n')
-        z.writestr('REGISTRATION-REVIEW.txt','Original Studio - unregistered static O3D review\n\nModel: '+m['name']+'\nProposed symbol: '+m['symbol_proposal']+'\nNo registered numeric ID assigned.\n\n'+'\n'.join(f'{i+1}. {s}' for i,s in enumerate(CHECKLIST))+'\n')
+        z.writestr('REGISTRATION-REVIEW.txt','Original Studio - unregistered static O3D review\n\nModel: '+m['name']+'\nProposed symbol: '+m['symbol_proposal']+'\nNo registered numeric ID assigned.\n\n'+'\n'.join(f'{i+1}. {s}' for i,s in enumerate(m['registration_checklist']))+'\n')
         # Retain the precise artist inputs in the review package, not in
         # runtime paths or visible review JSON.
-        req=json.loads(pm.safe(folder,'manifest.json').read_bytes())['validation']['request']
         for i,text in enumerate(req['lods']):z.writestr('inputs/lod'+str(i)+'.obj',text)
         if req['collision_mode']=='obj':z.writestr('inputs/collision.obj',req['collision_obj'])
+        if 'materials' in req:
+            seen=set()
+            for row in req['materials']:
+                if row['png'] and row['texture'] not in seen:
+                    seen.add(row['texture']);z.writestr('inputs/textures/'+row['texture'][:-4]+'.png',materials_codec.png_bytes(row['png']))
+            z.writestr('inputs/materials.json',json.dumps([{k:v for k,v in row.items() if k!='png'} for row in req['materials']],indent=2)+'\n')
     return out.getvalue(),m['name']

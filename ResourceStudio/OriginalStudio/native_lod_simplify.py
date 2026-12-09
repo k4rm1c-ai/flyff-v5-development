@@ -178,6 +178,9 @@ class Simplifier:
         need(radius<=self.limit,'Displacement bound exceeded')
         g={'original':original,'indexed':indexed,'mapping':mapping,'indices':indices,'bounds':bounds,
            'triangles':len(fs),'input_sha256':self.g['input_sha256']}
+        if 'face_materials' in self.g:
+            g['face_materials']=self.g['face_materials'][[i for i,f in enumerate(self.faces) if f is not None]].copy()
+            need(set(map(int,g['face_materials']))==set(map(int,self.g['face_materials'])),'Automatic LOD eliminated an entire material')
         return g,{'target_triangles':target,'actual_triangles':len(fs),'target_met':len(fs)<=target,
                   'retained_percent':round(100*len(fs)/self.total,3),'max_vertex_displacement_bound':radius,
                   'stop_reason':reason,'cumulative_collapses':self.collapses,'attempts':self.attempts}
