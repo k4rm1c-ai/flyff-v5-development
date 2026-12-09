@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create,native_model_exchange,native_model_geometry,native_sfx_composition,native_sfx_playback,native_sfx_create,native_model_create,native_model_replace
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create,native_model_exchange,native_model_geometry,native_sfx_composition,native_sfx_playback,native_sfx_create,native_model_create,native_model_replace,native_model_registration
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -231,6 +231,9 @@ class Handler(legacy.Handler):
             if p=='/v2/model/exchange/review':return self.respond(native_model_exchange.review_import(CATALOG,data))
             if p=='/v2/model-create/preview':return self.respond(native_model_create.preview(data))
             if p=='/v2/model-create/draft':return self.respond(native_model_create.draft(data))
+            if p=='/v2/model-create/registration-review':return self.respond(native_model_registration.preview(data))
+            if p=='/v2/model-create/registration-archive':
+                raw,_=native_model_registration.archive(data);return self.payload(raw,'application/zip')
             if p=='/v2/model/replace/preview':return self.respond(native_model_replace.preview(CATALOG,data))
             if p=='/v2/model/replace/archive':
                 raw,_=native_model_replace.archive(CATALOG,data);return self.payload(raw,'application/zip')

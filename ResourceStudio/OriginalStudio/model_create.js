@@ -145,8 +145,36 @@ window.openModelCreate=async function(){
  }
  async function save(){
   if(!review||busy||saved)return;busy=true;mark();
-  try{const d=await api('/v2/model-create/draft',review);if(!alive())return;saved={id:d.id,name:d.validation.name};dirty=false;status.textContent='New model package '+d.id+' saved. Existing resources remain unchanged.';savedBox.append(btn('Open saved model in Drafts & review',()=>navigate('drafts')));toast('Native model review package saved')}
+  try{const d=await api('/v2/model-create/draft',review);if(!alive())return;saved={id:d.id,name:d.validation.name};dirty=false;status.textContent='New model package '+d.id+' saved. Existing resources remain unchanged.';savedBox.append(btn('Open saved model in Drafts & review',()=>navigate('drafts')));mountRegistrationReview(saved);toast('Native model review package saved')}
   catch(e){if(alive())err(status,e)}finally{busy=false;if(alive())mark()}
+ }
+ function mountRegistrationReview(source){
+  const panel=el('div','card'),info=el('div','meta');
+  const prepare=btn('Preview static registration review',async()=>{
+   prepare.disabled=true;info.replaceChildren(el('p','','Checking pinned registry mirrors and the saved model package...'));
+   try{
+    const d=await api('/v2/model-create/registration-review',{id:source.id});
+    if(!alive()||saved!==source||!panel.isConnected)return;
+    info.replaceChildren(el('h3','','Registry-only candidate ID '+d.candidate_object_id+' (not reserved)'),
+     el('p','','Current maximum ID '+d.previous_max_object_id+' | '+d.existing_records+' -> '+d.candidate_records+' static registry records | '+d.registry_files.length+' matching candidate mirrors'),
+     el('p','note','defineObj.h unchanged. Other pending registrations and world/script references must be rechecked before approval. No registration has been applied.'),
+     el('pre','diff',d.diff),el('small','mono','Review SHA-256: '+d.review_sha256));
+    const checklist=el('ol');for(const line of d.checklist)checklist.append(el('li','',line));info.append(checklist);
+    const download=btn('Download registration review ZIP',async()=>{
+     download.disabled=true;
+     try{
+      const r=await fetch('/v2/model-create/registration-archive',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:source.id,review_sha256:d.review_sha256})});
+      if(!r.ok){let message='Registration ZIP export failed';try{message=(await r.json()).error||message}catch{}throw Error(message)}
+      const blob=await r.blob();if(!alive()||saved!==source||!panel.isConnected)return;
+      const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=source.name+'-registration-review.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Registration review ZIP exported; nothing installed')
+     }catch(e){if(alive()&&saved===source){info.replaceChildren(el('div','note error',e.message+'; preview again.'))}}
+     finally{download.disabled=false}
+    },'primary');info.append(download)
+   }catch(e){if(alive()&&saved===source)err(info,e)}
+   finally{prepare.disabled=false}
+  },'primary');
+  panel.append(el('h3','','Static resource registration preparation'),el('p','','Optional separate review for the pinned Original V5 registry. Review the next candidate ID and exact mdlObj mirrors; no direct Apply, no header edits and no engine launch.'),prepare,info);
+  savedBox.append(panel)
  }
  async function exportPackage(){if(!saved||busy)return;busy=true;mark();try{await window.downloadNewModel(saved.id,saved.name);toast('Verified native model ZIP exported')}catch(e){toast(e.message)}finally{busy=false;if(alive())mark()}}
  try{catalog=await api('/v2/model-create/textures');if(!alive())return;filter();status.textContent='Choose an unused name, texture and OBJ input files.';mark()}catch(e){if(alive())err(status,e)}
