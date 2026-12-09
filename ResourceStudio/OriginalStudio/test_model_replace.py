@@ -61,5 +61,67 @@ class ReplacementTests(unittest.TestCase):
     def test_reject_no_change(self):
         with self.assertRaisesRegex(ValueError,'No replacement'):
             r.patch(RAW,FILE,0,0,HIGH)
+
+class ReviewPackageTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        import workspace as ws
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.rel='Client/Model/'+FILE
+        self.server='Server/Resource/Model/'+FILE
+        for rel in (self.rel,self.server):
+            p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(RAW)
+        self.catalog=ws.Catalog(self.root)
+        self.catalog.byid[self.rel]=self.catalog._row(self.rel,(self.root/self.rel).stat())
+        self.req={'id':self.rel,'sha256':r.sha(RAW),'group':0,'index':0,'obj':LOW}
+    def test_preview_and_exact_paired_zip(self):
+        import io,json,zipfile
+        m=r.preview(self.catalog,self.req)
+        raw,q=r.archive(self.catalog,{**self.req,'review_sha256':m['review_sha256']})
+        expected,_=r.patch(RAW,FILE,0,0,LOW)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertEqual(set(z.namelist()),{'manifest.json','README.txt','candidate/'+self.rel,'candidate/'+self.server})
+            self.assertEqual(json.loads(z.read('manifest.json')),m)
+            self.assertEqual(q,m)
+            for row in m['files']:
+                actual=z.read('candidate/'+row['path'])
+                self.assertEqual(actual,expected)
+                self.assertEqual(r.sha(actual),row['after_sha256'])
+                self.assertEqual((self.root/row['path']).read_bytes(),RAW)
+        self.assertFalse(m['direct_deployment'])
+        self.assertFalse(m['runtime_modified'])
+    def test_preview_pin_and_changed_obj_rejected(self):
+        m=r.preview(self.catalog,self.req)
+        for req in ({**self.req,'review_sha256':'0'*64},
+                    {**self.req,'obj':LOW.replace('v 1 0 0','v 2 0 0'),'review_sha256':m['review_sha256']},
+                    {**self.req,'obj':LOW+' # changed input','review_sha256':m['review_sha256']},
+                    self.req):
+            with self.assertRaises(ValueError):r.archive(self.catalog,req)
+    def test_stale_source_and_divergent_mirror(self):
+        with self.assertRaisesRegex(ValueError,'Model changed'):
+            r.preview(self.catalog,{**self.req,'sha256':'0'*64})
+        (self.root/self.server).write_bytes(RAW+b'bad')
+        with self.assertRaisesRegex(ValueError,'copies differ'):
+            r.preview(self.catalog,self.req)
+    def test_source_mirror_protected_and_client_only_supported(self):
+        p=self.root/'Source/resource/Model'/FILE
+        p.parent.mkdir(parents=True);p.write_bytes(RAW)
+        with self.assertRaisesRegex(ValueError,'Additional source'):
+            r.preview(self.catalog,self.req)
+        p.unlink();(self.root/self.server).unlink()
+        self.assertEqual(len(r.preview(self.catalog,self.req)['files']),1)
+    def test_changed_mirror_set_invalidates_review(self):
+        m=r.preview(self.catalog,self.req)
+        (self.root/self.server).unlink()
+        with self.assertRaisesRegex(ValueError,'differs from validated'):
+            r.archive(self.catalog,{**self.req,'review_sha256':m['review_sha256']})
+    def test_invalid_intent_rejected(self):
+        for req in ({**self.req,'extra':True},{**self.req,'id':'../outside.o3d'},
+                    {**self.req,'index':True},{**self.req,'obj':'invalid'}):
+            with self.assertRaises(ValueError):r.preview(self.catalog,req)
+
 if __name__=='__main__':
     unittest.main(verbosity=2)

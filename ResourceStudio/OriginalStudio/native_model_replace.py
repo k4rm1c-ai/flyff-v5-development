@@ -79,3 +79,57 @@ def patch(raw,filename,group,index,obj):
     return out,{'group':group,'index':index,'before_triangles':target['face_count'],
                 'after_triangles':f,'collision_preserved':True,'other_native_bytes_preserved':True,
                 'native_engine_verified':False,'review_only':True}
+
+import hashlib, io, json, zipfile
+import promotion as pm
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+def plan(catalog,data):
+    need(isinstance(data,dict) and set(data)=={'id','sha256','group','index','obj'},
+         'Invalid replacement request')
+    rel=data['id']
+    need(isinstance(rel,str) and rel.startswith('Client/Model/'),'Select a canonical client model')
+    p,raw=nm.source(catalog,rel)
+    need(pm.safe(catalog.root,rel)==p,'Noncanonical model path')
+    need(sha(raw)==data['sha256'],'Model changed; reopen')
+    # Pin all known copies. Never generate a package over divergent mirrors.
+    tail=rel[len('Client/'):]
+    paths=[rel]
+    for mirror in ('Server/Resource/'+tail,'Source/resource/'+tail):
+        q=pm.check_chain(catalog.root,mirror,must_exist=False)
+        if q.exists():
+            need(mirror.startswith('Server/'),'Additional source copy requires native review')
+            need(q.is_file() and q.stat().st_size==len(raw) and q.read_bytes()==raw,
+                 'Native model copies differ')
+            paths.append(mirror)
+    out,meta=patch(raw,p.name,data['group'],data['index'],data['obj'])
+    result={**meta,'format':'Original Studio native geometry replacement review v1',
+            'id':rel,'source_sha256':sha(raw),'preview_sha256':sha(out),
+            'obj_sha256':sha(data['obj'].encode('utf-8')),
+            'files':[{'path':path,'before_sha256':sha(raw),'after_sha256':sha(out),
+                      'before_bytes':len(raw),'after_bytes':len(out)} for path in paths],
+            'runtime_modified':False,'direct_deployment':False,
+            'note':'Review only. Original material and collision retained; verify LOD transitions, collision alignment and rendering in an isolated native environment before any installation.'}
+    # Detect changes during encoding before returning a candidate.
+    need(all(pm.safe(catalog.root,path).read_bytes()==raw for path in paths),
+         'Model changed during review; reopen')
+    result['review_sha256']=sha(json.dumps(result,sort_keys=True,separators=(',',':')).encode('utf-8'))
+    return out,result
+
+def preview(catalog,data):
+    return plan(catalog,data)[1]
+
+def archive(catalog,data):
+    need(isinstance(data,dict) and 'review_sha256' in data,'Validate replacement first')
+    intent={k:v for k,v in data.items() if k!='review_sha256'}
+    out,meta=plan(catalog,intent)
+    need(data['review_sha256']==meta['review_sha256'],'Replacement differs from validated preview')
+    buf=io.BytesIO()
+    with zipfile.ZipFile(buf,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        for row in meta['files']:
+            z.writestr('candidate/'+row['path'],out)
+        z.writestr('manifest.json',json.dumps(meta,indent=2,ensure_ascii=True)+'\n')
+        z.writestr('README.txt',meta['note']+'\nNo automatic deployment or registration is supported.\n')
+    return buf.getvalue(),meta
