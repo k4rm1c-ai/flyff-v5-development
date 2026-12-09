@@ -4,8 +4,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=
 const {spawn}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const base=process.env.STUDIO_URL||'http://127.0.0.1:8767';
-const fixtureRoot=process.env.STUDIO_MATERIAL_FIXTURE_ROOT,mip=process.env.STUDIO_MATERIAL_MIP_TEST==='1';
-if((mip||fixtureRoot)&&(!fixtureRoot||!process.env.STUDIO_MATERIAL_DRAFT_ROOT||!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)||base.endsWith(':8767')))throw Error('Mip testing requires an isolated local fixture and explicit draft root');
+const fixtureRoot=process.env.STUDIO_MATERIAL_FIXTURE_ROOT,mip=process.env.STUDIO_MATERIAL_MIP_TEST==='1',cutout=process.env.STUDIO_MATERIAL_CUTOUT_TEST==='1';
+if((mip||cutout||fixtureRoot)&&(!fixtureRoot||!process.env.STUDIO_MATERIAL_DRAFT_ROOT||!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)||base.endsWith(':8767')))throw Error('Mip/cutout testing requires an isolated local fixture and explicit draft root');
+if(mip&&cutout)throw Error('Choose one browser test mode');
 const edge=process.env.STUDIO_EDGE||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 async function wait(fn,label,ms=25000){const end=Date.now()+ms;let last;while(Date.now()<end){try{if(await fn())return}catch(e){last=e}await sleep(150)}throw Error(label+(last?': '+last.message:''))}
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p}
@@ -33,9 +34,10 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   const set=(label,value)=>ev('(()=>{const n=Array.from(document.querySelectorAll("[aria-label]")).find(n=>n.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!n)throw Error("Field missing");n.value='+JSON.stringify(String(value))+';n.dispatchEvent(new Event("input",{bubbles:true}));n.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const canvas='Array.from(document.querySelectorAll("canvas")).find(n=>n.getAttribute("aria-label")==="New O3D geometry preview")';
   await expect('Array.from(document.querySelectorAll("select")).some(n=>n.getAttribute("aria-label")==="Native model texture"&&n.value==="aaaa.dds")','New model creator and texture catalog open');
-  const obj=path.join(dir,'two-materials.obj'),png=path.join(dir,'stone.png'),bad=path.join(dir,'alpha.png'),tex=qaName.replace('obj_','tex_')+'.dds';
+  const obj=path.join(dir,'two-materials.obj'),png=path.join(dir,'stone.png'),bad=path.join(dir,'alpha.png'),binary=path.join(dir,'binary-alpha.png'),tex=qaName.replace('obj_','tex_')+'.dds';
   fs.writeFileSync(obj,'v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nvt 0 0\nvt 1 0\nvt 0 1\nusemtl Wood\nf 1/1 3/3 2/2\nusemtl Stone\nf 1/1 2/2 4/3\nusemtl Wood\nf 1/1 4/2 3/3\nusemtl Stone\nf 2/1 3/2 4/3\n');
   require('node:child_process').execFileSync('python',['-B','-c',"from PIL import Image; import sys; Image.new('RGB',(32,16),(11,22,33)).save(sys.argv[1]); Image.new('RGBA',(32,16),(11,22,33,128)).save(sys.argv[2])",png,bad]);
+  if(cutout)require('node:child_process').execFileSync('python',['-B','-c',"from pathlib import Path; from test_model_cutout import cutout_png; import sys; Path(sys.argv[1]).write_bytes(cutout_png())",binary]);
   await cdp('DOM.enable');const dom=await cdp('DOM.getDocument');
   async function inputFile(label,file){const r=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[aria-label="'+label+'"]'});assert.ok(r.nodeId);await cdp('DOM.setFileInputFiles',{nodeId:r.nodeId,files:[file]})}
   await set('New model filename',qaName);await set('New model material mode','mapped');await inputFile('LOD 0 OBJ',obj);
@@ -60,6 +62,24 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
    await inputFile('New PNG Stone',png);await click('Validate new native model');
    await expect(canvas+'?.dataset.ready==="true"&&'+enabled('Save new model package'),'Opaque mip package revalidated');
   }
+  if(cutout){
+   const alpha='document.querySelector("[aria-label=\\"Material alpha mode Stone\\"]")',checkbox='document.querySelector("[aria-label=\\"Generate DDS mip chain Stone\\"]")';
+   await expect(alpha+'?.value==="opaque"','Alpha-tested cutout is explicit opt-in');
+   await inputFile('New PNG Stone',binary);await click('Validate new native model');
+   await expect('document.body.innerText.includes("require an opaque PNG")&&!('+enabled('Save new model package')+')','Binary alpha is not silently enabled in opaque mode');
+   await set('Material alpha mode Stone','cutout');
+   await expect('!('+enabled('Save new model package')+')','Alpha-mode changes invalidate the package plan');
+   await inputFile('New PNG Stone',bad);await click('Validate new native model');
+   await expect('document.body.innerText.includes("requires binary alpha")&&!('+enabled('Save new model package')+')','Partial-alpha blending remains rejected in cutout mode');
+   await inputFile('New PNG Stone',png);await click('Validate new native model');
+   await expect('document.body.innerText.includes("requires binary alpha")&&!('+enabled('Save new model package')+')','Opaque input is not silently reclassified as cutout');
+   await inputFile('New PNG Stone',binary);await click('Validate new native model');
+   await expect(canvas+'?.dataset.ready==="true"&&document.body.innerText.includes("Alpha-tested cutout (176); wireframe only")&&document.body.innerText.includes("L0 256/512")&&'+enabled('Save new model package'),'Cutout plan shows measured alpha coverage and native threshold');
+   await ev(checkbox+'.click()');
+   await expect('!('+enabled('Save new model package')+')&&'+canvas+'.dataset.ready==="false"','Cutout mip option invalidates the plan');
+   await click('Validate new native model');
+   await expect(canvas+'?.dataset.ready==="true"&&document.body.innerText.includes("6 mip levels")&&document.body.innerText.includes("L5 0/1")&&document.body.innerText.includes("Zero visible pixels at lower mips")&&'+enabled('Save new model package'),'Cutout mip coverage reports disappearing lower-level mask');
+  }
   await set('New texture filename Stone',tex.replace('.dds','_changed.dds'));
   await expect('!('+enabled('Save new model package')+')&&'+canvas+'.dataset.ready==="false"','Texture assignment changes invalidate exact package review');
   await set('New texture filename Stone',tex);await click('Validate new native model');
@@ -69,7 +89,8 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   qaId=await ev('document.body.innerText.match(/New model package ([a-f0-9]{16}) saved/)[1]');
   const d=JSON.parse(fs.readFileSync(path.join(draftRoot,qaId,'manifest.json'),'utf8'));
   assert.equal(d.files.length,5);assert.equal(d.validation.materials.length,2);
-  if(mip)assert.deepEqual(d.validation.materials[1].quality_variants.map(v=>v.mip_levels),[6,5,4]);
+  if(mip||cutout)assert.deepEqual(d.validation.materials[1].quality_variants.map(v=>v.mip_levels),[6,5,4]);
+  if(cutout){assert.equal(d.validation.materials[1].alpha_mode,'cutout');assert.equal(d.validation.materials[1].native_effect,2);assert.equal(d.validation.materials[1].native_amount,255);}
   const dl=path.join(dir,'downloads');fs.mkdirSync(dl,{recursive:true});await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dl,eventsEnabled:true});
   await click('Download saved model ZIP');
   const file=path.join(dl,qaName+'-model-review.zip');await wait(()=>fs.existsSync(file)&&fs.statSync(file).size>100,'Actual material ZIP download');
@@ -80,11 +101,16 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
    assert.match(require('node:child_process').execFileSync('python',['-B','-c',mipScript,file],{encoding:'utf8'}),/ALL MIPS VERIFIED/);
    checks.push('Actual ZIP includes every exact opaque mip level and pinned input option');console.log('PASS '+checks.at(-1));
   }
+  if(cutout){
+   const cutoutScript="from test_model_cutout import verify_browser_zip; import sys; verify_browser_zip(sys.argv[1],sys.argv[2]); print('CUTOUT ZIP VERIFIED')";
+   assert.match(require('node:child_process').execFileSync('python',['-B','-c',cutoutScript,file,qaName],{encoding:'utf8'}),/CUTOUT ZIP VERIFIED/);
+   checks.push('Actual ZIP verifies native cutout flags, every alpha mip pixel, coverage and inputs');console.log('PASS '+checks.at(-1));
+  }
   checks.push('Actual ZIP verifies both O3D copies, three DDS variants, pixels and hashes');console.log('PASS '+checks.at(-1));
   await click('Open saved model in Drafts & review');
   await expect('Array.from(document.querySelectorAll(".card h3")).some(n=>n.textContent==="Native new model package - '+qaId+'")','Saved multi-material model available in Drafts & review');
   await ev('Array.from(document.querySelectorAll(".card")).find(c=>c.querySelector("h3")?.textContent==='+JSON.stringify('Native new model package - '+qaId)+').querySelector("button").click()');
-  await expect('document.body.innerText.includes("New opaque DDS quality variant")&&document.body.innerText.includes("Absent (new file)")&&Array.from(document.querySelectorAll("button")).some(b=>b.textContent==="Download verified model ZIP")','New texture files verified as absent targets in review');
+  await expect('document.body.innerText.includes('+JSON.stringify(cutout?'New alpha-tested cutout DDS quality variant':'New opaque DDS quality variant')+')&&document.body.innerText.includes("Absent (new file)")&&Array.from(document.querySelectorAll("button")).some(b=>b.textContent==="Download verified model ZIP")','New texture files verified as absent targets in review');
   assert.deepEqual(errors,[]);console.log(checks.length+'/'+checks.length+' multi-material browser checks passed; no JS exceptions. No live resource written; the uniquely named QA review draft and ZIP are isolated.');
   await cdp('Browser.close').catch(()=>{});
  }finally{

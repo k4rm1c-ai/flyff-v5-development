@@ -107,11 +107,11 @@ def main():
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
-                for mips in ('0', '1'):
+                for mips, cutout in (('0','0'), ('1','0'), ('0','1')):
                     env = {**os.environ, 'STUDIO_URL': url,
                            'STUDIO_MATERIAL_FIXTURE_ROOT': str(root),
                            'STUDIO_MATERIAL_DRAFT_ROOT': str(drafts),
-                           'STUDIO_MATERIAL_MIP_TEST': mips}
+                           'STUDIO_MATERIAL_MIP_TEST': mips, 'STUDIO_MATERIAL_CUTOUT_TEST': cutout}
                     subprocess.run(['node', str(HERE/'test_model_materials_browser.cjs')],
                                    env=env, cwd=HERE, check=True, timeout=180)
                     assert digest_tree(root) == baseline
@@ -121,7 +121,7 @@ def main():
                 worker.join(5)
         assert all(path in ('/v2/model-create/preview', '/v2/model-create/draft')
                    for method, path in calls if method == 'POST')
-        print('PASS both browser modes: all fixture resource hashes unchanged; exact QA drafts cleaned; no deployment endpoints', flush=True)
+        print('PASS all three browser modes: all fixture resource hashes unchanged; exact QA drafts cleaned; no deployment endpoints', flush=True)
 
 
 if __name__ == '__main__':

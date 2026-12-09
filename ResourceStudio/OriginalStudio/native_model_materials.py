@@ -1,4 +1,4 @@
-"""Explicit material mapping and opaque PNG-to-DDS (optional full mip chain) review assets.
+"""Explicit opaque or alpha-tested cutout PNG-to-DDS review assets.
 
 No external MTL or image path is followed. Native D3D9 normal mesh material
 blocks use a 16-entry material array. All new files remain review-only.
@@ -17,6 +17,9 @@ DIRS=('Texture','TextureMid','TextureLow')
 MAX_PNG=512*1024
 MAX_TOTAL_PNG=1536*1024
 MAX_NEW=4
+CUTOUT_ALPHA_REF=176  # native SetState / XE_OPACITY, amount 255
+CUTOUT_EFFECT=2
+CUTOUT_AMOUNT=255
 
 def need(ok,msg):
     if not ok:raise ValueError(msg)
@@ -26,9 +29,11 @@ def names(rows):
     result=[]
     for row in rows:
         fields={'name','texture','png'}
-        need(isinstance(row,dict) and set(row) in (fields,fields|{'mipmaps'}),'Invalid material mapping')
+        need(isinstance(row,dict) and fields<=set(row)<=fields|{'mipmaps','alpha_mode'},'Invalid material mapping')
         if 'mipmaps' in row:
             need(type(row['mipmaps']) is bool and bool(row['png']),'Mip chains are optional only for a new PNG')
+        if 'alpha_mode' in row:
+            need(row['alpha_mode'] in ('opaque','cutout') and bool(row['png']),'Alpha mode is only for new PNGs; use opaque or cutout')
         n=row['name']
         need(isinstance(n,str) and NAME.fullmatch(n) is not None and n==n.strip(),'Invalid OBJ material name')
         need(n not in result,'Duplicate OBJ material mapping')
@@ -80,15 +85,36 @@ def append_mips(dds,image):
         need(check.size==image.size and check.convert('RGBA').tobytes()==image.tobytes(),'DDS mip top-level round-trip failed')
     return result
 
-def convert_png(raw,*,mipmaps=False):
+def cutout_coverage(dds):
+    # Inspect the alpha bytes of every stored A8R8G8B8 image level.
+    h,w=struct.unpack_from('<2I',dds,12)
+    n=struct.unpack_from('<I',dds,28)[0] or 1
+    need(n<=len(mip_sizes((w,h))),'Invalid DDS mip count')
+    offset=128;out=[]
+    for size in mip_sizes((w,h))[:n]:
+        pixels=size[0]*size[1];end=offset+pixels*4
+        need(end<=len(dds),'Truncated DDS alpha level')
+        visible=int(np.count_nonzero(np.frombuffer(dds[offset+3:end:4],dtype=np.uint8)>=CUTOUT_ALPHA_REF))
+        out.append({'width':size[0],'height':size[1],'visible_pixels':visible,'total_pixels':pixels})
+        offset=end
+    need(offset==len(dds),'Unexpected DDS cutout payload length')
+    return out
+
+def convert_png(raw,*,mipmaps=False,alpha_mode='opaque'):
     need(type(mipmaps) is bool,'Mip chain option must be boolean')
+    need(alpha_mode in ('opaque','cutout'),'Unsupported alpha mode')
     try:
         with Image.open(io.BytesIO(raw)) as im:
             need(im.format=='PNG' and not getattr(im,'is_animated',False),'Choose one static PNG image')
             w,h=im.size
             need(4<=w<=1024 and 4<=h<=1024 and w&(w-1)==0 and h&(h-1)==0,'PNG dimensions must be powers of two from 4 to 1024')
             rgba=im.convert('RGBA')
-            need(rgba.getchannel('A').getextrema()==(255,255),'New opaque materials require an opaque PNG; alpha effects need separate native review')
+            alpha=rgba.getchannel('A')
+            if alpha_mode=='cutout':
+                counts=alpha.histogram()
+                need(counts[0]>0 and counts[255]>0 and not any(counts[1:255]),'Cutout requires binary alpha (0 and 255); partial-alpha blending is unsupported')
+            else:
+                need(alpha.getextrema()==(255,255),'New opaque materials require an opaque PNG; select cutout explicitly for binary alpha')
             result={}
             for folder,divisor in zip(DIRS,(1,2,4)):
                 size=(max(4,w//divisor),max(4,h//divisor))
@@ -101,6 +127,9 @@ def convert_png(raw,*,mipmaps=False):
                 with Image.open(io.BytesIO(dds)) as check:
                     need(check.format=='DDS' and check.size==size and check.convert('RGBA').tobytes()==image.tobytes(),'DDS pixel round-trip failed')
                 result[folder]=append_mips(dds,image) if mipmaps else dds
+                if alpha_mode=='cutout':
+                    first=cutout_coverage(result[folder])[0]
+                    need(first['visible_pixels']>0,'Cutout would disappear at '+folder+' base quality; revise the mask')
             return result
     except (OSError,Image.DecompressionBombError) as e:raise ValueError('Imported PNG cannot be decoded') from e
 
@@ -120,16 +149,16 @@ def resolve(root,rows,texture_pin):
     for i,row in enumerate(rows):
         name,tex,text=row['name'],row['texture'],row['png']
         if text:
-            mipmaps=row.get('mipmaps',False)
+            mipmaps=row.get('mipmaps',False);alpha_mode=row.get('alpha_mode','opaque')
             need(NEW_TEXTURE.fullmatch(tex) is not None,'New DDS name must be tex_ followed by ASCII letters/digits/underscores and .dds')
             raw=png_bytes(text);key=tex.casefold();digest=sha(raw)
             if key not in imported:
                 need(len(imported)<MAX_NEW and total+len(raw)<=MAX_TOTAL_PNG,'At most four new PNGs, 1.5 MiB total')
                 total+=len(raw);absent(root,tex)
-                variants=convert_png(raw,mipmaps=mipmaps)
+                variants=convert_png(raw,mipmaps=mipmaps,alpha_mode=alpha_mode)
                 for folder,dds in variants.items():payloads['Client/Model/'+folder+'/'+tex]=dds
-                imported[key]=(tex,digest,mipmaps)
-            else:need(imported[key]==(tex,digest,mipmaps),'Conflicting uploads or mip options use the same texture filename')
+                imported[key]=(tex,digest,mipmaps,alpha_mode)
+            else:need(imported[key]==(tex,digest,mipmaps,alpha_mode),'Conflicting uploads or mip options or alpha modes use the same texture filename')
             row_meta={'index':i,'name':name,'texture':tex,'source':'new PNG','input_sha256':digest,
                       'quality_variants':[{'path':'Client/Model/'+folder+'/'+tex,'width':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],16)[0],
                                            'height':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],12)[0]} for folder in DIRS]}
@@ -137,6 +166,10 @@ def resolve(root,rows,texture_pin):
                 row_meta['mipmaps']=True
                 for variant in row_meta['quality_variants']:
                     variant['mip_levels']=struct.unpack_from('<I',payloads[variant['path']],28)[0]
+            if alpha_mode=='cutout':
+                row_meta.update({'alpha_mode':'cutout','native_effect':CUTOUT_EFFECT,'native_amount':CUTOUT_AMOUNT,'alpha_ref':CUTOUT_ALPHA_REF})
+                for variant in row_meta['quality_variants']:
+                    variant['alpha_coverage']=cutout_coverage(payloads[variant['path']])
             meta.append(row_meta)
         else:
             rel,digest=texture_pin(root,tex);pins[rel]=digest

@@ -7,7 +7,7 @@ window.downloadNewModel=async function(id,name){
 };
 window.openModelCreate=async function(){
  const generation=version,w=el('div','wrap');$('content').append(w);
- title(w,'New static O3D creator','Import triangulated right-handed Y-up OBJ geometry into a fresh native O3D v22. Provide one render mesh, three artist-authored LODs or automatically generate conservative lower-detail meshes. Choose a single existing texture or explicitly map OBJ material names to existing textures or new opaque PNGs. Optional collision. No existing model or registry is modified.');
+ title(w,'New static O3D creator','Import triangulated right-handed Y-up OBJ geometry into a fresh native O3D v22. Provide one render mesh, three artist-authored LODs or automatically generate conservative lower-detail meshes. Choose a single existing texture or explicitly map OBJ material names to existing textures or new PNGs (opaque or explicit binary-alpha cutout). Optional collision. No existing model or registry is modified.');
  const fields=el('div','fields'),status=el('div','note','Loading native texture filenames...'),name=inp('New obj_ filename','obj_studio_01'),search=inp('Filter native model textures','aaaa.dds'),texture=select([]),lodMode=select([['1','One render LOD'],['3','Three artist-supplied LODs'],['auto','Generate lower-detail LODs']],'1'),collision=select([['none','No separate collision'],['box','Generated bounding-box collision'],['obj','Import collision OBJ']],'none');
  name.maxLength=44;
  for(const [n,label] of [[name,'New model filename'],[search,'Model texture search'],[texture,'Native model texture'],[lodMode,'New model LOD count'],[collision,'New model collision mode']])n.setAttribute('aria-label',label);
@@ -18,7 +18,7 @@ window.openModelCreate=async function(){
  const materialMode=select([['single','Single existing texture'],['mapped','Map OBJ material names']],'single'),materialPanel=el('div','card'),materialRows=el('div','meta'),readMaterials=btn('Read OBJ material names',()=>scanMaterials(),'primary'),singleFields=[search.closest('.field'),texture.closest('.field')];
  materialMode.setAttribute('aria-label','New model material mode');
  fields.insertBefore(ff('Material workflow',materialMode),singleFields[0]);
- materialPanel.append(el('h3','','Explicit material assignments'),el('p','','Read the usemtl names from the selected OBJ input(s). Map each to a native texture filename or import an opaque PNG (power-of-two dimensions, 4-1024 pixels; 512 KiB each). At most four new PNGs per package. External MTL files are never opened.'),readMaterials,materialRows);
+ materialPanel.append(el('h3','','Explicit material assignments'),el('p','','Read the usemtl names from the selected OBJ input(s). Map each to a native texture filename or import an opaque or binary-alpha cutout PNG (power-of-two dimensions, 4-1024 pixels; 512 KiB each). At most four new PNGs per package. External MTL files are never opened.'),readMaterials,materialRows);
  fields.append(materialPanel);
  const autoFields=el('div','fields'),medium=inp('',65,'number'),low=inp('',35,'number'),error=inp('',10,'number');
  for(const [n,label,min,max,step] of [[medium,'Medium LOD retained percent',6,95,1],[low,'Low LOD retained percent',5,94,1],[error,'LOD displacement percent',.5,25,.5]]){n.setAttribute('aria-label',label);n.min=min;n.max=max;n.step=step}
@@ -40,7 +40,7 @@ window.openModelCreate=async function(){
   for(const f of singleFields)f.style.display=multi?'none':'';
   materialPanel.style.display=multi?'':'none';materialMode.disabled=busy||!catalog.length;
   readMaterials.disabled=busy||!catalog.length||!files[0].files?.length||lodMode.value==='3'&&(!files[1].files?.length||!files[2].files?.length);
-  for(const row of mappings){const fresh=row.source.value==='new';for(const n of [row.source,row.search,row.texture,row.filename,row.file,row.mipmaps])n.disabled=busy;row.oldFields.style.display=fresh?'none':'';row.newFields.style.display=fresh?'':'none'}
+  for(const row of mappings){const fresh=row.source.value==='new';for(const n of [row.source,row.search,row.texture,row.filename,row.file,row.mipmaps,row.alphaMode])n.disabled=busy;row.oldFields.style.display=fresh?'none':'';row.newFields.style.display=fresh?'':'none'}
   f1.style.display=f2.style.display=lodMode.value==='3'?'':'none';fc.style.display=collision.value==='obj'?'':'none';
   previewBtn.disabled=busy||!catalog.length||(multi?!mappings.length:!texture.value)||!files[0].files?.length||lodMode.value==='3'&&(!files[1].files?.length||!files[2].files?.length)||collision.value==='obj'&&!files[3].files?.length;
   saveBtn.disabled=busy||!review||!!saved;download.disabled=busy||!saved;for(const n of [viewLod,overlay,yaw,pitch,zoom])n.disabled=!doc||busy;
@@ -64,12 +64,12 @@ window.openModelCreate=async function(){
    if(!labels.size||labels.size>16||Array.from(labels).some(n=>!(/^[A-Za-z0-9_ .()-]{1,80}$/).test(n)))throw Error('OBJ needs 1-16 valid explicit usemtl names. Every render face must be mapped.');
    mappings=[];materialRows.replaceChildren();
    for(const label of labels){
-    const source=select([['existing','Existing texture'],['new','Import opaque PNG']],'existing'),find=inp('Search texture filenames','aaaa.dds'),tex=select([]),filename=inp('tex_unique_name.dds',''),file=el('input'),mipmaps=el('input');file.type='file';file.accept='.png';mipmaps.type='checkbox';mipmaps.checked=false;
-    for(const [n,t] of [[source,'Material source '+label],[find,'Material texture search '+label],[tex,'Material texture '+label],[filename,'New texture filename '+label],[file,'New PNG '+label],[mipmaps,'Generate DDS mip chain '+label]])n.setAttribute('aria-label',t);
-    const oldFields=put(el('div','fields'),ff('Find texture',find),ff('Native texture',tex)),newFields=put(el('div','fields'),ff('New DDS filename (tex_... .dds)',filename),ff('Opaque PNG',file),put(el('label','scene-toggle'),mipmaps,el('span','','Generate full DDS mip chain (review only)')));
-    const row={name:label,source,search:find,texture:tex,filename,file,mipmaps,oldFields,newFields};mappings.push(row);
+    const source=select([['existing','Existing texture'],['new','Import PNG']],'existing'),find=inp('Search texture filenames','aaaa.dds'),tex=select([]),filename=inp('tex_unique_name.dds',''),file=el('input'),mipmaps=el('input'),alphaMode=select([['opaque','Opaque'],['cutout','Alpha-tested cutout (binary alpha)']],'opaque');file.type='file';file.accept='.png';mipmaps.type='checkbox';mipmaps.checked=false;
+    for(const [n,t] of [[source,'Material source '+label],[find,'Material texture search '+label],[tex,'Material texture '+label],[filename,'New texture filename '+label],[file,'New PNG '+label],[mipmaps,'Generate DDS mip chain '+label],[alphaMode,'Material alpha mode '+label]])n.setAttribute('aria-label',t);
+    const oldFields=put(el('div','fields'),ff('Find texture',find),ff('Native texture',tex)),newFields=put(el('div','fields'),ff('New DDS filename (tex_... .dds)',filename),ff('PNG',file),ff('Alpha mode (cutout only; no blending)',alphaMode),put(el('label','scene-toggle'),mipmaps,el('span','','Generate full DDS mip chain (review only)')));
+    const row={name:label,source,search:find,texture:tex,filename,file,mipmaps,alphaMode,oldFields,newFields};mappings.push(row);
     const filterRow=()=>{const old=tex.value,found=catalog.filter(n=>n.toLowerCase().includes(find.value.toLowerCase().trim())).slice(0,150);tex.replaceChildren(...found.map(n=>option(n,n)));if(found.includes(old))tex.value=old;};
-    filterRow();find.oninput=()=>{filterRow();invalidate()};for(const n of [source,tex,filename,file,mipmaps])n.onchange=invalidate;filename.oninput=invalidate;
+    filterRow();find.oninput=()=>{filterRow();invalidate()};for(const n of [source,tex,filename,file,mipmaps,alphaMode])n.onchange=invalidate;filename.oninput=invalidate;
     materialRows.append(put(el('div','card'),el('h3','',label),ff('Texture source',source),oldFields,newFields))
    }
    status.textContent=labels.size+' OBJ material names ready for explicit mapping.'
@@ -80,10 +80,10 @@ window.openModelCreate=async function(){
   for(const row of mappings){
    if(row.source.value==='existing'){if(!row.texture.value)throw Error('Select an existing texture for '+row.name);rows.push({name:row.name,texture:row.texture.value,png:''})}
    else{
-    const f=row.file.files?.[0],name=row.filename.value.trim();if(!f||!f.name.toLowerCase().endsWith('.png')||f.size<=0||f.size>512*1024)throw Error('Choose an opaque PNG up to 512 KiB for '+row.name);
+    const f=row.file.files?.[0],name=row.filename.value.trim();if(!f||!f.name.toLowerCase().endsWith('.png')||f.size<=0||f.size>512*1024)throw Error('Choose a PNG up to 512 KiB for '+row.name);
     if(!/^tex_[A-Za-z][A-Za-z0-9_]{1,39}\.dds$/.test(name))throw Error('Choose a new tex_ filename ending in .dds for '+row.name);
     const a=new Uint8Array(await f.arrayBuffer());let text='';for(let i=0;i<a.length;i+=8192)text+=String.fromCharCode(...a.subarray(i,i+8192));
-    rows.push({name:row.name,texture:name,png:btoa(text),...(row.mipmaps.checked?{mipmaps:true}:{})})
+    rows.push({name:row.name,texture:name,png:btoa(text),...(row.mipmaps.checked?{mipmaps:true}:{}),...(row.alphaMode.value==='cutout'?{alpha_mode:'cutout'}:{})})
    }
   }
   return rows
@@ -124,8 +124,12 @@ window.openModelCreate=async function(){
    for(const r of [...d.lods,...(d.collision?[d.collision]:[])])table.append(put(el('tr'),el('td','',r.name),el('td','',String(r.original_vertices)),el('td','',String(r.indexed_vertices)),el('td','',String(r.triangles))));details.append(table);
    if(d.materials){
     const t=el('table','data-table');t.append(put(el('tr'),el('th','','Material (wireframe color)'),el('th','','Texture'),el('th','','Dependency / creation')));
-    for(const row of d.materials){const chip=el('span','',row.name);chip.style.color='hsl('+((row.index*137.508+190)%360)+' 70% 70%)';t.append(put(el('tr'),put(el('td'),chip),el('td','mono',row.texture),el('td','',row.source==='new PNG'?'New DDS variants: '+row.quality_variants.map(v=>v.width+'x'+v.height+(v.mip_levels?' ('+v.mip_levels+' mip levels)':'')).join(', '):'Existing; '+(row.missing_quality_variants.length?'missing '+row.missing_quality_variants.join(', '):'all quality variants pinned'))))}
+    for(const row of d.materials){const chip=el('span','',row.name);chip.style.color='hsl('+((row.index*137.508+190)%360)+' 70% 70%)';t.append(put(el('tr'),put(el('td'),chip),el('td','mono',row.texture),el('td','',row.source==='new PNG'?'New DDS variants: '+row.quality_variants.map(v=>v.width+'x'+v.height+(v.mip_levels?' ('+v.mip_levels+' mip levels)':'')).join(', ')+(row.alpha_mode==='cutout'?' | Alpha-tested cutout (176); wireframe only':''):'Existing; '+(row.missing_quality_variants.length?'missing '+row.missing_quality_variants.join(', '):'all quality variants pinned'))))}
     details.append(el('h3','','Verified material assignments'),el('p','',d.new_texture_files+' new DDS quality variant files | '+d.files.length+' total package files'),t);
+    for(const row of d.materials.filter(r=>r.alpha_mode==='cutout')){
+     const coverage=row.quality_variants.map(v=>v.alpha_coverage.map((m,i)=>'L'+i+' '+m.visible_pixels+'/'+m.total_pixels).join(', ')).join(' | ');
+     details.append(el('p','note',row.name+': alpha-test coverage (visible/total pixels, high/mid/low) '+coverage+'. Zero visible pixels at lower mips can occur; native filtering and rendering require acceptance.'));
+    }
     for(const lod of d.lods)details.append(el('p','',lod.name+' material blocks: '+lod.materials.map(b=>b.name+' '+b.triangles+' triangles').join(' | ')));
    }
    if(d.lod_generation){

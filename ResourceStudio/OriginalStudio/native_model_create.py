@@ -154,26 +154,30 @@ def box_collision(bounds):
     text='\n'.join(['v '+' '.join(map(str,v)) for v in verts]+['f '+' '.join(map(str,f)) for f in faces])
     return parse_obj(text,True)
 
-def geom(g,tex,collision=False):
+def geom(g,tex,collision=False,*,cutouts=frozenset()):
     n,v=len(g['original']),len(g['indexed']);f=g['triangles'];i=len(g['indices'])
-    raw=g['bounds'].tobytes()+struct.pack('<3i',0,0,0)+bytes(28)+struct.pack('<4i',n,v,f,i)
+    textures=[tex] if isinstance(tex,str) else tex
+    blocks=[] if collision else materials_codec.blocks(g,len(textures)) if 'face_materials' in g else [{'start':0,'triangles':f,'material':0}]
+    has_cutout=not collision and any(b['material'] in cutouts for b in blocks)
+    raw=g['bounds'].tobytes()+struct.pack('<3i',int(has_cutout),0,0)+bytes(28)+struct.pack('<4i',n,v,f,i)
     raw+=g['original'].tobytes()+g['indexed'].tobytes()+g['indices'].tobytes()+g['mapping'].tobytes()
-    # No physique. Render: one diffuse material and a full indexed block
-    # with no native effect/skin palette. Collision: no render material.
+    # No physique or skin palette. Explicit cutout blocks use the native
+    # XE_OPACITY flag with amount 255 (alpha test, not partial blending).
+    # Collision remains untextured and does not carry render effects.
     raw+=struct.pack('<ii',0,0 if collision else 1)
     if not collision:
-        textures=[tex] if isinstance(tex,str) else tex
         raw+=struct.pack('<i',len(textures))
         for texture in textures:
             name=texture.encode('ascii')+b'\x00'
             raw+=struct.pack('<17f',*([1.,1.,1.,1.]*2),0.,0.,0.,0.,0.,0.,0.,0.,0.)+struct.pack('<i',len(name))+name
-        blocks=materials_codec.blocks(g,len(textures)) if 'face_materials' in g else [{'start':0,'triangles':f,'material':0}]
         raw+=struct.pack('<i',len(blocks))
-        for block in blocks:raw+=struct.pack('<34i',block['start'],block['triangles'],block['material'],0,0,0,*([0]*28))
+        for block in blocks:
+            effect,amount=(materials_codec.CUTOUT_EFFECT,materials_codec.CUTOUT_AMOUNT) if block['material'] in cutouts else (0,0)
+            raw+=struct.pack('<34i',block['start'],block['triangles'],block['material'],effect,amount,0,*([0]*28))
     else:raw+=struct.pack('<i',0)
     return raw
 
-def encode(name,lods,collision,tex):
+def encode(name,lods,collision,tex,*,cutouts=frozenset()):
     filename=name+'.o3d';serial=int.from_bytes(bytes.fromhex(sha(filename.casefold().encode('ascii')))[:4],'little') or 1
     allg=lods+([collision] if collision else [])
     bounds=np.concatenate((np.min([g['bounds'][:3] for g in allg],axis=0),np.max([g['bounds'][3:] for g in allg],axis=0))).astype('<f4')
@@ -182,7 +186,7 @@ def encode(name,lods,collision,tex):
     if collision:raw+=geom(collision,'',True)
     raw+=struct.pack('<iii',int(len(lods)==3),0,len(lods))
     for g in lods:
-        raw+=struct.pack('<iIiii',1,0,0,0,-1)+np.eye(4,dtype='<f4').tobytes()+geom(g,tex)
+        raw+=struct.pack('<iIiii',1,0,0,0,-1)+np.eye(4,dtype='<f4').tobytes()+geom(g,tex,cutouts=cutouts)
     raw+=struct.pack('<i',0)
     need(len(raw)<=nm.MAX,'Native mesh exceeds supported resource size')
     return raw
@@ -191,11 +195,12 @@ def _plan(data,root=ws.ROOT):
     fields={'name','texture','lods','collision_mode','collision_obj'}
     need(isinstance(data,dict) and set(data) in (fields,fields|{'lod_generation'},fields|{'materials'},fields|{'lod_generation','materials'}),'Invalid new model request')
     name=data['name'];rel,symbol,pins=identity(root,name)
-    tex=data['texture'];labels=None;new_assets={};material_meta=None
+    tex=data['texture'];labels=None;new_assets={};material_meta=None;cutouts=frozenset()
     if 'materials' in data:
         need(tex=='','Explicit material mappings replace the single-texture selection')
         labels,asset_pins,new_assets,material_meta=materials_codec.resolve(root,data['materials'],texture_pin)
         pins.update(asset_pins);tex=[r['texture'] for r in material_meta]
+        cutouts=frozenset(r['index'] for r in material_meta if r.get('alpha_mode')=='cutout')
     else:
         p,digest=texture_pin(root,tex);pins[p]=digest
     lods=data['lods'];mode=data['collision_mode'];ct=data['collision_obj']
@@ -204,6 +209,9 @@ def _plan(data,root=ws.ROOT):
     need(sum(len(x.encode('utf-8')) for x in lods)+len(ct.encode('utf-8'))<=MAX_INPUT,'Combined OBJ inputs exceed 2 MiB')
     gs=[parse_obj(t,material_names=labels) for t in lods];generated=None
     if labels is not None:need(set(range(len(labels)))=={int(i) for g in gs for i in g['face_materials']},'Every explicit material mapping must be used by at least one input LOD')
+    if cutouts:
+        # ModelObject::LoadElement derives REFF_ALPHA from the first GMOBJECT.
+        need(cutouts<=set(map(int,gs[0]['face_materials'])),'Every cutout material must appear in LOD 0 for native opacity classification')
     if 'lod_generation' in data:
         need(len(gs)==1,'Automatic LOD generation takes exactly one high-detail OBJ')
         reduced,generated=simplify.generate(gs[0],data['lod_generation'])
@@ -216,19 +224,30 @@ def _plan(data,root=ws.ROOT):
         for g in gs[1:]:
             need(np.all(g['bounds'][:3]>=b[:3]-margin) and np.all(g['bounds'][3:]<=b[3:]+margin),'Lower LOD bounds extend outside LOD0 review margin')
     coll=box_collision(gs[0]['bounds']) if mode=='box' else parse_obj(ct,True) if mode=='obj' else None
-    raw=encode(name,gs,coll,tex);filename=name+'.o3d'
+    raw=encode(name,gs,coll,tex,cutouts=cutouts);filename=name+'.o3d'
     rows=[]
     for i,g in enumerate(gs):
         d=nm.parse(raw,filename,True,i,export_detail=True,edit_detail=True);o=next(o for o in d['objects'] if o['group']==i)
         verify_geometry(raw,o,g)
         expected=materials_codec.blocks(g,len(tex)) if labels is not None else [{'start':0,'triangles':g['triangles'],'material':0}]
         need([a['texture'] for a in o['materials']]==(tex if labels is not None else [tex]) and o['blocks']==expected,'Native render material block mismatch')
+        # Exact readback of serialized opacity flag and every material block,
+        # including zero bone palette; no change to the shared mesh parser.
+        has_cutout=any(b['material'] in cutouts for b in expected)
+        need(o['flags']==(int(has_cutout),0,0),'Native opacity flag mismatch')
+        last=o['materials'][-1];start=last['name_offset']+4+last['name_length']+4
+        for k,b in enumerate(expected):
+            effect,amount=(materials_codec.CUTOUT_EFFECT,materials_codec.CUTOUT_AMOUNT) if b['material'] in cutouts else (0,0)
+            want=(b['start'],b['triangles'],b['material'],effect,amount,0,*([0]*28))
+            need(struct.unpack_from('<34i',raw,start+k*136)==want,'Native material effect block round-trip failed')
         row=summary(g,'LOD '+str(i))
-        if labels is not None:row['materials']=[{**b,'name':labels[b['material']]} for b in expected]
+        if labels is not None:row['materials']=[{**b,'name':labels[b['material']],**({'alpha_mode':'cutout'} if b['material'] in cutouts else {})} for b in expected]
         rows.append(row)
     d=nm.parse(raw,filename,True,0,edit_detail=True)
     need(d['version']==22 and d['group_counts']==[1]*len(gs) and d['bone_count']==d['frames']==d['event_points']==0 and bool(d['collision'])==bool(coll),'Native static model round-trip failed')
-    if coll:verify_geometry(raw,d['collision'],coll)
+    if coll:
+        verify_geometry(raw,d['collision'],coll)
+        need(d['collision']['flags']==(0,0,0),'Collision geometry must not carry render effects')
     payloads={rel:raw,'Server/Resource/'+rel[7:]:raw,**new_assets}
     files=[{'path':r,'before':None,'after':sha(b),'bytes':len(b),'creation':True} for r,b in payloads.items()]
     stamp=sha(json.dumps({'request':data,'dependencies':pins,'files':files},sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8'))
@@ -248,6 +267,10 @@ def _plan(data,root=ws.ROOT):
             meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. Opted-in DDS files include full mip chains; other new DDS files have one image level. The checkout native Material.cpp loader requests four levels; verify actual filtering, selected quality variant and resource packaging in isolated native acceptance.']
         else:
             meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. New DDS files have one image level, no generated mip chain; verify texture filtering and resource packaging.']
+    if cutouts:
+        meta['note']='Explicit native alpha-tested cutout mappings (binary source alpha, XE_OPACITY=2, amount 255, GMOBJECT opacity flag). '+meta['note'].replace('Explicit opaque material mappings','Explicit material mappings')
+        meta['registration_checklist']=[s.replace('Review opaque material appearance','Review material appearance') for s in meta['registration_checklist']]
+        meta['registration_checklist']=[*meta['registration_checklist'],'Cutout only: verify native alpha testing at reference 176, LODs, texture quality, filtered alpha edges, render ordering and shadows in the native engine. Lower mip levels can lose all or part of the visible mask; review measured alpha coverage. Partial-alpha blending is not supported. The Studio wireframe does not render alpha.']
     return raw,meta,gs,coll,payloads
 
 def plan(data,root=ws.ROOT):
@@ -297,7 +320,8 @@ def verify_review(root,folder,doc):
 
 def review(root,folder,doc):
     raw,m=verify_review(root,folder,doc)
-    rows=[{**row,'before':'Absent (new file)','stale':False,'diff':(f'New native O3D v22: {row["bytes"]} bytes; {len(m["lods"])} render LODs. Registration and native acceptance required.' if row['path'].endswith('.o3d') else f'New opaque DDS quality variant: {row["bytes"]} bytes. No existing texture replaced.'),'truncated':False} for row in m['files']]
+    cutout_paths={v['path'] for r in m.get('materials',[]) if r.get('alpha_mode')=='cutout' for v in r['quality_variants']}
+    rows=[{**row,'before':'Absent (new file)','stale':False,'diff':(f'New native O3D v22: {row["bytes"]} bytes; {len(m["lods"])} render LODs. Registration and native acceptance required.' if row['path'].endswith('.o3d') else f'New {"alpha-tested cutout" if row["path"] in cutout_paths else "opaque"} DDS quality variant: {row["bytes"]} bytes. No existing texture replaced.'),'truncated':False} for row in m['files']]
     # Do not duplicate large imported OBJ strings in review's visible metadata.
     return {**doc,'files':rows,'runtime_modified':False,'validation':m}
 
