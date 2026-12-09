@@ -143,24 +143,27 @@ window.mountModelViewer=async function(parent,id){
   const live=()=>alive()&&model===sourceModel&&lod===sourceLod;
   const panel=el('div','meta'),result=el('div','meta');
   geometryPanel.append(panel);
-  panel.append(el('h3','','Replace static mesh topology (review only)'),el('p','','Import a triangulated object-local OBJ for one object in the current LOD. Original materials, collision, other objects and LODs stay intact. Only simple identity-root static meshes with one ordinary material block are supported. Native rendering and collision alignment require separate verification.'));
-  const candidates=sourceModel.objects.filter(o=>o.group===sourceLod&&o.parent===-1&&o.local_matrix.every((v,i)=>v===identity[i])&&!sourceModel.objects.some(x=>x.group===sourceLod&&x.parent===o.index)&&o.materials.length===1&&o.blocks.length===1&&o.blocks[0].start===0&&o.blocks[0].triangles===o.face_count&&o.blocks[0].material===0&&o.flags[1]===0&&o.flags[2]===0);
+  panel.append(el('h3','','Replace static mesh topology (review only)'),el('p','','Import a triangulated object-local OBJ for one object in the current LOD. Original materials, collision, other objects and LODs stay intact. Only simple identity-root static meshes with ordered ordinary material blocks are supported. Native rendering and collision alignment require separate verification.'));
+  const candidates=sourceModel.objects.filter(o=>o.group===sourceLod&&o.parent===-1&&o.local_matrix.every((v,i)=>v===identity[i])&&!sourceModel.objects.some(x=>x.group===sourceLod&&x.parent===o.index)&&o.materials.length>0&&o.materials.length===o.blocks.length&&o.blocks.every((b,i)=>b.material===i&&b.triangles>0&&b.start===3*o.blocks.slice(0,i).reduce((n,x)=>n+x.triangles,0))&&o.blocks.reduce((n,b)=>n+b.triangles,0)===o.face_count&&o.index_count===3*o.face_count&&o.flags[1]===0&&o.flags[2]===0);
   if(!candidates.length){panel.append(el('p','muted','No compatible object in this LOD. Other native model editors remain available.'));return}
   const target=select(candidates.map(o=>[String(o.index),'Object '+o.id+' (index '+o.index+', '+o.face_count+' triangles)']));
   target.setAttribute('aria-label','Replacement target object');
   const file=el('input');file.type='file';file.accept='.obj';file.setAttribute('aria-label','OBJ for topology replacement');
   const validate=btn('Validate mesh replacement',()=>preview(),'primary'),download=btn('Download replacement review ZIP',()=>archive(),'primary');
-  panel.append(put(el('div','toolbar'),target,file,validate,download),el('small','','Right-handed Y-up OBJ, up to 4 MiB, triangulated faces with UVs. Native validation is authoritative. No direct installation or registration.'),result);
+  const slots=el('div','meta');
+  function showSlots(){const o=candidates.find(x=>x.index===Number(target.value));slots.replaceChildren(el('p','',o.materials.length===1?'Single material: OBJ may omit usemtl.':'Multi-material OBJ: use every exact usemtl label below. Existing textures and native material records are retained.'));for(const m of o.materials)slots.append(el('div','mono','material_'+m.index+' : '+m.texture))}
+  showSlots();
+  panel.append(put(el('div','toolbar'),target,file,validate,download),el('small','','Right-handed Y-up OBJ, up to 1 MiB, triangulated faces with UVs. Native validation is authoritative. No direct installation or registration.'),slots,result);
   let review=null,revision=0;
   const affineRefresh=geometryRefresh;
   geometryRefresh=()=>{affineRefresh();const blocked=exchangeBusy||dirtyModel||!live();target.disabled=file.disabled=blocked;validate.disabled=blocked||!file.files?.length;download.disabled=blocked||!review};
   function invalidate(){revision++;review=null;result.replaceChildren();geometryRefresh()}
-  target.onchange=file.onchange=invalidate;
+  target.onchange=()=>{showSlots();invalidate()};file.onchange=invalidate;
   function current(seq){return live()&&seq===revision&&!dirtyModel}
   async function preview(){
    if(exchangeBusy||dirtyModel||!live()||!file.files?.length)return;
    const f=file.files[0],index=Number(target.value);invalidate();
-   if(f.size<=0||f.size>4*1024*1024){err(result,Error('Choose an OBJ file up to 4 MiB'));return}
+   if(f.size<=0||f.size>1024*1024){err(result,Error('Choose an OBJ file up to 1 MiB'));return}
    const seq=revision;exchangeBusy=true;geometryRefresh();exchangeRefresh();
    try{
     const intent={id,sha256:pin,group:sourceLod,index,obj:await f.text()};
@@ -172,7 +175,8 @@ window.mountModelViewer=async function(parent,id){
     result.replaceChildren(el('h3','','Validated mesh replacement'),el('p','',d.before_triangles+' to '+d.after_triangles+' triangles | LOD '+d.group+' / object '+d.index),el('p','','Collision and unedited native bytes preserved.'),el('small','mono','Preview SHA-256: '+d.preview_sha256),el('small','mono','Review SHA-256: '+d.review_sha256),el('p','',d.note));
     const table=el('table','data-table');table.append(put(el('tr'),el('th','','Candidate path'),el('th','','SHA-256')));
     for(const row of d.files)table.append(put(el('tr'),el('td','mono',row.path),el('td','mono',row.after_sha256)));
-    result.append(table)
+    result.append(table);
+    if(Array.isArray(d.material_slots))for(const m of d.material_slots)result.append(el('p','',m.label+' : '+m.texture+' | '+m.before_triangles+' to '+m.after_triangles+' triangles'))
    }catch(e){if(current(seq)){review=null;err(result,e)}}finally{exchangeBusy=false;geometryRefresh();exchangeRefresh()}
   }
   async function archive(){

@@ -62,6 +62,43 @@ class ReplacementTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'No replacement'):
             r.patch(RAW,FILE,0,0,HIGH)
 
+class MultiMaterialReplacementTests(unittest.TestCase):
+    def fixture(self):
+        labels=['material_0','material_1']
+        obj=HEADER+'usemtl material_0\n'+FACES[0]+'\nusemtl material_1\n'+FACES[1]
+        g=c.parse_obj(obj,material_names=labels)
+        return c.encode(NAME,[g],COLL,['first.dds','second.dds']),obj
+    def test_multi_material_exact(self):
+        raw,obj=self.fixture()
+        before=parse(raw)['objects'][0]
+        obj=HEADER+'usemtl material_1\n'+FACES[1]+'\n'+FACES[2]+'\nusemtl material_0\n'+FACES[0]
+        out,m=r.patch(raw,FILE,0,0,obj)
+        after=parse(out)['objects'][0]
+        self.assertEqual(after['blocks'],[{'start':0,'triangles':1,'material':0},{'start':3,'triangles':2,'material':1}])
+        for a,b in zip(before['materials'],after['materials']):
+            self.assertEqual(raw[a['offset']:a['name_offset']+4+a['name_length']],out[b['offset']:b['name_offset']+4+b['name_length']])
+        c.verify_geometry(out,after,c.parse_obj(obj,material_names=['material_0','material_1']))
+        self.assertEqual([x['after_triangles'] for x in m['material_slots']],[1,2])
+        self.assertTrue(m['collision_preserved'])
+    def test_reject_missing_or_unknown_slots(self):
+        raw,obj=self.fixture()
+        for bad in (LOW,HEADER+'usemtl material_0\n'+FACES[0],obj.replace('material_1','unknown')):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):r.patch(raw,FILE,0,0,bad)
+    def test_reject_nonordinary_second_block(self):
+        raw,obj=self.fixture();raw=bytearray(raw)
+        last=parse(raw)['objects'][0]['materials'][-1]
+        block=last['name_offset']+4+last['name_length']+4+136
+        struct.pack_into('<i',raw,block+12,1)
+        with self.assertRaisesRegex(ValueError,'Special material'):
+            r.patch(bytes(raw),FILE,0,0,obj)
+    def test_reject_duplicate_or_unordered_blocks(self):
+        raw,obj=self.fixture();raw=bytearray(raw)
+        last=parse(raw)['objects'][0]['materials'][-1]
+        block=last['name_offset']+4+last['name_length']+4+136
+        struct.pack_into('<i',raw,block+8,0)
+        with self.assertRaisesRegex(ValueError,'ordered, contiguous'):
+            r.patch(bytes(raw),FILE,0,0,obj)
+
 class ReviewPackageTests(unittest.TestCase):
     def setUp(self):
         import tempfile

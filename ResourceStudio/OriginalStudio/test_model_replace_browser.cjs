@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
 const {spawn}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const base=process.env.STUDIO_REPLACE_FIXTURE_URL;
+const base=process.env.STUDIO_REPLACE_FIXTURE_URL,multi=process.env.STUDIO_REPLACE_MULTI==='1';
 assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(base||''),'Isolated fixture URL required');
 const edge=process.env.STUDIO_EDGE||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 async function wait(fn,label,ms=25000){const end=Date.now()+ms;let last;while(Date.now()<end){try{if(await fn())return}catch(e){last=e}await sleep(150)}throw Error(label+(last?': '+last.message:''))}
@@ -31,7 +31,8 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   const enabled=label=>'!Array.from(document.querySelectorAll("button")).find(b=>b.textContent.trim()==='+JSON.stringify(label)+').disabled';
   await expect('!('+enabled('Download replacement review ZIP')+')','Download disabled before validation');
   const good=path.join(dir,'replacement.obj'),bad=path.join(dir,'bad.obj');
-  fs.writeFileSync(good,'v 0 0 0\nv 2 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n');
+  fs.writeFileSync(good,multi?'v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nvt 0 0\nvt 1 0\nvt 0 1\nusemtl material_1\nf 1/1 3/2 4/3\nf 1/1 4/2 2/3\nusemtl material_0\nf 1/1 2/2 3/3\n':'v 0 0 0\nv 2 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n');
+  if(multi)await expect('document.body.innerText.includes("material_0 : first.dds")&&document.body.innerText.includes("material_1 : second.dds")','Existing material slot labels exposed');
   fs.writeFileSync(bad,'invalid');
   await cdp('DOM.enable');
   async function upload(file){const dom=await cdp('DOM.getDocument');const node=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[aria-label="OBJ for topology replacement"]'});assert.ok(node.nodeId);await cdp('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[file]})}
@@ -40,6 +41,7 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await upload(good);await click('Validate mesh replacement');
   await expect('document.body.innerText.includes("Validated mesh replacement")&&document.body.innerText.includes("Collision and unedited native bytes preserved.")&&'+enabled('Download replacement review ZIP'),'Real native preview and fingerprint accepted');
   await expect('document.body.innerText.includes("Server/Resource/Model/obj_studio_replace_fixture.o3d")&&document.body.innerText.includes("Client/Model/obj_studio_replace_fixture.o3d")','Both candidate paths displayed');
+  if(multi)await expect('document.body.innerText.includes("material_0 : first.dds | 2 to 1 triangles")&&document.body.innerText.includes("material_1 : second.dds | 2 to 2 triangles")','Per-material triangle counts displayed');
   const dl=path.join(dir,'downloads');fs.mkdirSync(dl);await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dl,eventsEnabled:true});
   await click('Download replacement review ZIP');
   const archive=path.join(dl,'obj_studio_replace_fixture-replacement-review.zip');
@@ -50,7 +52,7 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await upload(good);await click('Validate mesh replacement');
   await expect(enabled('Download replacement review ZIP'),'Revalidation works');
   await ev('(()=>{const s=document.querySelector(".mesh-viewport").parentElement.querySelector(".toolbar select");s.value="1";s.dispatchEvent(new Event("change"));return true})()');
-  await expect('document.querySelector("[aria-label=\\\"Replacement target object\\\"]")?.selectedOptions[0]?.textContent.includes("1 triangles")&&!('+enabled('Download replacement review ZIP')+')','LOD change resets reviewed target');
+  await expect('document.querySelector("[aria-label=\\\"Replacement target object\\\"]")?.selectedOptions[0]?.textContent.includes("'+(multi?'2':'1')+' triangles")&&!('+enabled('Download replacement review ZIP')+')','LOD change resets reviewed target');
   assert.deepEqual(errors,[]);console.log(checks.length+'/'+checks.length+' static replacement browser checks passed; no JS exceptions.');
   await cdp('Browser.close').catch(()=>{});
  }finally{if(sock)sock.close();proc.kill();await sleep(500);try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:300})}catch(e){console.error('Temporary browser profile cleanup:',e.message)}}

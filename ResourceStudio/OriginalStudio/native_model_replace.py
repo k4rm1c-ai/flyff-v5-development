@@ -1,7 +1,7 @@
 """Conservative topology-changing replacement of one existing static O3D object.
 
 OBJ coordinates are object-local (right-handed); no live writes. The initial
-supported subset is a root identity transform with one full material block.
+supported subset is a root identity transform with contiguous ordinary material blocks.
 Retain the original material bytes, identity, other LODs and collision.
 """
 from __future__ import annotations
@@ -27,21 +27,32 @@ def patch(raw,filename,group,index,obj):
          'Replacement currently requires an identity root object')
     need(not any(o['group']==group and o['parent']==index for o in before['objects']),
          'Replacement of parent objects requires additional native review')
-    need(len(target['materials'])==len(target['blocks'])==1 and
-         target['blocks'][0]=={'start':0,'triangles':target['face_count'],'material':0},
-         'Replacement requires one full existing material block')
+    materials=target['materials'];blocks=target['blocks']
+    need(1<=len(materials)==len(blocks)<=16,'Replacement requires one ordinary block per existing material')
+    cursor=0
+    for slot,b in enumerate(blocks):
+        need(b['material']==slot and b['start']==cursor and b['triangles']>0,
+             'Replacement requires ordered, contiguous complete material blocks')
+        cursor+=3*b['triangles']
+    need(cursor==target['index_count']==3*target['face_count'],
+         'Replacement requires complete existing material coverage')
     need(target['flags'][1:]==(0,0) or target['flags'][1:]==[0,0],
          'Bump or rigid object replacement is unsupported')
     affine.positions(raw,target)
     a=target['edit_offsets']
     end_arrays=a['mapping']+2*target['vertex_count']
-    material=target['materials'][0]
+    material=materials[-1]
     block_count=material['name_offset']+4+material['name_length']
-    need(struct.unpack_from('<i',raw,block_count)[0]==1,'Unexpected material block count')
+    need(struct.unpack_from('<i',raw,block_count)[0]==len(blocks),'Unexpected material block count')
     block=block_count+4
-    need(struct.unpack_from('<34i',raw,block)[3:]==(0,)*31,
-         'Special material effects or bone palettes require review')
-    g=create.parse_obj(obj)
+    for slot in range(len(blocks)):
+        need(struct.unpack_from('<34i',raw,block+136*slot)[3:]==(0,)*31,
+             'Special material effects or bone palettes require review')
+    labels=['material_'+str(i) for i in range(len(materials))]
+    g=create.parse_obj(obj,material_names=labels if len(labels)>1 else None)
+    expected=create.materials_codec.blocks(g,len(labels)) if len(labels)>1 else [{'start':0,'triangles':g['triangles'],'material':0}]
+    need([b['material'] for b in expected]==list(range(len(labels))),
+         'Replacement must use every existing material slot')
     n,v=len(g['original']),len(g['indexed'])
     f,i=g['triangles'],len(g['indices'])
     # The old flags, reserved bytes, physique flag, material record and
@@ -50,8 +61,11 @@ def patch(raw,filename,group,index,obj):
     geometry=g['bounds'].tobytes()+raw[a['bounds']+24:counts]
     geometry+=struct.pack('<4i',n,v,f,i)
     geometry+=g['original'].tobytes()+g['indexed'].tobytes()+g['indices'].tobytes()+g['mapping'].tobytes()
-    geometry+=raw[end_arrays:block+4]+struct.pack('<i',f)+raw[block+8:block+136]
-    start=a['bounds'];end=block+136
+    geometry+=raw[end_arrays:block]
+    for slot,b in enumerate(expected):
+        at=block+136*slot
+        geometry+=struct.pack('<2i',b['start'],b['triangles'])+raw[at+8:at+136]
+    start=a['bounds'];end=block+136*len(blocks)
     out=bytearray(raw[:start]+geometry+raw[end:])
     b=before['bounds_offset']
     old=np.asarray(before['bounds'],dtype='<f4')
@@ -67,10 +81,11 @@ def patch(raw,filename,group,index,obj):
     need(replacement['bounds']==g['bounds'].tolist(),'Replacement bounds mismatch')
     for key in ('kind','id','parent','parent_type','local_matrix','bone_ids','flags','physique'):
         need(replacement[key]==target[key],'Object metadata changed: '+key)
-    need(replacement['blocks']==[{'start':0,'triangles':f,'material':0}],'Replacement material coverage mismatch')
-    m=replacement['materials'][0]
-    need(out[m['offset']:m['name_offset']+4+m['name_length']]==raw[material['offset']:block_count],
-         'Original material bytes changed')
+    need(replacement['blocks']==expected,'Replacement material coverage mismatch')
+    need(len(replacement['materials'])==len(materials),'Original material count changed')
+    for m,old_m in zip(replacement['materials'],materials):
+        need(out[m['offset']:m['name_offset']+4+m['name_length']]==raw[old_m['offset']:old_m['name_offset']+4+old_m['name_length']],
+             'Original material bytes changed')
     # Prove every byte outside the intended object and model bounds
     # survives, even when the changed array lengths shift later offsets.
     restored=bytearray(out[:start]+raw[start:end]+out[start+len(geometry):])
@@ -78,6 +93,8 @@ def patch(raw,filename,group,index,obj):
     need(bytes(restored)==raw,'Unrelated native bytes changed')
     return out,{'group':group,'index':index,'before_triangles':target['face_count'],
                 'after_triangles':f,'collision_preserved':True,'other_native_bytes_preserved':True,
+                'material_slots':[{'label':label,'texture':m['texture'],'before_triangles':old['triangles'],'after_triangles':new['triangles']}
+                                  for label,m,old,new in zip(labels,materials,blocks,expected)],
                 'native_engine_verified':False,'review_only':True}
 
 import hashlib, io, json, zipfile

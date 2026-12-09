@@ -12,7 +12,8 @@ backend=os.environ.get('STUDIO_TEST_BACKEND')
 if backend:sys.path.insert(0,backend)
 import app
 if backend:sys.path.pop(0)
-from test_model_replace import RAW,FILE
+from test_model_replace import RAW,FILE,HEADER,FACES,COLL,NAME
+import native_model_create as create
 import workspace as ws
 import native_model_replace as replacement
 
@@ -23,11 +24,20 @@ class ReviewFixtureHandler(app.Handler):
         return super().do_POST()
 
 def main():
+    multi=os.environ.get('STUDIO_REPLACE_MULTI')=='1'
+    raw=RAW
+    obj='v 0 0 0\nv 2 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n'
+    if multi:
+        hi=HEADER+'usemtl material_0\n'+FACES[0]+'\n'+FACES[2]+'\nusemtl material_1\n'+FACES[1]+'\n'+FACES[3]
+        lo=HEADER+'usemtl material_0\n'+FACES[0]+'\nusemtl material_1\n'+FACES[1]
+        labels=['material_0','material_1']
+        raw=create.encode(NAME,[create.parse_obj(hi,material_names=labels),create.parse_obj(lo,material_names=labels),create.parse_obj(lo,material_names=labels)],COLL,['first.dds','second.dds'])
+        obj=HEADER+'usemtl material_1\n'+FACES[1]+'\n'+FACES[2]+'\nusemtl material_0\n'+FACES[0]+'\n'
     with tempfile.TemporaryDirectory(prefix='studio-replace-browser-') as temp:
         root=Path(temp)
         paths=['Client/Model/'+FILE,'Server/Resource/Model/'+FILE]
         for rel in paths:
-            p=root/rel;p.parent.mkdir(parents=True);p.write_bytes(RAW)
+            p=root/rel;p.parent.mkdir(parents=True);p.write_bytes(raw)
         catalog=ws.Catalog(root);catalog.refresh()
         with ThreadingHTTPServer(('127.0.0.1',0),ReviewFixtureHandler) as server:
             host='127.0.0.1:'+str(server.server_address[1])
@@ -39,14 +49,13 @@ def main():
                     subprocess.run(['node',str(HERE/'test_model_replace_browser.cjs')],env=env,check=True,timeout=180)
                 finally:
                     server.shutdown();thread.join(5)
-        obj='v 0 0 0\nv 2 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n'
-        expected,meta=replacement.plan(catalog,{'id':paths[0],'sha256':replacement.sha(RAW),'group':0,'index':0,'obj':obj})
+        expected,meta=replacement.plan(catalog,{'id':paths[0],'sha256':replacement.sha(raw),'group':0,'index':0,'obj':obj})
         with zipfile.ZipFile(archive) as z:
             assert json.loads(z.read('manifest.json'))==meta
             assert set(z.namelist())=={'manifest.json','README.txt',*('candidate/'+p for p in paths)}
             for rel in paths:
                 assert z.read('candidate/'+rel)==expected
-                assert (root/rel).read_bytes()==RAW
+                assert (root/rel).read_bytes()==raw
         print('PASS exact browser ZIP manifest, paired candidate bytes and unchanged originals',flush=True)
 
 if __name__=='__main__':main()
