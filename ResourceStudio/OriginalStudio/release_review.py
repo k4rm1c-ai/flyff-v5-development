@@ -158,6 +158,9 @@ def transaction_data(uid,root):
                 extras.extend(scene.placement_dependencies(root,intent['changes']))
             if kind in ('Native world spawn draft','Native world placement draft'):
                 extras.append(str(Path(paths[0]).with_suffix('.wld')).replace('\\','/'))
+            if kind=='Native effect composition draft':
+                import native_sfx_composition as composition
+                extras.extend(composition.dependencies(root,intent['changes']))
             if kind=='Native model material draft':
                 for edit in intent['changes'].get('materials',[]):
                     name=edit.get('fields',{}).get('texture')

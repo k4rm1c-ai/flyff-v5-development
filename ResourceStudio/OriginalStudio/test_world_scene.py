@@ -75,7 +75,7 @@ def scene_fixture():
             assert len(base64.b64decode(m['vertices']))==m['vertex_count']*20
             assert m['triangles']>0
 def format():
-    assert ns.KIND in pm.SUPPORTED and 'Native terrain surface draft' in pm.SUPPORTED and len(pm.SUPPORTED)==11
+    assert ns.KIND in pm.SUPPORTED and 'Native terrain surface draft' in pm.SUPPORTED and len(pm.SUPPORTED)==12
 checks=[fixture,exact_transform,scale_angle,guard,paired_promotion,tampered_payload,scene_fixture,format]
 if __name__=='__main__':
     def run(f):

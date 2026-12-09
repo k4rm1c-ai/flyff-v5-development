@@ -13,9 +13,9 @@ window.openMotionEffects=async function(domain){
  async function open(id,extension){if(!confirmLeave())return;dirty=false;const t=++req;current=id;right.replaceChildren(el('div','meta muted','Reading native asset...'));
   try{if(extension==='.o3d'){right.replaceChildren(el('div','pane-head',id.split('/').pop()));await window.mountModelViewer(right,id);return}
    const d=await api('/v2/motion-fx?'+new URLSearchParams({id}));if(v!==version||t!==req)return;const body=el('div','meta');right.replaceChildren(el('div','pane-head',id.split('/').pop()),body);body.append(el('small','mono',d.format+' | '+d.sha256.slice(0,16)));
-   let changes=extension==='.sfx'?[]:{},structure=[];
+   let changes=extension==='.sfx'?[]:{},structure=[],compositionDirty=false,compositionRefresh=()=>{};
    const save=btn('Save native review draft',async()=>{try{const j=await api('/v2/motion-fx/draft',{id,sha256:d.sha256,changes:extension==='.sfx'?[...changes,...structure]:changes});dirty=false;toast('Native draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
-   function mark(){dirty=Array.isArray(changes)?changes.length+structure.length>0:Object.keys(changes).length>0;save.disabled=!dirty}
+   function mark(){const local=Array.isArray(changes)?changes.length+structure.length>0:Object.keys(changes).length>0;dirty=local||compositionDirty;save.disabled=!local||compositionDirty;compositionRefresh()}
    if(extension==='.ani'||extension==='.chr'){
     body.append(el('h3','',d.bone_count+' bones'+(d.frames?' | '+d.frames+' frames':'')));
     if(extension==='.ani'){numberField(body,'Native frame advance',d.speed,x=>{if(x===d.speed)delete changes.speed;else changes.speed=x;mark()});body.append(el('p','','Frame-advance edits affect animation timing; game testing is required. Existing hit and sound events are preserved.'));
@@ -73,7 +73,10 @@ window.openMotionEffects=async function(domain){
       for(const prop of ['position','position_rotation','scale','rotation']){const arr=[...(f[prop]||k[prop])];for(let i=0;i<3;i++)numberField(keyPane,prop.replaceAll('_',' ')+' '+['X','Y','Z'][i],arr[i],x=>{arr[i]=x;if(arr.every((v,j)=>v===k[prop][j]))delete f[prop];else f[prop]=arr.slice();edit({part:p.index,key:k.index},Object.keys(f).length?{fields:clone(f)}:null)})}
       numberField(keyPane,'Alpha',f.alpha??k.alpha,x=>{if(x===k.alpha)delete f.alpha;else f.alpha=x;edit({part:p.index,key:k.index},Object.keys(f).length?{fields:clone(f)}:null)},'1')
      }keySelect.onchange=key;key()
-    }choose.onchange=part;part()
+    }choose.onchange=part;part();
+    window.mountSfxComposition(body,id,d,()=>changes.length+structure.length===0,flag=>{
+     compositionDirty=flag;choose.disabled=flag;structPane.inert=pane.inert=flag;previewBtn.disabled=flag;mark()
+    }).then(refresh=>{if(typeof refresh==='function'){compositionRefresh=refresh;refresh()}})
    }
   }catch(e){err(right,e)}
  }

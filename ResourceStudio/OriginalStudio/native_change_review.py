@@ -75,6 +75,8 @@ def summarize(v):
                 label=x['bones'][i]['name']+' / frame '+str(j)
                 if 'translation' in e:add(label,'Translation',list(struct.unpack_from('<3f',a,at)),list(struct.unpack_from('<3f',b,at2)))
                 if 'quaternion' in e:add(label,'Rotation quaternion',list(struct.unpack_from('<4f',a,at-16)),list(struct.unpack_from('<4f',b,at2-16)))
+        elif kind=='Native effect composition draft':
+            rows.extend(v['validation']['composition_changes'])
         elif kind=='Native effect draft':
             structural=[e for e in edits if 'operation' in e]
             fields=[e for e in edits if 'operation' not in e]

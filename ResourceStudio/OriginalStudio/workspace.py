@@ -199,7 +199,7 @@ def review_draft(uid):
         original=p.read_bytes();new=q.read_bytes()
         if sha(new)!=row['after']:raise ValueError('Draft bytes changed')
         stale=sha(original)!=row['before']
-        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native terrain surface draft','Native cross-tile scenery draft','Native multi-tile terrain draft','Native animation draft','Native effect draft','Native model material draft','Native static geometry draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
+        if doc['kind'] in ('Native asset replacement','Native terrain height draft','Native terrain surface draft','Native cross-tile scenery draft','Native multi-tile terrain draft','Native animation draft','Native effect draft','Native effect composition draft','Native model material draft','Native static geometry draft','Native world placement draft','Native skeleton attachment draft','Native landscape object draft'):
             out.append({**row,'stale':stale,'diff':f'Binary replacement: {len(original)} -> {len(new)} bytes. Review source and replacement hashes and format validation. No live asset modified.','truncated':False})
         else:
             a,_,_=decode_text(original);b,_,_=decode_text(new)
