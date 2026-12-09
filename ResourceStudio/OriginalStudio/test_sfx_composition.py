@@ -22,6 +22,13 @@ def fixture(root,ops=OPS):
 def request(cat,ops=OPS):
     p=c.preview(cat,{'id':REL,'sha256':sha(RAW),'changes':ops})
     return {'id':REL,'sha256':sha(RAW),'changes':p['changes']},p
+FRESH={'operation':'create_native_part','kind':'Particle','asset':'hit1.dds','frames':1,
+       'texture_loop':1,'start':1,'duration':30,'label':'','bill_type':1,'alpha_type':2,'scale':[1,1,1]}
+EMITTER=dict(zip(f.PARTICLE_SHORTS,[2,8,2,10,20]))
+EMITTER.update(dict(zip(f.PARTICLE_BASE_FLOATS,[.2,.1,.04,.08,.02,.1,0,-.001,0,.15,.15,.15,0,0,0])))
+NEW_PARTS=[{**FRESH,'particle':EMITTER},
+           {**FRESH,'kind':'Mesh','asset':'obj_aaaa.o3d','start':0,'bill_type':4,'alpha_type':1,'scale':[.5,.5,.5]},
+           {**FRESH,'kind':'Custom mesh','asset':'cure2.dds','start':0,'bill_type':4,'scale':[1,2,.5],'points':20}]
 class CompositionTests(unittest.TestCase):
     def test_exact_retarget_fresh_part_and_merge(self):
         out,m=c.compose(ROOT,REL,RAW,OPS);a=f.sfx(RAW);b=f.sfx(out)
@@ -89,4 +96,74 @@ class CompositionTests(unittest.TestCase):
             (folder/'manifest.json').write_text(json.dumps(d),encoding='utf-8')
             with self.assertRaises(ValueError):pm.preview({'id':d['id']},root,drafts)
             self.assertTrue(all((root/p_).read_bytes()==RAW for p_ in paths))
+    def test_independent_new_parts_all_four_versions(self):
+        for name,ver in [('cure.sfx','legacy'),('sfx_effevefireshower01.sfx','SFX0.1'),('obj_bu01.sfx','SFX0.2'),('sfx_effchrrocket02.sfx','SFX0.3')]:
+            rel='Client/SFX/'+name;raw,d=c.effect(ROOT,rel)
+            out,m=c.compose(ROOT,rel,raw,NEW_PARTS);q=f.sfx(out)
+            self.assertEqual(q['format'],ver);self.assertEqual(q['part_count'],d['part_count']+3)
+            self.assertEqual(m['new_particle_peak_bound'],48)
+            self.assertEqual(m['appended_parts'],3)
+            for x,y in zip(d['parts'],q['parts']):self.assertEqual(c.payload(raw,x),c.payload(out,y))
+            p,mesh,custom=q['parts'][-3:]
+            self.assertEqual([x['kind'] for x in (p,mesh,custom)],['Particle','Mesh','Custom mesh'])
+            self.assertEqual([k['frame'] for k in p['keys']],[1,31])
+            self.assertEqual([k['alpha'] for k in p['keys']],[255,0])
+            for k,v in EMITTER.items():self.assertAlmostEqual(p['particle'][k],v,places=6)
+            self.assertEqual(len(p['particle']),{'legacy':20,'SFX0.1':20,'SFX0.2':42,'SFX0.3':43}[ver])
+            self.assertTrue(all(v==0 for k,v in p['particle'].items() if k not in EMITTER))
+            self.assertEqual(mesh['texture'],'obj_aaaa.o3d');self.assertEqual(mesh['keys'][0]['scale'],[.5,.5,.5])
+            self.assertEqual(custom['points'],20);self.assertEqual(custom['keys'][0]['position_rotation'],[0,0,1])
+            self.assertEqual(custom['keys'][0]['scale'],[1,2,.5])
+            self.assertEqual([k['frame'] for k in custom['keys']],[0,30])
+            self.assertEqual(p['name'],'Studio Particle' if ver in ('SFX0.2','SFX0.3') else 'hit1.dds')
+            self.assertIn('Client/Model/obj_aaaa.o3d',m['dependencies'])
+            self.assertEqual((ROOT/rel).read_bytes(),raw)
+    def test_new_emitter_parameter_guards(self):
+        bad=[{**EMITTER,'create_count':0},{**EMITTER,'create_count':257},{**EMITTER,'create_count':256,'create_interval':1},
+             {**EMITTER,'appear_frames':11},{**EMITTER,'keep_frames':20},{**EMITTER,'disappear_frames':31},
+             {**EMITTER,'velocity_y_low':1},{**EMITTER,'scale_x':0},{**EMITTER,'scale_speed_x':-1},
+             {**EMITTER,'acceleration_x':float('nan')},{k:v for k,v in EMITTER.items() if k!='scale_z'}]
+        for p in bad:
+            with self.subTest(p=p),self.assertRaises(ValueError):c.compose(ROOT,REL,RAW,[{**FRESH,'particle':p}])
+        for q in ({'start':0},{'start':65530},{'duration':0},{'scale':[.5,1,1]},{'frames':2},{'label':'Modern label'},{'alpha_type':3},{'bill_type':0}):
+            with self.subTest(q=q),self.assertRaises(ValueError):c.compose(ROOT,REL,RAW,[{**NEW_PARTS[0],**q}])
+        large={**NEW_PARTS[0],'duration':100,'particle':{**EMITTER,'create_count':100,'create_interval':1}}
+        with self.assertRaisesRegex(ValueError,'combined'):c.compose(ROOT,REL,RAW,[large,large,large])
+    def test_custom_mesh_points_and_static_model_guards(self):
+        for q in ({'points':0},{'points':7},{'points':65},{'scale':[1,0,1]},{'asset':'obj_aaaa.o3d'}):
+            with self.subTest(q=q),self.assertRaises(ValueError):c.compose(ROOT,REL,RAW,[{**NEW_PARTS[2],**q}])
+        for q in ({'asset':'hit1.dds'},{'frames':2},{'texture_loop':2},{'asset':'Item_RidRidAnipiyoco01.o3d'}):
+            with self.subTest(q=q),self.assertRaises((ValueError,OSError)):c.compose(ROOT,REL,RAW,[{**NEW_PARTS[1],**q}])
+    def test_modern_fresh_sequence_and_name(self):
+        rel='Client/SFX/obj_bu01.sfx';raw=(ROOT/rel).read_bytes()
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);tex=root/'Client/SFX/Texture';tex.mkdir(parents=True)
+            for n in ('qa01.dds','qa02.dds'):(tex/n).write_bytes((ROOT/'Client/SFX/Texture/hit1.dds').read_bytes())
+            q={**NEW_PARTS[0],'asset':'qa01.dds','frames':2,'texture_loop':8,'label':'QA visible emitter'}
+            out,m=c.compose(root,rel,raw,[q]);p=f.sfx(out)['parts'][-1]
+            self.assertEqual(p['name'],'QA visible emitter');self.assertEqual(p['texture'],'qa01.dds')
+            self.assertEqual((p['texture_frames'],p['texture_loop']),(2,8));self.assertEqual(len(m['dependencies']),2)
+            (tex/'qa02.dds').unlink()
+            with self.assertRaises((ValueError,OSError)):c.compose(root,rel,raw,[q])
+    def test_fresh_part_replay_and_interrupted_recovery(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);cat,paths,drafts=fixture(root,NEW_PARTS);req,p=request(cat,NEW_PARTS)
+            d=c.draft(cat,req,drafts=drafts);q=pm.preview({'id':d['id']},root,drafts)
+            self.assertEqual(q['change_count'],3);self.assertEqual(q['changes'][0]['after']['maximum_alive_particles'],48)
+            tx=pm.apply_transaction({'id':d['id'],'confirm':'APPLY RESOURCE','review_sha256':q['review_sha256']},root,drafts,lambda:True)
+            self.assertTrue(all(sha((root/p_).read_bytes())==p['preview_sha256'] for p_ in paths))
+            pm.undo_transaction({'id':tx['id'],'confirm':'UNDO RESOURCE'},root,lambda:True)
+            self.assertTrue(all((root/p_).read_bytes()==RAW for p_ in paths))
+            tx=pm.apply_transaction({'id':d['id'],'confirm':'APPLY RESOURCE','review_sha256':q['review_sha256']},root,drafts,lambda:True)
+            tx['state']='prepared';pm.record(pm.state_dir(root)/tx['id'],tx);(root/paths[0]).write_bytes(RAW)
+            z=rr.recovery_preview({'id':tx['id']},root);rr.recover({'id':tx['id'],'review_sha256':z['review_sha256'],'confirm':'RECOVER RESOURCE'},root,lambda:True)
+            self.assertTrue(all((root/p_).read_bytes()==RAW for p_ in paths))
+    def test_fresh_part_playback_snapshot(self):
+        import native_sfx_playback as play
+        out,m=c.compose(ROOT,REL,RAW,NEW_PARTS)
+        r=play.prepare(w.Catalog(ROOT),{'id':REL,'sha256':sha(RAW),'mode':'composition','changes':NEW_PARTS})
+        self.assertEqual(r['preview_sha256'],sha(out));self.assertEqual(r['parts'][-3]['particle']['create_count'],8)
+        self.assertEqual(r['parts'][-2]['mesh'],'obj_aaaa.o3d')
+        self.assertEqual(r['meshes']['obj_aaaa.o3d']['triangles'],88);self.assertEqual(r['parts'][-1]['points'],20)
+        self.assertEqual(r['parts'][-1]['textures'],['cure2.dds']);self.assertFalse(r['runtime_modified'])
 if __name__=='__main__':unittest.main(verbosity=2)
