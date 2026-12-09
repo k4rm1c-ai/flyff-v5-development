@@ -38,11 +38,11 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
   clear.disabled=busy||!ops.length;previewBtn.disabled=disabled||!ops.length;save.disabled=disabled||!review;
   queue.replaceChildren();
   for(let i=0;i<ops.length;i++){const x=ops[i],label=x.operation==='merge'?'Merge '+x.source.split('/').pop()+' · parts '+x.parts.join(', '):x.operation==='retarget'?'Part '+x.part+' → '+x.asset+' ('+x.frames+' frames)':'Create billboard '+x.asset+' · '+x.duration+' frames';
-   const remove=btn('Remove composition operation',()=>{ops.splice(i,1);invalidate();onDirty(ops.length>0);mark()});remove.disabled=busy;queue.append(put(el('div','toolbar'),el('small','',(i+1)+'. '+label),remove))}
+   const remove=btn('Remove composition operation',()=>{ops.splice(i,1);invalidate();onDirty(ops.length>0,clone(ops));mark()});remove.disabled=busy;queue.append(put(el('div','toolbar'),el('small','',(i+1)+'. '+label),remove))}
   if(!ops.length)queue.append(el('small','','No composition operations queued.'));
   if(!canEdit())queue.append(el('p','note','Save or discard the existing keyframe/particle edits before composing new parts.'));
  }
- function push(o){if(ops.length>=64||busy||!canEdit())return;if(ops.some(x=>JSON.stringify(x)===JSON.stringify(o))){toast('Operation already queued');return}ops.push(o);invalidate();onDirty(true);mark()}
+ function push(o){if(ops.length>=64||busy||!canEdit())return;if(ops.some(x=>JSON.stringify(x)===JSON.stringify(o))){toast('Operation already queued');return}ops.push(o);invalidate();onDirty(true,clone(ops));mark()}
  function num(n,lo,hi){const v=Number(n.value);if(n.value.trim()===''||!Number.isInteger(v)||v<lo||v>hi)throw Error('Enter an integer from '+lo+' to '+hi);return v}
  function queueAssetOp(){
   try{const n=(d.format==='legacy'||kind()==='Mesh')?1:num(frames,1,64);
@@ -77,7 +77,7 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  }
  // The queue is separate from the legacy part/key editor. Clear it before
  // authoring normal field changes; notify the shared dirty guard atomically.
- const update=()=>{onDirty(ops.length>0);mark()};
+ const update=()=>{onDirty(ops.length>0,clone(ops));mark()};
  clear.onclick=()=>{if(busy)return;ops=[];invalidate();update()};
  // Removal uses a wrapper so discarding the final operation clears dirty.
  const observerMark=mark;

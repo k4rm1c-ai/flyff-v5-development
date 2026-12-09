@@ -13,7 +13,7 @@ window.openMotionEffects=async function(domain){
  async function open(id,extension){if(!confirmLeave())return;dirty=false;const t=++req;current=id;right.replaceChildren(el('div','meta muted','Reading native asset...'));
   try{if(extension==='.o3d'){right.replaceChildren(el('div','pane-head',id.split('/').pop()));await window.mountModelViewer(right,id);return}
    const d=await api('/v2/motion-fx?'+new URLSearchParams({id}));if(v!==version||t!==req)return;const body=el('div','meta');right.replaceChildren(el('div','pane-head',id.split('/').pop()),body);body.append(el('small','mono',d.format+' | '+d.sha256.slice(0,16)));
-   let changes=extension==='.sfx'?[]:{},structure=[],compositionDirty=false,compositionRefresh=()=>{};
+   let changes=extension==='.sfx'?[]:{},structure=[],compositionDirty=false,compositionOps=[],compositionRefresh=()=>{};
    const save=btn('Save native review draft',async()=>{try{const j=await api('/v2/motion-fx/draft',{id,sha256:d.sha256,changes:extension==='.sfx'?[...changes,...structure]:changes});dirty=false;toast('Native draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
    function mark(){const local=Array.isArray(changes)?changes.length+structure.length>0:Object.keys(changes).length>0;dirty=local||compositionDirty;save.disabled=!local||compositionDirty;compositionRefresh()}
    if(extension==='.ani'||extension==='.chr'){
@@ -74,9 +74,10 @@ window.openMotionEffects=async function(domain){
       numberField(keyPane,'Alpha',f.alpha??k.alpha,x=>{if(x===k.alpha)delete f.alpha;else f.alpha=x;edit({part:p.index,key:k.index},Object.keys(f).length?{fields:clone(f)}:null)},'1')
      }keySelect.onchange=key;key()
     }choose.onchange=part;part();
-    window.mountSfxComposition(body,id,d,()=>changes.length+structure.length===0,flag=>{
-     compositionDirty=flag;choose.disabled=flag;structPane.inert=pane.inert=flag;previewBtn.disabled=flag;mark()
-    }).then(refresh=>{if(typeof refresh==='function'){compositionRefresh=refresh;refresh()}})
+    window.mountSfxComposition(body,id,d,()=>changes.length+structure.length===0,(flag,ops)=>{
+     compositionDirty=flag;compositionOps=ops||[];choose.disabled=flag;structPane.inert=pane.inert=flag;previewBtn.disabled=flag;mark()
+    }).then(refresh=>{if(typeof refresh==='function'){compositionRefresh=refresh;refresh()}});
+    window.mountSfxPlayback(body,id,d,()=>compositionOps.length?{id,sha256:d.sha256,mode:'composition',changes:clone(compositionOps)}:(changes.length+structure.length?{id,sha256:d.sha256,mode:'edits',changes:clone([...changes,...structure])}:null))
    }
   }catch(e){err(right,e)}
  }

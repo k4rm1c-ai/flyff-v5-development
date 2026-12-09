@@ -1,0 +1,21 @@
+/* Deterministic native-frame sampling and bounded approximate particles. */
+const assert=require('node:assert/strict'),m=require('./sfx_playback.js');
+const key=(frame,alpha,position=[0,0,0],scale=[1,1,1])=>({frame,alpha,position,scale,rotation:[0,0,0],position_rotation:[0,0,0]});
+const part={index:0,enabled:true,kind:'Billboard',bill_type:1,alpha_type:2,keys:[key(10,255),key(20,0,[10,0,0],[2,2,2])],textures:['a01.dds','a02.dds','a03.dds','a04.dds'],texture_loop:8};
+assert.equal(m.keyAt(part,9),null);assert.equal(m.keyAt(part,21),null);assert.equal(m.keyAt({...part,enabled:false},15),null);
+assert.deepEqual(m.keyAt(part,15).position,[5,0,0]);assert.deepEqual(m.keyAt(part,15).scale,[1.5,1.5,1.5]);assert.equal(m.keyAt(part,15).alpha,128);assert.equal(m.keyAt(part,20).alpha,0);
+assert.equal(m.textureAt(part,0),'a01.dds');assert.equal(m.textureAt(part,2),'a02.dds');assert.equal(m.textureAt(part,7),'a04.dds');assert.equal(m.textureAt(part,8),'a01.dds');assert.equal(m.textureAt({...part,texture_loop:0},3),null);
+const r=m.rotate([1,0,0],[0,90,0]);assert.ok(Math.abs(r[0])<1e-9&&Math.abs(r[2]+1)<1e-9);
+const p={create_interval:2,create_count:3,appear_frames:2,keep_frames:3,disappear_frames:6,position_variance:0,position_variance_y:0,velocity_y_low:1,velocity_y_high:1,velocity_xz_low:0,velocity_xz_high:0,acceleration_x:0,acceleration_y:1,acceleration_z:0,scale_x:1,scale_y:1,scale_z:1,scale_speed_x:.5,scale_speed_y:0,scale_speed_z:0};
+const emitter={...part,kind:'Particle',particle:p,keys:[key(10,200),key(30,200)]};
+const sample=m.particlesAt(emitter,14,m.keyAt(emitter,14),192);assert.equal(sample.total,9);assert.equal(sample.particles.length,9);
+const old=sample.particles[0];assert.equal(old.age,4);assert.deepEqual(old.position,[0,10,0]);assert.deepEqual(old.scale,[3,1,1]);assert.equal(old.alpha,134);
+assert.equal(m.particleAlpha(p,1,200),100);assert.equal(m.particleAlpha(p,3,200),200);
+assert.deepEqual(sample,m.particlesAt(emitter,14,m.keyAt(emitter,14),192));
+assert.equal(m.particlesAt(emitter,14,m.keyAt(emitter,14),2).particles.length,2);
+assert.equal(m.particlesAt(emitter,14,m.keyAt(emitter,14),0).total,9);
+assert.equal(m.particlesAt(emitter,30,m.keyAt(emitter,30),192).total,0);
+const burst={...emitter,particle:{...p,create_interval:0}};assert.equal(m.particlesAt(burst,13,m.keyAt(burst,13)).total,3);assert.equal(m.particlesAt(burst,16,m.keyAt(burst,16)).total,0);
+const many={parts:Array.from({length:12},(_,i)=>({...emitter,index:i,particle:{...p,create_count:1000}}))};
+const dense=m.sample(many,14);assert.equal(dense.shownParticles,600);assert.equal(dense.totalParticles,36000);assert.equal(m.sample(many,14,3).active,1);
+console.log('Native key interpolation, texture timing, particle lifespan/acceleration, deterministic sampling and 600-particle budget verified');
