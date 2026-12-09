@@ -40,6 +40,15 @@ def main():
             struct.pack_into('<16f',out,o['edit_offsets']['bounds']-64,
                              0,2,0,0,-3,0,0,0,0,0,1,0,10,20,30,1)
         raw=bytes(out)
+    if os.environ.get('STUDIO_REPLACE_EFFECTS')=='1':
+        import native_model as nm
+        out=bytearray(raw)
+        for o in nm.parse(raw,FILE,edit_detail=True)['objects']:
+            last=o['materials'][-1]
+            block=last['name_offset']+4+last['name_length']+4
+            for slot in range(len(o['blocks'])):
+                struct.pack_into('<2i',out,block+136*slot+12,6 if slot==0 else 8,128 if slot==0 else 0)
+        raw=bytes(out)
     with tempfile.TemporaryDirectory(prefix='studio-replace-browser-') as temp:
         root=Path(temp)
         paths=['Client/Model/'+FILE,'Server/Resource/Model/'+FILE]

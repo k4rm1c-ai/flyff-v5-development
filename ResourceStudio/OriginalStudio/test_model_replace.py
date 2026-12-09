@@ -45,6 +45,29 @@ class ReplacementTests(unittest.TestCase):
         q=parse(out)['objects'][0];n=q['materials'][0]
         self.assertEqual(out[a+36:a+64],raw[a+36:a+64])
         self.assertEqual(out[n['offset']:n['name_offset']+4+n['name_length']],raw[m['offset']:m['name_offset']+4+m['name_length']])
+    def test_supported_static_effects_exact_block_preservation(self):
+        m=parse(RAW)['objects'][0]['materials'][0]
+        block=m['name_offset']+4+m['name_length']+4
+        for effect,amount in ((0,255),(2,128),(4,0),(6,255),(8,0),(12,255)):
+            with self.subTest(effect=effect,amount=amount):
+                raw=bytearray(RAW)
+                struct.pack_into('<2i',raw,block+12,effect,amount)
+                out,meta=r.patch(bytes(raw),FILE,0,0,LOW)
+                n=parse(out)['objects'][0]['materials'][0]
+                at=n['name_offset']+4+n['name_length']+4
+                self.assertEqual(out[at+8:at+136],raw[block+8:block+136])
+                self.assertEqual(struct.unpack_from('<2i',out,at),(0,1))
+                self.assertFalse(meta['native_engine_verified'])
+    def test_reject_unsupported_effects_amount_and_palettes(self):
+        m=parse(RAW)['objects'][0]['materials'][0]
+        block=m['name_offset']+4+m['name_length']+4
+        for effect,amount,bones,palette in ((1,0,0,0),(16,0,0,0),(32,0,0,0),(64,0,0,0),
+                (10,128,0,0),(-1,0,0,0),(2,-1,0,0),(2,256,0,0),(4,0,1,0),(4,0,0,1)):
+            with self.subTest(effect=effect,amount=amount,bones=bones,palette=palette):
+                raw=bytearray(RAW)
+                struct.pack_into('<4i',raw,block+12,effect,amount,bones,palette)
+                with self.assertRaisesRegex(ValueError,'Special material'):
+                    r.patch(bytes(raw),FILE,0,0,LOW)
     def test_reject_invalid_geometry_and_targets(self):
         for group,index,obj in [(True,0,HIGH),(0,False,HIGH),(3,0,HIGH),(0,1,HIGH),(0,0,'v 0 0 0'),(0,0,HEADER+'f 1 2 3'),(0,0,HEADER+'f 1/1 1/2 3/3')]:
             with self.subTest(group=group,index=index,obj=obj),self.assertRaises(ValueError):

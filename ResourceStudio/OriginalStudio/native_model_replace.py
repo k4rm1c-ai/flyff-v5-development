@@ -1,7 +1,7 @@
 """Conservative topology-changing replacement of one existing static O3D object.
 
 OBJ coordinates are object-local (right-handed); no live writes. The initial
-supported subset is a positive, well-conditioned affine root transform with contiguous ordinary material blocks.
+supported subset is a positive, well-conditioned affine root transform with contiguous supported static material blocks.
 Retain the original material bytes, identity, other LODs and collision.
 """
 from __future__ import annotations
@@ -73,8 +73,14 @@ def patch(raw,filename,group,index,obj):
     block_count=material['name_offset']+4+material['name_length']
     need(struct.unpack_from('<i',raw,block_count)[0]==len(blocks),'Unexpected material block count')
     block=block_count+4
+    # GameSource/Program/_Common/ModelGlobal.h and Object3D.h:
+    # XE_2SIDE, XE_OPACITY and XE_SELF_ILLUMINATE use normal vertex data.
+    # SetState in object3d.cpp treats opacity and self illumination as
+    # mutually exclusive branches; do not admit ambiguous combinations.
+    # Reflection, bump, specular, unknown flags and bone palettes stay protected.
     for slot in range(len(blocks)):
-        need(struct.unpack_from('<34i',raw,block+136*slot)[3:]==(0,)*31,
+        effect,amount,bones,*palette=struct.unpack_from('<31i',raw,block+136*slot+12)
+        need(effect in (0,2,4,6,8,12) and 0<=amount<=255 and bones==0 and not any(palette),
              'Special material effects or bone palettes require review')
     labels=['material_'+str(i) for i in range(len(materials))]
     g=create.parse_obj(obj,material_names=labels if len(labels)>1 else None)
@@ -110,6 +116,13 @@ def patch(raw,filename,group,index,obj):
     for key in ('kind','id','parent','parent_type','local_matrix','bone_ids','flags','physique'):
         need(replacement[key]==target[key],'Object metadata changed: '+key)
     need(replacement['blocks']==expected,'Replacement material coverage mismatch')
+    last=replacement['materials'][-1]
+    new_block=last['name_offset']+4+last['name_length']+4
+    for slot in range(len(blocks)):
+        old_at=block+136*slot
+        new_at=new_block+136*slot
+        need(out[new_at+8:new_at+136]==raw[old_at+8:old_at+136],
+             'Original material block bytes changed')
     need(len(replacement['materials'])==len(materials),'Original material count changed')
     for m,old_m in zip(replacement['materials'],materials):
         need(out[m['offset']:m['name_offset']+4+m['name_length']]==raw[old_m['offset']:old_m['name_offset']+4+old_m['name_length']],
