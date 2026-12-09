@@ -10,7 +10,7 @@ import base64,io,json,math,re,struct,time,uuid,zipfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
-import workspace as ws,promotion as pm,native_model as nm
+import workspace as ws,promotion as pm,native_model as nm,native_lod_simplify as simplify
 from native_ui import sha
 
 KIND='Native new model package'
@@ -173,14 +173,19 @@ def encode(name,lods,collision,tex):
     return raw
 
 def plan(data,root=ws.ROOT):
-    need(isinstance(data,dict) and set(data)=={'name','texture','lods','collision_mode','collision_obj'},'Invalid new model request')
+    fields={'name','texture','lods','collision_mode','collision_obj'}
+    need(isinstance(data,dict) and set(data) in (fields,fields|{'lod_generation'}),'Invalid new model request')
     name=data['name'];rel,symbol,pins=identity(root,name)
     tex=data['texture'];p,digest=texture_pin(root,tex);pins[p]=digest
     lods=data['lods'];mode=data['collision_mode'];ct=data['collision_obj']
     need(isinstance(lods,list) and len(lods) in (1,3) and all(isinstance(x,str) for x in lods),'Provide one render LOD or exactly three LODs')
     need(mode in ('none','box','obj') and isinstance(ct,str) and (bool(ct)==(mode=='obj')),'Invalid collision mode or OBJ')
     need(sum(len(x.encode('utf-8')) for x in lods)+len(ct.encode('utf-8'))<=MAX_INPUT,'Combined OBJ inputs exceed 2 MiB')
-    gs=[parse_obj(t) for t in lods]
+    gs=[parse_obj(t) for t in lods];generated=None
+    if 'lod_generation' in data:
+        need(len(gs)==1,'Automatic LOD generation takes exactly one high-detail OBJ')
+        reduced,generated=simplify.generate(gs[0],data['lod_generation'])
+        gs.extend(reduced)
     if len(gs)==3:
         need(gs[0]['triangles']>=gs[1]['triangles']>=gs[2]['triangles'],'LOD triangle counts must be nonincreasing')
         # Use an identical model-space pivot; grossly displaced low LODs
@@ -206,6 +211,10 @@ def plan(data,root=ws.ROOT):
           'dependencies':pins,'files':files,'plan_sha256':stamp,'preview_sha256':sha(raw),'creation_only':True,'runtime_modified':False,
           'deployment_supported':False,'native_engine_verified':False,'registration_checklist':CHECKLIST,
           'note':'Independent single-material static O3D v22, matching client/server files. Artist-supplied LODs; no automatic decimation. Embedded serial is a deterministic candidate, not a registered numeric model ID. Native rendering/collision and registration require separate review.'}
+    if generated is not None:
+        meta['lod_generation']=generated
+        meta['registration_checklist']=[x.replace('lower-detail meshes are artist-supplied, not automatically simplified.','lower-detail meshes are conservative generated candidates; inspect actual achieved reduction and shading.') for x in CHECKLIST]
+        meta['note']='Independent static O3D v22 with protected-edge endpoint-collapse LODs, identical client/server files. High-detail and collision geometry unchanged. Targets may be missed; displacement bound is for source vertices, not a global surface-error or intersection proof. Native registration and rendering require review.'
     return raw,meta,gs,coll
 
 def verify_geometry(raw,o,g):
