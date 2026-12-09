@@ -4,12 +4,14 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=
 const {spawn}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const base=process.env.STUDIO_URL||'http://127.0.0.1:8767';
+const fixtureRoot=process.env.STUDIO_MATERIAL_FIXTURE_ROOT,mip=process.env.STUDIO_MATERIAL_MIP_TEST==='1';
+if((mip||fixtureRoot)&&(!fixtureRoot||!process.env.STUDIO_MATERIAL_DRAFT_ROOT||!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)||base.endsWith(':8767')))throw Error('Mip testing requires an isolated local fixture and explicit draft root');
 const edge=process.env.STUDIO_EDGE||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 async function wait(fn,label,ms=25000){const end=Date.now()+ms;let last;while(Date.now()<end){try{if(await fn())return}catch(e){last=e}await sleep(150)}throw Error(label+(last?': '+last.message:''))}
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p}
 (async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-native-ui-qa-')),p=await port(),checks=[],errors=[];
- const qaName='obj_material_qa'+require('node:crypto').randomBytes(4).toString('hex'),draftRoot=path.resolve(__dirname,'..','Drafts','OriginalStudio');
+ const qaName='obj_material_qa'+require('node:crypto').randomBytes(4).toString('hex'),draftRoot=process.env.STUDIO_MATERIAL_DRAFT_ROOT||path.resolve(__dirname,'..','Drafts','OriginalStudio');
  let qaId=null;
  const proc=spawn(edge,['--headless=new','--window-size=1440,1000','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-extensions','--remote-debugging-address=127.0.0.1','--remote-debugging-port='+p,'--user-data-dir='+dir,'about:blank'],{stdio:'ignore',windowsHide:true});let sock;
  proc.on('error',e=>errors.push(e.message));
@@ -46,6 +48,18 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await inputFile('New PNG Stone',png);await set('New model collision mode','box');await click('Validate new native model');
   await expect(canvas+'?.dataset.ready==="true"&&document.body.innerText.includes("Verified material assignments")&&document.body.innerText.includes("3 new DDS quality variant files | 5 total package files")&&'+enabled('Save new model package'),'Mixed existing and imported textures generate a valid five-file package');
   await expect('document.body.innerText.includes("Wood 2 triangles | Stone 2 triangles")&&document.body.innerText.includes("32x16, 16x8, 8x4")&&'+canvas+'.dataset.drawnTriangles==="16"','Material block counts, DDS quality sizes and collision overlay are visible');
+  if(mip){
+   const checkbox='document.querySelector("[aria-label=\\"Generate DDS mip chain Stone\\"]")';
+   await expect(checkbox+'?.type==="checkbox"&&!'+checkbox+'.checked','Mip chain generation is opt-in');
+   await ev(checkbox+'.click()');
+   await expect('!('+enabled('Save new model package')+')&&'+canvas+'.dataset.ready==="false"','Mip option change invalidates the saved plan');
+   await click('Validate new native model');
+   await expect(canvas+'?.dataset.ready==="true"&&document.body.innerText.includes("32x16 (6 mip levels), 16x8 (5 mip levels), 8x4 (4 mip levels)")&&'+enabled('Save new model package'),'Full mip counts visible for all three quality variants');
+   await inputFile('New PNG Stone',bad);await click('Validate new native model');
+   await expect('document.body.innerText.includes("require an opaque PNG")&&!('+enabled('Save new model package')+')','Transparent PNG remains blocked with mip chains enabled');
+   await inputFile('New PNG Stone',png);await click('Validate new native model');
+   await expect(canvas+'?.dataset.ready==="true"&&'+enabled('Save new model package'),'Opaque mip package revalidated');
+  }
   await set('New texture filename Stone',tex.replace('.dds','_changed.dds'));
   await expect('!('+enabled('Save new model package')+')&&'+canvas+'.dataset.ready==="false"','Texture assignment changes invalidate exact package review');
   await set('New texture filename Stone',tex);await click('Validate new native model');
@@ -55,11 +69,17 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   qaId=await ev('document.body.innerText.match(/New model package ([a-f0-9]{16}) saved/)[1]');
   const d=JSON.parse(fs.readFileSync(path.join(draftRoot,qaId,'manifest.json'),'utf8'));
   assert.equal(d.files.length,5);assert.equal(d.validation.materials.length,2);
+  if(mip)assert.deepEqual(d.validation.materials[1].quality_variants.map(v=>v.mip_levels),[6,5,4]);
   const dl=path.join(dir,'downloads');fs.mkdirSync(dl,{recursive:true});await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dl,eventsEnabled:true});
   await click('Download saved model ZIP');
   const file=path.join(dl,qaName+'-model-review.zip');await wait(()=>fs.existsSync(file)&&fs.statSync(file).size>100,'Actual material ZIP download');
-  const script="import sys,zipfile,json,hashlib,pathlib,io; from PIL import Image; import native_model as nm; z=zipfile.ZipFile(sys.argv[1]); m=json.loads(z.read('manifest.json')); rows=m['files']; a,b=[z.read(r['path']) for r in rows[:2]]; d=nm.parse(a,sys.argv[2]+'.o3d'); assert z.testzip() is None and len(rows)==5 and a==b and len(d['objects'][0]['materials'])==2 and d['objects'][0]['blocks']==[{'start':0,'triangles':2,'material':0},{'start':6,'triangles':2,'material':1}]; assert all(hashlib.sha256(z.read(r['path'])).hexdigest()==r['after'] for r in rows); assert all(not (pathlib.Path.cwd().parents[1]/r['path']).exists() for r in rows); assert [Image.open(io.BytesIO(z.read(r['path']))).size for r in rows[2:]]==[(32,16),(16,8),(8,4)]; assert all(Image.open(io.BytesIO(z.read(r['path']))).convert('RGBA').getpixel((0,0))==(11,22,33,255) for r in rows[2:]); assert 'inputs/materials.json' in z.namelist(); print('ZIP VERIFIED')";
-  assert.match(require('node:child_process').execFileSync('python',['-B','-c',script,file,qaName],{encoding:'utf8'}),/ZIP VERIFIED/);
+  const script="import sys,zipfile,json,hashlib,pathlib,io; from PIL import Image; import native_model as nm; z=zipfile.ZipFile(sys.argv[1]); m=json.loads(z.read('manifest.json')); rows=m['files']; a,b=[z.read(r['path']) for r in rows[:2]]; d=nm.parse(a,sys.argv[2]+'.o3d'); assert z.testzip() is None and len(rows)==5 and a==b and len(d['objects'][0]['materials'])==2 and d['objects'][0]['blocks']==[{'start':0,'triangles':2,'material':0},{'start':6,'triangles':2,'material':1}]; assert all(hashlib.sha256(z.read(r['path'])).hexdigest()==r['after'] for r in rows); assert all(not (pathlib.Path(sys.argv[3])/r['path']).exists() for r in rows); assert [Image.open(io.BytesIO(z.read(r['path']))).size for r in rows[2:]]==[(32,16),(16,8),(8,4)]; assert all(Image.open(io.BytesIO(z.read(r['path']))).convert('RGBA').getpixel((0,0))==(11,22,33,255) for r in rows[2:]); assert 'inputs/materials.json' in z.namelist(); print('ZIP VERIFIED')";
+  assert.match(require('node:child_process').execFileSync('python',['-B','-c',script,file,qaName,fixtureRoot||path.resolve(__dirname,'..','..')],{encoding:'utf8'}),/ZIP VERIFIED/);
+  if(mip){
+   const mipScript="import sys,zipfile,json,struct; z=zipfile.ZipFile(sys.argv[1]); d=json.loads(z.read('manifest.json')); files=d['files'][2:]; assert json.loads(z.read('inputs/materials.json'))[1]['mipmaps'] is True; assert len(files)==3; levels=[6,5,4]; pixel=bytes([33,22,11,255]); exec('for row,n in zip(files,levels):\\n b=z.read(row[\\\"path\\\"]); h,w=struct.unpack_from(\\\"<2I\\\",b,12); assert struct.unpack_from(\\\"<I\\\",b,28)[0]==n; assert struct.unpack_from(\\\"<I\\\",b,108)[0]==0x401008; o=128\\n for i in range(n):\\n  k=w*h*4; assert b[o:o+k]==pixel*(w*h); o+=k; w=max(1,w//2); h=max(1,h//2)\\n assert o==len(b)'); print('ALL MIPS VERIFIED')";
+   assert.match(require('node:child_process').execFileSync('python',['-B','-c',mipScript,file],{encoding:'utf8'}),/ALL MIPS VERIFIED/);
+   checks.push('Actual ZIP includes every exact opaque mip level and pinned input option');console.log('PASS '+checks.at(-1));
+  }
   checks.push('Actual ZIP verifies both O3D copies, three DDS variants, pixels and hashes');console.log('PASS '+checks.at(-1));
   await click('Open saved model in Drafts & review');
   await expect('Array.from(document.querySelectorAll(".card h3")).some(n=>n.textContent==="Native new model package - '+qaId+'")','Saved multi-material model available in Drafts & review');

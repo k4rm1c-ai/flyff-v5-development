@@ -244,7 +244,10 @@ def _plan(data,root=ws.ROOT):
     if material_meta is not None:
         meta['materials']=material_meta;meta['new_texture_files']=len(new_assets);meta['model_file_count']=2
         meta['note']='Explicit opaque material mappings and contiguous native blocks. Existing texture variants are pinned where available; new PNGs are converted to verified legacy 32-bit DDS quality variants. '+meta['note'].replace('single-material ','')
-        meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. New DDS files have one image level, no generated mip chain; verify texture filtering and resource packaging.']
+        if any(row.get('mipmaps') for row in material_meta):
+            meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. Opted-in DDS files include full mip chains; other new DDS files have one image level. The checkout native Material.cpp loader requests four levels; verify actual filtering, selected quality variant and resource packaging in isolated native acceptance.']
+        else:
+            meta['registration_checklist']=[*meta['registration_checklist'],'Review opaque material appearance and all texture quality variants in the native renderer. New DDS files have one image level, no generated mip chain; verify texture filtering and resource packaging.']
     return raw,meta,gs,coll,payloads
 
 def plan(data,root=ws.ROOT):

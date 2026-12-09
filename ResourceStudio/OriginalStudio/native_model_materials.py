@@ -1,4 +1,4 @@
-"""Explicit material mapping and opaque PNG-to-DDS new texture review assets.
+"""Explicit material mapping and opaque PNG-to-DDS (optional full mip chain) review assets.
 
 No external MTL or image path is followed. Native D3D9 normal mesh material
 blocks use a 16-entry material array. All new files remain review-only.
@@ -25,7 +25,10 @@ def names(rows):
     need(isinstance(rows,list) and 1<=len(rows)<=16,'Choose one to 16 explicit material mappings')
     result=[]
     for row in rows:
-        need(isinstance(row,dict) and set(row)=={'name','texture','png'},'Invalid material mapping')
+        fields={'name','texture','png'}
+        need(isinstance(row,dict) and set(row) in (fields,fields|{'mipmaps'}),'Invalid material mapping')
+        if 'mipmaps' in row:
+            need(type(row['mipmaps']) is bool and bool(row['png']),'Mip chains are optional only for a new PNG')
         n=row['name']
         need(isinstance(n,str) and NAME.fullmatch(n) is not None and n==n.strip(),'Invalid OBJ material name')
         need(n not in result,'Duplicate OBJ material mapping')
@@ -40,7 +43,45 @@ def png_bytes(text):
     need(0<len(raw)<=MAX_PNG,'Imported PNG exceeds 512 KiB')
     return raw
 
-def convert_png(raw):
+def mip_sizes(size):
+    # Full non-square power-of-two chain, clamping each dimension at one.
+    w,h=size;out=[(w,h)]
+    while (w,h)!=(1,1):
+        w,h=max(1,w//2),max(1,h//2);out.append((w,h))
+    return out
+
+def append_mips(dds,image):
+    # Pillow emits a legacy uncompressed A8R8G8B8 DDS top level.
+    # DDS_HEADER offsets include the four-byte magic. Do not produce DX10,
+    # volume/cube data, compressed levels or altered top-level bytes.
+    w,h=image.size
+    need(dds[:4]==b'DDS ' and len(dds)==128+w*h*4,'Unexpected base DDS')
+    need(struct.unpack_from('<7I',dds,4)==(124,0x100f,h,w,w*4,0,0),'Unexpected base DDS header')
+    need(struct.unpack_from('<8I',dds,76)==(32,0x41,0,32,0xff0000,0xff00,0xff,0xff000000),'Expected legacy A8R8G8B8 pixel format')
+    need(struct.unpack_from('<5I',dds,108)==(0x1000,0,0,0,0),'Unexpected DDS surface caps')
+    sizes=mip_sizes(image.size);levels=[image]
+    for size in sizes[1:]:
+        levels.append(levels[-1].resize(size,Image.Resampling.BOX))
+    header=bytearray(dds[:128])
+    struct.pack_into('<I',header,8,0x100f|0x20000)  # DDSD_MIPMAPCOUNT
+    struct.pack_into('<I',header,28,len(sizes))
+    struct.pack_into('<I',header,108,0x1000|0x8|0x400000)  # TEXTURE|COMPLEX|MIPMAP
+    result=bytes(header)+dds[128:]+b''.join(im.tobytes('raw','BGRA') for im in levels[1:])
+    # Read every level using the declared legacy channel masks and exact
+    # row lengths, independently of Pillow's top-level-only DDS decoder.
+    offset=128
+    for level,size in zip(levels,sizes):
+        end=offset+size[0]*size[1]*4
+        decoded=Image.frombytes('RGBA',size,result[offset:end],'raw','BGRA')
+        need(decoded.tobytes()==level.tobytes(),'DDS mip pixel round-trip failed')
+        offset=end
+    need(offset==len(result),'Unexpected DDS mip payload length')
+    with Image.open(io.BytesIO(result)) as check:
+        need(check.size==image.size and check.convert('RGBA').tobytes()==image.tobytes(),'DDS mip top-level round-trip failed')
+    return result
+
+def convert_png(raw,*,mipmaps=False):
+    need(type(mipmaps) is bool,'Mip chain option must be boolean')
     try:
         with Image.open(io.BytesIO(raw)) as im:
             need(im.format=='PNG' and not getattr(im,'is_animated',False),'Choose one static PNG image')
@@ -59,7 +100,7 @@ def convert_png(raw):
                 need(struct.unpack_from('<I',dds,84)[0]==0 and struct.unpack_from('<I',dds,88)[0]==32,'Expected uncompressed legacy 32-bit DDS')
                 with Image.open(io.BytesIO(dds)) as check:
                     need(check.format=='DDS' and check.size==size and check.convert('RGBA').tobytes()==image.tobytes(),'DDS pixel round-trip failed')
-                result[folder]=dds
+                result[folder]=append_mips(dds,image) if mipmaps else dds
             return result
     except (OSError,Image.DecompressionBombError) as e:raise ValueError('Imported PNG cannot be decoded') from e
 
@@ -79,18 +120,24 @@ def resolve(root,rows,texture_pin):
     for i,row in enumerate(rows):
         name,tex,text=row['name'],row['texture'],row['png']
         if text:
+            mipmaps=row.get('mipmaps',False)
             need(NEW_TEXTURE.fullmatch(tex) is not None,'New DDS name must be tex_ followed by ASCII letters/digits/underscores and .dds')
             raw=png_bytes(text);key=tex.casefold();digest=sha(raw)
             if key not in imported:
                 need(len(imported)<MAX_NEW and total+len(raw)<=MAX_TOTAL_PNG,'At most four new PNGs, 1.5 MiB total')
                 total+=len(raw);absent(root,tex)
-                variants=convert_png(raw)
+                variants=convert_png(raw,mipmaps=mipmaps)
                 for folder,dds in variants.items():payloads['Client/Model/'+folder+'/'+tex]=dds
-                imported[key]=(tex,digest)
-            else:need(imported[key]==(tex,digest),'Conflicting uploads use the same texture filename')
-            meta.append({'index':i,'name':name,'texture':tex,'source':'new PNG','input_sha256':digest,
-                         'quality_variants':[{'path':'Client/Model/'+folder+'/'+tex,'width':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],16)[0],
-                                              'height':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],12)[0]} for folder in DIRS]})
+                imported[key]=(tex,digest,mipmaps)
+            else:need(imported[key]==(tex,digest,mipmaps),'Conflicting uploads or mip options use the same texture filename')
+            row_meta={'index':i,'name':name,'texture':tex,'source':'new PNG','input_sha256':digest,
+                      'quality_variants':[{'path':'Client/Model/'+folder+'/'+tex,'width':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],16)[0],
+                                           'height':struct.unpack_from('<I',payloads['Client/Model/'+folder+'/'+tex],12)[0]} for folder in DIRS]}
+            if mipmaps:
+                row_meta['mipmaps']=True
+                for variant in row_meta['quality_variants']:
+                    variant['mip_levels']=struct.unpack_from('<I',payloads[variant['path']],28)[0]
+            meta.append(row_meta)
         else:
             rel,digest=texture_pin(root,tex);pins[rel]=digest
             # Pin any existing quality variants. A missing variant is
