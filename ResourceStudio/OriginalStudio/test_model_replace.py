@@ -123,5 +123,68 @@ class ReviewPackageTests(unittest.TestCase):
                     {**self.req,'index':True},{**self.req,'obj':'invalid'}):
             with self.assertRaises(ValueError):r.preview(self.catalog,req)
 
+    def http_fixture(self):
+        """Real loopback HTTP handler, with only synthetic model files."""
+        import app,threading
+        from http.server import ThreadingHTTPServer
+        from unittest.mock import patch
+        server=ThreadingHTTPServer(('127.0.0.1',0),app.Handler)
+        host='127.0.0.1:'+str(server.server_address[1])
+        state=patch.multiple(app,HOST=host,CATALOG=self.catalog)
+        state.start()
+        self.addCleanup(state.stop)
+        self.addCleanup(server.server_close)
+        thread=threading.Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        self.addCleanup(thread.join,5)
+        self.addCleanup(server.shutdown)
+        def post(path,data,origin=True):
+            import json,urllib.request,urllib.error
+            headers={'Content-Type':'application/json'}
+            if origin:headers['Origin']='http://'+host
+            request=urllib.request.Request('http://'+host+path,json.dumps(data).encode(),headers=headers)
+            try:
+                with urllib.request.urlopen(request,timeout=10) as response:
+                    return response.status,response.headers.get_content_type(),response.read()
+            except urllib.error.HTTPError as response:
+                return response.code,response.headers.get_content_type(),response.read()
+        return post
+    def test_http_preview_and_exact_archive(self):
+        import json,zipfile,io
+        post=self.http_fixture()
+        status,mime,raw=post('/v2/model/replace/preview',self.req)
+        self.assertEqual((status,mime),(200,'application/json'))
+        meta=json.loads(raw)
+        self.assertEqual(meta,r.preview(self.catalog,self.req))
+        status,mime,raw=post('/v2/model/replace/archive',{**self.req,'review_sha256':meta['review_sha256']})
+        self.assertEqual((status,mime),(200,'application/zip'))
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertEqual(json.loads(z.read('manifest.json')),meta)
+            expected,_=r.patch(RAW,FILE,0,0,LOW)
+            for row in meta['files']:
+                self.assertEqual(z.read('candidate/'+row['path']),expected)
+                self.assertEqual((self.root/row['path']).read_bytes(),RAW)
+        self.assertTrue(meta['review_only'])
+        self.assertFalse(meta['direct_deployment'])
+    def test_http_invalid_and_stale_preview(self):
+        import json
+        post=self.http_fixture()
+        for data in ({**self.req,'sha256':'0'*64},{**self.req,'obj':'invalid'}, {**self.req,'index':True}):
+            status,mime,raw=post('/v2/model/replace/preview',data)
+            self.assertEqual((status,mime),(400,'application/json'))
+            self.assertTrue(json.loads(raw)['error'])
+        self.assertEqual(post('/v2/model/replace/archive',self.req)[0],400)
+        meta=r.preview(self.catalog,self.req)
+        self.assertEqual(post('/v2/model/replace/archive',{**self.req,'obj':LOW+' # changed','review_sha256':meta['review_sha256']})[0],400)
+        (self.root/self.server).write_bytes(RAW+b'changed')
+        self.assertEqual(post('/v2/model/replace/archive',{**self.req,'review_sha256':meta['review_sha256']})[0],400)
+        self.assertEqual((self.root/self.rel).read_bytes(),RAW)
+    def test_http_requires_same_origin_and_has_no_apply_route(self):
+        post=self.http_fixture()
+        self.assertEqual(post('/v2/model/replace/preview',self.req,False)[0],403)
+        self.assertEqual(post('/v2/model/replace/archive',self.req,False)[0],403)
+        self.assertEqual(post('/v2/model/replace/apply',self.req)[0],404)
+        self.assertEqual((self.root/self.rel).read_bytes(),RAW)
+
 if __name__=='__main__':
     unittest.main(verbosity=2)
