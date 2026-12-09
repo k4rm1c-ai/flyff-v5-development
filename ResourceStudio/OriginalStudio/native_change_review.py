@@ -102,6 +102,9 @@ def summarize(v):
             for e in edits:
                 x=old[e['name']];y=new[e['name']]
                 add(x['name']+' / '+x['bone'],'Local translation',x['translation'],y['translation'])
+        elif kind=='Native static geometry draft':
+            for row in v['validation']['geometry_changes']:
+                add(row['record'],'Static geometry transform',row['before'],row['after'])
         elif kind=='Native model material draft':
             name=rel.rsplit('/',1)[-1];x,y=nm.parse(a,name),nm.parse(b,name)
             if 'scroll' in edits:add(name,'Texture scroll U/V',x['scroll'],y['scroll'])

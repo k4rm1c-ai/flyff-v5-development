@@ -1,8 +1,8 @@
 /* Local native O3D mesh viewer. No external runtime or network dependencies. */
 window.mountModelViewer=async function(parent,id){
  const generation=version,wrapper=el('div','meta');parent.append(wrapper);
- const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),rigPanel=el('div','rig-panel'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,rigPanel,viewport,info,form);const exchange=el('details','card');wrapper.append(exchange);
- let model=null,lod=0,request=0,exchangeBusy=false,exchangeRefresh=()=>{},yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{},setPose=()=>{},drawRig=()=>{},animToken=0,baked=null,frame=0,playing=false,raf=0,showRig=false;
+ const status=el('div','note','Reading native O3D geometry...'),bar=el('div','toolbar'),rigPanel=el('div','rig-panel'),viewport=el('div','mesh-viewport'),info=el('div'),form=el('div');wrapper.append(status,bar,rigPanel,viewport,info,form);const exchange=el('details','card'),geometryPanel=el('details','card');wrapper.append(exchange,geometryPanel);
+ let model=null,lod=0,request=0,exchangeBusy=false,exchangeRefresh=()=>{},geometryRefresh=()=>{},yaw=.6,pitch=.25,zoom=1,mode='solid',changes={},dirtyModel=false,paint=()=>{},setPose=()=>{},drawRig=()=>{},animToken=0,baked=null,frame=0,playing=false,raf=0,showRig=false;
  const halt=()=>{playing=false;if(raf)cancelAnimationFrame(raf);raf=0};
  const alive=()=>generation===version&&wrapper.isConnected;
  function disposeClip(){halt();baked=null;frame=0;animToken++;setPose(null,0);drawRig()}
@@ -36,8 +36,8 @@ window.mountModelViewer=async function(parent,id){
  const save=btn('Save model material draft',async()=>{try{const j=await api('/v2/model/draft',{id,sha256:model.sha256,changes});dirty=false;toast('Model draft '+j.id+' saved');navigate('drafts')}catch(e){toast(e.message)}},'primary');save.disabled=true;
  put(bar,el('small','','LOD'),lodSelect,renderMode,btn('Reset view',()=>{yaw=.6;pitch=.25;zoom=1;paint()}),save);
  renderMode.onchange=()=>{mode=renderMode.value;paint()};lodSelect.onchange=async()=>{if(exchangeBusy){lodSelect.value=String(lod);return}if(!confirmLeave()){lodSelect.value=String(lod);return}disposeClip();dirty=false;changes={};lod=Number(lodSelect.value);await load()};
- function fields(parent,label,value,change,type='number'){const f=el('div','field'),x=inp('',value,type);if(type==='number')x.step='.001';x.onchange=()=>{if(type==='number'&&(!x.value||!Number.isFinite(Number(x.value))))return;change(type==='number'?Number(x.value):x.value)};put(f,el('label','',label),x);parent.append(f)}
- function mark(){dirtyModel=Object.keys(changes).length>0;dirty=dirtyModel;save.disabled=!dirtyModel;exchangeRefresh()}
+ function fields(parent,label,value,change,type='number'){const f=el('div','field'),x=inp('',value,type);if(type==='number')x.step='.001';x.onchange=()=>{if(exchangeBusy){x.value=value;return}if(type==='number'&&(!x.value||!Number.isFinite(Number(x.value))))return;change(type==='number'?Number(x.value):x.value)};put(f,el('label','',label),x);parent.append(f)}
+ function mark(){dirtyModel=Object.keys(changes).length>0;dirty=dirtyModel;save.disabled=!dirtyModel;exchangeRefresh();geometryRefresh()}
  function renderForm(){
   form.replaceChildren();const scroll=changes.scroll?[...changes.scroll]:[...model.scroll],row=el('div','fields');
   for(let k=0;k<2;k++)fields(row,k?'V texture scroll':'U texture scroll',scroll[k],v=>{scroll[k]=v;if(scroll.every((x,i)=>x===model.scroll[i]))delete changes.scroll;else changes.scroll=scroll.slice();mark()});
@@ -69,7 +69,7 @@ window.mountModelViewer=async function(parent,id){
   file.onchange=()=>{report.replaceChildren();exchangeRefresh()};exchangeRefresh();
   async function exportPackage(){
    if(exchangeBusy||dirtyModel||!live())return;
-   exchangeBusy=true;exchangeRefresh();report.replaceChildren(el('p','','Preparing native geometry exchange package...'));
+   exchangeBusy=true;exchangeRefresh();geometryRefresh();report.replaceChildren(el('p','','Preparing native geometry exchange package...'));
    try{
     const req={id,sha256:pin,lod:choice.value==='all'?'all':sourceLod,collision:collision.checked,textures:textures.checked};
     const res=await fetch('/v2/model/exchange/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),credentials:'same-origin'});
@@ -77,18 +77,65 @@ window.mountModelViewer=async function(parent,id){
     const blob=await res.blob();if(!live())return;
     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=id.split('/').pop().replace(/\.o3d$/i,'')+'-geometry.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
     report.replaceChildren(el('p','','OBJ geometry package exported. Review manifest.json for exact source and file hashes, collision, LODs and missing textures.'));
-   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh()}
+   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh();geometryRefresh()}
   }
   async function inspectImport(){
    if(exchangeBusy||dirtyModel||!live()||!file.files?.length)return;
    const selected=file.files[0];if(selected.size<=0||selected.size>4*1024*1024){toast('Choose an OBJ file up to 4 MiB');return}
-   exchangeBusy=true;exchangeRefresh();report.replaceChildren(el('p','','Validating imported OBJ triangle references...'));
+   exchangeBusy=true;exchangeRefresh();geometryRefresh();report.replaceChildren(el('p','','Validating imported OBJ triangle references...'));
    try{const text=await selected.text();const d=await api('/v2/model/exchange/review',{id,sha256:pin,lod:sourceLod,obj:text});if(!live())return;
     report.replaceChildren(el('h3','','Imported OBJ inspection'),el('p','',d.imported.vertices+' imported vertices | '+d.imported.triangles+' triangles | native LOD '+d.lod),
      el('p','',d.same_indexed_topology?'Indexed topology matches exported native LOD. '+d.changed_positions+' changed positions. Maximum displacement '+Number(d.maximum_position_delta.toFixed(6))+'.':'Indexed topology differs from the exported native LOD.'),
      el('p','','Native import not enabled. '+d.note),el('small','mono','OBJ SHA-256: '+d.obj_sha256));
-   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh()}
+   }catch(e){if(live())err(report,e)}finally{exchangeBusy=false;exchangeRefresh();geometryRefresh()}
   }
+ }
+ function mountGeometry(){
+  geometryPanel.replaceChildren(el('summary','','Native static geometry & collision'));
+  const eligible=model.frames===0&&model.bone_count===0&&model.event_points===0&&model.objects.every(o=>o.kind==='normal'&&!o.physique&&!o.bone_ids.length&&o.parent_type!==2);
+  if(!eligible){geometryPanel.append(el('p','','Geometry changes are unavailable for animated, skinned or bone-dependent models. Existing material and animation editors remain available.'));geometryRefresh=()=>{};return}
+  const scope=select([['current','Current LOD '+lod],['all','All render LODs'],...(model.collision?[['collision','Collision only'],['all+collision','All render LODs and collision']]:[])],model.collision?'all+collision':'all');
+  scope.setAttribute('aria-label','Geometry edit scope');
+  const grid=el('div','fields'),values=[],result=el('div','meta'),file=el('input');
+  file.type='file';file.accept='.obj';file.setAttribute('aria-label','OBJ for static geometry import');
+  function field(label,value,min,max){
+   const n=inp('',value,'number');n.min=min;n.max=max;n.step='.001';n.setAttribute('aria-label',label);values.push(n);grid.append(put(el('div','field'),el('label','',label),n));return n
+  }
+  const scales=['X','Y','Z'].map(k=>field('Geometry scale '+k,1,.1,10)),offsets=['X','Y','Z'].map(k=>field('Geometry translation '+k,0,-1000,1000));
+  const previewBtn=btn('Validate geometry transform',()=>validate(),'primary'),importBtn=btn('Validate OBJ geometry import',()=>importOBJ(),'primary'),saveBtn=btn('Save native geometry draft',()=>saveGeometry(),'primary');
+  const pin=model.sha256,sourceModel=model,sourceLod=lod;let review=null;
+  const live=()=>alive()&&model===sourceModel&&lod===sourceLod;
+  geometryPanel.append(el('p','','Edit positive XYZ scale and translation in native model-space units. Original/indexed vertex mappings, triangle order, UVs, material blocks and hierarchy remain unchanged. Normals and edited bounds are validated.'),
+   put(el('div','toolbar'),scope),grid,put(el('div','toolbar'),previewBtn,saveBtn),el('small','','Changing only a LOD or collision can create a visible or physical mismatch; use all render LODs and collision for a consistent whole-model transform.'),
+   el('h3','','Import an affine OBJ transform'),put(el('div','toolbar'),file,importBtn),el('small','','For one LOD or collision only: use an OBJ from the exchange panel with identical vertex and face order. Only positive axis-aligned scaling and translation are imported; no remeshing, UV, material, or rig changes.'),result);
+  function invalidate(){review=null;result.replaceChildren();geometryRefresh()}
+  for(const n of values)n.oninput=invalidate;scope.onchange=invalidate;file.onchange=invalidate;
+  function target(){return scope.value==='current'?sourceLod:scope.value}
+  geometryRefresh=()=>{const blocked=exchangeBusy||dirtyModel||!live();for(const n of [scope,...values,file])n.disabled=blocked;previewBtn.disabled=blocked;importBtn.disabled=blocked||!file.files?.length||!['current','collision'].includes(scope.value);saveBtn.disabled=blocked||!review};
+  function number(n){if(n.value.trim()===''||!Number.isFinite(Number(n.value)))throw Error('Enter a finite geometry value');return Number(n.value)}
+  function show(d){
+   review={id,sha256:pin,changes:d.changes};result.replaceChildren(el('h3','','Verified native geometry transform'),el('p','',d.updated_records+' native mesh records | Exact topology and original vertex mapping retained.'),el('p','','Scale: '+d.scale.join(', ')+' | Native translation: '+d.translation.join(', ')),el('small','mono','Preview SHA-256: '+d.preview_sha256),el('p','',d.note));
+   const table=el('table','data-table');table.append(put(el('tr'),el('th','','Record'),el('th','','Before bounds'),el('th','','After bounds / changed vertices')));
+   const bounds=b=>b.map(n=>Number(n.toFixed(5))).join(', ');
+   for(const r of d.geometry_changes)table.append(put(el('tr'),el('td','',r.record),el('td','mono',bounds(r.before.bounds)),el('td','mono',bounds(r.after.bounds)+(r.after.changed_indexed_positions===undefined?'':' | '+r.after.changed_indexed_positions+' positions'))));
+   result.append(table)
+  }
+  async function validate(){
+   if(exchangeBusy||dirtyModel||!live())return;invalidate();exchangeBusy=true;geometryRefresh();exchangeRefresh();
+   try{const d=await api('/v2/model/geometry/preview',{id,sha256:pin,changes:{scope:target(),scale:scales.map(number),translation:offsets.map(number)}});if(live())show(d)}catch(e){if(live())err(result,e)}finally{exchangeBusy=false;geometryRefresh();exchangeRefresh()}
+  }
+  async function importOBJ(){
+   if(exchangeBusy||dirtyModel||!live()||!file.files?.length||!['current','collision'].includes(scope.value))return;
+   const f=file.files[0];if(f.size<=0||f.size>4*1024*1024){toast('Choose an OBJ file up to 4 MiB');return}
+   invalidate();exchangeBusy=true;geometryRefresh();exchangeRefresh();
+   try{const d=await api('/v2/model/geometry/import-preview',{id,sha256:pin,scope:target(),obj:await f.text()});if(live()){d.scale.forEach((v,i)=>scales[i].value=String(v));d.translation.forEach((v,i)=>offsets[i].value=String(v));show(d);result.append(el('p','','OBJ transform verified: '+d.imported_positions+' positions; maximum fitting error '+d.maximum_fit_error.toExponential(2)))}}
+   catch(e){if(live())err(result,e)}finally{exchangeBusy=false;geometryRefresh();exchangeRefresh()}
+  }
+  async function saveGeometry(){
+   if(!review||exchangeBusy||dirtyModel||!live())return;const exact=review;exchangeBusy=true;geometryRefresh();exchangeRefresh();
+   try{const d=await api('/v2/model/geometry/draft',exact);if(live()){review=null;dirty=false;toast('Native geometry draft '+d.id+' saved');navigate('drafts',true)}}catch(e){if(live())err(result,e)}finally{exchangeBusy=false;geometryRefresh();exchangeRefresh()}
+  }
+  geometryRefresh()
  }
  function decode(text,Type){const s=atob(text),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Type(b.buffer)}
  function mul(a,b){const c=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)c[i*4+j]+=a[i*4+k]*b[k*4+j];return c}
@@ -137,6 +184,6 @@ window.mountModelViewer=async function(parent,id){
   const drawMesh=paint;paint=()=>{drawMesh();drawRig()};
   let dragging=null;canvas.onpointerdown=e=>{if(e.button!==0)return;dragging=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!dragging)return;yaw+=(e.clientX-dragging[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-dragging[1])*.01));dragging=[e.clientX,e.clientY];paint()};canvas.onpointerup=canvas.onpointercancel=()=>{dragging=null};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.15,Math.min(8,zoom*Math.exp(-e.deltaY*.001)));paint()};paint()
  }
- async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Compatible external, embedded and shared character rigs use sampled native poses. Equipment composition and native D3D effects remain separate.'));renderForm();prepare();mountRigPanel();mountExchange();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();exchange.replaceChildren();exchangeRefresh=()=>{};save.disabled=true}}
+ async function load(){const token=++request;try{model=await api('/v2/model?'+new URLSearchParams({id,lod}));if(version!==generation||token!==request||!wrapper.isConnected)return;lodSelect.replaceChildren(...Array.from({length:model.lod_groups},(_,i)=>option(String(i),'LOD '+i)));lodSelect.value=String(lod);renderMode.options[2].disabled=!model.collision;if(mode==='collision'&&!model.collision){mode='solid';renderMode.value='solid'}status.textContent=model.format+' | '+model.bone_count+' bones | '+model.frames+' embedded frames | '+(model.collision?'Collision mesh present':'No collision mesh');info.replaceChildren(el('p','','Drag to orbit; scroll to zoom. Compatible external, embedded and shared character rigs use sampled native poses. Equipment composition and native D3D effects remain separate.'));renderForm();prepare();mountRigPanel();mountExchange();mountGeometry();mark()}catch(e){err(status,e);viewport.replaceChildren();form.replaceChildren();exchange.replaceChildren();geometryPanel.replaceChildren();exchangeRefresh=geometryRefresh=()=>{};save.disabled=true}}
  await load()
 };

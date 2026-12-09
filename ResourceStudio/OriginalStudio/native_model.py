@@ -18,14 +18,14 @@ def limit(n,max_,label):
     return n
 def matrix(r):return r.floats(16)
 def packed(b):return base64.b64encode(b).decode('ascii')
-def geom(r,kind,detail,rig_detail=False,export_detail=False):
-    bounds=r.floats(6);flags=r.get('3i');r.take(28)
+def geom(r,kind,detail,rig_detail=False,export_detail=False,edit_detail=False):
+    bounds_offset=r.i;bounds=r.floats(6);flags=r.get('3i');r.take(28)
     n,v,f,i=r.get('4i')
     limit(n,300000,'vertex count');limit(v,65536,'indexed vertex count');limit(f,300000,'face count');limit(i,900000,'index count')
-    r.take(n*12)
+    original_offset=r.i;r.take(n*12)
     stride=44 if kind==1 else 32
-    vertex_bytes=r.take(v*stride);index_bytes=r.take(i*2)
-    ids=r.get(str(v)+'H')
+    indexed_offset=r.i;vertex_bytes=r.take(v*stride);index_bytes=r.take(i*2)
+    mapping_offset=r.i;ids=r.get(str(v)+'H')
     indices=struct.unpack('<'+str(i)+'H',index_bytes)
     if any(x>=v for x in indices) or any(x>=n for x in ids):raise ValueError('Index outside native geometry')
     physique=r.integer()
@@ -43,6 +43,7 @@ def geom(r,kind,detail,rig_detail=False,export_detail=False):
         if start<0 or tri<0 or start+tri*3>i or not 0<=b[5]<=28 or (material_flag and not 0<=tex<len(materials)):raise ValueError('Invalid material block')
         blocks.append({'start':start,'triangles':tri,'material':tex,**({'bone_palette':list(b[6:6+b[5]])} if rig_detail else {})})
     info={'kind':'skin' if kind else 'normal','vertex_count':v,'original_vertex_count':n,'face_count':f,'index_count':i,'bounds':bounds,'flags':flags,'physique':bool(physique),'materials':materials,'blocks':blocks}
+    if edit_detail:info['edit_offsets']={'bounds':bounds_offset,'original':original_offset,'indexed':indexed_offset,'mapping':mapping_offset,'stride':stride}
     if detail:
         vertices=bytearray(v*20)
         for j in range(v):
@@ -77,7 +78,7 @@ def embedded_motion(r,bones,frames,detail=False):
         if detail:nodes[i].update(animated=bool(animated),track_offset=offset)
     if pool!=used:raise ValueError('Embedded motion pool mismatch')
     return nodes
-def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=False):
+def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=False,edit_detail=False):
     if not 96<=len(raw)<=MAX:raise ValueError('Mesh size outside preview limit')
     r=Reader(raw);n=r.get('B')[0];limit(n,63,'mesh name length')
     embedded=bytes(x^0xcd for x in r.take(n)).decode('ascii')
@@ -85,10 +86,10 @@ def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=Fa
     if not n or (embedded.casefold()!=name and ALIASES.get(name)!=embedded.casefold()):raise ValueError('Mesh name differs from native loader contract')
     version,id=r.get('iI')
     if version not in (20,21,22):raise ValueError('Unsupported O3D version')
-    r.take(24+(24 if version>=22 else 0));scroll_offset=r.i;scroll=r.floats(2);r.take(16);bounds=r.floats(6);speed=r.floats(1)[0]
+    r.take(24+(24 if version>=22 else 0));scroll_offset=r.i;scroll=r.floats(2);r.take(16);bounds_offset=r.i;bounds=r.floats(6);speed=r.floats(1)[0]
     if any(bounds[i]>bounds[i+3] for i in range(3)):raise ValueError('Inverted model bounds')
     frames,events=r.get('ii');limit(frames,20000,'embedded frame count');limit(events,8,'event count');r.take(events*12)
-    coll=r.integer();collision=geom(r,0,detail,export_detail=export_detail) if coll else None
+    coll=r.integer();collision=geom(r,0,detail,export_detail=export_detail,edit_detail=edit_detail) if coll else None
     lod,bones=r.get('ii');limit(bones,1024,'mesh bone count')
     embedded_nodes=[];inverse=[];send_vs=False
     if bones:
@@ -107,7 +108,7 @@ def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=Fa
             if kind not in (0,1):raise ValueError('Unknown mesh object kind')
             limit(nb,28,'used bone count');ids=r.get(str(nb)+'i');oid,parent=r.get('ii');ptype=r.integer() if parent!=-1 else -1
             if parent<-1 or (parent!=-1 and (ptype not in (0,2) or ptype==0 and parent>=i)):raise ValueError('Invalid object hierarchy')
-            local=matrix(r);d=geom(r,kind,detail and g==lod_view,rig_detail and g==lod_view,export_detail and g==lod_view)
+            local=matrix(r);d=geom(r,kind,detail and g==lod_view,rig_detail and g==lod_view,export_detail and g==lod_view,edit_detail)
             d.update(group=g,index=i,id=oid,parent=parent,parent_type=ptype,local_matrix=local,bone_ids=list(ids))
             if kind==0 and frames:
                 animated=r.integer()
@@ -121,7 +122,7 @@ def parse(raw,filename,detail=False,lod_view=0,rig_detail=False,export_detail=Fa
         attrs=limit(r.integer(),20000,'motion attribute count')
         if attrs==frames:r.take(frames*12);attr_count=attrs
     r.done()
-    return {'format':'O3D v'+str(version),'version':version,'embedded_name':embedded,'native_id':id,'bounds':bounds,'scroll':scroll,'scroll_offset':scroll_offset,'frame_advance':speed,'frames':frames,'event_points':events,'motion_attributes':attr_count,'bone_count':bones,'lod_groups':groups,'group_counts':counts,'collision':collision,'objects':objects,'base_bones':base if detail else [],'parsed_bytes':len(raw),**({'embedded_nodes':embedded_nodes,'inverse_bones':inverse,'send_vs':send_vs} if rig_detail else {}),'preview_note':'Native bind geometry. Skin deformation, embedded motion and D3D effects are not reproduced by this viewer.'}
+    return {'format':'O3D v'+str(version),'version':version,'embedded_name':embedded,'native_id':id,'bounds':bounds,'scroll':scroll,'scroll_offset':scroll_offset,'frame_advance':speed,'frames':frames,'event_points':events,'motion_attributes':attr_count,'bone_count':bones,'lod_groups':groups,'group_counts':counts,'collision':collision,'objects':objects,'base_bones':base if detail else [],'parsed_bytes':len(raw),**({'bounds_offset':bounds_offset} if edit_detail else {}),**({'embedded_nodes':embedded_nodes,'inverse_bones':inverse,'send_vs':send_vs} if rig_detail else {}),'preview_note':'Native bind geometry. Skin deformation, embedded motion and D3D effects are not reproduced by this viewer.'}
 def source(catalog,rel):
     p,row=catalog.resolve(rel)
     if row['protected'] or not rel.startswith('Client/') or p.suffix.lower()!='.o3d' or p.stat().st_size>MAX:raise ValueError('Select a canonical client O3D file')
