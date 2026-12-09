@@ -1,7 +1,7 @@
 """Conservative topology-changing replacement of one existing static O3D object.
 
 OBJ coordinates are object-local (right-handed); no live writes. The initial
-supported subset is a root identity transform with contiguous ordinary material blocks.
+supported subset is a positive, well-conditioned affine root transform with contiguous ordinary material blocks.
 Retain the original material bytes, identity, other LODs and collision.
 """
 from __future__ import annotations
@@ -15,6 +15,35 @@ def need(ok,msg):
     if not ok:
         raise ValueError(msg)
 
+def world_bounds(target,g,old_bounds):
+    # D3D row-vector convention; OBJ vertices have already been converted
+    # to native object-local coordinates. Preserve the matrix exactly.
+    m=np.asarray(target['local_matrix'],dtype=np.float64).reshape(4,4)
+    need(np.isfinite(m).all() and np.array_equal(m[:,3],[0,0,0,1]),
+         'Replacement requires a finite affine root matrix')
+    linear=m[:3,:3]
+    singular=np.linalg.svd(linear,compute_uv=False)
+    need(singular[-1]>=1e-6 and singular[0]<=10000 and singular[0]/singular[-1]<=1e5
+         and np.linalg.det(linear)>0,'Singular, reflected or ill-conditioned root matrix')
+    world=g['original'].astype(np.float64)@linear+m[3,:3]
+    need(np.isfinite(world).all() and np.max(np.abs(world))<=100000,
+         'Replacement model-space vertices exceed review bounds')
+    # Reject float32 world-space triangle collapse, including translation
+    # cancellation at large coordinates.
+    indexed=world.astype('<f4')[g['mapping']].astype(np.float64)
+    tri=indexed[g['indices'].reshape(-1,3)]
+    area=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
+    need(np.all(area>0),'Float32 model-space transform collapses triangles')
+    old=np.asarray(old_bounds,dtype=np.float64)
+    need(np.isfinite(old).all() and np.all(old[:3]<=old[3:]),'Invalid original model bounds')
+    lo=np.minimum(old[:3],world.min(axis=0));hi=np.maximum(old[3:],world.max(axis=0))
+    a=lo.astype('<f4');b=hi.astype('<f4')
+    a=np.where(a.astype(np.float64)>lo,np.nextafter(a,np.float32(-np.inf)),a)
+    b=np.where(b.astype(np.float64)<hi,np.nextafter(b,np.float32(np.inf)),b)
+    new=np.concatenate((a,b)).astype('<f4')
+    # Preserve unchanged float32 bounds bit-for-bit (including signed zero).
+    return np.where(new.astype(np.float64)==old,old.astype('<f4'),new).astype('<f4')
+
 def patch(raw,filename,group,index,obj):
     before=nm.parse(raw,filename,edit_detail=True)
     need(type(group) is int and 0<=group<before['lod_groups'],'Invalid replacement LOD')
@@ -23,8 +52,7 @@ def patch(raw,filename,group,index,obj):
         o['kind']=='normal' and not o['physique'] and not o['bone_ids'] and o['parent_type']!=2
         for o in before['objects']),'Only static non-rigged models without motion or events')
     target=next(o for o in before['objects'] if (o['group'],o['index'])==(group,index))
-    need(target['parent']==-1 and target['local_matrix']==nm.IDENTITY,
-         'Replacement currently requires an identity root object')
+    need(target['parent']==-1,'Replacement currently requires a root object')
     need(not any(o['group']==group and o['parent']==index for o in before['objects']),
          'Replacement of parent objects requires additional native review')
     materials=target['materials'];blocks=target['blocks']
@@ -66,10 +94,10 @@ def patch(raw,filename,group,index,obj):
         at=block+136*slot
         geometry+=struct.pack('<2i',b['start'],b['triangles'])+raw[at+8:at+136]
     start=a['bounds'];end=block+136*len(blocks)
+    need(geometry!=raw[start:end],'No replacement changes')
     out=bytearray(raw[:start]+geometry+raw[end:])
     b=before['bounds_offset']
-    old=np.asarray(before['bounds'],dtype='<f4')
-    new=np.concatenate((np.minimum(old[:3],g['bounds'][:3]),np.maximum(old[3:],g['bounds'][3:]))).astype('<f4')
+    new=world_bounds(target,g,before['bounds'])
     out[b:b+24]=new.tobytes()
     out=bytes(out)
     need(out!=raw,'No replacement changes')
@@ -93,6 +121,7 @@ def patch(raw,filename,group,index,obj):
     need(bytes(restored)==raw,'Unrelated native bytes changed')
     return out,{'group':group,'index':index,'before_triangles':target['face_count'],
                 'after_triangles':f,'collision_preserved':True,'other_native_bytes_preserved':True,
+                'model_bounds':new.tolist(),'local_matrix_preserved':True,
                 'material_slots':[{'label':label,'texture':m['texture'],'before_triangles':old['triangles'],'after_triangles':new['triangles']}
                                   for label,m,old,new in zip(labels,materials,blocks,expected)],
                 'native_engine_verified':False,'review_only':True}

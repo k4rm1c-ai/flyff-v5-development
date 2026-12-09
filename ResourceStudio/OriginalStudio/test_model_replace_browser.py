@@ -3,7 +3,7 @@
 Run in the deployed Studio or set STUDIO_TEST_BACKEND to a hash-matched
 deployed Studio when the source checkout lacks its runtime profile.
 """
-import os,sys,subprocess,tempfile,threading,json,zipfile
+import os,sys,subprocess,tempfile,threading,json,zipfile,struct
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
@@ -33,6 +33,13 @@ def main():
         labels=['material_0','material_1']
         raw=create.encode(NAME,[create.parse_obj(hi,material_names=labels),create.parse_obj(lo,material_names=labels),create.parse_obj(lo,material_names=labels)],COLL,['first.dds','second.dds'])
         obj=HEADER+'usemtl material_1\n'+FACES[1]+'\n'+FACES[2]+'\nusemtl material_0\n'+FACES[0]+'\n'
+    if os.environ.get('STUDIO_REPLACE_AFFINE')=='1':
+        import native_model as nm
+        out=bytearray(raw)
+        for o in nm.parse(raw,FILE,edit_detail=True)['objects']:
+            struct.pack_into('<16f',out,o['edit_offsets']['bounds']-64,
+                             0,2,0,0,-3,0,0,0,0,0,1,0,10,20,30,1)
+        raw=bytes(out)
     with tempfile.TemporaryDirectory(prefix='studio-replace-browser-') as temp:
         root=Path(temp)
         paths=['Client/Model/'+FILE,'Server/Resource/Model/'+FILE]

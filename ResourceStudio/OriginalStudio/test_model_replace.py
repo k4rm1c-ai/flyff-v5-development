@@ -49,15 +49,46 @@ class ReplacementTests(unittest.TestCase):
         for group,index,obj in [(True,0,HIGH),(0,False,HIGH),(3,0,HIGH),(0,1,HIGH),(0,0,'v 0 0 0'),(0,0,HEADER+'f 1 2 3'),(0,0,HEADER+'f 1/1 1/2 3/3')]:
             with self.subTest(group=group,index=index,obj=obj),self.assertRaises(ValueError):
                 r.patch(RAW,FILE,group,index,obj)
-    def test_reject_special_block_and_transform(self):
+    def test_reject_special_block_and_invalid_transform(self):
         o=parse(RAW)['objects'][0];m=o['materials'][0]
         raw=bytearray(RAW);block=m['name_offset']+4+m['name_length']+4
         struct.pack_into('<i',raw,block+12,1)
         with self.assertRaisesRegex(ValueError,'Special material'):
             r.patch(bytes(raw),FILE,0,0,LOW)
-        raw=bytearray(RAW);struct.pack_into('<f',raw,o['edit_offsets']['bounds']-16,2)
-        with self.assertRaisesRegex(ValueError,'identity root'):
+        raw=bytearray(RAW);struct.pack_into('<f',raw,o['edit_offsets']['bounds']-4,2)
+        with self.assertRaisesRegex(ValueError,'finite affine root'):
             r.patch(bytes(raw),FILE,0,0,LOW)
+    def transformed(self,m,group=0):
+        raw=bytearray(RAW);at=parse(RAW)['objects'][group]['edit_offsets']['bounds']-64
+        struct.pack_into('<16f',raw,at,*m)
+        return bytes(raw)
+    def test_affine_root_local_geometry_and_world_bounds(self):
+        # 90-degree rotation, nonuniform scaling, translation.
+        m=[0,2,0,0,-3,0,0,0,0,0,1,0,10,20,30,1]
+        raw=self.transformed(m)
+        out,meta=r.patch(raw,FILE,0,0,LOW)
+        d=parse(out);o=d['objects'][0]
+        self.assertEqual(o['local_matrix'],m)
+        self.assertEqual(o['bounds'],[0,0,0,1,1,0])
+        self.assertEqual(d['bounds'],[0,0,-1,10,22,30])
+        self.assertTrue(meta['local_matrix_preserved'])
+        c.verify_geometry(out,o,c.parse_obj(LOW))
+        a=parse(raw)['objects'][1]['edit_offsets']['bounds']
+        b=d['objects'][1]['edit_offsets']['bounds']
+        self.assertEqual(raw[a:],out[b:])
+    def test_reject_unsafe_affine_roots(self):
+        for x in (0,-1,1e-8,1e6,float('nan')):
+            m=nm.IDENTITY.copy();m[0]=x
+            with self.subTest(x=x),self.assertRaises(ValueError):
+                r.patch(self.transformed(m),FILE,0,0,LOW)
+        m=nm.IDENTITY.copy();m[12]=100001
+        with self.assertRaisesRegex(ValueError,'model-space vertices'):
+            r.patch(self.transformed(m),FILE,0,0,LOW)
+    def test_reject_world_float32_triangle_collapse(self):
+        m=nm.IDENTITY.copy();m[12]=90000;m[13]=90000
+        tiny=LOW.replace('v 1 0 0','v 0.001 0 0').replace('v 0 1 0','v 0 0.001 0')
+        with self.assertRaisesRegex(ValueError,'collapses triangles'):
+            r.patch(self.transformed(m),FILE,0,0,tiny)
     def test_reject_no_change(self):
         with self.assertRaisesRegex(ValueError,'No replacement'):
             r.patch(RAW,FILE,0,0,HIGH)
