@@ -69,10 +69,10 @@
  }
  const math={keyAt,textureAt,rotate,particleAlpha,particlesAt,sample};
  if(typeof module!=='undefined'&&module.exports){module.exports=math;return}
- global.mountSfxPlayback=function(parent,id,baseline,getPending){
+ global.mountSfxPlayback=function(parent,id,baseline,getPending,newEffect=false){
   const generation=version,panel=el('details','card');parent.append(panel);
   panel.append(el('summary','','SFX rendered preview'),el('p','','Inspect a frozen native effect snapshot with textured billboards, sampled particles and mesh outlines. Scrub individual frames; preview speed is not game timing.'));
-  const toolbar=el('div','toolbar'),source=select([['original','Original effect'],['pending','Current queued edits']],'original'),load=btn('Load playback snapshot',()=>loadSnapshot(),'primary');
+  const toolbar=el('div','toolbar'),source=select(newEffect?[['pending','Current new effect']]:[['original','Original effect'],['pending','Current queued edits']],newEffect?'pending':'original'),load=btn('Load playback snapshot',()=>loadSnapshot(),'primary');
   source.setAttribute('aria-label','Playback source');
   const play=btn('Play effect',()=>toggle()),step=btn('Next effect frame',()=>{stop();show(frame+1)}),reset=btn('Reset effect frame',()=>{stop();show(0)});
   const frameField=inp('',0,'number'),slider=inp('',0,'range'),speed=select([['15','15 fps'],['30','30 fps'],['60','60 fps']],'30'),solo=select([['-1','All parts']]),zoom=inp('',1,'range'),view=select([['orbit','Isometric'],['front','Front'],['top','Top']],'orbit'),loop=el('input');
@@ -105,7 +105,7 @@
    try{
     const req=source.value==='original'?{id,sha256:baseline.sha256,mode:'original',changes:[]}:getPending();
     if(!req)throw Error('Queue a keyframe, part or composition edit first.');
-    const d=await api('/v2/sfx-playback/prepare',req);if(!alive()||seq!==serial)return;
+    const d=await api(newEffect?'/v2/sfx-create/playback':'/v2/sfx-playback/prepare',req);if(!alive()||seq!==serial)return;
     const loaded=new Map(),entries=Object.entries(d.textures);
     // Limit concurrent image requests; a failed local texture is reported, not synthesized.
     for(let i=0;i<entries.length;i+=8)await Promise.all(entries.slice(i,i+8).map(([name,digest])=>new Promise(resolve=>{

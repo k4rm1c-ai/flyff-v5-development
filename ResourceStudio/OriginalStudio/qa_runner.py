@@ -11,7 +11,7 @@ FULL=('test_studio.py','test_upgrade.py','test_native_editors.py','test_model_pl
       'test_native_gameplay.py','test_management_center.py','test_release_review.py',
       'test_localization_assets.py','test_collection.py','test_event_settings.py',
       'test_character.py','test_multitile.py','test_coordinated_release.py',
-      'test_ui_preview.py','test_asset_recovery.py','test_studio_actions.py','test_qa_runner.py','test_ui_edit.py','test_native_structure.py','test_terrain_surface.py','test_scenery_transfer.py','test_world_minimap.py','test_world_create.py','test_model_exchange.py','test_model_geometry.py','test_sfx_composition.py','test_sfx_playback.py')
+      'test_ui_preview.py','test_asset_recovery.py','test_studio_actions.py','test_qa_runner.py','test_ui_edit.py','test_native_structure.py','test_terrain_surface.py','test_scenery_transfer.py','test_world_minimap.py','test_world_create.py','test_model_exchange.py','test_model_geometry.py','test_sfx_composition.py','test_sfx_playback.py','test_sfx_create.py')
 GROUPS={'quick':('test_studio.py','test_studio_actions.py','test_qa_runner.py'),'full':FULL}
 NOTE='Existing Studio fixture and read-only regression tests only. Does not install or launch the game, run connected gameplay QA, or mark gameplay cases accepted.'
 def need(ok,msg):

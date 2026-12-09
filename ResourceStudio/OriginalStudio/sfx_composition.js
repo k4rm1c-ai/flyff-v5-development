@@ -1,8 +1,8 @@
 /* Independent native SFX composition; existing key editor remains separate. */
-window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
- const generation=version,root=el('details','card');parent.append(root);
+window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty,options={}){
+ const generation=version,root=el('details','card'),creating=!!options.newEffect;parent.append(root);if(creating)root.open=true;
  root.append(el('summary','','Effect composition & asset catalog'),el('p','','Choose a local native texture or mesh independently of the original reference. Create independent billboard, particle, static mesh or custom cylinder parts, or merge selected same-version parts. Save a separate validated draft before returning to keyframe and emitter editing.'));
- const mode=select([['retarget','Replace selected part asset'],['create_billboard','Create independent billboard'],['create_particle','Create independent particle'],['create_mesh','Create independent static mesh'],['create_custom_mesh','Create independent custom mesh']],'retarget'),part=select(d.parts.map(p=>[String(p.index),p.index+' · '+p.kind+' · '+p.name])),filter=inp('Search native assets'),asset=select([]),frames=inp('',1,'number'),duration=inp('',30,'number');
+ const mode=select([...(creating?[]:[['retarget','Replace selected part asset']]),['create_billboard','Create independent billboard'],['create_particle','Create independent particle'],['create_mesh','Create independent static mesh'],['create_custom_mesh','Create independent custom mesh']],creating?'create_billboard':'retarget'),part=select(d.parts.map(p=>[String(p.index),p.index+' · '+p.kind+' · '+p.name])),filter=inp('Search native assets'),asset=select([]),frames=inp('',1,'number'),duration=inp('',30,'number');
  for(const [n,label] of [[mode,'Composition operation'],[part,'Composition target part'],[filter,'Composition asset search'],[asset,'Composition asset'],[frames,'Composition texture frames'],[duration,'Composition billboard duration']])n.setAttribute('aria-label',label);
  frames.min=1;frames.max=64;frames.step=1;duration.min=1;duration.max=65535;duration.step=1;
  const newFields=el('div','card'),commonFields=el('div','fields'),scaleFields=el('div','fields'),emitterFields=el('div','fields');
@@ -23,7 +23,7 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  function boundedInput(value,min,max,step,aria){const n=inp('',value,'number');n.min=min;n.max=max;n.step=step;n.setAttribute('aria-label',aria);return n}
  const info=el('small','','Loading native asset catalog...'),queue=el('div','meta'),reviewBox=el('div','meta'),donorInfo=el('div','meta');
  const donorFilter=inp('Search source effects'),donor=select([]);donorFilter.setAttribute('aria-label','Composition donor search');donor.setAttribute('aria-label','Composition donor');
- const queueAsset=btn('Queue asset operation',()=>queueAssetOp()),loadDonor=btn('Load merge source',()=>readDonor()),queueMerge=btn('Queue selected source parts',()=>merge()),clear=btn('Clear composition queue',()=>{ops=[];invalidate();mark()}),previewBtn=btn('Validate effect composition',()=>preview(),'primary'),save=btn('Save composition draft',()=>saveDraft(),'primary');
+ const queueAsset=btn('Queue asset operation',()=>queueAssetOp()),loadDonor=btn('Load merge source',()=>readDonor()),queueMerge=btn('Queue selected source parts',()=>merge()),clear=btn('Clear composition queue',()=>{ops=[];invalidate();mark()}),previewBtn=btn(creating?'Validate new effect package':'Validate effect composition',()=>preview(),'primary'),save=btn(creating?'Save new effect package':'Save composition draft',()=>saveDraft(),'primary');
  const ff=(label,node)=>put(el('div','field'),el('label','',label),node);
  const pointField=ff('Native custom points',points);
  put(commonFields,ff('Part name (modern formats)',label),ff('Start frame',start),ff('Texture cycle length (frames)',loopFrames),ff('Orientation',bill),ff('Blend',alpha));
@@ -31,16 +31,17 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  for(const k of ['X','Y','Z']){const n=boundedInput(1,.01,100,.01,'New SFX scale '+k),f=ff('Scale '+k,n);scaleInputs.push(n);scaleLabels.push(f.querySelector('label'));scaleFields.append(f)}
  for(const [k,title,initial,min,max,step] of specs){const n=boundedInput(initial,min,max,step,'New SFX particle '+k);particleInputs[k]=n;emitterFields.append(ff(title,n))}
  newFields.append(el('h3','','Fresh native part settings'),commonFields,scaleFields,pointField,emitterFields,el('small','','New emitters begin at frame 1 or later. Lifetime and emission count are bounded; extended rotation/repeat fields start at zero/disabled. Custom points use closed native cylinder angles. Static meshes must be non-rigged.'));
- root.append(put(el('div','fields'),ff('Operation',mode),ff('Original part',part),ff('Find asset',filter),ff('Asset (first 150 matches)',asset),ff('Texture frames',frames),ff('New part duration (frames)',duration)),newFields,put(el('div','toolbar'),queueAsset),info,
+ root.append(put(el('div','fields'),ff('Operation',mode),...(creating?[]:[ff('Original part',part)]),ff('Find asset',filter),ff('Asset (first 150 matches)',asset),ff('Texture frames',frames),ff('New part duration (frames)',duration)),newFields,put(el('div','toolbar'),queueAsset),info,
  el('h3','','Merge compatible native effect parts'),put(el('div','toolbar'),donorFilter,donor,loadDonor),donorInfo,queueMerge,
  el('h3','','Composition queue'),queue,put(el('div','toolbar'),clear,previewBtn,save),reviewBox);
  let cat=null,loaded=null,ops=[],review=null,busy=false,serial=0;
  const alive=()=>generation===version&&root.isConnected;
+ const newRequest=()=>({name:options.name,format:d.format,operations:clone(ops)});
  const freshKinds={create_billboard:'Billboard',create_particle:'Particle',create_mesh:'Mesh',create_custom_mesh:'Custom mesh'};
  function kind(){return freshKinds[mode.value]||d.parts[Number(part.value)]?.kind}
- function advanced(){return ['create_particle','create_mesh','create_custom_mesh'].includes(mode.value)}
+ function advanced(){return creating||['create_particle','create_mesh','create_custom_mesh'].includes(mode.value)}
  function refreshNewType(){
-  const k=kind();start.value=k==='Particle'?'1':'0';bill.value=k==='Particle'?'1':'4';alpha.value=k==='Mesh'?'1':'2';loopFrames.value='1';label.value='';
+  const k=kind();start.value=k==='Particle'?'1':'0';bill.value=k==='Particle'||k==='Billboard'?'1':'4';alpha.value=k==='Mesh'?'1':'2';loopFrames.value='1';label.value='';
   scaleInputs.forEach((n,i)=>n.value=String(k==='Mesh'?.5:k==='Custom mesh'?[1,2,.5][i]:1));
   for(let i=0;i<3;i++)scaleLabels[i].textContent=k==='Custom mesh'?['Top radius','Height','Bottom radius'][i]:'Scale '+['X','Y','Z'][i]
  }
@@ -79,7 +80,7 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  function queueAssetOp(){
   try{const n=(d.format==='legacy'||kind()==='Mesh')?1:num(frames,1,64);
    if(mode.value==='retarget')push({operation:'retarget',part:Number(part.value),asset:asset.value,frames:n});
-   else if(mode.value==='create_billboard')push({operation:'create_billboard',asset:asset.value,frames:n,duration:num(duration,1,65535)});
+   else if(mode.value==='create_billboard'&&!creating)push({operation:'create_billboard',asset:asset.value,frames:n,duration:num(duration,1,65535)});
    else {
     const k=kind(),begin=num(start,k==='Particle'?1:0,65534),span=num(duration,1,65535-begin);
     const numeric=(field,lo,hi)=>{const v=Number(field.value);if(field.value.trim()===''||!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid '+field.getAttribute('aria-label'));return v};
@@ -104,8 +105,9 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  function merge(){if(!loaded||loaded.format!==d.format)return;const ids=Array.from(donorInfo.querySelectorAll('input:checked')).map(n=>Number(n.value));if(ids.length>64){toast('Choose at most 64 source parts');return}if(ids.length)push({operation:'merge',source:loaded.id,source_sha256:loaded.sha256,parts:ids})}
  async function preview(){
   if(!ops.length||busy||!canEdit())return;invalidate();const token=serial;busy=true;mark();reviewBox.append(el('p','','Resolving native asset dependencies and validating exact part records...'));
-  try{const r=await api('/v2/sfx-composition/preview',{id,sha256:d.sha256,changes:clone(ops)});if(!alive()||token!==serial)return;
-   review={id,sha256:d.sha256,changes:r.changes};reviewBox.replaceChildren(el('h3','','Verified effect composition'),el('p','',r.parts_before+' → '+r.parts_after+' parts | '+r.keyframes_after+' keyframes | '+Object.keys(r.dependencies).length+' pinned dependencies'),el('small','mono','Preview SHA-256: '+r.preview_sha256),el('p','',r.note));
+  try{const r=await (creating?api('/v2/sfx-create/preview',newRequest()):api('/v2/sfx-composition/preview',{id,sha256:d.sha256,changes:clone(ops)}));if(!alive()||token!==serial)return;
+   review=creating?{request:newRequest(),plan_sha256:r.plan_sha256}:{id,sha256:d.sha256,changes:r.changes};reviewBox.replaceChildren(el('h3','',creating?'Verified new native effect':'Verified effect composition'),el('p','',r.parts_before+' → '+r.parts_after+' parts | '+r.keyframes_after+' keyframes | '+Object.keys(r.dependencies).length+' pinned dependencies'),el('small','mono','Preview SHA-256: '+r.preview_sha256),el('p','',r.note));
+   if(creating){reviewBox.append(el('p','','Proposed symbol: '+r.symbol_proposal+' (numeric ID not assigned)'),el('small','mono','Plan SHA-256: '+r.plan_sha256),el('p','','One new client SFX file; '+Object.keys(r.registry_dependencies).length+' pinned registry mirrors.'));const list=el('ol');for(const line of r.registration_checklist)list.append(el('li','',line));reviewBox.append(list)}
    if(r.new_particle_peak_bound)reviewBox.append(el('p','','New emitters: at most '+r.new_particle_peak_bound+' simultaneously alive particles (conservative bound).'));
    const table=el('table','data-table');table.append(put(el('tr'),el('th','','Part'),el('th','','Asset'),el('th','','Keys')));
    for(const p of r.parts)table.append(put(el('tr'),el('td','',p.index+' · '+p.kind),el('td','',p.texture),el('td','',String(p.keys))));reviewBox.append(table)
@@ -113,7 +115,7 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  }
  async function saveDraft(){
   if(!review||busy||!canEdit())return;busy=true;mark();
-  try{const r=await api('/v2/sfx-composition/draft',review);if(alive()){ops=[];review=null;onDirty(false);toast('Effect composition draft '+r.id+' saved');navigate('drafts',true)}}catch(e){if(alive())err(reviewBox,e)}finally{busy=false;if(alive())mark()}
+  try{const r=await api(creating?'/v2/sfx-create/draft':'/v2/sfx-composition/draft',review);if(alive()){if(creating){options.onSaved(r);review=null;ops=[];onDirty(false,[]);mark();toast('New native effect package saved')}else{ops=[];review=null;onDirty(false);toast('Effect composition draft '+r.id+' saved');navigate('drafts',true)}}}catch(e){if(alive())err(reviewBox,e)}finally{busy=false;if(alive())mark()}
  }
  // The queue is separate from the legacy part/key editor. Clear it before
  // authoring normal field changes; notify the shared dirty guard atomically.
@@ -121,6 +123,6 @@ window.mountSfxComposition=async function(parent,id,d,canEdit,onDirty){
  clear.onclick=()=>{if(busy)return;ops=[];invalidate();update()};
  // Removal uses a wrapper so discarding the final operation clears dirty.
  const observerMark=mark;
- try{cat=await api('/v2/sfx-composition/catalog');if(!alive())return;refreshAssets();refreshDonors();mark()}catch(e){if(alive())err(info,e)}
+ try{cat=await api('/v2/sfx-composition/catalog');if(!alive())return;if(creating)refreshNewType();refreshAssets();refreshDonors();mark()}catch(e){if(alive())err(info,e)}
  return ()=>{if(alive())observerMark()};
 };

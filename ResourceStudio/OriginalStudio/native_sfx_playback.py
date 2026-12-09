@@ -68,6 +68,11 @@ def prepare(catalog,data):
     elif mode=='edits':out,_=fx.sfx_patch(raw,data['changes'])
     elif mode=='composition':out,_=comp.compose(catalog.root,data['id'],raw,data['changes'])
     else:raise ValueError('Invalid playback source mode')
+    result=prepare_bytes(catalog,data['id'],raw,out,mode)
+    need(sha(comp.effect(catalog.root,data['id'])[0])==data['sha256'],'Effect changed during playback preparation')
+    return result
+
+def prepare_bytes(catalog,rel,raw,out,mode):
     d=fx.sfx(out);parts=[];textures={};meshes={};failures={};warnings=[]
     for p in d['parts']:
         # Native AddKeyFrame sorts frames and AdjustKeyFrame overwrites
@@ -107,8 +112,7 @@ def prepare(catalog,data):
             except (ValueError,OSError,KeyError,Image.DecompressionBombError) as e:q['asset_status']=str(e)[:180]
         parts.append(q)
     maximum=max((k['frame'] for p in parts for k in p['keys']),default=0)
-    need(sha(comp.effect(catalog.root,data['id'])[0])==data['sha256'],'Effect changed during playback preparation')
-    return {'id':data['id'],'source_sha256':sha(raw),'preview_sha256':sha(out),'mode':mode,'format':d['format'],
+    return {'id':rel,'source_sha256':sha(raw),'preview_sha256':sha(out),'mode':mode,'format':d['format'],
             'max_frame':maximum,'parts':parts,'textures':textures,'meshes':meshes,'missing_assets':failures,
             'warnings':warnings,'native_engine_verified':False,'runtime_modified':False,
             'note':'Textured billboard and bounded particle preview, custom cylinder and static mesh wireframes. Approximate Canvas rendering, deterministic particle random samples, no native repeat-window simulation, no game timing, D3D depth/blending/texture precision or animation parity.'}

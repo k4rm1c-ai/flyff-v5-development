@@ -179,6 +179,11 @@ def list_drafts():
 def review_draft(uid):
     if not re.fullmatch(r'[a-f0-9]{16}',uid):raise ValueError('Unknown draft')
     folder=DRAFTS/uid;doc=json.loads((folder/'manifest.json').read_text(encoding='utf-8'));out=[]
+    if doc['kind']=='Native new effect package':
+        import native_sfx_create as create,promotion as pm
+        folder=pm.check_chain(DRAFTS,uid,directory=True)
+        doc=json.loads(pm.safe(folder,'manifest.json').read_bytes())
+        return create.review(ROOT,folder,doc)
     if doc['kind']=='Native new world package':
         import native_world_create as create,promotion as pm
         folder=pm.check_chain(DRAFTS,uid,directory=True)
