@@ -57,9 +57,18 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await ev('window.prompt=()=>"wrong";true');await click('Launch Original client');
   await expect('!window.__actionCalls.some(x=>x.p.endsWith("client-launch"))','Offline client launch prevented');
   await nav('release');
-  await expect('!!'+button('Preview beta installation')+'&&!'+button('Preview beta installation')+'.disabled','Beta binary preview available');
+  await expect('!!'+button('Preview beta installation'),'Live beta installation control present');
+  const liveRelease=await ev('api("/v2/release")');
+  const gated=liveRelease.guard.blocked||!liveRelease.guard.offline||liveRelease.build_matches!==10||liveRelease.installed_matches===10;
+  await expect(button('Preview beta installation')+'.disabled==='+JSON.stringify(!!gated),'Live beta install availability matches actual safety gate');
+  // Independently exercise a changed, eligible candidate with browser-only
+  // response fixtures. Never call real program preview or execute.
+  await ev('(()=>{const live='+JSON.stringify(liveRelease)+', prior=window.fetch;window.__programPreviews=[];window.fetch=async(u,o)=>{const p=String(u);if(p==="/v2/release"){return new Response(JSON.stringify({...live,build_matches:10,installed_matches:9,guard:{...live.guard,blocked:false,offline:true}}),{headers:{"Content-Type":"application/json"}})}if(p==="/v2/actions/program-preview"){const data=JSON.parse(o.body);window.__programPreviews.push(data);return new Response(JSON.stringify({action:"install",note:"QA fixture: no native plan or install",plan_sha256:"a".repeat(64),confirm:"INSTALL BETA BINARIES",files:[{path:"fixture.exe",before:"b".repeat(64),after:"c".repeat(64)}]}),{headers:{"Content-Type":"application/json"}})}return prior(u,o)};return true})()');
+  await nav('release');
+  await expect('!!'+button('Preview beta installation')+'&&!'+button('Preview beta installation')+'.disabled','Fixture beta binary preview available');
   await click('Preview beta installation');
-  await expect('!!'+button('Install verified beta binaries'),'Native program preview returns verified package');
+  await expect('window.__programPreviews.length===1&&window.__programPreviews[0].action==="install"&&window.__programPreviews[0].backup===""','Preview uses fixed intercepted install request');
+  await expect('!!'+button('Install verified beta binaries'),'Fixture program preview renders fingerprint-pinned package');
   await click('Install verified beta binaries');
   await expect('!window.__actionCalls.some(x=>x.p.endsWith("program-execute"))','Incorrect installation confirmation prevented');
   await ev('window.prompt=()=>"INSTALL BETA BINARIES";true');await click('Install verified beta binaries');
