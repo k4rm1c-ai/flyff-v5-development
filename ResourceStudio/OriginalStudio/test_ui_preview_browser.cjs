@@ -57,6 +57,16 @@ async function port(){const s=net.createServer();await new Promise(r=>s.listen(0
   await selectApplet('APP_MONSTER_COLLECTION:205');
   await expect(ready('APP_MONSTER_COLLECTION:205')+'&&'+skin+'.naturalWidth===608&&'+skin+'.naturalHeight===320','Collection window rounded preview');
   await expect('document.querySelector(".native-label.text-button")','Text-button labels retained');
+  const prev=visual('APP_MONSTER_COLLECTION:205:0');
+  await ev('Array.from(document.querySelectorAll(".inspector .file-row")).find(b=>b.textContent.includes("WIDC_COLLECTION_PREV")).click()');
+  const placement='document.querySelector("[aria-label=\\"Native text placement\\"]")';
+  await expect(placement+'?.value==="center"&&!'+prev+'.querySelector(".native-nocenter")','Source-backed text button placement starts centered');
+  await ev('(()=>{const s='+placement+';s.value="origin";s.dispatchEvent(new Event("change"));return true})()');
+  await expect(prev+'.querySelector(".native-nocenter")&&'+skin+'?.dataset.skinReady==="true"','Native origin alignment preview');
+  await ev('(()=>{let f=Array.from(document.querySelectorAll(".inspector .field")).find(f=>f.querySelector("label")?.textContent==="Style flags (hex)");let i=f.querySelector("input");i.value=String(0x220091);i.dispatchEvent(new Event("change"));return true})()');
+  await expect(placement+'?.value==="origin"&&'+prev+'.querySelector(".native-nocenter")&&'+skin+'?.dataset.skinReady==="true"','Decimal DWORD preserves native origin placement');
+  await click('Undo');await click('Undo');
+  await expect(placement+'?.value==="center"&&!'+prev+'.querySelector(".native-nocenter")&&'+skin+'?.dataset.skinReady==="true"','Undo restores original text placement');
   await selectApplet('APP_GUILD_TABAPPELLATION:18');
   await expect(ready('APP_GUILD_TABAPPELLATION:18')+'&&!document.querySelector(".native-caption")','No invented caption for captionless applet');
   await expect('document.body.innerText.includes("No resource frame texture")','Unavailable fallback explicitly indicated');

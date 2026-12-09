@@ -36,6 +36,19 @@ class StructuralUI(unittest.TestCase):
         self.assertEqual(d['controls'][s['key']+':1']['rect'],[40,70,112,90])
         self.assertEqual(DOC.apps[1:],n.Layout(raw).apps[1:])
         self.assertTrue(meta['deployment_supported'])
+    def test_native_text_button_alignment_exact_style_splice(self):
+        key='APP_MONSTER_COLLECTION:205'; ck=key+':0'
+        _,controls,_,_=u.field_meta(DOC,key); old=controls[ck]['values']['style']
+        old_flags=int(old,0)
+        self.assertEqual(old_flags&0x4000d,1)
+        start,end=controls[ck]['spans']['style']
+        for new in (hex(old_flags|0x80),str(old_flags|0x80)):
+            raw,meta=self.apply([spec(key,controls=[{'key':ck,'fields':{'style':new}}])])
+            self.assertEqual(raw,DOC.bom+(DOC.text[:start]+new+DOC.text[end:]).encode(DOC.enc))
+            after=n.Layout(raw)
+            self.assertEqual(int(after.bykey[key]['controls'][0]['style'],0)^old_flags,0x80)
+            self.assertEqual(after.bykey[key]['controls'][1:],DOC.bykey[key]['controls'][1:])
+            self.assertTrue(all((self.root/p).read_bytes()==RAW for p in pm.FILES))
     def test_remove_and_review_apply_undo(self):
         d=self.draft([spec(controls=[{'key':KEY,'delete':True}])])
         self.assertEqual(d['kind'],'Native UI layout')

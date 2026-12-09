@@ -26,6 +26,14 @@ window.openLayoutEditor=async function(root){
  search.style.margin='10px';search.style.width='calc(100% - 20px)';put(left,el('div','pane-head','Native windows'),search,appletList);put(center,titleBar,previewInfo,canvas);put(right,el('div','pane-head','Properties'),inspector);put(grid,left,center,right);w.append(grid);w.append(el('p','','Click a control to select it; Ctrl/Shift-click to multi-select. Drag controls, resize with the handle, or align and distribute using the toolbar. Delete and duplicate are undoable; new or code-referenced controls may require C++/ID review. No live game files are changed by saving a draft.'));
  function app(){const a=active?working.get(active):null;return a&&!a.removed?a:null}
  function object(a,key){return a.key===key?a:a.controls.find(c=>c.key===key)}
+ // WndStyle.h + CWndButton::PaintFrame + CTheme::GetButtonTextPos:
+ // WBS_TEXT buttons support center or native origin (0,0). Other controls
+ // have different drawing paths; never invent static/right-alignment bits.
+ function textButtonStyle(c){
+  if(c.type!=='WTYPE_BUTTON'||!/^(?:0x[0-9a-f]{1,8}|[0-9]{1,10})$/i.test(c.style))return null;
+  const style=Number(c.style);
+  return Number.isInteger(style)&&style<=0xffffffff&&(style&1)!==0&&(style&0x4000c)===0?style:null;
+ }
  function values(o,isApp){const fields=isApp?['width','height','texture','tile','style','format','labels','help']:['id','type','texture','tile','rect','style','extra','labels','help'];return Object.fromEntries(fields.filter(k=>o[k]!==undefined).map(k=>[k,clone(o[k])]))}
  function fields(a,b){const p={};for(const [k,v] of Object.entries(a)){if(JSON.stringify(v)===JSON.stringify(b[k]))continue;if(k==='labels'||k==='help'){const changed=Object.fromEntries(Object.entries(v).filter(([n,t])=>t!==b[k]?.[n]));if(Object.keys(changed).length)p[k]=changed}else p[k]=v}return p}
  function spec(a){if(a.removed)return a.created?null:{key:a.key,delete_window:true};if(a.created)return {key:a.key,create:{id:a.id,...values(a,true),controls:a.controls.map(c=>values(c,false))}};const before=originals.get(a.key),p={key:a.key,fields:fields(values(a,true),values(before,true)),controls:[]},old=new Map(before.controls.map(c=>[c.key,c])),now=new Map(a.controls.map(c=>[c.key,c]));for(const [k,c] of old){if(!now.has(k))p.controls.push({key:k,delete:true});else{const f=fields(values(now.get(k),false),values(c,false));if(Object.keys(f).length)p.controls.push({key:k,fields:f})}}for(const c of a.controls)if(!old.has(c.key))p.controls.push({key:c.key,add:values(c,false)});
@@ -98,6 +106,13 @@ window.openLayoutEditor=async function(root){
   if(isApp){put(field,fitField('Width',a.width,v=>update(a.key,'width',v)),fitField('Height',a.height,v=>update(a.key,'height',v)))}
   else{const [x,y,r,b]=obj.rect,ww=r-x,hh=b-y;put(field,fitField('X',x,v=>update(obj.key,'rect',[v,y,v+ww,b])),fitField('Y',y,v=>update(obj.key,'rect',[x,v,r,v+hh])),fitField('Width',ww,v=>update(obj.key,'rect',[x,y,x+v,b])),fitField('Height',hh,v=>update(obj.key,'rect',[x,y,r,y+v])));
    if(!(0<=x&&x<r&&r<=a.width&&0<=y&&y<b&&b<=a.height))inspector.append(el('p','error','Outside window bounds. Existing native exceptions are retained until changed.'));
+   const style=textButtonStyle(obj);
+   if(style!==null){
+    const f=el('div','field'),sel=select([['center','Centered'],['origin','Top-left (native origin)']],(style&0x80)?'origin':'center');
+    sel.setAttribute('aria-label','Native text placement');
+    sel.onchange=()=>{const n=textButtonStyle(obj);if(n===null)return;const next=(sel.value==='origin'?n|0x80:n&~0x80)>>>0;update(obj.key,'style',/^0x/i.test(obj.style)?'0x'+next.toString(16):String(next))};
+    put(f,el('label','','Native text placement'),sel);field.append(f)
+   }
   }inspector.append(field);const t=fitField('English title / label',obj.title,v=>update(obj.key,'title',v),'text');t.style.marginTop='12px';inspector.append(t);const advanced=el('details','ui-advanced');advanced.open=true;advanced.append(el('summary','','Native properties'));
   advanced.append(fitField('Texture filename',obj.texture,v=>update(obj.key,'texture',v),'text'),fitField('Tile value',obj.tile,v=>update(obj.key,'tile',v)),fitField('Style flags (hex)',obj.style,v=>update(obj.key,'style',v),'text'));
   if(isApp){advanced.append(fitField('Surface format (21 / 26)',obj.format,v=>update(obj.key,'format',v)));if(a.created)advanced.append(fitField('New applet ID',obj.id,v=>update(obj.key,'id',v),'text'))}
@@ -151,7 +166,7 @@ window.openLayoutEditor=async function(root){
    if(info.label!=='none'&&c.title){
     const text=el('span','native-label '+info.label,c.title);
     if(info.label==='choice')text.style.left=((info.sprite?.frame_width||14)+2)+'px';
-    if(info.label==='text-button'&&((parseInt(c.style,16)&0x80)!==0))text.classList.add('native-nocenter');
+    if(info.label==='text-button'&&((textButtonStyle(c)||0)&0x80))text.classList.add('native-nocenter');
     drawn.append(text)
    }
    if(!showGuides)continue;
