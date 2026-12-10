@@ -1,7 +1,7 @@
 /* Native V5 visual layout editing. Draft-only, token-preserving exports. */
 window.openLayoutEditor=async function(root){
  const generation=version;
- const w=el('div');w.tabIndex=0;root.append(w);title(w,'UI layout editor','Edit native windows, controls and localized properties. Multi-select, align, duplicate, delete and save paired review drafts. Runtime-generated windows link to their C++ source.');
+ const w=el('div');w.tabIndex=0;root.append(w);title(w,'UI layout editor','Edit native windows, controls and localized properties. Multi-select, align, duplicate, delete and save paired review drafts. Runtime-generated windows link to their C++ source; supported Element Change revisions have a separate review-only position tool.');
  const status=el('div','note','Loading native resources...');w.append(status);
  let index,hash,runtimeWindows=[];try{const j=await api('/v2/ui');if(version!==generation)return;index=j.rows;hash=j.sha256;runtimeWindows=j.runtime_windows||[];status.textContent=fmt(index.length)+' native applet records | '+fmt(j.controls)+' controls | Client and Source paired export | Server copy untouched.'}catch(e){err(status,e);return}
  const edits=new Map(),originals=new Map(),working=new Map(),appearances=new Map(),skins=new Map();let active=null,selected=null,multi=new Set(),clipboard=[],serial=0,zoom=1,snap=1,showTextures=true,showGuides=true,undo=[],redo=[],loadToken=0,paintToken=0;const usage=new Map(),previewEdits=new Map(),previewPending=new Set();
@@ -22,6 +22,7 @@ window.openLayoutEditor=async function(root){
  const newWindowBtn=btn('New window',()=>makeWindow(false)),duplicateWindowBtn=btn('Duplicate window',()=>makeWindow(true)),deleteWindowBtn=btn('Delete window',()=>removeWindow());
  put(tools,newWindowBtn,duplicateWindowBtn,deleteWindowBtn,addType,addBtn,copyBtn,cutBtn,pasteBtn,dupBtn,deleteBtn,el('span','spacer'),alignTarget,alignMode,alignBtn,layerFront,layerBack);w.append(tools);
  zoomSelect.onchange=()=>{zoom=Number(zoomSelect.value);paint()};snapSelect.onchange=()=>snap=Number(snapSelect.value);
+ const runtimePanel=el('div','card');runtimePanel.hidden=true;w.append(runtimePanel);let runtimeToken=0;
  const grid=el('div','ui-layout'),left=el('div','pane'),center=el('div','pane'),right=el('div','pane');const titleBar=el('div','pane-head','Select a window'),canvas=el('div','ui-canvas-wrap'),previewInfo=el('div','native-ui-evidence'),inspector=el('div','inspector'),appletList=el('div','ui-list');
  search.style.margin='10px';search.style.width='calc(100% - 20px)';put(left,el('div','pane-head','Native windows'),search,appletList);put(center,titleBar,previewInfo,canvas);put(right,el('div','pane-head','Properties'),inspector);put(grid,left,center,right);w.append(grid);w.append(el('p','','Click a control to select it; Ctrl/Shift-click to multi-select. Drag controls, resize with the handle, or align and distribute using the toolbar. Delete and duplicate are undoable; new or code-referenced controls may require C++/ID review. No live game files are changed by saving a draft.'));
  function app(){const a=active?working.get(active):null;return a&&!a.removed?a:null}
@@ -96,7 +97,60 @@ window.openLayoutEditor=async function(root){
    for(const c of cs){const [ww,hh]=clientBounds(a,c),[x,y,r,b]=c.rect;if(x<0||y<0||r>ww||b>hh)throw Error('Alignment would place a control outside the native area')}
   })
  }
- function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of [...index.filter(x=>!working.get(x.key)?.removed),...Array.from(working.values()).filter(a=>a.created&&!a.removed).map(a=>({...a,count:a.controls.length}))]){if(q&&!(x.id+' '+x.title+(x.id==='APP_COMM_ITEM'?' Duration J':'')).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}if(runtimeWindows.length){appletList.append(el('div','pane-head','Runtime C++ windows'));for(const r of runtimeWindows){if(q&&!((r.name+' '+r.opening).toLowerCase().includes(q)))continue;const b=btn('',()=>nativeOpen('source',r.path,r.sha256,r.line),'file-row');put(b,el('strong','',r.name),el('small','','C++ source | '+r.opening));appletList.append(b)}}}
+ function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of [...index.filter(x=>!working.get(x.key)?.removed),...Array.from(working.values()).filter(a=>a.created&&!a.removed).map(a=>({...a,count:a.controls.length}))]){if(q&&!(x.id+' '+x.title+(x.id==='APP_COMM_ITEM'?' Duration J':'')).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}if(runtimeWindows.length){appletList.append(el('div','pane-head','Runtime C++ windows'));for(const r of runtimeWindows){if(q&&!((r.name+' '+r.opening).toLowerCase().includes(q)))continue;const supported=r.name==='Element Change'&&r.path==='Source/Program/_Interface/WndElementChangeV1.h';const b=btn('',()=>supported?openRuntimeReview(r):nativeOpen('source',r.path,r.sha256,r.line),'file-row');put(b,el('strong','',r.name),el('small','',(supported?'Position review / C++ source | ':'C++ source | ')+r.opening));appletList.append(b)}}}
+ async function openRuntimeReview(location){
+  const token=++runtimeToken,alive=()=>version===generation&&token===runtimeToken&&runtimePanel.isConnected;
+  const close=btn('Close runtime review',()=>{runtimeToken++;runtimePanel.hidden=true;runtimePanel.replaceChildren()});
+  const sourceLink=btn('Open runtime C++ source',()=>nativeOpen('source',location.path,location.sha256,location.line));
+  runtimePanel.hidden=false;runtimePanel.replaceChildren(el('h3','','Element Change -> source-backed position review'),close,sourceLink,el('p','','Loading fixed source revision...'));
+  try{
+   const d=await api('/v2/ui/runtime-review');if(!alive())return;
+   const fields=el('div','fields'),selectControl=select(d.controls.map(c=>[c.id,c.name]),d.controls[0].id),x=inp('X','', 'number'),y=inp('Y','', 'number');
+   selectControl.setAttribute('aria-label','Runtime UI control');x.setAttribute('aria-label','Runtime UI X');y.setAttribute('aria-label','Runtime UI Y');x.step=y.step='1';
+   const schematic=el('div','note'),board=el('div'),output=el('div','meta'),validate=btn('Validate runtime position review',()=>validateReview(),'primary'),download=btn('Download runtime UI review ZIP',()=>exportReview());
+   const [width,height]=d.window_size;Object.assign(board.style,{position:'relative',width:width+'px',height:height+'px',maxWidth:'100%',border:'1px solid currentColor',boxSizing:'content-box',overflow:'hidden'});
+   board.setAttribute('aria-label','Runtime source coordinate schematic');
+   let serial=0,verified=null;
+   function field(label,node){return put(el('div','field'),el('label','',label),node)}
+   put(fields,field('Control',selectControl),field('Source X',x),field('Source Y',y));
+   function draw(){
+    board.replaceChildren();
+    for(const c of [...d.reserved.map(v=>({...v,reserved:true})),...d.controls]){
+     const rect=verified&&c.id===selectControl.value?verified.new_rect:c.rect;
+     const [l,t,r,b]=rect,node=el('div','',c.name);
+     Object.assign(node.style,{position:'absolute',left:(l/width*100)+'%',top:(t/height*100)+'%',width:((r-l)/width*100)+'%',height:((b-t)/height*100)+'%',boxSizing:'border-box',border:'1px '+(c.reserved?'dashed':'solid')+' currentColor',overflow:'hidden',fontSize:'11px',opacity:c.reserved?'0.65':'1',background:c.id===selectControl.value?'rgba(87,145,220,.24)':'transparent'});
+     node.dataset.runtimeControl=c.id||'reserved';node.dataset.rect=rect.join(',');board.append(node);
+    }
+   }
+   function invalidate(){serial++;verified=null;download.disabled=true;output.replaceChildren();validate.disabled=false;draw()}
+   function selectPosition(){const c=d.controls.find(v=>v.id===selectControl.value);x.value=c.rect[0];y.value=c.rect[1];invalidate()}
+   selectControl.onchange=selectPosition;x.oninput=y.oninput=invalidate;x.onchange=y.onchange=invalidate;
+   async function validateReview(){
+    const seq=++serial;verified=null;download.disabled=true;validate.disabled=true;output.replaceChildren(el('p','','Checking exact source splice...'));draw();
+    try{
+     if(!x.value.trim()||!y.value.trim())throw Error('Enter both integer coordinates');
+     const req={sha256:d.source_sha256,control:selectControl.value,x:Number(x.value),y:Number(y.value)};
+     if(!Number.isInteger(req.x)||!Number.isInteger(req.y))throw Error('Enter integer coordinates');
+     const v=await api('/v2/ui/runtime-review',req);if(!alive()||seq!==serial)return;
+     verified=v;output.replaceChildren(el('h4','','Verified source review only'),el('p','','Rectangle '+v.old_rect.join(', ')+' -> '+v.new_rect.join(', ')),el('pre','diff',v.diff),el('small','mono','Review SHA-256: '+v.review_sha256));download.disabled=false;draw();
+    }catch(e){if(alive()&&seq===serial)err(output,e)}
+    finally{if(alive()&&seq===serial)validate.disabled=false}
+   }
+   async function exportReview(){
+    if(!verified)return;const v=verified,seq=serial;download.disabled=true;
+    try{
+     const res=await fetch('/v2/ui/runtime-review/archive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:v.request,review_sha256:v.review_sha256})});
+     if(!res.ok){let message='Source review ZIP failed';try{message=(await res.json()).error||message}catch{}throw Error(message)}
+     const blob=await res.blob();if(!alive()||seq!==serial||verified!==v)return;
+     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='element-change-source-review.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Source review ZIP exported -> nothing applied')
+    }catch(e){if(alive()&&seq===serial){verified=null;err(output,e)}}
+    finally{if(alive()&&seq===serial)download.disabled=!verified}
+   }
+   put(schematic,el('small','','Approximate source-coordinate diagram. Reserved gear and element hit areas are not editable.'),board);
+   runtimePanel.replaceChildren(el('h3','','Element Change -> source-backed position review'),close,sourceLink,el('p','','Revision: '+d.source_revision+' | '+d.source),el('small','mono','Source SHA-256: '+d.source_sha256),el('p','note','Source review only. No native pixel parity, source reconciliation, build or runtime activation. Neither active source nor native resource drafts are changed.'),fields,schematic,put(el('div','toolbar'),validate,download),output);
+   selectPosition();
+  }catch(e){if(alive())runtimePanel.append(el('div','note error',e.message))}
+ }
  async function open(key){const token=++loadToken;try{if(!working.has(key)){const j=await api('/v2/ui/applet?'+new URLSearchParams({key}));if(j.sha256!==hash)throw Error('Native UI changed; reopen editor');const a=j.applet,ed=j.editor;if(!ed?.editable)throw Error(ed?.note||'Native fields unavailable');Object.assign(a,ed.applet,{structural:ed.structural,types:ed.types});a.controls.forEach(c=>Object.assign(c,ed.controls[c.key]));originals.set(key,clone(a));working.set(key,clone(a));appearances.set(key,j.appearance);api('/v2/ui/usage?'+new URLSearchParams({key})).then(u=>{usage.set(key,u);if(version===generation&&active===key)props()}).catch(()=>{})}if(version!==generation||token!==loadToken)return;active=key;choose(key);list();paint()}catch(e){toast(e.message)}}
  function fitField(label,value,change,type='number'){const f=el('div','field');put(f,el('label','',label));const i=inp('',value,type);i.onchange=()=>change(type==='number'?Number(i.value):i.value);f.append(i);return f}
  function props(){
