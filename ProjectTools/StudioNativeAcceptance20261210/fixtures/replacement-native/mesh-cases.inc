@@ -1,0 +1,6 @@
+{"sample1","sample1-before.o3d",217,20,66,1,false,{{0,22,0,6,255}}},
+{"sample1","sample1-after.o3d",217,3,3,1,false,{{0,1,0,6,255}}},
+{"sample2","sample2-before.o3d",215,77,150,0,false,{{0,50,0,4,0}}},
+{"sample2","sample2-after.o3d",215,3,3,0,false,{{0,1,0,4,0}}},
+{"sample3","sample3-before.o3d",1093,191,423,1,false,{{0,37,0,0,0},{111,104,1,6,255}}},
+{"sample3","sample3-after.o3d",1093,6,6,1,false,{{0,1,0,0,0},{3,1,1,6,255}}},

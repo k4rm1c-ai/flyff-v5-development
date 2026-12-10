@@ -1,0 +1,658 @@
+{
+  "schema": 1,
+  "source_commit": "cb98adb052ecdcfb9c5d1b38e07a75a7049fd65d",
+  "source_files": [
+    {
+      "path": "native_fixture.cpp",
+      "sha256": "54aa46a2791ca6e0a8280d1049113c2b66845aa8129cee9982b10c98f1cb7d47",
+      "bytes": 16205
+    },
+    {
+      "path": "native_ui_fixture.cpp",
+      "sha256": "0cba6bc507c743ef71438ff2ef21d88c62bb985c3448c0e1313f67cccd0b0caf",
+      "bytes": 8322
+    },
+    {
+      "path": "native-types.inc",
+      "sha256": "2f136efd8f3204e47069691215f5f164e63489b40ee8620a7c33bbf5e7bc135d",
+      "bytes": 3940
+    },
+    {
+      "path": "native-load.inc",
+      "sha256": "2d376bb7ffc0542dee10982c71cb773744e6f5a210c6eadffd1dd8d1f32d539a",
+      "bytes": 7922
+    },
+    {
+      "path": "native-state.inc",
+      "sha256": "74e805a95ea0407aea564f1c0e4df9043ddb80086ce921ef95440445d06e9991",
+      "bytes": 4772
+    },
+    {
+      "path": "native-ray.inc",
+      "sha256": "fd195d428e2e0dca384f20712779d5b8f9143be58b7cdb0684e66c8e50e98d1e",
+      "bytes": 1386
+    },
+    {
+      "path": "native-label.h",
+      "sha256": "62e456a4b6a30125474070668c59083a0a0da3a84dd5a38afde456cef376b757",
+      "bytes": 702
+    },
+    {
+      "path": "native-modal.inc",
+      "sha256": "7b1d5fa565860a9a29eeefd211f3cf39bad41f3ad17b55ea450c7bb31523f727",
+      "bytes": 5722
+    },
+    {
+      "path": "native-duration.inc",
+      "sha256": "60427fbbaaa953f6b4165fd75da24507c1e4f4e341e14cb0eca900758aecdb52",
+      "bytes": 2031
+    },
+    {
+      "path": "mesh-cases.inc",
+      "sha256": "ce8eeeec346ac1f26e037837d248f9023f3dc15310b60b437d17ad0249e920ed",
+      "bytes": 815
+    },
+    {
+      "path": "texture-cases.inc",
+      "sha256": "f89f4039e9ea0ccc11c8c29de4e98185bd3bdfffacf9581ef2d135640ef98c0d",
+      "bytes": 1092
+    },
+    {
+      "path": "ui-candidate/native_ui_fixture.cpp",
+      "sha256": "b727a1e86cd479c4c758adc867f0e2fe682fcd00b0d11f8b92b7c44bed959bde",
+      "bytes": 9971
+    },
+    {
+      "path": "ui-candidate/native-modal.inc",
+      "sha256": "3ab3b39cb658584c21451663730668975b7142061911a317996dd38d190d27c0",
+      "bytes": 5722
+    },
+    {
+      "path": "ui-candidate/native-duration.inc",
+      "sha256": "2c922081a157fff372c3ecc69368c9537b3bf3b8906fa473e9a6e040dcc93c77",
+      "bytes": 2042
+    },
+    {
+      "path": "ui-candidate/native-element.inc",
+      "sha256": "de8173f06a1d7040275b631f9f2575fa1dd21e9f0545e57a6aa3efb28751d614",
+      "bytes": 772
+    },
+    {
+      "path": "modal-overlap-review/native_ui_fixture.cpp",
+      "sha256": "094a625558e4713a10a7468b7864b999f6028f442eb387040b46ce05554c5f03",
+      "bytes": 8381
+    },
+    {
+      "path": "modal-overlap-review/native-modal.inc",
+      "sha256": "406ac3ffbd092ddf2b3ba643a23dd103583c5626f7941669f75902571bbaea10",
+      "bytes": 5722
+    },
+    {
+      "path": "modal-overlap-review/native-duration.inc",
+      "sha256": "60427fbbaaa953f6b4165fd75da24507c1e4f4e341e14cb0eca900758aecdb52",
+      "bytes": 2031
+    },
+    {
+      "path": "replacement-native/native_fixture.cpp",
+      "sha256": "03103564eab3b8b828271eb533558781df456c36e5786b6d2cf815af70b109f0",
+      "bytes": 16157
+    },
+    {
+      "path": "replacement-native/native-types.inc",
+      "sha256": "2f136efd8f3204e47069691215f5f164e63489b40ee8620a7c33bbf5e7bc135d",
+      "bytes": 3940
+    },
+    {
+      "path": "replacement-native/native-load.inc",
+      "sha256": "2d376bb7ffc0542dee10982c71cb773744e6f5a210c6eadffd1dd8d1f32d539a",
+      "bytes": 7922
+    },
+    {
+      "path": "replacement-native/native-state.inc",
+      "sha256": "74e805a95ea0407aea564f1c0e4df9043ddb80086ce921ef95440445d06e9991",
+      "bytes": 4772
+    },
+    {
+      "path": "replacement-native/native-ray.inc",
+      "sha256": "fd195d428e2e0dca384f20712779d5b8f9143be58b7cdb0684e66c8e50e98d1e",
+      "bytes": 1386
+    },
+    {
+      "path": "replacement-native/native-label.h",
+      "sha256": "62e456a4b6a30125474070668c59083a0a0da3a84dd5a38afde456cef376b757",
+      "bytes": 702
+    },
+    {
+      "path": "replacement-native/mesh-cases.inc",
+      "sha256": "5f54a2b6372ec8350aee2b0063670cda36704f31ee52f5ee5fe546ae701b81f4",
+      "bytes": 437
+    },
+    {
+      "path": "replacement-native/texture-cases.inc",
+      "sha256": "f89f4039e9ea0ccc11c8c29de4e98185bd3bdfffacf9581ef2d135640ef98c0d",
+      "bytes": 1092
+    },
+    {
+      "path": "native-registry-loader/registry_probe.cpp",
+      "sha256": "c25c6b8cec3532f87890c719d687252d9559bcefe3371162d382dbee78127795",
+      "bytes": 7353
+    },
+    {
+      "path": "native-registry-loader/native-scanner.inc",
+      "sha256": "65f2e6864f2bde59803c4f4d22a9fab4fb129614325c3db9513207451e241c1a",
+      "bytes": 5915
+    },
+    {
+      "path": "native-registry-loader/native-numeric.inc",
+      "sha256": "1adb4ef0e363c1e826cd51d8f2e71619f9b3b174b652cc8e7bc49177beda44b5",
+      "bytes": 1786
+    },
+    {
+      "path": "native-registry-loader/native-array.inc",
+      "sha256": "27a87ae6483b342c668cfb7b23d4944ef8b3f5339fa7262e04b9a6ff8e428e46",
+      "bytes": 4471
+    },
+    {
+      "path": "native-registry-loader/native-model-element.inc",
+      "sha256": "94ff1ec0c5e9ddc7b9b9f84f28fae4ba50b4a73580632d7798f62998ba2a3280",
+      "bytes": 1010
+    },
+    {
+      "path": "native-registry-loader/native-registry.inc",
+      "sha256": "703e68072b04302dc93f4496e0a0249eea7cf68698601db87d64b09e5e08e14c",
+      "bytes": 7971
+    },
+    {
+      "path": "native-registry-loader/delimiters.inc",
+      "sha256": "82f990d6735ce16abf5115aac3c61f4fcb2fddb1d217a3cfe4ec4358a26cb6ef",
+      "bytes": 279
+    },
+    {
+      "path": "native-registry-loader/token-types.inc",
+      "sha256": "49272fd741f199ce34f0d16768232882e2bb4fe04a4d53944cb5dfe88b3b4d50",
+      "bytes": 358
+    },
+    {
+      "path": "native-registry-loader/before-expected.inc",
+      "sha256": "ad1a01b8711551926d532db5bd75113c39e27d8ba4f46b6099bb952d2cd76d4c",
+      "bytes": 39584
+    },
+    {
+      "path": "native-registry-loader/after-expected.inc",
+      "sha256": "abaf425894bbbdffba86d5441b90c02f17a67827921f11b4983b1c3fca7a6d4b",
+      "bytes": 39643
+    },
+    {
+      "path": "registration-corejson/probe.cpp",
+      "sha256": "e69462363cde2053e4c0d383954eb261f6726b79f9e8934d371d0f14856ae5c1",
+      "bytes": 718
+    }
+  ],
+  "external_fixture_inputs": [
+    {
+      "path": "d3dx-headers/d3dx9.h",
+      "sha256": "6147a22af7dac1c7bae9c131c4075243ccb20c3e6f6aba0c4b27a8dc344fc246",
+      "bytes": 1759
+    },
+    {
+      "path": "d3dx-headers/d3dx9anim.h",
+      "sha256": "d74ac4018f8785643ec6505f15aee5bacffad33bebf0f35f9451835832fb360f",
+      "bytes": 42098
+    },
+    {
+      "path": "d3dx-headers/d3dx9core.h",
+      "sha256": "57264ec1f87e8427be7576526c8efe66b563548d889812572cebf23cc9297feb",
+      "bytes": 23020
+    },
+    {
+      "path": "d3dx-headers/d3dx9effect.h",
+      "sha256": "d238152edc802d470d1e53a2776e9d4ac4eb0f92e75199deeb59f358765a1e20",
+      "bytes": 36920
+    },
+    {
+      "path": "d3dx-headers/d3dx9math.h",
+      "sha256": "ed87f54d9cfb1ca385a19a5a356efe3c0bed32306ebeb40d16dd2a26dc7609e6",
+      "bytes": 57875
+    },
+    {
+      "path": "d3dx-headers/d3dx9math.inl",
+      "sha256": "120f1a4cb656a363d140263dcd6b975d103636ff9da9e47cfc61eeaad0f741a6",
+      "bytes": 44819
+    },
+    {
+      "path": "d3dx-headers/d3dx9mesh.h",
+      "sha256": "72f62d4b150b3933dfc8ec83b528a202c9568f8513934604dfc588b6f05e5148",
+      "bytes": 78961
+    },
+    {
+      "path": "d3dx-headers/d3dx9shader.h",
+      "sha256": "70f214d992507e76de47b2f1232a3db9cf83beda9317e144407a39dbabdfdc99",
+      "bytes": 36052
+    },
+    {
+      "path": "d3dx-headers/d3dx9shape.h",
+      "sha256": "481ce5fc79bba00750dce857e6d0507cb0b7b82013bcea1728b1abfdc5fe9a7b",
+      "bytes": 7943
+    },
+    {
+      "path": "d3dx-headers/d3dx9tex.h",
+      "sha256": "81ccbce28c3cfc1c7ecd72a00f4e3c3e9b1b01d3c7cbb17dcf8215bdbc3351bd",
+      "bytes": 61112
+    },
+    {
+      "path": "d3dx-headers/dxfile.h",
+      "sha256": "058f336ccf0af82b21112086306fe8b51610eab3ad47ba586711d49a313cf045",
+      "bytes": 8155
+    },
+    {
+      "path": "mesh/blend-multilod.o3d",
+      "sha256": "d593822c7791d2b810b2a140bd57d958e27805e17fd084e4ca66dc1df0076bdb",
+      "bytes": 4034
+    },
+    {
+      "path": "mesh/blend.o3d",
+      "sha256": "75e643f4c8fb3c5c31452978f5b5c57cd4b8a2a0356a51f61086996a1b15260d",
+      "bytes": 2503
+    },
+    {
+      "path": "mesh/cutout.o3d",
+      "sha256": "04d6afedce23958ec19b1c70967b61f9bef773300127c12bab3df1c687699e7a",
+      "bytes": 2505
+    },
+    {
+      "path": "mesh/mip.o3d",
+      "sha256": "d18b7cf75a4b86988ff7e461405601bc5f6908a188551df99016e4da454746d5",
+      "bytes": 2499
+    },
+    {
+      "path": "mesh/opaque.o3d",
+      "sha256": "6012d111b75eddabf0b4331974641acf627fda187fd0d7d2ac9eab6ce7f8960a",
+      "bytes": 2505
+    },
+    {
+      "path": "textures/blend/Texture/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend/Texture/tex_studio_blend_browser_blend.dds",
+      "sha256": "fd873c7ce008d08e6b1555b06962f525a413aa113791a6861f0896800895e02d",
+      "bytes": 2860
+    },
+    {
+      "path": "textures/blend/TextureLow/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend/TextureLow/tex_studio_blend_browser_blend.dds",
+      "sha256": "c04b3ff5659e9e082fbb68821c234a5c32e236a1f5d54663496fc7889093f238",
+      "bytes": 300
+    },
+    {
+      "path": "textures/blend/TextureMid/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend/TextureMid/tex_studio_blend_browser_blend.dds",
+      "sha256": "94c98bf009e179c7e1d2f1887890440cd38f2beb50180d0daac148f2b97261a5",
+      "bytes": 812
+    },
+    {
+      "path": "textures/blend-multilod/Texture/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend-multilod/Texture/tex_studio_cutout_fixture.dds",
+      "sha256": "fd873c7ce008d08e6b1555b06962f525a413aa113791a6861f0896800895e02d",
+      "bytes": 2860
+    },
+    {
+      "path": "textures/blend-multilod/TextureLow/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend-multilod/TextureLow/tex_studio_cutout_fixture.dds",
+      "sha256": "c04b3ff5659e9e082fbb68821c234a5c32e236a1f5d54663496fc7889093f238",
+      "bytes": 300
+    },
+    {
+      "path": "textures/blend-multilod/TextureMid/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/blend-multilod/TextureMid/tex_studio_cutout_fixture.dds",
+      "sha256": "94c98bf009e179c7e1d2f1887890440cd38f2beb50180d0daac148f2b97261a5",
+      "bytes": 812
+    },
+    {
+      "path": "textures/cutout/Texture/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/cutout/Texture/tex_studio_blend_browser_cutout.dds",
+      "sha256": "4e80e3c8f071c1ca3fc3bd33a5d22658cbdd0c6c6cc3705767e461951b6a3325",
+      "bytes": 2860
+    },
+    {
+      "path": "textures/cutout/TextureLow/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/cutout/TextureLow/tex_studio_blend_browser_cutout.dds",
+      "sha256": "9899bded76be27d762a2e5237c1b876f52d5300ea160b77b62586d6119a0ea2a",
+      "bytes": 300
+    },
+    {
+      "path": "textures/cutout/TextureMid/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/cutout/TextureMid/tex_studio_blend_browser_cutout.dds",
+      "sha256": "09f0a3d6701610d7fb2acd4c5631bdfc7f8f3bbd1ff0783ae51998a059da0c65",
+      "bytes": 812
+    },
+    {
+      "path": "textures/mip/Texture/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/mip/Texture/tex_studio_blend_browser_mip.dds",
+      "sha256": "7c58b11cc5237c4618e363f762fe29a0c8a33828a2698fcdd7208e140b92544a",
+      "bytes": 2860
+    },
+    {
+      "path": "textures/mip/TextureLow/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/mip/TextureLow/tex_studio_blend_browser_mip.dds",
+      "sha256": "f6e5cb135f5b773e9eca1d2baa7f3c160dc486dc22488a6d39e8f7f83c2535b5",
+      "bytes": 300
+    },
+    {
+      "path": "textures/mip/TextureMid/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/mip/TextureMid/tex_studio_blend_browser_mip.dds",
+      "sha256": "913a5495e78e49b525462d54320ce2e0e54e721d4e57650ced86615a308bb129",
+      "bytes": 812
+    },
+    {
+      "path": "textures/opaque/Texture/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/opaque/Texture/tex_studio_blend_browser_opaque.dds",
+      "sha256": "fa4114dedd6aad25db38fbc7fab844a5ec5b3e354055f1c3b00417a6f2c3d17d",
+      "bytes": 2176
+    },
+    {
+      "path": "textures/opaque/TextureLow/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/opaque/TextureLow/tex_studio_blend_browser_opaque.dds",
+      "sha256": "a3181a6a46a2b5189994d4156bab57ffae50d74e5edd20b47b1cc8bc15ec7ff6",
+      "bytes": 256
+    },
+    {
+      "path": "textures/opaque/TextureMid/aaaa.dds",
+      "sha256": "4083c90d2d04267209dddb21a188a682a07a74058010d6f01d226b7314cdb6ad",
+      "bytes": 43832
+    },
+    {
+      "path": "textures/opaque/TextureMid/tex_studio_blend_browser_opaque.dds",
+      "sha256": "ca9ca8168f2589f3a175ab224a0fafc079e265c52addb6d2e7b7d72de79ecd2f",
+      "bytes": 640
+    },
+    {
+      "path": "replacement-native/textures/sample1/Texture/item_chrsysscrpasklf-01.dds",
+      "sha256": "3b0b11ac011a5fc1996a24b22be2faf1ef8392d5bd9065d50f685b8477c95df5",
+      "bytes": 21992
+    },
+    {
+      "path": "replacement-native/textures/sample2/Texture/item_genfooinsmilk.dds",
+      "sha256": "889dd96fd08af597323a34fba196824b1d4cf583cc7358216a5cb50c823a89c7",
+      "bytes": 2872
+    },
+    {
+      "path": "replacement-native/textures/sample3/Texture/obj_macoprtr02-01.dds",
+      "sha256": "a552ccd14943374f6f6dbe27ab9bb80214aae1d07cd1d0876526c97bc75a6710",
+      "bytes": 43832
+    },
+    {
+      "path": "replacement-native/textures/sample3/Texture/obj_macoprtr02-02.dds",
+      "sha256": "288ad10d67b90937d3dbaba4f13ecc96d54c0b26226e701c549fb2f2bb421bb3",
+      "bytes": 21992
+    },
+    {
+      "path": "registration-fixture/Client/mdlObj.inc",
+      "sha256": "b446c037cf20ff9ee5e029f07efd640a7edb926edf7f3529d95c109b8610ea98",
+      "bytes": 109754
+    },
+    {
+      "path": "registration-fixture/Client/Model/obj_studio_blend_fixture.o3d",
+      "sha256": "d593822c7791d2b810b2a140bd57d958e27805e17fd084e4ca66dc1df0076bdb",
+      "bytes": 4034
+    },
+    {
+      "path": "registration-fixture/Client/Model/Texture/tex_studio_cutout_fixture.dds",
+      "sha256": "fd873c7ce008d08e6b1555b06962f525a413aa113791a6861f0896800895e02d",
+      "bytes": 2860
+    },
+    {
+      "path": "registration-fixture/Client/Model/TextureLow/tex_studio_cutout_fixture.dds",
+      "sha256": "c04b3ff5659e9e082fbb68821c234a5c32e236a1f5d54663496fc7889093f238",
+      "bytes": 300
+    },
+    {
+      "path": "registration-fixture/Client/Model/TextureMid/tex_studio_cutout_fixture.dds",
+      "sha256": "94c98bf009e179c7e1d2f1887890440cd38f2beb50180d0daac148f2b97261a5",
+      "bytes": 812
+    },
+    {
+      "path": "registration-fixture/Server/Resource/mdlObj.inc",
+      "sha256": "b446c037cf20ff9ee5e029f07efd640a7edb926edf7f3529d95c109b8610ea98",
+      "bytes": 109754
+    },
+    {
+      "path": "registration-fixture/Server/Resource/Model/obj_studio_blend_fixture.o3d",
+      "sha256": "d593822c7791d2b810b2a140bd57d958e27805e17fd084e4ca66dc1df0076bdb",
+      "bytes": 4034
+    },
+    {
+      "path": "registration-fixture/Source/resource/mdlObj.inc",
+      "sha256": "b446c037cf20ff9ee5e029f07efd640a7edb926edf7f3529d95c109b8610ea98",
+      "bytes": 109754
+    },
+    {
+      "path": "registration-corejson/fixture/CoreJson/manifest.json",
+      "sha256": "602a909e31bd16a4f415a79738c1629faa2bcbd69b82c6752912dbfbc204921c",
+      "bytes": 2452
+    },
+    {
+      "path": "registration-corejson/fixture/CoreJson/propItem.txt.runtime.json",
+      "sha256": "4357ea1aeb213cefe3f5a6af483c6ed8717379c83228285ec623e64f1810aead",
+      "bytes": 15306591
+    },
+    {
+      "path": "registration-corejson/fixture/CoreJson/propMover.txt.runtime.json",
+      "sha256": "2ed9405efa96b819f270943f48894300dd40bfd9a381c9495f41674c6074c896",
+      "bytes": 847181
+    },
+    {
+      "path": "registration-corejson/fixture/CoreJson/propSkill.txt.runtime.json",
+      "sha256": "de4ea98dad5f50337152a38fd8b9691a56cadf0c529af1b4bce19ea1dfa52341",
+      "bytes": 625296
+    },
+    {
+      "path": "registration-corejson/fixture/CoreJson/propSkillAdd.csv.runtime.json",
+      "sha256": "8c2e0dc8433d3d112e9c6610cb10576c7adaa2a2041bef77c530bf90c3bf0a58",
+      "bytes": 1548827
+    },
+    {
+      "path": "registration-corejson/fixture/define.h",
+      "sha256": "e8c331e16c07f5a0b8ed271bbb983e7364034d98fa7c77ed49d12dd39f3966ad",
+      "bytes": 8127
+    },
+    {
+      "path": "registration-corejson/fixture/defineAttribute.h",
+      "sha256": "d11070194afcd3b26b167a358c6b2a96ace7c317b0d609f02b4852d5467d753a",
+      "bytes": 18975
+    },
+    {
+      "path": "registration-corejson/fixture/defineItem.h",
+      "sha256": "d287a708cd8b07dd21c592d2c3497f1db2553b5d258becff5c72464031676840",
+      "bytes": 183575
+    },
+    {
+      "path": "registration-corejson/fixture/defineItemkind.h",
+      "sha256": "b7ea525ab2c15118a3b6494a6614edbf0d5ac8a4023c4b6d5d84b15ba4fce76b",
+      "bytes": 7087
+    },
+    {
+      "path": "registration-corejson/fixture/defineJob.h",
+      "sha256": "b7df4684307e836f7d77e8bd416ea315559981fede187d8b13f4c050da26e017",
+      "bytes": 6596
+    },
+    {
+      "path": "registration-corejson/fixture/defineNeuz.h",
+      "sha256": "e09439f26aace8a3ab5a85ac6ad6bbda993787d1f70f5de15eb059df0612c4fe",
+      "bytes": 38998
+    },
+    {
+      "path": "registration-corejson/fixture/defineObj.h",
+      "sha256": "5ce7133e6874b73f0e88dfd1dabc255395ceccb264bcbbdd931c732610dd470f",
+      "bytes": 51541
+    },
+    {
+      "path": "registration-corejson/fixture/defineQuest.h",
+      "sha256": "624ca7c86cce937892f86a81491444385ba4fd3f0ea08e1f21f218a68001ab60",
+      "bytes": 8669
+    },
+    {
+      "path": "registration-corejson/fixture/defineSkill.h",
+      "sha256": "c5cd4dea4bb8a64f5dd6a662d612af9cc9fb9715886e327b1436b0938a390b79",
+      "bytes": 84847
+    },
+    {
+      "path": "registration-corejson/fixture/defineSound.h",
+      "sha256": "33fc3b903aabe9cf8fb3ff9ac26aaa44a0a9d1bcffc505c7a0c2eb20d0692b99",
+      "bytes": 67072
+    },
+    {
+      "path": "registration-corejson/fixture/defineText.h",
+      "sha256": "bcf6c8d7f7a82ccee40b08ab3628a669deee06d2977b98a090c60e15d769a117",
+      "bytes": 56530
+    },
+    {
+      "path": "registration-corejson/fixture/defineWorld.h",
+      "sha256": "074c208f90213c61b14b0e068a38fa8488ee5bef343c0e9be07300043eaf5289",
+      "bytes": 421
+    },
+    {
+      "path": "registration-corejson/fixture/lang.h",
+      "sha256": "a285c1df3a7771c2463c94359e55a4071fa9f20f32b1c31a5630b89a4cb7b7d7",
+      "bytes": 260
+    },
+    {
+      "path": "registration-corejson/fixture/Masquerade.prj",
+      "sha256": "074dd2b82421b321de465ef0f2ffa9a3791241d8a248fa449bf913fdee8e992e",
+      "bytes": 1630
+    },
+    {
+      "path": "registration-corejson/fixture/mdlObj.inc",
+      "sha256": "b446c037cf20ff9ee5e029f07efd640a7edb926edf7f3529d95c109b8610ea98",
+      "bytes": 109754
+    },
+    {
+      "path": "native-registry-loader/before.inc",
+      "sha256": "11723144d867a195850dfee5d306a85d13cc3baee7f4c0add4327c5767f35f01",
+      "bytes": 109612
+    },
+    {
+      "path": "native-registry-loader/after.inc",
+      "sha256": "b446c037cf20ff9ee5e029f07efd640a7edb926edf7f3529d95c109b8610ea98",
+      "bytes": 109754
+    },
+    {
+      "path": "replacement-native/sample1-before.o3d",
+      "sha256": "fd3fac67fb2b4d68a196e427d71d14ce4dfdf636faad976b66bc16243edf244c",
+      "bytes": 1601
+    },
+    {
+      "path": "replacement-native/sample1-after.o3d",
+      "sha256": "0daad2ee72a3be520cd9c464d9c4c055b6881ef5cf0cc8b2bbe85e52e2af7e33",
+      "bytes": 693
+    },
+    {
+      "path": "replacement-native/sample2-before.o3d",
+      "sha256": "f66308ba416f1f68d844c408d8e019d7b1c7e4c99f9727f43565cc95649e0eec",
+      "bytes": 3952
+    },
+    {
+      "path": "replacement-native/sample2-after.o3d",
+      "sha256": "6b0288134fb5c69ff0fa7331994a840ba243c0d516ba7448204b3e6325596664",
+      "bytes": 686
+    },
+    {
+      "path": "replacement-native/sample3-before.o3d",
+      "sha256": "dc6298917270acc2d8515f9755e2fbbcf598546f6f51d767806a2fc222b7b35c",
+      "bytes": 21365
+    },
+    {
+      "path": "replacement-native/sample3-after.o3d",
+      "sha256": "d52dc9bb2ed2ea29a2489097f8cc7128b5913d708ee2c0850c9de56e9e912b0f",
+      "bytes": 12117
+    }
+  ],
+  "runtime_source_pins": {
+    "Source/Program/_Common/object3d.cpp": "119d04bcbbc6827a66c8ff1af2d4b4c6f91d30754b597892146f53ba6a4bf04d",
+    "Source/Program/_Common/Object3D.h": "6308c8e1a61ea002e2f26781657693a9366b9dc4d502415407ea32decb86ed0a",
+    "Source/Program/_Common/Material.h": "40680a62c92c3abfa366716e4fb33b5e48e7b09127ebe250f27014b5d2be8eb3",
+    "Source/Program/_Common/Bone.h": "4dcfeddccf5c8972253c305c87926f878097aa4a55808e6ba6ff1298f3e81ca0",
+    "Source/Program/_Common/ModelGlobal.h": "adb3633ce325b3291e571bc85400d1064ee4f9fb3f40eac8b319f6f946a87405",
+    "Source/Program/_Common/ModelObject.cpp": "69b3add75f7a8ee84a10aed0989143a886a2cf003242cd0a6f9037e5f952b77a",
+    "Source/Program/_Common/Material.cpp": "d0300557c7c9dc15b9549350bd451cd82a5e42235330b7a3a498b0d171cb123b",
+    "Source/Program/_Common/World3D.cpp": "5cdf4756ad86263c2597725f8e2f5e11decb9900910279aa0095bd4424fa490b",
+    "Source/Program/_Common/xUtil3D.cpp": "b3ec928eb0ac241a43862523f37b2c7b9b3f121b589e3f008b1805b90f9f3b65",
+    "Source/Program/_Interface/NativeUiLayoutV1.h": "62e456a4b6a30125474070668c59083a0a0da3a84dd5a38afde456cef376b757",
+    "Source/Program/_Interface/WndElementChangeV1.h": "dbc1b721c66a934948a227948c06ba30bae7bedf96c540dcacbca91f27c71a9e",
+    "Source/Program/_Interface/WndMessageBox.cpp": "40f4b511792e65c19d2cb679388c878c75fc7ba8f37ea24c6857efd7a7f6d66f",
+    "Source/Program/_Interface/wndcommitem.cpp": "2f7446ba54edf9db47cf34f5b1f9a6c1b2f65a2361359f33705911a89d8ac645",
+    "Source/Program/_Interface/WndControl.h": "421a3ae5e03df221fc4b75aca3dc2bdcc6530541e5cb1a60c9010bc51359de7c",
+    "Source/Program/_Common/scanner.cpp": "1ae51725a7f9e2e52c9da208cbf02aadc3d5c336a55988c5becfbd56003096ff",
+    "Source/Program/_Common/scanner.h": "29ba110baa094dbf71348d9bb5e2e73215cb8ba9cfe1053a02c6d4f71a306c6b",
+    "Source/Program/_Common/data.h": "efc2daa0ca4f0308dba82ed99ff991cdfbb0b3c8f8dbbc9837e19b0fce1d02c4",
+    "Source/Program/_Common/ModelMng.h": "1ec38eeb398c4a7106fe23bda71ce340826fd5e1064812780e05a536d6376126",
+    "Source/Program/_Common/ModelMng.cpp": "753042ab5791205a3be55f2391f6743c9edce9150b81d3be74f2b66a380fbe0e",
+    "Source/Program/_Common/Model.h": "e62c62a8f3c6397d6dd76a4822192fe252c28332cc0c27c536bbd2f4c0cff1b1",
+    "Source/Program/_Common/VersionCommon.h": "ffbe98fd2a844ff38344f2ff3574e0e12bc6fc230c0f3e55dbfa14af190da48f",
+    "Source/Program/_Common/ProjectCmn.h": "2131f86926e586607a13c092f850566fcf733ccae74dcd2a064fd533c7cbd663",
+    "Source/Program/_Common/Script.cpp": "e7f4aa377dcfb144bd309006da07345c5f0786df6d230b0849f9deff132e5d1e",
+    "Client/defineObj.h": "5ce7133e6874b73f0e88dfd1dabc255395ceccb264bcbbdd931c732610dd470f",
+    "Source/Program/_Common/CoreJsonBridge.cpp": "9fa7e9ba0b88305b48eb3f4237d5871b3a581f8194013cac56ee0741a2ba17bf",
+    "Source/Program/_Common/CoreJsonBridge.h": "aafbee65296fe8ddea4a54271b02eb74be20526c8bbb4a4898e57e569db8ad46"
+  },
+  "corejson_expected_rows": [
+    481,
+    3971,
+    157,
+    2176
+  ],
+  "note": "Source-only archive of verified fixture harnesses. External binary/resource and legacy SDK inputs must come from the retained native evidence directory. No full-game acceptance or registration applied."
+}

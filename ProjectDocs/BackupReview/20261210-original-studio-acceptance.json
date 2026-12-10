@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "source_commit": "cb98adb052ecdcfb9c5d1b38e07a75a7049fd65d",
+  "full_regression": {
+    "suites": 34,
+    "checks_passed": 371
+  },
+  "live_activation": {
+    "files": 166,
+    "smoke_checks_passed": 17,
+    "protected_fingerprints": 278,
+    "rollback_ready": true
+  },
+  "native_acceptance": {
+    "checks_passed": 192,
+    "suites": [
+      {
+        "suite": "renderer_loader_collision",
+        "checks": 49,
+        "log_sha256": "3d5fbe5738fd90df46738013da382c76343b8fd26221b006dba59d5ced0ac3d1",
+        "executable_sha256": "55c1789034a81a7f9f1ec9bee5eacdf77252ff3d9228ccdd19a7bcb6c1b48d1a"
+      },
+      {
+        "suite": "baseline_modal",
+        "checks": 37,
+        "log_sha256": "ae67dce33f46adb1ab454c61218b607040e2fe03493facefc163d4431344c1ba",
+        "executable_sha256": "f851a9d0bc61bed53af396d293a81de3681b21b2918fef28a0eb9647156db146"
+      },
+      {
+        "suite": "ui_review_candidates",
+        "checks": 40,
+        "log_sha256": "6030536731842cfc86dc2ea6f43d606fc97b9a53d522625b288caf8a7711a74a",
+        "executable_sha256": "1b59fc178cf48e709b52029ec569394566b586f3ff38bb5bcf15f9072ba30cd1"
+      },
+      {
+        "suite": "overlap_repair",
+        "checks": 37,
+        "log_sha256": "7bd3f76bef5158dcc8d084b478918a24c3bab3d3ca29e31775d94210f96cef30",
+        "executable_sha256": "c079c8a9225dbe0a030070c416352dc6a03dbaf3086352d7efaaf8d85d8b27a8"
+      },
+      {
+        "suite": "real_model_replacement",
+        "checks": 7,
+        "log_sha256": "819696d696b3d8512a7707333426a22a158510c9bd8a6bdf90c70bf089706da0",
+        "executable_sha256": "bba65ef729b55cd936796f02f426779e3b3cf5cbef4ffaa446c2b46e203bc3be"
+      },
+      {
+        "suite": "registry_loader",
+        "checks": 18,
+        "log_sha256": "c6c21b3ee622d351c669dab945a6419087a295c55ab404e56acdb4c3328527d2"
+      },
+      {
+        "suite": "corejson_registration_gate",
+        "checks": 4,
+        "run_949_sha256": "f60fcda58054cb002bb0bc021625e77e3d903f402e6e9efddb8ef0b01f7f44ff",
+        "run_1252_sha256": "611816d98f800052bad7b305848d9cd9023b8c4e0b61194fe8f969032e9d806e"
+      }
+    ],
+    "world_mirror_files": 2010,
+    "registry_candidate_id": 792,
+    "registry_candidate_id_reserved": false,
+    "native_registration_applied": false,
+    "full_game_acceptance_verified": false,
+    "known_limitations": [
+      "Actual D3D9 HAL fixture verified source seams, not full client traversal/shadows/UI pixels. Legacy blend zero-alpha can write depth; ordering affects blending.",
+      "Exact base/upper modal source seam verified existing overlap; four-byte repair proposal passed fixture only, not deployed.",
+      "Legacy loader and CoreJson tested with isolated copies, no permanent registry write."
+    ]
+  },
+  "connected_preparation": {
+    "staged_baseline_files": 29497,
+    "additional_build_inputs": 139,
+    "native_source_files": 1350,
+    "source_fingerprint": "A21C52502567A9F747941882F7A2CB90937A165FC3FF650B61F55A882B189B78",
+    "schema_review_objects": 259,
+    "schema_review_batches": 974,
+    "isolated_database_provisioned": false,
+    "schema_executed": false,
+    "setup_launched": false,
+    "remaining": "Dedicated local-only SQL instance normal setup readiness, matched isolated native builds, full connected acceptance and owner final signoff."
+  },
+  "original_reports": [
+    {
+      "kind": "studio_native_acceptance_review",
+      "sha256": "7d82bf885bd153fe889ab8a3bb2d2ce507a1b05d34c5a3f3ca37bebdf012f899"
+    },
+    {
+      "kind": "studio_native_registry_corejson_review",
+      "sha256": "e16645079d0558968996c37b1791fecf6eea97727968b1c3cc982fc7d2bc569b"
+    },
+    {
+      "kind": "studio_full_regression",
+      "sha256": "b608895f398b2c9ad597aaa5b2ed81ce9bd4baf135f686421d3dd85d7d08fced"
+    },
+    {
+      "kind": "studio_live_activation",
+      "sha256": "62a86d89075f69b0a8ceb1b39af77bd00a478f0c30da19c7a1cc79fc32205a8b"
+    },
+    {
+      "kind": "studio_connected_acceptance_preparation",
+      "sha256": "6e5b672a6e26294f7b7c087869f53b94511f0c540e29cda1399690f6713560a5"
+    },
+    {
+      "kind": "studio_sql_post_reboot_review",
+      "sha256": "93b2d6148687233e8611dde5a0d48c725409813aa0bd530cadfddf5d09385039"
+    }
+  ],
+  "final_signoff": false,
+  "note": "Sanitized summary; not a substitute for local full reports. No database metadata identities, credentials, service config, raw logs, screenshots or machine-specific absolute paths included."
+}
