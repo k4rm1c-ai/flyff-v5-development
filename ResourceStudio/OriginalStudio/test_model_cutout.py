@@ -92,14 +92,14 @@ class CutoutTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'disappear'):
             mat.convert_png(cutout_png(sparse=True),alpha_mode='cutout')
         with self.assertRaisesRegex(ValueError,'Unsupported alpha mode'):
-            mat.convert_png(cutout_png(),alpha_mode='blend')
+            mat.convert_png(cutout_png(),alpha_mode='unknown')
 
     def test_only_explicit_new_pngs_and_matching_shared_texture_modes(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);fixture(root)
             material=request()['materials'][1]
             for row in ({'name':'Wood','texture':'aaaa.dds','png':'','alpha_mode':'cutout'},
-                        {**material,'alpha_mode':'blend'},
+                        {**material,'alpha_mode':'unknown'},
                         {**material,'alpha_mode':True}):
                 with self.assertRaisesRegex(ValueError,'Alpha mode'):
                     mat.resolve(root,[row],create.texture_pin)
