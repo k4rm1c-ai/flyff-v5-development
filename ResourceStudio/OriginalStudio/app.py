@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent))
 import server as legacy
 import workspace as ws
 from native_ui import Layout,sha
-import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create,native_model_exchange,native_model_geometry,native_sfx_composition,native_sfx_playback,native_sfx_create,native_model_create,native_model_replace,native_model_registration,runtime_ui_review
+import promotion,skill_editor,asset_editor,native_world,native_motion_fx,control_center,native_model,native_placement,native_rig_preview,native_attachment,native_world_scene,corejson_candidates,native_gameplay,management_center,release_review,native_localization,asset_library,native_collection,native_event_settings,native_character,native_multitile,coordinated_release,native_ui_preview,studio_actions,qa_runner,ui_edit,ui_usage,native_world_surface,native_scenery_transfer,native_world_minimap,native_world_create,native_model_exchange,native_model_geometry,native_sfx_composition,native_sfx_playback,native_sfx_create,native_model_create,native_model_replace,native_model_registration,runtime_ui_review,runtime_modal_review
 from PIL import Image
 PORT=int(os.environ.get('FLYFF_ORIGINAL_STUDIO_PORT','8767'))
 HOST=f'127.0.0.1:{PORT}'
@@ -85,6 +85,7 @@ class Handler(legacy.Handler):
                 return self.payload(file.read_bytes(),{'.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg'}[ext])
             if p=='/v2/ui':return self.respond({'sha256':sha(layout().raw),'rows':layout().index(),'controls':sum(len(a['controls']) for a in layout().apps),'runtime_windows':ui_usage.runtime_locations()})
             if p=='/v2/ui/runtime-review':return self.respond(runtime_ui_review.inspect_runtime(ws.ROOT))
+            if p=='/v2/ui/runtime-modal':return self.respond(runtime_modal_review.description(ws.ROOT,q['window']))
             if p=='/v2/ui/applet':
                 doc=layout();a=doc.bykey.get(q['key'])
                 if a is None:raise ValueError('Unknown applet')
@@ -170,6 +171,8 @@ class Handler(legacy.Handler):
                 texture.cache_clear();return self.respond(CATALOG.refresh())
             if p=='/v2/ui/runtime-review':return self.respond(runtime_ui_review.preview_runtime(ws.ROOT,data))
             if p=='/v2/ui/runtime-review/archive':return self.payload(runtime_ui_review.archive_runtime(ws.ROOT,data),'application/zip')
+            if p=='/v2/ui/runtime-modal':return self.respond(runtime_modal_review.preview(ws.ROOT,data))
+            if p=='/v2/ui/runtime-modal/archive':return self.payload(runtime_modal_review.archive(ws.ROOT,data),'application/zip')
             if p=='/v2/ui/preview-skin':return self.respond(native_ui_preview.render_skin(layout(),data))
             if p=='/v2/ui/preview-edit':return self.respond(ui_edit.preview(layout(),data))
             if p=='/v2/ui/validate':

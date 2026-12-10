@@ -97,7 +97,65 @@ window.openLayoutEditor=async function(root){
    for(const c of cs){const [ww,hh]=clientBounds(a,c),[x,y,r,b]=c.rect;if(x<0||y<0||r>ww||b>hh)throw Error('Alignment would place a control outside the native area')}
   })
  }
- function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of [...index.filter(x=>!working.get(x.key)?.removed),...Array.from(working.values()).filter(a=>a.created&&!a.removed).map(a=>({...a,count:a.controls.length}))]){if(q&&!(x.id+' '+x.title+(x.id==='APP_COMM_ITEM'?' Duration J':'')).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}if(runtimeWindows.length){appletList.append(el('div','pane-head','Runtime C++ windows'));for(const r of runtimeWindows){if(q&&!((r.name+' '+r.opening).toLowerCase().includes(q)))continue;const supported=r.name==='Element Change'&&r.path==='Source/Program/_Interface/WndElementChangeV1.h';const b=btn('',()=>supported?openRuntimeReview(r):nativeOpen('source',r.path,r.sha256,r.line),'file-row');put(b,el('strong','',r.name),el('small','',(supported?'Position review / C++ source | ':'C++ source | ')+r.opening));appletList.append(b)}}}
+ function list(){const q=search.value.toLowerCase();appletList.replaceChildren();for(const x of [...index.filter(x=>!working.get(x.key)?.removed),...Array.from(working.values()).filter(a=>a.created&&!a.removed).map(a=>({...a,count:a.controls.length}))]){if(q&&!(x.id+' '+x.title+(x.id==='APP_COMM_ITEM'?' Duration J':'')).toLowerCase().includes(q))continue;const b=btn('',()=>open(x.key),'file-row'+(x.key===active?' selected':''));put(b,el('strong','',x.title||x.id),el('small','mono',x.key+' | '+x.width+' x '+x.height+' | '+x.count));appletList.append(b)}if(runtimeWindows.length){appletList.append(el('div','pane-head','Runtime C++ windows'));for(const r of runtimeWindows){if(q&&!((r.name+' '+r.opening).toLowerCase().includes(q)))continue;const supported=r.name==='Element Change'&&r.path==='Source/Program/_Interface/WndElementChangeV1.h';const modal=r.name==='Duration removal confirmation'&&r.path==='Source/Program/_Interface/wndcommitem.cpp'?'duration':r.name==='Message boxes (dynamic children)'&&r.path==='Source/Program/_Interface/WndMessageBox.cpp'?'message':null;const b=btn('',()=>supported?openRuntimeReview(r):modal?openModalReview(r,modal):nativeOpen('source',r.path,r.sha256,r.line),'file-row');put(b,el('strong','',r.name),el('small','',(supported?'Position review / C++ source | ':modal?'Modal review / C++ source | ':'C++ source | ')+r.opening));appletList.append(b)}}}
+ async function openModalReview(location,windowId){
+  const token=++runtimeToken,alive=()=>version===generation&&token===runtimeToken&&runtimePanel.isConnected;
+  const close=btn('Close runtime review',()=>{runtimeToken++;runtimePanel.hidden=true;runtimePanel.replaceChildren()});
+  const sourceLink=btn('Open runtime C++ source',()=>nativeOpen('source',location.path,location.sha256,location.line));
+  const heading=location.name+' - source-backed modal review';
+  runtimePanel.hidden=false;runtimePanel.replaceChildren(el('h3','',heading),close,sourceLink,el('p','','Loading pinned native source...'));
+  try{
+   const d=await api('/v2/ui/runtime-modal?'+new URLSearchParams({window:windowId}));if(!alive())return;
+   const fields=el('div','fields'),output=el('div','meta'),schematic=el('div','note'),board=el('div');
+   const validate=btn('Validate modal source review',()=>validateReview(),'primary'),download=btn('Download modal review ZIP',()=>exportReview());
+   let serial=0,verified=null,inputs=[];
+   const duration=windowId==='duration',[w,h]=d.client_size;
+   function field(label,value,type='text'){
+    const n=inp('',value,type);n.setAttribute('aria-label',label);if(type==='number')n.step='1';
+    n.oninput=n.onchange=invalidate;inputs.push(n);fields.append(put(el('div','field'),el('label','',label),n));return n
+   }
+   if(duration){field('Duration title',d.title);field('Duration prompt',d.prompt)}
+   else for(const [i,name] of ['Left','Top','Right','Bottom'].entries())field('Message text inset '+name,d.insets[i],'number');
+   board.setAttribute('aria-label','Modal source coordinate schematic');Object.assign(board.style,{position:'relative',width:w+'px',height:h+'px',maxWidth:'100%',border:'1px solid currentColor',boxSizing:'content-box',overflow:'hidden'});
+   function draw(){
+    board.replaceChildren();
+    const pads=duration?[10,10,10,35]:verified?verified.new_insets:d.insets;
+    const rect=[pads[0],pads[1],w-pads[2],h-pads[3]];
+    const text=el('div','',duration?(verified?verified.new_prompt:d.prompt).replace('%s','[effect name]'):'Dynamic message text');
+    Object.assign(text.style,{position:'absolute',left:rect[0]/w*100+'%',top:rect[1]/h*100+'%',width:(rect[2]-rect[0])/w*100+'%',height:(rect[3]-rect[1])/h*100+'%',boxSizing:'border-box',border:'1px solid currentColor',overflow:'hidden',fontSize:'11px'});
+    text.dataset.modalRect=rect.join(',');board.append(text);
+    const row=el('div','',duration?'Yes | No (default focus)':'Existing dynamic button row');
+    Object.assign(row.style,{position:'absolute',left:'0',right:'0',top:(h-30)/h*100+'%',height:25/h*100+'%',border:'1px dashed currentColor',textAlign:'center',fontSize:'11px'});board.append(row)
+   }
+   function invalidate(){serial++;verified=null;download.disabled=true;output.replaceChildren();validate.disabled=false;draw()}
+   async function validateReview(){
+    const seq=++serial;verified=null;download.disabled=true;validate.disabled=true;output.replaceChildren(el('p','','Checking exact source bytes...'));draw();
+    try{
+     const request={window:windowId,sha256:d.source_sha256,dependency_hashes:d.dependency_hashes};
+     if(duration){request.title=inputs[0].value;request.prompt=inputs[1].value}
+     else{if(inputs.some(n=>!n.value.trim()||!Number.isInteger(Number(n.value))))throw Error('Enter four integer text insets');request.insets=inputs.map(n=>Number(n.value))}
+     const v=await api('/v2/ui/runtime-modal',request);if(!alive()||seq!==serial)return;
+     verified=v;output.replaceChildren(el('h4','','Verified modal source review only'),el('p','',duration?v.new_title+' | '+v.new_prompt:'Text rectangle '+v.old_rect.join(', ')+' - '+v.new_rect.join(', ')),el('pre','diff',v.diff),el('small','mono','Review SHA-256: '+v.review_sha256));download.disabled=false;draw()
+    }catch(e){if(alive()&&seq===serial)err(output,e)}
+    finally{if(alive()&&seq===serial)validate.disabled=false}
+   }
+   async function exportReview(){
+    if(!verified)return;const v=verified,seq=serial;download.disabled=true;
+    try{
+     const res=await fetch('/v2/ui/runtime-modal/archive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:v.request,review_sha256:v.review_sha256})});
+     if(!res.ok){let message='Modal source review ZIP failed';try{message=(await res.json()).error||message}catch{}throw Error(message)}
+     const blob=await res.blob();if(!alive()||seq!==serial||verified!==v)return;
+     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=windowId+'-modal-review.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Modal review ZIP exported - nothing applied')
+    }catch(e){if(alive()&&seq===serial){verified=null;err(output,e);draw()}}
+    finally{if(alive()&&seq===serial)download.disabled=!verified}
+   }
+   schematic.append(el('small','','Source-coordinate schematic, not native rendered pixels. Sample client '+w+' x '+h+'.'),board);
+   runtimePanel.replaceChildren(el('h3','',heading),close,sourceLink,el('p','','Revision: '+d.source_revision+' | '+d.source),el('small','mono','Source SHA-256: '+d.source_sha256),el('p','note',d.note),el('p','',d.layout_note),fields,schematic,put(el('div','toolbar'),validate,download),output);
+   if(duration)runtimePanel.insertBefore(el('p','note','Keep the %s item placeholder, explicit duration-loss warning and default No focus. Shared geometry is reviewed under Message boxes.'),fields);
+   else runtimePanel.insertBefore(el('p','note','Shared layout affects supported CWndMessageBox types: '+d.modes.map(v=>v.mode).join('; ')),fields);
+   invalidate()
+  }catch(e){if(alive())runtimePanel.append(el('div','note error',e.message))}
+ }
  async function openRuntimeReview(location){
   const token=++runtimeToken,alive=()=>version===generation&&token===runtimeToken&&runtimePanel.isConnected;
   const close=btn('Close runtime review',()=>{runtimeToken++;runtimePanel.hidden=true;runtimePanel.replaceChildren()});
