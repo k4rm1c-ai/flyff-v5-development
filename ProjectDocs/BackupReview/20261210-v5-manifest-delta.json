@@ -1,0 +1,2277 @@
+{
+  "base_commit": "b0b23164ef662d2a3e2bbe30acf4b3861562af06",
+  "source_path": "ProjectDocs/final-original-manifest.json",
+  "base_blob_oid": "bbb19894582fec0bf14a6c28f9538e3148d2329d",
+  "local_manifest_sha256": "ddeace76dbf80bbf323f1137fc704344b7462aad65247d9f7fa01de0d3e9b980",
+  "note": "Historical local manifest delta, not an active current-candidate manifest. Machine-specific root omitted. Sensitive operational hash fields omitted; exact raw version retained locally. Do not apply older delta to current remote manifest automatically.",
+  "files": {
+    "before_count": 69423,
+    "after_count": 69420,
+    "changes": [
+      {
+        "source": "Client/DisconnectLog.txt",
+        "before": {
+          "source": "Client/DisconnectLog.txt",
+          "target": "FinalRuntime/Client/DisconnectLog.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Client/Neuz.exe",
+        "before": {
+          "bytes": 9475072,
+          "lfs_required": true,
+          "sha256": "8a231e918c2d95c78b6e840a0e491bab0a8a9da8cf7bc876a4046af346a23fb9",
+          "source": "Client/Neuz.exe",
+          "target": "FinalRuntime/Client/Neuz.exe"
+        },
+        "after": {
+          "bytes": 9479168,
+          "lfs_required": true,
+          "sha256": "fcf9e2118d8d21ee2799161f0a7628ac1419767f06d61ae76ac2846f32652171",
+          "source": "Client/Neuz.exe",
+          "target": "FinalRuntime/Client/Neuz.exe"
+        }
+      },
+      {
+        "source": "Client/connect.txt",
+        "before": {
+          "source": "Client/connect.txt",
+          "target": "FinalRuntime/Client/connect.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Client/error.txt",
+        "before": {
+          "source": "Client/error.txt",
+          "target": "FinalRuntime/Client/error.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Client/regInfo.dat",
+        "before": {
+          "source": "Client/regInfo.dat",
+          "target": "FinalRuntime/Client/regInfo.dat"
+        },
+        "after": null
+      },
+      {
+        "source": "Client/resdata.inc",
+        "before": {
+          "bytes": 1237420,
+          "lfs_required": false,
+          "sha256": "dfff00f8582997809ee0277a1430cf1cc4ed101673f028f09e28a644d63d97cb",
+          "source": "Client/resdata.inc",
+          "target": "FinalRuntime/Client/resdata.inc"
+        },
+        "after": {
+          "bytes": 1237948,
+          "lfs_required": false,
+          "sha256": "027aa5bfcd7bb5ee0906c28839d7327fdead97f9402dbeaf2bc3777fdb6d2e9a",
+          "source": "Client/resdata.inc",
+          "target": "FinalRuntime/Client/resdata.inc"
+        }
+      },
+      {
+        "source": "Client/resolution",
+        "before": {
+          "source": "Client/resolution",
+          "target": "FinalRuntime/Client/resolution"
+        },
+        "after": null
+      },
+      {
+        "source": "Database/PendingMigrations/EXP_BOX_APPLY_V2.sql",
+        "before": {
+          "source": "Database/PendingMigrations/EXP_BOX_APPLY_V2.sql",
+          "target": "GameDatabase/Original/PendingMigrations/EXP_BOX_APPLY_V2.sql"
+        },
+        "after": {
+          "source": "Database/PendingMigrations/EXP_BOX_APPLY_V2.sql",
+          "target": "GameDatabase/Original/PendingMigrations/EXP_BOX_APPLY_V2.sql"
+        }
+      },
+      {
+        "source": "Database/PendingMigrations/EXP_BOX_CROSS_LEVEL_QA.md",
+        "before": null,
+        "after": {
+          "bytes": 3153,
+          "lfs_required": false,
+          "sha256": "9f7aa89acb54394819680a4af1e940f964de8f3d8a42ccf474a3e31f69d202f9",
+          "source": "Database/PendingMigrations/EXP_BOX_CROSS_LEVEL_QA.md",
+          "target": "GameDatabase/Original/PendingMigrations/EXP_BOX_CROSS_LEVEL_QA.md"
+        }
+      },
+      {
+        "source": "Database/PendingMigrations/FINAL_CHARACTER_SCHEMA_CANDIDATE.sql",
+        "before": {
+          "source": "Database/PendingMigrations/FINAL_CHARACTER_SCHEMA_CANDIDATE.sql",
+          "target": "GameDatabase/Original/PendingMigrations/FINAL_CHARACTER_SCHEMA_CANDIDATE.sql"
+        },
+        "after": {
+          "source": "Database/PendingMigrations/FINAL_CHARACTER_SCHEMA_CANDIDATE.sql",
+          "target": "GameDatabase/Original/PendingMigrations/FINAL_CHARACTER_SCHEMA_CANDIDATE.sql"
+        }
+      },
+      {
+        "source": "Database/PendingMigrations/INVENTORY_FASHION31_CUTOVER.sql",
+        "before": null,
+        "after": {
+          "source": "Database/PendingMigrations/INVENTORY_FASHION31_CUTOVER.sql",
+          "target": "GameDatabase/Original/PendingMigrations/INVENTORY_FASHION31_CUTOVER.sql"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt",
+        "before": {
+          "bytes": 5241202,
+          "lfs_required": false,
+          "sha256": "829b1d576ad0cd637f0aca599aa0b5094029dda87b093f0135397d3953118fa3",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt"
+        },
+        "after": {
+          "bytes": 5241344,
+          "lfs_required": false,
+          "sha256": "e572d2fa51701acf2d25bcbbdf277eb749de2493f4a7c1280d3c584a6576455c",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/propItem.txt"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/resdata.inc",
+        "before": {
+          "bytes": 1237420,
+          "lfs_required": false,
+          "sha256": "dfff00f8582997809ee0277a1430cf1cc4ed101673f028f09e28a644d63d97cb",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/resdata.inc",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/resdata.inc"
+        },
+        "after": {
+          "bytes": 1237948,
+          "lfs_required": false,
+          "sha256": "027aa5bfcd7bb5ee0906c28839d7327fdead97f9402dbeaf2bc3777fdb6d2e9a",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/resdata.inc",
+          "target": "ResourceStudio/OriginalTextBundle/GeneratedNative/source/resdata.inc"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/error.txt.json",
+        "before": {
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/error.txt.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/client/error.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json",
+        "before": {
+          "bytes": 3938176,
+          "lfs_required": false,
+          "sha256": "80518129bbf65dbf3ab854938857a5011334f91d7d99573f71729093e4527aed",
+          "source": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json"
+        },
+        "after": {
+          "bytes": 3938247,
+          "lfs_required": false,
+          "sha256": "23dbfd672925cbb4c90ae8793c62d9cb7d3bc1ce5935cd7608fa52c269058f84",
+          "source": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/source/propItem.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/source/resdata.inc.json",
+        "before": {
+          "bytes": 1404058,
+          "lfs_required": false,
+          "sha256": "576e5ec89045bf3f268bb56b4a0b9cfe6f77198a8265d9f70d9b4dd01c1b34eb",
+          "source": "ResourceStudio/OriginalTextBundle/Json/source/resdata.inc.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/source/resdata.inc.json"
+        },
+        "after": {
+          "bytes": 1404322,
+          "lfs_required": false,
+          "sha256": "650bcd4f96257289ad53ab373204cee347e26d29cd1cef70064501958959493b",
+          "source": "ResourceStudio/OriginalTextBundle/Json/source/resdata.inc.json",
+          "target": "ResourceStudio/OriginalTextBundle/Json/source/resdata.inc.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/report.json",
+        "before": {
+          "bytes": 230,
+          "lfs_required": false,
+          "sha256": "c6a9eca039ad0f2052a66fe0997711bf4e62dfdc32579bc6de0cd8b07a002c42",
+          "source": "ResourceStudio/OriginalTextBundle/report.json",
+          "target": "ResourceStudio/OriginalTextBundle/report.json"
+        },
+        "after": {
+          "bytes": 230,
+          "lfs_required": false,
+          "sha256": "88f681bf3f3522ac42916c741af85f0dc64ec18e4cfd58df1cfe78058ab66ed8",
+          "source": "ResourceStudio/OriginalTextBundle/report.json",
+          "target": "ResourceStudio/OriginalTextBundle/report.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json",
+        "before": {
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json",
+          "target": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
+        },
+        "after": null
+      },
+      {
+        "source": "ResourceStudio/client-center.html",
+        "before": {
+          "bytes": 4551,
+          "lfs_required": false,
+          "sha256": "f436017b3e19c14819dd0f1bf8d6b885ed0892e501f48b5439ec38ee2f692b89",
+          "source": "ResourceStudio/client-center.html",
+          "target": "ResourceStudio/client-center.html"
+        },
+        "after": {
+          "bytes": 4585,
+          "lfs_required": false,
+          "sha256": "f717a00b70241d5440e0d440857001274c67b785320262eb4d1444e3e2e16bf3",
+          "source": "ResourceStudio/client-center.html",
+          "target": "ResourceStudio/client-center.html"
+        }
+      },
+      {
+        "source": "ResourceStudio/client_center.py",
+        "before": {
+          "bytes": 3766,
+          "lfs_required": false,
+          "sha256": "f7435991efaeb2457014359a7cf6c50a26fd0b2b4d8078bd5f1814251e458b0a",
+          "source": "ResourceStudio/client_center.py",
+          "target": "ResourceStudio/client_center.py"
+        },
+        "after": {
+          "bytes": 3860,
+          "lfs_required": false,
+          "sha256": "f9669b6f0064630206b0637addb18bbcf694cc1fe76bce6eec9b4ffaecaacb06",
+          "source": "ResourceStudio/client_center.py",
+          "target": "ResourceStudio/client_center.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/export_original_json.py",
+        "before": {
+          "bytes": 7545,
+          "lfs_required": false,
+          "sha256": "f0904fb3ccf2a7602b38395453b029d1ea34f78f6246f18b0762a851b1b69635",
+          "source": "ResourceStudio/export_original_json.py",
+          "target": "ResourceStudio/export_original_json.py"
+        },
+        "after": {
+          "bytes": 7571,
+          "lfs_required": false,
+          "sha256": "029cbe1e609a1727f6d4dafa7c6951b28b27325cdd550c93dcbb9a381cc79818",
+          "source": "ResourceStudio/export_original_json.py",
+          "target": "ResourceStudio/export_original_json.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/item-property-center.html",
+        "before": null,
+        "after": {
+          "bytes": 5902,
+          "lfs_required": false,
+          "sha256": "047f1122e56137e7e65f1419cec67118c699a4f67fa70700980deb5d55fdb930",
+          "source": "ResourceStudio/item-property-center.html",
+          "target": "ResourceStudio/item-property-center.html"
+        }
+      },
+      {
+        "source": "ResourceStudio/item_property_studio.py",
+        "before": null,
+        "after": {
+          "bytes": 7656,
+          "lfs_required": false,
+          "sha256": "17e91a6f1b6b9f8a126afeca5ca77cb8adb767b06b8ad2ada6e78b97fe9560fe",
+          "source": "ResourceStudio/item_property_studio.py",
+          "target": "ResourceStudio/item_property_studio.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/mover-property-center.html",
+        "before": null,
+        "after": {
+          "bytes": 6065,
+          "lfs_required": false,
+          "sha256": "cba819e79fe3c12e6c3ec58b159a17c0e262efe02a74d1e5c8c788769738709b",
+          "source": "ResourceStudio/mover-property-center.html",
+          "target": "ResourceStudio/mover-property-center.html"
+        }
+      },
+      {
+        "source": "ResourceStudio/mover_property_studio.py",
+        "before": null,
+        "after": {
+          "bytes": 7595,
+          "lfs_required": false,
+          "sha256": "26f95a75964cd2a6bfa314981c5224b7d05a62ecd437337ce2555c462db4ddd9",
+          "source": "ResourceStudio/mover_property_studio.py",
+          "target": "ResourceStudio/mover_property_studio.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/original_text_bundle.py",
+        "before": {
+          "bytes": 4569,
+          "lfs_required": false,
+          "sha256": "1e80f39d13660ac46ad040cb4776f451453c10b3e984bb57391e95d97b90a311",
+          "source": "ResourceStudio/original_text_bundle.py",
+          "target": "ResourceStudio/original_text_bundle.py"
+        },
+        "after": {
+          "bytes": 4955,
+          "lfs_required": false,
+          "sha256": "45e2e7449c51c72934060f0158d68a0d7f9e855c8bbe1e491bded2461b982f79",
+          "source": "ResourceStudio/original_text_bundle.py",
+          "target": "ResourceStudio/original_text_bundle.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/program-center.html",
+        "before": null,
+        "after": {
+          "bytes": 5554,
+          "lfs_required": false,
+          "sha256": "14c19dedb9c54bc31bab034c56d1a598f315e6e8a8d05f781a68de6508160432",
+          "source": "ResourceStudio/program-center.html",
+          "target": "ResourceStudio/program-center.html"
+        }
+      },
+      {
+        "source": "ResourceStudio/program_center.py",
+        "before": null,
+        "after": {
+          "bytes": 7600,
+          "lfs_required": false,
+          "sha256": "2aa45d29b54a303c2b7fb97dbd1bf725dc78272a15506705721f7c6e851fd273",
+          "source": "ResourceStudio/program_center.py",
+          "target": "ResourceStudio/program_center.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/server.py",
+        "before": {
+          "bytes": 88080,
+          "lfs_required": false,
+          "sha256": "9761d4fe1316962feb9276323ef1ad5ef1cdaa49e972bf4add316b4f2c085f96",
+          "source": "ResourceStudio/server.py",
+          "target": "ResourceStudio/server.py"
+        },
+        "after": {
+          "bytes": 93397,
+          "lfs_required": false,
+          "sha256": "7000f22149aab362f8ffb2cc067c426e72675d298fff71d52c453c335a83c152",
+          "source": "ResourceStudio/server.py",
+          "target": "ResourceStudio/server.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/studio-hub.html",
+        "before": {
+          "bytes": 2547,
+          "lfs_required": false,
+          "sha256": "db7c865459ea2f913234be0e5b26a31640137027807a7113288d60512ade5c83",
+          "source": "ResourceStudio/studio-hub.html",
+          "target": "ResourceStudio/studio-hub.html"
+        },
+        "after": {
+          "bytes": 3280,
+          "lfs_required": false,
+          "sha256": "d5e98ba06260c4b2c8c5c1e06e779efc2177f9631c973e2c486291ac7ed4fffc",
+          "source": "ResourceStudio/studio-hub.html",
+          "target": "ResourceStudio/studio-hub.html"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_export_original_json_privacy.py",
+        "before": {
+          "bytes": 3205,
+          "lfs_required": false,
+          "sha256": "f3df0e1ec5c2e11e720330b0ccdfcadb247c825869e0ee184edb57df68184483",
+          "source": "ResourceStudio/test_export_original_json_privacy.py",
+          "target": "ResourceStudio/test_export_original_json_privacy.py"
+        },
+        "after": {
+          "bytes": 3363,
+          "lfs_required": false,
+          "sha256": "0c14502b056af051f7ae6001a3698fa7c193c6a7557c1976a88751caaa92beb3",
+          "source": "ResourceStudio/test_export_original_json_privacy.py",
+          "target": "ResourceStudio/test_export_original_json_privacy.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_item_property_studio.py",
+        "before": null,
+        "after": {
+          "bytes": 3162,
+          "lfs_required": false,
+          "sha256": "e50d91392107bfc7f83310367287d1900b9e107200e885f51a41e693c593e08f",
+          "source": "ResourceStudio/test_item_property_studio.py",
+          "target": "ResourceStudio/test_item_property_studio.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_mover_property_studio.py",
+        "before": null,
+        "after": {
+          "bytes": 3294,
+          "lfs_required": false,
+          "sha256": "3c3d53aaa17cf6075ae85556ea046aaefe76f271d2b2ce6fa76549d72d60f4a3",
+          "source": "ResourceStudio/test_mover_property_studio.py",
+          "target": "ResourceStudio/test_mover_property_studio.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_original_text_bundle_runtime_filter.py",
+        "before": null,
+        "after": {
+          "bytes": 1140,
+          "lfs_required": false,
+          "sha256": "4e1490bbe847f75dc58893a705bff508a83166a2c470f3e487c662eb40fb0300",
+          "source": "ResourceStudio/test_original_text_bundle_runtime_filter.py",
+          "target": "ResourceStudio/test_original_text_bundle_runtime_filter.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_program_center.py",
+        "before": null,
+        "after": {
+          "bytes": 1784,
+          "lfs_required": false,
+          "sha256": "f013a4ddd9bf689edd1b7e875defeb31def9da2d22dc11721c4f14409dd8a6c6",
+          "source": "ResourceStudio/test_program_center.py",
+          "target": "ResourceStudio/test_program_center.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/test_verify_original_json_export.py",
+        "before": {
+          "bytes": 1939,
+          "lfs_required": false,
+          "sha256": "837910cee912ba56f93316f56ecf98da20a77aea7db3620a69098dd8b897690b",
+          "source": "ResourceStudio/test_verify_original_json_export.py",
+          "target": "ResourceStudio/test_verify_original_json_export.py"
+        },
+        "after": {
+          "bytes": 2483,
+          "lfs_required": false,
+          "sha256": "7a02f0d61cc26b2f6f4020e18c34cb29b032c74620897a5c7603960d12f97568",
+          "source": "ResourceStudio/test_verify_original_json_export.py",
+          "target": "ResourceStudio/test_verify_original_json_export.py"
+        }
+      },
+      {
+        "source": "ResourceStudio/verify_original_json_export.py",
+        "before": {
+          "bytes": 1994,
+          "lfs_required": false,
+          "sha256": "337b6660231080e939a0829512e7e41acd7033f270df3358bbdb1d1787871fab",
+          "source": "ResourceStudio/verify_original_json_export.py",
+          "target": "ResourceStudio/verify_original_json_export.py"
+        },
+        "after": {
+          "bytes": 2007,
+          "lfs_required": false,
+          "sha256": "ae91fd8bcc6cd003f5bdfcc0b1a6fa54cc4c88ad483eb48a9260543af67b3ab8",
+          "source": "ResourceStudio/verify_original_json_export.py",
+          "target": "ResourceStudio/verify_original_json_export.py"
+        }
+      },
+      {
+        "source": "Server/CQuery-LogFile.txt",
+        "before": {
+          "bytes": 194,
+          "lfs_required": false,
+          "sha256": "b5cfe392e28dc118dca291c02084b6784b0d048b522867d37f1067ca19fe95c8",
+          "source": "Server/CQuery-LogFile.txt",
+          "target": "FinalRuntime/Server/CQuery-LogFile.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Server/Program/AccountServer/AccountServer.exe",
+        "before": {
+          "bytes": 3522560,
+          "lfs_required": true,
+          "sha256": "1293354dfe2d7b2ecbd83cb5da52e4f8ac7d981df3744982c9d3fa294a1400e7",
+          "source": "Server/Program/AccountServer/AccountServer.exe",
+          "target": "FinalRuntime/Server/Program/AccountServer/AccountServer.exe"
+        },
+        "after": {
+          "bytes": 3522560,
+          "lfs_required": true,
+          "sha256": "54a2d2619b0b643c63abf9857f0f04522b3279d790d79cf72126cb5d747f9c11",
+          "source": "Server/Program/AccountServer/AccountServer.exe",
+          "target": "FinalRuntime/Server/Program/AccountServer/AccountServer.exe"
+        }
+      },
+      {
+        "source": "Server/Program/CacheServer/CacheServer.exe",
+        "before": {
+          "bytes": 3454464,
+          "lfs_required": true,
+          "sha256": "42368ea8dd639ebcee9741de1252466728971a2ae2f6329cd58f89586f0db046",
+          "source": "Server/Program/CacheServer/CacheServer.exe",
+          "target": "FinalRuntime/Server/Program/CacheServer/CacheServer.exe"
+        },
+        "after": {
+          "bytes": 3454464,
+          "lfs_required": true,
+          "sha256": "2aa8ea4db3ef0f98ab20bbdd2bc7dca922cc58105f35b4a6755ffb15a562fcea",
+          "source": "Server/Program/CacheServer/CacheServer.exe",
+          "target": "FinalRuntime/Server/Program/CacheServer/CacheServer.exe"
+        }
+      },
+      {
+        "source": "Server/Program/Certifier/Certifier.exe",
+        "before": {
+          "bytes": 3434496,
+          "lfs_required": true,
+          "sha256": "c68e6a73a42a1c241a3ebf0a0c6782f52c0429fe6494c3815d918b50110d7ae0",
+          "source": "Server/Program/Certifier/Certifier.exe",
+          "target": "FinalRuntime/Server/Program/Certifier/Certifier.exe"
+        },
+        "after": {
+          "bytes": 3434496,
+          "lfs_required": true,
+          "sha256": "ce6ccc3b9733383efd8dd254a02297c9afcb0607d5673280575078c6cc0270f1",
+          "source": "Server/Program/Certifier/Certifier.exe",
+          "target": "FinalRuntime/Server/Program/Certifier/Certifier.exe"
+        }
+      },
+      {
+        "source": "Server/Program/CoreServer/CoreServer.exe",
+        "before": {
+          "bytes": 3710976,
+          "lfs_required": true,
+          "sha256": "7302237ab72037aa21ae2eb2c2d5fa63aada7405913845c2b71d65c9fd427bb5",
+          "source": "Server/Program/CoreServer/CoreServer.exe",
+          "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe"
+        },
+        "after": {
+          "bytes": 3710976,
+          "lfs_required": true,
+          "sha256": "a5cdd0de1183d452e9ca64faabf41ebf54987b18d03989c10e1d601bb5daa414",
+          "source": "Server/Program/CoreServer/CoreServer.exe",
+          "target": "FinalRuntime/Server/Program/CoreServer/CoreServer.exe"
+        }
+      },
+      {
+        "source": "Server/Program/LoginServer/LoginServer.exe",
+        "before": {
+          "bytes": 3427840,
+          "lfs_required": true,
+          "sha256": "f493640c07c363f035aa779dd21ebbe00acbc9d4fec2ee10e31e9baee89eb562",
+          "source": "Server/Program/LoginServer/LoginServer.exe",
+          "target": "FinalRuntime/Server/Program/LoginServer/LoginServer.exe"
+        },
+        "after": {
+          "bytes": 3427840,
+          "lfs_required": true,
+          "sha256": "6446ef1c24a95245639e81a1177f3725011417c1e8e53c35078b877476ef4e95",
+          "source": "Server/Program/LoginServer/LoginServer.exe",
+          "target": "FinalRuntime/Server/Program/LoginServer/LoginServer.exe"
+        }
+      },
+      {
+        "source": "Server/Resource/DatabaseServer.exe",
+        "before": {
+          "bytes": 4201472,
+          "lfs_required": true,
+          "sha256": "7f8b676c1e9da3076c7eab261e07d9180dec93ef6e1024fc1793443efea9dc34",
+          "source": "Server/Resource/DatabaseServer.exe",
+          "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
+        },
+        "after": {
+          "bytes": 4203520,
+          "lfs_required": true,
+          "sha256": "9af534df567e8d57b062c55aced4591beb0225fdd9e93e43db39d52a039e6851",
+          "source": "Server/Resource/DatabaseServer.exe",
+          "target": "FinalRuntime/Server/Resource/DatabaseServer.exe"
+        }
+      },
+      {
+        "source": "Server/Resource/SaveAudit.jsonl",
+        "before": null,
+        "after": {
+          "bytes": 13860,
+          "lfs_required": false,
+          "sha256": "0c3125fae0d966685df0df4aed9352426dc069fbf96db54bb163bb8d13d8b12e",
+          "source": "Server/Resource/SaveAudit.jsonl",
+          "target": "FinalRuntime/Server/Resource/SaveAudit.jsonl"
+        }
+      },
+      {
+        "source": "Server/Resource/VoiceKeyTool.exe",
+        "before": {
+          "bytes": 96768,
+          "lfs_required": true,
+          "sha256": "07b5b9b1008d05a5177fdb989ed7da450553107ac947231f173e467e5d59b092",
+          "source": "Server/Resource/VoiceKeyTool.exe",
+          "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
+        },
+        "after": {
+          "bytes": 96768,
+          "lfs_required": true,
+          "sha256": "15824ad874a6741fc283f39afa302b62a47cd1cb385a4c5e5bf066fb1b4edce5",
+          "source": "Server/Resource/VoiceKeyTool.exe",
+          "target": "FinalRuntime/Server/Resource/VoiceKeyTool.exe"
+        }
+      },
+      {
+        "source": "Server/Resource/VoiceRelayServer.exe",
+        "before": {
+          "bytes": 662528,
+          "lfs_required": true,
+          "sha256": "cbba16a81324cd6f3f0b5cac1493af503a1b3c965751365bb0c09b4728b9337b",
+          "source": "Server/Resource/VoiceRelayServer.exe",
+          "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
+        },
+        "after": {
+          "bytes": 662528,
+          "lfs_required": true,
+          "sha256": "8a0e661d98683fba1da09bde9a6a509a7c82789bbca9f20c1bb921970a3662d9",
+          "source": "Server/Resource/VoiceRelayServer.exe",
+          "target": "FinalRuntime/Server/Resource/VoiceRelayServer.exe"
+        }
+      },
+      {
+        "source": "Server/Resource/WorldServer.exe",
+        "before": {
+          "bytes": 7446016,
+          "lfs_required": true,
+          "sha256": "e91b23217811afa0260182b9c33ad545594b426233b85c4cb4ef92e68dab2697",
+          "source": "Server/Resource/WorldServer.exe",
+          "target": "FinalRuntime/Server/Resource/WorldServer.exe"
+        },
+        "after": {
+          "bytes": 7448576,
+          "lfs_required": true,
+          "sha256": "56bd440e0b2302e6590c6a491c507d10b6c1ae17af1f68cd7a90260c8f36ceb3",
+          "source": "Server/Resource/WorldServer.exe",
+          "target": "FinalRuntime/Server/Resource/WorldServer.exe"
+        }
+      },
+      {
+        "source": "Server/error.txt",
+        "before": {
+          "source": "Server/error.txt",
+          "target": "FinalRuntime/Server/error.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Server/errorseq.txt",
+        "before": {
+          "bytes": 2304,
+          "lfs_required": false,
+          "sha256": "5d77e3aa50d99f97974f0080998cc5604f0a6d219a3a3eaa4ab710ed83a67e9a",
+          "source": "Server/errorseq.txt",
+          "target": "FinalRuntime/Server/errorseq.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Server/inventory88-activation.json",
+        "before": {
+          "bytes": 2202,
+          "lfs_required": false,
+          "sha256": "c7a939a1d3e8cb3162426c04e25d037d01029b78c2b14c273b7dd04d970c0076",
+          "source": "Server/inventory88-activation.json",
+          "target": "FinalRuntime/Server/inventory88-activation.json"
+        },
+        "after": {
+          "bytes": 2213,
+          "lfs_required": false,
+          "sha256": "b88cd9da13bacfd2a863d4ed3acf20254af47676963fd5ca579bd05bfb865ded",
+          "source": "Server/inventory88-activation.json",
+          "target": "FinalRuntime/Server/inventory88-activation.json"
+        }
+      },
+      {
+        "source": "Server/mymap.txt",
+        "before": {
+          "source": "Server/mymap.txt",
+          "target": "FinalRuntime/Server/mymap.txt"
+        },
+        "after": null
+      },
+      {
+        "source": "Source/Program/Neuz/DPClient.cpp",
+        "before": {
+          "bytes": 354997,
+          "lfs_required": false,
+          "sha256": "2f9b883f377f4e0823f05a636a2d48d1dd349fd322052a2be692e5f637a4fb34",
+          "source": "Source/Program/Neuz/DPClient.cpp",
+          "target": "GameSource/Program/Neuz/DPClient.cpp"
+        },
+        "after": {
+          "bytes": 355380,
+          "lfs_required": false,
+          "sha256": "3823ffb9897076342cc663b6b18046d6d64229461d18b8575d6deae92010b1f9",
+          "source": "Source/Program/Neuz/DPClient.cpp",
+          "target": "GameSource/Program/Neuz/DPClient.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/Neuz/Neuz.cpp",
+        "before": {
+          "bytes": 63914,
+          "lfs_required": false,
+          "sha256": "c13b9cdd47fb173a244e5573110d554d0ac30b67a8cc666c19a4115cb6762c43",
+          "source": "Source/Program/Neuz/Neuz.cpp",
+          "target": "GameSource/Program/Neuz/Neuz.cpp"
+        },
+        "after": {
+          "bytes": 65126,
+          "lfs_required": false,
+          "sha256": "ede3b5c19d3eacd18cde9a3ea3f8a9e7ae9ab9243aa2ffdeaf376f61fc1d2071",
+          "source": "Source/Program/Neuz/Neuz.cpp",
+          "target": "GameSource/Program/Neuz/Neuz.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
+        "before": {
+          "bytes": 57012,
+          "lfs_required": false,
+          "sha256": "33f4986c8f55ceb55528fec43f88c13c422b9edc9d6a244ffa39c65b33ab9130",
+          "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
+          "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp"
+        },
+        "after": {
+          "bytes": 57191,
+          "lfs_required": false,
+          "sha256": "7731ec822a0cd1883dede0884ab7f4d1da9da06633a8e4ff4883425dd0a361eb",
+          "source": "Source/Program/WorldServer/DPDatabaseClient.cpp",
+          "target": "GameSource/Program/WorldServer/DPDatabaseClient.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/WorldServer/User.cpp",
+        "before": {
+          "bytes": 139001,
+          "lfs_required": false,
+          "sha256": "9d63479538981a4411bcf8100bd1fc332aa69180c7e5d87abb88d1843dd60c88",
+          "source": "Source/Program/WorldServer/User.cpp",
+          "target": "GameSource/Program/WorldServer/User.cpp"
+        },
+        "after": {
+          "bytes": 139625,
+          "lfs_required": false,
+          "sha256": "64d458d8b12937c30716d4ea3ec26ec1ba11a982ac6e9400241fa6b5991c9c51",
+          "source": "Source/Program/WorldServer/User.cpp",
+          "target": "GameSource/Program/WorldServer/User.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/ExpBoxDeath170.h",
+        "before": {
+          "bytes": 1352,
+          "lfs_required": false,
+          "sha256": "35ffcec451886f9faab1f976250558823f761e4e5a04ba838fd3252e6001c392",
+          "source": "Source/Program/_Common/ExpBoxDeath170.h",
+          "target": "GameSource/Program/_Common/ExpBoxDeath170.h"
+        },
+        "after": {
+          "bytes": 1967,
+          "lfs_required": false,
+          "sha256": "3255a70a20b3272d9550c54da8a1944fd4ccc47e93e06d4b9dffa8205d03f11d",
+          "source": "Source/Program/_Common/ExpBoxDeath170.h",
+          "target": "GameSource/Program/_Common/ExpBoxDeath170.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/ExpBoxProtocol125.h",
+        "before": {
+          "bytes": 2779,
+          "lfs_required": false,
+          "sha256": "9807648f9a12510f31e7cab20c82795c653d7ed3d416655d70bd2c2d194e1ce3",
+          "source": "Source/Program/_Common/ExpBoxProtocol125.h",
+          "target": "GameSource/Program/_Common/ExpBoxProtocol125.h"
+        },
+        "after": {
+          "bytes": 3848,
+          "lfs_required": false,
+          "sha256": "805cf5017a20a8526d564c5059bedd5635328b2bd5a567783bd00c010a851089",
+          "source": "Source/Program/_Common/ExpBoxProtocol125.h",
+          "target": "GameSource/Program/_Common/ExpBoxProtocol125.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/Material.cpp",
+        "before": {
+          "bytes": 6173,
+          "lfs_required": false,
+          "sha256": "157c73fca33446ba2775b2254634c60c20fa8ad73d4ab6a4eefc4d70331d7f82",
+          "source": "Source/Program/_Common/Material.cpp",
+          "target": "GameSource/Program/_Common/Material.cpp"
+        },
+        "after": {
+          "bytes": 6684,
+          "lfs_required": false,
+          "sha256": "d0300557c7c9dc15b9549350bd451cd82a5e42235330b7a3a498b0d171cb123b",
+          "source": "Source/Program/_Common/Material.cpp",
+          "target": "GameSource/Program/_Common/Material.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/ModelObject.cpp",
+        "before": {
+          "bytes": 53811,
+          "lfs_required": false,
+          "sha256": "24f8b8c87d2e816c335260f4cfcfea595ad9dcd015fe38ea31f337df2064465d",
+          "source": "Source/Program/_Common/ModelObject.cpp",
+          "target": "GameSource/Program/_Common/ModelObject.cpp"
+        },
+        "after": {
+          "bytes": 53987,
+          "lfs_required": false,
+          "sha256": "0949a1c9a2e3fabc3b4a2d79ad604ded9f7d695957b1ae60e4c5c72c4e23ffe0",
+          "source": "Source/Program/_Common/ModelObject.cpp",
+          "target": "GameSource/Program/_Common/ModelObject.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/ModelObject.h",
+        "before": {
+          "bytes": 15405,
+          "lfs_required": false,
+          "sha256": "ba81315d6eaca21702ac09c59592e7739fa0a7abd6a1b916e4e55279317a4af0",
+          "source": "Source/Program/_Common/ModelObject.h",
+          "target": "GameSource/Program/_Common/ModelObject.h"
+        },
+        "after": {
+          "bytes": 15483,
+          "lfs_required": false,
+          "sha256": "c554f64aa81cf962866ad7ce5e7b1b26c59eef23e9ccc08ba0a5b3ff8c730aca",
+          "source": "Source/Program/_Common/ModelObject.h",
+          "target": "GameSource/Program/_Common/ModelObject.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/Mover.cpp",
+        "before": {
+          "bytes": 244833,
+          "lfs_required": false,
+          "sha256": "def5d4ad6110bbf189a86d2cdddd96f29450ee41fc2c943524f92855d8e5bcf7",
+          "source": "Source/Program/_Common/Mover.cpp",
+          "target": "GameSource/Program/_Common/Mover.cpp"
+        },
+        "after": {
+          "bytes": 244931,
+          "lfs_required": false,
+          "sha256": "10f2116604fd57a23d8c2d5705583222f53e5acf9582af56b4cc17d05a953904",
+          "source": "Source/Program/_Common/Mover.cpp",
+          "target": "GameSource/Program/_Common/Mover.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/SkyBox.cpp",
+        "before": {
+          "bytes": 57911,
+          "lfs_required": false,
+          "sha256": "5e174dd7e00f7dfdc2d2cacc8510b64617966fc13f86285115cb7a67eb7fecc6",
+          "source": "Source/Program/_Common/SkyBox.cpp",
+          "target": "GameSource/Program/_Common/SkyBox.cpp"
+        },
+        "after": {
+          "bytes": 58306,
+          "lfs_required": false,
+          "sha256": "c880ec236d6fc9aa18fb9dfa526714dc7590db44ed41822f2f78c4c0c021ef82",
+          "source": "Source/Program/_Common/SkyBox.cpp",
+          "target": "GameSource/Program/_Common/SkyBox.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Common/VersionCommon.h",
+        "before": {
+          "bytes": 41074,
+          "lfs_required": false,
+          "sha256": "bbde75dda343b5e340c88e592a7d09221dbcdea1e8f5eca9d4fec27cb835e1d3",
+          "source": "Source/Program/_Common/VersionCommon.h",
+          "target": "GameSource/Program/_Common/VersionCommon.h"
+        },
+        "after": {
+          "bytes": 41236,
+          "lfs_required": false,
+          "sha256": "ffbe98fd2a844ff38344f2ff3574e0e12bc6fc230c0f3e55dbfa14af190da48f",
+          "source": "Source/Program/_Common/VersionCommon.h",
+          "target": "GameSource/Program/_Common/VersionCommon.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Database/DbManager.cpp",
+        "before": {
+          "bytes": 227798,
+          "lfs_required": false,
+          "sha256": "46038172f8c26af4f75a22ff4b82ab8dbf2da96850fe472361de57d9e47f7f74",
+          "source": "Source/Program/_Database/DbManager.cpp",
+          "target": "GameSource/Program/_Database/DbManager.cpp"
+        },
+        "after": {
+          "bytes": 228243,
+          "lfs_required": false,
+          "sha256": "c24598a7d26adf88ca6c146298f9cf82854ac55f90eec42f504f3095e522f2f7",
+          "source": "Source/Program/_Database/DbManager.cpp",
+          "target": "GameSource/Program/_Database/DbManager.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Database/SavePair179Fvs2.h",
+        "before": {
+          "bytes": 3916,
+          "lfs_required": false,
+          "sha256": "1a151e05d1abed5de844668468b1fe21ed0581a7056ed7b9bcda47459be14083",
+          "source": "Source/Program/_Database/SavePair179Fvs2.h",
+          "target": "GameSource/Program/_Database/SavePair179Fvs2.h"
+        },
+        "after": {
+          "bytes": 5264,
+          "lfs_required": false,
+          "sha256": "05d782d889aa117c7dbdcf535fbf779439cb8d620cbebf8107a0e02615a431ef",
+          "source": "Source/Program/_Database/SavePair179Fvs2.h",
+          "target": "GameSource/Program/_Database/SavePair179Fvs2.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Database/SavePair179Fvs2File.h",
+        "before": {
+          "bytes": 8636,
+          "lfs_required": false,
+          "sha256": "6da914e3185ade486cabcc29e88d974ee9a17c6b8d91c235c3eb2a5df4e17ec2",
+          "source": "Source/Program/_Database/SavePair179Fvs2File.h",
+          "target": "GameSource/Program/_Database/SavePair179Fvs2File.h"
+        },
+        "after": {
+          "bytes": 8902,
+          "lfs_required": false,
+          "sha256": "5124388cb815dfae28a5ff53266a676e1a9ff93f7ddfbd8ed252336d91445063",
+          "source": "Source/Program/_Database/SavePair179Fvs2File.h",
+          "target": "GameSource/Program/_Database/SavePair179Fvs2File.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Database/UnifiedSaveJournal176.h",
+        "before": {
+          "bytes": 6385,
+          "lfs_required": false,
+          "sha256": "ec2d74c78e2f4cacdc9d0e4087b88862a24709dc75d1ae229512fe47d17ea70c",
+          "source": "Source/Program/_Database/UnifiedSaveJournal176.h",
+          "target": "GameSource/Program/_Database/UnifiedSaveJournal176.h"
+        },
+        "after": {
+          "bytes": 7833,
+          "lfs_required": false,
+          "sha256": "889433202eb81d6145b0a0c6575746fc8af30055285b922a6c7143c3e6d6bc15",
+          "source": "Source/Program/_Database/UnifiedSaveJournal176.h",
+          "target": "GameSource/Program/_Database/UnifiedSaveJournal176.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/FuncTextCmd.cpp",
+        "before": {
+          "bytes": 130748,
+          "lfs_required": false,
+          "sha256": "9370caa80c72d9353486dca2ff360479f98f2103521e83d20104865ac880713d",
+          "source": "Source/Program/_Interface/FuncTextCmd.cpp",
+          "target": "GameSource/Program/_Interface/FuncTextCmd.cpp"
+        },
+        "after": {
+          "bytes": 133387,
+          "lfs_required": false,
+          "sha256": "7acb375226773949cb63c11bad8b26ed6336aeedecb358402eb08ea7d0ef950f",
+          "source": "Source/Program/_Interface/FuncTextCmd.cpp",
+          "target": "GameSource/Program/_Interface/FuncTextCmd.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndField.cpp",
+        "before": {
+          "bytes": 331326,
+          "lfs_required": false,
+          "sha256": "0fae61d3d6705e7078c0650d8a7157d9defd0bef714f172af5b894b2a6043a72",
+          "source": "Source/Program/_Interface/WndField.cpp",
+          "target": "GameSource/Program/_Interface/WndField.cpp"
+        },
+        "after": {
+          "bytes": 332131,
+          "lfs_required": false,
+          "sha256": "8ad84ad5bdc13197fa4a00989649fa50c43699810d9d5dad5d93dd0378317b8d",
+          "source": "Source/Program/_Interface/WndField.cpp",
+          "target": "GameSource/Program/_Interface/WndField.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndItemCtrl.cpp",
+        "before": {
+          "bytes": 47996,
+          "lfs_required": false,
+          "sha256": "ba5dd1f99729e2f56924bf616db7a36ac58df702c083953737510e745ec29a28",
+          "source": "Source/Program/_Interface/WndItemCtrl.cpp",
+          "target": "GameSource/Program/_Interface/WndItemCtrl.cpp"
+        },
+        "after": {
+          "bytes": 48782,
+          "lfs_required": false,
+          "sha256": "5a3705100df0901b5363cbd77baf6ffbb4a17a73058130eead838de68afe65f5",
+          "source": "Source/Program/_Interface/WndItemCtrl.cpp",
+          "target": "GameSource/Program/_Interface/WndItemCtrl.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndPiercing.cpp",
+        "before": {
+          "bytes": 8745,
+          "lfs_required": false,
+          "sha256": "d6e2ea869e353d644ec1b5f1b4c298d29a35a9212ba61ea9ea6d9543718ac74c",
+          "source": "Source/Program/_Interface/WndPiercing.cpp",
+          "target": "GameSource/Program/_Interface/WndPiercing.cpp"
+        },
+        "after": {
+          "bytes": 12579,
+          "lfs_required": false,
+          "sha256": "b7f77c2e9ac31295ccbc305a492ea348de94ff8c05815619e8cc791bd59dcd5e",
+          "source": "Source/Program/_Interface/WndPiercing.cpp",
+          "target": "GameSource/Program/_Interface/WndPiercing.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndPiercing.h",
+        "before": {
+          "bytes": 927,
+          "lfs_required": false,
+          "sha256": "3292ecc00610ca63718d51edeb0a5fbfa6d9af75596af5a9c5090c1afdef6a01",
+          "source": "Source/Program/_Interface/WndPiercing.h",
+          "target": "GameSource/Program/_Interface/WndPiercing.h"
+        },
+        "after": {
+          "bytes": 972,
+          "lfs_required": false,
+          "sha256": "31a220b3267bd581d9e4a902bf57b2198fb4c862bab658a7dfd96c83513994ea",
+          "source": "Source/Program/_Interface/WndPiercing.h",
+          "target": "GameSource/Program/_Interface/WndPiercing.h"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndTaskBar.cpp",
+        "before": {
+          "bytes": 108456,
+          "lfs_required": false,
+          "sha256": "14731af4638aeaa6d756fb7778ab85606b111a79435d5cf8ef59032037902f3b",
+          "source": "Source/Program/_Interface/WndTaskBar.cpp",
+          "target": "GameSource/Program/_Interface/WndTaskBar.cpp"
+        },
+        "after": {
+          "bytes": 110700,
+          "lfs_required": false,
+          "sha256": "433de18925b1d2651a5c7c76437f15aa55401bd721a0a299c69be98778c55432",
+          "source": "Source/Program/_Interface/WndTaskBar.cpp",
+          "target": "GameSource/Program/_Interface/WndTaskBar.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndWorld.cpp",
+        "before": {
+          "bytes": 175165,
+          "lfs_required": false,
+          "sha256": "d98b938920332b9ce7e67ed6504343f0c3882b8536966a4c958d66e38e63432a",
+          "source": "Source/Program/_Interface/WndWorld.cpp",
+          "target": "GameSource/Program/_Interface/WndWorld.cpp"
+        },
+        "after": {
+          "bytes": 178011,
+          "lfs_required": false,
+          "sha256": "88a382edc41366c792df713a9f434b8780293927d584f644cecec1b71059d9e3",
+          "source": "Source/Program/_Interface/WndWorld.cpp",
+          "target": "GameSource/Program/_Interface/WndWorld.cpp"
+        }
+      },
+      {
+        "source": "Source/Program/_Interface/WndWorld.h",
+        "before": {
+          "bytes": 10161,
+          "lfs_required": false,
+          "sha256": "67af1dc09c3b686d70f92e5aafdf56036e6d3f22f438843a166d373fd60d7438",
+          "source": "Source/Program/_Interface/WndWorld.h",
+          "target": "GameSource/Program/_Interface/WndWorld.h"
+        },
+        "after": {
+          "bytes": 10214,
+          "lfs_required": false,
+          "sha256": "b3c34884daffb560a9477e8a74145dbe40c13f28694d1c2d06f4bd731268517a",
+          "source": "Source/Program/_Interface/WndWorld.h",
+          "target": "GameSource/Program/_Interface/WndWorld.h"
+        }
+      },
+      {
+        "source": "Source/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md",
+        "before": {
+          "bytes": 2937,
+          "lfs_required": false,
+          "sha256": "f777ace6079b616251693be17d1e4eaecd35a8d6e085b5641292bd6da24063a5",
+          "source": "Source/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md",
+          "target": "GameSource/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md"
+        },
+        "after": {
+          "bytes": 3223,
+          "lfs_required": false,
+          "sha256": "ec9b0b138828f39550cf667a526c704cc564d83b572e4b8bed8b321258c4c0a8",
+          "source": "Source/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md",
+          "target": "GameSource/docs/integration/GM_COMMAND_REBUFF_ORIGINAL_20261204.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/LIVE-QA-STATUS-2026-12-04.md",
+        "before": null,
+        "after": {
+          "bytes": 5847,
+          "lfs_required": false,
+          "sha256": "ac52ebf847327f9e1b42270648f834ce702512fe52482af42036640421446ee0",
+          "source": "Source/docs/integration/LIVE-QA-STATUS-2026-12-04.md",
+          "target": "GameSource/docs/integration/LIVE-QA-STATUS-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/fashion-model-capacity-2026-12-04.md",
+        "before": null,
+        "after": {
+          "bytes": 1919,
+          "lfs_required": false,
+          "sha256": "35061ba75e0e7a68e3a982e53797913a67ffc5cf49a9bb403a6dcb196f1b86d9",
+          "source": "Source/docs/integration/fashion-model-capacity-2026-12-04.md",
+          "target": "GameSource/docs/integration/fashion-model-capacity-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/fashion31-original-cutover-2026-12-04.md",
+        "before": null,
+        "after": {
+          "bytes": 4153,
+          "lfs_required": false,
+          "sha256": "4dc657e73cfd9cb902f25fe1e8b7fced46b45ce30ff35b79e39fa6f8d5329827",
+          "source": "Source/docs/integration/fashion31-original-cutover-2026-12-04.md",
+          "target": "GameSource/docs/integration/fashion31-original-cutover-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/inventory88-final-build-manifest.json",
+        "before": {
+          "bytes": 3504,
+          "lfs_required": false,
+          "sha256": "1901471687b7207f781dc937f30919c6be755fcf1149c91ea3b626971fe7d51c",
+          "source": "Source/docs/integration/inventory88-final-build-manifest.json",
+          "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
+        },
+        "after": {
+          "bytes": 3514,
+          "lfs_required": false,
+          "sha256": "b9c7b4e3fa6a3b79cc96adf2b1572dfe64146c5f45c998b4f2a0dffb7dadc2e2",
+          "source": "Source/docs/integration/inventory88-final-build-manifest.json",
+          "target": "GameSource/docs/integration/inventory88-final-build-manifest.json"
+        }
+      },
+      {
+        "source": "Source/docs/integration/moon-visual-audit-2026-12-04.md",
+        "before": null,
+        "after": {
+          "bytes": 3178,
+          "lfs_required": false,
+          "sha256": "230a866bc5f6abe762bb324db19ab75c5f182d772a81623b0f82ca94bcae8b12",
+          "source": "Source/docs/integration/moon-visual-audit-2026-12-04.md",
+          "target": "GameSource/docs/integration/moon-visual-audit-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/ride-texture-fallback-2026-12-04.md",
+        "before": null,
+        "after": {
+          "bytes": 1457,
+          "lfs_required": false,
+          "sha256": "e04467e9c190738f1246a1183b151808728bc9c1ec0903b9b9df7c8f9488e0ba",
+          "source": "Source/docs/integration/ride-texture-fallback-2026-12-04.md",
+          "target": "GameSource/docs/integration/ride-texture-fallback-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/docs/integration/scroll-original-recheck-2026-12-04.md",
+        "before": {
+          "bytes": 3812,
+          "lfs_required": false,
+          "sha256": "5a8ae76b5de7f311d9cf86419e97487366f347cb8647eb8bebd301d6d0c56e0d",
+          "source": "Source/docs/integration/scroll-original-recheck-2026-12-04.md",
+          "target": "GameSource/docs/integration/scroll-original-recheck-2026-12-04.md"
+        },
+        "after": {
+          "bytes": 5245,
+          "lfs_required": false,
+          "sha256": "f6bc3e1846d51ef0e52b40bb6f25bed663c981ebebb4f4e768211bf54c205108",
+          "source": "Source/docs/integration/scroll-original-recheck-2026-12-04.md",
+          "target": "GameSource/docs/integration/scroll-original-recheck-2026-12-04.md"
+        }
+      },
+      {
+        "source": "Source/resource/resdata.inc",
+        "before": {
+          "bytes": 1237420,
+          "lfs_required": false,
+          "sha256": "dfff00f8582997809ee0277a1430cf1cc4ed101673f028f09e28a644d63d97cb",
+          "source": "Source/resource/resdata.inc",
+          "target": "GameSource/resource/resdata.inc"
+        },
+        "after": {
+          "bytes": 1237948,
+          "lfs_required": false,
+          "sha256": "027aa5bfcd7bb5ee0906c28839d7327fdead97f9402dbeaf2bc3777fdb6d2e9a",
+          "source": "Source/resource/resdata.inc",
+          "target": "GameSource/resource/resdata.inc"
+        }
+      },
+      {
+        "source": "Tests/ExpBoxFvs2Journal.cpp",
+        "before": null,
+        "after": {
+          "bytes": 5276,
+          "lfs_required": false,
+          "sha256": "0ff32abfc3ae51d56c063658973a74fe2f1aea3d623b2b91e34faebb01411790",
+          "source": "Tests/ExpBoxFvs2Journal.cpp",
+          "target": "GameTests/ExpBoxFvs2Journal.cpp"
+        }
+      },
+      {
+        "source": "scripts/inventory88/Backup-OriginalCharacterBeforeCutover.ps1",
+        "before": null,
+        "after": {
+          "bytes": 2404,
+          "lfs_required": false,
+          "sha256": "7e224d57f5625c4b30162b50727d48d101a7ae0c6faee6861d1d8120e8cbb8bf",
+          "source": "scripts/inventory88/Backup-OriginalCharacterBeforeCutover.ps1",
+          "target": "FinalRuntime/scripts/inventory88/Backup-OriginalCharacterBeforeCutover.ps1"
+        }
+      },
+      {
+        "source": "scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
+        "before": {
+          "bytes": 14320,
+          "lfs_required": false,
+          "sha256": "0f2aaa17dbd60dd51a738f475c1a7b4f2d280e03f7ce133ce850cb6c61bf80c2",
+          "source": "scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
+          "target": "FinalRuntime/scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1"
+        },
+        "after": {
+          "bytes": 14350,
+          "lfs_required": false,
+          "sha256": "b7e37d789a63ceb280aaa7500accabf382ed1d0af30f16d4184badea4df231b7",
+          "source": "scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1",
+          "target": "FinalRuntime/scripts/inventory88/Invoke-FinalOriginalBuildInstall.ps1"
+        }
+      },
+      {
+        "source": "scripts/inventory88/Test-Fashion31Migration.ps1",
+        "before": null,
+        "after": {
+          "bytes": 5222,
+          "lfs_required": false,
+          "sha256": "b83d588aea37c3dfcf607ce62b4011fd4eab5f378af8eb8aaa5c6787e9d98ff3",
+          "source": "scripts/inventory88/Test-Fashion31Migration.ps1",
+          "target": "FinalRuntime/scripts/inventory88/Test-Fashion31Migration.ps1"
+        }
+      },
+      {
+        "source": "scripts/start-original.ps1",
+        "before": {
+          "bytes": 11839,
+          "lfs_required": false,
+          "sha256": "57fb31e5dcc9f2f83705ba6bf23d0871680743de1cbb7156c58deb877c447768",
+          "source": "scripts/start-original.ps1",
+          "target": "FinalRuntime/scripts/start-original.ps1"
+        },
+        "after": {
+          "bytes": 12701,
+          "lfs_required": false,
+          "sha256": "19fac4b0864397a895d210634f0d62f87bc62a186d07638b9d249992fd3fb5e7",
+          "source": "scripts/start-original.ps1",
+          "target": "FinalRuntime/scripts/start-original.ps1"
+        }
+      }
+    ]
+  },
+  "excluded": {
+    "before_count": 1878,
+    "after_count": 1961,
+    "changes": [
+      {
+        "source": "Client/CatcherPick080.log",
+        "before": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Client/CatcherPick080.log"
+        },
+        "after": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Client/CatcherPick080.log"
+        }
+      },
+      {
+        "source": "Client/DisconnectLog.txt",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Client/DisconnectLog.txt"
+        }
+      },
+      {
+        "source": "Client/connect.txt",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Client/connect.txt"
+        }
+      },
+      {
+        "source": "Client/error.log",
+        "before": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Client/error.log"
+        },
+        "after": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Client/error.log"
+        }
+      },
+      {
+        "source": "Client/error.txt",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Client/error.txt"
+        }
+      },
+      {
+        "source": "Client/neuz.ini",
+        "before": {
+          "reason": "machine-specific configuration; package a reviewed template separately",
+          "source": "Client/neuz.ini"
+        },
+        "after": {
+          "reason": "machine-specific configuration; package a reviewed template separately",
+          "source": "Client/neuz.ini"
+        }
+      },
+      {
+        "source": "Client/regInfo.dat",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Client/regInfo.dat"
+        }
+      },
+      {
+        "source": "Client/resolution",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Client/resolution"
+        }
+      },
+      {
+        "source": "Database/Backups/CHARACTER_01_DBF_after_original_save_20261204.bak",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/CHARACTER_01_DBF_after_original_save_20261204.bak"
+        }
+      },
+      {
+        "source": "Database/Backups/CHARACTER_01_DBF_before_fashion31_expbox_20261204_094742.bak",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/CHARACTER_01_DBF_before_fashion31_expbox_20261204_094742.bak"
+        }
+      },
+      {
+        "source": "Database/Backups/CHARACTER_01_DBF_before_original_refresh_20261204.bak",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/CHARACTER_01_DBF_before_original_refresh_20261204.bak"
+        }
+      },
+      {
+        "source": "Database/Backups/CHARACTER_01_DBF_before_visual_patch_20261204_101053.bak",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/CHARACTER_01_DBF_before_visual_patch_20261204_101053.bak"
+        }
+      },
+      {
+        "source": "Database/Backups/Inventory88QA-Unique-20261204/Probe-RestrictedDsn.ps1",
+        "before": null,
+        "after": {
+          "bytes": 436,
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/Inventory88QA-Unique-20261204/Probe-RestrictedDsn.ps1"
+        }
+      },
+      {
+        "source": "Database/Backups/Inventory88QA-Unique-20261204/README.md",
+        "before": null,
+        "after": {
+          "bytes": 1307,
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/Inventory88QA-Unique-20261204/README.md"
+        }
+      },
+      {
+        "source": "Database/Backups/Inventory88QA-Unique-20261204/Server/Resource/databaseserver.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/Inventory88QA-Unique-20261204/Server/Resource/databaseserver.ini"
+        }
+      },
+      {
+        "source": "Database/Backups/Inventory88QA-Unique-20261204/restricted-dsn-probe.err",
+        "before": null,
+        "after": {
+          "bytes": 0,
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/Inventory88QA-Unique-20261204/restricted-dsn-probe.err"
+        }
+      },
+      {
+        "source": "Database/Backups/Inventory88QA-Unique-20261204/restricted-dsn-probe.out",
+        "before": null,
+        "after": {
+          "bytes": 192,
+          "reason": "backup, log, or crash folder",
+          "source": "Database/Backups/Inventory88QA-Unique-20261204/restricted-dsn-probe.out"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/DisconnectLog.txt"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/connect.txt"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/GeneratedNative/client/error.txt"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/DisconnectLog.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/connect.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/OriginalTextBundle/Json/client/error.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/OriginalTextBundle/Json/client/error.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json",
+        "before": null,
+        "after": {
+          "reason": "JSON metadata for a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CatcherPick080.log.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json",
+        "before": null,
+        "after": {
+          "reason": "JSON metadata for a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/CoreJsonStartup.log.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/DisconnectLog.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/connect.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json",
+        "before": null,
+        "after": {
+          "reason": "JSON metadata for a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.log.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/error.txt.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated client setting",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/regInfo.dat.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json",
+        "before": null,
+        "after": {
+          "reason": "JSON snapshot of a runtime-generated client setting",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/client/resolution.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json",
+        "before": null,
+        "after": {
+          "reason": "JSON metadata for a runtime-generated diagnostic",
+          "source": "ResourceStudio/ResourceStudioJsonOriginal/files/server/CoreJsonStartup.log.json"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/client_center.cpython-315.pyc",
+        "before": {
+          "bytes": 7296,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/client_center.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 7456,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/client_center.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/export_original_json.cpython-315.pyc",
+        "before": {
+          "bytes": 11743,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/export_original_json.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 11741,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/export_original_json.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/item_property_studio.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 14270,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/item_property_studio.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/mover_property_studio.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 14584,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/mover_property_studio.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/original_text_bundle.cpython-315.pyc",
+        "before": {
+          "bytes": 8062,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/original_text_bundle.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 8526,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/original_text_bundle.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/program_center.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 12782,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/program_center.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/server.cpython-315.pyc",
+        "before": {
+          "bytes": 122364,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/server.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 130803,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/server.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/test_export_original_json_privacy.cpython-315.pyc",
+        "before": {
+          "bytes": 5236,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_export_original_json_privacy.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 5351,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_export_original_json_privacy.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/test_item_property_studio.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 7136,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_item_property_studio.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/test_original_text_bundle_runtime_filter.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 2346,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_original_text_bundle_runtime_filter.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/test_program_center.cpython-315.pyc",
+        "before": null,
+        "after": {
+          "bytes": 5489,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_program_center.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/test_verify_original_json_export.cpython-315.pyc",
+        "before": {
+          "bytes": 3312,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_verify_original_json_export.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 3677,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/test_verify_original_json_export.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "ResourceStudio/__pycache__/verify_original_json_export.cpython-315.pyc",
+        "before": {
+          "bytes": 3345,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/verify_original_json_export.cpython-315.pyc"
+        },
+        "after": {
+          "bytes": 3321,
+          "reason": "build output or cache",
+          "source": "ResourceStudio/__pycache__/verify_original_json_export.cpython-315.pyc"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Client/Neuz.exe",
+        "before": null,
+        "after": {
+          "bytes": 9475072,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Client/Neuz.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Client/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Client/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/AccountServer/AccountServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3522560,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/AccountServer/AccountServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/CacheServer/CacheServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3454464,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/CacheServer/CacheServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/Certifier/Certifier.exe",
+        "before": null,
+        "after": {
+          "bytes": 3434496,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/Certifier/Certifier.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/CoreServer/CoreServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3710976,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/CoreServer/CoreServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/LoginServer/LoginServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3427840,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Program/LoginServer/LoginServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/DatabaseServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 4201472,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/DatabaseServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceKeyTool.exe",
+        "before": null,
+        "after": {
+          "bytes": 96768,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceKeyTool.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelayServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 662528,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelayServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelayService.json",
+        "before": null,
+        "after": {
+          "bytes": 383,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/VoiceRelayService.json"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/WorldServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 7446016,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/Server/Resource/WorldServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-081726/inventory88-activation.json",
+        "before": null,
+        "after": {
+          "bytes": 2202,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-081726/inventory88-activation.json"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Client/Neuz.exe",
+        "before": null,
+        "after": {
+          "bytes": 9475072,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Client/Neuz.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Client/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Client/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/AccountServer/AccountServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3522560,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/AccountServer/AccountServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/CacheServer/CacheServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3454464,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/CacheServer/CacheServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/Certifier/Certifier.exe",
+        "before": null,
+        "after": {
+          "bytes": 3434496,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/Certifier/Certifier.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/CoreServer/CoreServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3710976,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/CoreServer/CoreServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/LoginServer/LoginServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3427840,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Program/LoginServer/LoginServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/DatabaseServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 4201472,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/DatabaseServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceKeyTool.exe",
+        "before": null,
+        "after": {
+          "bytes": 96768,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceKeyTool.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelayServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 662528,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelayServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelayService.json",
+        "before": null,
+        "after": {
+          "bytes": 383,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/VoiceRelayService.json"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/WorldServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 7446016,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/Server/Resource/WorldServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-094817/inventory88-activation.json",
+        "before": null,
+        "after": {
+          "bytes": 2203,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-094817/inventory88-activation.json"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Client/Neuz.exe",
+        "before": null,
+        "after": {
+          "bytes": 9478656,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Client/Neuz.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Client/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Client/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/AccountServer/AccountServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3522560,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/AccountServer/AccountServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/CacheServer/CacheServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3454464,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/CacheServer/CacheServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/Certifier/Certifier.exe",
+        "before": null,
+        "after": {
+          "bytes": 3434496,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/Certifier/Certifier.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/CoreServer/CoreServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3710976,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/CoreServer/CoreServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/LoginServer/LoginServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 3427840,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Program/LoginServer/LoginServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/DatabaseServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 4203520,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/DatabaseServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceKeyTool.exe",
+        "before": null,
+        "after": {
+          "bytes": 96768,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceKeyTool.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelay.ini",
+        "before": null,
+        "after": {
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelay.ini"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelayServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 662528,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelayServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelayService.json",
+        "before": null,
+        "after": {
+          "bytes": 383,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/VoiceRelayService.json"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/WorldServer.exe",
+        "before": null,
+        "after": {
+          "bytes": 7448576,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/Server/Resource/WorldServer.exe"
+        }
+      },
+      {
+        "source": "Server/Backups/inventory88-install-20261204-101227/inventory88-activation.json",
+        "before": null,
+        "after": {
+          "bytes": 2213,
+          "reason": "backup, log, or crash folder",
+          "source": "Server/Backups/inventory88-install-20261204-101227/inventory88-activation.json"
+        }
+      },
+      {
+        "source": "Server/CQuery-LogFile.txt",
+        "before": null,
+        "after": {
+          "bytes": 194,
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Server/CQuery-LogFile.txt"
+        }
+      },
+      {
+        "source": "Server/Program/CacheServer/CacheServer.ini",
+        "before": {
+          "reason": "machine-specific configuration; package a reviewed template separately",
+          "source": "Server/Program/CacheServer/CacheServer.ini"
+        },
+        "after": {
+          "reason": "machine-specific configuration; package a reviewed template separately",
+          "source": "Server/Program/CacheServer/CacheServer.ini"
+        }
+      },
+      {
+        "source": "Server/Program/CoreServer/error.log",
+        "before": null,
+        "after": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Server/Program/CoreServer/error.log"
+        }
+      },
+      {
+        "source": "Server/eh.log",
+        "before": null,
+        "after": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Server/eh.log"
+        }
+      },
+      {
+        "source": "Server/error.log",
+        "before": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Server/error.log"
+        },
+        "after": {
+          "reason": "backup, generated build file, diagnostic, or key material",
+          "source": "Server/error.log"
+        }
+      },
+      {
+        "source": "Server/error.txt",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Server/error.txt"
+        }
+      },
+      {
+        "source": "Server/errorseq.txt",
+        "before": null,
+        "after": {
+          "bytes": 2759,
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Server/errorseq.txt"
+        }
+      },
+      {
+        "source": "Server/mymap.txt",
+        "before": null,
+        "after": {
+          "reason": "runtime-generated diagnostic or client setting",
+          "source": "Server/mymap.txt"
+        }
+      }
+    ]
+  }
+}

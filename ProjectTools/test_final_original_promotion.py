@@ -56,8 +56,37 @@ def test_secret_audit_streams_large_text_without_values():
         assert 'example_token_123456' not in str(report)
 
 
+def test_runtime_outputs_are_excluded_without_hiding_resource_names():
+    expected = {
+        'Client': ('connect.txt', 'DisconnectLog.txt', 'error.txt', 'regInfo.dat', 'resolution'),
+        'Server': ('CQuery-LogFile.txt', 'error.txt', 'errorseq.txt', 'mymap.txt'),
+    }
+    for part, names in expected.items():
+        for name in names:
+            assert promotion.decision(part, Path(name)) == 'runtime-generated diagnostic or client setting'
+            assert promotion.decision(part, Path('Resource') / name) is None
+    assert promotion.decision('Client', Path('propItem.txt')) is None
+    assert promotion.decision('Server', Path('inventory88-activation.json')) is None
+    for prefix in ('OriginalTextBundle/Json/client/',
+                   'OriginalTextBundle/GeneratedNative/client/',
+                   'ResourceStudioJsonOriginal/files/client/'):
+        for name in ('connect.txt', 'DisconnectLog.txt', 'error.txt'):
+            suffix = '.json' if '/Json/' in prefix or '/files/' in prefix else ''
+            assert promotion.decision('ResourceStudio', Path(prefix + name + suffix))
+    for name in ('regInfo.dat.json', 'resolution.json'):
+        assert promotion.decision('ResourceStudio',
+                                  Path('ResourceStudioJsonOriginal/files/client/' + name))
+    for side, names in promotion.STUDIO_OPERATIONAL_METADATA.items():
+        for name in names:
+            assert promotion.decision('ResourceStudio',
+                                      Path('ResourceStudioJsonOriginal/files') / side / name)
+    assert promotion.decision('ResourceStudio',
+                              Path('OriginalTextBundle/GeneratedNative/client/character.inc')) is None
+
+
 if __name__ == '__main__':
     test_complete_original_layout_roundtrip()
     test_secret_audit_returns_paths_only()
     test_secret_audit_streams_large_text_without_values()
+    test_runtime_outputs_are_excluded_without_hiding_resource_names()
     print('PASS: complete Original folder and root-file restore contract')

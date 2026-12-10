@@ -17,7 +17,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-DEFAULT_ORIGINAL = Path(r"C:\Users\jenca\FlyffOriginalV5")
+DEFAULT_ORIGINAL = Path.home() / "FlyffOriginalV5"
 DEFAULT_REPO = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = DEFAULT_REPO / "ProjectDocs/final-original-manifest.json"
 PARTS = {"Source": "GameSource", "Client": "FinalRuntime/Client",
@@ -36,6 +36,16 @@ EXCLUDE_SUFFIXES = {".bak", ".mdf", ".ldf", ".log", ".dmp", ".tmp",
                     ".crt", ".cer", ".dpapi"}
 PRIVATE_NAMES = {"3.create-logins.sql", "local.ini", "create-logins.local.sql",
                  "voicerelayservice.json"}
+RUNTIME_GENERATED_ROOT_NAMES = {
+    "Client": {"connect.txt", "disconnectlog.txt", "error.txt", "reginfo.dat", "resolution"},
+    "Server": {"cquery-logfile.txt", "error.txt", "errorseq.txt", "mymap.txt"},
+}
+STUDIO_CLIENT_DIAGNOSTICS = {"connect.txt", "disconnectlog.txt", "error.txt"}
+STUDIO_CLIENT_SETTINGS = {"reginfo.dat", "resolution"}
+STUDIO_OPERATIONAL_METADATA = {
+    "client": {"catcherpick080.log.json", "corejsonstartup.log.json", "error.log.json"},
+    "server": {"corejsonstartup.log.json"},
+}
 LFS_SUFFIXES = {".dds", ".tga", ".bmp", ".png", ".jpg", ".jpeg", ".gif",
                 ".o3d", ".ani", ".lnd", ".sfx", ".wav", ".mp3", ".ogg",
                 ".zip", ".rar", ".7z", ".exe", ".dll", ".lib"}
@@ -60,6 +70,23 @@ def sha256(path: Path) -> str:
 
 def decision(part: str, rel: Path) -> str | None:
     names = [name.casefold() for name in rel.parts]
+    if len(names) == 1 and names[0] in RUNTIME_GENERATED_ROOT_NAMES.get(part, set()):
+        return "runtime-generated diagnostic or client setting"
+    if part == "ResourceStudio" and len(names) == 4 and names[:3] in (
+        ["originaltextbundle", "json", "client"],
+        ["originaltextbundle", "generatednative", "client"],
+        ["resourcestudiojsonoriginal", "files", "client"],
+    ):
+        suffix = ".json" if names[1] in ("json", "files") else ""
+        if names[3] in {name + suffix for name in STUDIO_CLIENT_DIAGNOSTICS}:
+            return "JSON snapshot of a runtime-generated diagnostic"
+        if names[:3] == ["resourcestudiojsonoriginal", "files", "client"] and \
+                names[3] in {name + ".json" for name in STUDIO_CLIENT_SETTINGS}:
+            return "JSON snapshot of a runtime-generated client setting"
+    if part == "ResourceStudio" and len(names) == 4 and names[:2] == [
+            "resourcestudiojsonoriginal", "files"] and \
+            names[3] in STUDIO_OPERATIONAL_METADATA.get(names[2], set()):
+        return "JSON metadata for a runtime-generated diagnostic"
     if any(name in BUILD_DIRS for name in names[:-1]):
         return "build output or cache"
     if any(name in RUN_DIRS for name in names[:-1]):

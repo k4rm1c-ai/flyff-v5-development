@@ -1,0 +1,802 @@
+{
+  "schema": "flyff-repair-run-hash-audit-v1",
+  "repair_run": "<USER_HOME>\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\Run",
+  "original": "<USER_HOME>\\FlyffOriginalV5",
+  "manifest": "<USER_HOME>\\Documents\\Codex\\flyff-v5-development\\ProjectDocs\\final-original-manifest.json",
+  "totals": {
+    "same_relative_differs": {
+      "files": 101,
+      "bytes": 59579102
+    },
+    "same_relative_exact": {
+      "files": 25180,
+      "bytes": 1494655701
+    },
+    "not_in_current_or_snapshot": {
+      "files": 20,
+      "bytes": 414542176
+    },
+    "excluded_current_differs": {
+      "files": 7,
+      "bytes": 4191
+    },
+    "excluded_but_current_exact": {
+      "files": 8,
+      "bytes": 6208
+    },
+    "same_content_elsewhere": {
+      "files": 3,
+      "bytes": 325
+    }
+  },
+  "exceptions": [
+    {
+      "relative": "Client/character-etc.inc",
+      "bytes": 7916,
+      "sha256": "f98ffafa80f58b3b08338824c20bd06bf7209b6980e85e205ec3603a712e559e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/character-school.inc",
+      "bytes": 260836,
+      "sha256": "dd89b8464b33f167686b5e9c9ec25315be6043629d8c6a99bc1e3f59141a3060",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/character.inc",
+      "bytes": 212664,
+      "sha256": "8d7ffac449a3049aabef217c0b1823b5d04c3a0a1cb17ae8bc8a1498b72a0080",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/connect.txt",
+      "bytes": 14438,
+      "sha256": "18edfa1e40b4f164f5db3b933a6136b01bef89bd659eebba8b8497b1e2ea9632",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/Constant.inc",
+      "bytes": 2210,
+      "sha256": "cb76c0435904aac863070c8a1f0778707c87c73ef6909d7a3c684ea1c4513f74",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/dbghelp.dll.old-2003",
+      "bytes": 163088,
+      "sha256": "5af2fc15bcf4f6d7fddd7285dbe9934b660ca4a6b5a7f909e83f8ab99bd1a531",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/define.h",
+      "bytes": 7932,
+      "sha256": "587fb0142f6b659e1a4f817e03c8e03cdcf2d1f0f9508f3a24e21fc01cf8ac9c",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineAttribute.h",
+      "bytes": 17048,
+      "sha256": "7c0b85e431abf2e8d7d1b0dc429d1bd0d8157043033e8fec15ed832a55c26ec8",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineItem.h",
+      "bytes": 141362,
+      "sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineItemkind.h",
+      "bytes": 6708,
+      "sha256": "f633fe0e3e35487fc04655a51cae42f7eb1c78b50fff3568828f8807c24d6e46",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineJob.h",
+      "bytes": 6460,
+      "sha256": "253a03817fb893f3341fab7afef9aee887ee7b4cc705f35e8e8e98c0e44f308e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineNeuz.h",
+      "bytes": 38310,
+      "sha256": "07efde695faf3f39d32d4fe86db7c814dbdb8a1d7b8c692b738cfe45ccd1e757",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineObj.h",
+      "bytes": 48582,
+      "sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/definequest.h",
+      "bytes": 8488,
+      "sha256": "7f6b24244ae34cbc600538b8b08c4d281ac0223eddf06dfec7b242f2e0d280a7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineSkill.h",
+      "bytes": 84745,
+      "sha256": "8969b16afbf9e853ab522cb3fc5904442b682360942575f4a8b5e4bc16822d33",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineSound.h",
+      "bytes": 66436,
+      "sha256": "797dc440e592784250eb31d7f21c700c10f01937202ce66461007212b1b7b14a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/defineText.h",
+      "bytes": 56195,
+      "sha256": "275e5793061a15d021e2deb4d8b94a2fe0215b39cca2e28cb3e938302b3cc8c2",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/DisconnectLog.txt",
+      "bytes": 107,
+      "sha256": "3a5accabfa5658b69244acc76b947881e34ef1d2a1a25780daeb529bc6c6cdb9",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/eh.log",
+      "bytes": 110,
+      "sha256": "04ce155ac849edab4b438271c2fff96807f14ca81aa29d921fb9cc6816c45cfd",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/error.log",
+      "bytes": 660,
+      "sha256": "95de730c102ed92492bf7e232acadcfb951de5afed4465408930a115d1064c31",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Client/error.txt",
+      "bytes": 52945,
+      "sha256": "ebc1c5d924084f8cb27047451e50a39d1218058e299a135a175e8cb0224c3ad5",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/etc.inc",
+      "bytes": 6386,
+      "sha256": "c34cfc0e672f27bd0f47a306e2b3c2df039f55a75d158eec704e4aac0daa0539",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/expTable.inc",
+      "bytes": 23143,
+      "sha256": "c7ef6440bbe83216933bb6efbc24b2a859d24f814f0d067af4b5f194fdebad5d",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/Flyff.url",
+      "bytes": 50,
+      "sha256": "6e253f9b64e00879ea4243f626213d137f9fcdffe04ff24315f5108a8a51a440",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/jobItem.inc",
+      "bytes": 8004,
+      "sha256": "e1e8bb799f0eb3a2868f4a0ef9ce416d4f06708e734db0f628b06f95c9ac5338",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/lang.h",
+      "bytes": 252,
+      "sha256": "f09b36a2c972f7c290bf00632e2325c6bd68871b6bea0cc56a6a5c6956862f9a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/LoginUiTrace.log",
+      "bytes": 275,
+      "sha256": "e8b286649ae36b3ec5f9504c1d6d0f1eba68b203f5b89e8ed42fcbe5a2dbe9df",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/Masquerade.prj",
+      "bytes": 1635,
+      "sha256": "97ccc45db2306bcd2e8a5a9fe1543237afd8858f86f570d4dff1ba90f713a4c7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/mdlDyna.inc",
+      "bytes": 1509262,
+      "sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/Neuz.exe",
+      "bytes": 8328704,
+      "sha256": "45cf266e8cfccb86bdb2fc4ed59eae708e041a6c218ac21a37e3ca7a7211bd36",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/neuz.ini",
+      "bytes": 614,
+      "sha256": "334a72787db9132ed7204f48352f9ec42e2c096f2da259854c2b23b74210bb83",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Client/Neuz.pdb",
+      "bytes": 64000000,
+      "sha256": "c1d9f3f19bb83c4a7776894c6fe3354ef7e4c0dac12d65060480df29da332c2b",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/propCtrl.txt",
+      "bytes": 6530,
+      "sha256": "965327f9812e0fa58f0ee078ce8d1d4c257273ee093f4023c695b8f86f836bb9",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propDropEvent.inc",
+      "bytes": 26474,
+      "sha256": "a4e3d86006432bea98b30d064e87a822346a71fa290fafc3717119887c5c8c51",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propGuildQuest.inc",
+      "bytes": 2134,
+      "sha256": "31a036dbbd9f3a1e75e69df64b49aa9812919e997250f4d30a84d11a99776fad",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propItem.txt",
+      "bytes": 3827646,
+      "sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propItemEtc.inc",
+      "bytes": 33498,
+      "sha256": "d04b5db01ce144d07697a9890f2183ab15f98dcb44b898f441e3cffe0d8098f6",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propJob.inc",
+      "bytes": 3701,
+      "sha256": "dd40ffedab9cbf9ed9ec6a53ab96d448c91168fc691750062c24ae735c7c7579",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propKarma.txt",
+      "bytes": 6626,
+      "sha256": "d06853832025a52a4b3b261fd6210718aa7c714dae85e849ad3fc6aa1093f5b0",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propMotion.txt",
+      "bytes": 12748,
+      "sha256": "b7aa5f552eda731f8c7f0b6671199a6909eed814c31b3774302426765ed56ff0",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propMover.txt",
+      "bytes": 426416,
+      "sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propMoverEx.inc",
+      "bytes": 471376,
+      "sha256": "1b98f63480411db4e83eeb9eeba9931f187e7b81c262cd0bd8597d44e0bdd876",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propPackItem.inc",
+      "bytes": 26754,
+      "sha256": "3dfb7430b7aec12477447689349309c591cc5d1aa595f2d20a2ce1ad32fa1dcf",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propPackItem.inc.symbolic-backup",
+      "bytes": 18260,
+      "sha256": "ba4b805158977f49cffa582c11bd001bc7461e4b4e0755c53b4d85f47b53de54",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/PropQuest-DungeonandPK.inc",
+      "bytes": 434252,
+      "sha256": "407ff1267634ace521777fe4a9370017d08b3820030d27b32ac059c9a8d52f2e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propQuest-RequestBox.inc",
+      "bytes": 452526,
+      "sha256": "3c55549b410441bbd398735d5455f51b85461a87d63fb3246358f03c9be2aa19",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/PropQuest-RequestBox2.inc",
+      "bytes": 21206,
+      "sha256": "673fa95fd590e9d7735a1fc92d6bd6ffd1a91a6bf82fec68fd205730e0ac22dd",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propQuest-Scenario.inc",
+      "bytes": 210808,
+      "sha256": "4992de3e2b845ae0adadc7c5edf396c7b3033c504495c08c4ab11ceba6b0e06f",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propQuest.inc",
+      "bytes": 612204,
+      "sha256": "052e0e083894021626620fbc100a9fdb4140c7c2944d38881c398c9b7fb1debf",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/propSkillAdd.csv",
+      "bytes": 273085,
+      "sha256": "ff5e220ac6c96328e5b6f626c41dcd3666a428007d512318a9cfa272cb60f01a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/regInfo.dat",
+      "bytes": 642,
+      "sha256": "51395b93adb3d380dd0ec90f473c40aac9d92129d596c734706e4ca2d2d4365e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/ResData.h",
+      "bytes": 40278,
+      "sha256": "a49296e2ada0d5b32d46f69b2c2f4b01f31d899328dc4616f90574f8b5ccb230",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/resdata.inc",
+      "bytes": 1183144,
+      "sha256": "f06c23e9c857439b705c18aa070cdde984c7ca169bc7967b24016776b7622216",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/textClient.inc",
+      "bytes": 528146,
+      "sha256": "3efe0d0a0615d0d0237f164fb712e82587cc275818e0134ee91ad0368fdb243b",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/textEmotion.txt",
+      "bytes": 1618,
+      "sha256": "9c8da973b987fa1f9e4656fec9ae141995b1ab51b1e9a95e789262c3b0bdb1d5",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/uninst.exe",
+      "bytes": 42273,
+      "sha256": "dad0a5921d84b21f90a953238fd7bac300cfe52a875201f9b1f6c82cb29ac164",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/Updater.exe",
+      "bytes": 45056,
+      "sha256": "f4e18fb8710faee3fb14d4b742758a9772d9436b34be799c53b02d0e4367a371",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Client/WndStyle.h",
+      "bytes": 6710,
+      "sha256": "53919e5e772e6a20b32daf66583ce1e3a3689f003a5d0e7d8db94a4cc9ab522f",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Client/Theme/Default/ButtChatSystem.bmp",
+      "bytes": 14130,
+      "sha256": "0839647b621497f83e8ce14fb37db198727659fcf7e335b5618fbfa01c58f6e7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/assert.log",
+      "bytes": 12396,
+      "sha256": "78b88384004dec46a311c69bca18e9e7d37bd5b428d20ba52b77309a1b30c8d1",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/error.log",
+      "bytes": 1371,
+      "sha256": "1836e04b6e8a9d6638027970debb4e539d629ce8754517289d5c570fac03d516",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Server/error.txt",
+      "bytes": 11472,
+      "sha256": "1e7423def2155cab3d279e825d6f4179a85be221fe7e89339cb5de75ff3d81f5",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/mymap.txt",
+      "bytes": 560,
+      "sha256": "bf1c70074f123472eeaa43746e80692cf816e7e160ab0c134aa3e51132640598",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/CQuery-LogFile.txt",
+      "bytes": 2664,
+      "sha256": "8d2ff624c365005f829aa8afd331a472aa32543eba06738ebb5c3d1722b69fe7",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Program/AccountServer/AccountServer.exe",
+      "bytes": 3523072,
+      "sha256": "ae0bec7d9d4e6d98d9e9682e26f24c2b3eaf0855ac933241137a07f45b440211",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/AccountServer/AccountServer.ini",
+      "bytes": 559,
+      "sha256": "c9d6927543a0686e0508ae0a079c96be20681bed617564cbf1a36d00a0fe62eb",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Server/Program/AccountServer/AccountServer.pdb",
+      "bytes": 41889792,
+      "sha256": "4004314ee186d212e5d2a477025414e86d7ab84b260ccca1171eadc2c38861b8",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Program/CacheServer/CacheServer.exe",
+      "bytes": 3454976,
+      "sha256": "a30147354f11f549357b882ae9642e53414d0590e4b29eb9ac735e0d8ddf0f28",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/CacheServer/CacheServer.ini",
+      "bytes": 131,
+      "sha256": "a2947f4a19b8ac63c317cd7400d7affc8c19ab2f78719457ec0772cdd93ba6fe",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Server/Program/CacheServer/CacheServer.pdb",
+      "bytes": 40955904,
+      "sha256": "04a5624f68b1d46945996b057803c5cd870fba1f58a4b1df1268a5c794901f90",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Program/Certifier/Certifier.exe",
+      "bytes": 3434496,
+      "sha256": "c60792265305066f2b7de8878b1f60dd761ea99ff602ad9d17b4e5a13e39abf4",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/Certifier/Certifier.ini",
+      "bytes": 251,
+      "sha256": "f2b85b8bdcb74623936df6fd7ca5224c954f6c516e1f0f6133cde469fa687543",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Server/Program/Certifier/Certifier.pdb",
+      "bytes": 41062400,
+      "sha256": "f08e38010db3991706240eed4c8be23f43bac3757a728b8c5318da70bc50cab2",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Program/CoreServer/CoreServer.exe",
+      "bytes": 3705856,
+      "sha256": "b3ca24e234c1d498b4bfb5d80828a7bd018c5e7d2c46f1b903d964f74b79fe8e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/CoreServer/CoreServer.pdb",
+      "bytes": 43339776,
+      "sha256": "f88a3a89ba44e8687edb74006d8e5a593ebb238f75399d7bc513f278fdb462ba",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Program/LoginServer/LoginServer.exe",
+      "bytes": 3427840,
+      "sha256": "ffb369d81a29a10101955fe14b7f4ede047ef1214ec2e4e59906a5aef63b0d27",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Program/LoginServer/LoginServer.pdb",
+      "bytes": 40734720,
+      "sha256": "b1aaf7675d580aa62f9ebb4f1f8f82032fea272c7c736a991943b57cd4787737",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Resource/character-etc.inc",
+      "bytes": 7916,
+      "sha256": "f98ffafa80f58b3b08338824c20bd06bf7209b6980e85e205ec3603a712e559e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/character-school.inc",
+      "bytes": 260836,
+      "sha256": "dd89b8464b33f167686b5e9c9ec25315be6043629d8c6a99bc1e3f59141a3060",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/character.inc",
+      "bytes": 212664,
+      "sha256": "8d7ffac449a3049aabef217c0b1823b5d04c3a0a1cb17ae8bc8a1498b72a0080",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/Constant.inc",
+      "bytes": 2210,
+      "sha256": "cb76c0435904aac863070c8a1f0778707c87c73ef6909d7a3c684ea1c4513f74",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/DatabaseServer.exe",
+      "bytes": 3999744,
+      "sha256": "fc22a1c6df124e1fc5f9991bbc810b704e4e874e5715f184ea9e73fef863c9aa",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/DatabaseServer.pdb",
+      "bytes": 46043136,
+      "sha256": "fcf6029c198790d8a3ceabc5d1f2d905debcfdcd0a3ee4e9bca6258b71f25e18",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Resource/define.h",
+      "bytes": 7932,
+      "sha256": "587fb0142f6b659e1a4f817e03c8e03cdcf2d1f0f9508f3a24e21fc01cf8ac9c",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineAttribute.h",
+      "bytes": 17048,
+      "sha256": "7c0b85e431abf2e8d7d1b0dc429d1bd0d8157043033e8fec15ed832a55c26ec8",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineItem.h",
+      "bytes": 141362,
+      "sha256": "cc1c77004d805023a6d96e4579aa64bd0d39de775e1af264fcfb5cc6d01d866e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineItemkind.h",
+      "bytes": 6708,
+      "sha256": "f633fe0e3e35487fc04655a51cae42f7eb1c78b50fff3568828f8807c24d6e46",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineJob.h",
+      "bytes": 6460,
+      "sha256": "253a03817fb893f3341fab7afef9aee887ee7b4cc705f35e8e8e98c0e44f308e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineNeuz.h",
+      "bytes": 38310,
+      "sha256": "07efde695faf3f39d32d4fe86db7c814dbdb8a1d7b8c692b738cfe45ccd1e757",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineObj.h",
+      "bytes": 48582,
+      "sha256": "53b54eccb476e11c5f28f81ec32cb74bd098d825207fc6e360e1e1a15a4a2593",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/definequest.h",
+      "bytes": 8488,
+      "sha256": "7f6b24244ae34cbc600538b8b08c4d281ac0223eddf06dfec7b242f2e0d280a7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineSkill.h",
+      "bytes": 84745,
+      "sha256": "8969b16afbf9e853ab522cb3fc5904442b682360942575f4a8b5e4bc16822d33",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineSound.h",
+      "bytes": 66436,
+      "sha256": "797dc440e592784250eb31d7f21c700c10f01937202ce66461007212b1b7b14a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/defineText.h",
+      "bytes": 56195,
+      "sha256": "275e5793061a15d021e2deb4d8b94a2fe0215b39cca2e28cb3e938302b3cc8c2",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/etc.inc",
+      "bytes": 6386,
+      "sha256": "c34cfc0e672f27bd0f47a306e2b3c2df039f55a75d158eec704e4aac0daa0539",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/expTable.inc",
+      "bytes": 23143,
+      "sha256": "c7ef6440bbe83216933bb6efbc24b2a859d24f814f0d067af4b5f194fdebad5d",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/jobItem.inc",
+      "bytes": 8004,
+      "sha256": "e1e8bb799f0eb3a2868f4a0ef9ce416d4f06708e734db0f628b06f95c9ac5338",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/lang.h",
+      "bytes": 252,
+      "sha256": "f09b36a2c972f7c290bf00632e2325c6bd68871b6bea0cc56a6a5c6956862f9a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/Masquerade.prj",
+      "bytes": 1635,
+      "sha256": "97ccc45db2306bcd2e8a5a9fe1543237afd8858f86f570d4dff1ba90f713a4c7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/mdlDyna.inc",
+      "bytes": 1509262,
+      "sha256": "4d74805ddbd884eb6be74df1a1ce76a4c6154364a34bc89b80d76d9fe66aa70c",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propCtrl.txt",
+      "bytes": 6530,
+      "sha256": "965327f9812e0fa58f0ee078ce8d1d4c257273ee093f4023c695b8f86f836bb9",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propDropEvent.inc",
+      "bytes": 26474,
+      "sha256": "a4e3d86006432bea98b30d064e87a822346a71fa290fafc3717119887c5c8c51",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propGuildQuest.inc",
+      "bytes": 2134,
+      "sha256": "31a036dbbd9f3a1e75e69df64b49aa9812919e997250f4d30a84d11a99776fad",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propItem.txt",
+      "bytes": 3827646,
+      "sha256": "4e8c824056de1ad6bcfddc9acca65ef6fd63ac10f9d59e2438870fed1cf7004d",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propItemEtc.inc",
+      "bytes": 33498,
+      "sha256": "d04b5db01ce144d07697a9890f2183ab15f98dcb44b898f441e3cffe0d8098f6",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propJob.inc",
+      "bytes": 3701,
+      "sha256": "dd40ffedab9cbf9ed9ec6a53ab96d448c91168fc691750062c24ae735c7c7579",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propKarma.txt",
+      "bytes": 6626,
+      "sha256": "d06853832025a52a4b3b261fd6210718aa7c714dae85e849ad3fc6aa1093f5b0",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propMotion.txt",
+      "bytes": 12748,
+      "sha256": "b7aa5f552eda731f8c7f0b6671199a6909eed814c31b3774302426765ed56ff0",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propMover.txt",
+      "bytes": 426416,
+      "sha256": "be52691311c147cc45434094f2ba037697f64c85b69c676a7c4b2bc5e0f98a0b",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propMoverEx.inc",
+      "bytes": 471376,
+      "sha256": "1b98f63480411db4e83eeb9eeba9931f187e7b81c262cd0bd8597d44e0bdd876",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propPackItem.inc",
+      "bytes": 26754,
+      "sha256": "3dfb7430b7aec12477447689349309c591cc5d1aa595f2d20a2ce1ad32fa1dcf",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propPackItem.inc.symbolic-backup",
+      "bytes": 18260,
+      "sha256": "ba4b805158977f49cffa582c11bd001bc7461e4b4e0755c53b4d85f47b53de54",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/Resource/PropQuest-DungeonandPK.inc",
+      "bytes": 434252,
+      "sha256": "407ff1267634ace521777fe4a9370017d08b3820030d27b32ac059c9a8d52f2e",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propQuest-RequestBox.inc",
+      "bytes": 452526,
+      "sha256": "3c55549b410441bbd398735d5455f51b85461a87d63fb3246358f03c9be2aa19",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/PropQuest-RequestBox2.inc",
+      "bytes": 21206,
+      "sha256": "673fa95fd590e9d7735a1fc92d6bd6ffd1a91a6bf82fec68fd205730e0ac22dd",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propQuest-Scenario.inc",
+      "bytes": 210808,
+      "sha256": "4992de3e2b845ae0adadc7c5edf396c7b3033c504495c08c4ab11ceba6b0e06f",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propQuest.inc",
+      "bytes": 612204,
+      "sha256": "052e0e083894021626620fbc100a9fdb4140c7c2944d38881c398c9b7fb1debf",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/propSkillAdd.csv",
+      "bytes": 273085,
+      "sha256": "ff5e220ac6c96328e5b6f626c41dcd3666a428007d512318a9cfa272cb60f01a",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/ResData.h",
+      "bytes": 40232,
+      "sha256": "00439452dca32f8092b975958a935b08a94e69d468510bcab4be2463cc7cc6c8",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/resdata.inc",
+      "bytes": 1188914,
+      "sha256": "c2ad3a736ff96b4d1d724ff4fce9fa4ee8fdf518d380e489b29f1186805d24c7",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/textClient.inc",
+      "bytes": 528146,
+      "sha256": "3efe0d0a0615d0d0237f164fb712e82587cc275818e0134ee91ad0368fdb243b",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/textEmotion.txt",
+      "bytes": 1618,
+      "sha256": "9c8da973b987fa1f9e4656fec9ae141995b1ab51b1e9a95e789262c3b0bdb1d5",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/WndStyle.h",
+      "bytes": 6710,
+      "sha256": "53919e5e772e6a20b32daf66583ce1e3a3689f003a5d0e7d8db94a4cc9ab522f",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/WorldServer.exe",
+      "bytes": 7359488,
+      "sha256": "5f3452c81b79a5ac1e84526f272706a53578c95f1a3cf3f0b7de690a21f54ed3",
+      "category": "same_relative_differs"
+    },
+    {
+      "relative": "Server/Resource/WorldServer.pdb",
+      "bytes": 57618432,
+      "sha256": "512b0adcbea8103fcfb7a6fe9afd4abd95cb64f40a73127cb0577e2ce0dbab87",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Server/script/databaseserver.ini",
+      "bytes": 605,
+      "sha256": "45777a0d64650ea92fc92c5272bcc3ed7256e4b7923a8dfe086fb54fd665c07d",
+      "category": "excluded_current_differs"
+    },
+    {
+      "relative": "Tools/ResourceTool/ResourceTool.exe",
+      "bytes": 3390464,
+      "sha256": "ad25ad7db8820b1f91c0a580ed6067fb13d7f2e61b30ca3797ba8a20ea75c6e3",
+      "category": "not_in_current_or_snapshot"
+    },
+    {
+      "relative": "Tools/ResourceTool/ResourceTool.pdb",
+      "bytes": 35205120,
+      "sha256": "222886bbcd0f3230b399e136c9a2f1c8660a096129f0ed79cdb6497e079a7eb1",
+      "category": "not_in_current_or_snapshot"
+    }
+  ]
+}

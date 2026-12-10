@@ -1,0 +1,1140 @@
+{
+  "schema": "flyff-voice-donor-hash-audit-v1",
+  "donor": "<USER_HOME>\\Documents\\Codex\\2026-11-25\\new-chat-24\\repair\\RefactoringWorkspace001\\VoiceOpus135",
+  "totals": {
+    "matched_files": 8591,
+    "matched_bytes": 132645487,
+    "unmatched_files": 188,
+    "unmatched_bytes": 55358326
+  },
+  "unmatched": [
+    {
+      "relative": "build_loopback.cmd",
+      "bytes": 353,
+      "sha256": "eff739cb2976e5ebf865fa10ac2e69dff32cb30642726dd00617e866dced3188",
+      "mapped_original": ""
+    },
+    {
+      "relative": "cmake-sha256.txt",
+      "bytes": 1663,
+      "sha256": "159eb3b123ba8c8403a154c9d3389432276bf3bd21b274f0396fe17a6a7a7d9d",
+      "mapped_original": ""
+    },
+    {
+      "relative": "cmake.zip",
+      "bytes": 46666397,
+      "sha256": "0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c",
+      "mapped_original": ""
+    },
+    {
+      "relative": "opus_loopback.cpp",
+      "bytes": 6264,
+      "sha256": "5afed310274597edb36ba8f646f57753d4b02e29c3420e5faa20caacba13181e",
+      "mapped_original": ""
+    },
+    {
+      "relative": "opus_loopback.exe",
+      "bytes": 332288,
+      "sha256": "250ed3e2e40f1ea74ee84d37dc42ba5f5415b26003e7c8e772bd7d4090dc4557",
+      "mapped_original": ""
+    },
+    {
+      "relative": "opus_loopback.obj",
+      "bytes": 27954,
+      "sha256": "7e9d8e832673c2383aa01132c7f142be56e86efc1b31ff525e4572854fd8dc9c",
+      "mapped_original": ""
+    },
+    {
+      "relative": "README.md",
+      "bytes": 1832,
+      "sha256": "8c33062d4c658b90f69466cdf91dc8c20a04517039ce62393b77642095bb98db",
+      "mapped_original": ""
+    },
+    {
+      "relative": "opus-source/.gitattributes",
+      "bytes": 196,
+      "sha256": "cf831b5f5ffd2f3de2666ba47b24b7e2d00954114ea52c84c5cfc595782877f7",
+      "mapped_original": "Source/ThirdParty/opus/.gitattributes"
+    },
+    {
+      "relative": "opus-source/.gitignore",
+      "bytes": 1368,
+      "sha256": "ea995c22837e206f0d3f0b13856b2bc2a4b439acf39b7a20cadd96a315820fc1",
+      "mapped_original": "Source/ThirdParty/opus/.gitignore"
+    },
+    {
+      "relative": "opus-source/.gitmodules",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mapped_original": "Source/ThirdParty/opus/.gitmodules"
+    },
+    {
+      "relative": "opus-source/.git/config",
+      "bytes": 232,
+      "sha256": "1d8063c3f023a78f0bd50ed63cf5daa07beb8a1ad0aae2340e2876e5a37af865",
+      "mapped_original": "Source/ThirdParty/opus/.git/config"
+    },
+    {
+      "relative": "opus-source/.git/description",
+      "bytes": 73,
+      "sha256": "85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee",
+      "mapped_original": "Source/ThirdParty/opus/.git/description"
+    },
+    {
+      "relative": "opus-source/.git/HEAD",
+      "bytes": 41,
+      "sha256": "3f26f84dc70390c7d819e6bf22d9a8bd193ebdc2dcbb243ae20cbb2236618206",
+      "mapped_original": "Source/ThirdParty/opus/.git/HEAD"
+    },
+    {
+      "relative": "opus-source/.git/index",
+      "bytes": 68695,
+      "sha256": "02aabfc573f9a74cf6e762c258015c7c31fd54dc6fcec6e0855fb784b682584c",
+      "mapped_original": "Source/ThirdParty/opus/.git/index"
+    },
+    {
+      "relative": "opus-source/.git/packed-refs",
+      "bytes": 146,
+      "sha256": "f9d723b2b876e9cddbd59593c4eb92fea270ce4e1c35bf33069cbfd2a88a444e",
+      "mapped_original": "Source/ThirdParty/opus/.git/packed-refs"
+    },
+    {
+      "relative": "opus-source/.git/shallow",
+      "bytes": 41,
+      "sha256": "3f26f84dc70390c7d819e6bf22d9a8bd193ebdc2dcbb243ae20cbb2236618206",
+      "mapped_original": "Source/ThirdParty/opus/.git/shallow"
+    },
+    {
+      "relative": "opus-source/.git/hooks/applypatch-msg.sample",
+      "bytes": 478,
+      "sha256": "0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/applypatch-msg.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/commit-msg.sample",
+      "bytes": 1972,
+      "sha256": "efc1401b0e99d1ff51494d154d98b46c1e99059bcd8bf9f73cecde19fd3eb23b",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/commit-msg.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/fsmonitor-watchman.sample",
+      "bytes": 4611,
+      "sha256": "9159720099ad5595b8e66645cbfd47763c1e920f46e0b50ae75e642bbec57ef0",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/fsmonitor-watchman.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/post-update.sample",
+      "bytes": 189,
+      "sha256": "81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/post-update.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-applypatch.sample",
+      "bytes": 424,
+      "sha256": "e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-applypatch.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-commit.sample",
+      "bytes": 1649,
+      "sha256": "57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-commit.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-merge-commit.sample",
+      "bytes": 416,
+      "sha256": "d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-merge-commit.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-push.sample",
+      "bytes": 1374,
+      "sha256": "ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-push.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-rebase.sample",
+      "bytes": 4898,
+      "sha256": "4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-rebase.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/pre-receive.sample",
+      "bytes": 544,
+      "sha256": "a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/pre-receive.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/prepare-commit-msg.sample",
+      "bytes": 1492,
+      "sha256": "e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/prepare-commit-msg.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/push-to-checkout.sample",
+      "bytes": 2783,
+      "sha256": "a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/push-to-checkout.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/sendemail-validate.sample",
+      "bytes": 2308,
+      "sha256": "44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/sendemail-validate.sample"
+    },
+    {
+      "relative": "opus-source/.git/hooks/update.sample",
+      "bytes": 3650,
+      "sha256": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106",
+      "mapped_original": "Source/ThirdParty/opus/.git/hooks/update.sample"
+    },
+    {
+      "relative": "opus-source/.git/info/exclude",
+      "bytes": 240,
+      "sha256": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1",
+      "mapped_original": "Source/ThirdParty/opus/.git/info/exclude"
+    },
+    {
+      "relative": "opus-source/.git/logs/HEAD",
+      "bytes": 171,
+      "sha256": "5be855e4a7372f8b1b5d3295d25009c83588e02e35b3b98acee1a408b9290df9",
+      "mapped_original": "Source/ThirdParty/opus/.git/logs/HEAD"
+    },
+    {
+      "relative": "opus-source/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.idx",
+      "bytes": 23108,
+      "sha256": "501920f69d152bcd3bf170955db93d107ef396b3b7ea4aa913a1f418440a8c64",
+      "mapped_original": "Source/ThirdParty/opus/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.idx"
+    },
+    {
+      "relative": "opus-source/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.pack",
+      "bytes": 4510573,
+      "sha256": "7b5184698c702aa1eff42771e96d722288357274018cdbf783ed35d3bd0448e7",
+      "mapped_original": "Source/ThirdParty/opus/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.pack"
+    },
+    {
+      "relative": "opus-source/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.rev",
+      "bytes": 3200,
+      "sha256": "b693c0d311ec5823a43c80566ebe72b0fc35d1dcac7270a1b1113b3a00826eb0",
+      "mapped_original": "Source/ThirdParty/opus/.git/objects/pack/pack-1da72568705702ce6bff9f8f03621cac21932a2e.rev"
+    },
+    {
+      "relative": "opus-source/.github/workflows/autotools.yml",
+      "bytes": 1574,
+      "sha256": "111d622747286ca4e210e96f528752f3a46cd12dd61a86ae5638f402974c7b8e",
+      "mapped_original": "Source/ThirdParty/opus/.github/workflows/autotools.yml"
+    },
+    {
+      "relative": "opus-source/.github/workflows/cmake.yml",
+      "bytes": 9688,
+      "sha256": "0fdce2b19308dd2e32e5a1b2442fae1d74f6c3e5db2b341c388cdc5336f3962e",
+      "mapped_original": "Source/ThirdParty/opus/.github/workflows/cmake.yml"
+    },
+    {
+      "relative": "opus-source/.github/workflows/dred.yml",
+      "bytes": 4556,
+      "sha256": "b871e26756cf316293fa6540cfdcaf3dc8dabf1480fc448b53b47bfe1be1bfa1",
+      "mapped_original": "Source/ThirdParty/opus/.github/workflows/dred.yml"
+    },
+    {
+      "relative": "opus-source/.github/workflows/repository.yml",
+      "bytes": 341,
+      "sha256": "2cf57253fdf9ce962287bd555e101153485a2069ef1df491664b535b1093e9fd",
+      "mapped_original": "Source/ThirdParty/opus/.github/workflows/repository.yml"
+    },
+    {
+      "relative": "opus-source/celt/tests/meson.build",
+      "bytes": 517,
+      "sha256": "50c86537d645bfe210dac101e522d7e0a19f5668b29aedbd5f956831c67f1fa2",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/meson.build"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_cwrs32.c",
+      "bytes": 4651,
+      "sha256": "60ae12337cbacad0d23130863ed09d8026c7898aa2519afd6af235a133ef30f0",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_cwrs32.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_dft.c",
+      "bytes": 5002,
+      "sha256": "3ead39b1b5d2d600a0a46fd9927136b0421094be65b518f93cda3f9cdb955fbf",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_dft.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_entropy.c",
+      "bytes": 12279,
+      "sha256": "7cea9f02f3d80508a06d4bf43e05a5639d4e20707fd350598d1b626a1c13e06b",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_entropy.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_laplace.c",
+      "bytes": 2897,
+      "sha256": "5313c3fb4e9b3879ffdcee7fc081ddbda82289e43db62cd32abdd37628840df3",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_laplace.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_mathops.c",
+      "bytes": 6912,
+      "sha256": "9122f9608382e2ca03013a21dac5140d548407cd98a6ed747f01b8199c395de3",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_mathops.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_mdct.c",
+      "bytes": 6337,
+      "sha256": "d361207e06ce0213ad043f26cd80885bd2747b4b781920d582e41225f35d92b4",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_mdct.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_rotation.c",
+      "bytes": 2697,
+      "sha256": "a442e439a6d1b5af522eff0965d30d921574cf5db9cb778eb5a108b65b15b64c",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_rotation.c"
+    },
+    {
+      "relative": "opus-source/celt/tests/test_unit_types.c",
+      "bytes": 1802,
+      "sha256": "04c43829e69e6cc330dc1838a751e21f1d43d5a102285dd61ecc917d26f94e13",
+      "mapped_original": "Source/ThirdParty/opus/celt/tests/test_unit_types.c"
+    },
+    {
+      "relative": "opus-source/doc/build_draft.sh",
+      "bytes": 4542,
+      "sha256": "e17debf0e1a24f5b92d6e628bfdf111ff13ecdcfc38d82bd42bcd568bf862054",
+      "mapped_original": "Source/ThirdParty/opus/doc/build_draft.sh"
+    },
+    {
+      "relative": "opus-source/doc/build_isobmff.sh",
+      "bytes": 2172,
+      "sha256": "539f88e6404d175d62e68cafe2e3d158b9b541ad3b7a3d237a17f6d88139bb43",
+      "mapped_original": "Source/ThirdParty/opus/doc/build_isobmff.sh"
+    },
+    {
+      "relative": "opus-source/doc/build_oggdraft.sh",
+      "bytes": 2226,
+      "sha256": "dcd9f11002bcd92ac904bcb05f6aef534e6c822f74bb6a9e15637fbff580d32f",
+      "mapped_original": "Source/ThirdParty/opus/doc/build_oggdraft.sh"
+    },
+    {
+      "relative": "opus-source/doc/customdoxygen.css",
+      "bytes": 18877,
+      "sha256": "d0c72315ef4587f58886804bf01a78bdc5a6648ba42526412c8da6fd23008141",
+      "mapped_original": "Source/ThirdParty/opus/doc/customdoxygen.css"
+    },
+    {
+      "relative": "opus-source/doc/Doxyfile.in",
+      "bytes": 15710,
+      "sha256": "ae2961f9c358b0a23f406cbc72a9b2a7ee735d9e45788961379868fb7dd580af",
+      "mapped_original": "Source/ThirdParty/opus/doc/Doxyfile.in"
+    },
+    {
+      "relative": "opus-source/doc/draft-ietf-codec-oggopus.xml",
+      "bytes": 81168,
+      "sha256": "dad9ed2bd700e8799c4564f3f38818c7c7c5e08f1ae27fc4f877fbe16a87a1f6",
+      "mapped_original": "Source/ThirdParty/opus/doc/draft-ietf-codec-oggopus.xml"
+    },
+    {
+      "relative": "opus-source/doc/draft-ietf-codec-opus-update.xml",
+      "bytes": 21293,
+      "sha256": "1751611e70bdd177c45057a5496593c61a07ac2dc5b7c2bc8741f2abfe09c278",
+      "mapped_original": "Source/ThirdParty/opus/doc/draft-ietf-codec-opus-update.xml"
+    },
+    {
+      "relative": "opus-source/doc/draft-ietf-codec-opus.xml",
+      "bytes": 380333,
+      "sha256": "a0e4d5d44140ee25a4007a7f7c46b46050be9e240edeb2a3961eafb195f6b2b8",
+      "mapped_original": "Source/ThirdParty/opus/doc/draft-ietf-codec-opus.xml"
+    },
+    {
+      "relative": "opus-source/doc/draft-ietf-payload-rtp-opus.xml",
+      "bytes": 44002,
+      "sha256": "512a59da0008ba0dd6b02a5c6fbd9097bb18ab3af08fde70264c5f651370f9ee",
+      "mapped_original": "Source/ThirdParty/opus/doc/draft-ietf-payload-rtp-opus.xml"
+    },
+    {
+      "relative": "opus-source/doc/footer.html",
+      "bytes": 910,
+      "sha256": "0c6ca2a4a5345edbb2b43f2e555e6c456191c1ef26d1d62f9fb13cb83f9d7728",
+      "mapped_original": "Source/ThirdParty/opus/doc/footer.html"
+    },
+    {
+      "relative": "opus-source/doc/header.html",
+      "bytes": 2305,
+      "sha256": "deb838896d0debbabb6b6d28c4aee4e9d39ca9fa723654dce3668f0e0a9f9fd0",
+      "mapped_original": "Source/ThirdParty/opus/doc/header.html"
+    },
+    {
+      "relative": "opus-source/doc/Makefile.am",
+      "bytes": 1289,
+      "sha256": "a7d03275dfe94e7ad60b86c8e29fc2807be4bfdeac47e0257a8304bc564589bb",
+      "mapped_original": "Source/ThirdParty/opus/doc/Makefile.am"
+    },
+    {
+      "relative": "opus-source/doc/meson.build",
+      "bytes": 940,
+      "sha256": "8f82be3dc382239ea34edcce11833d394e54197b1d85de5c635d80bbbc1d8f38",
+      "mapped_original": "Source/ThirdParty/opus/doc/meson.build"
+    },
+    {
+      "relative": "opus-source/doc/opus_in_isobmff.css",
+      "bytes": 1396,
+      "sha256": "52afc046c9b1b81a658ff51b0ec67125f267c19889ab853f2c8ac819cf9c2da4",
+      "mapped_original": "Source/ThirdParty/opus/doc/opus_in_isobmff.css"
+    },
+    {
+      "relative": "opus-source/doc/opus_in_isobmff.html",
+      "bytes": 43098,
+      "sha256": "395825042a08beb983e143a758592c9772459c5ce821c9fdc3ca3b14980dcc0d",
+      "mapped_original": "Source/ThirdParty/opus/doc/opus_in_isobmff.html"
+    },
+    {
+      "relative": "opus-source/doc/opus_logo.svg",
+      "bytes": 8817,
+      "sha256": "f842257dc54091970c961571ace135a2b22670352d658a03f7b64b7ddf7ceba1",
+      "mapped_original": "Source/ThirdParty/opus/doc/opus_logo.svg"
+    },
+    {
+      "relative": "opus-source/doc/opus_update.patch",
+      "bytes": 10192,
+      "sha256": "dae4b70aec68efdac0a271b39680eddda4ec5530cb647e10d164444a115b5ef0",
+      "mapped_original": "Source/ThirdParty/opus/doc/opus_update.patch"
+    },
+    {
+      "relative": "opus-source/doc/release.txt",
+      "bytes": 1468,
+      "sha256": "dc05beab5ad12cd9d2f469b52bc1ff14b077430730b5886f1c21a1503d304e69",
+      "mapped_original": "Source/ThirdParty/opus/doc/release.txt"
+    },
+    {
+      "relative": "opus-source/doc/trivial_example.c",
+      "bytes": 5873,
+      "sha256": "e248a1fb282a6674387da5bab52639fd053e3c1882359cb5766d4708c691afb0",
+      "mapped_original": "Source/ThirdParty/opus/doc/trivial_example.c"
+    },
+    {
+      "relative": "opus-source/silk/tests/meson.build",
+      "bytes": 288,
+      "sha256": "a29dd77ff428325edd33dc8a0fe24550c1646fe845e4c9b0298c5aacb68bb49c",
+      "mapped_original": "Source/ThirdParty/opus/silk/tests/meson.build"
+    },
+    {
+      "relative": "opus-source/silk/tests/test_unit_LPC_inv_pred_gain.c",
+      "bytes": 4932,
+      "sha256": "c2e50c61d6c731522b8c4adfe6e8bcb0c5f37f2d8bdbce3b4411ea3087666204",
+      "mapped_original": "Source/ThirdParty/opus/silk/tests/test_unit_LPC_inv_pred_gain.c"
+    },
+    {
+      "relative": "opus-source/tests/meson.build",
+      "bytes": 1037,
+      "sha256": "6b75ff73c765e9a0f62d8b5d41d214a80e73584f027ab8430713fad9cc49068d",
+      "mapped_original": "Source/ThirdParty/opus/tests/meson.build"
+    },
+    {
+      "relative": "opus-source/tests/opus_build_test.sh",
+      "bytes": 578,
+      "sha256": "91cf1d901526a1512967f2f88a9f971dc4c1a67b25cf6279208d8b989b7ed922",
+      "mapped_original": "Source/ThirdParty/opus/tests/opus_build_test.sh"
+    },
+    {
+      "relative": "opus-source/tests/opus_decode_fuzzer.c",
+      "bytes": 4171,
+      "sha256": "f71158bcd984070f5daf9fc0a3e59369518c27c4aaca2801d42b64d5fb86dd6c",
+      "mapped_original": "Source/ThirdParty/opus/tests/opus_decode_fuzzer.c"
+    },
+    {
+      "relative": "opus-source/tests/opus_decode_fuzzer.options",
+      "bytes": 32,
+      "sha256": "2d2e33741c174ab42adbba6e14cf1a1ea8f5329912d073fb63c4e2f9876eebe8",
+      "mapped_original": "Source/ThirdParty/opus/tests/opus_decode_fuzzer.options"
+    },
+    {
+      "relative": "opus-source/tests/opus_encode_regressions.c",
+      "bytes": 65036,
+      "sha256": "7e6fedf0a96e4bc08a63aa84f1d59a235305a8aadc062a1570f54e4dab363a7b",
+      "mapped_original": "Source/ThirdParty/opus/tests/opus_encode_regressions.c"
+    },
+    {
+      "relative": "opus-source/tests/random_config.sh",
+      "bytes": 3297,
+      "sha256": "22afcf8c2b3e0a3f741f181ad9ceac11fa3a2c6b6831bc08a71b235937b7fa8d",
+      "mapped_original": "Source/ThirdParty/opus/tests/random_config.sh"
+    },
+    {
+      "relative": "opus-source/tests/run_vectors.sh",
+      "bytes": 5137,
+      "sha256": "7d9c85584e47adb86cefbcbe3db39bdc261e3256d75ff2fea6d0479b4795fac8",
+      "mapped_original": "Source/ThirdParty/opus/tests/run_vectors.sh"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_api.c",
+      "bytes": 72447,
+      "sha256": "2a7e86c6786dce4f9161dd7555a5ed94aa82825113b3db4cb1ac4196e40ce55d",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_api.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_common.h",
+      "bytes": 3293,
+      "sha256": "8669065824f6736b6c357e68de94139e162dadf3ac3417414c1b451a8d4f1c7e",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_common.h"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_decode.c",
+      "bytes": 17274,
+      "sha256": "958cd762b5e93eaaab99fb9be9502651659aa55b0b16485377333cf859ee96b0",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_decode.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_dred.c",
+      "bytes": 3548,
+      "sha256": "e75ad098f6264a36c0a458fc8facf06079fb0f7bc0e716b7aff4f9ce517f4fe5",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_dred.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_encode.c",
+      "bytes": 31412,
+      "sha256": "d858db6c19022d91518fb7fc675a11b07aa9a169f7271dbbe2389e6923920005",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_encode.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_extensions.c",
+      "bytes": 16735,
+      "sha256": "755ec399c5e00ea2eefbb997871c729c2f91af3eb91461b38b2ff75bb0d1da75",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_extensions.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_padding.c",
+      "bytes": 2843,
+      "sha256": "f57d88f299d24336c63562d85420e691d54f56db7a736dfd18fc7b1b332364a8",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_padding.c"
+    },
+    {
+      "relative": "opus-source/tests/test_opus_projection.c",
+      "bytes": 12683,
+      "sha256": "6d051f0b1c4f95245aeb4d40baa4371daf05b059baaad15678709178b007a47f",
+      "mapped_original": "Source/ThirdParty/opus/tests/test_opus_projection.c"
+    },
+    {
+      "relative": "opus-source/training/rnn_dump.py",
+      "bytes": 2351,
+      "sha256": "8ba10e968d8d0572c4b7cd5c2d09df12882f15e17d44b8dc5e7e298f34cc146a",
+      "mapped_original": "Source/ThirdParty/opus/training/rnn_dump.py"
+    },
+    {
+      "relative": "opus-source/training/rnn_train.py",
+      "bytes": 5694,
+      "sha256": "960ac5bfe2fbec9687f56e3296a59d4d38972b9cb2f242268271f450897e735f",
+      "mapped_original": "Source/ThirdParty/opus/training/rnn_train.py"
+    },
+    {
+      "relative": "opus-source/training/txt2hdf5.py",
+      "bytes": 246,
+      "sha256": "1a0555783975cb1cd1cacd427d550aedea4b34edc23380ce54299d1549d5c33a",
+      "mapped_original": "Source/ThirdParty/opus/training/txt2hdf5.py"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.0.html",
+      "bytes": 85285,
+      "sha256": "c73ff49196abb3e9849e8fdbfa8e067d48172594f935ebc1dd7d7582f5321bd4",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.0.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.1.html",
+      "bytes": 72428,
+      "sha256": "04eb9bf2698457a2c8c0045fcf4c99ffaa5cc370f0c0787f1f321cccfaf8b7ad",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.1.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.10.html",
+      "bytes": 49227,
+      "sha256": "645ef8d3db829ed6eb17f89cd168ad8b2db093d7362261c6b97f3bc094b1251c",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.10.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.11.html",
+      "bytes": 61360,
+      "sha256": "c93ba508e7f8e26b825b9b64decbfeef78bb5604b72cf0d2ee42bf8ba01b449f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.11.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.12.html",
+      "bytes": 57146,
+      "sha256": "53806ba124c9408f38686839eafef950734cc6e97b91749c401b0bdf34a88ff5",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.12.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.13.html",
+      "bytes": 47691,
+      "sha256": "34188d4a30bea062d31c6643552711f3f8c69107b29c52cf5ceb6385f02e64b9",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.13.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.14.html",
+      "bytes": 78534,
+      "sha256": "3f8eeb644de87e8eeed69aa5cbcf754402ec3c235b84ccf460574c1cde23a2b9",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.14.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.15.html",
+      "bytes": 69709,
+      "sha256": "1273db0e6b21619402d80f9e809a51b3efa1b06f62f02f09edf0787dff597ec7",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.15.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.16.html",
+      "bytes": 62101,
+      "sha256": "55bdcfed14a96c406c9de9f1f2142288b0e584d522466f9ad032af96ffa5d001",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.16.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.17.html",
+      "bytes": 66520,
+      "sha256": "e66135864fc926699603dcb13c8a2f6bd6e9add674a6ad3ea128a0d65182e571",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.17.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.18.html",
+      "bytes": 65375,
+      "sha256": "73b4684c406ee733b45158a20fa0909d9b23fb7892f533d8a1e017dbf13c63fd",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.18.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.19.html",
+      "bytes": 75825,
+      "sha256": "d2d2714c0e9cd414e59f87b377edc8f2e18ad88b9bcc5b57c8fd84060f42c09e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.19.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.2.html",
+      "bytes": 45538,
+      "sha256": "bae8bb3a04fc13941ec101494f1eee28ab6559c3100210c1ca15ab171970e03c",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.2.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.20.html",
+      "bytes": 64540,
+      "sha256": "86f0244e45d0a83ddbf8bbe8582efbc1bdb9d47bb3114b205c7b50ac6b5eff52",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.20.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.21.html",
+      "bytes": 63737,
+      "sha256": "bfda640c4d52b82846d68e25e7a53d574dbf0ff2752a0e321264176c2b05c1a0",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.21.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.22.html",
+      "bytes": 34688,
+      "sha256": "65b2fbeb3321fd0865734b3f239d873dd8298b7fe58c4f21f8c7a1570abee5f1",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.22.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.23.html",
+      "bytes": 60161,
+      "sha256": "6ef9bee81e20eaa77e09e4ae13e22da6c3ea03cfacab21406c67c5269b7205d7",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.23.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.24.html",
+      "bytes": 72514,
+      "sha256": "d3ab6c8a141ca8c52ac64ff551ef21994d8dd5711a31a57b55925437f254849f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.24.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.25.html",
+      "bytes": 49934,
+      "sha256": "769c2ebc99c4ae05e5ab91f5b2d4fdeb4787385e9f466d5206b31f2e6ae20890",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.25.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.26.html",
+      "bytes": 36697,
+      "sha256": "f9d51fcec3f289c9e504115a713a85a052b3999d6f360340744441e7bca87083",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.26.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.27.html",
+      "bytes": 59149,
+      "sha256": "a035af64dd7a89c3afdcf7c5314eb501d5d566d95bf8e47e22a2c27afb40c16c",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.27.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.28.html",
+      "bytes": 39863,
+      "sha256": "3bc2b07a9d7bb4f86dd6ef006dea28b9620083a56413154cb4b00cb9b45da1ff",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.28.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.29.html",
+      "bytes": 44491,
+      "sha256": "cc3cd3e6107bc92b4525be75179601ebdd27f03dd81fa33db5b7f0b6fb3f6ae3",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.29.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.3.html",
+      "bytes": 50126,
+      "sha256": "3b8e58f10e8e5f570c2d547e7d42d947499f5969e0aafa38626786445995d0f7",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.3.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.30.html",
+      "bytes": 61661,
+      "sha256": "d58f0234b6f06d0f6ec0f8349e6ad55f62cff2976d150f84ed3b5297ff179c09",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.30.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.31.html",
+      "bytes": 62267,
+      "sha256": "516d32123b60f703880f512812892a57a54457ea9ab634c765c3785be28e0707",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.31.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.4.html",
+      "bytes": 54492,
+      "sha256": "c8a3f107d65d1cb67608c22b847f92958883b9243988f304e0cec1201389e7bb",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.4.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.5.html",
+      "bytes": 34287,
+      "sha256": "06e48b423972a580d279c9be6235e32a207d0f8b3414987160e7117b3ef71a64",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.5.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.6.html",
+      "bytes": 57524,
+      "sha256": "0124efa0be7f45a1c932950b0a4ef5750d28d04203c66f329b4bafa457829b3d",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.6.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.7.html",
+      "bytes": 60304,
+      "sha256": "a21f3bfdcec75565865420e6daac6491bc86aef393dba4c7acbeadd42522b86f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.7.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.8.html",
+      "bytes": 82568,
+      "sha256": "3bfc3782d0726412a0b82aca329fddca273b7bf7865a5065a43b1562bd6310e4",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.8.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.9.html",
+      "bytes": 65882,
+      "sha256": "e968334eb5df39f70814c0dcd0a425b35ed53a7f7ad11ad1a9683907525c6c4f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/3.9.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/index.html",
+      "bytes": 7907,
+      "sha256": "50be4965c33fc2908130d4ca304f5df041b333fcfee1223e7701483016fb327d",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/release/index.html"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.0.rst.txt",
+      "bytes": 19945,
+      "sha256": "1965619b6ade8919d3d797578603216bea0736455b91c51ec45983a04640f692",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.0.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.1.rst.txt",
+      "bytes": 16585,
+      "sha256": "5a90b15cbc17d750fe7cac6cb0383e2e7f2193b6b7b3250a3d009d9b6d1658dd",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.1.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.10.rst.txt",
+      "bytes": 11163,
+      "sha256": "6526569c09673d725fbc312e0702b736392b8974f30845ea28fdd6f12f2814bb",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.10.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.11.rst.txt",
+      "bytes": 12817,
+      "sha256": "598becd0814b1403bebd57ea6f66852c1e2f40e77fa23c6fc91e2537ba03151f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.11.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.12.rst.txt",
+      "bytes": 11848,
+      "sha256": "d178aa3aae86617c7e0199fc5ed1efcaeb97cb2494762b9799a63ab56e5db06f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.12.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.13.rst.txt",
+      "bytes": 10963,
+      "sha256": "f637cdc7492369f0b445bfda53caa9b7907be3c14d44e25432273c6cf2938b0f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.13.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.14.rst.txt",
+      "bytes": 18156,
+      "sha256": "730da004ab3b09d98d431387defebff76f52f340c3ad4e06b865bf67ea0eca71",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.14.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.15.rst.txt",
+      "bytes": 15209,
+      "sha256": "f09f1eae029ec56a407c0b13d6dc0f856f00a71ee47dcd060d32365a42041a5a",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.15.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.16.rst.txt",
+      "bytes": 13406,
+      "sha256": "927bcfb444de3fca059af25bdb67b50a1455d7f77ed85b13aef85f1abcac5a2b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.16.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.17.rst.txt",
+      "bytes": 14154,
+      "sha256": "852778b804302c63276e31a9775a53f4fc36db8473e8868310dd5a82fe61df89",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.17.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.18.rst.txt",
+      "bytes": 14574,
+      "sha256": "cdb1d33400683e92fce4e2f9170e0eb315c55470ca0dafc78138b9bd29dcf8d3",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.18.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.19.rst.txt",
+      "bytes": 16727,
+      "sha256": "87b05044952f67634c86ab7e2c84541fd1d3cd84e8ce9098093ac7e2fec783ba",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.19.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.2.rst.txt",
+      "bytes": 11424,
+      "sha256": "3a64e04d656fb2d020e4a15a8149dfcb31ce323ab4a5972c97d44df141c852a9",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.2.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.20.rst.txt",
+      "bytes": 14680,
+      "sha256": "905dcba32f773dd850e6eb25da96ac5375a2c6db2f278221b72ef5b72dd06b0b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.20.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.21.rst.txt",
+      "bytes": 12808,
+      "sha256": "6aa49daae2418d4d30dfeabd75b1e20e5f11d7fb3cbfe3d921f61043c18f025e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.21.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.22.rst.txt",
+      "bytes": 6229,
+      "sha256": "5e02a159f1b42b96f7fbad0fb4749baf38daccf813aa6a188486a17190b67952",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.22.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.23.rst.txt",
+      "bytes": 13022,
+      "sha256": "c18fabe52e02099d709811033b052396abba9c9d5416621df0ea34ef5261d461",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.23.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.24.rst.txt",
+      "bytes": 15484,
+      "sha256": "c9efd772ba76defc5bf5ee281aef076cc7fd6e77c59b33d998653d78ed16cd8b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.24.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.25.rst.txt",
+      "bytes": 9840,
+      "sha256": "80c201d6d3b231d7138d500761549a8fd392fca810bce6e5860b855e74d4bf93",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.25.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.26.rst.txt",
+      "bytes": 6848,
+      "sha256": "1ee61f5d35d27cf5165ec165e5041dee5242b5425ed91dd036053b41a4614836",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.26.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.27.rst.txt",
+      "bytes": 12169,
+      "sha256": "c0fe6a151234907855d3a6734de7b1e1dde32ab6e85d9effa7e3b4520391c8a7",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.27.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.28.rst.txt",
+      "bytes": 8266,
+      "sha256": "1683eb1abb0640586803d0b7d8233785c6677c030301446466e34bef4c5805a8",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.28.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.29.rst.txt",
+      "bytes": 9157,
+      "sha256": "a8254a92e93c5dbdbff1a8121247ed7f4e3390b7c9cf0ede154ac2895e30bb96",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.29.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.3.rst.txt",
+      "bytes": 11425,
+      "sha256": "d90426f281517352770576b15ce3be5bc802a0e8832c52967929f69ce7b6801c",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.3.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.30.rst.txt",
+      "bytes": 12652,
+      "sha256": "e51f25651e15a5e894175d352fde205c0807c9408d3d1debaec776fed457a536",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.30.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.31.rst.txt",
+      "bytes": 10864,
+      "sha256": "88893becb09f29e0fa62052f1f8579ef03326ab7b6aad4f5a4aa2dbf95ae89b6",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.31.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.4.rst.txt",
+      "bytes": 10703,
+      "sha256": "7f4e1587d06adb70895961a2e6fc2cc1ee96f6681325b72b271df15845a1581e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.4.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.5.rst.txt",
+      "bytes": 6896,
+      "sha256": "6b9ab1e911ca72164d4de86d5dcc83b7bd0bb646d2e9b7fe007d15fd69dfbbb2",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.5.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.6.rst.txt",
+      "bytes": 13411,
+      "sha256": "42ae1828e46b4b5f9b0c8236d01484e4581f642f50765e1ee83cb5b37a20d64d",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.6.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.7.rst.txt",
+      "bytes": 12646,
+      "sha256": "b421042b961229ad53c4d8c7459ffcab38afb53d3fa83d9e3fd2cb0289ec16a5",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.7.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.8.rst.txt",
+      "bytes": 17931,
+      "sha256": "6da9d39ba22bc4c0d10f0d5ddd24d4d2d42e58f2e84c6d372e676749e28710aa",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.8.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.9.rst.txt",
+      "bytes": 14821,
+      "sha256": "c4d3e4a5d8a05b259fc1f701f40bebf7b81e6bc5f02cc73eff4902ed1c573941",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/3.9.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/index.rst.txt",
+      "bytes": 674,
+      "sha256": "d2bf7e426502a753741f3d9d80f939cbbe1408582e86e1bdecde559369756de1",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/doc/cmake/html/_sources/release/index.rst.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.0.rst",
+      "bytes": 20418,
+      "sha256": "e8a5effc458a00644963b825295c37507218d04b40d2333f6070016581728822",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.0.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.1.rst",
+      "bytes": 17010,
+      "sha256": "9934e02d04b1774944cef5e1dabfbcf296f2b2fe71f6cb958d8dd6232a60930e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.1.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.10.rst",
+      "bytes": 11445,
+      "sha256": "373ccd25d118423a1b25451d3661ea7eadcb6f4f774947c90bf7f5af5b3842a2",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.10.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.11.rst",
+      "bytes": 13124,
+      "sha256": "db7f499d58c2dc57f7149e2f15b25527652fe61ae851ea27eb7e565135440936",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.11.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.12.rst",
+      "bytes": 12153,
+      "sha256": "bf88d44a774add20251a2c9400d28bd0127a7ec69e0ab948fd3c12404766fc9b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.12.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.13.rst",
+      "bytes": 11252,
+      "sha256": "a9d9b78fb99b3e45fd02450930660813e26535d1eb0f877dd82df121f9a44f58",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.13.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.14.rst",
+      "bytes": 18595,
+      "sha256": "41d3ebe37adf3c53d8fcdf066fe9c16856d647ec39a95f3a96cb0c239fdf2f31",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.14.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.15.rst",
+      "bytes": 15601,
+      "sha256": "e618048f33ae85866aa4a68885c1896917e0d452c0a354c05bc2744318cdcc01",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.15.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.16.rst",
+      "bytes": 13730,
+      "sha256": "3f1564bc25a7b146d8ade8ec22fe3f6c3359aaec3dd483024e5d61dfafc006f5",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.16.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.17.rst",
+      "bytes": 14511,
+      "sha256": "22df3e6798c0c51eb5052bfe1772a6fc90c5af048f3b3948a554ccd9b1e1b3ac",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.17.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.18.rst",
+      "bytes": 14937,
+      "sha256": "083eb8a00e8e4a8edeb68f1c53cbdbe9c6f6f1322d37febfe17c456225af95b3",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.18.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.19.rst",
+      "bytes": 17169,
+      "sha256": "17dce0876df526d335159657b2e16a0e40e4836844583a95c69f40d958f1d91a",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.19.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.2.rst",
+      "bytes": 11701,
+      "sha256": "415b8cd0bfdd8920cc8ae82df62ce4fbf77ceade13445069485f5b90ca9fc51f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.2.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.20.rst",
+      "bytes": 15052,
+      "sha256": "86bd130519b7cc207d5a4ae260630532a0699959b0dfae67765fef0b80dbb245",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.20.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.21.rst",
+      "bytes": 13151,
+      "sha256": "12fcedb0fc25ba509ecbd4a2e6e5a7937591fc467619249ca23a656b2a7ea071",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.21.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.22.rst",
+      "bytes": 6407,
+      "sha256": "30a1dcdef6a09f63933bac467038f4088f467b90db0732f29682281924cf4053",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.22.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.23.rst",
+      "bytes": 13343,
+      "sha256": "82edafa843fbcf6de0bd1f134ee8435184163b9d1066c87815f991a74d633c33",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.23.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.24.rst",
+      "bytes": 15873,
+      "sha256": "29aa18b77e81f9cfeeddb01593f25c4ab6ca6b6d5e9a769efa6d911e3b7c954e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.24.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.25.rst",
+      "bytes": 10104,
+      "sha256": "77b1e82c136b63e117ce862091c048f9db22312d2d96503fb64c3aef1e1954b1",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.25.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.26.rst",
+      "bytes": 7041,
+      "sha256": "bc0e94c05ab63f85f391092e99b87ed201efd6fe681c52177567782fd84ffc9e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.26.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.27.rst",
+      "bytes": 12482,
+      "sha256": "4fe6aab71581fe0211bd524c9c35953ed941b9652f0a192b30f3e5588092cdc1",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.27.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.28.rst",
+      "bytes": 8494,
+      "sha256": "8a643a45859a556e85b954c761d88cf9051d0e85b2e9d8b97c7f76131530557f",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.28.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.29.rst",
+      "bytes": 9400,
+      "sha256": "0fe16c17d1531a879104f1845973cb20ed203034bd38baac011d127410ae9733",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.29.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.3.rst",
+      "bytes": 11712,
+      "sha256": "11d6fae2c101b9b9addf6eb9a8afb3d4c3c62f71cf7c5681b7e2bc16f248b843",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.3.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.30.rst",
+      "bytes": 12962,
+      "sha256": "a066de01bd5db2de6782f1ba33e746155a84b4f30a8b3cc5a7aeeaeea1e89a98",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.30.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.31.rst",
+      "bytes": 11153,
+      "sha256": "369be1a461558685220671de951b8101e120690f6f14b97a5ad055868f18f93a",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.31.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.4.rst",
+      "bytes": 10976,
+      "sha256": "65f40ef7e38bb506bf3d115aa2fa24bea86dcf2607a5879e0f5efe75f03e0181",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.4.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.5.rst",
+      "bytes": 7083,
+      "sha256": "fa96fe57aadab2e899e3b26587a42bd313bb1c77f8275290e30d478f9b325a9b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.5.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.6.rst",
+      "bytes": 13729,
+      "sha256": "82aef7c74974cbe01679b9127c6fb825e369ac581b63dea65c5b8ab744ac9fe9",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.6.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.7.rst",
+      "bytes": 12965,
+      "sha256": "1e8f7ec6647d4d02a03abd6ae13bd6bdf6ac95a05f0dfa585d4e16bd10d6d477",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.7.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.8.rst",
+      "bytes": 18348,
+      "sha256": "d28feabecff6c906d4a5e2a2e7cfbfc78d9cbdd2324c5334723eabb628208ec7",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.8.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.9.rst",
+      "bytes": 15164,
+      "sha256": "1ddf81782e8fce98bb0de683cbf8048f7f6666cd39ef7117f773bbb41bdaf70b",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/3.9.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/dev.txt",
+      "bytes": 411,
+      "sha256": "4f68d5cda37605ea072ef8a55fdafd606449dccc284883f35f3908cfc22ef26e",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/dev.txt"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/index.rst",
+      "bytes": 721,
+      "sha256": "b25a399b14b329a4dcbe19a97dd1bae71ba1a990f38f4d4c7f7d08a82484e2f2",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Help/release/index.rst"
+    },
+    {
+      "relative": "tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Templates/Windows/Windows_TemporaryKey.pfx",
+      "bytes": 2560,
+      "sha256": "a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4",
+      "mapped_original": "Tools/cmake-3.31.12-windows-x86_64/share/cmake-3.31/Templates/Windows/Windows_TemporaryKey.pfx"
+    }
+  ]
+}
