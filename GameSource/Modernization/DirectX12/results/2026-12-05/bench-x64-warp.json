@@ -1,0 +1,22 @@
+{
+  "frames": 200,
+  "quadsPerFrame": 3000,
+  "resolution": "1280x720",
+  "bits": 64,
+  "runs": [
+    {
+      "name": "d3d12 batched (WARP)",
+      "ok": true,
+      "avgCpuMs": 11.1658,
+      "p95CpuMs": 15.5288,
+      "avgFrameMs": 11.3831,
+      "fps": 87.8,
+      "gpuMs": 10.5911,
+      "drawCalls": 440,
+      "stateChanges": 441,
+      "textureCreateMs": 12.41,
+      "privateBytesDelta": 146903040,
+      "videoMemoryBytes": 61865984
+    }
+  ]
+}
